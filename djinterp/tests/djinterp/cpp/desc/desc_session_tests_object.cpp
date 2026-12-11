@@ -251,7 +251,7 @@ d_tests_desc_object_hooks(
 
     (void)words.values(DNumbers::words);
 
-    // British English's one override, number_write; and its stack, whose
+    // the one override of British English, number_write; and its stack, whose
     // words it finds by its primary subtag ("en-GB": "en")
     D_TEST_CHECK_TEXT(_suite,
                       "English",

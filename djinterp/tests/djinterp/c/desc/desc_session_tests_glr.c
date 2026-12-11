@@ -37,7 +37,7 @@
 
 // commands of a number or a list of them, one that reads "please" itself,
 // and a question
-static const char* const d_tests_desc_glr_grammar[] =
+static const char* const dj_internal_tests_desc_glr_grammar[] =
 {
     "S g.push   : push {number}          => (command (clause push (obj $1)))",
     "S g.pop    : pop {number}           => (command (clause pop (obj $1)))",
@@ -232,7 +232,7 @@ d_tests_desc_glr_reader(
 }
 
 // sentences of the small grammar, read and not: the two readers alike
-static const char* const d_tests_desc_glr_sentences[] =
+static const char* const dj_internal_tests_desc_glr_sentences[] =
 {
     "push 5", "pop three", "add 1, 2 and 3", "add 1, 2, and 3",
     "add 1 and 2", "add 1, and 2", "what is 5?", "push 5 6", "pop the",
@@ -265,22 +265,22 @@ d_tests_desc_glr_alike(
 
     for (size_t i = 0;
          (session != NULL) &&
-         (d_tests_desc_glr_sentences[i] != NULL);
+         (dj_internal_tests_desc_glr_sentences[i] != NULL);
          ++i)
     {
         d_tests_desc_glr_look(session,
                               D_DESC_READER_GLR,
-                              d_tests_desc_glr_sentences[i],
+                              dj_internal_tests_desc_glr_sentences[i],
                               &parser);
         d_tests_desc_glr_look(session,
                               D_DESC_READER_CHART,
-                              d_tests_desc_glr_sentences[i],
+                              dj_internal_tests_desc_glr_sentences[i],
                               &chart);
 
         // "please pop 5": the chart reads "please"; the parser reads it,
         // and also leaves it out at a cost, a second reading
         D_TEST_CHECK_TEXT(_suite,
-                          d_tests_desc_glr_sentences[i],
+                          dj_internal_tests_desc_glr_sentences[i],
                           d_test_text_cstr(parser.first),
                           d_test_text_cstr(chart.first));
         // "add 1, 2": the chart reader says reading stopped at "add", the
@@ -489,7 +489,7 @@ d_tests_desc_glr_new(
 
 // sentences of a grammar whose category WHEN may read no words, its empty
 // reading at a sentence's end, at its start, and as the whole sentence
-static const char* const d_tests_desc_glr_empties[] =
+static const char* const dj_internal_tests_desc_glr_empties[] =
 {
     "please", "go", "go now", "go then", "stop", "then stop", "now stop",
     "please stop", NULL
@@ -534,22 +534,22 @@ d_tests_desc_glr_empty(
 
     for (i = 0;
          (session != NULL) &&
-         (d_tests_desc_glr_empties[i] != NULL);
+         (dj_internal_tests_desc_glr_empties[i] != NULL);
          ++i)
     {
         d_tests_desc_glr_look(session,
                               D_DESC_READER_GLR,
-                              d_tests_desc_glr_empties[i],
+                              dj_internal_tests_desc_glr_empties[i],
                               &parser);
         D_TEST_CHECK(_suite,
                      (parser.status == D_DESC_OK) &&
                      (d_desc_reader(session) == D_DESC_READER_GLR));
         d_tests_desc_glr_look(session,
                               D_DESC_READER_CHART,
-                              d_tests_desc_glr_empties[i],
+                              dj_internal_tests_desc_glr_empties[i],
                               &chart);
         D_TEST_CHECK_TEXT(_suite,
-                          d_tests_desc_glr_empties[i],
+                          dj_internal_tests_desc_glr_empties[i],
                           d_test_text_cstr(parser.first),
                           d_test_text_cstr(chart.first));
 
@@ -1084,7 +1084,7 @@ d_tests_desc_glr(
 {
     struct dj_desc_language   small = dj_desc_en;
 
-    small.grammar = d_tests_desc_glr_grammar;
+    small.grammar = dj_internal_tests_desc_glr_grammar;
     d_tests_desc_glr_reader(_suite,
                             &small);
     d_tests_desc_glr_alike(_suite,

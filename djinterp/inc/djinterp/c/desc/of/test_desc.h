@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/c/desc/of/test_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -127,7 +127,7 @@ extern const struct dj_desc_type dj_desc_type_dj_test_case_spec;
 //==============================================================================
 // 2.  RECORDS
 //==============================================================================
-// Each described type as its describer knows it, as memory's are
+// each described type as its describer knows it, as memory's are
 // (mem_desc.h). A pointer the describer does not follow is a void*, and
 // a function pointer is fn_test_case or fn_test_hook, the type's own.
 

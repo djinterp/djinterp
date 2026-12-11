@@ -29,14 +29,14 @@
 // 1.  HELPERS
 //==============================================================================
 
-// d_tests_desc_frames_words
+// dj_internal_tests_desc_frames_words
 //   constant: verbs with frames, each with the core's forms where the core
 // has the verb, and the nouns they are said with: put a phrase's role by its
 // preposition, set one by a role that is no preposition (L59 B), sleep none,
 // carry an object or none, say a clause with that, want one with to, keep an
 // object; stay none and refuse "near", hide an object and refuse "by" and
 // "near" (DS37 A).
-static const char* const d_tests_desc_frames_words =
+static const char* const dj_internal_tests_desc_frames_words =
     "verb put past=put frame=\"obj onto>onto on>onto into>into in>into\"\n"
     "verb set past=set frame=\"obj on>surface in>inside\"\n"
     "verb sleep past=slept frame=\"\"\n"
@@ -148,8 +148,8 @@ d_tests_desc_frames_back(
 /*
 d_tests_desc_frames_session
   A session of English that reads through a lexicon of the verbs with frames
-(d_tests_desc_frames_words), made in *_words; NULL when either could not be
-made.
+(dj_internal_tests_desc_frames_words), made in *_words; NULL when either could
+not be made.
 */
 static struct dj_desc*
 d_tests_desc_frames_session(
@@ -164,8 +164,8 @@ d_tests_desc_frames_session(
     if ( (session == NULL) ||
          (*_words == NULL) ||
          (d_desc_lexicon_load(*_words,
-                              d_tests_desc_frames_words,
-                              strlen(d_tests_desc_frames_words),
+                              dj_internal_tests_desc_frames_words,
+                              strlen(dj_internal_tests_desc_frames_words),
                               NULL,
                               0) != 0) ||
          (d_desc_use(session,
@@ -194,13 +194,14 @@ struct dj_tests_desc_frame_refusal
     const char*   why;   // a part of the reason
 };
 
-// d_tests_desc_frame_refusals
+// dj_internal_tests_desc_frame_refusals
 //   constant: frame= fields a lexicon refuses: on a word that is no verb, an
 // empty value unquoted, a complement twice, a preposition twice, "|" (which a
 // lexicon keeps between frames), 17 phrases, and an item no frame has; and
 // refuses= fields (DS37 A): on a word that is no verb, twice on a line, a
 // preposition twice, none, one not lower case, and 17.
-static const struct dj_tests_desc_frame_refusal d_tests_desc_frame_refusals[] =
+static const struct dj_tests_desc_frame_refusal
+    dj_internal_tests_desc_frame_refusals[] =
 {
     { "noun box frame=obj",                       "a frame is a verb's" },
     { "verb drop frame=",                         "not a frame" },
@@ -319,11 +320,11 @@ d_tests_desc_frames_lexicon(
                             "nothing added");
 
     for (size_t i = 0;
-         i < sizeof(d_tests_desc_frame_refusals) /
-             sizeof(d_tests_desc_frame_refusals[0]);
+         i < sizeof(dj_internal_tests_desc_frame_refusals) /
+             sizeof(dj_internal_tests_desc_frame_refusals[0]);
          ++i)
     {
-        const char* line = d_tests_desc_frame_refusals[i].line;
+        const char* line = dj_internal_tests_desc_frame_refusals[i].line;
 
         lexicon = d_desc_lexicon_new(&dj_desc_en,
                                      "refused");
@@ -335,7 +336,7 @@ d_tests_desc_frames_lexicon(
                                   why,
                                   sizeof(why)) != 1) ||
              (strstr(why,
-                     d_tests_desc_frame_refusals[i].why) == NULL) ||
+                     dj_internal_tests_desc_frame_refusals[i].why) == NULL) ||
              (d_desc_lexicon_count(lexicon) != 0u) )
         {
             all = 0;
@@ -389,11 +390,12 @@ struct dj_tests_desc_line_refusal
     const char*   why;   // a part of the reason
 };
 
-// d_tests_desc_line_refusals
+// dj_internal_tests_desc_line_refusals
 //   constant: grammar lines refused: an adjunct line with no preposition, a
 // cost past 255, an item that is no preposition or role, "passive" anywhere
 // but first, and a line of a keyword alone, which says what it lacks.
-static const struct dj_tests_desc_line_refusal d_tests_desc_line_refusals[] =
+static const struct dj_tests_desc_line_refusal
+    dj_internal_tests_desc_line_refusals[] =
 {
     { "adjunct",              "an adjunct line names a preposition" },
     { "adjunct cost=3",       "an adjunct line names a preposition" },
@@ -514,11 +516,11 @@ d_tests_desc_frames_adjuncts(
                             "alone, saying why");
 
     for (size_t i = 0;
-         i < sizeof(d_tests_desc_line_refusals) /
-             sizeof(d_tests_desc_line_refusals[0]);
+         i < sizeof(dj_internal_tests_desc_line_refusals) /
+             sizeof(dj_internal_tests_desc_line_refusals[0]);
          ++i)
     {
-        const char* line = d_tests_desc_line_refusals[i].line;
+        const char* line = dj_internal_tests_desc_line_refusals[i].line;
 
         session = d_desc_new(&dj_desc_en);
         why[0]  = '\0';
@@ -530,7 +532,7 @@ d_tests_desc_frames_adjuncts(
                              why,
                              sizeof(why)) != 1) ||
              (strstr(why,
-                     d_tests_desc_line_refusals[i].why) == NULL) )
+                     dj_internal_tests_desc_line_refusals[i].why) == NULL) )
         {
             all = 0;
         }
@@ -585,7 +587,7 @@ struct dj_tests_desc_frame_reading
     const char*   part;     // a part of its meaning, or of the message
 };
 
-// d_tests_desc_frame_readings
+// dj_internal_tests_desc_frame_readings
 //   constant: a phrase in its frame's role; an adjunct with the verb at its
 // cost, and with the noun before it free; a phrase neither lists, with the
 // noun or not read, and the phrases its verb takes said; complements taken,
@@ -593,7 +595,8 @@ struct dj_tests_desc_frame_reading
 // and "by" in an active clause, an adjunct (DS32 A); a listed phrase its
 // verb refuses, not read with it, another listed one read, and a passive's
 // agent read though "by" is refused (DS37 A).
-static const struct dj_tests_desc_frame_reading d_tests_desc_frame_readings[] =
+static const struct dj_tests_desc_frame_reading
+    dj_internal_tests_desc_frame_readings[] =
 {
     { "put the box on the shelf",     1, 0u,
       "(clause put (obj (np box (det the))) (onto (np shelf" },
@@ -661,12 +664,12 @@ d_tests_desc_frames_reading(
 
     for (size_t i = 0;
          (session != NULL) &&
-         (i < sizeof(d_tests_desc_frame_readings) /
-              sizeof(d_tests_desc_frame_readings[0]));
+         (i < sizeof(dj_internal_tests_desc_frame_readings) /
+              sizeof(dj_internal_tests_desc_frame_readings[0]));
          ++i)
     {
         const struct dj_tests_desc_frame_reading* r =
-            &d_tests_desc_frame_readings[i];
+            &dj_internal_tests_desc_frame_readings[i];
         const int status = d_tests_desc_frames_read(session,
                                                     r->text,
                                                     out,

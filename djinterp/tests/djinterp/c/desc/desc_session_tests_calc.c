@@ -39,7 +39,8 @@ struct dj_tests_desc_calc_read
 };
 
 // each sentence, and the meaning it reads, first
-static const struct dj_tests_desc_calc_read d_tests_desc_calc_reads[] =
+static const struct dj_tests_desc_calc_read
+    dj_internal_tests_desc_calc_reads[] =
 {
     { "push 2 plus 3", "(command (clause push (obj (calc (+ 2 3)))))" },
     { "push 2 plus 3 times 4",
@@ -161,31 +162,33 @@ d_tests_desc_calc_read(
 
     for (size_t i = 0;
          (stack != NULL) &&
-         (d_tests_desc_calc_reads[i].said != NULL);
+         (dj_internal_tests_desc_calc_reads[i].said != NULL);
          ++i)
     {
         (void)d_desc_set_reader(session,
                                 D_DESC_READER_GLR);
-        first = d_tests_desc_calc_meanings(session,
-                                           d_tests_desc_calc_reads[i].said,
-                                           parser,
-                                           sizeof(parser));
+        first = d_tests_desc_calc_meanings(
+                    session,
+                    dj_internal_tests_desc_calc_reads[i].said,
+                    parser,
+                    sizeof(parser));
         (void)d_desc_set_reader(session,
                                 D_DESC_READER_CHART);
-        second = d_tests_desc_calc_meanings(session,
-                                            d_tests_desc_calc_reads[i].said,
-                                            chart,
-                                            sizeof(chart));
+        second = d_tests_desc_calc_meanings(
+                     session,
+                     dj_internal_tests_desc_calc_reads[i].said,
+                     chart,
+                     sizeof(chart));
 
         // the first meaning is the one meant; the oracle reads them all alike
         D_TEST_CHECK(_suite,
                      (first == D_DESC_OK) &&
                      (strncmp(parser,
-                              d_tests_desc_calc_reads[i].meaning,
-                              strlen(d_tests_desc_calc_reads[i]
+                              dj_internal_tests_desc_calc_reads[i].meaning,
+                              strlen(dj_internal_tests_desc_calc_reads[i]
                                          .meaning)) == 0));
         D_TEST_CHECK_TEXT(_suite,
-                          d_tests_desc_calc_reads[i].said,
+                          dj_internal_tests_desc_calc_reads[i].said,
                           d_test_text_cstr(parser),
                           d_test_text_cstr(chart));
         D_TEST_CHECK(_suite,
@@ -235,7 +238,8 @@ struct dj_tests_desc_calc_value
     int           exponent;
 };
 
-static const struct dj_tests_desc_calc_value d_tests_desc_calc_values[] =
+static const struct dj_tests_desc_calc_value
+    dj_internal_tests_desc_calc_values[] =
 {
     { "(calc (+ 2 3))",                   D_DESC_CALC_EXACT,         5,  0 },
     { "(calc (+ 2 (* 3 4)))",             D_DESC_CALC_EXACT,        14,  0 },
@@ -294,12 +298,13 @@ d_tests_desc_calc_value(
 
     for (size_t i = 0;
          (session != NULL) &&
-         (d_tests_desc_calc_values[i].term != NULL);
+         (dj_internal_tests_desc_calc_values[i].term != NULL);
          ++i)
     {
-        term = d_desc_term_read(session,
-                                d_tests_desc_calc_values[i].term,
-                                strlen(d_tests_desc_calc_values[i].term));
+        term = d_desc_term_read(
+                   session,
+                   dj_internal_tests_desc_calc_values[i].term,
+                   strlen(dj_internal_tests_desc_calc_values[i].term));
         memset(&value,
                0,
                sizeof(value));
@@ -307,15 +312,15 @@ d_tests_desc_calc_value(
                                              term,
                                              &value);
         D_TEST_CHECK(_suite,
-                     status == d_tests_desc_calc_values[i].status);
+                     status == dj_internal_tests_desc_calc_values[i].status);
 
         if (status == D_DESC_CALC_EXACT)
         {
             D_TEST_CHECK(_suite,
                          (value.digits ==
-                          d_tests_desc_calc_values[i].digits) &&
+                          dj_internal_tests_desc_calc_values[i].digits) &&
                          ((int)value.exponent ==
-                          d_tests_desc_calc_values[i].exponent));
+                          dj_internal_tests_desc_calc_values[i].exponent));
         }
     }
 
@@ -352,7 +357,8 @@ struct dj_tests_desc_calc_said
     const char*   written;
 };
 
-static const struct dj_tests_desc_calc_said d_tests_desc_calc_saids[] =
+static const struct dj_tests_desc_calc_said
+    dj_internal_tests_desc_calc_saids[] =
 {
     { "(+ 2 3)",             D_DESC_SUMS_PLAIN, "Push 2 plus 3." },
     { "(+ 2 (* 3 4))",       D_DESC_SUMS_PLAIN,
@@ -413,15 +419,15 @@ d_tests_desc_calc_say(
 
     for (size_t i = 0;
          (stack != NULL) &&
-         (d_tests_desc_calc_saids[i].term != NULL);
+         (dj_internal_tests_desc_calc_saids[i].term != NULL);
          ++i)
     {
         (void)snprintf(meaning,
                        sizeof(meaning),
                        "(command (clause push (obj (calc %s))))",
-                       d_tests_desc_calc_saids[i].term);
+                       dj_internal_tests_desc_calc_saids[i].term);
         d_desc_style_init(&style);
-        style.sums = (uint8_t)d_tests_desc_calc_saids[i].sums;
+        style.sums = (uint8_t)dj_internal_tests_desc_calc_saids[i].sums;
         const struct dj_desc_term* term = d_desc_term_read(session,
                                                            meaning,
                                                            strlen(meaning));
@@ -431,9 +437,9 @@ d_tests_desc_calc_say(
                          said,
                          sizeof(said));
         D_TEST_CHECK_TEXT(_suite,
-                          d_tests_desc_calc_saids[i].term,
+                          dj_internal_tests_desc_calc_saids[i].term,
                           d_test_text_cstr(said),
-                          d_test_text_cstr(d_tests_desc_calc_saids[i]
+                          d_test_text_cstr(dj_internal_tests_desc_calc_saids[i]
                                                .written));
         back[0] = '\0';
 

@@ -1317,6 +1317,8 @@ d_internal_desc_djin_tally(
         _batch->tally_counts[t] += (t < _batch->tally_count) ? 1u : 0u;
         at                      += length + ((at[length] == ' ') ? 1u : 0u);
     }
+
+    return;
 }
 
 /**

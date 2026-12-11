@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/c/desc/of/mem_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -83,7 +83,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  DESCRIPTIONS
 //==============================================================================
-// Each is named for D_DESC_OF: D_DESC_OF(dj_arena) is
+// each is named for D_DESC_OF: D_DESC_OF(dj_arena) is
 // &dj_desc_type_dj_arena. Each type's name is the scope of its options:
 // desc.arena.ring, once d_desc_declare has declared it.
 
@@ -136,7 +136,7 @@ extern const struct dj_desc_type dj_desc_type_dj_mem_stats;
 //==============================================================================
 // 2.  RECORDS
 //==============================================================================
-// Each described type as its describer knows it: the type's fields, in
+// each described type as its describer knows it: the type's fields, in
 // its order, under the same knobs. A pointer the describer does not follow
 // is a void*, and a function pointer any one, since only its place and
 // width are recorded. When a type changes, its record changes with the

@@ -5926,6 +5926,8 @@ d_internal_desc_elicit_list_name(
     }
 
     ++*_count;
+
+    return;
 }
 
 /**
@@ -5989,6 +5991,8 @@ d_internal_desc_elicit_ask_adjuncts(
                                          _count,
                                          name);
     }
+
+    return;
 }
 
 /**
@@ -6087,6 +6091,8 @@ d_internal_desc_elicit_ask_names(
                                          _count,
                                          name);
     }
+
+    return;
 }
 
 /*

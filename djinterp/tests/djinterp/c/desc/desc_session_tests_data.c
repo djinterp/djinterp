@@ -230,7 +230,7 @@ struct dj_tests_desc_form
     const char* expected;
 };
 
-static const struct dj_tests_desc_form d_tests_desc_forms[] =
+static const struct dj_tests_desc_form dj_internal_tests_desc_forms[] =
 {
     { D_DESC_CATEGORY_NOUN, "box",             0u, NULL, 1u, "boxes" },
     { D_DESC_CATEGORY_NOUN, "party",           0u, NULL, 1u, "parties" },
@@ -270,7 +270,7 @@ struct dj_tests_desc_lemma
     const char* expected;  // "" for none
 };
 
-static const struct dj_tests_desc_lemma d_tests_desc_lemmas[] =
+static const struct dj_tests_desc_lemma dj_internal_tests_desc_lemmas[] =
 {
     { D_DESC_CATEGORY_NOUN, "parties",   "party" },
     { D_DESC_CATEGORY_NOUN, "boxes",     "box" },
@@ -285,22 +285,22 @@ static const struct dj_tests_desc_lemma d_tests_desc_lemmas[] =
 
 // a toy morphology, of no language: a plural in -n after an e, -en after
 // an umlaut and r, else -en; its lemma the plural's less its -n
-static const struct dj_desc_letter_class d_tests_desc_toy_classes[] =
+static const struct dj_desc_letter_class dj_internal_tests_desc_toy_classes[] =
 {
     { "\xC3\xA4\xC3\xB6\xC3\xBC", 0u },  // U: a umlaut, o umlaut, u umlaut
     { NULL, 0u }
 };
-static const char* const d_tests_desc_toy_e[]    = { "e", NULL };
-static const char* const d_tests_desc_toy_ur[]   = { "\x01r", NULL };
-static const char* const d_tests_desc_toy_n[]    = { "n", NULL };
-static const struct dj_desc_rule_test d_tests_desc_toy_tests[] =
+static const char* const dj_internal_tests_desc_toy_e[]    = { "e", NULL };
+static const char* const dj_internal_tests_desc_toy_ur[]   = { "\x01r", NULL };
+static const char* const dj_internal_tests_desc_toy_n[]    = { "n", NULL };
+static const struct dj_desc_rule_test dj_internal_tests_desc_toy_tests[] =
 {
-    { D_DESC_TEST_ENDS, 0u, 0u, 0u, d_tests_desc_toy_e },
-    { D_DESC_TEST_ENDS, 0u, 0u, 0u, d_tests_desc_toy_ur },
-    { D_DESC_TEST_ENDS, 0u, 0u, 0u, d_tests_desc_toy_n },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_tests_desc_toy_e },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_tests_desc_toy_ur },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_tests_desc_toy_n },
     { 0u, 0u, 0u, 0u, NULL }
 };
-static const struct dj_desc_rule_step d_tests_desc_toy_steps[] =
+static const struct dj_desc_rule_step dj_internal_tests_desc_toy_steps[] =
 {
     { D_DESC_STEP_ADD,    0u, "n" },
     { D_DESC_STEP_ADD,    0u, "en" },
@@ -308,7 +308,7 @@ static const struct dj_desc_rule_step d_tests_desc_toy_steps[] =
     { D_DESC_STEP_NONE, 0u, NULL },
     { 0u, 0u, NULL }
 };
-static const struct dj_desc_rule d_tests_desc_toy_rules[] =
+static const struct dj_desc_rule dj_internal_tests_desc_toy_rules[] =
 {
     { 0u, 1u, 0u, 1u },  // ends e: +n
     { 1u, 1u, 1u, 1u },  // ends umlaut r: +en
@@ -317,21 +317,21 @@ static const struct dj_desc_rule d_tests_desc_toy_rules[] =
     { 0u, 0u, 3u, 1u },  // lemma: else none
     { 0u, 0u, 0u, 0u }
 };
-static const struct dj_desc_rule_set d_tests_desc_toy_sets[] =
+static const struct dj_desc_rule_set dj_internal_tests_desc_toy_sets[] =
 {
     { D_DESC_CATEGORY_NOUN, 1u, 0u, 0u, 3u },
     { D_DESC_CATEGORY_NOUN, 1u, 1u, 3u, 2u },
     { 0u, 0u, 0u, 0u, 0u }
 };
-static const struct dj_desc_head d_tests_desc_toy_heads[] =
+static const struct dj_desc_head dj_internal_tests_desc_toy_heads[] =
 {
     { 0u, NULL }
 };
-static const struct dj_desc_morphology d_tests_desc_toy =
+static const struct dj_desc_morphology dj_internal_tests_desc_toy =
 {
-    d_tests_desc_toy_classes, d_tests_desc_toy_heads,
-    d_tests_desc_toy_sets, d_tests_desc_toy_rules,
-    d_tests_desc_toy_tests, d_tests_desc_toy_steps
+    dj_internal_tests_desc_toy_classes, dj_internal_tests_desc_toy_heads,
+    dj_internal_tests_desc_toy_sets, dj_internal_tests_desc_toy_rules,
+    dj_internal_tests_desc_toy_tests, dj_internal_tests_desc_toy_steps
 };
 
 /*
@@ -353,53 +353,54 @@ d_tests_desc_rules(
                             "forms by English's rules, and a toy "
                             "language's");
 
-    for (size_t i = 0; d_tests_desc_forms[i].lemma != NULL; ++i)
+    for (size_t i = 0; dj_internal_tests_desc_forms[i].lemma != NULL; ++i)
     {
         memset(&entry,
                0,
                sizeof(entry));
-        entry.lemma    = d_tests_desc_forms[i].lemma;
-        entry.category = (uint16_t)d_tests_desc_forms[i].category;
-        entry.flags    = (uint16_t)d_tests_desc_forms[i].flags;
-        entry.forms[D_DESC_WORD_FORM_PAST] = d_tests_desc_forms[i].past;
+        entry.lemma    = dj_internal_tests_desc_forms[i].lemma;
+        entry.category = (uint16_t)dj_internal_tests_desc_forms[i].category;
+        entry.flags    = (uint16_t)dj_internal_tests_desc_forms[i].flags;
+        entry.forms[D_DESC_WORD_FORM_PAST] =
+            dj_internal_tests_desc_forms[i].past;
         (void)d_desc_inflect(&dj_desc_en,
                              &entry,
-                             d_tests_desc_forms[i].form,
+                             dj_internal_tests_desc_forms[i].form,
                              text,
                              sizeof(text));
 
         if (strcmp(text,
-                   d_tests_desc_forms[i].expected) != 0)
+                   dj_internal_tests_desc_forms[i].expected) != 0)
         {
             ++wrong;
             (void)d_test_suite_note(_suite,
                                     "%s form %u: %s, not %s",
-                                    d_tests_desc_forms[i].lemma,
-                                    d_tests_desc_forms[i].form,
+                                    dj_internal_tests_desc_forms[i].lemma,
+                                    dj_internal_tests_desc_forms[i].form,
                                     text,
-                                    d_tests_desc_forms[i].expected);
+                                    dj_internal_tests_desc_forms[i].expected);
         }
     }
 
-    for (size_t i = 0; d_tests_desc_lemmas[i].word != NULL; ++i)
+    for (size_t i = 0; dj_internal_tests_desc_lemmas[i].word != NULL; ++i)
     {
         (void)d_desc_lemma(&dj_desc_en,
-                           d_tests_desc_lemmas[i].word,
-                           strlen(d_tests_desc_lemmas[i].word),
-                           d_tests_desc_lemmas[i].category,
+                           dj_internal_tests_desc_lemmas[i].word,
+                           strlen(dj_internal_tests_desc_lemmas[i].word),
+                           dj_internal_tests_desc_lemmas[i].category,
                            D_DESC_WORD_FORM_PLURAL,
                            text,
                            sizeof(text));
 
         if (strcmp(text,
-                   d_tests_desc_lemmas[i].expected) != 0)
+                   dj_internal_tests_desc_lemmas[i].expected) != 0)
         {
             ++wrong;
             (void)d_test_suite_note(_suite,
                                     "lemma of %s: %s, not %s",
-                                    d_tests_desc_lemmas[i].word,
+                                    dj_internal_tests_desc_lemmas[i].word,
                                     text,
-                                    d_tests_desc_lemmas[i].expected);
+                                    dj_internal_tests_desc_lemmas[i].expected);
         }
     }
 
@@ -418,7 +419,7 @@ d_tests_desc_rules(
            sizeof(entry));
     entry.category = D_DESC_CATEGORY_NOUN;
     entry.lemma    = "Katze";
-    (void)d_desc_rules_form(&d_tests_desc_toy,
+    (void)d_desc_rules_form(&dj_internal_tests_desc_toy,
                             &entry,
                             1u,
                             text,
@@ -428,7 +429,7 @@ d_tests_desc_rules(
                       d_test_text_cstr(text),
                       d_test_text_cstr("Katzen"));
     entry.lemma = "T\xC3\xBCr";
-    (void)d_desc_rules_form(&d_tests_desc_toy,
+    (void)d_desc_rules_form(&dj_internal_tests_desc_toy,
                             &entry,
                             1u,
                             text,
@@ -438,7 +439,7 @@ d_tests_desc_rules(
                       d_test_text_cstr(text),
                       d_test_text_cstr("T\xC3\xBCren"));
     entry.lemma = "Frau";
-    (void)d_desc_rules_form(&d_tests_desc_toy,
+    (void)d_desc_rules_form(&dj_internal_tests_desc_toy,
                             &entry,
                             1u,
                             text,
@@ -448,7 +449,7 @@ d_tests_desc_rules(
                       d_test_text_cstr(text),
                       d_test_text_cstr("Frauen"));
     D_TEST_CHECK(_suite,
-                 (d_desc_rules_lemma(&d_tests_desc_toy,
+                 (d_desc_rules_lemma(&dj_internal_tests_desc_toy,
                                      "Katzen",
                                      6,
                                      D_DESC_CATEGORY_NOUN,
@@ -458,7 +459,7 @@ d_tests_desc_rules(
                  (strcmp(text,
                          "Katze") == 0));
     D_TEST_CHECK(_suite,
-                 d_desc_rules_lemma(&d_tests_desc_toy,
+                 d_desc_rules_lemma(&dj_internal_tests_desc_toy,
                                     "Frau",
                                     4,
                                     D_DESC_CATEGORY_NOUN,

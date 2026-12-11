@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/desc/desc_session_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -47,15 +47,48 @@ TABLE OF CONTENTS
 // 1.  SECTIONS
 //==============================================================================
 
-// d_tests_desc_face, d_tests_desc_receiver, d_tests_desc_stack
-//   functions: the face's sections, each its own block of tests.
-void d_tests_desc_face(struct dj_test_suite* _suite);
-void d_tests_desc_receiver(struct dj_test_suite* _suite);
-void d_tests_desc_stack(struct dj_test_suite* _suite);
+/**
+ * @brief Adds the C++ face's section of the suite: its sessions, ties, reader,
+ *        terms and lexicons, its own block of tests.
+ *
+ * @param[in,out] _suite  the suite.
+ */
+void
+d_tests_desc_face(
+    struct dj_test_suite* _suite
+);
 
-// d_tests_desc_object
-//   function: the C++ hierarchy and typed views: DObject and DMeta, hooks
-// overridden in C++, features<L>, constructions as handles, sources.
-void d_tests_desc_object(struct dj_test_suite* _suite);
+/**
+ * @brief Adds the C++ receivers' section of the suite: the tally, lambdas and
+ *        the pack, its own block of tests.
+ *
+ * @param[in,out] _suite  the suite.
+ */
+void
+d_tests_desc_receiver(
+    struct dj_test_suite* _suite
+);
+
+/**
+ * @brief Adds the minimum stack's C++ section of the suite: its face and its
+ *        parity with C, its own block of tests.
+ *
+ * @param[in,out] _suite  the suite.
+ */
+void
+d_tests_desc_stack(
+    struct dj_test_suite* _suite
+);
+
+/**
+ * @brief Adds the C++ hierarchy and typed views: DObject and DMeta, hooks
+ *        overridden in C++, features<L>, constructions as handles, sources.
+ *
+ * @param[in,out] _suite  the suite.
+ */
+void
+d_tests_desc_object(
+    struct dj_test_suite* _suite
+);
 
 #endif  // DJINTERP_TESTS_DESC_SESSION_HPP

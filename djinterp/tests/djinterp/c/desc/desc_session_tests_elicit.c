@@ -191,11 +191,11 @@ d_tests_desc_elicit_settled(
            !_run->unscripted;
 }
 
-// d_tests_desc_elicit_push
+// dj_internal_tests_desc_elicit_push
 //   constant: push's answers: its forms as the rules make them, alone or with
 // an object, into, onto and to, at and in among where, during among when;
 // the check as the answers before it said.
-static const char* const d_tests_desc_elicit_push[] =
+static const char* const dj_internal_tests_desc_elicit_push[] =
 {
     "verb.forms=s past part ing",
     "verb.takes=bare obj",
@@ -372,7 +372,7 @@ d_tests_desc_elicit_verb(
         d_tests_desc_elicit_word(session,
                                  D_DESC_CATEGORY_VERB,
                                  "push",
-                                 d_tests_desc_elicit_push,
+                                 dj_internal_tests_desc_elicit_push,
                                  &run,
                                  line,
                                  sizeof(line));
@@ -1402,13 +1402,13 @@ d_tests_desc_elicit_check(
            sizeof(run));
 
     // push's answers, but the check leaves "you push" (s1), accepted before
-    for (size_t k = 0; d_tests_desc_elicit_push[k] != NULL; ++k)
+    for (size_t k = 0; dj_internal_tests_desc_elicit_push[k] != NULL; ++k)
     {
-        if (strncmp(d_tests_desc_elicit_push[k],
+        if (strncmp(dj_internal_tests_desc_elicit_push[k],
                     "verb.check=",
                     11u) != 0)
         {
-            script[n++] = d_tests_desc_elicit_push[k];
+            script[n++] = dj_internal_tests_desc_elicit_push[k];
         }
     }
 

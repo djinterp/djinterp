@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/desc/desc_of_test_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "./desc_of_tests.h"  // corresponding header
 
@@ -69,20 +69,21 @@ d_tests_of_pass(void)
     return true;
 }
 
-static const struct dj_test_case_spec d_tests_of_cases[] =
+static const struct dj_test_case_spec dj_internal_tests_of_cases[] =
 {
     { "d_tests_one", "#1: one holds", d_tests_of_pass, 0 },
     { "d_tests_two", "", NULL, 0 }
 };
 
-static const struct dj_test_block_spec d_tests_of_blocks[] =
+static const struct dj_test_block_spec dj_internal_tests_of_blocks[] =
 {
-    { "register", "the register", d_tests_of_cases, 2u, NULL, NULL, NULL, NULL }
+    { "register", "the register", dj_internal_tests_of_cases, 2u,
+      NULL, NULL, NULL, NULL }
 };
 
-static const struct dj_test_module_spec d_tests_of_module =
+static const struct dj_test_module_spec dj_internal_tests_of_module =
 {
-    "dtime", "dtime's suite", d_tests_of_blocks, 1u, NULL, NULL
+    "dtime", "dtime's suite", dj_internal_tests_of_blocks, 1u, NULL, NULL
 };
 
 /*
@@ -694,7 +695,7 @@ d_tests_desc_of_test_specs(
                             "a module's, a block's and a test's spec");
     D_TESTS_FACT(_suite,
                  ( (d_tests_of_facts(D_DESC_OF(dj_test_module_spec),
-                                     &d_tests_of_module,
+                                     &dj_internal_tests_of_module,
                                      &keep) == 0) &&
                    (d_tests_of_text(&keep,
                                     "name",
@@ -722,7 +723,7 @@ d_tests_desc_of_test_specs(
                    (keep.enters == 2u) ));
 #if D_TESTS_OF_FULL_BUILD
     (void)d_tests_of_say(D_DESC_OF(dj_test_module_spec),
-                         &d_tests_of_module,
+                         &dj_internal_tests_of_module,
                          D_DESC_RING_DETAILED,
                          text,
                          sizeof(text));
@@ -733,7 +734,7 @@ d_tests_desc_of_test_specs(
                     "descriptor is \"dtime's suite\". Its blocks hold 2 "
                     "tests.");
     (void)d_tests_of_say(D_DESC_OF(dj_test_block_spec),
-                         &d_tests_of_blocks[0],
+                         &dj_internal_tests_of_blocks[0],
                          D_DESC_RING_LINE,
                          text,
                          sizeof(text));
@@ -742,7 +743,7 @@ d_tests_desc_of_test_specs(
                     text,
                     D_TESTS_OF_A "test block named register, with 2 tests");
     (void)d_tests_of_say(D_DESC_OF(dj_test_case_spec),
-                         &d_tests_of_cases[0],
+                         &dj_internal_tests_of_cases[0],
                          D_DESC_RING_SENTENCE,
                          text,
                          sizeof(text));
@@ -752,7 +753,7 @@ d_tests_desc_of_test_specs(
                     D_TESTS_OF_A "test named d_tests_one. Its descriptor is "
                     "\"#1: one holds\".");
     (void)d_tests_of_say(D_DESC_OF(dj_test_case_spec),
-                         &d_tests_of_cases[1],
+                         &dj_internal_tests_of_cases[1],
                          D_DESC_RING_SENTENCE,
                          text,
                          sizeof(text));

@@ -162,7 +162,7 @@ static const struct dj_desc_op dj_internal_tests_box_ratio[] =
     { D_DESC_T("Its ratio is "), D_DESC_F(2u), D_DESC_T("."), D_DESC_END };
 #endif
 
-static const struct dj_desc_unit d_tests_box_units[] =
+static const struct dj_desc_unit dj_internal_tests_box_units[] =
 {
     D_DESC_UNIT(D_DESC_RING_NAME,
                 D_DESC_LAYER_TYPE,
@@ -190,7 +190,7 @@ static const struct dj_desc_unit d_tests_box_units[] =
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
-static const struct dj_desc_field d_tests_box_fields[] =
+static const struct dj_desc_field dj_internal_tests_box_fields[] =
 {
     D_DESC_FIELD("count",
                  "items",
@@ -212,8 +212,8 @@ static const struct dj_desc_type dj_desc_type_dj_tests_box =
 {
     "box",
     "box",
-    D_DESC_UNITS_TABLE(d_tests_box_units),
-    D_DESC_FIELDS_TABLE(d_tests_box_fields),
+    D_DESC_UNITS_TABLE(dj_internal_tests_box_units),
+    D_DESC_FIELDS_TABLE(dj_internal_tests_box_fields),
     NULL,
     d_tests_box_read,
     d_tests_box_contents

@@ -33,7 +33,7 @@ struct dj_tests_desc_exchange
     const char* replied;   // lines joined by '\n'
 };
 
-static const struct dj_tests_desc_exchange d_tests_desc_talk[] =
+static const struct dj_tests_desc_exchange dj_internal_tests_desc_talk[] =
 {
     { "describe the stack",       "The stack is empty." },
     { "push 5",                   "I pushed 5; 5 is on top." },
@@ -84,7 +84,7 @@ static const struct dj_tests_desc_exchange d_tests_desc_talk[] =
     { NULL, NULL }
 };
 
-static const struct dj_tests_desc_exchange d_tests_desc_echoed[] =
+static const struct dj_tests_desc_exchange dj_internal_tests_desc_echoed[] =
 {
     { "push twenty-one",          "I pushed twenty-one; twenty-one is on "
                                   "top." },
@@ -103,7 +103,7 @@ static const struct dj_tests_desc_exchange d_tests_desc_echoed[] =
 
 // sums (desc_calc.h): pushed as their values, said back as desc says them;
 // refused where they have no value a stack holds; asked about; counted
-static const struct dj_tests_desc_exchange d_tests_desc_sums[] =
+static const struct dj_tests_desc_exchange dj_internal_tests_desc_sums[] =
 {
     { "push 2 plus 3",            "I pushed 2 plus 3; 5 is on top." },
     { "push 2 plus 3 times 4",    "I pushed 2 plus the product of 3 and 4; "
@@ -137,7 +137,7 @@ static const struct dj_tests_desc_exchange d_tests_desc_sums[] =
 };
 
 // the stack named: its name a word only while it is the stack's
-static const struct dj_tests_desc_exchange d_tests_desc_named[] =
+static const struct dj_tests_desc_exchange dj_internal_tests_desc_named[] =
 {
     { "push 5 onto todo",         "I don't know the word 'todo'." },
     { "call the stack todo",      "I called the stack todo." },
@@ -176,9 +176,12 @@ static const struct dj_tests_desc_exchange d_tests_desc_named[] =
 #define D_TESTS_DESC_CAN_SAY   "I can say what is on top, how many numbers " \
                                "are on the stack, whether it is empty, and " \
                                "whether a number is on it."
-#define D_TESTS_DESC_NOW     "I can say only how the stack is now."
 
-static const struct dj_tests_desc_exchange d_tests_desc_probes[] =
+// D_TESTS_DESC_NOW
+//   constant: the stack's answer to a question of another time.
+#define D_TESTS_DESC_NOW "I can say only how the stack is now."
+
+static const struct dj_tests_desc_exchange dj_internal_tests_desc_probes[] =
 {
     { "push 3 and 5",             "I pushed 3 and 5; 5 is on top." },
     { "do not pop",               "Nothing here is for the stack." },
@@ -401,7 +404,7 @@ d_tests_desc_cut(
 // 2.  EVERY REPLY READ BACK
 //==============================================================================
 
-static const char* const d_tests_desc_said[] =
+static const char* const dj_internal_tests_desc_said[] =
 {
     "describe the stack", "push 5", "push 3, 8 and 13", "what is on top?",
     "how many numbers are on the stack?", "is the stack empty?",
@@ -638,14 +641,14 @@ d_tests_desc_min_stack(
                             "a conversation, in the default style");
     d_tests_desc_converse(_suite,
                           &dj_desc_en,
-                          d_tests_desc_talk,
+                          dj_internal_tests_desc_talk,
                           0);
 
     (void)d_test_suite_test(_suite,
                             "a conversation, echoed");
     d_tests_desc_converse(_suite,
                           &dj_desc_en,
-                          d_tests_desc_echoed,
+                          dj_internal_tests_desc_echoed,
                           1);
 
     (void)d_test_suite_test(_suite,
@@ -654,14 +657,14 @@ d_tests_desc_min_stack(
                             "and counted");
     d_tests_desc_converse(_suite,
                           &dj_desc_en,
-                          d_tests_desc_sums,
+                          dj_internal_tests_desc_sums,
                           0);
 
     (void)d_test_suite_test(_suite,
                             "the stack named, its name a live word");
     d_tests_desc_converse(_suite,
                           &dj_desc_en,
-                          d_tests_desc_named,
+                          dj_internal_tests_desc_named,
                           0);
     d_tests_desc_name_kept(_suite);
     d_tests_desc_cut(_suite);
@@ -671,12 +674,12 @@ d_tests_desc_min_stack(
                             "never done (T7)");
     d_tests_desc_converse(_suite,
                           &dj_desc_en,
-                          d_tests_desc_probes,
+                          dj_internal_tests_desc_probes,
                           0);
 
     d_tests_desc_read_back(_suite,
                            &dj_desc_en,
-                           d_tests_desc_said);
+                           dj_internal_tests_desc_said);
 
     return;
 }

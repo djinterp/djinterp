@@ -61,7 +61,7 @@ d_tests_desc_meaning(
     return text;
 }
 
-static const char* const d_tests_desc_stack_words =
+static const char* const dj_internal_tests_desc_stack_words =
     "noun stack\nnoun number\nnoun top\nverb push\nverb pop\nverb hold "
     "past=held\nadj empty\n";
 
@@ -260,7 +260,7 @@ d_tests_desc_utf8(
 
 // sentences with a byte that is not UTF-8 in them: each such byte a mark of
 // its own, where reading stops, quoted as U+FFFD
-static const char* const d_tests_desc_not_utf8[] =
+static const char* const dj_internal_tests_desc_not_utf8[] =
 {
     "pop 2 \x80",                 // a stray continuation byte
     "pop \xC0\xAF 2",             // an overlong '/'
@@ -305,12 +305,12 @@ d_tests_desc_characters(
                             "a byte that is not UTF-8 is a mark of "
                             "its own, quoted as U+FFFD");
 
-    for (i = 0; d_tests_desc_not_utf8[i] != NULL; ++i)
+    for (i = 0; dj_internal_tests_desc_not_utf8[i] != NULL; ++i)
     {
         all = all &&
               (d_desc_read(session,
-                           d_tests_desc_not_utf8[i],
-                           strlen(d_tests_desc_not_utf8[i]),
+                           dj_internal_tests_desc_not_utf8[i],
+                           strlen(dj_internal_tests_desc_not_utf8[i]),
                            &report) == D_DESC_NO_READING) &&
               (strstr(report.message,
                       "\xEF\xBF\xBD") != NULL) &&
@@ -797,7 +797,7 @@ static const struct
 {
     const char* said;
     const char* means;
-} d_tests_desc_readings[] =
+} dj_internal_tests_desc_readings[] =
 {
     { "push 3, 8 and 13",
       "(command (clause push (obj (and 3 8 13))))" },
@@ -1001,8 +1001,8 @@ d_tests_desc_grammar(
     words = d_desc_lexicon_new(&dj_desc_en,
                                "stack");
     (void)d_desc_lexicon_load(words,
-                              d_tests_desc_stack_words,
-                              strlen(d_tests_desc_stack_words),
+                              dj_internal_tests_desc_stack_words,
+                              strlen(dj_internal_tests_desc_stack_words),
                               NULL,
                               0);
     (void)d_desc_use(session,
@@ -1012,14 +1012,15 @@ d_tests_desc_grammar(
                             "sentences read into the intermediate "
                             "form");
 
-    for (i = 0; d_tests_desc_readings[i].said != NULL; ++i)
+    for (i = 0; dj_internal_tests_desc_readings[i].said != NULL; ++i)
     {
-        D_TEST_CHECK_TEXT(_suite,
-                          d_tests_desc_readings[i].said,
-                          d_test_text_cstr(d_tests_desc_meaning(
-                              session,
-                              d_tests_desc_readings[i].said)),
-                          d_test_text_cstr(d_tests_desc_readings[i].means));
+        D_TEST_CHECK_TEXT(
+            _suite,
+            dj_internal_tests_desc_readings[i].said,
+            d_test_text_cstr(d_tests_desc_meaning(
+                                 session,
+                                 dj_internal_tests_desc_readings[i].said)),
+            d_test_text_cstr(dj_internal_tests_desc_readings[i].means));
     }
 
     d_tests_desc_budget(_suite,
@@ -1038,7 +1039,7 @@ static const struct
     const char* text;
     int         line;
     const char* why;
-} d_tests_desc_bad_grammars[] =
+} dj_internal_tests_desc_bad_grammars[] =
 {
     { "s x : a => (b)\n",                 1, "not a category" },
     { "S X : a => (b)\n",                 1, "not a name" },
@@ -1052,7 +1053,7 @@ static const struct
     { "S x : a\n    b => (b\n    c)\nS y : {=} => (b)\n", 4,
       "a lemma slot with no lemma" },
     { NULL, 0, NULL }
-}, d_tests_desc_bad_words[] =
+}, dj_internal_tests_desc_bad_words[] =
 {
     { "noun x gloss=\"unended\n",         1, "an unended quote" },
     { "noun x\nnoun y rank=-1\n",         2, "not a number" },
@@ -1099,19 +1100,19 @@ d_tests_desc_refusals(
                             "a grammar line once misread is refused "
                             "by its line, with why");
 
-    for (size_t i = 0; d_tests_desc_bad_grammars[i].text != NULL; ++i)
+    for (size_t i = 0; dj_internal_tests_desc_bad_grammars[i].text != NULL; ++i)
     {
-        text = d_tests_desc_bad_grammars[i].text;
+        text = dj_internal_tests_desc_bad_grammars[i].text;
         D_TEST_CHECK(_suite,
                      d_desc_grammar(session,
                                     text,
                                     strlen(text),
                                     why,
                                     sizeof(why)) ==
-                     d_tests_desc_bad_grammars[i].line);
+                     dj_internal_tests_desc_bad_grammars[i].line);
         D_TEST_CHECK(_suite,
                      strstr(why,
-                            d_tests_desc_bad_grammars[i].why)
+                            dj_internal_tests_desc_bad_grammars[i].why)
                      != NULL);
     }
 
@@ -1143,19 +1144,19 @@ d_tests_desc_refusals(
                             "a lexicon line once misread is refused "
                             "by its line, with why");
 
-    for (size_t i = 0; d_tests_desc_bad_words[i].text != NULL; ++i)
+    for (size_t i = 0; dj_internal_tests_desc_bad_words[i].text != NULL; ++i)
     {
-        text = d_tests_desc_bad_words[i].text;
+        text = dj_internal_tests_desc_bad_words[i].text;
         D_TEST_CHECK(_suite,
                      d_desc_lexicon_load(words,
                                          text,
                                          strlen(text),
                                          why,
                                          sizeof(why)) ==
-                     d_tests_desc_bad_words[i].line);
+                     dj_internal_tests_desc_bad_words[i].line);
         D_TEST_CHECK(_suite,
                      strstr(why,
-                            d_tests_desc_bad_words[i].why)
+                            dj_internal_tests_desc_bad_words[i].why)
                      != NULL);
     }
 
@@ -1215,7 +1216,7 @@ d_tests_desc_refusals(
 // constructions that tie with core's, made for the rules to part: "push 5"
 // read flat, ranked before core's; "push the zork" read with no new word, at
 // what the new word costs
-static const char* const d_tests_desc_tie_grammar =
+static const char* const dj_internal_tests_desc_tie_grammar =
     "S zz.flat read rank=-1 : push {number}  => (statement (flat $1))\n"
     "S zz.zork read cost=1  : push the zork  => (statement (zork))\n";
 
@@ -1816,8 +1817,8 @@ d_tests_desc_tie_session(
          ( (d_desc_use(session,
                        _words) != 0) ||
            (d_desc_grammar(session,
-                           d_tests_desc_tie_grammar,
-                           strlen(d_tests_desc_tie_grammar),
+                           dj_internal_tests_desc_tie_grammar,
+                           strlen(dj_internal_tests_desc_tie_grammar),
                            NULL,
                            0u) != 0) ) )
     {
@@ -1922,8 +1923,8 @@ d_tests_desc_ties(
 
     if ( (words == NULL) ||
          (d_desc_lexicon_load(words,
-                              d_tests_desc_stack_words,
-                              strlen(d_tests_desc_stack_words),
+                              dj_internal_tests_desc_stack_words,
+                              strlen(dj_internal_tests_desc_stack_words),
                               NULL,
                               0) != 0) )
     {

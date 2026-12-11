@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/desc/desc_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "./desc_tests.h"  // corresponding header
 
@@ -197,7 +197,7 @@ d_tests_desc_end(
 }
 
 // the collecting machine, every operation present
-static const struct dj_desc_machine d_tests_desc_machine =
+static const struct dj_desc_machine dj_internal_tests_desc_machine =
 {
     d_tests_desc_begin,
     d_tests_desc_collect,
@@ -208,13 +208,13 @@ static const struct dj_desc_machine d_tests_desc_machine =
 };
 
 // a machine with facts only, so text arrives as a fact
-static const struct dj_desc_machine d_tests_desc_facts_only =
+static const struct dj_desc_machine dj_internal_tests_desc_facts_only =
 {
     NULL, d_tests_desc_collect, NULL, NULL, NULL, NULL
 };
 
 // a machine with no operation at all
-static const struct dj_desc_machine d_tests_desc_empty =
+static const struct dj_desc_machine dj_internal_tests_desc_empty =
 {
     NULL, NULL, NULL, NULL, NULL, NULL
 };
@@ -243,7 +243,7 @@ d_tests_desc_wants(
            0,
            sizeof(collector));
     d_desc_sink_init(&sink,
-                     &d_tests_desc_machine,
+                     &dj_internal_tests_desc_machine,
                      &collector);
 
     for (uint32_t layer = 0u; layer < (uint32_t)D_DESC_LAYER_COUNT; ++layer)
@@ -305,7 +305,7 @@ d_tests_desc_fact(
            0,
            sizeof(collector));
     d_desc_sink_init(&sink,
-                     &d_tests_desc_machine,
+                     &dj_internal_tests_desc_machine,
                      &collector);
 
     D_TEST_CHECK(_suite,
@@ -369,7 +369,7 @@ d_tests_desc_filters(
            0,
            sizeof(collector));
     d_desc_sink_init(&sink,
-                     &d_tests_desc_machine,
+                     &dj_internal_tests_desc_machine,
                      &collector);
     sink.layers     = (uint32_t)1u << D_DESC_LAYER_STATE;
     sink.importance = 1u;
@@ -430,7 +430,7 @@ d_tests_desc_stop(
            sizeof(collector));
     collector.stop_at = 2u;
     d_desc_sink_init(&sink,
-                     &d_tests_desc_machine,
+                     &dj_internal_tests_desc_machine,
                      &collector);
 
     D_TEST_CHECK(_suite,
@@ -606,7 +606,7 @@ d_tests_desc_nesting(
            0,
            sizeof(collector));
     d_desc_sink_init(&sink,
-                     &d_tests_desc_machine,
+                     &dj_internal_tests_desc_machine,
                      &collector);
     sink.max_depth = 2u;
 
@@ -692,7 +692,7 @@ d_tests_desc_levels(
            0,
            sizeof(collector));
     d_desc_sink_init(&sink,
-                     &d_tests_desc_machine,
+                     &dj_internal_tests_desc_machine,
                      &collector);
     sink.layers &= ~((uint32_t)1u << D_DESC_LAYER_CONTENTS);
 
@@ -707,7 +707,7 @@ d_tests_desc_levels(
                  sink.stopped == 0u);
 
     d_desc_sink_init(&sink,
-                     &d_tests_desc_machine,
+                     &dj_internal_tests_desc_machine,
                      &collector);
     collector.stop_enter = 1u;
 
@@ -749,7 +749,7 @@ d_tests_desc_text(
            0,
            sizeof(collector));
     d_desc_sink_init(&sink,
-                     &d_tests_desc_machine,
+                     &dj_internal_tests_desc_machine,
                      &collector);
 
     D_TEST_CHECK(_suite,
@@ -764,7 +764,7 @@ d_tests_desc_text(
                  collector.count == 0u);
 
     d_desc_sink_init(&sink,
-                     &d_tests_desc_facts_only,
+                     &dj_internal_tests_desc_facts_only,
                      &collector);
     D_TEST_CHECK(_suite,
                  d_desc_text(&sink,
@@ -788,7 +788,7 @@ d_tests_desc_text(
            0,
            sizeof(collector));
     d_desc_sink_init(&sink,
-                     &d_tests_desc_machine,
+                     &dj_internal_tests_desc_machine,
                      &collector);
     sink.layers = (uint32_t)1u << D_DESC_LAYER_STATE;
     D_TEST_CHECK(_suite,
@@ -831,7 +831,7 @@ d_tests_desc_run(
            0,
            sizeof(collector));
     d_desc_sink_init(&sink,
-                     &d_tests_desc_machine,
+                     &dj_internal_tests_desc_machine,
                      &collector);
 
     D_TEST_CHECK(_suite,
@@ -848,7 +848,7 @@ d_tests_desc_run(
            sizeof(collector));
     collector.stop_begin = 1u;
     d_desc_sink_init(&sink,
-                     &d_tests_desc_machine,
+                     &dj_internal_tests_desc_machine,
                      &collector);
     D_TEST_CHECK(_suite,
                  d_desc_run(&sink,
@@ -872,7 +872,7 @@ d_tests_desc_run(
            0,
            sizeof(collector));
     d_desc_sink_init(&sink,
-                     &d_tests_desc_machine,
+                     &dj_internal_tests_desc_machine,
                      &collector);
     D_TEST_CHECK(_suite,
                  d_desc_run_text(&sink,
@@ -888,7 +888,7 @@ d_tests_desc_run(
            0,
            sizeof(collector));
     d_desc_sink_init(&sink,
-                     &d_tests_desc_facts_only,
+                     &dj_internal_tests_desc_facts_only,
                      &collector);
     D_TEST_CHECK(_suite,
                  d_desc_run_text(&sink,
@@ -923,7 +923,7 @@ d_tests_desc_no_ops(
                             "a machine with no operations");
     loop.holds = &loop;
     d_desc_sink_init(&sink,
-                     &d_tests_desc_empty,
+                     &dj_internal_tests_desc_empty,
                      NULL);
 
     D_TEST_CHECK(_suite,

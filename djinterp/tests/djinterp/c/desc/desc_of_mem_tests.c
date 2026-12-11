@@ -89,7 +89,7 @@ d_tests_of_release(
 }
 
 // the suite's source's table, laid out as the suite's knobs say
-static const struct dj_mem_source_vtable d_tests_of_vtable =
+static const struct dj_mem_source_vtable dj_internal_tests_of_vtable =
 {
     d_tests_of_allocate,
     d_tests_of_release
@@ -115,7 +115,7 @@ d_tests_of_source(void)
 {
     struct dj_mem_source source = { 0 };
 
-    source.vtable  = &d_tests_of_vtable;
+    source.vtable  = &dj_internal_tests_of_vtable;
     source.context = NULL;
 
     return source;

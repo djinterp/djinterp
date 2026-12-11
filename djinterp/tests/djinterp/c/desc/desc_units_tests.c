@@ -85,7 +85,7 @@ struct dj_tests_shelf
 #define D_TESTS_SHELF_OLD  (1u << 5)
 
 // each field's reads since the last reset
-static unsigned d_tests_shelf_reads[D_TESTS_SHELF_FIELDS];
+static unsigned dj_internal_tests_shelf_reads[D_TESTS_SHELF_FIELDS];
 
 /**
  * @brief The shelf's plan: it reads only values, each when its ring is in
@@ -141,7 +141,7 @@ d_tests_shelf_read(
 
     if (_field < D_TESTS_SHELF_FIELDS)
     {
-        ++d_tests_shelf_reads[_field];
+        ++dj_internal_tests_shelf_reads[_field];
     }
 
     switch (_field)
@@ -252,7 +252,7 @@ static const struct dj_desc_op dj_internal_tests_ops_holds[] =
 #endif
 
 // the units, each only where the build has its ring and layer
-static const struct dj_desc_unit d_tests_shelf_units[] =
+static const struct dj_desc_unit dj_internal_tests_shelf_units[] =
 {
 #if D_DESC_BUILT(LINE, STATE)
     D_DESC_UNIT(D_DESC_RING_LINE,
@@ -361,7 +361,7 @@ static const struct dj_desc_unit d_tests_shelf_units[] =
 
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
 // the field list
-static const struct dj_desc_field d_tests_shelf_fields[] =
+static const struct dj_desc_field dj_internal_tests_shelf_fields[] =
 {
     D_DESC_FIELD("book_count",
                  "books",
@@ -392,8 +392,8 @@ static const struct dj_desc_type dj_desc_type_dj_tests_shelf =
 {
     "shelf",
     "shelf",
-    D_DESC_UNITS_TABLE(d_tests_shelf_units),
-    D_DESC_FIELDS_TABLE(d_tests_shelf_fields),
+    D_DESC_UNITS_TABLE(dj_internal_tests_shelf_units),
+    D_DESC_FIELDS_TABLE(dj_internal_tests_shelf_fields),
     d_tests_shelf_plan,
     d_tests_shelf_read,
     d_tests_shelf_contents
@@ -457,9 +457,9 @@ d_tests_shelf_say(
 {
     struct dj_desc_buffer buffer = { 0 };
 
-    memset(d_tests_shelf_reads,
+    memset(dj_internal_tests_shelf_reads,
            0,
-           sizeof(d_tests_shelf_reads));
+           sizeof(dj_internal_tests_shelf_reads));
     d_desc_buffer_init(&buffer,
                        _text,
                        _capacity);
@@ -739,7 +739,7 @@ d_tests_desc_units_layers(
                         "2.5 kilograms. It holds at most 8 "
                         "books.") == 0);
     D_TEST_CHECK(_suite,
-                 d_tests_shelf_reads[D_TESTS_SHELF_CAPACITY] == 0u);
+                 dj_internal_tests_shelf_reads[D_TESTS_SHELF_CAPACITY] == 0u);
 
     (void)d_tests_shelf_say(&shelf,
                             D_DESC_RING_LINE,
@@ -750,9 +750,10 @@ d_tests_desc_units_layers(
     D_TEST_CHECK(_suite,
                  strcmp(text,
                         D_TESTS_A "shelf") == 0);
-    D_TEST_CHECK(_suite,
-                 ( (d_tests_shelf_reads[D_TESTS_SHELF_BOOKS] == 0u) &&
-                   (d_tests_shelf_reads[D_TESTS_SHELF_WEIGHT] == 0u) ));
+    D_TEST_CHECK(
+        _suite,
+        ( (dj_internal_tests_shelf_reads[D_TESTS_SHELF_BOOKS] == 0u) &&
+          (dj_internal_tests_shelf_reads[D_TESTS_SHELF_WEIGHT] == 0u) ));
     (void)d_tests_shelf_say(&shelf,
                             D_DESC_RING_SENTENCE,
                             (uint32_t)1u << D_DESC_LAYER_STATE,
@@ -769,10 +770,11 @@ d_tests_desc_units_layers(
                             0u,
                             text,
                             sizeof(text));
-    D_TEST_CHECK(_suite,
-                 ( (d_tests_shelf_reads[D_TESTS_SHELF_CAPACITY] == 1u) &&
-                   (d_tests_shelf_reads[D_TESTS_SHELF_WEIGHT] == 1u) &&
-                   (d_tests_shelf_reads[D_TESTS_SHELF_BOOKS] == 1u) ));
+    D_TEST_CHECK(
+        _suite,
+        ( (dj_internal_tests_shelf_reads[D_TESTS_SHELF_CAPACITY] == 1u) &&
+          (dj_internal_tests_shelf_reads[D_TESTS_SHELF_WEIGHT] == 1u) &&
+          (dj_internal_tests_shelf_reads[D_TESTS_SHELF_BOOKS] == 1u) ));
 #else
     (void)_suite;
 #endif
@@ -985,7 +987,7 @@ d_tests_desc_keep_end(
     return;
 }
 
-static const struct dj_desc_machine d_tests_desc_keeping =
+static const struct dj_desc_machine dj_internal_tests_desc_keeping =
 {
     d_tests_desc_keep_begin, d_tests_desc_keep_fact, NULL, NULL, NULL,
     d_tests_desc_keep_end
@@ -1022,7 +1024,7 @@ d_tests_desc_units_facts(
            0,
            sizeof(keep));
     d_desc_sink_init(&sink,
-                     &d_tests_desc_keeping,
+                     &dj_internal_tests_desc_keeping,
                      &keep);
     D_TEST_CHECK(_suite,
                  d_desc_run_facts(&sink,
@@ -1051,28 +1053,29 @@ d_tests_desc_units_facts(
     memset(&keep,
            0,
            sizeof(keep));
-    memset(d_tests_shelf_reads,
+    memset(dj_internal_tests_shelf_reads,
            0,
-           sizeof(d_tests_shelf_reads));
+           sizeof(dj_internal_tests_shelf_reads));
     d_desc_sink_init(&sink,
-                     &d_tests_desc_keeping,
+                     &dj_internal_tests_desc_keeping,
                      &keep);
     sink.layers = (uint32_t)1u << D_DESC_LAYER_STATE;
     D_TEST_CHECK(_suite,
                  d_desc_facts(D_DESC_OF(dj_tests_shelf),
                               &shelf,
                               &sink) == 0);
-    D_TEST_CHECK(_suite,
-                 ( (keep.count == 1u) &&
-                   (d_tests_shelf_reads[D_TESTS_SHELF_WEIGHT] == 0u) &&
-                   (d_tests_shelf_reads[D_TESTS_SHELF_FIRST] == 0u) ));
+    D_TEST_CHECK(
+        _suite,
+        ( (keep.count == 1u) &&
+          (dj_internal_tests_shelf_reads[D_TESTS_SHELF_WEIGHT] == 0u) &&
+          (dj_internal_tests_shelf_reads[D_TESTS_SHELF_FIRST] == 0u) ));
 
     memset(&keep,
            0,
            sizeof(keep));
     keep.stop_at = 2u;
     d_desc_sink_init(&sink,
-                     &d_tests_desc_keeping,
+                     &dj_internal_tests_desc_keeping,
                      &keep);
     D_TEST_CHECK(_suite,
                  d_desc_facts(D_DESC_OF(dj_tests_shelf),

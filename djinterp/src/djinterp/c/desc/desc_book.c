@@ -276,6 +276,8 @@ d_internal_desc_book_why(
                        _what,
                        (_name != NULL) ? _name : "");
     }
+
+    return;
 }
 
 
@@ -1388,6 +1390,8 @@ d_internal_desc_book_name(
                    16u - count,
                    "%lu",
                    (unsigned long)_row + 1ul);
+
+    return;
 }
 
 /**
@@ -1639,6 +1643,8 @@ d_internal_desc_book_row_free(
     free(_row->cells);
     free(_row->attributes);
     free(_row->xml);
+
+    return;
 }
 
 /**
@@ -2076,6 +2082,8 @@ d_internal_desc_book_tab_free(
     free(_tab->tail);
     free(_tab->name);
     free(_tab);
+
+    return;
 }
 
 /*
@@ -2113,6 +2121,8 @@ d_desc_book_free(
     free(_book->entries);
     free(_book->arena);
     free(_book);
+
+    return;
 }
 
 /**

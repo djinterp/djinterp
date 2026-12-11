@@ -93,6 +93,7 @@ main(
         {
             continue;
         }
+
         std::printf("> %s\n",
                     line.c_str());
         (void)session.run(line,

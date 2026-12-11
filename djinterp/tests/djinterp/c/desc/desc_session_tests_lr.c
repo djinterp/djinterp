@@ -31,7 +31,7 @@
 // "push 5 on 6" reads two ways: 5 on 6 pushed, or 5 pushed on 6; and "drop
 // very good" two more, very left out or said. Z has no construction, so
 // t.pop can never be read
-static const char* const d_tests_desc_lr_grammar[] =
+static const char* const dj_internal_tests_desc_lr_grammar[] =
 {
     "S t.a    : push {N}       => (statement (a $1))",
     "S t.b    : push {N} {P}   => (statement (b $1 $2))",
@@ -474,7 +474,7 @@ d_tests_desc_lr(
 {
     struct dj_desc_language   small = dj_desc_en;
 
-    small.grammar = d_tests_desc_lr_grammar;
+    small.grammar = dj_internal_tests_desc_lr_grammar;
     d_tests_desc_lr_undeclared(_suite,
                                &small);
     d_tests_desc_lr_declared(_suite,

@@ -82,10 +82,22 @@ template<typename L,
          typename D>
 inline constexpr bool has_dimension_v = has_dimension<L, D>::value;
 
-    #define D_INTERNAL_DESC_LANGUAGE           language
-    #define D_INTERNAL_DESC_REQUIRES(_cond)    requires (_cond)
+#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+
+// D_INTERNAL_DESC_LANGUAGE
+//   macro: what a language parameter is: the concept language where C++20
+// has concepts, typename before it.
+#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+    #define D_INTERNAL_DESC_LANGUAGE language
 #else
-    #define D_INTERNAL_DESC_LANGUAGE         typename
+    #define D_INTERNAL_DESC_LANGUAGE typename
+#endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
+
+// D_INTERNAL_DESC_REQUIRES
+//   macro: a requires clause where C++20 has them; nothing before it.
+#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+    #define D_INTERNAL_DESC_REQUIRES(_cond) requires (_cond)
+#else
     #define D_INTERNAL_DESC_REQUIRES(_cond)
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 

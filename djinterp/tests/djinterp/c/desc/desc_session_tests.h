@@ -21,97 +21,118 @@
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
-/*
-d_tests_desc
-  section: the engine, under desc's module, each test in the block of the
-header it tests.
-*/
-void d_tests_desc(
+/**
+ * @brief Adds the engine, under desc's module, each test in the block of the
+ *        header it tests.
+ *
+ * @param[in,out] _suite  the suite.
+ */
+void
+d_tests_desc(
     struct dj_test_suite* _suite
 );
 
-/*
-d_tests_desc_data
-  section: desc's data, as desc_gen makes it and the engine reads it:
-the feature layout, features by name, forms by rules, live words, the pack.
-*/
-void d_tests_desc_data(
+/**
+ * @brief Adds desc's data, as desc_gen makes it and the engine reads it: the
+ *        feature layout, features by name, forms by rules, live words, the
+ *        pack.
+ *
+ * @param[in,out] _suite  the suite.
+ */
+void
+d_tests_desc_data(
     struct dj_test_suite* _suite
 );
 
-/*
-d_tests_desc_lr
-  section: desc's frontend to parsegen (desc_lr.h): a small grammar's
-conflicts found and declared, lines' findings, and English's core grammar
-with every conflict of its tables declared.
-*/
-void d_tests_desc_lr(
+/**
+ * @brief Adds desc's frontend to parsegen (desc_lr.h): a small grammar's
+ *        conflicts found and declared, lines' findings, and English's core
+ *        grammar with every conflict of its tables declared.
+ *
+ * @param[in,out] _suite  the suite.
+ */
+void
+d_tests_desc_lr(
     struct dj_test_suite* _suite
 );
 
-/*
-d_tests_desc_glr
-  section: step 5's parser (desc_glr.c): a session reads with it, or with
-the chart reader it replaced, kept as its oracle; the two read alike; a
-filler word left out at a cost (DS6 A), never read as a new word (DS7 A);
-a category that reads no words, and one that begins with itself, read by
-the parser; where nothing reads, the parser's own message (DS8 A, DS9 C);
-and a slip said back as it would be written (L22 A).
-*/
-void d_tests_desc_glr(
+/**
+ * @brief Adds step 5's parser (desc_glr.c): a session reads with it, or with
+ *        the chart reader it replaced, kept as its oracle; the two read alike;
+ *        a filler word left out at a cost (DS6 A), never read as a new word
+ *        (DS7 A); a category that reads no words, and one that begins with
+ *        itself, read by the parser; where nothing reads, the parser's own
+ *        message (DS8 A, DS9 C); and a slip said back as it would be written
+ *        (L22 A).
+ *
+ * @param[in,out] _suite  the suite.
+ */
+void
+d_tests_desc_glr(
     struct dj_test_suite* _suite
 );
 
-/*
-d_tests_desc_calc
-  section: sums in sentences (desc_calc.h, the parser plan's step 6): a sum
-read where a number stands, by the parser and the chart reader alike; its
-value worked out exactly; said without leaning on which operator binds
-first, or in the written style; and read back as itself.
-*/
-void d_tests_desc_calc(
+/**
+ * @brief Adds sums in sentences (desc_calc.h, the parser plan's step 6): a sum
+ *        read where a number stands, by the parser and the chart reader alike;
+ *        its value worked out exactly; said without leaning on which operator
+ *        binds first, or in the written style; and read back as itself.
+ *
+ * @param[in,out] _suite  the suite.
+ */
+void
+d_tests_desc_calc(
     struct dj_test_suite* _suite
 );
 
-/*
-d_tests_desc_packs
-  section: packs (desc_pack.h, the parser plan's step 7): one loaded, read,
-held and unloaded; load order; a pack's text held to its spec and limits;
-its refusals; stamps and checks; and scoped senses (L21 A).
-*/
-void d_tests_desc_packs(
+/**
+ * @brief Adds packs (desc_pack.h, the parser plan's step 7): one loaded, read,
+ *        held and unloaded; load order; a pack's text held to its spec and
+ *        limits; its refusals; stamps and checks; and scoped senses (L21 A).
+ *
+ * @param[in,out] _suite  the suite.
+ */
+void
+d_tests_desc_packs(
     struct dj_test_suite* _suite
 );
 
-/*
-d_tests_desc_frames
-  section: verb frames (desc_frames.c, the parser plan's step 8): a verb's
-frame= fields, adjunct lines, readings held to frames and why one is not, a
-relative clause's verb and its phrases, roles written as frames mark them,
-the lookups a session keeps, and the stack's frames.
-*/
-void d_tests_desc_frames(
+/**
+ * @brief Adds verb frames (desc_frames.c, the parser plan's step 8): a verb's
+ *        frame= fields, adjunct lines, readings held to frames and why one is
+ *        not, a relative clause's verb and its phrases, roles written as frames
+ *        mark them, the lookups a session keeps, and the stack's frames.
+ *
+ * @param[in,out] _suite  the suite.
+ */
+void
+d_tests_desc_frames(
     struct dj_test_suite* _suite
 );
 
-/*
-d_tests_desc_elicit
-  section: the word form (desc_elicit.h, the parser plan's step 8): its
-questions read and refused, a verb's frames, phrases, roles and forms, a
-noun's plural, flags and sense, an adjective's and an adverb's questions,
-answers refused, the check, and the line, corpus and review row it gives.
-*/
-void d_tests_desc_elicit(
+/**
+ * @brief Adds the word form (desc_elicit.h, the parser plan's step 8): its
+ *        questions read and refused, a verb's frames, phrases, roles and forms,
+ *        a noun's plural, flags and sense, an adjective's and an adverb's
+ *        questions, answers refused, the check, and the line, corpus and review
+ *        row it gives.
+ *
+ * @param[in,out] _suite  the suite.
+ */
+void
+d_tests_desc_elicit(
     struct dj_test_suite* _suite
 );
 
-/*
-d_tests_desc_min_stack
-  section: a min_stack in words (container/stack/min_stack_desc.h): its
-commands, questions and descriptions, its refusals and suggestions, echo,
-and every reply read back; call it after d_tests_desc.
-*/
-void d_tests_desc_min_stack(
+/**
+ * @brief Adds a min_stack in words (container/stack/min_stack_desc.h): its
+ *        commands, questions and descriptions, its refusals and suggestions,
+ *        echo, and every reply read back; call it after d_tests_desc.
+ *
+ * @param[in,out] _suite  the suite.
+ */
+void
+d_tests_desc_min_stack(
     struct dj_test_suite* _suite
 );
 

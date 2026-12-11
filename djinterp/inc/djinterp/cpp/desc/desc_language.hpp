@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_language.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -359,13 +359,17 @@ NS_END  // internal
 //------------------------------------------------------------------------------
 // D_INTERNAL_DESC_CPP_TRY
 //   macro: opens a hook's body where exceptions are on: a try block.
+#if D_ENV_CPP98_HAS_EXCEPTION
+    #define D_INTERNAL_DESC_CPP_TRY try {
+#else
+    #define D_INTERNAL_DESC_CPP_TRY
+#endif  // D_ENV_CPP98_HAS_EXCEPTION
+
 // D_INTERNAL_DESC_CPP_CATCH
 //   macro: closes it: anything thrown is caught, and _x answers instead.
 #if D_ENV_CPP98_HAS_EXCEPTION
-    #define D_INTERNAL_DESC_CPP_TRY         try {
-    #define D_INTERNAL_DESC_CPP_CATCH(_x)   } catch (...) { _x; }
+    #define D_INTERNAL_DESC_CPP_CATCH(_x) } catch (...) { _x; }
 #else
-    #define D_INTERNAL_DESC_CPP_TRY
     #define D_INTERNAL_DESC_CPP_CATCH(_x)
 #endif  // D_ENV_CPP98_HAS_EXCEPTION
 

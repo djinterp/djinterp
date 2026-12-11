@@ -389,7 +389,7 @@ TABLE OF CONTENTS
 
 // 1.4    The style's defaults
 //------------------------------------------------------------------------------
-//   What d_desc_style_init gives a session's style (desc_style.h), which
+//   what d_desc_style_init gives a session's style (desc_style.h), which
 // the session may change at run time. The values are desc_style.h's
 // constants, given here by number.
 

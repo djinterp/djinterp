@@ -142,7 +142,7 @@ extern const struct dj_desc_type dj_desc_type_dj_file_notice;
 //==============================================================================
 // 2.  RECORDS
 //==============================================================================
-// Each described type as its describer knows it, as memory's are
+// each described type as its describer knows it, as memory's are
 // (mem_desc.h): the type's fields, in its order, under the same knobs.
 // Every field of each is read.
 

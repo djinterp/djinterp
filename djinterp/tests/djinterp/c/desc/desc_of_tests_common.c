@@ -73,7 +73,7 @@ d_tests_of_keep_enter(
     return 0;
 }
 
-static const struct dj_desc_machine d_tests_of_keeping =
+static const struct dj_desc_machine dj_internal_tests_of_keeping =
 {
     NULL, d_tests_of_keep_fact, d_tests_of_keep_enter, NULL, NULL, NULL
 };
@@ -95,7 +95,7 @@ d_tests_of_facts(
            0,
            sizeof(*_keep));
     d_desc_sink_init(&sink,
-                     &d_tests_of_keeping,
+                     &dj_internal_tests_of_keeping,
                      _keep);
 
     return d_desc_facts(_type,
