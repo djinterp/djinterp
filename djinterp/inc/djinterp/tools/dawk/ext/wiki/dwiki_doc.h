@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/tools/dawk/ext/wiki/dwiki_doc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-*                                                            revised: 2026.10.19
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*

@@ -13,7 +13,7 @@
 * path:      /src/djinterp/tools/dawk/ext/wiki/dhost_wiki.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/wiki/dhost_wiki.h"  // corresponding header
 // std

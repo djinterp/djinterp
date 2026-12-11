@@ -12,7 +12,7 @@
 * path:      /src/djinterp/tools/dawk/ext/git/dgit_file.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "./dgit_internal.h"  // corresponding header
 // std

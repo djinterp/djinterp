@@ -26,7 +26,7 @@
 * path:      /src/djinterp/tools/dawk/ext/make/dmake_nmake.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.21
-*                                                            revised: 2026.10.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "./dmake_internal.h"  // corresponding header
 // std

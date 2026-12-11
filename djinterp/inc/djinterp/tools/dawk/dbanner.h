@@ -34,7 +34,7 @@
 * path:      /inc/djinterp/tools/dawk/dbanner.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.09.20
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*

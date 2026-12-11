@@ -23,7 +23,7 @@
 * path:      /src/djinterp/tools/dawk/ext/wiki/dwiki_markdown.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // std
 #include <stdlib.h>  // malloc, realloc, free

@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/tools/dawk/test_dsettings.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dsettings.h"  // corresponding header
 // std

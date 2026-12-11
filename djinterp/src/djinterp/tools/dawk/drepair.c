@@ -12,7 +12,7 @@
 * path:      /src/djinterp/tools/dawk/drepair.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.16
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/drepair.h"  // corresponding header
 // std

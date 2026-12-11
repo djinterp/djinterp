@@ -33,7 +33,7 @@
 * path:      /src/djinterp/tools/dawk/ext/wiki/dwiki_mediawiki.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 // std
 #include <stdio.h>   // snprintf

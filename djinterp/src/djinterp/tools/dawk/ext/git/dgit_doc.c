@@ -16,7 +16,7 @@
 * path:      /src/djinterp/tools/dawk/ext/git/dgit_doc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_doc.h"  // corresponding header
 // std

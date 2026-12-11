@@ -16,7 +16,7 @@
 * path:      /src/djinterp/tools/dawk/dtree.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dtree.h"  // corresponding header
 // std

@@ -18,7 +18,7 @@
 * path:      /tests/dawk/rules.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../inc/djinterp/tools/dawk/ext/check/dext_c.h"    // d_ext_c_build
 // djinterp

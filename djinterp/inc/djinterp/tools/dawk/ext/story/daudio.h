@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/tools/dawk/ext/story/daudio.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*

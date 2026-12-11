@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/tools/dawk/ext/check/dtoken_node.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.09.23
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*

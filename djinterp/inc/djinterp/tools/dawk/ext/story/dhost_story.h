@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/tools/dawk/ext/story/dhost_story.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
