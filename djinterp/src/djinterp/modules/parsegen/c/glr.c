@@ -28,7 +28,7 @@
 * path:      /src/djinterp/modules/parsegen/c/glr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/glr.h"  // corresponding header
 // std
@@ -524,8 +524,10 @@ d_parsegen_glr_internal_value_digest(
     uint64_t digest = 0x84222325CBF29CE4ULL;
 
     // FNV-1a over the value's bytes
-    for (uint32_t at = 0u; ( (_value != NULL) &&
-                             (at < _glr->value_size) ); at++)
+    for (uint32_t at = 0u;
+         ( (_value != NULL) &&
+           (at < _glr->value_size) );
+         at++)
     {
         digest = (digest ^ _value[at]) * 1099511628211ULL;
     }
@@ -874,8 +876,10 @@ d_parsegen_glr_internal_family(
     const uint32_t first = _glr->children.count;
 
     // the children, stored
-    for (uint32_t at = 0u; ( (made != D_INTERNAL_GLR_NONE) &&
-                             (at < _count) ); at++)
+    for (uint32_t at = 0u;
+         ( (made != D_INTERNAL_GLR_NONE) &&
+           (at < _count) );
+         at++)
     {
         const uint32_t slot = d_parsegen_glr_internal_push(_glr,
                                                            &_glr->children);
@@ -2899,7 +2903,8 @@ d_parsegen_glr_internal_seal(
         uint32_t                              found = 0u;
 
         // the node's families, by their chain
-        for (uint32_t f = n->first_family; f != D_INTERNAL_GLR_NONE;
+        for (uint32_t f = n->first_family;
+             f != D_INTERNAL_GLR_NONE;
              f = D_INTERNAL_GLR_FAMILY(_glr, f).next)
         {
             items[found++] = f;

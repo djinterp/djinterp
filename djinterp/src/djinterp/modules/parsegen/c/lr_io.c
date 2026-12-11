@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/parsegen/c/lr_io.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/lr.h"  // corresponding header
 // std
@@ -686,8 +686,10 @@ d_parsegen_lr_io_internal_automaton(
         2u * _tables->goto_index[s]);
 
     // the byte map, where the tables read bytes
-    for (uint32_t at = 0u; ( (_tables->bytemap != NULL) &&
-                             (at < 256u) ); at++)
+    for (uint32_t at = 0u;
+         ( (_tables->bytemap != NULL) &&
+           (at < 256u) );
+         at++)
     {
         d_parsegen_lr_io_internal_w32(_bytes,
                                       _tables->bytemap[at]);

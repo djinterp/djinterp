@@ -24,7 +24,7 @@
 * path:      /src/djinterp/modules/parsegen/c/lr_example.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/lr.h"  // corresponding header
 // std
@@ -282,8 +282,9 @@ d_parsegen_ex_internal_shortest(
             uint32_t total = 0u;
 
             // the sum of its symbols' shortest lengths, capped at infinity
-            for (uint32_t at = 0u; at < d_parsegen_tables_rhs_length(t,
-                                                                     p);
+            for (uint32_t at = 0u;
+                 at < d_parsegen_tables_rhs_length(t,
+                                                   p);
                  at++)
             {
                 total += _ex->min_length[d_parsegen_ex_internal_rhs(t,
@@ -342,8 +343,9 @@ d_parsegen_ex_internal_lead_one(
                                     : D_INTERNAL_EX_INFINITE );
 
         // the symbols after it, at their shortest
-        for (uint32_t rest = at + 1u; ( (rest < length) &&
-                                        (total < D_INTERNAL_EX_INFINITE) );
+        for (uint32_t rest = at + 1u;
+             ( (rest < length) &&
+               (total < D_INTERNAL_EX_INFINITE) );
              rest++)
         {
             total += _ex->min_length[d_parsegen_ex_internal_rhs(t,
@@ -557,8 +559,9 @@ d_parsegen_ex_internal_first(
                 &_ex->first[t->production_lhs[p] - t->terminal_count];
 
             // the right side's FIRST, while every symbol before can be empty
-            for (uint32_t at = 0u; at < d_parsegen_tables_rhs_length(t,
-                                                                     p);
+            for (uint32_t at = 0u;
+                 at < d_parsegen_tables_rhs_length(t,
+                                                   p);
                  at++)
             {
                 const uint32_t s = d_parsegen_ex_internal_rhs(t,
@@ -1133,7 +1136,8 @@ d_parsegen_ex_internal_prefix(
     uint32_t length = 0u;
 
     // the path's length, from the goal back to a start
-    for (uint32_t at = _nodes->count - 1u; at != D_PARSEGEN_LR_NONE;
+    for (uint32_t at = _nodes->count - 1u;
+         at != D_PARSEGEN_LR_NONE;
          at = nodes[at].parent)
     {
         length++;
@@ -1271,7 +1275,8 @@ d_parsegen_ex_internal_unwind(
     uint32_t at = _goal;
 
     // each step back: a move to the same place's next opens a level
-    for (uint32_t next = nodes[at].parent; next != D_PARSEGEN_LR_NONE;
+    for (uint32_t next = nodes[at].parent;
+         next != D_PARSEGEN_LR_NONE;
          at = next, next = nodes[next].parent)
     {
         const uint32_t p = _ex->item_production[nodes[at].item];
@@ -2170,8 +2175,10 @@ d_parsegen_ex_internal_reach(
     *slot = _top;
 
     // each stack reached, each reduction from it, up to the cap
-    for (uint32_t at = 0u; ( (at < _out->count) &&
-                             (_out->count < D_INTERNAL_EX_MAX_REDUCED) ); at++)
+    for (uint32_t at = 0u;
+         ( (at < _out->count) &&
+           (_out->count < D_INTERNAL_EX_MAX_REDUCED) );
+         at++)
     {
         const uint32_t state =
             d_parsegen_ex_internal_at(_ex,
@@ -2341,8 +2348,10 @@ d_parsegen_ex_internal_complete(
         uint32_t best = D_PARSEGEN_LR_NONE;
 
         // a single cell in an accepting state is done
-        for (uint32_t k = 0u; ( (top.depth == 1u) &&
-                                (k < t->start_count) ); k++)
+        for (uint32_t k = 0u;
+             ( (top.depth == 1u) &&
+               (k < t->start_count) );
+             k++)
         {
             if (t->accept_state[k] == top.state)
             {
@@ -2556,8 +2565,10 @@ d_parsegen_ex_internal_advance(
 
     // the state's own moves, terminals then nonterminals, each in the order
     // the tables keep them: the symbols it can move on, and no others
-    for (uint32_t move = 0u; ( (move < moves) &&
-                               (_ex->pairs.count < _ex->budget) ); move++)
+    for (uint32_t move = 0u;
+         ( (move < moves) &&
+           (_ex->pairs.count < _ex->budget) );
+         move++)
     {
         const struct dj_parsegen_action* const action =
             (move < shifts) ? &t->actions[t->action_index[x.state] + move]
@@ -2806,6 +2817,44 @@ d_parsegen_ex_internal_take(
 }
 
 /**
+ * @brief Pushes a prefix's stack, cell by cell, from its first state.
+ *
+ * @param[in,out] _ex      the search.
+ * @param[in]     _prefix  the prefix.
+ * @return the top cell, or D_PARSEGEN_LR_NONE where a cell could not be made.
+ */
+static uint32_t
+d_parsegen_ex_internal_push_prefix(
+    struct dj_parsegen_internal_ex*              _ex,
+    const struct dj_parsegen_internal_ex_prefix* _prefix
+)
+{
+    uint32_t top = d_parsegen_ex_internal_cell(_ex,
+                                               D_PARSEGEN_LR_NONE,
+                                               _prefix->state[0],
+                                               D_PARSEGEN_LR_NONE);
+
+    // the prefix pushed, cell by cell
+    for (uint32_t k = 0u;
+         ( (top != D_PARSEGEN_LR_NONE) &&
+           (k < _prefix->depth) );
+         k++)
+    {
+        const uint32_t leaf = d_parsegen_ex_internal_leaf(_ex,
+                                                          _prefix->symbol[k]);
+
+        top = (leaf != D_PARSEGEN_LR_NONE)
+              ? d_parsegen_ex_internal_cell(_ex,
+                                            top,
+                                            _prefix->state[k + 1u],
+                                            leaf)
+              : D_PARSEGEN_LR_NONE;
+    }
+
+    return top;
+}
+
+/**
  * @brief The unifying search: from the shared prefix, one side takes the first
  *        action and the other the second; both reduce as LR(0) allows and shift
  *        the same symbols until their stacks hold the same states.
@@ -2828,29 +2877,13 @@ d_parsegen_ex_internal_unify(
 )
 {
     struct dj_parsegen_internal_ex_set seen = {0};
-    uint32_t top = d_parsegen_ex_internal_cell(_ex,
-                                               D_PARSEGEN_LR_NONE,
-                                               _prefix->state[0],
-                                               D_PARSEGEN_LR_NONE);
+    const uint32_t                     top  =
+        d_parsegen_ex_internal_push_prefix(_ex,
+                                           _prefix);
 
     memset(&seen,
            0,
            sizeof(seen));
-
-    // the prefix pushed, cell by cell
-    for (uint32_t k = 0u; ( (top != D_PARSEGEN_LR_NONE) &&
-                            (k < _prefix->depth) ); k++)
-    {
-        const uint32_t leaf = d_parsegen_ex_internal_leaf(_ex,
-                                                          _prefix->symbol[k]);
-
-        top = (leaf != D_PARSEGEN_LR_NONE)
-              ? d_parsegen_ex_internal_cell(_ex,
-                                            top,
-                                            _prefix->state[k + 1u],
-                                            leaf)
-              : D_PARSEGEN_LR_NONE;
-    }
 
     const uint32_t a = (top != D_PARSEGEN_LR_NONE)
                        ? d_parsegen_ex_internal_reduce(_ex,
@@ -2888,8 +2921,10 @@ d_parsegen_ex_internal_unify(
     }
 
     // breadth first over pairs, up to the budget
-    for (uint32_t at = 0u; ( (at < _ex->pairs.count) &&
-                             (at < _ex->budget) ); at++)
+    for (uint32_t at = 0u;
+         ( (at < _ex->pairs.count) &&
+           (at < _ex->budget) );
+         at++)
     {
         const struct dj_parsegen_internal_ex_pair pair =
             ((const struct dj_parsegen_internal_ex_pair*)_ex->pairs.data)[at];

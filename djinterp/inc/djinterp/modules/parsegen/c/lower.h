@@ -74,7 +74,7 @@
 * path:      /inc/djinterp/modules/parsegen/c/lower.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -105,8 +105,8 @@ TABLE OF CONTENTS
 #include <stddef.h>               // size_t
 // djinterp
 #include "../../parse/c/diagnostic.h"  // the channel lowering reports through
-#include "./grammar.h"            // the grammars read and written
-#include "./stage.h"              // dj_parsegen_pass_ops
+#include "./grammar.h"                 // the grammars read and written
+#include "./stage.h"                   // dj_parsegen_pass_ops
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, int32_t
 

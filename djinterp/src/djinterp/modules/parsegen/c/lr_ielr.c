@@ -30,7 +30,7 @@
 * path:      /src/djinterp/modules/parsegen/c/lr_ielr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/lr.h"  // corresponding header
 // std
@@ -1373,7 +1373,8 @@ d_parsegen_ielr_internal_process(
 
         // the target's isocores, in the order they were made, until one is
         // compatible
-        for (; found != D_PARSEGEN_LR_NONE;
+        for (;
+             found != D_PARSEGEN_LR_NONE;
              found = ((const uint32_t*)_ielr->iso_next.data)[found])
         {
             if (d_parsegen_ielr_internal_compatible(

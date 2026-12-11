@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/parsegen/c/lr_automaton.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/lr.h"  // corresponding header
 // std
@@ -403,7 +403,8 @@ d_parsegen_lr_internal_state(
                     (_table->capacity - 1u);
 
     // linear probing until a free slot ends the run
-    for (; _table->slots[slot] != D_PARSEGEN_LR_NONE;
+    for (;
+         _table->slots[slot] != D_PARSEGEN_LR_NONE;
          slot = (slot + 1u) & (_table->capacity - 1u))
     {
         const uint32_t        state  = _table->slots[slot];
@@ -1520,9 +1521,11 @@ d_parsegen_lr_internal_lookahead(
     const uint32_t first = low;
 
     // each entry of the state with the item unites its goto's FOLLOW
-    for (; ( (low < _lalr->lookback_count)          &&
-             (_lalr->lookback[low].state == _state) &&
-             (_lalr->lookback[low].item == _item) ); low++)
+    for (;
+         ( (low < _lalr->lookback_count)          &&
+           (_lalr->lookback[low].state == _state) &&
+           (_lalr->lookback[low].item == _item) );
+         low++)
     {
         (void)d_parsegen_termset_unite(
             _out,

@@ -16,7 +16,7 @@
 * path:      /src/djinterp/modules/parsegen/c/abnf_check.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/abnf.h"  // corresponding header
 // std
@@ -294,7 +294,8 @@ d_parsegen_abnf_check_internal_unit(
     // a sequence derives one of its members alone when every other can be empty
     if (n->kind == (uint16_t)D_PARSEGEN_NODE_SEQUENCE)
     {
-        for (int32_t c = n->child; c != D_PARSEGEN_NO_NODE;
+        for (int32_t c = n->child;
+             c != D_PARSEGEN_NO_NODE;
              c = _cycles->g->nodes[c].next)
         {
             if (!d_parsegen_abnf_check_internal_nullable(_cycles,
@@ -339,8 +340,9 @@ d_parsegen_abnf_check_internal_unit(
     }
 
     // every child of what is left can derive the node alone
-    for (int32_t c = n->child; ( (c != D_PARSEGEN_NO_NODE) &&
-                                 (*_depth < _room) );
+    for (int32_t c = n->child;
+         ( (c != D_PARSEGEN_NO_NODE) &&
+           (*_depth < _room) );
          c = _cycles->g->nodes[c].next)
     {
         _stack[(*_depth)++] = c;

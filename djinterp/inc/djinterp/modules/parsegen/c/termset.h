@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/modules/parsegen/c/termset.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -77,7 +77,6 @@ TABLE OF CONTENTS
 #include <stddef.h>      // size_t, NULL
 // djinterp
 #include "./parsegen.h"  // subsystem umbrella
-                         // dj_arena, for sets drawn from an arena
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
 

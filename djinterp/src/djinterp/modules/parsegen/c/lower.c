@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/parsegen/c/lower.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/lower.h"  // corresponding header
 // std
@@ -964,8 +964,10 @@ d_parsegen_lower_internal_repeat_productions(
                     "rng") == 0)
     {
         // each count from the least to the greatest
-        for (uint32_t count = minimum; ( (ok) &&
-                                       (count <= maximum) ); count++)
+        for (uint32_t count = minimum;
+             ( (ok) &&
+             (count <= maximum) );
+             count++)
         {
             ok = d_parsegen_lower_internal_counted(_lower,
                                                    0u,
@@ -1295,8 +1297,10 @@ d_parsegen_lower_internal_bytes(
     int                                  wide  = 0;
 
     // a class's blocks: one is its terminal, more a helper
-    for (uint32_t value = 0u; ( (set != NULL) &&
-                                (value < 256u) ); value++)
+    for (uint32_t value = 0u;
+         ( (set != NULL) &&
+           (value < 256u) );
+         value++)
     {
         // a byte outside the class adds nothing
         if (!d_parse_charset_test(set,
@@ -1799,8 +1803,10 @@ d_parsegen_lower_internal_rules(
     }
 
     // then every rule's alternatives, while the pass is good
-    for (uint32_t index = 0u; ( (index < in->rule_count) &&
-                                (_lower->ok) ); index++)
+    for (uint32_t index = 0u;
+         ( (index < in->rule_count) &&
+           (_lower->ok) );
+         index++)
     {
         const uint32_t mark = _lower->prod_count;
 
@@ -1976,8 +1982,10 @@ d_parsegen_bnf_production(
     int32_t cursor = body->child;
 
     // the choice's member of the index
-    for (uint32_t step = 0u; ( (step < _index) &&
-                               (cursor != D_PARSEGEN_NO_NODE) ); step++)
+    for (uint32_t step = 0u;
+         ( (step < _index) &&
+           (cursor != D_PARSEGEN_NO_NODE) );
+         step++)
     {
         cursor = _lowered->nodes[cursor].next;
     }

@@ -89,7 +89,7 @@
 * path:      /inc/djinterp/modules/parsegen/c/lr.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -159,7 +159,8 @@ TABLE OF CONTENTS
 #include "./stage.h"              // dj_parsegen_family_ops
 #include "./termset.h"            // dj_parsegen_termset
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint16_t, uint32_t, int32_t, uint64_t
+#include "../../../../re_std/c/cstdint/dstdint.h"  // uint16_t, uint32_t,
+                                                   // int32_t, uint64_t
 
 
 // dj_arena

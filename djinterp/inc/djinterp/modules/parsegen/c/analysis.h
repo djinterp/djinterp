@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/modules/parsegen/c/analysis.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -95,12 +95,13 @@ TABLE OF CONTENTS
 #define DJINTERP_C_PARSEGEN_ANALYSIS_H 1
 
 // djinterp
-#include "../../parse/c/charset.h"  // dj_parse_charset, the first-set domain
+#include "../../parse/c/charset.h"     // dj_parse_charset, the first-set domain
 #include "../../parse/c/diagnostic.h"  // the channel analysis reports through
 #include "./grammar.h"                 // the grammar analysis reads
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint16_t, int32_t, uint32_t,
-                                              // uint8_t
+#include "../../../../re_std/c/cstdint/dstdint.h"  // uint16_t, int32_t,
+                                                   // uint32_t, uint8_t
+
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98

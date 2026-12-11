@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/modules/parsegen/c/parsegen.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.13
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -71,9 +71,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../c/djinterp.h"       // framework root
 #include "../config/c/cfg_parsegen.h"  // D_INTERNAL_PARSEGEN_* knobs
-#include "../../parse/c/diagnostic.h"  // D_PARSE_DIAG_DOMAIN_PARSEGEN, the
-                                       // base this subsystem numbers its
-                                       // domains from
+#include "../../parse/c/diagnostic.h"  // D_PARSE_DIAG_DOMAIN_PARSEGEN, the base this subsystem numbers its domains from
 
 
 //==============================================================================

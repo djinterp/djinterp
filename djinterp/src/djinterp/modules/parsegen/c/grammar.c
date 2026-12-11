@@ -7,16 +7,15 @@
 * path:      /src/djinterp/modules/parsegen/c/grammar.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/grammar.h"  // corresponding header
 // std
 #include <stdio.h>   // snprintf
 #include <string.h>  // memset, strcmp
 // djinterp
-#include "../../../../../inc/djinterp/c/dckdint.h"                 // d_ckd_mul
-#include "../../../../../inc/djinterp/modules/parse/c/storage.h"  // d_parse_grow, the shared
-                                                       // growth policy
+#include "../../../../../inc/djinterp/c/dckdint.h"                // d_ckd_mul
+#include "../../../../../inc/djinterp/modules/parse/c/storage.h"  // d_parse_grow, the shared growth policy
 #if (D_INTERNAL_PARSEGEN_GRAMMAR_HEAP == 1)
 #include <stdlib.h>  // malloc, free
 

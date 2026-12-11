@@ -24,16 +24,14 @@
 * path:      /src/djinterp/modules/parsegen/c/lr_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef DJINTERP_C_PARSEGEN_LR_INTERNAL_H
 #define DJINTERP_C_PARSEGEN_LR_INTERNAL_H 1
 
 // djinterp
-#include "../../../../../inc/djinterp/c/memory/arena.h"  // d_arena_allocate,
-                                                         // which every table is
-                                                         // drawn from
+#include "../../../../../inc/djinterp/c/memory/arena.h"  // d_arena_allocate, which every table is drawn from
 #include "../../../../../inc/djinterp/modules/parsegen/c/lr.h"  // the tables,
                                                                 // the options
 

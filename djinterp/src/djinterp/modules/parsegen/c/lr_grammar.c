@@ -8,7 +8,7 @@
 * path:      /src/djinterp/modules/parsegen/c/lr_grammar.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/lr.h"  // corresponding header
 // std
@@ -201,8 +201,10 @@ d_parsegen_lr_internal_compare(
     }
 
     // then by right side, symbol by symbol
-    for (uint32_t at = 0u; ( (at < a->count) &&
-                             (at < b->count) ); at++)
+    for (uint32_t at = 0u;
+         ( (at < a->count) &&
+           (at < b->count) );
+         at++)
     {
         const uint32_t x = _sort->rhs[a->rhs + at];
         const uint32_t y = _sort->rhs[b->rhs + at];
@@ -1095,8 +1097,9 @@ d_parsegen_lr_internal_nullable_first(
             int            all = 1;
 
             // the right side's FIRST while every symbol before can be empty
-            for (uint32_t at = g->rhs_index[p]; ( (all) &&
-                                                  (at < g->rhs_index[p + 1u]) );
+            for (uint32_t at = g->rhs_index[p];
+                 ( (all) &&
+                   (at < g->rhs_index[p + 1u]) );
                  at++)
             {
                 const uint32_t sym = g->rhs[at];

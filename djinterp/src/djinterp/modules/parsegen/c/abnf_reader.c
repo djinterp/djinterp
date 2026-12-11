@@ -18,7 +18,7 @@
 * path:      /src/djinterp/modules/parsegen/c/abnf_reader.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/abnf.h"  // corresponding header
 // std
@@ -61,8 +61,10 @@ d_parsegen_abnf_reader_internal_lower_names(
                                              8u);
 
     // each name, copied lower-case, as ABNF's names are case-blind
-    for (uint32_t at = 0u; ( (copies != NULL) &&
-                             (at < _count) ); at++)
+    for (uint32_t at = 0u;
+         ( (copies != NULL) &&
+           (at < _count) );
+         at++)
     {
         const size_t length = strlen(_names[at]);
         char* const  copy   = (char*)d_arena_allocate_array(_arena,
@@ -211,8 +213,10 @@ d_parsegen_abnf_reader_internal_marks(
     }
 
     // each listed rule, which must be in the spec
-    for (uint32_t at = 0u; ( (_rules != NULL) &&
-                             (at < _rule_count) ); at++)
+    for (uint32_t at = 0u;
+         ( (_rules != NULL) &&
+           (at < _rule_count) );
+         at++)
     {
         const uint32_t s = d_parsegen_tables_symbol(_tables,
                                                     _rules[at]);

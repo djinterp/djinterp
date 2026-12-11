@@ -7,7 +7,7 @@
 * path:      /src/djinterp/modules/parsegen/c/rulesets.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/rulesets.h"  // corresponding header
 // std
@@ -68,8 +68,10 @@ d_parsegen_rulesets_internal_terminal(
 
             // a byte class: each byte in the class, where bytes are the
             // terminals
-            for (uint32_t value = 0u; ( (set != NULL) &&
-                                        (value < 256u) ); value++)
+            for (uint32_t value = 0u;
+                 ( (set != NULL) &&
+                   (value < 256u) );
+                 value++)
             {
                 if ( (!_sets->tokens)                                 &&
                      (d_parse_charset_test(set,
@@ -135,8 +137,9 @@ d_parsegen_rulesets_internal_list(
         nullable = 1;
 
         // absorb first sets while every member so far can match empty
-        for (; ( (cursor != D_PARSEGEN_NO_NODE) &&
-                 (nullable) );
+        for (;
+             ( (cursor != D_PARSEGEN_NO_NODE) &&
+               (nullable) );
              cursor = _grammar->nodes[cursor].next)
         {
             changed |= d_parsegen_termset_unite(_out,
@@ -147,7 +150,8 @@ d_parsegen_rulesets_internal_list(
     else
     {
         // a choice takes every member's set
-        for (; cursor != D_PARSEGEN_NO_NODE;
+        for (;
+             cursor != D_PARSEGEN_NO_NODE;
              cursor = _grammar->nodes[cursor].next)
         {
             changed  |= d_parsegen_termset_unite(_out,

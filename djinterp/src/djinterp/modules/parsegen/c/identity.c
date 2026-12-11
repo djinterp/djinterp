@@ -27,7 +27,7 @@
 * path:      /src/djinterp/modules/parsegen/c/identity.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/grammar.h"  // corresponding header
 // std
@@ -291,8 +291,9 @@ d_parsegen_identity_internal_children(
     uint32_t                             steps     = 0u;
 
     // each child, at most as many as the grammar has nodes
-    for (int32_t cursor = _node->child; ( (cursor != D_PARSEGEN_NO_NODE) &&
-                                          (steps <= _grammar->node_count) );
+    for (int32_t cursor = _node->child;
+         ( (cursor != D_PARSEGEN_NO_NODE) &&
+           (steps <= _grammar->node_count) );
          steps++)
     {
         const uint64_t child =
@@ -531,8 +532,9 @@ d_parsegen_identity_internal_rule(
     else
     {
         // each alternative of an unordered choice, as a set
-        for (int32_t cursor = body->child; ( (cursor != D_PARSEGEN_NO_NODE) &&
-                                             (steps <= _grammar->node_count) );
+        for (int32_t cursor = body->child;
+             ( (cursor != D_PARSEGEN_NO_NODE) &&
+               (steps <= _grammar->node_count) );
              steps++)
         {
             d_parsegen_identity_internal_add(

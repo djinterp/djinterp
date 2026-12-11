@@ -17,7 +17,7 @@
 * path:      /src/djinterp/modules/parsegen/c/kbest.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/glr.h"  // corresponding header
 // std
@@ -173,9 +173,7 @@ d_parsegen_kbest_internal_before(
     }
 
     // within one family, the lower ranks first, child by child
-    for (uint32_t at = 0u;
-         at < forest->families[_a->family].child_count;
-         at++)
+    for (uint32_t at = 0u; at < forest->families[_a->family].child_count; at++)
     {
         const uint32_t ra = _kb->pool[_a->ranks + at];
         const uint32_t rb = _kb->pool[_b->ranks + at];
@@ -254,7 +252,7 @@ d_parsegen_kbest_internal_pop(
     const struct dj_parsegen_internal_kbest_entry best = n->heap[0];
     const struct dj_parsegen_internal_kbest_entry last =
         n->heap[--n->heap_count];
-    uint32_t at = 0u;
+    uint32_t                                      at   = 0u;
 
     // sift down: the last entry sinks from the root until neither child comes
     // before it
