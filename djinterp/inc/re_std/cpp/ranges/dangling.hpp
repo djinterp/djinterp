@@ -67,28 +67,38 @@ namespace re_std
 class dangling
 {
 public:
-    // default ctor
-    //   function: trivial. implicitly constexpr on C++11+.
-    dangling()
-    RE_STD_NOEXCEPT
+    /**
+     * @brief Constructs a dangling; trivially, and constexpr from C++11.
+     */
+    dangling() RE_STD_NOEXCEPT
     {}
 
-    // value ctors
-    //   function: accept and discard any argument list. Matches the
-    // C++20 ctor requirement that dangling be constructible from any
-    // sequence of arguments (used when algorithms instantiate the
-    // dangling type with their argument pack).
+    /**
+     * @brief Constructs a dangling from one argument, which it discards.
+     *
+     * @note C++20 has dangling constructible from any arguments, so that an
+     *       algorithm can build its result type from its own argument pack
+     *       whatever that pack holds.
+     */
     template<typename Type>
-    dangling(Type const&)
-    RE_STD_NOEXCEPT
+    dangling(
+        Type const&
+    ) RE_STD_NOEXCEPT
     {}
 
 #if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
+    /**
+     * @brief Constructs a dangling from two or more arguments, which it
+     *        discards. C++11 and later.
+     */
     template<typename T1,
              typename T2,
              typename... Rest>
-    dangling(T1 const&, T2 const&, Rest const&...)
-    RE_STD_NOEXCEPT
+    dangling(
+        T1 const&,
+        T2 const&,
+        Rest const&...
+    ) RE_STD_NOEXCEPT
     {}
 #endif
 };

@@ -69,48 +69,64 @@ namespace re_std
 // the end-of-range marker for unbounded ranges.
 struct unreachable_sentinel_t
 {
-    // iterator == unreachable: always false
+    /**
+     * @brief Compares an iterator with the unreachable sentinel: never equal.
+     *
+     * @return false.
+     */
     template<typename Iter>
-    friend RE_STD_CONSTEXPR bool
-    operator==(
+    friend RE_STD_CONSTEXPR
+    bool operator==(
         unreachable_sentinel_t const&,
         Iter const&
-    )
-    RE_STD_NOEXCEPT
+    ) RE_STD_NOEXCEPT
     {
         return false;
     }
 
+    /**
+     * @brief Compares an iterator with the unreachable sentinel: never equal.
+     *
+     * @return false.
+     */
     template<typename Iter>
-    friend RE_STD_CONSTEXPR bool
-    operator==(
+    friend RE_STD_CONSTEXPR
+    bool operator==(
         Iter const&,
         unreachable_sentinel_t const&
-    )
-    RE_STD_NOEXCEPT
+    ) RE_STD_NOEXCEPT
     {
         return false;
     }
 
-    // iterator != unreachable: always true
+    /**
+     * @brief Compares an iterator with the unreachable sentinel: always
+     *        unequal.
+     *
+     * @return true.
+     */
     template<typename Iter>
-    friend RE_STD_CONSTEXPR bool
-    operator!=(
+    friend RE_STD_CONSTEXPR
+    bool operator!=(
         unreachable_sentinel_t const&,
         Iter const&
-    )
-    RE_STD_NOEXCEPT
+    ) RE_STD_NOEXCEPT
     {
         return true;
     }
 
+    /**
+     * @brief Compares an iterator with the unreachable sentinel: always
+     *        unequal.
+     *
+     * @return true.
+     */
     template<typename Iter>
-    friend RE_STD_CONSTEXPR bool
-    operator!=(
+    friend RE_STD_CONSTEXPR
+    bool operator!=(
         Iter const&,
         unreachable_sentinel_t const&
-    )
-    RE_STD_NOEXCEPT
+    ) RE_STD_NOEXCEPT
     {
         return true;
     }

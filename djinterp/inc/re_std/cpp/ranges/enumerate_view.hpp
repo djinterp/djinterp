@@ -79,11 +79,34 @@ public:
     class sentinel
     {
     public:
-        sentinel() : m_end() {}
+        /**
+         * @brief Constructs a sentinel over a value-initialized end.
+         */
+        sentinel()
+            : m_end()
+        {}
 
-        explicit sentinel(const base_sentinel& _e) : m_end(_e) {}
+        /**
+         * @brief Constructs a sentinel at the underlying range's end.
+         *
+         * @param[in] _e  the underlying view's sentinel.
+         */
+        explicit
+        sentinel(
+            const base_sentinel& _e
+        )
+            : m_end(_e)
+        {}
 
-        const base_sentinel& base() const { return m_end; }
+        /**
+         * @brief Returns the underlying sentinel.
+         *
+         * @return a copy of the underlying sentinel.
+         */
+        const base_sentinel& base() const
+        {
+            return m_end;
+        }
 
     private:
         base_sentinel m_end;
@@ -101,52 +124,225 @@ public:
         typedef void                                        pointer;
         typedef input_iterator_tag                          iterator_category;
 
-        iterator() : m_it(), m_index(0) {}
+        /**
+         * @brief Constructs an iterator that refers to no element.
+         */
+        iterator()
+            : m_it(),
+              m_index(0)
+        {}
 
-        iterator(const base_iterator& _it, ptrdiff_t _index)
-            : m_it(_it), m_index(_index) {}
+        /**
+         * @brief Constructs an iterator at _it, counting it as element _index.
+         *
+         * @param[in] _it  the position in the underlying view.
+         * @param[in] _index  the position's index, from 0.
+         */
+        iterator(
+            const base_iterator& _it,
+            ptrdiff_t            _index
+        )
+            : m_it(_it),
+              m_index(_index)
+        {}
 
-        const base_iterator& base()  const { return m_it; }
+        /**
+         * @brief Returns the underlying iterator.
+         *
+         * @return a copy of the underlying iterator.
+         */
+        const base_iterator& base() const
+        {
+            return m_it;
+        }
 
-        ptrdiff_t        index() const { return m_index; }
+        /**
+         * @brief Returns the index of the element the iterator refers to.
+         *
+         * @return the index, from 0.
+         */
+        ptrdiff_t index() const
+        {
+            return m_index;
+        }
 
-        //   index first, matching std - see the header note.
-        reference operator*() const { return reference(m_index, *m_it); }
+        /**
+         * @brief Returns the index and the element the iterator refers to, the
+         *        index first, as in C++23.
+         *
+         * @return a tuple of the index and a reference to the element.
+         */
+        reference operator*() const
+        {
+            return reference(m_index, *m_it);
+        }
 
-        iterator& operator++() { ++m_it; ++m_index; return *this; }
+        /**
+         * @brief Advances the iterator to the next element.
+         *
+         * @return *this.
+         */
+        iterator& operator++()
+        {
+            ++m_it;
+            ++m_index;
+            return *this;
+        }
 
-        iterator  operator++(int) { iterator t = *this; ++(*this); return t; }
+        /**
+         * @brief Advances the iterator to the next element.
+         *
+         * @return the iterator as it was before the increment.
+         */
+        iterator operator++(
+            int
+        )
+        {
+            iterator t = *this;
+            ++(*this);
+            return t;
+        }
 
-        friend bool operator==(const iterator& _a, const iterator& _b)
-        { return _a.m_it == _b.m_it; }
+        /**
+         * @brief Compares two iterators for equality.
+         *
+         * @param[in] _a  the iterator on the left.
+         * @param[in] _b  the iterator on the right.
+         * @return true when both refer to the same position.
+         */
+        friend
+        bool operator==(
+            const iterator& _a,
+            const iterator& _b
+        )
+        {
+            return _a.m_it == _b.m_it;
+        }
 
-        friend bool operator!=(const iterator& _a, const iterator& _b)
-        { return !(_a.m_it == _b.m_it); }
+        /**
+         * @brief Compares two iterators for inequality.
+         *
+         * @param[in] _a  the iterator on the left.
+         * @param[in] _b  the iterator on the right.
+         * @return true when they refer to different positions.
+         */
+        friend
+        bool operator!=(
+            const iterator& _a,
+            const iterator& _b
+        )
+        {
+            return !(_a.m_it == _b.m_it);
+        }
 
-        friend bool operator==(const iterator& _a, const sentinel& _s)
-        { return _a.m_it == _s.base(); }
+        /**
+         * @brief Tests whether the iterator has reached the sentinel.
+         *
+         * @param[in] _a  the iterator.
+         * @param[in] _s  the sentinel.
+         * @return true when the iterator is at the end.
+         */
+        friend
+        bool operator==(
+            const iterator& _a,
+            const sentinel& _s
+        )
+        {
+            return _a.m_it == _s.base();
+        }
 
-        friend bool operator==(const sentinel& _s, const iterator& _a)
-        { return _a.m_it == _s.base(); }
+        /**
+         * @brief Tests whether the iterator has reached the sentinel.
+         *
+         * @param[in] _s  the sentinel.
+         * @param[in] _a  the iterator.
+         * @return true when the iterator is at the end.
+         */
+        friend
+        bool operator==(
+            const sentinel& _s,
+            const iterator& _a
+        )
+        {
+            return _a.m_it == _s.base();
+        }
 
-        friend bool operator!=(const iterator& _a, const sentinel& _s)
-        { return !(_a.m_it == _s.base()); }
+        /**
+         * @brief Tests whether the iterator has not reached the sentinel.
+         *
+         * @param[in] _a  the iterator.
+         * @param[in] _s  the sentinel.
+         * @return true when the iterator is short of the end.
+         */
+        friend
+        bool operator!=(
+            const iterator& _a,
+            const sentinel& _s
+        )
+        {
+            return !(_a.m_it == _s.base());
+        }
 
-        friend bool operator!=(const sentinel& _s, const iterator& _a)
-        { return !(_a.m_it == _s.base()); }
+        /**
+         * @brief Tests whether the iterator has not reached the sentinel.
+         *
+         * @param[in] _s  the sentinel.
+         * @param[in] _a  the iterator.
+         * @return true when the iterator is short of the end.
+         */
+        friend
+        bool operator!=(
+            const sentinel& _s,
+            const iterator& _a
+        )
+        {
+            return !(_a.m_it == _s.base());
+        }
 
     private:
         base_iterator m_it;
         ptrdiff_t m_index;
     };
 
-    enumerate_view() : m_base() {}
+    /**
+     * @brief Constructs the view over a value-initialized base.
+     */
+    enumerate_view()
+        : m_base()
+    {}
 
-    explicit enumerate_view(View _base) : m_base(static_cast<View&&>(_base)) {}
+    /**
+     * @brief Constructs the view that pairs each element of _base with its
+     *        index.
+     *
+     * @param[in] _base  the view to enumerate.
+     */
+    explicit
+    enumerate_view(
+        View _base
+    )
+        : m_base(static_cast<View&&>(_base))
+    {}
 
-    iterator begin() { return iterator(ranges::begin(m_base), 0); }
+    /**
+     * @brief Returns an iterator to the view's first element.
+     *
+     * @return an iterator to the first element, at index 0.
+     */
+    iterator begin()
+    {
+        return iterator(ranges::begin(m_base), 0);
+    }
 
-    sentinel end()   { return sentinel(ranges::end(m_base)); }
+    /**
+     * @brief Returns a sentinel at the underlying view's end.
+     *
+     * @return the underlying end, wrapped.
+     */
+    sentinel end()
+    {
+        return sentinel(ranges::end(m_base));
+    }
 
 private:
     View m_base;

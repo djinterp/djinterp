@@ -124,68 +124,114 @@ public:
 
         typedef void                             pointer;
 
+        /**
+         * @brief Constructs an iterator that refers to no element.
+         */
         RE_STD_CONSTEXPR
         iterator()
             : m_it()
         {}
 
+        /**
+         * @brief Constructs an iterator at a position of the underlying range.
+         *
+         * @param[in] _it  the position in the underlying range.
+         */
         RE_STD_CONSTEXPR explicit
         iterator(
-            iterator_t<View>  _it
+            iterator_t<View> _it
         )
             : m_it(_it)
         {}
 
-        RE_STD_CONSTEXPR iterator_t<View>
-        base() const
+        /**
+         * @brief Returns the underlying iterator.
+         *
+         * @return a copy of the underlying iterator.
+         */
+        RE_STD_CONSTEXPR
+        iterator_t<View> base() const
         {
             return m_it;
         }
 
-        // operator*
-        //   function: routes through re_std::iter_move so user
-        // customisations are picked up via ADL.
-        RE_STD_CONSTEXPR reference
-        operator*() const
+        /**
+         * @brief Returns the current element as an rvalue, through
+         *        re_std::iter_move, which finds a customization by
+         *        argument-dependent lookup.
+         *
+         * @return the element, ready to be moved from.
+         */
+        RE_STD_CONSTEXPR
+        reference operator*() const
         {
             return re_std::iter_move(m_it);
         }
 
-        // operator++ (pre / post)
-        RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE iterator&
-        operator++()
+        /**
+         * @brief Advances the iterator to the next element.
+         *
+         * @return *this.
+         */
+        RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
+        iterator& operator++()
         {
             ++m_it;
             return *this;
         }
 
-        RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE iterator
-        operator++(int)
+        /**
+         * @brief Advances the iterator to the next element.
+         *
+         * @return the iterator as it was before the increment.
+         */
+        RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
+        iterator operator++(
+            int
+        )
         {
             iterator tmp = *this;
             ++m_it;
             return tmp;
         }
 
-        // operator-- (pre / post) — bidirectional+, SFINAE-lazy
-        RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE iterator&
-        operator--()
+        /**
+         * @brief Moves the iterator back to the previous element.
+         *
+         * @return *this.
+         */
+        RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
+        iterator& operator--()
         {
             --m_it;
             return *this;
         }
 
-        RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE iterator
-        operator--(int)
+        /**
+         * @brief Moves the iterator back to the previous element.
+         *
+         * @return the iterator as it was before the decrement.
+         */
+        RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
+        iterator operator--(
+            int
+        )
         {
             iterator tmp = *this;
             --m_it;
             return tmp;
         }
 
-        // random-access ops — SFINAE-lazy
-        RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE iterator&
-        operator+=(
+        /**
+         * @brief Advances the iterator by _n elements. Like the other
+         *        random-access operations, it is checked only when used.
+         *
+         * @param[in] _n  the number of elements to move; a negative one moves
+         *                the other way.
+         * @return *this.
+         */
+        RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
+        iterator& operator+=(
             difference_type _n
         )
         {
@@ -193,8 +239,15 @@ public:
             return *this;
         }
 
-        RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE iterator&
-        operator-=(
+        /**
+         * @brief Moves the iterator back by _n elements.
+         *
+         * @param[in] _n  the number of elements to move; a negative one moves
+         *                the other way.
+         * @return *this.
+         */
+        RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
+        iterator& operator-=(
             difference_type _n
         )
         {
@@ -202,25 +255,42 @@ public:
             return *this;
         }
 
-        RE_STD_CONSTEXPR iterator
-        operator+(
+        /**
+         * @brief Returns an iterator _n elements past this one.
+         *
+         * @param[in] _n  the number of elements to move.
+         * @return the moved iterator.
+         */
+        RE_STD_CONSTEXPR
+        iterator operator+(
             difference_type _n
         ) const
         {
             return iterator(m_it + _n);
         }
 
-        RE_STD_CONSTEXPR iterator
-        operator-(
+        /**
+         * @brief Returns an iterator _n elements before this one.
+         *
+         * @param[in] _n  the number of elements to move.
+         * @return the moved iterator.
+         */
+        RE_STD_CONSTEXPR
+        iterator operator-(
             difference_type _n
         ) const
         {
             return iterator(m_it - _n);
         }
 
+        /**
+         * @brief Measures the distance between two positions.
+         *
+         * @param[in] _rhs  the position to measure from.
+         * @return the number of elements from _rhs to this.
+         */
         RE_STD_CONSTEXPR
-        auto
-        operator-(
+        auto operator-(
             iterator const& _rhs
         ) const
             -> decltype(re_std::declval<iterator_t<View> const&>() -
@@ -229,57 +299,99 @@ public:
             return (m_it - _rhs.m_it);
         }
 
-        RE_STD_CONSTEXPR reference
-        operator[](
+        /**
+         * @brief Returns the element _n positions from the iterator, as an
+         *        rvalue.
+         *
+         * @param[in] _n  the offset from the current position.
+         * @return the element at that offset, ready to be moved from.
+         */
+        RE_STD_CONSTEXPR
+        reference operator[](
             difference_type _n
         ) const
         {
             return static_cast<reference>(m_it[_n]);
         }
 
-        // comparisons (delegate to underlying iterator)
-        RE_STD_CONSTEXPR bool
-        operator==(
+        /**
+         * @brief Compares two iterators for equality.
+         *
+         * @param[in] _rhs  the iterator to compare with.
+         * @return true when both refer to the same position.
+         */
+        RE_STD_CONSTEXPR
+        bool operator==(
             iterator const& _rhs
         ) const
         {
             return (m_it == _rhs.m_it);
         }
 
-        RE_STD_CONSTEXPR bool
-        operator!=(
+        /**
+         * @brief Compares two iterators for inequality.
+         *
+         * @param[in] _rhs  the iterator to compare with.
+         * @return true when they refer to different positions.
+         */
+        RE_STD_CONSTEXPR
+        bool operator!=(
             iterator const& _rhs
         ) const
         {
             return (m_it != _rhs.m_it);
         }
 
-        RE_STD_CONSTEXPR bool
-        operator<(
+        /**
+         * @brief Orders two iterators by position.
+         *
+         * @param[in] _rhs  the iterator to compare with.
+         * @return true when this iterator is before _rhs.
+         */
+        RE_STD_CONSTEXPR
+        bool operator<(
             iterator const& _rhs
         ) const
         {
             return (m_it < _rhs.m_it);
         }
 
-        RE_STD_CONSTEXPR bool
-        operator<=(
+        /**
+         * @brief Orders two iterators by position.
+         *
+         * @param[in] _rhs  the iterator to compare with.
+         * @return true when this iterator is not after _rhs.
+         */
+        RE_STD_CONSTEXPR
+        bool operator<=(
             iterator const& _rhs
         ) const
         {
             return (m_it <= _rhs.m_it);
         }
 
-        RE_STD_CONSTEXPR bool
-        operator>(
+        /**
+         * @brief Orders two iterators by position.
+         *
+         * @param[in] _rhs  the iterator to compare with.
+         * @return true when this iterator is after _rhs.
+         */
+        RE_STD_CONSTEXPR
+        bool operator>(
             iterator const& _rhs
         ) const
         {
             return (m_it > _rhs.m_it);
         }
 
-        RE_STD_CONSTEXPR bool
-        operator>=(
+        /**
+         * @brief Orders two iterators by position.
+         *
+         * @param[in] _rhs  the iterator to compare with.
+         * @return true when this iterator is not before _rhs.
+         */
+        RE_STD_CONSTEXPR
+        bool operator>=(
             iterator const& _rhs
         ) const
         {
@@ -297,55 +409,96 @@ public:
     class sentinel
     {
     public:
+        /**
+         * @brief Constructs a sentinel over a value-initialized end.
+         */
         RE_STD_CONSTEXPR
         sentinel()
             : m_end()
         {}
 
+        /**
+         * @brief Constructs a sentinel at the underlying range's end.
+         *
+         * @param[in] _e  the underlying view's sentinel.
+         */
         RE_STD_CONSTEXPR explicit
         sentinel(
-            sentinel_t<View>  _e
+            sentinel_t<View> _e
         )
             : m_end(_e)
         {}
 
-        RE_STD_CONSTEXPR sentinel_t<View>
-        base() const
+        /**
+         * @brief Returns the underlying sentinel.
+         *
+         * @return a copy of the underlying sentinel.
+         */
+        RE_STD_CONSTEXPR
+        sentinel_t<View> base() const
         {
             return m_end;
         }
 
-        friend RE_STD_CONSTEXPR bool
-        operator==(
-            iterator const&  _it,
-            sentinel const&  _s
+        /**
+         * @brief Tests whether the iterator has reached the sentinel.
+         *
+         * @param[in] _it  the iterator.
+         * @param[in] _s  the sentinel.
+         * @return true when the iterator is at the end.
+         */
+        friend RE_STD_CONSTEXPR
+        bool operator==(
+            iterator const& _it,
+            sentinel const& _s
         )
         {
             return (_it.base() == _s.m_end);
         }
 
-        friend RE_STD_CONSTEXPR bool
-        operator!=(
-            iterator const&  _it,
-            sentinel const&  _s
+        /**
+         * @brief Tests whether the iterator has not reached the sentinel.
+         *
+         * @param[in] _it  the iterator.
+         * @param[in] _s  the sentinel.
+         * @return true when the iterator is short of the end.
+         */
+        friend RE_STD_CONSTEXPR
+        bool operator!=(
+            iterator const& _it,
+            sentinel const& _s
         )
         {
             return !(_it == _s);
         }
 
-        friend RE_STD_CONSTEXPR bool
-        operator==(
-            sentinel const&  _s,
-            iterator const&  _it
+        /**
+         * @brief Tests whether the iterator has reached the sentinel.
+         *
+         * @param[in] _s  the sentinel.
+         * @param[in] _it  the iterator.
+         * @return true when the iterator is at the end.
+         */
+        friend RE_STD_CONSTEXPR
+        bool operator==(
+            sentinel const& _s,
+            iterator const& _it
         )
         {
             return (_it == _s);
         }
 
-        friend RE_STD_CONSTEXPR bool
-        operator!=(
-            sentinel const&  _s,
-            iterator const&  _it
+        /**
+         * @brief Tests whether the iterator has not reached the sentinel.
+         *
+         * @param[in] _s  the sentinel.
+         * @param[in] _it  the iterator.
+         * @return true when the iterator is short of the end.
+         */
+        friend RE_STD_CONSTEXPR
+        bool operator!=(
+            sentinel const& _s,
+            iterator const& _it
         )
         {
             return !(_it == _s);
@@ -355,69 +508,99 @@ public:
         sentinel_t<View>  m_end;
     };
 
-    // default ctor
+    /**
+     * @brief Constructs the view over a value-initialized base.
+     */
     RE_STD_CONSTEXPR
     as_rvalue_view()
         : m_base()
     {}
 
-    // value ctor
+    /**
+     * @brief Constructs the view that gives the elements of _base as rvalues.
+     *
+     * @param[in] _base  the view whose elements to move from.
+     */
     RE_STD_CONSTEXPR
     as_rvalue_view(
-        View  _base
+        View _base
     )
         : m_base(static_cast<View&&>(_base))
     {}
 
-    // base
-    RE_STD_CONSTEXPR View
-    base() const
+    /**
+     * @brief Returns the underlying view.
+     *
+     * @return a copy of the underlying view.
+     */
+    RE_STD_CONSTEXPR
+    View base() const
     {
         return m_base;
     }
 
-    // begin / end
-    RE_STD_CONSTEXPR_CPP14 iterator
-    begin()
-    {
-        return iterator(re_std::begin(m_base));
-    }
-
-    RE_STD_CONSTEXPR
-    auto
-    begin() const
-        -> iterator
-    {
-        return iterator(re_std::begin(m_base));
-    }
-
-    RE_STD_CONSTEXPR_CPP14 sentinel
-    end()
-    {
-        return sentinel(re_std::end(m_base));
-    }
-
-    RE_STD_CONSTEXPR
-    auto
-    end() const
-        -> sentinel
-    {
-        return sentinel(re_std::end(m_base));
-    }
-
-    // size — forwards to base when sized.
+    /**
+     * @brief Returns an iterator to the view's first element.
+     *
+     * @return an iterator to the first element.
+     */
     RE_STD_CONSTEXPR_CPP14
-    auto
-    size()
-        -> decltype(re_std::size(re_std::declval<View&>()))
+    iterator begin()
+    {
+        return iterator(re_std::begin(m_base));
+    }
+
+    /**
+     * @brief Returns an iterator to the view's first element.
+     *
+     * @return an iterator to the first element.
+     */
+    RE_STD_CONSTEXPR
+    auto begin() const -> iterator
+    {
+        return iterator(re_std::begin(m_base));
+    }
+
+    /**
+     * @brief Returns the end of the view.
+     *
+     * @return the position past the last element.
+     */
+    RE_STD_CONSTEXPR_CPP14
+    sentinel end()
+    {
+        return sentinel(re_std::end(m_base));
+    }
+
+    /**
+     * @brief Returns the end of the view.
+     *
+     * @return the position past the last element.
+     */
+    RE_STD_CONSTEXPR
+    auto end() const -> sentinel
+    {
+        return sentinel(re_std::end(m_base));
+    }
+
+    /**
+     * @brief Returns the underlying view's size, where it has one.
+     *
+     * @return re_std::size of the underlying view.
+     */
+    RE_STD_CONSTEXPR_CPP14
+    auto size() -> decltype(re_std::size(re_std::declval<View&>()))
     {
         return re_std::size(m_base);
     }
 
+    /**
+     * @brief Returns the underlying view's size, where it has one.
+     *
+     * @return re_std::size of the underlying view.
+     */
     RE_STD_CONSTEXPR
-    auto
-    size() const
-        -> decltype(re_std::size(re_std::declval<View const&>()))
+    auto size() const -> decltype(re_std::size(re_std::declval<View const&>()))
     {
         return re_std::size(m_base);
     }
@@ -450,11 +633,16 @@ namespace views
     // returns one).
     struct as_rvalue_fn : range_adaptor_closure<as_rvalue_fn>
     {
+        /**
+         * @brief Gives the elements of _r as rvalues, as views::as_rvalue does.
+         *
+         * @param[in] _r  the range: a view, or a range views::all can wrap.
+         * @return an as_rvalue_view over _r.
+         */
         template<typename R>
         RE_STD_CONSTEXPR_INLINE
-        as_rvalue_view<typename internal::all_dispatch<R>::type>
-        operator()(
-            R&&  _r
+        as_rvalue_view<typename internal::all_dispatch<R>::type> operator()(
+            R&& _r
         ) const
         {
             typedef typename internal::all_dispatch<R>::type  view_type;

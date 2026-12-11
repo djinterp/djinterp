@@ -69,6 +69,7 @@ struct bidirectional_range_impl
 template<typename Type>
 struct bidirectional_range_impl<Type, true>
     : is_base_of<bidirectional_iterator_tag,
+      
                  typename iterator_traits<iterator_t<Type> >::iterator_category>
 {};
 

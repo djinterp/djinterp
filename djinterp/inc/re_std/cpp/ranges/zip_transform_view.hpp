@@ -82,11 +82,34 @@ public:
     class sentinel
     {
     public:
-        sentinel() : m_ends() {}
+        /**
+         * @brief Constructs a sentinel over a value-initialized end.
+         */
+        sentinel()
+            : m_ends()
+        {}
 
-        explicit sentinel(const sentinel_tuple& _e) : m_ends(_e) {}
+        /**
+         * @brief Constructs a sentinel holding each range's sentinel.
+         *
+         * @param[in] _e  the tuple of sentinels.
+         */
+        explicit
+        sentinel(
+            const sentinel_tuple& _e
+        )
+            : m_ends(_e)
+        {}
 
-        const sentinel_tuple& ends() const { return m_ends; }
+        /**
+         * @brief Returns the ranges' sentinels.
+         *
+         * @return a const reference to the tuple of sentinels.
+         */
+        const sentinel_tuple& ends() const
+        {
+            return m_ends;
+        }
 
     private:
         sentinel_tuple m_ends;
@@ -107,67 +130,263 @@ public:
         typedef void               pointer;
         typedef input_iterator_tag iterator_category;
 
-        iterator() : m_func(0), m_its() {}
+        /**
+         * @brief Constructs an iterator that refers to no element.
+         */
+        iterator()
+            : m_func(0),
+              m_its()
+        {}
 
-        iterator(const Func& _f, const iterator_tuple& _its)
-            : m_func(&_f), m_its(_its) {}
+        /**
+         * @brief Constructs an iterator at the ranges' positions in _its,
+         *        applying _f.
+         *
+         * @param[in] _f  the view's function; it must outlive the iterator.
+         * @param[in] _its  the tuple of iterators, one a range.
+         */
+        iterator(
+            const Func&           _f,
+            const iterator_tuple& _its
+        )
+            : m_func(&_f),
+              m_its(_its)
+        {}
 
-        const iterator_tuple& iters() const { return m_its; }
+        /**
+         * @brief Returns the ranges' iterators.
+         *
+         * @return a const reference to the tuple of iterators.
+         */
+        const iterator_tuple& iters() const
+        {
+            return m_its;
+        }
 
+        /**
+         * @brief Calls the function with the ranges' current elements, as
+         *        separate arguments.
+         *
+         * @return what the function returns.
+         */
         reference operator*() const
-        { return m_call(make_index_sequence<sizeof...(Views)>()); }
+        {
+            return m_call(make_index_sequence<sizeof...(Views)>());
+        }
 
-        iterator& operator++() { ops::advance(m_its); return *this; }
+        /**
+         * @brief Advances each range's iterator.
+         *
+         * @return *this.
+         */
+        iterator& operator++()
+        {
+            ops::advance(m_its);
+            return *this;
+        }
 
-        iterator  operator++(int) { iterator t = *this; ++(*this); return t; }
+        /**
+         * @brief Advances the iterator to the next element.
+         *
+         * @return the iterator as it was before the increment.
+         */
+        iterator operator++(
+            int
+        )
+        {
+            iterator t = *this;
+            ++(*this);
+            return t;
+        }
 
-        friend bool operator==(const iterator& _a, const iterator& _b)
-        { return _a.m_its == _b.m_its; }
+        /**
+         * @brief Compares two iterators for equality.
+         *
+         * @param[in] _a  the iterator on the left.
+         * @param[in] _b  the iterator on the right.
+         * @return true when both refer to the same position.
+         */
+        friend
+        bool operator==(
+            const iterator& _a,
+            const iterator& _b
+        )
+        {
+            return _a.m_its == _b.m_its;
+        }
 
-        friend bool operator!=(const iterator& _a, const iterator& _b)
-        { return !(_a.m_its == _b.m_its); }
+        /**
+         * @brief Compares two iterators for inequality.
+         *
+         * @param[in] _a  the iterator on the left.
+         * @param[in] _b  the iterator on the right.
+         * @return true when they refer to different positions.
+         */
+        friend
+        bool operator!=(
+            const iterator& _a,
+            const iterator& _b
+        )
+        {
+            return !(_a.m_its == _b.m_its);
+        }
 
-        friend bool operator==(const iterator& _it, const sentinel& _s)
-        { return ops::any_at_end(_it.m_its, _s.ends()); }
+        /**
+         * @brief Tests whether the iterator has reached the sentinel: whether
+         *        any range is at its end.
+         *
+         * @param[in] _it  the iterator.
+         * @param[in] _s  the sentinel.
+         * @return true when the iterator is at the end.
+         */
+        friend
+        bool operator==(
+            const iterator& _it,
+            const sentinel& _s
+        )
+        {
+            return ops::any_at_end(_it.m_its, _s.ends());
+        }
 
-        friend bool operator==(const sentinel& _s, const iterator& _it)
-        { return ops::any_at_end(_it.m_its, _s.ends()); }
+        /**
+         * @brief Tests whether the iterator has reached the sentinel.
+         *
+         * @param[in] _s  the sentinel.
+         * @param[in] _it  the iterator.
+         * @return true when the iterator is at the end.
+         */
+        friend
+        bool operator==(
+            const sentinel& _s,
+            const iterator& _it
+        )
+        {
+            return ops::any_at_end(_it.m_its, _s.ends());
+        }
 
-        friend bool operator!=(const iterator& _it, const sentinel& _s)
-        { return !ops::any_at_end(_it.m_its, _s.ends()); }
+        /**
+         * @brief Tests whether the iterator has not reached the sentinel.
+         *
+         * @param[in] _it  the iterator.
+         * @param[in] _s  the sentinel.
+         * @return true when the iterator is short of the end.
+         */
+        friend
+        bool operator!=(
+            const iterator& _it,
+            const sentinel& _s
+        )
+        {
+            return !ops::any_at_end(_it.m_its, _s.ends());
+        }
 
-        friend bool operator!=(const sentinel& _s, const iterator& _it)
-        { return !ops::any_at_end(_it.m_its, _s.ends()); }
+        /**
+         * @brief Tests whether the iterator has not reached the sentinel.
+         *
+         * @param[in] _s  the sentinel.
+         * @param[in] _it  the iterator.
+         * @return true when the iterator is short of the end.
+         */
+        friend
+        bool operator!=(
+            const sentinel& _s,
+            const iterator& _it
+        )
+        {
+            return !ops::any_at_end(_it.m_its, _s.ends());
+        }
 
     private:
+        /**
+         * @brief Calls the function with the ranges' current elements, one
+         *        argument per index in the sequence.
+         *
+         * @return what the function returns.
+         */
         template<size_t... I>
-        auto m_call(index_sequence<I...>) const
+        auto m_call(
+            index_sequence<I...>
+        ) const
             -> decltype(re_std::invoke(re_std::declval<Func const&>(),
                                         *re_std::get<I>(re_std::declval<iterator_tuple const&>())...))
-        { return re_std::invoke(*m_func, *re_std::get<I>(m_its)...); }
+        {
+            return re_std::invoke(*m_func, *re_std::get<I>(m_its)...);
+        }
 
         const Func* m_func;
         iterator_tuple   m_its;
     };
 
-    zip_transform_view() : m_func(), m_views() {}
+    /**
+     * @brief Constructs the view over a value-initialized base.
+     */
+    zip_transform_view()
+        : m_func(),
+          m_views()
+    {}
 
-    zip_transform_view(Func _f, Views... _views)
+    /**
+     * @brief Constructs the view that applies _f to the elements of _views,
+     *        taken in lockstep.
+     *
+     * @param[in] _f  the function, called with one element of each view.
+     * @param[in] _views  the views, each moved in.
+     */
+    zip_transform_view(
+        Func     _f,
+        Views... _views
+    )
         : m_func(static_cast<Func&&>(_f)),
-          m_views(static_cast<Views&&>(_views)...) {}
+          
+          m_views(static_cast<Views&&>(_views)...)
+    {}
 
-    iterator begin() { return iterator(m_func, m_make_begin(indices())); }
+    /**
+     * @brief Returns an iterator to the view's first element.
+     *
+     * @return an iterator at each range's first element.
+     */
+    iterator begin()
+    {
+        return iterator(m_func, m_make_begin(indices()));
+    }
 
-    sentinel end()   { return sentinel(m_make_end(indices())); }
+    /**
+     * @brief Returns a sentinel holding each range's end.
+     *
+     * @return the sentinel.
+     */
+    sentinel end()
+    {
+        return sentinel(m_make_end(indices()));
+    }
 
 private:
+    /**
+     * @brief Gives a tuple of the ranges' begins.
+     *
+     * @return the tuple of iterators.
+     */
     template<size_t... I>
-    iterator_tuple m_make_begin(index_sequence<I...>)
-    { return iterator_tuple(ranges::begin(re_std::get<I>(m_views))...); }
+    iterator_tuple m_make_begin(
+        index_sequence<I...>
+    )
+    {
+        return iterator_tuple(ranges::begin(re_std::get<I>(m_views))...);
+    }
 
+    /**
+     * @brief Gives a tuple of the ranges' ends.
+     *
+     * @return the tuple of sentinels.
+     */
     template<size_t... I>
-    sentinel_tuple m_make_end(index_sequence<I...>)
-    { return sentinel_tuple(ranges::end(re_std::get<I>(m_views))...); }
+    sentinel_tuple m_make_end(
+        index_sequence<I...>
+    )
+    {
+        return sentinel_tuple(ranges::end(re_std::get<I>(m_views))...);
+    }
 
     Func            m_func;
     tuple<Views...> m_views;

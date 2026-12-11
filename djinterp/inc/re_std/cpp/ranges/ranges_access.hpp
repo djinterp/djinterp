@@ -135,51 +135,74 @@ namespace begin_fn
                             // CPO itself (which lives in an outer
                             // namespace).
 
-    // priority<3>: array specialisation. Returns T*.
+    /**
+     * @brief Gives an array's first element's address. The overload taken
+     *        first.
+     *
+     * @param[in] _arr  the array.
+     * @return the array itself, decayed to a pointer.
+     */
     template<typename T, std::size_t N>
-    RE_STD_CONSTEXPR_INLINE T*
+    RE_STD_CONSTEXPR_INLINE
+    T*
     impl(
         T (&_arr)[N],
         internal::priority<3>
-    )
-    RE_STD_NOEXCEPT
+    ) RE_STD_NOEXCEPT
     {
         return _arr + 0;
     }
 
-    // priority<2>: member function.
+    /**
+     * @brief Gives the range's own begin(). Taken where the range has one and
+     *        is not an array.
+     *
+     * @param[in] _r  the range.
+     * @return _r.begin().
+     */
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
     impl(
-        R&&             _r,
+        R&& _r,
         internal::priority<2>
-    )
-        -> decltype(static_cast<R&&>(_r).begin())
+    ) -> decltype(static_cast<R&&>(_r).begin())
     {
         return static_cast<R&&>(_r).begin();
     }
 
-    // priority<1>: ADL free function.
+    /**
+     * @brief Gives the begin() argument-dependent lookup finds for the range.
+     *        Taken last.
+     *
+     * @param[in] _r  the range.
+     * @return begin(_r).
+     */
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
     impl(
-        R&&             _r,
+        R&& _r,
         internal::priority<1>
-    )
-        -> decltype(begin(static_cast<R&&>(_r)))
+    ) -> decltype(begin(static_cast<R&&>(_r)))
     {
         return begin(static_cast<R&&>(_r));
     }
 
     struct fn
     {
+        /**
+         * @brief Returns the range's begin, as ranges::begin does: the first of
+         *        the overloads below that applies.
+         *
+         * @param[in] _r  the range.
+         * @return its begin iterator.
+         */
         template<typename R>
         RE_STD_CONSTEXPR_INLINE
-        auto
-        operator()(R&& _r) const
-            -> decltype(impl(static_cast<R&&>(_r), internal::priority<3>()))
+        auto operator()(
+            R&& _r
+        ) const -> decltype(impl(static_cast<R&&>(_r), internal::priority<3>()))
         {
             return impl(static_cast<R&&>(_r), internal::priority<3>());
         }
@@ -201,51 +224,74 @@ namespace end_fn
 {
     void end() = delete;
 
-    // priority<3>: array.
+    /**
+     * @brief Gives the address one past an array's last element. The overload
+     *        taken first.
+     *
+     * @param[in] _arr  the array.
+     * @return the array plus its bound.
+     */
     template<typename T, std::size_t N>
-    RE_STD_CONSTEXPR_INLINE T*
+    RE_STD_CONSTEXPR_INLINE
+    T*
     impl(
         T (&_arr)[N],
         internal::priority<3>
-    )
-    RE_STD_NOEXCEPT
+    ) RE_STD_NOEXCEPT
     {
         return _arr + N;
     }
 
-    // priority<2>: member function.
+    /**
+     * @brief Gives the range's own end(). Taken where the range has one and is
+     *        not an array.
+     *
+     * @param[in] _r  the range.
+     * @return _r.end().
+     */
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
     impl(
-        R&&             _r,
+        R&& _r,
         internal::priority<2>
-    )
-        -> decltype(static_cast<R&&>(_r).end())
+    ) -> decltype(static_cast<R&&>(_r).end())
     {
         return static_cast<R&&>(_r).end();
     }
 
-    // priority<1>: ADL.
+    /**
+     * @brief Gives the end() argument-dependent lookup finds for the range.
+     *        Taken last.
+     *
+     * @param[in] _r  the range.
+     * @return end(_r).
+     */
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
     impl(
-        R&&             _r,
+        R&& _r,
         internal::priority<1>
-    )
-        -> decltype(end(static_cast<R&&>(_r)))
+    ) -> decltype(end(static_cast<R&&>(_r)))
     {
         return end(static_cast<R&&>(_r));
     }
 
     struct fn
     {
+        /**
+         * @brief Returns the range's end, as ranges::end does: the first of the
+         *        overloads below that applies.
+         *
+         * @param[in] _r  the range.
+         * @return its end, an iterator or a sentinel.
+         */
         template<typename R>
         RE_STD_CONSTEXPR_INLINE
-        auto
-        operator()(R&& _r) const
-            -> decltype(impl(static_cast<R&&>(_r), internal::priority<3>()))
+        auto operator()(
+            R&& _r
+        ) const -> decltype(impl(static_cast<R&&>(_r), internal::priority<3>()))
         {
             return impl(static_cast<R&&>(_r), internal::priority<3>());
         }
@@ -267,64 +313,89 @@ namespace size_fn
 {
     void size() = delete;
 
-    // priority<3>: array.
+    /**
+     * @brief Gives an array's bound. The overload taken first.
+     *
+     * @return N.
+     */
     template<typename T, std::size_t N>
-    RE_STD_CONSTEXPR_INLINE std::size_t
+    RE_STD_CONSTEXPR_INLINE
+    std::size_t
     impl(
         T (&)[N],
         internal::priority<3>
-    )
-    RE_STD_NOEXCEPT
+    ) RE_STD_NOEXCEPT
     {
         return N;
     }
 
-    // priority<2>: member function.
+    /**
+     * @brief Gives the range's own size(). Taken where the range has one and is
+     *        not an array.
+     *
+     * @param[in] _r  the range.
+     * @return _r.size().
+     */
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
     impl(
-        R&&             _r,
+        R&& _r,
         internal::priority<2>
-    )
-        -> decltype(static_cast<R&&>(_r).size())
+    ) -> decltype(static_cast<R&&>(_r).size())
     {
         return static_cast<R&&>(_r).size();
     }
 
-    // priority<1>: ADL.
+    /**
+     * @brief Gives the size() argument-dependent lookup finds for the range.
+     *
+     * @param[in] _r  the range.
+     * @return size(_r).
+     */
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
     impl(
-        R&&             _r,
+        R&& _r,
         internal::priority<1>
-    )
-        -> decltype(size(static_cast<R&&>(_r)))
+    ) -> decltype(size(static_cast<R&&>(_r)))
     {
         return size(static_cast<R&&>(_r));
     }
 
-    // priority<0>: derived from end - begin (random-access common range).
+    /**
+     * @brief Gives the range's end minus its begin, where they can be
+     *        subtracted. Taken last.
+     *
+     * @param[in] _r  the range.
+     * @return the element count.
+     */
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
     impl(
-        R&&             _r,
+        R&& _r,
         internal::priority<0>
-    )
-        -> decltype(ranges::end(_r) - ranges::begin(_r))
+    ) -> decltype(ranges::end(_r) - ranges::begin(_r))
     {
         return ranges::end(_r) - ranges::begin(_r);
     }
 
     struct fn
     {
+        /**
+         * @brief Returns the range's size, as ranges::size does: the first of
+         *        the overloads below that applies.
+         *
+         * @param[in] _r  the range.
+         * @return its element count, unsigned as the overload gives it.
+         */
         template<typename R>
         RE_STD_CONSTEXPR_INLINE
-        auto
-        operator()(R&& _r) const
-            -> decltype(impl(static_cast<R&&>(_r), internal::priority<3>()))
+        auto operator()(
+            R&& _r
+        ) const -> decltype(impl(static_cast<R&&>(_r), internal::priority<3>()))
         {
             return impl(static_cast<R&&>(_r), internal::priority<3>());
         }
@@ -346,10 +417,18 @@ namespace ssize_fn
 {
     struct fn
     {
+        /**
+         * @brief Returns the range's size as a signed number, as ranges::ssize
+         *        does.
+         *
+         * @param[in] _r  the range.
+         * @return ranges::size(_r), converted to its signed type.
+         */
         template<typename R>
         RE_STD_CONSTEXPR_INLINE
-        auto
-        operator()(R&& _r) const
+        auto operator()(
+            R&& _r
+        ) const
             -> typename make_signed<
                             typename decay<decltype(ranges::size(_r))>::type
                         >::type
@@ -375,53 +454,72 @@ static RE_STD_CONSTEXPR ssize_fn::fn ssize = ssize_fn::fn();
 
 namespace empty_fn
 {
-    // priority<3>: member function r.empty().
+    /**
+     * @brief Gives the range's own empty(), as a bool. The overload taken
+     *        first.
+     *
+     * @param[in] _r  the range.
+     * @return _r.empty().
+     */
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
     impl(
-        R&&             _r,
+        R&& _r,
         internal::priority<3>
-    )
-        -> decltype(static_cast<bool>(static_cast<R&&>(_r).empty()))
+    ) -> decltype(static_cast<bool>(static_cast<R&&>(_r).empty()))
     {
         return static_cast<bool>(static_cast<R&&>(_r).empty());
     }
 
-    // priority<2>: ranges::size(r) == 0.
+    /**
+     * @brief Tests whether ranges::size of the range is 0, where it has a size.
+     *
+     * @param[in] _r  the range.
+     * @return true when the size is 0.
+     */
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
     impl(
-        R&&             _r,
+        R&& _r,
         internal::priority<2>
-    )
-        -> decltype(ranges::size(_r) == 0)
+    ) -> decltype(ranges::size(_r) == 0)
     {
         return ranges::size(_r) == 0;
     }
 
-    // priority<1>: ranges::begin(r) == ranges::end(r). For common
-    // ranges (where begin and end share a type).
+    /**
+     * @brief Tests whether the range's begin equals its end. Taken last.
+     *
+     * @param[in] _r  the range.
+     * @return true when they are equal.
+     */
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
     impl(
-        R&&             _r,
+        R&& _r,
         internal::priority<1>
-    )
-        -> decltype(static_cast<bool>(ranges::begin(_r) == ranges::end(_r)))
+    ) -> decltype(static_cast<bool>(ranges::begin(_r) == ranges::end(_r)))
     {
         return static_cast<bool>(ranges::begin(_r) == ranges::end(_r));
     }
 
     struct fn
     {
+        /**
+         * @brief Returns whether the range is empty, as ranges::empty does: the
+         *        first of the overloads below that applies.
+         *
+         * @param[in] _r  the range.
+         * @return true when it has no elements.
+         */
         template<typename R>
         RE_STD_CONSTEXPR_INLINE
-        auto
-        operator()(R&& _r) const
-            -> decltype(impl(static_cast<R&&>(_r), internal::priority<3>()))
+        auto operator()(
+            R&& _r
+        ) const -> decltype(impl(static_cast<R&&>(_r), internal::priority<3>()))
         {
             return impl(static_cast<R&&>(_r), internal::priority<3>());
         }
@@ -441,53 +539,74 @@ static RE_STD_CONSTEXPR empty_fn::fn empty = empty_fn::fn();
 
 namespace data_fn
 {
-    // priority<3>: array.
+    /**
+     * @brief Gives an array's first element's address. The overload taken
+     *        first.
+     *
+     * @param[in] _arr  the array.
+     * @return the array, decayed to a pointer.
+     */
     template<typename T, std::size_t N>
-    RE_STD_CONSTEXPR_INLINE T*
+    RE_STD_CONSTEXPR_INLINE
+    T*
     impl(
         T (&_arr)[N],
         internal::priority<3>
-    )
-    RE_STD_NOEXCEPT
+    ) RE_STD_NOEXCEPT
     {
         return _arr + 0;
     }
 
-    // priority<2>: member function r.data().
+    /**
+     * @brief Gives the range's own data(). Taken where the range has one and is
+     *        not an array.
+     *
+     * @param[in] _r  the range.
+     * @return _r.data().
+     */
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
     impl(
-        R&&             _r,
+        R&& _r,
         internal::priority<2>
-    )
-        -> decltype(static_cast<R&&>(_r).data())
+    ) -> decltype(static_cast<R&&>(_r).data())
     {
         return static_cast<R&&>(_r).data();
     }
 
-    // priority<1>: address of *begin (contiguous range fallback).
-    // Strictly speaking C++20 uses to_address; for re_std this works
-    // when begin yields a pointer or pointer-like iterator.
+    /**
+     * @brief Gives the address of the range's first element, through its begin.
+     *        Taken last.
+     *
+     * @param[in] _r  the range.
+     * @return &*ranges::begin(_r).
+     */
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
     impl(
-        R&&             _r,
+        R&& _r,
         internal::priority<1>
-    )
-        -> decltype(&(*ranges::begin(_r)))
+    ) -> decltype(&(*ranges::begin(_r)))
     {
         return &(*ranges::begin(_r));
     }
 
     struct fn
     {
+        /**
+         * @brief Returns the address of the range's elements, as ranges::data
+         *        does: the first of the overloads below that applies.
+         *
+         * @param[in] _r  the range.
+         * @return a pointer to the first element.
+         */
         template<typename R>
         RE_STD_CONSTEXPR_INLINE
-        auto
-        operator()(R&& _r) const
-            -> decltype(impl(static_cast<R&&>(_r), internal::priority<3>()))
+        auto operator()(
+            R&& _r
+        ) const -> decltype(impl(static_cast<R&&>(_r), internal::priority<3>()))
         {
             return impl(static_cast<R&&>(_r), internal::priority<3>());
         }
@@ -509,10 +628,18 @@ namespace cbegin_fn
 {
     struct fn
     {
+        /**
+         * @brief Returns the range's begin as a basic_const_iterator, as
+         *        ranges::cbegin does.
+         *
+         * @param[in] _r  the range.
+         * @return a const iterator to the first element.
+         */
         template<typename R>
         RE_STD_CONSTEXPR_INLINE
-        auto
-        operator()(R&& _r) const
+        auto operator()(
+            R&& _r
+        ) const
             -> basic_const_iterator<
                   typename decay<decltype(ranges::begin(_r))>::type
                >
@@ -538,12 +665,18 @@ namespace cend_fn
     // sentinel unchanged — basic_const_iterator's cross-comparison
     // (R22) handles the asymmetric compare.
 
-    // priority<2>: same type as begin → wrap in basic_const_iterator.
+    /**
+     * @brief Gives the range's end as a basic_const_iterator, where its begin
+     *        and end are one type.
+     *
+     * @param[in] _r  the range.
+     * @return a const iterator at the end.
+     */
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
     impl(
-        R&&             _r,
+        R&& _r,
         internal::priority<2>
     )
         -> typename enable_if<
@@ -562,12 +695,18 @@ namespace cend_fn
         return result_t(ranges::end(_r));
     }
 
-    // priority<1>: non-common → pass sentinel through.
+    /**
+     * @brief Gives the range's sentinel itself, where its begin and end differ
+     *        in type: basic_const_iterator compares with it.
+     *
+     * @param[in] _r  the range.
+     * @return ranges::end(_r).
+     */
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
     impl(
-        R&&             _r,
+        R&& _r,
         internal::priority<1>
     )
         -> typename enable_if<
@@ -583,11 +722,18 @@ namespace cend_fn
 
     struct fn
     {
+        /**
+         * @brief Returns the end that matches ranges::cbegin, as ranges::cend
+         *        does.
+         *
+         * @param[in] _r  the range.
+         * @return a const iterator, or the sentinel itself.
+         */
         template<typename R>
         RE_STD_CONSTEXPR_INLINE
-        auto
-        operator()(R&& _r) const
-            -> decltype(impl(static_cast<R&&>(_r), internal::priority<2>()))
+        auto operator()(
+            R&& _r
+        ) const -> decltype(impl(static_cast<R&&>(_r), internal::priority<2>()))
         {
             return impl(static_cast<R&&>(_r), internal::priority<2>());
         }
@@ -609,42 +755,53 @@ namespace rbegin_fn
 {
     void rbegin() = delete;
 
-    // priority<3>: member function.
+    /**
+     * @brief Gives the range's own rbegin(). The overload taken first.
+     *
+     * @param[in] _r  the range.
+     * @return _r.rbegin().
+     */
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
     impl(
-        R&&             _r,
+        R&& _r,
         internal::priority<3>
-    )
-        -> decltype(static_cast<R&&>(_r).rbegin())
+    ) -> decltype(static_cast<R&&>(_r).rbegin())
     {
         return static_cast<R&&>(_r).rbegin();
     }
 
-    // priority<2>: ADL.
+    /**
+     * @brief Gives the rbegin() argument-dependent lookup finds for the range.
+     *
+     * @param[in] _r  the range.
+     * @return rbegin(_r).
+     */
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
     impl(
-        R&&             _r,
+        R&& _r,
         internal::priority<2>
-    )
-        -> decltype(rbegin(static_cast<R&&>(_r)))
+    ) -> decltype(rbegin(static_cast<R&&>(_r)))
     {
         return rbegin(static_cast<R&&>(_r));
     }
 
-    // priority<1>: make_reverse_iterator(ranges::end(r)).
-    // Requires the underlying to be a common bidirectional range.
+    /**
+     * @brief Gives a reverse_iterator over the range's end. Taken last.
+     *
+     * @param[in] _r  the range.
+     * @return a reverse_iterator at the last element.
+     */
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
     impl(
-        R&&             _r,
+        R&& _r,
         internal::priority<1>
-    )
-        -> reverse_iterator<typename decay<decltype(ranges::end(_r))>::type>
+    ) -> reverse_iterator<typename decay<decltype(ranges::end(_r))>::type>
     {
         typedef reverse_iterator<
                     typename decay<decltype(ranges::end(_r))>::type
@@ -654,11 +811,19 @@ namespace rbegin_fn
 
     struct fn
     {
+        /**
+         * @brief Returns the start of the range walked backwards, as
+         *        ranges::rbegin does: the first of the overloads below that
+         *        applies.
+         *
+         * @param[in] _r  the range.
+         * @return a reverse iterator to its last element.
+         */
         template<typename R>
         RE_STD_CONSTEXPR_INLINE
-        auto
-        operator()(R&& _r) const
-            -> decltype(impl(static_cast<R&&>(_r), internal::priority<3>()))
+        auto operator()(
+            R&& _r
+        ) const -> decltype(impl(static_cast<R&&>(_r), internal::priority<3>()))
         {
             return impl(static_cast<R&&>(_r), internal::priority<3>());
         }
@@ -675,38 +840,53 @@ namespace rend_fn
 {
     void rend() = delete;
 
+    /**
+     * @brief Gives the range's own rend(). The overload taken first.
+     *
+     * @param[in] _r  the range.
+     * @return _r.rend().
+     */
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
     impl(
-        R&&             _r,
+        R&& _r,
         internal::priority<3>
-    )
-        -> decltype(static_cast<R&&>(_r).rend())
+    ) -> decltype(static_cast<R&&>(_r).rend())
     {
         return static_cast<R&&>(_r).rend();
     }
 
+    /**
+     * @brief Gives the rend() argument-dependent lookup finds for the range.
+     *
+     * @param[in] _r  the range.
+     * @return rend(_r).
+     */
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
     impl(
-        R&&             _r,
+        R&& _r,
         internal::priority<2>
-    )
-        -> decltype(rend(static_cast<R&&>(_r)))
+    ) -> decltype(rend(static_cast<R&&>(_r)))
     {
         return rend(static_cast<R&&>(_r));
     }
 
+    /**
+     * @brief Gives a reverse_iterator over the range's begin. Taken last.
+     *
+     * @param[in] _r  the range.
+     * @return a reverse_iterator before the first element.
+     */
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
     impl(
-        R&&             _r,
+        R&& _r,
         internal::priority<1>
-    )
-        -> reverse_iterator<typename decay<decltype(ranges::begin(_r))>::type>
+    ) -> reverse_iterator<typename decay<decltype(ranges::begin(_r))>::type>
     {
         typedef reverse_iterator<
                     typename decay<decltype(ranges::begin(_r))>::type
@@ -716,11 +896,18 @@ namespace rend_fn
 
     struct fn
     {
+        /**
+         * @brief Returns the end of the range walked backwards, as ranges::rend
+         *        does: the first of the overloads below that applies.
+         *
+         * @param[in] _r  the range.
+         * @return a reverse iterator before its first element.
+         */
         template<typename R>
         RE_STD_CONSTEXPR_INLINE
-        auto
-        operator()(R&& _r) const
-            -> decltype(impl(static_cast<R&&>(_r), internal::priority<3>()))
+        auto operator()(
+            R&& _r
+        ) const -> decltype(impl(static_cast<R&&>(_r), internal::priority<3>()))
         {
             return impl(static_cast<R&&>(_r), internal::priority<3>());
         }
@@ -742,10 +929,18 @@ namespace crbegin_fn
 {
     struct fn
     {
+        /**
+         * @brief Returns ranges::rbegin of the range as a basic_const_iterator,
+         *        as ranges::crbegin does.
+         *
+         * @param[in] _r  the range.
+         * @return a const reverse iterator to the last element.
+         */
         template<typename R>
         RE_STD_CONSTEXPR_INLINE
-        auto
-        operator()(R&& _r) const
+        auto operator()(
+            R&& _r
+        ) const
             -> basic_const_iterator<
                    typename decay<decltype(ranges::rbegin(_r))>::type
                >
@@ -768,10 +963,18 @@ namespace crend_fn
 {
     struct fn
     {
+        /**
+         * @brief Returns ranges::rend of the range as a basic_const_iterator,
+         *        as ranges::crend does.
+         *
+         * @param[in] _r  the range.
+         * @return a const reverse iterator before the first element.
+         */
         template<typename R>
         RE_STD_CONSTEXPR_INLINE
-        auto
-        operator()(R&& _r) const
+        auto operator()(
+            R&& _r
+        ) const
             -> basic_const_iterator<
                    typename decay<decltype(ranges::rend(_r))>::type
                >
@@ -794,11 +997,18 @@ namespace cdata_fn
 {
     struct fn
     {
-        // ranges::cdata(r) yields a pointer-to-const-element.
+        /**
+         * @brief Returns ranges::data of the range as a pointer to const, as
+         *        ranges::cdata does.
+         *
+         * @param[in] _r  the range.
+         * @return a const pointer to the first element.
+         */
         template<typename R>
         RE_STD_CONSTEXPR_INLINE
-        auto
-        operator()(R&& _r) const
+        auto operator()(
+            R&& _r
+        ) const
             -> typename add_pointer<
                    typename add_const<
                        typename remove_pointer<

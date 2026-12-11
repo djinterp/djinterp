@@ -66,8 +66,9 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 #include "../optional/optional.hpp"        // optional
-#include "../type_traits/type_traits.hpp"  // U, enable_if,
-                                           // is_default_constructible
+#include "../type_traits/type_traits.hpp"  // enable_if,
+                                           // is_default_constructible,
+                                           // is_nothrow_move_constructible
 
 
 namespace re_std
@@ -90,12 +91,13 @@ class movable_box
 public:
     // -------- ctors --------
 
-    // default ctor — leaves the box empty UNLESS T is default-
-    // constructible, in which case the contained T is created.
-    // The dispatch is SFINAE-lazy (well-formed only when valid).
-    // RE_STD_CONSTEXPR_CPP14, not RE_STD_CONSTEXPR: C++11 requires a constexpr
-    // constructor to have an EMPTY body, and this one dispatches
-    // through _default_init(). Relaxed constexpr from C++14 permits it.
+    /**
+     * @brief Constructs the box holding a value-initialized T where T is
+     *        default-constructible, and empty where it is not.
+     *
+     * @note Constexpr from C++14 only: a C++11 constexpr constructor must have
+     *       an empty body, and this one calls m_default_init().
+     */
     RE_STD_CONSTEXPR_CPP14
     movable_box()
         : m_value()
@@ -103,47 +105,69 @@ public:
         m_default_init(0);
     }
 
-    // value ctor — copies T in.
+    /**
+     * @brief Constructs the box holding a copy of _t.
+     *
+     * @param[in] _t  the value to hold.
+     */
     RE_STD_CONSTEXPR
     movable_box(
-        T const&  _t
+        T const& _t
     )
         : m_value(_t)
     {}
 
-    // value ctor — moves T in.
+    /**
+     * @brief Constructs the box holding _t, moved.
+     *
+     * @param[in] _t  the value to hold, moved from.
+     */
     RE_STD_CONSTEXPR
     movable_box(
-        T&&  _t
+        T&& _t
     )
         : m_value(static_cast<T&&>(_t))
     {}
 
-    // copy ctor: copies the underlying optional (which copies the
-    // contained T iff present).
+    /**
+     * @brief Constructs the box holding a copy of _other's value, or empty if
+     *        _other is.
+     *
+     * @param[in] _other  the box to copy.
+     */
     RE_STD_CONSTEXPR
     movable_box(
-        movable_box const&  _other
+        movable_box const& _other
     )
         : m_value(_other.m_value)
     {}
 
-    // move ctor: moves the underlying optional.
+    /**
+     * @brief Constructs the box holding _other's value, moved, or empty if
+     *        _other is.
+     *
+     * @param[in,out] _other  the box moved from.
+     */
     movable_box(
-        movable_box&&  _other
-    )
+        movable_box&& _other
+    ) RE_STD_NOEXCEPT_IF(is_nothrow_move_constructible<T>::value)
         : m_value(static_cast<optional<T>&&>(_other.m_value))
     {}
 
     // -------- assignment via destroy + reconstruct --------
 
-    // copy assign — if other has a value, replace ours with a copy;
-    // otherwise clear ours. This works for non-assignable T because
-    // we go through the optional's emplace (which uses placement
-    // new internally).
-    movable_box&
-    operator=(
-        movable_box const&  _other
+    /**
+     * @brief Replaces the value with a copy of _other's, or empties the box if
+     *        _other is.
+     *
+     * @note The new value is constructed in place, not assigned, so a T that
+     *       cannot be assigned still makes a box that can.
+     *
+     * @param[in] _other  the box to copy.
+     * @return *this.
+     */
+    movable_box& operator=(
+        movable_box const& _other
     )
     {
         if (this != &_other)
@@ -161,11 +185,18 @@ public:
         return *this;
     }
 
-    // move assign — similar, with move semantics.
-    movable_box&
-    operator=(
-        movable_box&&  _other
-    )
+    /**
+     * @brief Replaces the value with _other's, moved, or empties the box if
+     *        _other is.
+     *
+     * @note As for the copy, the value is constructed in place.
+     *
+     * @param[in,out] _other  the box moved from.
+     * @return *this.
+     */
+    movable_box& operator=(
+        movable_box&& _other
+    ) RE_STD_NOEXCEPT_IF(is_nothrow_move_constructible<T>::value)
     {
         if (this != &_other)
         {
@@ -182,80 +213,102 @@ public:
         return *this;
     }
 
-    // -------- accessors --------
-    RE_STD_CONSTEXPR bool
-    has_value() const
-    RE_STD_NOEXCEPT
+    /**
+     * @brief Tests whether the box holds a value.
+     *
+     * @return true when it does.
+     */
+    RE_STD_CONSTEXPR
+    bool has_value() const RE_STD_NOEXCEPT
     {
         return m_value.has_value();
     }
 
-    T&
-    operator*()
-    RE_STD_NOEXCEPT
+    /**
+     * @brief Returns the held value, which must be there.
+     *
+     * @return a reference to it.
+     */
+    T& operator*() RE_STD_NOEXCEPT
     {
         return *m_value;
     }
 
-    T const&
-    operator*() const
-    RE_STD_NOEXCEPT
+    /**
+     * @brief Returns the held value, which must be there.
+     *
+     * @return a const reference to it.
+     */
+    T const& operator*() const RE_STD_NOEXCEPT
     {
         return *m_value;
     }
 
-    // -------- mutators --------
+    /**
+     * @brief Constructs the held value from _a1, replacing any it held.
+     *
+     * @param[in] _a1  the constructor argument, forwarded.
+     * @return a reference to the new value.
+     */
     template<typename A1>
-    T&
-    emplace(
-        A1&&  _a1
+    T& emplace(
+        A1&& _a1
     )
     {
         m_value.emplace(static_cast<A1&&>(_a1));
         return *m_value;
     }
 
-    T&
-    emplace()
+    /**
+     * @brief Value-initializes the held value, replacing any it held.
+     *
+     * @return a reference to the new value.
+     */
+    T& emplace()
     {
         m_value.emplace();
         return *m_value;
     }
 
-    void
-    reset()
-    RE_STD_NOEXCEPT
+    /**
+     * @brief Empties the box.
+     */
+    void reset() RE_STD_NOEXCEPT
     {
         m_value.reset();
     }
 
 private:
-    // _default_init
-    //   function: default-constructs the held T when T allows it.
-    // The unused int parameter creates a SFINAE ranking — the
-    // pointer-overload wins iff T is default-constructible,
-    // otherwise the ellipsis catch-all does nothing.
+    /**
+     * @brief Value-initializes the held T. The overload taken where U is
+     *        default-constructible.
+     *
+     * @return nothing: enable_if only chooses the overload.
+     */
     template<typename U>
-    typename enable_if<
-                  is_default_constructible<U>::value
-              >::type
-    m_default_init_impl()
+    typename enable_if<is_default_constructible<U>::value>::type m_default_init_impl()
     {
         m_value.emplace();
     }
 
+    /**
+     * @brief Leaves the box empty. The overload taken where U is not
+     *        default-constructible.
+     *
+     * @return nothing: enable_if only chooses the overload.
+     */
     template<typename U>
-    typename enable_if<
-                  !is_default_constructible<U>::value
-              >::type
-    m_default_init_impl()
+    typename enable_if<!is_default_constructible<U>::value>::type m_default_init_impl()
     {
         // leave empty
     }
 
-    void
-    m_default_init(
-        int /* dummy */
+    /**
+     * @brief Value-initializes the held T if T is default-constructible, and
+     *        does nothing if not.
+     */
+    void m_default_init(
+        int
     )
     {
         m_default_init_impl<T>();

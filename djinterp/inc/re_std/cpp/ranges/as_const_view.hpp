@@ -95,69 +95,105 @@ public:
     typedef basic_const_iterator<iterator_t<View> >        iterator;
     typedef sentinel_t<View>                               sentinel;
 
-    // -------- ctors --------
+    /**
+     * @brief Constructs the view over a value-initialized base.
+     */
     RE_STD_CONSTEXPR
     as_const_view()
         : m_base()
     {}
 
+    /**
+     * @brief Constructs the view over _base.
+     *
+     * @param[in] _base  the view whose elements to make read-only.
+     */
     RE_STD_CONSTEXPR
     as_const_view(
-        View  _base
+        View _base
     )
         : m_base(static_cast<View&&>(_base))
     {}
 
-    // -------- base accessor --------
-    RE_STD_CONSTEXPR View
-    base() const
+    /**
+     * @brief Returns the underlying view.
+     *
+     * @return a copy of the underlying view.
+     */
+    RE_STD_CONSTEXPR
+    View base() const
     {
         return m_base;
     }
 
-    // -------- begin / end --------
-    //   function: begin() wraps the underlying begin in a
-    // basic_const_iterator. end() returns the underlying sentinel
-    // directly. The cross-type == / != on basic_const_iterator
-    // makes this work whether or not the underlying view is a
-    // common_range.
-    RE_STD_CONSTEXPR_CPP14 iterator
-    begin()
-    {
-        return iterator(re_std::begin(m_base));
-    }
-
-    RE_STD_CONSTEXPR iterator
-    begin() const
-    {
-        return iterator(re_std::begin(m_base));
-    }
-
-    RE_STD_CONSTEXPR_CPP14 sentinel
-    end()
-    {
-        return re_std::end(m_base);
-    }
-
-    RE_STD_CONSTEXPR sentinel
-    end() const
-    {
-        return re_std::end(m_base);
-    }
-
-    // -------- size --------
+    /**
+     * @brief Returns a basic_const_iterator over the underlying view's first
+     *        element.
+     *
+     * @note end() gives the underlying sentinel itself: basic_const_iterator
+     *       compares with it, whether or not the underlying view is a
+     *       common_range.
+     *
+     * @return a const iterator to the first element.
+     */
     RE_STD_CONSTEXPR_CPP14
-    auto
-    size()
-        -> decltype(re_std::size(re_std::declval<View&>()))
+    iterator begin()
+    {
+        return iterator(re_std::begin(m_base));
+    }
+
+    /**
+     * @brief Returns a basic_const_iterator over the underlying view's first
+     *        element.
+     *
+     * @return a const iterator to the first element.
+     */
+    RE_STD_CONSTEXPR
+    iterator begin() const
+    {
+        return iterator(re_std::begin(m_base));
+    }
+
+    /**
+     * @brief Returns the underlying view's sentinel.
+     *
+     * @return the underlying end.
+     */
+    RE_STD_CONSTEXPR_CPP14
+    sentinel end()
+    {
+        return re_std::end(m_base);
+    }
+
+    /**
+     * @brief Returns the underlying view's sentinel.
+     *
+     * @return the underlying end.
+     */
+    RE_STD_CONSTEXPR
+    sentinel end() const
+    {
+        return re_std::end(m_base);
+    }
+
+    /**
+     * @brief Returns the underlying view's size, where it has one.
+     *
+     * @return re_std::size of the underlying view.
+     */
+    RE_STD_CONSTEXPR_CPP14
+    auto size() -> decltype(re_std::size(re_std::declval<View&>()))
     {
         return re_std::size(m_base);
     }
 
+    /**
+     * @brief Returns the underlying view's size, where it has one.
+     *
+     * @return re_std::size of the underlying view.
+     */
     RE_STD_CONSTEXPR
-    auto
-    size() const
-        -> decltype(re_std::size(re_std::declval<View const&>()))
+    auto size() const -> decltype(re_std::size(re_std::declval<View const&>()))
     {
         return re_std::size(m_base);
     }
@@ -185,11 +221,16 @@ namespace views
 {
     struct as_const_fn : range_adaptor_closure<as_const_fn>
     {
+        /**
+         * @brief Makes the elements of _r read-only, as views::as_const does.
+         *
+         * @param[in] _r  the range: a view, or a range views::all can wrap.
+         * @return an as_const_view over _r.
+         */
         template<typename R>
         RE_STD_CONSTEXPR_INLINE
-        as_const_view<typename internal::all_dispatch<R>::type>
-        operator()(
-            R&&  _r
+        as_const_view<typename internal::all_dispatch<R>::type> operator()(
+            R&& _r
         ) const
         {
             typedef typename internal::all_dispatch<R>::type view_type;

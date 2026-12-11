@@ -115,60 +115,90 @@ public:
                               iterator_t<View>
                           >::reference           reference;
 
-        // default ctor
+        /**
+         * @brief Constructs an iterator that refers to no element.
+         */
         RE_STD_CONSTEXPR
         iterator()
             : m_it(),
+              
               m_remaining(0)
         {}
 
-        // value ctor
+        /**
+         * @brief Constructs an iterator at _it with _remaining elements still
+         *        to take.
+         *
+         * @param[in] _it  the position in the underlying range.
+         * @param[in] _remaining  the number of elements the view still takes
+         *                        from _it.
+         */
         RE_STD_CONSTEXPR
         iterator(
-            iterator_t<View>  _it,
-            difference_type    _remaining
+            iterator_t<View> _it,
+            difference_type  _remaining
         )
             : m_it(_it),
+              
               m_remaining(_remaining)
         {}
 
-        // base
-        //   function: returns the underlying iterator. Useful for
-        // unwrapping after take.
-        RE_STD_CONSTEXPR iterator_t<View>
-        base() const
+        /**
+         * @brief Returns the underlying iterator, to unwrap after the take.
+         *
+         * @return a copy of the underlying iterator.
+         */
+        RE_STD_CONSTEXPR
+        iterator_t<View> base() const
         {
             return m_it;
         }
 
-        // count
-        //   function: returns the remaining count. Non-standard
-        // accessor for the sentinel-comparison path.
-        RE_STD_CONSTEXPR difference_type
-        count() const
-        RE_STD_NOEXCEPT
+        /**
+         * @brief Returns the number of elements still to take. A non-standard
+         *        accessor, for the sentinel.
+         *
+         * @return the remaining count.
+         */
+        RE_STD_CONSTEXPR
+        difference_type count() const RE_STD_NOEXCEPT
         {
             return m_remaining;
         }
 
-        // operator*
-        RE_STD_CONSTEXPR reference
-        operator*() const
+        /**
+         * @brief Returns the element the iterator refers to.
+         *
+         * @return the current element.
+         */
+        RE_STD_CONSTEXPR
+        reference operator*() const
         {
             return *m_it;
         }
 
-        // operator++ (pre / post)
-        RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE iterator&
-        operator++()
+        /**
+         * @brief Advances the iterator to the next element.
+         *
+         * @return *this.
+         */
+        RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
+        iterator& operator++()
         {
             ++m_it;
             --m_remaining;
             return *this;
         }
 
-        RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE iterator
-        operator++(int)
+        /**
+         * @brief Advances the iterator to the next element.
+         *
+         * @return the iterator as it was before the increment.
+         */
+        RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
+        iterator operator++(
+            int
+        )
         {
             iterator tmp = *this;
             ++m_it;
@@ -176,17 +206,28 @@ public:
             return tmp;
         }
 
-        // ==, !=
-        RE_STD_CONSTEXPR bool
-        operator==(
+        /**
+         * @brief Compares two iterators for equality.
+         *
+         * @param[in] _rhs  the iterator to compare with.
+         * @return true when both refer to the same position.
+         */
+        RE_STD_CONSTEXPR
+        bool operator==(
             iterator const& _rhs
         ) const
         {
             return (m_it == _rhs.m_it);
         }
 
-        RE_STD_CONSTEXPR bool
-        operator!=(
+        /**
+         * @brief Compares two iterators for inequality.
+         *
+         * @param[in] _rhs  the iterator to compare with.
+         * @return true when they refer to different positions.
+         */
+        RE_STD_CONSTEXPR
+        bool operator!=(
             iterator const& _rhs
         ) const
         {
@@ -209,58 +250,99 @@ public:
     class sentinel
     {
     public:
+        /**
+         * @brief Constructs a sentinel over a value-initialized end.
+         */
         RE_STD_CONSTEXPR
         sentinel()
             : m_end()
         {}
 
+        /**
+         * @brief Constructs a sentinel at the underlying range's end.
+         *
+         * @param[in] _e  the underlying view's sentinel.
+         */
         RE_STD_CONSTEXPR explicit
         sentinel(
-            sentinel_t<View>  _e
+            sentinel_t<View> _e
         )
             : m_end(_e)
         {}
 
-        RE_STD_CONSTEXPR sentinel_t<View>
-        base() const
+        /**
+         * @brief Returns the underlying sentinel.
+         *
+         * @return a copy of the underlying sentinel.
+         */
+        RE_STD_CONSTEXPR
+        sentinel_t<View> base() const
         {
             return m_end;
         }
 
-        // iterator-vs-sentinel comparison (both directions).
-        // Friend functions so ADL picks them up.
-        friend RE_STD_CONSTEXPR bool
-        operator==(
-            iterator const&  _it,
-            sentinel const&  _s
+        /**
+         * @brief Tests whether the iterator is at the end: no element left to
+         *        take, or the underlying end.
+         *
+         * @param[in] _it  the iterator.
+         * @param[in] _s  the sentinel.
+         * @return true when the iterator is at the end of the view.
+         */
+        friend RE_STD_CONSTEXPR
+        bool operator==(
+            iterator const& _it,
+            sentinel const& _s
         )
         {
             return ( (_it.count() <= 0)
                   || (_it.base() == _s.m_end) );
         }
 
-        friend RE_STD_CONSTEXPR bool
-        operator!=(
-            iterator const&  _it,
-            sentinel const&  _s
+        /**
+         * @brief Tests whether the iterator has not reached the sentinel.
+         *
+         * @param[in] _it  the iterator.
+         * @param[in] _s  the sentinel.
+         * @return true when the iterator is short of the end.
+         */
+        friend RE_STD_CONSTEXPR
+        bool operator!=(
+            iterator const& _it,
+            sentinel const& _s
         )
         {
             return !(_it == _s);
         }
 
-        friend RE_STD_CONSTEXPR bool
-        operator==(
-            sentinel const&  _s,
-            iterator const&  _it
+        /**
+         * @brief Tests whether the iterator is at the end: no element left to
+         *        take, or the underlying end.
+         *
+         * @param[in] _s  the sentinel.
+         * @param[in] _it  the iterator.
+         * @return true when the iterator is at the end of the view.
+         */
+        friend RE_STD_CONSTEXPR
+        bool operator==(
+            sentinel const& _s,
+            iterator const& _it
         )
         {
             return (_it == _s);
         }
 
-        friend RE_STD_CONSTEXPR bool
-        operator!=(
-            sentinel const&  _s,
-            iterator const&  _it
+        /**
+         * @brief Tests whether the iterator has not reached the sentinel.
+         *
+         * @param[in] _s  the sentinel.
+         * @param[in] _it  the iterator.
+         * @return true when the iterator is short of the end.
+         */
+        friend RE_STD_CONSTEXPR
+        bool operator!=(
+            sentinel const& _s,
+            iterator const& _it
         )
         {
             return !(_it == _s);
@@ -270,44 +352,63 @@ public:
         sentinel_t<View>  m_end;
     };
 
-    // default ctor
+    /**
+     * @brief Constructs the view over a value-initialized base.
+     */
     RE_STD_CONSTEXPR
     take_view()
         : m_base(),
+          
           m_count(0)
     {}
 
-    // value ctor
+    /**
+     * @brief Constructs the view that keeps the first _n elements of _base.
+     *
+     * @param[in] _base  the view to adapt.
+     * @param[in] _n  the number of elements to keep; not negative.
+     */
     RE_STD_CONSTEXPR
     take_view(
         View            _base,
-        difference_type  _n
+        difference_type _n
     )
         : m_base(static_cast<View&&>(_base)),
+          
           m_count(_n)
     {}
 
-    // base
-    //   function: returns a copy of the underlying view. Required
-    // by the C++20 contract for adaptor composition.
-    RE_STD_CONSTEXPR View
-    base() const
+    /**
+     * @brief Returns the underlying view, as C++20 has it for composing
+     *        adaptors.
+     *
+     * @return a copy of the underlying view.
+     */
+    RE_STD_CONSTEXPR
+    View base() const
     {
         return m_base;
     }
 
-    // begin
-    //   function: iterator paired with the take count.
-    RE_STD_CONSTEXPR_CPP14 iterator
-    begin()
+    /**
+     * @brief Returns an iterator at the underlying view's first element,
+     *        holding the count.
+     *
+     * @return an iterator to the first element.
+     */
+    RE_STD_CONSTEXPR_CPP14
+    iterator begin()
     {
         return iterator(re_std::begin(m_base), m_count);
     }
 
-    // end
-    //   function: sentinel wrapping the underlying end.
-    RE_STD_CONSTEXPR_CPP14 sentinel
-    end()
+    /**
+     * @brief Returns a sentinel holding the underlying view's end.
+     *
+     * @return the sentinel.
+     */
+    RE_STD_CONSTEXPR_CPP14
+    sentinel end()
     {
         return sentinel(re_std::end(m_base));
     }
@@ -333,11 +434,19 @@ namespace internal
 template<typename N>
 struct take_closure : range_adaptor_closure<take_closure<N> >
 {
+    /**
+     * @brief Constructs the closure with a value-initialized count.
+     */
     RE_STD_CONSTEXPR
     take_closure()
         : m_count()
     {}
 
+    /**
+     * @brief Constructs the closure holding _n.
+     *
+     * @param[in] _n  the number of elements to keep; not negative.
+     */
     RE_STD_CONSTEXPR explicit
     take_closure(
         N _n
@@ -345,11 +454,16 @@ struct take_closure : range_adaptor_closure<take_closure<N> >
         : m_count(_n)
     {}
 
+    /**
+     * @brief Keeps the first N elements of _r, N being the held count.
+     *
+     * @param[in] _r  the range: a view, or a range views::all can wrap.
+     * @return a take_view over _r.
+     */
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
-    take_view<typename internal::all_dispatch<R>::type>
-    operator()(
-        R&&  _r
+    take_view<typename internal::all_dispatch<R>::type> operator()(
+        R&& _r
     ) const
     {
         typedef typename internal::all_dispatch<R>::type view_type;
@@ -373,14 +487,18 @@ struct take_closure : range_adaptor_closure<take_closure<N> >
 
 namespace views
 {
-    // views::take(_r, _n)  [direct form]
-    //   function: wraps _r in a take_view, calling views::all to
-    // coerce _r to a view first.
+    /**
+     * @brief Keeps the first _n elements of _r, as views::take does.
+     *
+     * @param[in] _r  the range: a view, or a range views::all can wrap.
+     * @param[in] _n  the number of elements to keep; not negative.
+     * @return a take_view over _r.
+     */
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     take_view<typename internal::all_dispatch<R>::type>
     take(
-        R&&                                                            _r,
+        R&& _r,
         typename iterator_traits<
                      iterator_t<typename remove_reference<R>::type>
                  >::difference_type                                     _n
@@ -393,10 +511,13 @@ namespace views
         );
     }
 
-    // views::take(_n)  [bound form]
-    //   function: returns an internal::take_closure that, when
-    // invoked with a range, calls views::take(r, _n). Enables
-    // pipe syntax: r | views::take(10).
+    /**
+     * @brief Binds _n for a pipe: r | views::take(_n) keeps the first _n
+     *        elements of r.
+     *
+     * @param[in] _n  the number of elements to keep; not negative.
+     * @return a closure that does so to the range it is applied to.
+     */
     template<typename N>
     RE_STD_CONSTEXPR_INLINE
     internal::take_closure<typename decay<N>::type>

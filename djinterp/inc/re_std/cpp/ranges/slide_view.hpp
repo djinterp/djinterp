@@ -128,26 +128,36 @@ public:
         typedef value_type                              reference;
         typedef void                                    pointer;
 
-        // default ctor
+        /**
+         * @brief Constructs an iterator that refers to no element.
+         */
         RE_STD_CONSTEXPR
         iterator()
             : m_start(),
+              
               m_window_end(),
               m_base_end(),
               m_exhausted(true)
         {}
 
-        // value ctor
-        //   function: initialises the first window. Advances
-        // window_end up to _n positions; if the advance can't fit a
-        // full window (fewer than _n elements remaining), sets
-        // m_exhausted = true immediately.
+        /**
+         * @brief Constructs an iterator at the first window, of _n elements
+         *        from _begin.
+         *
+         * @note If fewer than _n elements remain, no window fits and the
+         *       iterator is exhausted at once.
+         *
+         * @param[in] _begin  the window's first position.
+         * @param[in] _base_end  the underlying view's end.
+         * @param[in] _n  the window size; positive.
+         */
         iterator(
-            iterator_t<View>   _begin,
-            sentinel_t<View>   _base_end,
-            difference_type     _n
+            iterator_t<View> _begin,
+            sentinel_t<View> _base_end,
+            difference_type  _n
         )
             : m_start(_begin),
+              
               m_window_end(_begin),
               m_base_end(_base_end),
               m_exhausted(false)
@@ -164,34 +174,47 @@ public:
             }
         }
 
-        RE_STD_CONSTEXPR iterator_t<View>
-        base() const
+        /**
+         * @brief Returns the window's first position.
+         *
+         * @return the underlying iterator at the start of the window.
+         */
+        RE_STD_CONSTEXPR
+        iterator_t<View> base() const
         {
             return m_start;
         }
 
-        // exhausted
-        //   function: introspection — true when no further window
-        // fits. The sentinel comparison reads this.
-        RE_STD_CONSTEXPR bool
-        exhausted() const
-        RE_STD_NOEXCEPT
+        /**
+         * @brief Tests whether no further window fits. The sentinel comparison
+         *        reads it.
+         *
+         * @return true when the walk is over.
+         */
+        RE_STD_CONSTEXPR
+        bool exhausted() const RE_STD_NOEXCEPT
         {
             return m_exhausted;
         }
 
-        RE_STD_CONSTEXPR reference
-        operator*() const
+        /**
+         * @brief Returns the current window.
+         *
+         * @return a subrange of its _n elements.
+         */
+        RE_STD_CONSTEXPR
+        reference operator*() const
         {
             return reference(m_start, m_window_end);
         }
 
-        // operator++ (pre)
-        //   function: if the previous window's end was at base_end,
-        // the just-yielded window was the last possible — set
-        // exhausted. Otherwise slide both ends by one.
-        iterator&
-        operator++()
+        /**
+         * @brief Slides the window on by one element, or, if its end was the
+         *        underlying end, marks the iterator exhausted.
+         *
+         * @return *this.
+         */
+        iterator& operator++()
         {
             if (m_exhausted)
             {
@@ -211,25 +234,31 @@ public:
             return *this;
         }
 
-        iterator
-        operator++(int)
+        /**
+         * @brief Advances the iterator to the next element.
+         *
+         * @return the iterator as it was before the increment.
+         */
+        iterator operator++(
+            int
+        )
         {
             iterator tmp = *this;
             ++(*this);
             return tmp;
         }
 
-        // operator-- (pre, bidirectional path)
-        //   function: slides both window ends backward by one.
-        // Special handling for the exhausted state: returning from
-        // exhausted means recovering the last valid window. When ++
-        // entered exhausted (m_window_end was at base_end), m_start
-        // and m_window_end were left at the last valid window's
-        // positions, so we simply clear the exhausted flag.
-        //
-        //   Compiles only when iterator_t<View> supports operator--.
-        iterator&
-        operator--()
+        /**
+         * @brief Slides the window back by one element.
+         *
+         * @note From the exhausted state it only clears the flag: ++ left the
+         *       positions at the last window.
+         *
+         * @note It compiles only where the underlying iterator can step back.
+         *
+         * @return *this.
+         */
+        iterator& operator--()
         {
             if (m_exhausted)
             {
@@ -246,8 +275,14 @@ public:
             return *this;
         }
 
-        iterator
-        operator--(int)
+        /**
+         * @brief Moves the iterator back to the previous element.
+         *
+         * @return the iterator as it was before the decrement.
+         */
+        iterator operator--(
+            int
+        )
         {
             iterator tmp = *this;
             --(*this);
@@ -262,8 +297,15 @@ public:
         //
         //   Compiles only when iterator_t<View> is random-access.
 
-        iterator&
-        operator+=(
+        /**
+         * @brief Slides the window on by _n elements, or back where _n is
+         *        negative.
+         *
+         * @param[in] _n  the number of elements to move; a negative one moves
+         *                the other way.
+         * @return *this.
+         */
+        iterator& operator+=(
             difference_type _n
         )
         {
@@ -315,16 +357,28 @@ public:
             return *this;
         }
 
-        iterator&
-        operator-=(
+        /**
+         * @brief Moves the iterator back by _n elements.
+         *
+         * @param[in] _n  the number of elements to move; a negative one moves
+         *                the other way.
+         * @return *this.
+         */
+        iterator& operator-=(
             difference_type _n
         )
         {
             return *this += (-_n);
         }
 
-        RE_STD_CONSTEXPR_CPP14 iterator
-        operator+(
+        /**
+         * @brief Returns an iterator _n elements past this one.
+         *
+         * @param[in] _n  the number of elements to move.
+         * @return the moved iterator.
+         */
+        RE_STD_CONSTEXPR_CPP14
+        iterator operator+(
             difference_type _n
         ) const
         {
@@ -333,17 +387,30 @@ public:
             return tmp;
         }
 
-        friend RE_STD_CONSTEXPR iterator
-        operator+(
-            difference_type     _n,
-            iterator            _it
+        /**
+         * @brief Returns an iterator _n elements past _it.
+         *
+         * @param[in] _n  the number of elements to move.
+         * @param[in] _it  the iterator to start from.
+         * @return the moved iterator.
+         */
+        friend RE_STD_CONSTEXPR
+        iterator operator+(
+            difference_type _n,
+            iterator        _it
         )
         {
             return _it + _n;
         }
 
-        RE_STD_CONSTEXPR_CPP14 iterator
-        operator-(
+        /**
+         * @brief Returns an iterator _n elements before this one.
+         *
+         * @param[in] _n  the number of elements to move.
+         * @return the moved iterator.
+         */
+        RE_STD_CONSTEXPR_CPP14
+        iterator operator-(
             difference_type _n
         ) const
         {
@@ -352,12 +419,16 @@ public:
             return tmp;
         }
 
-        // operator-(it, it) — window distance.
-        //   For non-exhausted iterators: simple position subtraction.
-        //   For one-side exhausted: treat exhausted as position
-        // (last_valid_start + 1).
-        RE_STD_CONSTEXPR_CPP14 difference_type
-        operator-(
+        /**
+         * @brief Measures the distance between two windows.
+         *
+         * @note An exhausted iterator counts as one past the last window.
+         *
+         * @param[in] _rhs  the window to measure from.
+         * @return the number of windows from _rhs to this one.
+         */
+        RE_STD_CONSTEXPR_CPP14
+        difference_type operator-(
             iterator const& _rhs
         ) const
         {
@@ -366,41 +437,84 @@ public:
             return (m_start - _rhs.m_start) + _lhs_offset - _rhs_offset;
         }
 
-        RE_STD_CONSTEXPR reference
-        operator[](
+        /**
+         * @brief Returns the window _n positions from the iterator.
+         *
+         * @param[in] _n  the offset from the current position.
+         * @return a subrange of that window's elements.
+         */
+        RE_STD_CONSTEXPR
+        reference operator[](
             difference_type _n
         ) const
         {
             return *(*this + _n);
         }
 
-        // ordering.
-        RE_STD_CONSTEXPR bool
-        operator<(iterator const& _r) const
+        /**
+         * @brief Orders two iterators by position.
+         *
+         * @param[in] _r  the iterator to compare with.
+         * @return true when this iterator is before _r.
+         */
+        RE_STD_CONSTEXPR
+        bool operator<(
+            iterator const& _r
+        ) const
         {
             return ((*this) - _r) < 0;
         }
 
-        RE_STD_CONSTEXPR bool
-        operator<=(iterator const& _r) const
+        /**
+         * @brief Orders two iterators by position.
+         *
+         * @param[in] _r  the iterator to compare with.
+         * @return true when this iterator is not after _r.
+         */
+        RE_STD_CONSTEXPR
+        bool operator<=(
+            iterator const& _r
+        ) const
         {
             return ((*this) - _r) <= 0;
         }
 
-        RE_STD_CONSTEXPR bool
-        operator>(iterator const& _r) const
+        /**
+         * @brief Orders two iterators by position.
+         *
+         * @param[in] _r  the iterator to compare with.
+         * @return true when this iterator is after _r.
+         */
+        RE_STD_CONSTEXPR
+        bool operator>(
+            iterator const& _r
+        ) const
         {
             return ((*this) - _r) > 0;
         }
 
-        RE_STD_CONSTEXPR bool
-        operator>=(iterator const& _r) const
+        /**
+         * @brief Orders two iterators by position.
+         *
+         * @param[in] _r  the iterator to compare with.
+         * @return true when this iterator is not before _r.
+         */
+        RE_STD_CONSTEXPR
+        bool operator>=(
+            iterator const& _r
+        ) const
         {
             return ((*this) - _r) >= 0;
         }
 
-        RE_STD_CONSTEXPR bool
-        operator==(
+        /**
+         * @brief Compares two iterators for equality.
+         *
+         * @param[in] _rhs  the iterator to compare with.
+         * @return true when both refer to the same position.
+         */
+        RE_STD_CONSTEXPR
+        bool operator==(
             iterator const& _rhs
         ) const
         {
@@ -411,8 +525,14 @@ public:
                     && m_start == _rhs.m_start);
         }
 
-        RE_STD_CONSTEXPR bool
-        operator!=(
+        /**
+         * @brief Compares two iterators for inequality.
+         *
+         * @param[in] _rhs  the iterator to compare with.
+         * @return true when they refer to different positions.
+         */
+        RE_STD_CONSTEXPR
+        bool operator!=(
             iterator const& _rhs
         ) const
         {
@@ -436,97 +556,158 @@ public:
     class sentinel
     {
     public:
+        /**
+         * @brief Constructs a sentinel over a value-initialized end.
+         */
         RE_STD_CONSTEXPR
         sentinel()
         {}
 
-        friend RE_STD_CONSTEXPR bool
-        operator==(
-            iterator const&  _it,
+        /**
+         * @brief Tests whether the iterator has reached the sentinel.
+         *
+         * @param[in] _it  the iterator.
+         * @return true when the iterator is at the end.
+         */
+        friend RE_STD_CONSTEXPR
+        bool operator==(
+            iterator const& _it,
             sentinel const&
         )
         {
             return _it.exhausted();
         }
 
-        friend RE_STD_CONSTEXPR bool
-        operator!=(
-            iterator const&  _it,
-            sentinel const&  _s
+        /**
+         * @brief Tests whether the iterator has not reached the sentinel.
+         *
+         * @param[in] _it  the iterator.
+         * @param[in] _s  the sentinel.
+         * @return true when the iterator is short of the end.
+         */
+        friend RE_STD_CONSTEXPR
+        bool operator!=(
+            iterator const& _it,
+            sentinel const& _s
         )
         {
             return !(_it == _s);
         }
 
-        friend RE_STD_CONSTEXPR bool
-        operator==(
-            sentinel const&  _s,
-            iterator const&  _it
+        /**
+         * @brief Tests whether the iterator has reached the sentinel.
+         *
+         * @param[in] _s  the sentinel.
+         * @param[in] _it  the iterator.
+         * @return true when the iterator is at the end.
+         */
+        friend RE_STD_CONSTEXPR
+        bool operator==(
+            sentinel const& _s,
+            iterator const& _it
         )
         {
             return (_it == _s);
         }
 
-        friend RE_STD_CONSTEXPR bool
-        operator!=(
-            sentinel const&  _s,
-            iterator const&  _it
+        /**
+         * @brief Tests whether the iterator has not reached the sentinel.
+         *
+         * @param[in] _s  the sentinel.
+         * @param[in] _it  the iterator.
+         * @return true when the iterator is short of the end.
+         */
+        friend RE_STD_CONSTEXPR
+        bool operator!=(
+            sentinel const& _s,
+            iterator const& _it
         )
         {
             return !(_it == _s);
         }
     };
 
-    // default ctor
+    /**
+     * @brief Constructs the view over a value-initialized base.
+     */
     RE_STD_CONSTEXPR
     slide_view()
         : m_base(),
+          
           m_n(1)
     {}
 
-    // value ctor
+    /**
+     * @brief Constructs the view that gives each window of _n adjacent elements
+     *        of _base.
+     *
+     * @param[in] _base  the view to adapt.
+     * @param[in] _n  the window size; positive.
+     */
     RE_STD_CONSTEXPR
     slide_view(
         View            _base,
-        difference_type  _n
+        difference_type _n
     )
         : m_base(static_cast<View&&>(_base)),
+          
           m_n(_n)
     {}
 
-    RE_STD_CONSTEXPR View
-    base() const
+    /**
+     * @brief Returns the underlying view.
+     *
+     * @return a copy of the underlying view.
+     */
+    RE_STD_CONSTEXPR
+    View base() const
     {
         return m_base;
     }
 
-    RE_STD_CONSTEXPR difference_type
-    window_size() const
-    RE_STD_NOEXCEPT
+    /**
+     * @brief Returns the window size. A non-standard accessor.
+     *
+     * @return the size.
+     */
+    RE_STD_CONSTEXPR
+    difference_type window_size() const RE_STD_NOEXCEPT
     {
         return m_n;
     }
 
-    // begin / end
-    iterator
-    begin()
+    /**
+     * @brief Returns an iterator to the view's first element.
+     *
+     * @return an iterator to the first window.
+     */
+    iterator begin()
     {
         return iterator(re_std::begin(m_base), re_std::end(m_base), m_n);
     }
 
-    RE_STD_CONSTEXPR_CPP14 sentinel
-    end()
+    /**
+     * @brief Returns the end of the view.
+     *
+     * @return the position past the last element.
+     */
+    RE_STD_CONSTEXPR_CPP14
+    sentinel end()
     {
         return sentinel();
     }
 
-    // size
-    //   function: max(0, size(base) - N + 1). Only well-formed
-    // when the underlying view is sized.
+    /**
+     * @brief Returns the number of windows: the underlying view's size less the
+     *        window size, plus one, or 0.
+     *
+     * @note It exists only where the underlying view is sized: its return type
+     *       names re_std::size.
+     *
+     * @return the window count.
+     */
     RE_STD_CONSTEXPR_CPP14
-    auto
-    size() const
-        -> decltype(re_std::size(re_std::declval<View const&>()))
+    auto size() const -> decltype(re_std::size(re_std::declval<View const&>()))
     {
         typedef decltype(re_std::size(m_base)) size_type;
         size_type s = re_std::size(m_base);
@@ -549,11 +730,19 @@ namespace internal
 template<typename N>
 struct slide_closure : range_adaptor_closure<slide_closure<N> >
 {
+    /**
+     * @brief Constructs the closure with a value-initialized size.
+     */
     RE_STD_CONSTEXPR
     slide_closure()
         : m_count()
     {}
 
+    /**
+     * @brief Constructs the closure holding _n.
+     *
+     * @param[in] _n  the window size; positive.
+     */
     RE_STD_CONSTEXPR explicit
     slide_closure(
         N _n
@@ -561,11 +750,17 @@ struct slide_closure : range_adaptor_closure<slide_closure<N> >
         : m_count(_n)
     {}
 
+    /**
+     * @brief Gives each window of N adjacent elements of _r, N being the held
+     *        size.
+     *
+     * @param[in] _r  the range: a view, or a range views::all can wrap.
+     * @return a slide_view over _r.
+     */
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
-    slide_view<typename internal::all_dispatch<R>::type>
-    operator()(
-        R&&  _r
+    slide_view<typename internal::all_dispatch<R>::type> operator()(
+        R&& _r
     ) const
     {
         typedef typename internal::all_dispatch<R>::type view_type;
@@ -589,12 +784,19 @@ struct slide_closure : range_adaptor_closure<slide_closure<N> >
 
 namespace views
 {
-    // views::slide(_r, _n)  [direct form]
+    /**
+     * @brief Gives each window of _n adjacent elements of _r, as views::slide
+     *        does.
+     *
+     * @param[in] _r  the range: a view, or a range views::all can wrap.
+     * @param[in] _n  the window size; positive.
+     * @return a slide_view over _r.
+     */
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     slide_view<typename internal::all_dispatch<R>::type>
     slide(
-        R&&                                                            _r,
+        R&& _r,
         typename iterator_traits<
                      iterator_t<typename remove_reference<R>::type>
                  >::difference_type                                     _n
@@ -607,7 +809,13 @@ namespace views
         );
     }
 
-    // views::slide(_n)  [bound form]
+    /**
+     * @brief Binds _n for a pipe: r | views::slide(_n) gives each window of _n
+     *        adjacent elements of r.
+     *
+     * @param[in] _n  the window size; positive.
+     * @return a closure that does so to the range it is applied to.
+     */
     template<typename N>
     RE_STD_CONSTEXPR_INLINE
     internal::slide_closure<typename decay<N>::type>

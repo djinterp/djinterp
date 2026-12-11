@@ -88,6 +88,7 @@ struct has_size<Type,
 template<typename Type>
 struct sized_range
     : integral_constant<bool,
+      
                         range<Type>::value &&
                         internal::has_size<Type>::value>
 {};

@@ -73,6 +73,7 @@ struct forward_range_helper
 template<typename Type>
 struct forward_range_helper<Type, true>
     : is_base_of<forward_iterator_tag,
+      
                  typename iterator_traits<iterator_t<Type> >::iterator_category>
 {};
 

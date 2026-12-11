@@ -98,8 +98,17 @@ struct all_dispatch<R, true, IsLvalueRef>
 {
     typedef typename decay<R>::type type;
 
-    static RE_STD_CONSTEXPR type
-    call(R&& _r)
+    /**
+     * @brief Passes a view through: copies it from an lvalue, moves it from an
+     *        rvalue.
+     *
+     * @param[in] _r  the view.
+     * @return the view, decayed.
+     */
+    static RE_STD_CONSTEXPR
+    type call(
+        R&& _r
+    )
     {
         return static_cast<R&&>(_r);
     }
@@ -111,8 +120,16 @@ struct all_dispatch<R, false, true>
 {
     typedef ref_view<typename remove_reference<R>::type> type;
 
-    static RE_STD_CONSTEXPR type
-    call(R&& _r)
+    /**
+     * @brief Wraps an lvalue range that is not a view in a ref_view.
+     *
+     * @param[in] _r  the range; it must outlive the ref_view.
+     * @return a ref_view of _r.
+     */
+    static RE_STD_CONSTEXPR
+    type call(
+        R&& _r
+    )
     {
         return type(_r);
     }
@@ -125,8 +142,16 @@ struct all_dispatch<R, false, false>
 {
     typedef owning_view<typename decay<R>::type> type;
 
-    static RE_STD_CONSTEXPR type
-    call(R&& _r)
+    /**
+     * @brief Moves an rvalue range that is not a view into an owning_view.
+     *
+     * @param[in] _r  the range, moved from.
+     * @return an owning_view holding _r.
+     */
+    static RE_STD_CONSTEXPR
+    type call(
+        R&& _r
+    )
     {
         return type(static_cast<R&&>(_r));
     }
@@ -147,10 +172,17 @@ namespace views
     //     r | views::all  ==  views::all(r)
     struct all_fn : range_adaptor_closure<all_fn>
     {
+        /**
+         * @brief Turns _r into a view, as views::all does: the view itself, a
+         *        ref_view of an lvalue range, or an owning_view of an rvalue
+         *        one.
+         *
+         * @param[in] _r  the range.
+         * @return the view.
+         */
         template<typename R>
         RE_STD_CONSTEXPR
-        typename internal::all_dispatch<R>::type
-        operator()(
+        typename internal::all_dispatch<R>::type operator()(
             R&& _r
         ) const
         {

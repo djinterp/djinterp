@@ -96,41 +96,57 @@ public:
                           iterator_t<View>
                       >::difference_type           difference_type;
 
-    // default ctor
+    /**
+     * @brief Constructs the view over a value-initialized base.
+     */
     RE_STD_CONSTEXPR
     drop_view()
         : m_base(),
+          
           m_count(0),
           m_cache_init(false),
           m_cache()
     {}
 
-    // value ctor
+    /**
+     * @brief Constructs the view of _base without its first _n elements.
+     *
+     * @param[in] _base  the view to drop from.
+     * @param[in] _n  the number of elements to drop; not negative.
+     */
     RE_STD_CONSTEXPR
     drop_view(
         View            _base,
-        difference_type  _n
+        difference_type _n
     )
         : m_base(static_cast<View&&>(_base)),
+          
           m_count(_n),
           m_cache_init(false),
           m_cache()
     {}
 
-    // base
-    //   function: returns a copy of the underlying view.
-    RE_STD_CONSTEXPR View
-    base() const
+    /**
+     * @brief Returns the underlying view.
+     *
+     * @return a copy of the underlying view.
+     */
+    RE_STD_CONSTEXPR
+    View base() const
     {
         return m_base;
     }
 
-    // begin
-    //   function: advances begin(_base) by m_count positions (or to
-    // end), caches the result, and returns it. Subsequent calls
-    // return the cached value.
-    iterator_t<View>
-    begin()
+    /**
+     * @brief Returns the underlying view's begin advanced by the count, or its
+     *        end if that comes first.
+     *
+     * @note The first call computes the position and caches it; later calls
+     *       return the cached one.
+     *
+     * @return an iterator to the first element not dropped.
+     */
+    iterator_t<View> begin()
     {
         if (!m_cache_init)
         {
@@ -149,22 +165,27 @@ public:
         return m_cache;
     }
 
-    // end
-    //   function: simply the underlying view's end.
-    sentinel_t<View>
-    end()
+    /**
+     * @brief Returns the underlying view's end.
+     *
+     * @return the underlying end.
+     */
+    sentinel_t<View> end()
     {
         return re_std::end(m_base);
     }
 
-    // size
-    //   function: max(0, size(base) - n). Only well-formed when the
-    // underlying view is sized (decltype-SFINAE'd via the trailing
-    // return type).
+    /**
+     * @brief Returns the underlying view's size less the count, or 0 if that is
+     *        negative.
+     *
+     * @note It exists only where the underlying view is sized: its return type
+     *       names re_std::size.
+     *
+     * @return the number of elements left.
+     */
     RE_STD_CONSTEXPR_CPP14
-    auto
-    size() const
-        -> decltype(re_std::size(re_std::declval<View const&>()))
+    auto size() const -> decltype(re_std::size(re_std::declval<View const&>()))
     {
         typedef decltype(re_std::size(m_base)) size_type;
         size_type s = re_std::size(m_base);
@@ -198,11 +219,19 @@ namespace internal
 template<typename N>
 struct drop_closure : range_adaptor_closure<drop_closure<N> >
 {
+    /**
+     * @brief Constructs the closure with a value-initialized count.
+     */
     RE_STD_CONSTEXPR
     drop_closure()
         : m_count()
     {}
 
+    /**
+     * @brief Constructs the closure holding _n.
+     *
+     * @param[in] _n  the number of elements to drop.
+     */
     RE_STD_CONSTEXPR explicit
     drop_closure(
         N _n
@@ -210,11 +239,16 @@ struct drop_closure : range_adaptor_closure<drop_closure<N> >
         : m_count(_n)
     {}
 
+    /**
+     * @brief Drops the held count of elements from the front of _r.
+     *
+     * @param[in] _r  the range: a view, or a range views::all can wrap.
+     * @return a drop_view over _r.
+     */
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
-    drop_view<typename internal::all_dispatch<R>::type>
-    operator()(
-        R&&  _r
+    drop_view<typename internal::all_dispatch<R>::type> operator()(
+        R&& _r
     ) const
     {
         typedef typename internal::all_dispatch<R>::type view_type;
@@ -239,12 +273,18 @@ struct drop_closure : range_adaptor_closure<drop_closure<N> >
 
 namespace views
 {
-    // views::drop(_r, _n)  [direct form]
+    /**
+     * @brief Drops the first _n elements of _r, as views::drop does.
+     *
+     * @param[in] _r  the range: a view, or a range views::all can wrap.
+     * @param[in] _n  the number of elements to drop; not negative.
+     * @return a drop_view over _r.
+     */
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     drop_view<typename internal::all_dispatch<R>::type>
     drop(
-        R&&                                                            _r,
+        R&& _r,
         typename iterator_traits<
                      iterator_t<typename remove_reference<R>::type>
                  >::difference_type                                     _n
@@ -257,8 +297,13 @@ namespace views
         );
     }
 
-    // views::drop(_n)  [bound form]
-    //   function: returns a drop_closure for pipe composition.
+    /**
+     * @brief Binds _n for a pipe: r | views::drop(_n) drops the first _n
+     *        elements of r.
+     *
+     * @param[in] _n  the number of elements to drop.
+     * @return a closure that drops from the range it is applied to.
+     */
     template<typename N>
     RE_STD_CONSTEXPR_INLINE
     internal::drop_closure<typename decay<N>::type>

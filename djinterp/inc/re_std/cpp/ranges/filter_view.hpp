@@ -147,41 +147,63 @@ public:
                               iterator_t<View>
                           >::reference             reference;
 
-        // default ctor
+        /**
+         * @brief Constructs an iterator that refers to no element.
+         */
         RE_STD_CONSTEXPR
         iterator()
             : m_it(),
+              
               m_parent(RE_STD_NULLPTR)
         {}
 
-        // value ctor
+        /**
+         * @brief Constructs an iterator at _it in _parent's underlying view.
+         *
+         * @param[in] _parent  the filter_view the iterator walks; it must
+         *                     outlive the iterator.
+         * @param[in] _it  the position in the underlying view: an element the
+         *                 predicate accepts, or the end.
+         */
         RE_STD_CONSTEXPR
         iterator(
-            filter_view const*  _parent,
+            filter_view const* _parent,
             iterator_t<View>   _it
         )
             : m_it(_it),
+              
               m_parent(_parent)
         {}
 
-        RE_STD_CONSTEXPR iterator_t<View>
-        base() const
+        /**
+         * @brief Returns the underlying iterator.
+         *
+         * @return a copy of the underlying iterator.
+         */
+        RE_STD_CONSTEXPR
+        iterator_t<View> base() const
         {
             return m_it;
         }
 
-        RE_STD_CONSTEXPR reference
-        operator*() const
+        /**
+         * @brief Returns the element the iterator refers to.
+         *
+         * @return the current element.
+         */
+        RE_STD_CONSTEXPR
+        reference operator*() const
         {
             return *m_it;
         }
 
-        // operator++ (pre)
-        //   function: advances past one element, then scans
-        // forward until the predicate accepts. Stops at the
-        // underlying end.
-        iterator&
-        operator++()
+        /**
+         * @brief Advances past the current element, then on to the next one the
+         *        predicate accepts, or to the underlying end.
+         *
+         * @return *this.
+         */
+        iterator& operator++()
         {
             sentinel_t<View> e = re_std::end(m_parent->m_base);
             ++m_it;
@@ -192,22 +214,30 @@ public:
             return *this;
         }
 
-        iterator
-        operator++(int)
+        /**
+         * @brief Advances the iterator to the next element.
+         *
+         * @return the iterator as it was before the increment.
+         */
+        iterator operator++(
+            int
+        )
         {
             iterator tmp = *this;
             ++(*this);
             return tmp;
         }
 
-        // operator-- (pre, bidirectional only)
-        //   function: scans backward until the predicate accepts.
-        // The base of the underlying range is treated as a hard
-        // wall — calling operator-- when *no* earlier element
-        // satisfies the predicate is undefined behaviour (matches
-        // the C++20 contract).
-        iterator&
-        operator--()
+        /**
+         * @brief Moves back to the previous element the predicate accepts.
+         *
+         * @note The underlying view's first element is a hard limit: calling it
+         *       where no earlier element is accepted is undefined behaviour, as
+         *       in C++20.
+         *
+         * @return *this.
+         */
+        iterator& operator--()
         {
             do {
                 --m_it;
@@ -215,25 +245,42 @@ public:
             return *this;
         }
 
-        iterator
-        operator--(int)
+        /**
+         * @brief Moves the iterator back to the previous element.
+         *
+         * @return the iterator as it was before the decrement.
+         */
+        iterator operator--(
+            int
+        )
         {
             iterator tmp = *this;
             --(*this);
             return tmp;
         }
 
-        // == / !=
-        RE_STD_CONSTEXPR bool
-        operator==(
+        /**
+         * @brief Compares two iterators for equality.
+         *
+         * @param[in] _rhs  the iterator to compare with.
+         * @return true when both refer to the same position.
+         */
+        RE_STD_CONSTEXPR
+        bool operator==(
             iterator const& _rhs
         ) const
         {
             return (m_it == _rhs.m_it);
         }
 
-        RE_STD_CONSTEXPR bool
-        operator!=(
+        /**
+         * @brief Compares two iterators for inequality.
+         *
+         * @param[in] _rhs  the iterator to compare with.
+         * @return true when they refer to different positions.
+         */
+        RE_STD_CONSTEXPR
+        bool operator!=(
             iterator const& _rhs
         ) const
         {
@@ -252,55 +299,96 @@ public:
     class sentinel
     {
     public:
+        /**
+         * @brief Constructs a sentinel over a value-initialized end.
+         */
         RE_STD_CONSTEXPR
         sentinel()
             : m_end()
         {}
 
+        /**
+         * @brief Constructs a sentinel at the underlying range's end.
+         *
+         * @param[in] _e  the underlying view's sentinel.
+         */
         RE_STD_CONSTEXPR explicit
         sentinel(
-            sentinel_t<View>  _e
+            sentinel_t<View> _e
         )
             : m_end(_e)
         {}
 
-        RE_STD_CONSTEXPR sentinel_t<View>
-        base() const
+        /**
+         * @brief Returns the underlying sentinel.
+         *
+         * @return a copy of the underlying sentinel.
+         */
+        RE_STD_CONSTEXPR
+        sentinel_t<View> base() const
         {
             return m_end;
         }
 
-        friend RE_STD_CONSTEXPR bool
-        operator==(
-            iterator const&  _it,
-            sentinel const&  _s
+        /**
+         * @brief Tests whether the iterator has reached the sentinel.
+         *
+         * @param[in] _it  the iterator.
+         * @param[in] _s  the sentinel.
+         * @return true when the iterator is at the end.
+         */
+        friend RE_STD_CONSTEXPR
+        bool operator==(
+            iterator const& _it,
+            sentinel const& _s
         )
         {
             return (_it.base() == _s.m_end);
         }
 
-        friend RE_STD_CONSTEXPR bool
-        operator!=(
-            iterator const&  _it,
-            sentinel const&  _s
+        /**
+         * @brief Tests whether the iterator has not reached the sentinel.
+         *
+         * @param[in] _it  the iterator.
+         * @param[in] _s  the sentinel.
+         * @return true when the iterator is short of the end.
+         */
+        friend RE_STD_CONSTEXPR
+        bool operator!=(
+            iterator const& _it,
+            sentinel const& _s
         )
         {
             return !(_it == _s);
         }
 
-        friend RE_STD_CONSTEXPR bool
-        operator==(
-            sentinel const&  _s,
-            iterator const&  _it
+        /**
+         * @brief Tests whether the iterator has reached the sentinel.
+         *
+         * @param[in] _s  the sentinel.
+         * @param[in] _it  the iterator.
+         * @return true when the iterator is at the end.
+         */
+        friend RE_STD_CONSTEXPR
+        bool operator==(
+            sentinel const& _s,
+            iterator const& _it
         )
         {
             return (_it == _s);
         }
 
-        friend RE_STD_CONSTEXPR bool
-        operator!=(
-            sentinel const&  _s,
-            iterator const&  _it
+        /**
+         * @brief Tests whether the iterator has not reached the sentinel.
+         *
+         * @param[in] _s  the sentinel.
+         * @param[in] _it  the iterator.
+         * @return true when the iterator is short of the end.
+         */
+        friend RE_STD_CONSTEXPR
+        bool operator!=(
+            sentinel const& _s,
+            iterator const& _it
         )
         {
             return !(_it == _s);
@@ -310,68 +398,89 @@ public:
         sentinel_t<View>  m_end;
     };
 
-    // default ctor
+    /**
+     * @brief Constructs the view over a value-initialized base.
+     */
     RE_STD_CONSTEXPR
     filter_view()
         : m_base(),
+          
           m_pred(),
           m_cache_init(false),
           m_cache()
     {}
 
-    // value ctor
+    /**
+     * @brief Constructs the view over _base, keeping the elements _pred
+     *        accepts.
+     *
+     * @param[in] _base  the view to filter.
+     * @param[in] _pred  the predicate an element must satisfy to appear.
+     */
     RE_STD_CONSTEXPR
     filter_view(
-        View  _base,
-        Pred  _pred
+        View _base,
+        Pred _pred
     )
         : m_base(static_cast<View&&>(_base)),
+          
           m_pred(static_cast<Pred&&>(_pred)),
           m_cache_init(false),
           m_cache()
     {}
 
-    // base
-    RE_STD_CONSTEXPR View
-    base() const
+    /**
+     * @brief Returns the underlying view.
+     *
+     * @return a copy of the underlying view.
+     */
+    RE_STD_CONSTEXPR
+    View base() const
     {
         return m_base;
     }
 
-    // pred
-    //   function: returns a const reference to the stored predicate.
-    // Non-standard accessor; useful for diagnostic / introspective
-    // code.
-    RE_STD_CONSTEXPR Pred const&
-    pred() const
-    RE_STD_NOEXCEPT
+    /**
+     * @brief Returns the stored predicate. A non-standard accessor, for
+     *        diagnostic and introspective code.
+     *
+     * @return a const reference to the predicate.
+     */
+    RE_STD_CONSTEXPR
+    Pred const& pred() const RE_STD_NOEXCEPT
     {
         return *m_pred;
     }
 
-    // begin
-    //   function: returns the cached "first accepted element"
-    // iterator, populating the cache on the first call.
-    iterator
-    begin() const
+    /**
+     * @brief Returns the cached "first accepted element" iterator, populating
+     *        the cache on the first call.
+     *
+     * @return an iterator to the first element the predicate accepts, or the
+     *         end.
+     */
+    iterator begin() const
     {
         m_find_first();
         return iterator(this, m_cache);
     }
 
-    // end
-    sentinel
-    end() const
+    /**
+     * @brief Returns the end of the view.
+     *
+     * @return a sentinel at the underlying view's end.
+     */
+    sentinel end() const
     {
         return sentinel(re_std::end(m_base));
     }
 
 private:
-    // find_first
-    //   function: scans forward from begin(base) for the first
-    // element satisfying the predicate. Populates the cache.
-    void
-    m_find_first() const
+    /**
+     * @brief Scans the underlying view for its first element the predicate
+     *        accepts, and caches the position.
+     */
+    void m_find_first() const
     {
         if (m_cache_init)
         {
@@ -407,11 +516,19 @@ namespace internal
 template<typename Pred>
 struct filter_closure : range_adaptor_closure<filter_closure<Pred> >
 {
+    /**
+     * @brief Constructs the closure with a value-initialized predicate.
+     */
     RE_STD_CONSTEXPR
     filter_closure()
         : m_pred()
     {}
 
+    /**
+     * @brief Constructs the closure holding _p.
+     *
+     * @param[in] _p  the predicate to filter by.
+     */
     RE_STD_CONSTEXPR explicit
     filter_closure(
         Pred _p
@@ -419,11 +536,17 @@ struct filter_closure : range_adaptor_closure<filter_closure<Pred> >
         : m_pred(static_cast<Pred&&>(_p))
     {}
 
+    /**
+     * @brief Filters _r by the held predicate.
+     *
+     * @param[in] _r  the range to filter: a view, or a range views::all can
+     *                wrap.
+     * @return a filter_view over _r.
+     */
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
-    filter_view<typename internal::all_dispatch<R>::type, Pred>
-    operator()(
-        R&&  _r
+    filter_view<typename internal::all_dispatch<R>::type, Pred> operator()(
+        R&& _r
     ) const
     {
         typedef typename internal::all_dispatch<R>::type view_type;
@@ -444,7 +567,15 @@ struct filter_closure : range_adaptor_closure<filter_closure<Pred> >
 
 namespace views
 {
-    // views::filter(_r, _pred)  [direct form]
+    /**
+     * @brief Filters _r by _pred, lazily: the predicate runs as the view is
+     *        walked.
+     *
+     * @param[in] _r  the range to filter: a view, or a range views::all can
+     *                wrap.
+     * @param[in] _pred  the predicate an element must satisfy to appear.
+     * @return a filter_view over _r.
+     */
     template<typename R,
              typename Pred>
     RE_STD_CONSTEXPR_INLINE
@@ -463,7 +594,12 @@ namespace views
         );
     }
 
-    // views::filter(_pred)  [bound form]
+    /**
+     * @brief Binds _pred for a pipe: r | views::filter(_pred) filters r.
+     *
+     * @param[in] _pred  the predicate an element must satisfy to appear.
+     * @return a closure that filters the range it is applied to.
+     */
     template<typename Pred>
     RE_STD_CONSTEXPR_INLINE
     internal::filter_closure<typename decay<Pred>::type>

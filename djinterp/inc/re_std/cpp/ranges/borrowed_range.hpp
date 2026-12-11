@@ -72,6 +72,7 @@ namespace re_std
 template<typename Type>
 struct borrowed_range
     : integral_constant<bool,
+      
                         range<Type>::value
                           && (is_lvalue_reference<Type>::value
                               || enable_borrowed_range<

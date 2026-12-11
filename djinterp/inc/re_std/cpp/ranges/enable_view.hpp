@@ -103,8 +103,24 @@ private:
     struct       no_type { char m_pad[2]; };
 
 public:
-    static yes_type test(view_base const volatile*);
-    static no_type  test(...);
+    /**
+     * @brief Declared only, for sizeof: chosen when Type derives from
+     *        view_base.
+     *
+     * @return a yes_type, by its type alone; the function is never called.
+     */
+    static
+    yes_type test(
+        view_base const volatile*
+    );
+
+    /**
+     * @brief Declared only, for sizeof: chosen for any other Type.
+     *
+     * @return a no_type, by its type alone; the function is never called.
+     */
+    static
+    no_type test(...);
 
     static const bool value =
         (sizeof(test(static_cast<Type*>(0))) == sizeof(yes_type));
@@ -126,6 +142,7 @@ public:
 template<typename Type>
 struct enable_view
     : integral_constant<bool,
+      
                         internal::enable_view_base<
                             typename remove_cv<Type>::type
                         >::value>

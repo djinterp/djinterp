@@ -110,12 +110,25 @@ template<typename T>
 class is_rac_helper
 {
 public:
+    /**
+     * @brief Declared only, for decltype: chosen when T derives from
+     *        range_adaptor_closure<U> for some U.
+     *
+     * @return true_type, by its type alone; the function is never called.
+     */
     template<typename U>
-    static RE_STD_CONSTEXPR true_type
-    test(range_adaptor_closure<U> const*);
+    static RE_STD_CONSTEXPR
+    true_type test(
+        range_adaptor_closure<U> const*
+    );
 
-    static RE_STD_CONSTEXPR false_type
-    test(...);
+    /**
+     * @brief Declared only, for decltype: chosen for any other T.
+     *
+     * @return false_type, by its type alone; the function is never called.
+     */
+    static RE_STD_CONSTEXPR
+    false_type test(...);
 
     static const bool value =
         decltype(test(static_cast<typename decay<T>::type*>(RE_STD_NULLPTR)
@@ -157,29 +170,46 @@ template<typename C1,
          typename C2>
 struct pipe_composition : range_adaptor_closure<pipe_composition<C1, C2> >
 {
+    /**
+     * @brief Constructs a composition of two value-initialized closures.
+     */
     RE_STD_CONSTEXPR
     pipe_composition()
         : m_first(),
+          
           m_second()
     {}
 
+    /**
+     * @brief Constructs the composition of _c1, then _c2.
+     *
+     * @param[in] _c1  the closure applied first.
+     * @param[in] _c2  the closure applied to its result.
+     */
     RE_STD_CONSTEXPR
     pipe_composition(
-        C1  _c1,
-        C2  _c2
+        C1 _c1,
+        C2 _c2
     )
         : m_first(static_cast<C1&&>(_c1)),
+          
           m_second(static_cast<C2&&>(_c2))
     {}
 
-    // operator()
-    //   function: applies first then second. Trailing return type
-    // is decltype of the actual chain so SFINAE applies on
-    // invocation of an incompatible range.
+    /**
+     * @brief Applies the first closure to _r, then the second to the result.
+     *
+     * @note The return type is the chain's own, so a range neither closure
+     *       accepts removes this overload rather than failing inside it.
+     *
+     * @param[in] _r  the range to adapt.
+     * @return the second closure's view of the first's view of _r.
+     */
     template<typename R>
     RE_STD_CONSTEXPR
-    auto
-    operator()(R&& _r) const
+    auto operator()(
+        R&& _r
+    ) const
         -> decltype(re_std::declval<C2 const&>()(
                         re_std::declval<C1 const&>()(static_cast<R&&>(_r))))
     {
@@ -195,11 +225,16 @@ struct pipe_composition : range_adaptor_closure<pipe_composition<C1, C2> >
 // 4.  OPERATOR|  (the two pipe overloads)
 //==============================================================================
 
-// operator| (non-closure | closure)
-//   function: when the LHS is anything OTHER than a range adaptor
-// closure (i.e. presumed to be a range), apply the RHS closure to
-// it. The non-closure SFINAE constraint avoids overload-resolution
-// ambiguity with the closure|closure form.
+/**
+ * @brief Applies the closure _rhs to the range _lhs: r | c is c(r).
+ *
+ * @note Taken only when _lhs is not itself a closure, so it never competes with
+ *       the composing overload.
+ *
+ * @param[in] _lhs  the range.
+ * @param[in] _rhs  the closure.
+ * @return _rhs(_lhs).
+ */
 template<typename LHS,
          typename RHS>
 RE_STD_CONSTEXPR
@@ -216,10 +251,13 @@ operator|(
     return static_cast<RHS&&>(_rhs)(static_cast<LHS&&>(_lhs));
 }
 
-// operator| (closure | closure)
-//   function: when both sides are closures, build a
-// pipe_composition that applies the LHS first and the RHS second
-// when invoked.
+/**
+ * @brief Composes two closures: _lhs | _rhs applies _lhs, then _rhs.
+ *
+ * @param[in] _lhs  the closure applied first.
+ * @param[in] _rhs  the closure applied to its result.
+ * @return a pipe_composition of the two, itself a closure.
+ */
 template<typename LHS,
          typename RHS>
 RE_STD_CONSTEXPR

@@ -129,36 +129,58 @@ public:
 
         friend class inner_view;
 
+        /**
+         * @brief Constructs an iterator that refers to no element.
+         */
         RE_STD_CONSTEXPR
         outer_iterator()
             : m_current(),
+              
               m_base_end(),
               m_trailing(false),
               m_parent(RE_STD_NULLPTR)
         {}
 
+        /**
+         * @brief Constructs an outer iterator at the chunk that starts at
+         *        _begin.
+         *
+         * @param[in] _parent  the lazy_split_view it walks; it must outlive the
+         *                     iterator.
+         * @param[in] _begin  the chunk's first position.
+         * @param[in] _end  the underlying view's end.
+         */
         outer_iterator(
-            lazy_split_view const*  _parent,
+            lazy_split_view const* _parent,
             iterator_t<View>       _begin,
             sentinel_t<View>       _end
         )
             : m_current(_begin),
+              
               m_base_end(_end),
               m_trailing(false),
               m_parent(_parent)
         {}
 
-        RE_STD_CONSTEXPR bool
-        trailing() const
-        RE_STD_NOEXCEPT
+        /**
+         * @brief Tests whether a delimiter ended the range, so that one empty
+         *        chunk still follows it.
+         *
+         * @return true when that empty chunk is still to come.
+         */
+        RE_STD_CONSTEXPR
+        bool trailing() const RE_STD_NOEXCEPT
         {
             return m_trailing;
         }
 
-        // operator* — yields an inner_view sharing state with this
-        // outer iterator (via pointer-back).
-        inner_view
-        operator*() const
+        /**
+         * @brief Returns the current chunk, as an inner_view that walks it
+         *        through this outer iterator.
+         *
+         * @return the inner_view.
+         */
+        inner_view operator*() const
         {
             // cast away the constness of *this since inner_view
             // needs a mutable handle (it advances the underlying
@@ -170,12 +192,15 @@ public:
             return inner_view(const_cast<outer_iterator*>(this));
         }
 
-        // operator++ — scans the underlying iterator forward to
-        // either the next delimiter (then steps past) or to base_end.
-        // After ++, *outer yields the next chunk (which may be empty
-        // if we landed exactly at base_end after a trailing delim).
-        outer_iterator&
-        operator++()
+        /**
+         * @brief Moves to the next chunk: past the next delimiter, or to the
+         *        underlying end.
+         *
+         * @note A delimiter at the very end leaves one empty chunk to come.
+         *
+         * @return *this.
+         */
+        outer_iterator& operator++()
         {
             if (m_current == m_base_end)
             {
@@ -213,16 +238,28 @@ public:
             return *this;
         }
 
-        outer_iterator
-        operator++(int)
+        /**
+         * @brief Advances the iterator to the next element.
+         *
+         * @return the iterator as it was before the increment.
+         */
+        outer_iterator operator++(
+            int
+        )
         {
             outer_iterator tmp = *this;
             ++(*this);
             return tmp;
         }
 
-        RE_STD_CONSTEXPR bool
-        operator==(
+        /**
+         * @brief Compares two iterators for equality.
+         *
+         * @param[in] _rhs  the iterator to compare with.
+         * @return true when both refer to the same position.
+         */
+        RE_STD_CONSTEXPR
+        bool operator==(
             outer_iterator const& _rhs
         ) const
         {
@@ -231,8 +268,14 @@ public:
                     && m_current == _rhs.m_current);
         }
 
-        RE_STD_CONSTEXPR bool
-        operator!=(
+        /**
+         * @brief Compares two iterators for inequality.
+         *
+         * @param[in] _rhs  the iterator to compare with.
+         * @return true when they refer to different positions.
+         */
+        RE_STD_CONSTEXPR
+        bool operator!=(
             outer_iterator const& _rhs
         ) const
         {
@@ -253,41 +296,71 @@ public:
     class outer_sentinel
     {
     public:
+        /**
+         * @brief Constructs the sentinel, which holds nothing.
+         */
         RE_STD_CONSTEXPR
         outer_sentinel()
         {}
 
-        friend RE_STD_CONSTEXPR bool
-        operator==(
-            outer_iterator const&  _it,
+        /**
+         * @brief Tests whether the iterator has reached the sentinel.
+         *
+         * @param[in] _it  the iterator.
+         * @return true when the iterator is at the end.
+         */
+        friend RE_STD_CONSTEXPR
+        bool operator==(
+            outer_iterator const& _it,
             outer_sentinel const&
         )
         {
             return _it.trailing();
         }
 
-        friend RE_STD_CONSTEXPR bool
-        operator!=(
-            outer_iterator const&  _it,
-            outer_sentinel const&  _s
+        /**
+         * @brief Tests whether the iterator has not reached the sentinel.
+         *
+         * @param[in] _it  the iterator.
+         * @param[in] _s  the sentinel.
+         * @return true when the iterator is short of the end.
+         */
+        friend RE_STD_CONSTEXPR
+        bool operator!=(
+            outer_iterator const& _it,
+            outer_sentinel const& _s
         )
         {
             return !(_it == _s);
         }
 
-        friend RE_STD_CONSTEXPR bool
-        operator==(
-            outer_sentinel const&  _s,
-            outer_iterator const&  _it
+        /**
+         * @brief Tests whether the iterator has reached the sentinel.
+         *
+         * @param[in] _s  the sentinel.
+         * @param[in] _it  the iterator.
+         * @return true when the iterator is at the end.
+         */
+        friend RE_STD_CONSTEXPR
+        bool operator==(
+            outer_sentinel const& _s,
+            outer_iterator const& _it
         )
         {
             return (_it == _s);
         }
 
-        friend RE_STD_CONSTEXPR bool
-        operator!=(
-            outer_sentinel const&  _s,
-            outer_iterator const&  _it
+        /**
+         * @brief Tests whether the iterator has not reached the sentinel.
+         *
+         * @param[in] _s  the sentinel.
+         * @param[in] _it  the iterator.
+         * @return true when the iterator is short of the end.
+         */
+        friend RE_STD_CONSTEXPR
+        bool operator!=(
+            outer_sentinel const& _s,
+            outer_iterator const& _it
         )
         {
             return !(_it == _s);
@@ -323,60 +396,97 @@ public:
                               iterator_t<View>
                           >::pointer                            pointer;
 
+        /**
+         * @brief Constructs an iterator that refers to no element.
+         */
         RE_STD_CONSTEXPR
         inner_iterator()
             : m_outer(RE_STD_NULLPTR)
         {}
 
+        /**
+         * @brief Constructs an inner iterator at the start of _outer's current
+         *        chunk.
+         *
+         * @param[in] _outer  the outer iterator whose position it shares.
+         */
         RE_STD_CONSTEXPR explicit
         inner_iterator(
-            outer_iterator*  _outer
+            outer_iterator* _outer
         )
             : m_outer(_outer)
         {}
 
-        // at_end
-        //   function: tested by the sentinel. True when the outer's
-        // underlying iterator has hit base_end OR is sitting on a
-        // delimiter value (the end of the current chunk).
-        bool
-        at_end() const
+        /**
+         * @brief Tests whether the chunk is over: whether the shared position
+         *        is at the underlying end or at a delimiter.
+         *
+         * @return true when it is.
+         */
+        bool at_end() const
         {
             return (m_outer->m_current == m_outer->m_base_end)
                 || (*(m_outer->m_current) == m_outer->m_parent->m_delim);
         }
 
-        RE_STD_CONSTEXPR reference
-        operator*() const
+        /**
+         * @brief Returns the element at the shared position.
+         *
+         * @return the current element.
+         */
+        RE_STD_CONSTEXPR
+        reference operator*() const
         {
             return *(m_outer->m_current);
         }
 
-        inner_iterator&
-        operator++()
+        /**
+         * @brief Advances the iterator to the next element.
+         *
+         * @return *this.
+         */
+        inner_iterator& operator++()
         {
             ++(m_outer->m_current);
             return *this;
         }
 
-        inner_iterator
-        operator++(int)
+        /**
+         * @brief Advances the iterator to the next element.
+         *
+         * @return the iterator as it was before the increment.
+         */
+        inner_iterator operator++(
+            int
+        )
         {
             inner_iterator tmp = *this;
             ++(*this);
             return tmp;
         }
 
-        RE_STD_CONSTEXPR bool
-        operator==(
+        /**
+         * @brief Compares two iterators for equality.
+         *
+         * @param[in] _rhs  the iterator to compare with.
+         * @return true when both refer to the same position.
+         */
+        RE_STD_CONSTEXPR
+        bool operator==(
             inner_iterator const& _rhs
         ) const
         {
             return m_outer == _rhs.m_outer;
         }
 
-        RE_STD_CONSTEXPR bool
-        operator!=(
+        /**
+         * @brief Compares two iterators for inequality.
+         *
+         * @param[in] _rhs  the iterator to compare with.
+         * @return true when they refer to different positions.
+         */
+        RE_STD_CONSTEXPR
+        bool operator!=(
             inner_iterator const& _rhs
         ) const
         {
@@ -390,41 +500,71 @@ public:
     class inner_sentinel
     {
     public:
+        /**
+         * @brief Constructs the sentinel, which holds nothing.
+         */
         RE_STD_CONSTEXPR
         inner_sentinel()
         {}
 
-        friend bool
-        operator==(
-            inner_iterator const&  _it,
+        /**
+         * @brief Tests whether the iterator has reached the sentinel.
+         *
+         * @param[in] _it  the iterator.
+         * @return true when the iterator is at the end.
+         */
+        friend
+        bool operator==(
+            inner_iterator const& _it,
             inner_sentinel const&
         )
         {
             return _it.at_end();
         }
 
-        friend bool
-        operator!=(
-            inner_iterator const&  _it,
-            inner_sentinel const&  _s
+        /**
+         * @brief Tests whether the iterator has not reached the sentinel.
+         *
+         * @param[in] _it  the iterator.
+         * @param[in] _s  the sentinel.
+         * @return true when the iterator is short of the end.
+         */
+        friend
+        bool operator!=(
+            inner_iterator const& _it,
+            inner_sentinel const& _s
         )
         {
             return !(_it == _s);
         }
 
-        friend bool
-        operator==(
-            inner_sentinel const&  _s,
-            inner_iterator const&  _it
+        /**
+         * @brief Tests whether the iterator has reached the sentinel.
+         *
+         * @param[in] _s  the sentinel.
+         * @param[in] _it  the iterator.
+         * @return true when the iterator is at the end.
+         */
+        friend
+        bool operator==(
+            inner_sentinel const& _s,
+            inner_iterator const& _it
         )
         {
             return (_it == _s);
         }
 
-        friend bool
-        operator!=(
-            inner_sentinel const&  _s,
-            inner_iterator const&  _it
+        /**
+         * @brief Tests whether the iterator has not reached the sentinel.
+         *
+         * @param[in] _s  the sentinel.
+         * @param[in] _it  the iterator.
+         * @return true when the iterator is short of the end.
+         */
+        friend
+        bool operator!=(
+            inner_sentinel const& _s,
+            inner_iterator const& _it
         )
         {
             return !(_it == _s);
@@ -443,26 +583,45 @@ public:
     class inner_view : public view_interface<inner_view>
     {
     public:
+        /**
+         * @brief Constructs the view over a value-initialized base.
+         */
         RE_STD_CONSTEXPR
         inner_view()
             : m_outer(RE_STD_NULLPTR)
         {}
 
+        /**
+         * @brief Constructs the view of _outer's current chunk.
+         *
+         * @param[in] _outer  the outer iterator whose position it walks.
+         */
         RE_STD_CONSTEXPR explicit
         inner_view(
-            outer_iterator*  _outer
+            outer_iterator* _outer
         )
             : m_outer(_outer)
         {}
 
-        RE_STD_CONSTEXPR inner_iterator
-        begin() const
+        /**
+         * @brief Returns an inner iterator at the start of the chunk.
+         *
+         * @return the inner iterator.
+         */
+        RE_STD_CONSTEXPR
+        inner_iterator begin() const
         {
             return inner_iterator(m_outer);
         }
 
-        RE_STD_CONSTEXPR inner_sentinel
-        end() const
+        /**
+         * @brief Returns the inner sentinel, which the inner iterator meets at
+         *        the chunk's end.
+         *
+         * @return the inner sentinel.
+         */
+        RE_STD_CONSTEXPR
+        inner_sentinel end() const
         {
             return inner_sentinel();
         }
@@ -471,42 +630,65 @@ public:
         outer_iterator*  m_outer;
     };
 
-    // default ctor
+    /**
+     * @brief Constructs the view over a value-initialized base.
+     */
     RE_STD_CONSTEXPR
     lazy_split_view()
         : m_base(),
+          
           m_delim()
     {}
 
-    // value ctor
+    /**
+     * @brief Constructs the view that splits _base, lazily, at each element
+     *        equal to _delim.
+     *
+     * @param[in] _base  the view to adapt.
+     * @param[in] _delim  the delimiter.
+     */
     RE_STD_CONSTEXPR
     lazy_split_view(
-        View   _base,
-        Delim  _delim
+        View  _base,
+        Delim _delim
     )
         : m_base(static_cast<View&&>(_base)),
+          
           m_delim(static_cast<Delim&&>(_delim))
     {}
 
-    RE_STD_CONSTEXPR View
-    base() const
+    /**
+     * @brief Returns the underlying view.
+     *
+     * @return a copy of the underlying view.
+     */
+    RE_STD_CONSTEXPR
+    View base() const
     {
         return m_base;
     }
 
-    RE_STD_CONSTEXPR Delim const&
-    delim() const
-    RE_STD_NOEXCEPT
+    /**
+     * @brief Returns the stored delimiter.
+     *
+     * @return a const reference to it.
+     */
+    RE_STD_CONSTEXPR
+    Delim const& delim() const RE_STD_NOEXCEPT
     {
         return m_delim;
     }
 
-    // begin / end
-    //   function: non-const accessors only — the view's
-    // m_base needs to be stable for the inner state-sharing to
-    // work; we cannot allow the underlying to be copied per begin().
-    outer_iterator
-    begin() const
+    /**
+     * @brief Returns an outer iterator at the first chunk.
+     *
+     * @note It walks the underlying view through a const_cast: the inner
+     *       iterators share the outer one's position, so the view's base must
+     *       stay where it is, not be copied for each begin().
+     *
+     * @return the outer iterator.
+     */
+    outer_iterator begin() const
     {
         return outer_iterator(
             this,
@@ -515,8 +697,13 @@ public:
         );
     }
 
-    RE_STD_CONSTEXPR outer_sentinel
-    end() const
+    /**
+     * @brief Returns the outer sentinel.
+     *
+     * @return the outer sentinel.
+     */
+    RE_STD_CONSTEXPR
+    outer_sentinel end() const
     {
         return outer_sentinel();
     }
@@ -536,11 +723,19 @@ namespace internal
 template<typename Delim>
 struct lazy_split_closure : range_adaptor_closure<lazy_split_closure<Delim> >
 {
+    /**
+     * @brief Constructs the closure with a value-initialized delimiter.
+     */
     RE_STD_CONSTEXPR
     lazy_split_closure()
         : m_delim()
     {}
 
+    /**
+     * @brief Constructs the closure holding _d.
+     *
+     * @param[in] _d  the delimiter.
+     */
     RE_STD_CONSTEXPR explicit
     lazy_split_closure(
         Delim _d
@@ -548,11 +743,16 @@ struct lazy_split_closure : range_adaptor_closure<lazy_split_closure<Delim> >
         : m_delim(static_cast<Delim&&>(_d))
     {}
 
+    /**
+     * @brief Splits _r, lazily, at each element equal to the held delimiter.
+     *
+     * @param[in] _r  the range: a view, or a range views::all can wrap.
+     * @return a lazy_split_view over _r.
+     */
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
-    lazy_split_view<typename internal::all_dispatch<R>::type, Delim>
-    operator()(
-        R&&  _r
+    lazy_split_view<typename internal::all_dispatch<R>::type, Delim> operator()(
+        R&& _r
     ) const
     {
         typedef typename internal::all_dispatch<R>::type view_type;
@@ -573,7 +773,14 @@ struct lazy_split_closure : range_adaptor_closure<lazy_split_closure<Delim> >
 
 namespace views
 {
-    // views::lazy_split(_r, _delim)  [direct form]
+    /**
+     * @brief Splits _r, lazily, at each element equal to _delim, as
+     *        views::lazy_split does.
+     *
+     * @param[in] _r  the range: a view, or a range views::all can wrap.
+     * @param[in] _delim  the delimiter.
+     * @return a lazy_split_view over _r.
+     */
     template<typename R,
              typename Delim>
     RE_STD_CONSTEXPR_INLINE
@@ -592,7 +799,13 @@ namespace views
         );
     }
 
-    // views::lazy_split(_delim)  [bound form]
+    /**
+     * @brief Binds _delim for a pipe: r | views::lazy_split(_delim) splits r,
+     *        lazily, at each element equal to _delim.
+     *
+     * @param[in] _delim  the delimiter.
+     * @return a closure that does so to the range it is applied to.
+     */
     template<typename Delim>
     RE_STD_CONSTEXPR_INLINE
     internal::lazy_split_closure<typename decay<Delim>::type>

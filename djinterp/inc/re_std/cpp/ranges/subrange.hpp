@@ -97,86 +97,117 @@ public:
     //   alias: re-export of the sentinel template parameter.
     typedef Sent   sentinel;
 
-    // default ctor
-    //   function: value-initialised iterator and sentinel.
+    /**
+     * @brief Constructs a subrange of a value-initialized iterator and
+     *        sentinel.
+     */
     RE_STD_CONSTEXPR
     subrange()
         : m_begin(),
+          
           m_end()
     {}
 
-    // value ctor (iter, sent)
-    //   function: pair-of-endpoints construction. The kind is
-    // unsized here — clients constructing a sized subrange via the
-    // primary template must use the (iter, sent, size) overload.
+    /**
+     * @brief Constructs the subrange from _b to _e.
+     *
+     * @note The primary template is unsized; a sized subrange takes its size
+     *       through the three-argument form.
+     *
+     * @param[in] _b  the first position.
+     * @param[in] _e  the sentinel that ends it.
+     */
     RE_STD_CONSTEXPR
     subrange(
         Iter _b,
         Sent _e
     )
         : m_begin(static_cast<Iter&&>(_b)),
+          
           m_end(static_cast<Sent&&>(_e))
     {}
 
-    // value ctor (iter, sent, size)
-    //   function: sized-form construction. The size argument is
-    // accepted on the primary template for API uniformity but is
-    // not cached here; lookups go through end - begin. Overrides
-    // are provided in the sized specialisation below.
+    /**
+     * @brief Constructs the subrange from _b to _e, accepting a size it does
+     *        not keep.
+     *
+     * @note The size is taken for a uniform interface; the primary template
+     *       computes size() as end minus begin, and the sized specialization
+     *       keeps it.
+     *
+     * @param[in] _b  the first position.
+     * @param[in] _e  the sentinel that ends it.
+     */
     RE_STD_CONSTEXPR
     subrange(
-        Iter                _b,
-        Sent                _e,
-        difference_type      // _n  - intentionally unnamed, unused
+        Iter _b,
+        Sent _e,
+        difference_type
     )
         : m_begin(static_cast<Iter&&>(_b)),
+          
           m_end(static_cast<Sent&&>(_e))
     {}
 
-    // begin
-    //   function: returns the start iterator.
-    RE_STD_CONSTEXPR Iter
-    begin() const
+    /**
+     * @brief Returns the first position.
+     *
+     * @return a copy of the iterator.
+     */
+    RE_STD_CONSTEXPR
+    Iter begin() const
     {
         return m_begin;
     }
 
-    // end
-    //   function: returns the sentinel.
-    RE_STD_CONSTEXPR Sent
-    end() const
+    /**
+     * @brief Returns the sentinel.
+     *
+     * @return a copy of the sentinel.
+     */
+    RE_STD_CONSTEXPR
+    Sent end() const
     {
         return m_end;
     }
 
-    // empty
-    //   function: shadows view_interface::empty for the common
-    // iter == sent case. (view_interface's version still works.)
-    RE_STD_CONSTEXPR bool
-    empty() const
+    /**
+     * @brief Tests whether the iterator equals the sentinel. Hides
+     *        view_interface's empty(), which would give the same answer.
+     *
+     * @return true when the subrange has no elements.
+     */
+    RE_STD_CONSTEXPR
+    bool empty() const
     {
         return (m_begin == m_end);
     }
 
-    // size (sized-only, via lazy SFINAE on sentinel - iterator)
-    //   function: end() - begin(). Instantiates only when the
-    // expression is well-formed. The signature uses a deduced
-    // trailing return type so SFINAE applies on instantiation.
+    /**
+     * @brief Returns the sentinel minus the iterator.
+     *
+     * @note It exists only where that subtraction does: its return type names
+     *       it.
+     *
+     * @return the element count.
+     */
     RE_STD_CONSTEXPR
-    auto
-    size() const
+    auto size() const
         -> decltype(re_std::declval<Sent const&>() -
                     re_std::declval<Iter const&>())
     {
         return (m_end - m_begin);
     }
 
-    // advance
-    //   function: advances begin() by _n positions. Returns
-    // a reference to *this for chaining.
+    /**
+     * @brief Moves the first position forward by _n, or back where _n is
+     *        negative.
+     *
+     * @param[in] _n  the number of positions to move.
+     * @return *this.
+     */
     RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
-    subrange&
-    advance(
+    subrange& advance(
         difference_type _n
     )
     {
@@ -195,12 +226,15 @@ public:
         return *this;
     }
 
-    // next
-    //   function: returns a copy of *this with begin() advanced by
-    // _n positions.
+    /**
+     * @brief Returns a copy of the subrange with its first position _n further
+     *        on.
+     *
+     * @param[in] _n  the number of positions to move.
+     * @return the moved copy.
+     */
     RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
-    subrange
-    next(
+    subrange next(
         difference_type _n = 1
     ) const
     {
@@ -209,12 +243,15 @@ public:
         return result;
     }
 
-    // prev
-    //   function: returns a copy of *this with begin() retreated by
-    // _n positions.
+    /**
+     * @brief Returns a copy of the subrange with its first position _n further
+     *        back.
+     *
+     * @param[in] _n  the number of positions to move back.
+     * @return the moved copy.
+     */
     RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
-    subrange
-    prev(
+    subrange prev(
         difference_type _n = 1
     ) const
     {
@@ -249,74 +286,114 @@ public:
     typedef Iter   iterator;
     typedef Sent   sentinel;
 
-    // default ctor
+    /**
+     * @brief Constructs a sized subrange of a value-initialized iterator and
+     *        sentinel, of size 0.
+     */
     RE_STD_CONSTEXPR
     subrange()
         : m_begin(),
+          
           m_end(),
           m_size(0)
     {}
 
-    // value ctor (iter, sent, size)
-    //   function: required form for the sized specialisation —
-    // size must be supplied because we cannot compute it
-    // automatically on a non-sized-sentinel pair.
+    /**
+     * @brief Constructs the sized subrange from _b to _e, of _n elements.
+     *
+     * @note The size must be given: the sentinel cannot be subtracted from the
+     *       iterator to find it.
+     *
+     * @param[in] _b  the first position.
+     * @param[in] _e  the sentinel that ends it.
+     * @param[in] _n  the number of elements from _b to _e.
+     */
     RE_STD_CONSTEXPR
     subrange(
-        Iter           _b,
-        Sent           _e,
+        Iter            _b,
+        Sent            _e,
         difference_type _n
     )
         : m_begin(static_cast<Iter&&>(_b)),
+          
           m_end(static_cast<Sent&&>(_e)),
           m_size(_n)
     {}
 
-    // value ctor (iter, sent) - sized-sentinel path
-    //   function: kept for source compatibility with the unsized
-    // primary; the size is computed once via sentinel arithmetic
-    // and cached. Instantiates only when Sent - Iter is
-    // well-formed.
+    /**
+     * @brief Constructs the sized subrange from _b to _e, finding the size as
+     *        _e minus _b, once.
+     *
+     * @note Kept so that code written for the unsized form compiles; it exists
+     *       only where that subtraction does.
+     *
+     * @param[in] _b  the first position.
+     * @param[in] _e  the sentinel that ends it.
+     */
     RE_STD_CONSTEXPR
     subrange(
         Iter _b,
         Sent _e
     )
         : m_begin(static_cast<Iter&&>(_b)),
+          
           m_end(static_cast<Sent&&>(_e)),
           m_size(_e - _b)
     {}
 
-    RE_STD_CONSTEXPR Iter
-    begin() const
+    /**
+     * @brief Returns the first position.
+     *
+     * @return a copy of the iterator.
+     */
+    RE_STD_CONSTEXPR
+    Iter begin() const
     {
         return m_begin;
     }
 
-    RE_STD_CONSTEXPR Sent
-    end() const
+    /**
+     * @brief Returns the sentinel.
+     *
+     * @return a copy of the sentinel.
+     */
+    RE_STD_CONSTEXPR
+    Sent end() const
     {
         return m_end;
     }
 
-    RE_STD_CONSTEXPR bool
-    empty() const
+    /**
+     * @brief Tests whether the kept size is 0.
+     *
+     * @return true when the subrange has no elements.
+     */
+    RE_STD_CONSTEXPR
+    bool empty() const
     {
         return (m_size == 0);
     }
 
-    // size (cached)
-    //   function: returns the cached size. O(1) regardless of
-    // iterator category.
-    RE_STD_CONSTEXPR difference_type
-    size() const
+    /**
+     * @brief Returns the kept size, in constant time whatever the iterator.
+     *
+     * @return the element count.
+     */
+    RE_STD_CONSTEXPR
+    difference_type size() const
     {
         return m_size;
     }
 
+    /**
+     * @brief Moves the first position forward by _n, no further than the end,
+     *        or back where _n is negative; the kept size follows.
+     *
+     * @param[in] _n  the number of positions to move.
+     * @return *this.
+     */
     RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
-    subrange&
-    advance(
+    subrange& advance(
         difference_type _n
     )
     {
@@ -332,9 +409,15 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Returns a copy of the subrange with its first position _n further
+     *        on.
+     *
+     * @param[in] _n  the number of positions to move.
+     * @return the moved copy.
+     */
     RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
-    subrange
-    next(
+    subrange next(
         difference_type _n = 1
     ) const
     {
@@ -343,9 +426,15 @@ public:
         return result;
     }
 
+    /**
+     * @brief Returns a copy of the subrange with its first position _n further
+     *        back.
+     *
+     * @param[in] _n  the number of positions to move back.
+     * @return the moved copy.
+     */
     RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
-    subrange
-    prev(
+    subrange prev(
         difference_type _n = 1
     ) const
     {

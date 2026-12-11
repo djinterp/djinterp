@@ -82,14 +82,15 @@ template<typename Range>
 class ref_view : public view_interface<ref_view<Range> >
 {
 public:
-    // value ctor (lvalue ref)
-    //   function: stores the address of _r. The ref_view's
-    // lifetime must not exceed _r's.
+    /**
+     * @brief Constructs a view of _r, holding its address.
+     *
+     * @param[in] _r  the range; it must outlive the ref_view.
+     */
     RE_STD_CONSTEXPR
     ref_view(
         Range& _r
-    )
-    RE_STD_NOEXCEPT
+    ) RE_STD_NOEXCEPT
         : m_range(&_r)
     {}
 
@@ -99,55 +100,71 @@ public:
     ref_view(Range&&
          ) = delete;
 
-    // base
-    //   function: returns the underlying range by reference.
-    RE_STD_CONSTEXPR Range&
-    base() const
-    RE_STD_NOEXCEPT
+    /**
+     * @brief Returns the range the view refers to.
+     *
+     * @return a reference to the range.
+     */
+    RE_STD_CONSTEXPR
+    Range& base() const RE_STD_NOEXCEPT
     {
         return *m_range;
     }
 
-    // begin / end — forward to the underlying range's begin / end.
+    /**
+     * @brief Returns the range's begin.
+     *
+     * @return re_std::begin of the range.
+     */
     RE_STD_CONSTEXPR
-    auto
-    begin() const
-        -> decltype(re_std::begin(re_std::declval<Range&>()))
+    auto begin() const -> decltype(re_std::begin(re_std::declval<Range&>()))
     {
         return re_std::begin(*m_range);
     }
 
+    /**
+     * @brief Returns the range's end.
+     *
+     * @return re_std::end of the range.
+     */
     RE_STD_CONSTEXPR
-    auto
-    end() const
-        -> decltype(re_std::end(re_std::declval<Range&>()))
+    auto end() const -> decltype(re_std::end(re_std::declval<Range&>()))
     {
         return re_std::end(*m_range);
     }
 
-    // empty / size / data — forward to the underlying range when
-    // each operation is well-formed. SFINAE via trailing return
-    // type so non-applicable members instantiate only at call.
+    /**
+     * @brief Tests whether the range is empty.
+     *
+     * @note Like size() and data(), it exists only where the range has the
+     *       operation: its return type names it.
+     *
+     * @return re_std::empty of the range.
+     */
     RE_STD_CONSTEXPR
-    auto
-    empty() const
-        -> decltype(re_std::empty(re_std::declval<Range&>()))
+    auto empty() const -> decltype(re_std::empty(re_std::declval<Range&>()))
     {
         return re_std::empty(*m_range);
     }
 
+    /**
+     * @brief Returns the range's size, where it has one.
+     *
+     * @return re_std::size of the range.
+     */
     RE_STD_CONSTEXPR
-    auto
-    size() const
-        -> decltype(re_std::size(re_std::declval<Range&>()))
+    auto size() const -> decltype(re_std::size(re_std::declval<Range&>()))
     {
         return re_std::size(*m_range);
     }
 
+    /**
+     * @brief Returns the range's data pointer, where it has one.
+     *
+     * @return re_std::data of the range.
+     */
     RE_STD_CONSTEXPR
-    auto
-    data() const
-        -> decltype(re_std::data(re_std::declval<Range&>()))
+    auto data() const -> decltype(re_std::data(re_std::declval<Range&>()))
     {
         return re_std::data(*m_range);
     }

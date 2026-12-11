@@ -89,69 +89,89 @@ public:
     typedef View   base_view;
     typedef Pred   predicate_type;
 
-    // default ctor
+    /**
+     * @brief Constructs the view over a value-initialized base.
+     */
     RE_STD_CONSTEXPR
     drop_while_view()
         : m_base(),
+          
           m_pred(),
           m_cache_init(false),
           m_cache()
     {}
 
-    // value ctor
+    /**
+     * @brief Constructs the view of _base from its first element _pred rejects.
+     *
+     * @param[in] _base  the view to drop from.
+     * @param[in] _pred  the predicate the dropped leading elements satisfy.
+     */
     RE_STD_CONSTEXPR
     drop_while_view(
-        View  _base,
-        Pred  _pred
+        View _base,
+        Pred _pred
     )
         : m_base(static_cast<View&&>(_base)),
+          
           m_pred(static_cast<Pred&&>(_pred)),
           m_cache_init(false),
           m_cache()
     {}
 
-    // base
-    RE_STD_CONSTEXPR View
-    base() const
+    /**
+     * @brief Returns the underlying view.
+     *
+     * @return a copy of the underlying view.
+     */
+    RE_STD_CONSTEXPR
+    View base() const
     {
         return m_base;
     }
 
-    // pred
-    RE_STD_CONSTEXPR Pred const&
-    pred() const
-    RE_STD_NOEXCEPT
+    /**
+     * @brief Returns the stored predicate.
+     *
+     * @return a const reference to the predicate.
+     */
+    RE_STD_CONSTEXPR
+    Pred const& pred() const RE_STD_NOEXCEPT
     {
         return *m_pred;
     }
 
-    // begin
-    //   function: lazy-cached. The first call scans forward for the
-    // first failing element; subsequent calls return the cached
-    // result.
-    iterator_t<View>
-    begin() const
+    /**
+     * @brief Returns an iterator to the first element the predicate rejects.
+     *
+     * @note The first call scans for it and caches it; later calls return the
+     *       cached iterator.
+     *
+     * @return that iterator, or the end if the predicate accepts every element.
+     */
+    iterator_t<View> begin() const
     {
         m_find_first_false();
         return m_cache;
     }
 
-    // end
-    //   function: forwarded directly from the underlying view.
+    /**
+     * @brief Returns the underlying view's end.
+     *
+     * @return the underlying end.
+     */
     RE_STD_CONSTEXPR
-    auto
-    end() const
-        -> decltype(re_std::end(re_std::declval<View const&>()))
+    auto end() const -> decltype(re_std::end(re_std::declval<View const&>()))
     {
         return re_std::end(m_base);
     }
 
 private:
-    // find_first_false
-    //   function: scans forward from begin(base) for the first
-    // element NOT satisfying the predicate; populates the cache.
-    void
-    m_find_first_false() const
+    /**
+     * @brief Scans the underlying view for its first element the predicate
+     *        rejects, and caches the position.
+     */
+    void m_find_first_false() const
     {
         if (m_cache_init)
         {
@@ -185,11 +205,19 @@ namespace internal
 template<typename Pred>
 struct drop_while_closure : range_adaptor_closure<drop_while_closure<Pred> >
 {
+    /**
+     * @brief Constructs the closure with a value-initialized predicate.
+     */
     RE_STD_CONSTEXPR
     drop_while_closure()
         : m_pred()
     {}
 
+    /**
+     * @brief Constructs the closure holding _p.
+     *
+     * @param[in] _p  the predicate to drop by.
+     */
     RE_STD_CONSTEXPR explicit
     drop_while_closure(
         Pred _p
@@ -197,11 +225,16 @@ struct drop_while_closure : range_adaptor_closure<drop_while_closure<Pred> >
         : m_pred(static_cast<Pred&&>(_p))
     {}
 
+    /**
+     * @brief Drops the leading elements of _r the held predicate accepts.
+     *
+     * @param[in] _r  the range: a view, or a range views::all can wrap.
+     * @return a drop_while_view over _r.
+     */
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
-    drop_while_view<typename internal::all_dispatch<R>::type, Pred>
-    operator()(
-        R&&  _r
+    drop_while_view<typename internal::all_dispatch<R>::type, Pred> operator()(
+        R&& _r
     ) const
     {
         typedef typename internal::all_dispatch<R>::type view_type;
@@ -223,7 +256,14 @@ struct drop_while_closure : range_adaptor_closure<drop_while_closure<Pred> >
 
 namespace views
 {
-    // views::drop_while(_r, _pred)  [direct form]
+    /**
+     * @brief Drops the leading elements of _r that _pred accepts, as
+     *        views::drop_while does.
+     *
+     * @param[in] _r  the range: a view, or a range views::all can wrap.
+     * @param[in] _pred  the predicate the dropped elements satisfy.
+     * @return a drop_while_view over _r.
+     */
     template<typename R,
              typename Pred>
     RE_STD_CONSTEXPR_INLINE
@@ -242,7 +282,13 @@ namespace views
         );
     }
 
-    // views::drop_while(_pred)  [bound form]
+    /**
+     * @brief Binds _pred for a pipe: r | views::drop_while(_pred) drops the
+     *        leading elements of r it accepts.
+     *
+     * @param[in] _pred  the predicate the dropped elements satisfy.
+     * @return a closure that drops from the range it is applied to.
+     */
     template<typename Pred>
     RE_STD_CONSTEXPR_INLINE
     internal::drop_while_closure<typename decay<Pred>::type>

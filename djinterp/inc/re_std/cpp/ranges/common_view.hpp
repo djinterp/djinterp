@@ -73,14 +73,44 @@ class common_view : public view_interface<common_view<View> >
 public:
     typedef common_iterator<iterator_t<View>, sentinel_t<View> > iterator;
 
-    common_view() : m_base() {}
+    /**
+     * @brief Constructs the view over a value-initialized base.
+     */
+    common_view()
+        : m_base()
+    {}
 
-    explicit common_view(View _base) : m_base(static_cast<View&&>(_base)) {}
+    /**
+     * @brief Constructs the view over _base.
+     *
+     * @param[in] _base  the view whose ends to make one type.
+     */
+    explicit
+    common_view(
+        View _base
+    )
+        : m_base(static_cast<View&&>(_base))
+    {}
 
-    //   both ends are the SAME type - that is the entire point.
-    iterator begin() { return iterator(ranges::begin(m_base)); }
+    /**
+     * @brief Returns a common_iterator at the underlying view's first element.
+     *
+     * @return an iterator of the type end() returns.
+     */
+    iterator begin()
+    {
+        return iterator(ranges::begin(m_base));
+    }
 
-    iterator end()   { return iterator(ranges::end(m_base)); }
+    /**
+     * @brief Returns a common_iterator holding the underlying view's sentinel.
+     *
+     * @return the end, of the same type as begin().
+     */
+    iterator end()
+    {
+        return iterator(ranges::end(m_base));
+    }
 
 private:
     View m_base;

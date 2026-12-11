@@ -101,59 +101,106 @@ public:
         typedef T const*                                   pointer;
         typedef T const&                                   reference;
 
+        /**
+         * @brief Constructs an iterator that refers to no element.
+         */
         RE_STD_CONSTEXPR
         iterator()
             : m_value(RE_STD_NULLPTR),
+              
               m_pos(0)
         {}
 
+        /**
+         * @brief Constructs an iterator at index _p, reading the value at _v.
+         *
+         * @param[in] _v  the view's value; the view must outlive the iterator.
+         * @param[in] _p  the index, from 0.
+         */
         RE_STD_CONSTEXPR
         iterator(
-            T const*   _v,
-            Bound      _p
+            T const* _v,
+            Bound    _p
         )
             : m_value(_v),
+              
               m_pos(_p)
         {}
 
-        RE_STD_CONSTEXPR reference
-        operator*() const
+        /**
+         * @brief Returns the repeated value.
+         *
+         * @return a const reference to it.
+         */
+        RE_STD_CONSTEXPR
+        reference operator*() const
         {
             return *m_value;
         }
 
-        RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE iterator&
-        operator++()
+        /**
+         * @brief Advances the iterator to the next element.
+         *
+         * @return *this.
+         */
+        RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
+        iterator& operator++()
         {
             ++m_pos;
             return *this;
         }
 
-        RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE iterator
-        operator++(int)
+        /**
+         * @brief Advances the iterator to the next element.
+         *
+         * @return the iterator as it was before the increment.
+         */
+        RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
+        iterator operator++(
+            int
+        )
         {
             iterator tmp = *this;
             ++m_pos;
             return tmp;
         }
 
-        RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE iterator&
-        operator--()
+        /**
+         * @brief Moves the iterator back to the previous element.
+         *
+         * @return *this.
+         */
+        RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
+        iterator& operator--()
         {
             --m_pos;
             return *this;
         }
 
-        RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE iterator
-        operator--(int)
+        /**
+         * @brief Moves the iterator back to the previous element.
+         *
+         * @return the iterator as it was before the decrement.
+         */
+        RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
+        iterator operator--(
+            int
+        )
         {
             iterator tmp = *this;
             --m_pos;
             return tmp;
         }
 
-        RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE iterator&
-        operator+=(
+        /**
+         * @brief Advances the iterator by _n elements.
+         *
+         * @param[in] _n  the number of elements to move; a negative one moves
+         *                the other way.
+         * @return *this.
+         */
+        RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
+        iterator& operator+=(
             difference_type _n
         )
         {
@@ -161,8 +208,15 @@ public:
             return *this;
         }
 
-        RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE iterator&
-        operator-=(
+        /**
+         * @brief Moves the iterator back by _n elements.
+         *
+         * @param[in] _n  the number of elements to move; a negative one moves
+         *                the other way.
+         * @return *this.
+         */
+        RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
+        iterator& operator-=(
             difference_type _n
         )
         {
@@ -170,16 +224,29 @@ public:
             return *this;
         }
 
-        RE_STD_CONSTEXPR iterator
-        operator+(
+        /**
+         * @brief Returns an iterator _n elements past this one.
+         *
+         * @param[in] _n  the number of elements to move.
+         * @return the moved iterator.
+         */
+        RE_STD_CONSTEXPR
+        iterator operator+(
             difference_type _n
         ) const
         {
             return iterator(m_value, m_pos + _n);
         }
 
-        friend RE_STD_CONSTEXPR iterator
-        operator+(
+        /**
+         * @brief Returns an iterator _n elements past _it.
+         *
+         * @param[in] _n  the number of elements to move.
+         * @param[in] _it  the iterator to start from.
+         * @return the moved iterator.
+         */
+        friend RE_STD_CONSTEXPR
+        iterator operator+(
             difference_type _n,
             iterator        _it
         )
@@ -187,72 +254,125 @@ public:
             return _it + _n;
         }
 
-        RE_STD_CONSTEXPR iterator
-        operator-(
+        /**
+         * @brief Returns an iterator _n elements before this one.
+         *
+         * @param[in] _n  the number of elements to move.
+         * @return the moved iterator.
+         */
+        RE_STD_CONSTEXPR
+        iterator operator-(
             difference_type _n
         ) const
         {
             return iterator(m_value, m_pos - _n);
         }
 
-        RE_STD_CONSTEXPR difference_type
-        operator-(
+        /**
+         * @brief Measures the distance between two positions.
+         *
+         * @param[in] _rhs  the position to measure from.
+         * @return the number of elements from _rhs to this.
+         */
+        RE_STD_CONSTEXPR
+        difference_type operator-(
             iterator const& _rhs
         ) const
         {
             return m_pos - _rhs.m_pos;
         }
 
-        RE_STD_CONSTEXPR reference
-        operator[](
+        /**
+         * @brief Returns the repeated value, whatever the offset.
+         *
+         * @return a const reference to it.
+         */
+        RE_STD_CONSTEXPR
+        reference operator[](
             difference_type
         ) const
         {
             return *m_value;
         }
 
-        RE_STD_CONSTEXPR bool
-        operator==(
+        /**
+         * @brief Compares two iterators for equality.
+         *
+         * @param[in] _rhs  the iterator to compare with.
+         * @return true when both refer to the same position.
+         */
+        RE_STD_CONSTEXPR
+        bool operator==(
             iterator const& _rhs
         ) const
         {
             return m_pos == _rhs.m_pos;
         }
 
-        RE_STD_CONSTEXPR bool
-        operator!=(
+        /**
+         * @brief Compares two iterators for inequality.
+         *
+         * @param[in] _rhs  the iterator to compare with.
+         * @return true when they refer to different positions.
+         */
+        RE_STD_CONSTEXPR
+        bool operator!=(
             iterator const& _rhs
         ) const
         {
             return m_pos != _rhs.m_pos;
         }
 
-        RE_STD_CONSTEXPR bool
-        operator<(
+        /**
+         * @brief Orders two iterators by position.
+         *
+         * @param[in] _rhs  the iterator to compare with.
+         * @return true when this iterator is before _rhs.
+         */
+        RE_STD_CONSTEXPR
+        bool operator<(
             iterator const& _rhs
         ) const
         {
             return m_pos < _rhs.m_pos;
         }
 
-        RE_STD_CONSTEXPR bool
-        operator<=(
+        /**
+         * @brief Orders two iterators by position.
+         *
+         * @param[in] _rhs  the iterator to compare with.
+         * @return true when this iterator is not after _rhs.
+         */
+        RE_STD_CONSTEXPR
+        bool operator<=(
             iterator const& _rhs
         ) const
         {
             return m_pos <= _rhs.m_pos;
         }
 
-        RE_STD_CONSTEXPR bool
-        operator>(
+        /**
+         * @brief Orders two iterators by position.
+         *
+         * @param[in] _rhs  the iterator to compare with.
+         * @return true when this iterator is after _rhs.
+         */
+        RE_STD_CONSTEXPR
+        bool operator>(
             iterator const& _rhs
         ) const
         {
             return m_pos > _rhs.m_pos;
         }
 
-        RE_STD_CONSTEXPR bool
-        operator>=(
+        /**
+         * @brief Orders two iterators by position.
+         *
+         * @param[in] _rhs  the iterator to compare with.
+         * @return true when this iterator is not before _rhs.
+         */
+        RE_STD_CONSTEXPR
+        bool operator>=(
             iterator const& _rhs
         ) const
         {
@@ -264,36 +384,61 @@ public:
         Bound          m_pos;
     };
 
+    /**
+     * @brief Constructs the view of no copies of a value-initialized T.
+     */
     RE_STD_CONSTEXPR
     repeat_view()
         : m_value(),
+          
           m_bound(0)
     {}
 
+    /**
+     * @brief Constructs the view of _bound copies of _value.
+     *
+     * @param[in] _value  the value to repeat.
+     * @param[in] _bound  the number of copies; not negative.
+     */
     RE_STD_CONSTEXPR
     repeat_view(
-        T      _value,
-        Bound  _bound
+        T     _value,
+        Bound _bound
     )
         : m_value(static_cast<T&&>(_value)),
+          
           m_bound(_bound)
     {}
 
-    RE_STD_CONSTEXPR iterator
-    begin() const
+    /**
+     * @brief Returns an iterator at index 0.
+     *
+     * @return the first position.
+     */
+    RE_STD_CONSTEXPR
+    iterator begin() const
     {
         return iterator(&(*m_value), Bound(0));
     }
 
-    RE_STD_CONSTEXPR iterator
-    end() const
+    /**
+     * @brief Returns an iterator at the bound.
+     *
+     * @return the end position.
+     */
+    RE_STD_CONSTEXPR
+    iterator end() const
     {
         return iterator(&(*m_value), m_bound);
     }
 
-    RE_STD_CONSTEXPR Bound
-    size() const
-    RE_STD_NOEXCEPT
+    /**
+     * @brief Returns the bound.
+     *
+     * @return the number of copies.
+     */
+    RE_STD_CONSTEXPR
+    Bound size() const RE_STD_NOEXCEPT
     {
         return m_bound;
     }
@@ -327,51 +472,91 @@ public:
         typedef T const*                                   pointer;
         typedef T const&                                   reference;
 
+        /**
+         * @brief Constructs an iterator that refers to no element.
+         */
         RE_STD_CONSTEXPR
         iterator()
             : m_value(RE_STD_NULLPTR),
+              
               m_pos(0)
         {}
 
+        /**
+         * @brief Constructs an iterator at index _p, reading the value at _v.
+         *
+         * @param[in] _v  the view's value; the view must outlive the iterator.
+         * @param[in] _p  the index, from 0.
+         */
         RE_STD_CONSTEXPR
         iterator(
             T const*       _v,
-            std::ptrdiff_t  _p
+            std::ptrdiff_t _p
         )
             : m_value(_v),
+              
               m_pos(_p)
         {}
 
-        RE_STD_CONSTEXPR reference
-        operator*() const
+        /**
+         * @brief Returns the repeated value.
+         *
+         * @return a const reference to it.
+         */
+        RE_STD_CONSTEXPR
+        reference operator*() const
         {
             return *m_value;
         }
 
-        RE_STD_CONSTEXPR_CPP14 inline iterator&
-        operator++()
+        /**
+         * @brief Advances the iterator to the next element.
+         *
+         * @return *this.
+         */
+        RE_STD_CONSTEXPR_CPP14 inline
+        iterator& operator++()
         {
             ++m_pos;
             return *this;
         }
 
-        RE_STD_CONSTEXPR_CPP14 inline iterator
-        operator++(int)
+        /**
+         * @brief Advances the iterator to the next element.
+         *
+         * @return the iterator as it was before the increment.
+         */
+        RE_STD_CONSTEXPR_CPP14 inline
+        iterator operator++(
+            int
+        )
         {
             iterator tmp = *this;
             ++m_pos;
             return tmp;
         }
 
-        RE_STD_CONSTEXPR_CPP14 inline iterator&
-        operator--()
+        /**
+         * @brief Moves the iterator back to the previous element.
+         *
+         * @return *this.
+         */
+        RE_STD_CONSTEXPR_CPP14 inline
+        iterator& operator--()
         {
             --m_pos;
             return *this;
         }
 
-        RE_STD_CONSTEXPR_CPP14 inline iterator&
-        operator+=(
+        /**
+         * @brief Advances the iterator by _n elements.
+         *
+         * @param[in] _n  the number of elements to move; a negative one moves
+         *                the other way.
+         * @return *this.
+         */
+        RE_STD_CONSTEXPR_CPP14 inline
+        iterator& operator+=(
             difference_type _n
         )
         {
@@ -379,8 +564,15 @@ public:
             return *this;
         }
 
-        RE_STD_CONSTEXPR_CPP14 inline iterator&
-        operator-=(
+        /**
+         * @brief Moves the iterator back by _n elements.
+         *
+         * @param[in] _n  the number of elements to move; a negative one moves
+         *                the other way.
+         * @return *this.
+         */
+        RE_STD_CONSTEXPR_CPP14 inline
+        iterator& operator-=(
             difference_type _n
         )
         {
@@ -388,48 +580,83 @@ public:
             return *this;
         }
 
-        RE_STD_CONSTEXPR iterator
-        operator+(
+        /**
+         * @brief Returns an iterator _n elements past this one.
+         *
+         * @param[in] _n  the number of elements to move.
+         * @return the moved iterator.
+         */
+        RE_STD_CONSTEXPR
+        iterator operator+(
             difference_type _n
         ) const
         {
             return iterator(m_value, m_pos + _n);
         }
 
-        RE_STD_CONSTEXPR iterator
-        operator-(
+        /**
+         * @brief Returns an iterator _n elements before this one.
+         *
+         * @param[in] _n  the number of elements to move.
+         * @return the moved iterator.
+         */
+        RE_STD_CONSTEXPR
+        iterator operator-(
             difference_type _n
         ) const
         {
             return iterator(m_value, m_pos - _n);
         }
 
-        RE_STD_CONSTEXPR difference_type
-        operator-(
+        /**
+         * @brief Measures the distance between two positions.
+         *
+         * @param[in] _rhs  the position to measure from.
+         * @return the number of elements from _rhs to this.
+         */
+        RE_STD_CONSTEXPR
+        difference_type operator-(
             iterator const& _rhs
         ) const
         {
             return m_pos - _rhs.m_pos;
         }
 
-        RE_STD_CONSTEXPR reference
-        operator[](
+        /**
+         * @brief Returns the repeated value, whatever the offset.
+         *
+         * @return a const reference to it.
+         */
+        RE_STD_CONSTEXPR
+        reference operator[](
             difference_type
         ) const
         {
             return *m_value;
         }
 
-        RE_STD_CONSTEXPR bool
-        operator==(
+        /**
+         * @brief Compares two iterators for equality.
+         *
+         * @param[in] _rhs  the iterator to compare with.
+         * @return true when both refer to the same position.
+         */
+        RE_STD_CONSTEXPR
+        bool operator==(
             iterator const& _rhs
         ) const
         {
             return m_pos == _rhs.m_pos;
         }
 
-        RE_STD_CONSTEXPR bool
-        operator!=(
+        /**
+         * @brief Compares two iterators for inequality.
+         *
+         * @param[in] _rhs  the iterator to compare with.
+         * @return true when they refer to different positions.
+         */
+        RE_STD_CONSTEXPR
+        bool operator!=(
             iterator const& _rhs
         ) const
         {
@@ -441,11 +668,19 @@ public:
         std::ptrdiff_t          m_pos;
     };
 
+    /**
+     * @brief Constructs the endless view of a value-initialized T.
+     */
     RE_STD_CONSTEXPR
     repeat_view()
         : m_value()
     {}
 
+    /**
+     * @brief Constructs the endless view of _value, repeated.
+     *
+     * @param[in] _value  the value to repeat.
+     */
     RE_STD_CONSTEXPR explicit
     repeat_view(
         T _value
@@ -453,15 +688,24 @@ public:
         : m_value(static_cast<T&&>(_value))
     {}
 
-    RE_STD_CONSTEXPR iterator
-    begin() const
+    /**
+     * @brief Returns an iterator at index 0.
+     *
+     * @return the first position.
+     */
+    RE_STD_CONSTEXPR
+    iterator begin() const
     {
         return iterator(&(*m_value), 0);
     }
 
-    RE_STD_CONSTEXPR unreachable_sentinel_t
-    end() const
-    RE_STD_NOEXCEPT
+    /**
+     * @brief Returns the unreachable sentinel: the view does not end.
+     *
+     * @return unreachable_sentinel.
+     */
+    RE_STD_CONSTEXPR
+    unreachable_sentinel_t end() const RE_STD_NOEXCEPT
     {
         return unreachable_sentinel_t();
     }
@@ -487,13 +731,19 @@ private:
 
 namespace views
 {
-    // views::repeat(_value, _bound)  [bounded form]
+    /**
+     * @brief Repeats _value _bound times, as views::repeat does.
+     *
+     * @param[in] _value  the value, copied or moved into the view.
+     * @param[in] _bound  the number of copies; not negative.
+     * @return a repeat_view of _bound copies.
+     */
     template<typename T>
     RE_STD_CONSTEXPR_INLINE
     repeat_view<typename decay<T>::type, std::ptrdiff_t>
     repeat(
         T&&            _value,
-        std::ptrdiff_t  _bound
+        std::ptrdiff_t _bound
     )
     {
         return repeat_view<typename decay<T>::type, std::ptrdiff_t>(
@@ -502,7 +752,12 @@ namespace views
         );
     }
 
-    // views::repeat(_value)  [unbounded form]
+    /**
+     * @brief Repeats _value endlessly, as views::repeat does.
+     *
+     * @param[in] _value  the value, copied or moved into the view.
+     * @return an endless repeat_view.
+     */
     template<typename T>
     RE_STD_CONSTEXPR_INLINE
     repeat_view<typename decay<T>::type, unreachable_sentinel_t>

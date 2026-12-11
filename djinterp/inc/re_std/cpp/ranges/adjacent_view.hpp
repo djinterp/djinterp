@@ -121,11 +121,34 @@ public:
     class sentinel
     {
     public:
-        sentinel() : m_end() {}
+        /**
+         * @brief Constructs a sentinel over a value-initialized end.
+         */
+        sentinel()
+            : m_end()
+        {}
 
-        explicit sentinel(const base_sentinel& _e) : m_end(_e) {}
+        /**
+         * @brief Constructs a sentinel at the underlying range's end.
+         *
+         * @param[in] _e  the underlying view's sentinel.
+         */
+        explicit
+        sentinel(
+            const base_sentinel& _e
+        )
+            : m_end(_e)
+        {}
 
-        const base_sentinel& base() const { return m_end; }
+        /**
+         * @brief Returns the underlying sentinel.
+         *
+         * @return a copy of the underlying sentinel.
+         */
+        const base_sentinel& base() const
+        {
+            return m_end;
+        }
 
     private:
         base_sentinel m_end;
@@ -140,12 +163,28 @@ public:
         typedef void               pointer;
         typedef input_iterator_tag iterator_category;
 
-        iterator() : m_valid(false) {}
+        /**
+         * @brief Constructs an iterator that refers to no element.
+         */
+        iterator()
+            : m_valid(false)
+        {}
 
-        //   staggered construction. If the range runs out before the window
-        // is filled, the iterator is marked invalid and compares equal to the
-        // sentinel immediately - see the header note.
-        iterator(base_iterator _first, const base_sentinel& _last) : m_valid(true)
+        /**
+         * @brief Constructs an iterator at the window that starts at _first,
+         *        stepping its Count positions out one after another.
+         *
+         * @note If the range ends before the window fills, the iterator is
+         *       marked invalid and compares equal to the sentinel at once.
+         *
+         * @param[in] _first  the window's first position.
+         * @param[in] _last  the underlying view's end.
+         */
+        iterator(
+            base_iterator        _first,
+            const base_sentinel& _last
+        )
+            : m_valid(true)
         {
             //   fill the window one position at a time, checking BEFORE each
             // store. If the range runs out first the window can never be
@@ -159,56 +198,218 @@ public:
             }
         }
 
-        bool valid() const { return m_valid; }
+        /**
+         * @brief Tests whether the window filled.
+         *
+         * @return false when the range was too short for one window.
+         */
+        bool valid() const
+        {
+            return m_valid;
+        }
 
-        //   the TRAILING edge decides exhaustion.
-        const base_iterator& last_iter() const { return m_its[Count - 1]; }
+        /**
+         * @brief Returns the window's last position, which decides when the
+         *        walk is over.
+         *
+         * @return a const reference to the last underlying iterator.
+         */
+        const base_iterator& last_iter() const
+        {
+            return m_its[Count - 1];
+        }
 
+        /**
+         * @brief Returns the window: the Count adjacent elements at the
+         *        iterator.
+         *
+         * @return a tuple of a reference to each.
+         */
         reference operator*() const
-        { return m_deref(make_index_sequence<Count>()); }
+        {
+            return m_deref(make_index_sequence<Count>());
+        }
 
+        /**
+         * @brief Moves the window on by one element.
+         *
+         * @return *this.
+         */
         iterator& operator++()
         {
             for (size_t i = 0; i < Count; ++i) { ++m_its[i]; }
             return *this;
         }
 
-        iterator operator++(int) { iterator t = *this; ++(*this); return t; }
+        /**
+         * @brief Advances the iterator to the next element.
+         *
+         * @return the iterator as it was before the increment.
+         */
+        iterator operator++(
+            int
+        )
+        {
+            iterator t = *this;
+            ++(*this);
+            return t;
+        }
 
-        friend bool operator==(const iterator& _a, const iterator& _b)
-        { return _a.m_its[0] == _b.m_its[0]; }
+        /**
+         * @brief Compares two iterators for equality.
+         *
+         * @param[in] _a  the iterator on the left.
+         * @param[in] _b  the iterator on the right.
+         * @return true when both refer to the same position.
+         */
+        friend
+        bool operator==(
+            const iterator& _a,
+            const iterator& _b
+        )
+        {
+            return _a.m_its[0] == _b.m_its[0];
+        }
 
-        friend bool operator!=(const iterator& _a, const iterator& _b)
-        { return !(_a.m_its[0] == _b.m_its[0]); }
+        /**
+         * @brief Compares two iterators for inequality.
+         *
+         * @param[in] _a  the iterator on the left.
+         * @param[in] _b  the iterator on the right.
+         * @return true when they refer to different positions.
+         */
+        friend
+        bool operator!=(
+            const iterator& _a,
+            const iterator& _b
+        )
+        {
+            return !(_a.m_its[0] == _b.m_its[0]);
+        }
 
-        friend bool operator==(const iterator& _a, const sentinel& _s)
-        { return !_a.m_valid || _a.m_its[Count - 1] == _s.base(); }
+        /**
+         * @brief Tests whether the window has reached the end: whether it never
+         *        filled, or its last position is at the end.
+         *
+         * @param[in] _a  the iterator.
+         * @param[in] _s  the sentinel.
+         * @return true when the iterator is at the end.
+         */
+        friend
+        bool operator==(
+            const iterator& _a,
+            const sentinel& _s
+        )
+        {
+            return !_a.m_valid || _a.m_its[Count - 1] == _s.base();
+        }
 
-        friend bool operator==(const sentinel& _s, const iterator& _a)
-        { return !_a.m_valid || _a.m_its[Count - 1] == _s.base(); }
+        /**
+         * @brief Tests whether the window has reached the end: whether it never
+         *        filled, or its last position is at the end.
+         *
+         * @param[in] _s  the sentinel.
+         * @param[in] _a  the iterator.
+         * @return true when the iterator is at the end.
+         */
+        friend
+        bool operator==(
+            const sentinel& _s,
+            const iterator& _a
+        )
+        {
+            return !_a.m_valid || _a.m_its[Count - 1] == _s.base();
+        }
 
-        friend bool operator!=(const iterator& _a, const sentinel& _s)
-        { return !(_a == _s); }
+        /**
+         * @brief Tests whether the iterator has not reached the sentinel.
+         *
+         * @param[in] _a  the iterator.
+         * @param[in] _s  the sentinel.
+         * @return true when the iterator is short of the end.
+         */
+        friend
+        bool operator!=(
+            const iterator& _a,
+            const sentinel& _s
+        )
+        {
+            return !(_a == _s);
+        }
 
-        friend bool operator!=(const sentinel& _s, const iterator& _a)
-        { return !(_a == _s); }
+        /**
+         * @brief Tests whether the iterator has not reached the sentinel.
+         *
+         * @param[in] _s  the sentinel.
+         * @param[in] _a  the iterator.
+         * @return true when the iterator is short of the end.
+         */
+        friend
+        bool operator!=(
+            const sentinel& _s,
+            const iterator& _a
+        )
+        {
+            return !(_a == _s);
+        }
 
     private:
+        /**
+         * @brief Gives the window, one element per index in the sequence.
+         *
+         * @return a tuple of a reference to each.
+         */
         template<size_t... I>
-        window_type m_deref(index_sequence<I...>) const
-        { return window_type(*m_its[I]...); }
+        window_type m_deref(
+            index_sequence<I...>
+        ) const
+        {
+            return window_type(*m_its[I]...);
+        }
 
         base_iterator m_its[Count];
         bool      m_valid;
     };
 
-    adjacent_view() : m_base() {}
+    /**
+     * @brief Constructs the view over a value-initialized base.
+     */
+    adjacent_view()
+        : m_base()
+    {}
 
-    explicit adjacent_view(View _base) : m_base(static_cast<View&&>(_base)) {}
+    /**
+     * @brief Constructs the view of each window of Count adjacent elements of
+     *        _base.
+     *
+     * @param[in] _base  the view to slide the window over.
+     */
+    explicit
+    adjacent_view(
+        View _base
+    )
+        : m_base(static_cast<View&&>(_base))
+    {}
 
-    iterator begin() { return iterator(ranges::begin(m_base), ranges::end(m_base)); }
+    /**
+     * @brief Returns an iterator to the view's first element.
+     *
+     * @return an iterator to the first window.
+     */
+    iterator begin()
+    {
+        return iterator(ranges::begin(m_base), ranges::end(m_base));
+    }
 
-    sentinel end()   { return sentinel(ranges::end(m_base)); }
+    /**
+     * @brief Returns a sentinel at the underlying view's end.
+     *
+     * @return the sentinel.
+     */
+    sentinel end()
+    {
+        return sentinel(ranges::end(m_base));
+    }
 
 private:
     View m_base;
@@ -241,38 +442,171 @@ public:
         typedef void               pointer;
         typedef input_iterator_tag iterator_category;
 
-        iterator() : m_func(0), m_it() {}
+        /**
+         * @brief Constructs an iterator that refers to no element.
+         */
+        iterator()
+            : m_func(0),
+              m_it()
+        {}
 
-        iterator(const Func& _f, const typename adjacent_type::iterator& _it)
-            : m_func(&_f), m_it(_it) {}
+        /**
+         * @brief Constructs an iterator over the window at _it, applying _f.
+         *
+         * @param[in] _f  the view's function; it must outlive the iterator.
+         * @param[in] _it  the adjacent_view iterator.
+         */
+        iterator(
+            const Func&                             _f,
+            const typename adjacent_type::iterator& _it
+        )
+            : m_func(&_f),
+              m_it(_it)
+        {}
 
-        reference operator*() const { return m_call(make_index_sequence<Count>()); }
+        /**
+         * @brief Calls the function with the window's elements, as separate
+         *        arguments.
+         *
+         * @return what the function returns.
+         */
+        reference operator*() const
+        {
+            return m_call(make_index_sequence<Count>());
+        }
 
-        iterator& operator++() { ++m_it; return *this; }
+        /**
+         * @brief Moves the window on by one element.
+         *
+         * @return *this.
+         */
+        iterator& operator++()
+        {
+            ++m_it;
+            return *this;
+        }
 
-        iterator  operator++(int) { iterator t = *this; ++(*this); return t; }
+        /**
+         * @brief Advances the iterator to the next element.
+         *
+         * @return the iterator as it was before the increment.
+         */
+        iterator operator++(
+            int
+        )
+        {
+            iterator t = *this;
+            ++(*this);
+            return t;
+        }
 
-        friend bool operator==(const iterator& _a, const iterator& _b)
-        { return _a.m_it == _b.m_it; }
+        /**
+         * @brief Compares two iterators for equality.
+         *
+         * @param[in] _a  the iterator on the left.
+         * @param[in] _b  the iterator on the right.
+         * @return true when both refer to the same position.
+         */
+        friend
+        bool operator==(
+            const iterator& _a,
+            const iterator& _b
+        )
+        {
+            return _a.m_it == _b.m_it;
+        }
 
-        friend bool operator!=(const iterator& _a, const iterator& _b)
-        { return !(_a.m_it == _b.m_it); }
+        /**
+         * @brief Compares two iterators for inequality.
+         *
+         * @param[in] _a  the iterator on the left.
+         * @param[in] _b  the iterator on the right.
+         * @return true when they refer to different positions.
+         */
+        friend
+        bool operator!=(
+            const iterator& _a,
+            const iterator& _b
+        )
+        {
+            return !(_a.m_it == _b.m_it);
+        }
 
-        friend bool operator==(const iterator& _a, const sentinel& _s)
-        { return _a.m_it == _s; }
+        /**
+         * @brief Tests whether the window has reached the end.
+         *
+         * @param[in] _a  the iterator.
+         * @param[in] _s  the sentinel.
+         * @return true when the iterator is at the end.
+         */
+        friend
+        bool operator==(
+            const iterator& _a,
+            const sentinel& _s
+        )
+        {
+            return _a.m_it == _s;
+        }
 
-        friend bool operator==(const sentinel& _s, const iterator& _a)
-        { return _a.m_it == _s; }
+        /**
+         * @brief Tests whether the window has reached the end.
+         *
+         * @param[in] _s  the sentinel.
+         * @param[in] _a  the iterator.
+         * @return true when the iterator is at the end.
+         */
+        friend
+        bool operator==(
+            const sentinel& _s,
+            const iterator& _a
+        )
+        {
+            return _a.m_it == _s;
+        }
 
-        friend bool operator!=(const iterator& _a, const sentinel& _s)
-        { return !(_a.m_it == _s); }
+        /**
+         * @brief Tests whether the iterator has not reached the sentinel.
+         *
+         * @param[in] _a  the iterator.
+         * @param[in] _s  the sentinel.
+         * @return true when the iterator is short of the end.
+         */
+        friend
+        bool operator!=(
+            const iterator& _a,
+            const sentinel& _s
+        )
+        {
+            return !(_a.m_it == _s);
+        }
 
-        friend bool operator!=(const sentinel& _s, const iterator& _a)
-        { return !(_a.m_it == _s); }
+        /**
+         * @brief Tests whether the iterator has not reached the sentinel.
+         *
+         * @param[in] _s  the sentinel.
+         * @param[in] _a  the iterator.
+         * @return true when the iterator is short of the end.
+         */
+        friend
+        bool operator!=(
+            const sentinel& _s,
+            const iterator& _a
+        )
+        {
+            return !(_a.m_it == _s);
+        }
 
     private:
+        /**
+         * @brief Calls the function with the window's elements, one argument
+         *        per index in the sequence.
+         *
+         * @return what the function returns.
+         */
         template<size_t... I>
-        reference m_call(index_sequence<I...>) const
+        reference m_call(
+            index_sequence<I...>
+        ) const
         {
             typename adjacent_type::window_type w = *m_it;
             return re_std::invoke(*m_func, re_std::get<I>(w)...);
@@ -282,15 +616,49 @@ public:
         typename adjacent_type::iterator    m_it;
     };
 
-    adjacent_transform_view() : m_func(), m_adjacent() {}
+    /**
+     * @brief Constructs the view over a value-initialized base.
+     */
+    adjacent_transform_view()
+        : m_func(),
+          m_adjacent()
+    {}
 
-    adjacent_transform_view(View _base, Func _f)
+    /**
+     * @brief Constructs the view that applies _f to each window of Count
+     *        adjacent elements of _base.
+     *
+     * @param[in] _base  the view to slide the window over.
+     * @param[in] _f  the function, called with the Count elements of a window.
+     */
+    adjacent_transform_view(
+        View _base,
+        Func _f
+    )
         : m_func(static_cast<Func&&>(_f)),
-          m_adjacent(static_cast<View&&>(_base)) {}
+          
+          m_adjacent(static_cast<View&&>(_base))
+    {}
 
-    iterator begin() { return iterator(m_func, m_adjacent.begin()); }
+    /**
+     * @brief Returns an iterator to the view's first element.
+     *
+     * @return an iterator to the first window.
+     */
+    iterator begin()
+    {
+        return iterator(m_func, m_adjacent.begin());
+    }
 
-    sentinel end()   { return m_adjacent.end(); }
+    /**
+     * @brief Returns a sentinel at the underlying view's end.
+     *
+     * @return the sentinel.
+     */
+    sentinel end()
+    {
+        return m_adjacent.end();
+    }
 
 private:
     Func     m_func;
