@@ -19,11 +19,11 @@
 * path:      /inc/re_std/cpp/string_view/string_view_literals.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.04
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_STRING_VIEW_STRING_VIEW_LITERALS_HPP
-#define RE_STD_STRING_VIEW_STRING_VIEW_LITERALS_HPP 1
+#ifndef RE_STD_STRING_VIEW_LITERALS_HPP
+#define RE_STD_STRING_VIEW_LITERALS_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -130,4 +130,4 @@ operator"" sv(
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_STRING_VIEW_STRING_VIEW_LITERALS_HPP
+#endif  // RE_STD_STRING_VIEW_LITERALS_HPP

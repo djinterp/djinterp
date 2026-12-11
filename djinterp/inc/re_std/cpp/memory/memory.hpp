@@ -53,11 +53,11 @@
 * path:      /inc/re_std/cpp/memory/memory.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.01
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_MEMORY_MEMORY_HPP
-#define RE_STD_MEMORY_MEMORY_HPP 1
+#ifndef RE_STD_MEMORY_HPP
+#define RE_STD_MEMORY_HPP 1
 
 // FLOOR, FOR NOW: below C++11 this header is empty rather than an error
 // (README rule 5; re_std omits rather than degrades). The owner's ruling:
@@ -111,4 +111,4 @@
 
 #endif  // floor, for now
 
-#endif  // RE_STD_MEMORY_MEMORY_HPP
+#endif  // RE_STD_MEMORY_HPP

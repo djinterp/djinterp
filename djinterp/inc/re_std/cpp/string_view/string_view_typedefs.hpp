@@ -17,11 +17,11 @@
 * path:      /inc/re_std/cpp/string_view/string_view_typedefs.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.04
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_STRING_VIEW_STRING_VIEW_TYPEDEFS_HPP
-#define RE_STD_STRING_VIEW_STRING_VIEW_TYPEDEFS_HPP 1
+#ifndef RE_STD_STRING_VIEW_TYPEDEFS_HPP
+#define RE_STD_STRING_VIEW_TYPEDEFS_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -59,4 +59,4 @@ typedef basic_string_view<char8_t>   u8string_view;
 
 }  // re_std
 
-#endif  // RE_STD_STRING_VIEW_STRING_VIEW_TYPEDEFS_HPP
+#endif  // RE_STD_STRING_VIEW_TYPEDEFS_HPP

@@ -12,11 +12,11 @@
 * path:      /inc/re_std/cpp/system_error/error_category.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.05
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_SYSTEM_ERROR_ERROR_CATEGORY_HPP
-#define RE_STD_SYSTEM_ERROR_ERROR_CATEGORY_HPP 1
+#ifndef RE_STD_SYSTEM_ERROR_CATEGORY_HPP
+#define RE_STD_SYSTEM_ERROR_CATEGORY_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -38,4 +38,4 @@ namespace re_std
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_SYSTEM_ERROR_ERROR_CATEGORY_HPP
+#endif  // RE_STD_SYSTEM_ERROR_CATEGORY_HPP

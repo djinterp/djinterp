@@ -32,7 +32,7 @@
 * path:      /inc/re_std/cpp/ratio/ratio_typedefs.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -46,8 +46,8 @@ TABLE OF CONTENTS
     -----------------------------------------------------
 */
 
-#ifndef RE_STD_RATIO_RATIO_TYPEDEFS_HPP
-#define RE_STD_RATIO_RATIO_TYPEDEFS_HPP 1
+#ifndef RE_STD_RATIO_TYPEDEFS_HPP
+#define RE_STD_RATIO_TYPEDEFS_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -123,4 +123,4 @@ typedef ratio< 1000000000000000000, 1> exa;
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_RATIO_RATIO_TYPEDEFS_HPP
+#endif  // RE_STD_RATIO_TYPEDEFS_HPP

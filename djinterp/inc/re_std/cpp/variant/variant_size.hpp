@@ -13,7 +13,7 @@
 * path:      /inc/re_std/cpp/variant/variant_size.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.20
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -29,8 +29,8 @@ TABLE OF CONTENTS
     -----------------------
 */
 
-#ifndef RE_STD_VARIANT_VARIANT_SIZE_HPP
-#define RE_STD_VARIANT_VARIANT_SIZE_HPP 1
+#ifndef RE_STD_VARIANT_SIZE_HPP
+#define RE_STD_VARIANT_SIZE_HPP 1
 
 // std
 #include <cstddef>
@@ -106,4 +106,4 @@ RE_STD_CONSTEXPR std::size_t variant_size_v = variant_size<V>::value;
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_VARIANT_VARIANT_SIZE_HPP
+#endif  // RE_STD_VARIANT_SIZE_HPP

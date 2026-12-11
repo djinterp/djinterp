@@ -22,7 +22,7 @@
 * path:      /inc/re_std/cpp/tuple/tuple_size.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -36,8 +36,8 @@ TABLE OF CONTENTS
     ---------------------------------------
 */
 
-#ifndef RE_STD_TUPLE_TUPLE_SIZE_HPP
-#define RE_STD_TUPLE_TUPLE_SIZE_HPP 1
+#ifndef RE_STD_TUPLE_SIZE_HPP
+#define RE_STD_TUPLE_SIZE_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -116,4 +116,4 @@ struct tuple_size<const volatile Tuple>
 
 #endif  // RE_STD_LANG_HAS_VARIADIC_TEMPLATES
 
-#endif  // RE_STD_TUPLE_TUPLE_SIZE_HPP
+#endif  // RE_STD_TUPLE_SIZE_HPP

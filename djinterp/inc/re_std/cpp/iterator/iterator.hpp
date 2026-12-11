@@ -29,11 +29,11 @@
 * path:      /inc/re_std/cpp/iterator/iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_ITERATOR_ITERATOR_HPP
-#define RE_STD_ITERATOR_ITERATOR_HPP 1
+#ifndef RE_STD_ITERATOR_HPP
+#define RE_STD_ITERATOR_HPP 1
 
 // FLOOR, FOR NOW: below C++11 this header is empty rather than an error
 // (README rule 5; re_std omits rather than degrades). The owner's ruling:
@@ -68,4 +68,4 @@ struct iterator
 
 #endif  // floor, for now
 
-#endif  // RE_STD_ITERATOR_ITERATOR_HPP
+#endif  // RE_STD_ITERATOR_HPP

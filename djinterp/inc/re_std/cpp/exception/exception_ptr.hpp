@@ -15,11 +15,11 @@
 * path:      /inc/re_std/cpp/exception/exception_ptr.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.06.04
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_EXCEPTION_EXCEPTION_PTR_HPP
-#define RE_STD_EXCEPTION_EXCEPTION_PTR_HPP 1
+#ifndef RE_STD_EXCEPTION_PTR_HPP
+#define RE_STD_EXCEPTION_PTR_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -52,4 +52,4 @@ namespace re_std
 // C++98 (or freestanding): exception_ptr is ABI-provided and has no
 // portable reimplementation; the facility is intentionally absent.
 
-#endif  // RE_STD_EXCEPTION_EXCEPTION_PTR_HPP
+#endif  // RE_STD_EXCEPTION_PTR_HPP

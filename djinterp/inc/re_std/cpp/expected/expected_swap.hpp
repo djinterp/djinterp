@@ -13,7 +13,7 @@
 * path:      /inc/re_std/cpp/expected/expected_swap.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.19
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -25,8 +25,8 @@ TABLE OF CONTENTS
     -----------------
 */
 
-#ifndef RE_STD_EXPECTED_EXPECTED_SWAP_HPP
-#define RE_STD_EXPECTED_EXPECTED_SWAP_HPP 1
+#ifndef RE_STD_EXPECTED_SWAP_HPP
+#define RE_STD_EXPECTED_SWAP_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -92,4 +92,4 @@ swap(
 }  // re_std
 
 
-#endif  // RE_STD_EXPECTED_EXPECTED_SWAP_HPP
+#endif  // RE_STD_EXPECTED_SWAP_HPP

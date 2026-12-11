@@ -26,7 +26,7 @@
 * path:      /inc/re_std/cpp/new/new_handler.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.20
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -42,8 +42,8 @@ TABLE OF CONTENTS
     ---------------
 */
 
-#ifndef RE_STD_NEW_NEW_HANDLER_HPP
-#define RE_STD_NEW_NEW_HANDLER_HPP 1
+#ifndef RE_STD_NEW_HANDLER_HPP
+#define RE_STD_NEW_HANDLER_HPP 1
 
 // std
 #include <new>
@@ -149,4 +149,4 @@ get_new_handler() throw()
 
 }  // re_std
 
-#endif  // RE_STD_NEW_NEW_HANDLER_HPP
+#endif  // RE_STD_NEW_HANDLER_HPP

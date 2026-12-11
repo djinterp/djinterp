@@ -56,7 +56,7 @@
 * path:      /inc/re_std/cpp/any/any.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.06
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -81,8 +81,8 @@ V.    ANY CLASS
       ---------
 */
 
-#ifndef RE_STD_ANY_ANY_HPP
-#define RE_STD_ANY_ANY_HPP 1
+#ifndef RE_STD_ANY_HPP
+#define RE_STD_ANY_HPP 1
 
 // `any` keeps a scalar in a `long long` or `unsigned long long` member, so it
 // exists wherever `long long` does (decision 4.6): every C++11 build, and
@@ -1836,4 +1836,4 @@ private:
 RE_STD_LONG_LONG_DIAG_POP
 #endif  // RE_STD_HAS_LONG_LONG
 
-#endif  // RE_STD_ANY_ANY_HPP
+#endif  // RE_STD_ANY_HPP

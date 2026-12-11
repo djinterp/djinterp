@@ -19,11 +19,11 @@
 * path:      /inc/re_std/cpp/optional/optional_greater.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_OPTIONAL_OPTIONAL_GREATER_HPP
-#define RE_STD_OPTIONAL_OPTIONAL_GREATER_HPP 1
+#ifndef RE_STD_OPTIONAL_GREATER_HPP
+#define RE_STD_OPTIONAL_GREATER_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -81,4 +81,4 @@ RE_STD_CONSTEXPR bool operator>(const Other& a, const optional<Type>& b)
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_OPTIONAL_OPTIONAL_GREATER_HPP
+#endif  // RE_STD_OPTIONAL_GREATER_HPP

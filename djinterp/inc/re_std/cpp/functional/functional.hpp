@@ -18,11 +18,11 @@
 * path:      /inc/re_std/cpp/functional/functional.hpp
 * link(s):   TBA
 * author(s): re_std                                          created: 2026.07.25
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_FUNCTIONAL_FUNCTIONAL_HPP
-#define RE_STD_FUNCTIONAL_FUNCTIONAL_HPP 1
+#ifndef RE_STD_FUNCTIONAL_HPP
+#define RE_STD_FUNCTIONAL_HPP 1
 
 // FLOOR, FOR NOW: below C++11 this header is empty rather than an error
 // (README rule 5; re_std omits rather than degrades). The owner's ruling:
@@ -82,4 +82,4 @@
 
 #endif  // floor, for now
 
-#endif  // RE_STD_FUNCTIONAL_FUNCTIONAL_HPP
+#endif  // RE_STD_FUNCTIONAL_HPP

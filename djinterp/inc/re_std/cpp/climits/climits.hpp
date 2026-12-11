@@ -44,7 +44,7 @@
 * path:      /inc/re_std/cpp/climits/climits.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -56,8 +56,8 @@ TABLE OF CONTENTS
     ----------------------------------
 */
 
-#ifndef RE_STD_CLIMITS_CLIMITS_HPP
-#define RE_STD_CLIMITS_CLIMITS_HPP 1
+#ifndef RE_STD_CLIMITS_HPP
+#define RE_STD_CLIMITS_HPP 1
 
 // std
 //   the macros themselves. This is the whole payload of the header; there
@@ -109,4 +109,4 @@ TABLE OF CONTENTS
     #define MB_LEN_MAX  16
 #endif
 
-#endif  // RE_STD_CLIMITS_CLIMITS_HPP
+#endif  // RE_STD_CLIMITS_HPP

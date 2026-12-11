@@ -35,7 +35,7 @@
 * path:      /inc/re_std/cpp/compare/compare_three_way_result.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.17
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -47,8 +47,8 @@ TABLE OF CONTENTS
     -----------------------------------------
 */
 
-#ifndef RE_STD_COMPARE_COMPARE_THREE_WAY_RESULT_HPP
-#define RE_STD_COMPARE_COMPARE_THREE_WAY_RESULT_HPP 1
+#ifndef RE_STD_COMPARE_THREE_WAY_RESULT_HPP
+#define RE_STD_COMPARE_THREE_WAY_RESULT_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -141,4 +141,4 @@ struct compare_three_way_result
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_COMPARE_COMPARE_THREE_WAY_RESULT_HPP
+#endif  // RE_STD_COMPARE_THREE_WAY_RESULT_HPP

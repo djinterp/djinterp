@@ -15,11 +15,11 @@
 * path:      /inc/re_std/cpp/exception/exception.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.06.04
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_EXCEPTION_EXCEPTION_HPP
-#define RE_STD_EXCEPTION_EXCEPTION_HPP 1
+#ifndef RE_STD_EXCEPTION_HPP
+#define RE_STD_EXCEPTION_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -64,4 +64,4 @@ namespace re_std
 }  // re_std
 #endif // RE_STD_HAS_EXCEPTIONS
 
-#endif  // RE_STD_EXCEPTION_EXCEPTION_HPP
+#endif  // RE_STD_EXCEPTION_HPP

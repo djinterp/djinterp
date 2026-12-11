@@ -24,7 +24,7 @@
 * path:      /inc/re_std/cpp/any/any_cast.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.10
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -38,8 +38,8 @@ TABLE OF CONTENTS
     ----------------------------------------------------
 */
 
-#ifndef RE_STD_ANY_ANY_CAST_HPP
-#define RE_STD_ANY_ANY_CAST_HPP 1
+#ifndef RE_STD_ANY_CAST_HPP
+#define RE_STD_ANY_CAST_HPP 1
 
 // any.hpp exists wherever `long long` does (decision 4.6), so this header
 // does too: under ISO strict C++98 it is empty, as any.hpp is.
@@ -317,4 +317,4 @@ any_cast(
 
 #endif  // RE_STD_HAS_LONG_LONG
 
-#endif  // RE_STD_ANY_ANY_CAST_HPP
+#endif  // RE_STD_ANY_CAST_HPP

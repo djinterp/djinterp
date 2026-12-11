@@ -13,7 +13,7 @@
 * path:      /inc/re_std/cpp/variant/variant_alternative.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.20
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -29,8 +29,8 @@ TABLE OF CONTENTS
     ------------------------------
 */
 
-#ifndef RE_STD_VARIANT_VARIANT_ALTERNATIVE_HPP
-#define RE_STD_VARIANT_VARIANT_ALTERNATIVE_HPP 1
+#ifndef RE_STD_VARIANT_ALTERNATIVE_HPP
+#define RE_STD_VARIANT_ALTERNATIVE_HPP 1
 
 // std
 #include <cstddef>
@@ -130,4 +130,4 @@ using variant_alternative_t = typename variant_alternative<I, V>::type;
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_VARIANT_VARIANT_ALTERNATIVE_HPP
+#endif  // RE_STD_VARIANT_ALTERNATIVE_HPP

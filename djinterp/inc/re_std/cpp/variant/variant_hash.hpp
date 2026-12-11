@@ -29,11 +29,11 @@
 * path:      /inc/re_std/cpp/variant/variant_hash.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_VARIANT_VARIANT_HASH_HPP
-#define RE_STD_VARIANT_VARIANT_HASH_HPP 1
+#ifndef RE_STD_VARIANT_HASH_HPP
+#define RE_STD_VARIANT_HASH_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -111,4 +111,4 @@ struct hash<variant<Types...> >
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_VARIANT_VARIANT_HASH_HPP
+#endif  // RE_STD_VARIANT_HASH_HPP

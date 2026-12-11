@@ -33,7 +33,7 @@
 * path:      /inc/re_std/cpp/array/array_get.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.19
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -45,8 +45,8 @@ TABLE OF CONTENTS
     -----------------------------------------
 */
 
-#ifndef RE_STD_ARRAY_ARRAY_GET_HPP
-#define RE_STD_ARRAY_ARRAY_GET_HPP 1
+#ifndef RE_STD_ARRAY_GET_HPP
+#define RE_STD_ARRAY_GET_HPP 1
 
 // FROM C++98: re_std::array is C++98's now (array.hpp), and get<I>
 // with it; the rvalue overloads stay C++11's.
@@ -147,4 +147,4 @@ get(
 
 }  // re_std
 
-#endif  // RE_STD_ARRAY_ARRAY_GET_HPP
+#endif  // RE_STD_ARRAY_GET_HPP

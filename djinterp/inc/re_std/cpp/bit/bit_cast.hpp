@@ -44,7 +44,7 @@
 * path:      /inc/re_std/cpp/bit/bit_cast.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -56,8 +56,8 @@ TABLE OF CONTENTS
     --------
 */
 
-#ifndef RE_STD_BIT_BIT_CAST_HPP
-#define RE_STD_BIT_BIT_CAST_HPP 1
+#ifndef RE_STD_BIT_CAST_HPP
+#define RE_STD_BIT_CAST_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -164,4 +164,4 @@ bit_cast(
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_BIT_BIT_CAST_HPP
+#endif  // RE_STD_BIT_CAST_HPP

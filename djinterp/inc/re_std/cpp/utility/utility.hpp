@@ -31,11 +31,11 @@
 * path:      /inc/re_std/cpp/utility/utility.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.05.09
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_UTILITY_UTILITY_HPP
-#define RE_STD_UTILITY_UTILITY_HPP 1
+#ifndef RE_STD_UTILITY_HPP
+#define RE_STD_UTILITY_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -56,4 +56,4 @@
 #include "re_std/cpp/utility/forward_like.hpp"
 #include "re_std/cpp/utility/in_place_type.hpp"
 
-#endif  // RE_STD_UTILITY_UTILITY_HPP
+#endif  // RE_STD_UTILITY_HPP

@@ -39,7 +39,7 @@
 * path:      /inc/re_std/cpp/cfloat/cfloat.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -55,8 +55,8 @@ TABLE OF CONTENTS
     -----------------
 */
 
-#ifndef RE_STD_CFLOAT_CFLOAT_HPP
-#define RE_STD_CFLOAT_CFLOAT_HPP 1
+#ifndef RE_STD_CFLOAT_HPP
+#define RE_STD_CFLOAT_HPP 1
 
 // std
 //   the macros themselves - the whole payload of the header.
@@ -163,4 +163,4 @@ TABLE OF CONTENTS
     #define FLT_EVAL_METHOD     __FLT_EVAL_METHOD__
 #endif
 
-#endif  // RE_STD_CFLOAT_CFLOAT_HPP
+#endif  // RE_STD_CFLOAT_HPP

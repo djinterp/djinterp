@@ -33,7 +33,7 @@
 * path:      /inc/re_std/cpp/array/array_compare.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.19
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -45,8 +45,8 @@ TABLE OF CONTENTS
     -----------------------------------------------
 */
 
-#ifndef RE_STD_ARRAY_ARRAY_COMPARE_HPP
-#define RE_STD_ARRAY_ARRAY_COMPARE_HPP 1
+#ifndef RE_STD_ARRAY_COMPARE_HPP
+#define RE_STD_ARRAY_COMPARE_HPP 1
 
 // FROM C++98: re_std::array is C++98's now (array.hpp), and its
 // comparisons with it; the three-way comparison stays C++20's.
@@ -170,4 +170,4 @@ operator>=(
 
 }  // re_std
 
-#endif  // RE_STD_ARRAY_ARRAY_COMPARE_HPP
+#endif  // RE_STD_ARRAY_COMPARE_HPP

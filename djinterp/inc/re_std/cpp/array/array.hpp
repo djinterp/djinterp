@@ -57,7 +57,7 @@
 * path:      /inc/re_std/cpp/array/array.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.19
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -78,8 +78,8 @@ III.  DEDUCTION GUIDE (C++17+)
       ------------------------
 */
 
-#ifndef RE_STD_ARRAY_ARRAY_HPP
-#define RE_STD_ARRAY_ARRAY_HPP 1
+#ifndef RE_STD_ARRAY_HPP
+#define RE_STD_ARRAY_HPP 1
 
 // FROM C++98: the owner's ruling was to port a header to C++98 where
 // something needs it, and math's geometry, whose floor is C++98, keeps its
@@ -545,4 +545,4 @@ array(Type, Rest...)
 
 }  // re_std
 
-#endif  // RE_STD_ARRAY_ARRAY_HPP
+#endif  // RE_STD_ARRAY_HPP

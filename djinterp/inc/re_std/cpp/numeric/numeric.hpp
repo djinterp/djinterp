@@ -36,11 +36,11 @@
 * path:      /inc/re_std/cpp/numeric/numeric.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.09
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_NUMERIC_NUMERIC_HPP
-#define RE_STD_NUMERIC_NUMERIC_HPP 1
+#ifndef RE_STD_NUMERIC_HPP
+#define RE_STD_NUMERIC_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -59,4 +59,4 @@
 #include "re_std/cpp/numeric/transform_inclusive_scan.hpp"
 #include "re_std/cpp/numeric/transform_exclusive_scan.hpp"
 
-#endif  // RE_STD_NUMERIC_NUMERIC_HPP
+#endif  // RE_STD_NUMERIC_HPP

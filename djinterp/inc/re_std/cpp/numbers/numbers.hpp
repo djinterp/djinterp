@@ -38,7 +38,7 @@
 * path:      /inc/re_std/cpp/numbers/numbers.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -50,8 +50,8 @@ TABLE OF CONTENTS
     -------------
 */
 
-#ifndef RE_STD_NUMBERS_NUMBERS_HPP
-#define RE_STD_NUMBERS_NUMBERS_HPP 1
+#ifndef RE_STD_NUMBERS_HPP
+#define RE_STD_NUMBERS_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -215,4 +215,4 @@ RE_STD_CONSTEXPR double phi = phi_v<double>;
 
 #endif  // RE_STD_LANG_HAS_VARIABLE_TEMPLATES
 
-#endif  // RE_STD_NUMBERS_NUMBERS_HPP
+#endif  // RE_STD_NUMBERS_HPP

@@ -50,11 +50,11 @@
 * path:      /inc/re_std/cpp/variant/variant.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.20
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_VARIANT_VARIANT_HPP
-#define RE_STD_VARIANT_VARIANT_HPP 1
+#ifndef RE_STD_VARIANT_HPP
+#define RE_STD_VARIANT_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -662,4 +662,4 @@ private:
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_VARIANT_VARIANT_HPP
+#endif  // RE_STD_VARIANT_HPP

@@ -52,7 +52,7 @@
 * path:      /inc/re_std/cpp/expected/expected.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.19
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -71,8 +71,8 @@ III.  THE C++98 TIER  — both classes below C++11
       ------------------------------------------
 */
 
-#ifndef RE_STD_EXPECTED_EXPECTED_HPP
-#define RE_STD_EXPECTED_EXPECTED_HPP 1
+#ifndef RE_STD_EXPECTED_HPP
+#define RE_STD_EXPECTED_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -1953,4 +1953,4 @@ private:
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 
-#endif  // RE_STD_EXPECTED_EXPECTED_HPP
+#endif  // RE_STD_EXPECTED_HPP

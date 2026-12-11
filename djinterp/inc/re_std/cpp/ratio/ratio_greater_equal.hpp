@@ -15,7 +15,7 @@
 * path:      /inc/re_std/cpp/ratio/ratio_greater_equal.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -27,8 +27,8 @@ TABLE OF CONTENTS
     ---------------------------------------
 */
 
-#ifndef RE_STD_RATIO_RATIO_GREATER_EQUAL_HPP
-#define RE_STD_RATIO_RATIO_GREATER_EQUAL_HPP 1
+#ifndef RE_STD_RATIO_GREATER_EQUAL_HPP
+#define RE_STD_RATIO_GREATER_EQUAL_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -74,4 +74,4 @@ RE_STD_CONSTEXPR bool ratio_greater_equal_v = ratio_greater_equal<R1, R2>::value
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_RATIO_RATIO_GREATER_EQUAL_HPP
+#endif  // RE_STD_RATIO_GREATER_EQUAL_HPP

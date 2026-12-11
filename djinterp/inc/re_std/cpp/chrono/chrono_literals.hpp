@@ -47,11 +47,11 @@
 * path:      /inc/re_std/cpp/chrono/chrono_literals.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_CHRONO_CHRONO_LITERALS_HPP
-#define RE_STD_CHRONO_CHRONO_LITERALS_HPP 1
+#ifndef RE_STD_CHRONO_LITERALS_HPP
+#define RE_STD_CHRONO_LITERALS_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -221,4 +221,4 @@ namespace chrono
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_CHRONO_CHRONO_LITERALS_HPP
+#endif  // RE_STD_CHRONO_LITERALS_HPP

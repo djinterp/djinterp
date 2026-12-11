@@ -49,11 +49,11 @@
 * path:      /inc/re_std/cpp/iterator/iterator_traits.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_ITERATOR_ITERATOR_TRAITS_HPP
-#define RE_STD_ITERATOR_ITERATOR_TRAITS_HPP 1
+#ifndef RE_STD_ITERATOR_TRAITS_HPP
+#define RE_STD_ITERATOR_TRAITS_HPP 1
 
 // std
 #include <cstddef>
@@ -278,4 +278,4 @@ struct iterator_traits<const T*>
 };
 
 }  // re_std
-#endif  // RE_STD_ITERATOR_ITERATOR_TRAITS_HPP
+#endif  // RE_STD_ITERATOR_TRAITS_HPP

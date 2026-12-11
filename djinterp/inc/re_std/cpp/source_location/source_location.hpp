@@ -27,11 +27,11 @@
 * path:      /inc/re_std/cpp/source_location/source_location.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.06.05
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_SOURCE_LOCATION_SOURCE_LOCATION_HPP
-#define RE_STD_SOURCE_LOCATION_SOURCE_LOCATION_HPP 1
+#ifndef RE_STD_SOURCE_LOCATION_HPP
+#define RE_STD_SOURCE_LOCATION_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -123,4 +123,4 @@ namespace re_std
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_SOURCE_LOCATION_SOURCE_LOCATION_HPP
+#endif  // RE_STD_SOURCE_LOCATION_HPP

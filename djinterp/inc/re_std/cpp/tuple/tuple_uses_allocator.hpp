@@ -25,11 +25,11 @@
 * path:      /inc/re_std/cpp/tuple/tuple_uses_allocator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_TUPLE_TUPLE_USES_ALLOCATOR_HPP
-#define RE_STD_TUPLE_TUPLE_USES_ALLOCATOR_HPP 1
+#ifndef RE_STD_TUPLE_USES_ALLOCATOR_HPP
+#define RE_STD_TUPLE_USES_ALLOCATOR_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -54,4 +54,4 @@ struct uses_allocator<tuple<Types...>, Alloc> : true_type
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_TUPLE_TUPLE_USES_ALLOCATOR_HPP
+#endif  // RE_STD_TUPLE_USES_ALLOCATOR_HPP

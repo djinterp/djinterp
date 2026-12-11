@@ -51,11 +51,11 @@
 * path:      /inc/re_std/cpp/cstdint/cstdint.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_CSTDINT_CSTDINT_HPP
-#define RE_STD_CSTDINT_CSTDINT_HPP 1
+#ifndef RE_STD_CSTDINT_HPP
+#define RE_STD_CSTDINT_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -196,4 +196,4 @@ namespace re_std
 
 }  // re_std
 
-#endif  // RE_STD_CSTDINT_CSTDINT_HPP
+#endif  // RE_STD_CSTDINT_HPP

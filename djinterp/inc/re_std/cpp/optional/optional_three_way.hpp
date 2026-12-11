@@ -24,11 +24,11 @@
 * path:      /inc/re_std/cpp/optional/optional_three_way.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_OPTIONAL_OPTIONAL_THREE_WAY_HPP
-#define RE_STD_OPTIONAL_OPTIONAL_THREE_WAY_HPP 1
+#ifndef RE_STD_OPTIONAL_THREE_WAY_HPP
+#define RE_STD_OPTIONAL_THREE_WAY_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -84,4 +84,4 @@ operator<=>(const optional<Type>& a, const Other& b)
 
 #endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
 
-#endif  // RE_STD_OPTIONAL_OPTIONAL_THREE_WAY_HPP
+#endif  // RE_STD_OPTIONAL_THREE_WAY_HPP

@@ -33,7 +33,7 @@
 * path:      /inc/re_std/cpp/span/span_range_opt_in.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -45,8 +45,8 @@ TABLE OF CONTENTS
     -----------------
 */
 
-#ifndef RE_STD_SPAN_SPAN_RANGE_OPT_IN_HPP
-#define RE_STD_SPAN_SPAN_RANGE_OPT_IN_HPP 1
+#ifndef RE_STD_SPAN_RANGE_OPT_IN_HPP
+#define RE_STD_SPAN_RANGE_OPT_IN_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -99,4 +99,4 @@ struct enable_view<span<Type, Extent> >
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_SPAN_SPAN_RANGE_OPT_IN_HPP
+#endif  // RE_STD_SPAN_RANGE_OPT_IN_HPP

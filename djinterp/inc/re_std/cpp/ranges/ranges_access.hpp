@@ -40,7 +40,7 @@
 * path:      /inc/re_std/cpp/ranges/ranges_access.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -68,8 +68,8 @@ TABLE OF CONTENTS
     ---------------------------------------------------
 */
 
-#ifndef RE_STD_RANGES_RANGES_ACCESS_HPP
-#define RE_STD_RANGES_RANGES_ACCESS_HPP 1
+#ifndef RE_STD_RANGES_ACCESS_HPP
+#define RE_STD_RANGES_ACCESS_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -816,4 +816,4 @@ static RE_STD_CONSTEXPR _cdata_fn::fn cdata = _cdata_fn::fn();
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_RANGES_RANGES_ACCESS_HPP
+#endif  // RE_STD_RANGES_ACCESS_HPP
