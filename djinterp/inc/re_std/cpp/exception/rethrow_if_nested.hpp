@@ -38,8 +38,8 @@
 #include "../../config.hpp"      // RE_STD_* configuration
 #include "nested_exception.hpp"  // nested_exception
 
-#if ( RE_STD_LANG_IS_CPP11_OR_HIGHER && \
-      RE_STD_HAS_EXCEPTIONS )
+#if ( (RE_STD_LANG_IS_CPP11_OR_HIGHER) &&                                      \
+      (RE_STD_HAS_EXCEPTIONS) )
 
     // std
     #include <exception>  // exception
@@ -51,6 +51,7 @@ namespace re_std
     using std::rethrow_if_nested;
 
 }  // re_std
-#endif // C++11+ && <exception>
+
+#endif  // C++11+ and <exception>
 
 #endif  // RE_STD_EXCEPTION_RETHROW_IF_NESTED_HPP

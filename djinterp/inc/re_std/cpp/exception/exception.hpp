@@ -51,23 +51,35 @@ namespace re_std
     using std::exception;
 
 }  // re_std
-#else // freestanding: no <exception>
+
+#else  // freestanding: no <exception>
 
 namespace re_std
 {
     // exception
-    //   class: minimal standalone base used only when <exception> is
-    // unavailable. Does not participate in catch(std::exception&)
-    // because there is no std::exception to relate to.
+    //   class: minimal standalone base, used only where <exception> is
+    // unavailable. It takes no part in catch (std::exception&): there is no
+    // std::exception to relate to.
     class exception
     {
     public:
+        /**
+         * @brief Constructs an exception.
+         */
         exception() RE_STD_NOEXCEPT
         {}
 
+        /**
+         * @brief Destroys the exception.
+         */
         virtual ~exception() RE_STD_NOEXCEPT
         {}
 
+        /**
+         * @brief Describes the exception.
+         *
+         * @return "unknown exception", a static string.
+         */
         virtual const char* what() const RE_STD_NOEXCEPT
         {
             return "unknown exception";
@@ -75,6 +87,7 @@ namespace re_std
     };
 
 }  // re_std
-#endif // RE_STD_HAS_EXCEPTIONS
+
+#endif  // RE_STD_HAS_EXCEPTIONS
 
 #endif  // RE_STD_EXCEPTION_HPP

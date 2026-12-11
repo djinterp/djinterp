@@ -44,14 +44,14 @@
 #if RE_STD_HAS_EXCEPTIONS
 
     // std
-    #include <exception>  // terminate
+    #include <exception>  // terminate, terminate_handler, set_terminate
 
 
 namespace re_std
 {
     // terminate_handler
-    //   typedef: using-declaration from std::terminate_handler
-    // (void (*)()).
+    //   typedef: using-declaration from std::terminate_handler,
+    // void (*)().
     using std::terminate_handler;
 
     // terminate
@@ -65,46 +65,71 @@ namespace re_std
         using std::set_terminate;
 
         // get_terminate
-        //   function: using-declaration from std::get_terminate (C++11+).
+        //   function: using-declaration from std::get_terminate (C++11).
         using std::get_terminate;
 
-    #else // C++98/03: get_terminate not yet in std -> shadow back-port
+    #else  // C++98/03: no get_terminate in std, so a shadowed back-port
 
-namespace internal
-{
-        // terminate_shadow
-        //   function: function-local-static slot holding the last handler
-        // installed through re_std::set_terminate. Returned by the
-        // re_std::get_terminate back-port.
-        inline terminate_handler& terminate_shadow()
+    namespace internal
+    {
+
+        /**
+         * @brief Gives the slot that holds the handler last installed
+         *        through re_std::set_terminate.
+         *
+         * @return the slot, a function-local static, empty until a handler
+         *         is installed.
+         */
+        inline
+        terminate_handler&
+        terminate_shadow()
         {
             static terminate_handler s_handler = 0;
+
             return s_handler;
         }
 
-}  // internal
-        // set_terminate
-        //   function: records the handler in the shadow slot, then
-        // delegates to std::set_terminate. Returns the previous handler.
-        inline terminate_handler set_terminate(terminate_handler _h) RE_STD_NOEXCEPT
+    }  // internal
+
+        /**
+         * @brief Installs a terminate handler, as std::set_terminate does,
+         *        and records it for re_std::get_terminate.
+         *
+         * @param[in] _h  the handler to install.
+         * @return the handler installed before.
+         */
+        inline
+        terminate_handler
+        set_terminate(
+            terminate_handler _h
+        ) RE_STD_NOEXCEPT
         {
             internal::terminate_shadow() = _h;
+
             return std::set_terminate(_h);
         }
 
-        // get_terminate
-        //   function: back-port returning the shadowed handler (the value
-        // last passed to re_std::set_terminate). RE_STD AHEAD OF STD:
-        // surfaced on C++98, where std::get_terminate does not exist.
-        inline terminate_handler get_terminate() RE_STD_NOEXCEPT
+        /**
+         * @brief Gives the terminate handler last installed through
+         *        re_std::set_terminate: a back-port, as std has none
+         *        before C++11.
+         *
+         * @note A handler installed by std::set_terminate directly is not
+         *       seen.
+         * @return the handler last passed to re_std::set_terminate.
+         */
+        inline
+        terminate_handler
+        get_terminate() RE_STD_NOEXCEPT
         {
             return internal::terminate_shadow();
         }
 
-    #endif // RE_STD_LANG_IS_CPP11_OR_HIGHER
+    #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 }  // re_std
-#else // freestanding: reimplement the facility over a local handler slot
+
+#else  // freestanding: the facility over a handler slot of its own
 
     // std
     #include <cstdlib>  // abort
@@ -112,57 +137,94 @@ namespace internal
 namespace re_std
 {
     // terminate_handler
-    //   typedef: pointer to a no-arg, no-return handler.
+    //   typedef: pointer to a handler that takes nothing and does not
+    // return.
     typedef void (*terminate_handler)();
 
 namespace internal
 {
-    // default_terminate
-    //   function: fallback handler — aborts the process.
-    inline void default_terminate()
+
+    /**
+     * @brief The handler installed until another is: ends the process.
+     */
+    inline
+    void
+    default_terminate()
     {
         abort();
     }
 
-    // terminate_shadow
-    //   function: function-local-static handler slot.
-    inline terminate_handler& terminate_shadow()
+    /**
+     * @brief Gives the slot that holds the installed handler.
+     *
+     * @return the slot, a function-local static that starts at
+     *         default_terminate.
+     */
+    inline
+    terminate_handler&
+    terminate_shadow()
     {
         static terminate_handler s_handler = &default_terminate;
+
         return s_handler;
     }
 
 }  // internal
-    // set_terminate
-    //   function: installs a handler, returns the previous one.
-    inline terminate_handler set_terminate(terminate_handler _h) RE_STD_NOEXCEPT
+
+    /**
+     * @brief Installs a terminate handler.
+     *
+     * @param[in] _h  the handler to install; a null one installs the
+     *                default, which ends the process.
+     * @return the handler installed before.
+     */
+    inline
+    terminate_handler
+    set_terminate(
+        terminate_handler _h
+    ) RE_STD_NOEXCEPT
     {
-        terminate_handler prev = internal::terminate_shadow();
-        internal::terminate_shadow() = (_h != 0) ? _h : &internal::default_terminate;
-        return prev;
+        const terminate_handler previous = internal::terminate_shadow();
+
+        internal::terminate_shadow() = (_h != 0)
+                                       ? _h
+                                       : &internal::default_terminate;
+
+        return previous;
     }
 
-    // get_terminate
-    //   function: returns the currently installed handler.
-    inline terminate_handler get_terminate() RE_STD_NOEXCEPT
+    /**
+     * @brief Gives the installed terminate handler.
+     *
+     * @return the handler.
+     */
+    inline
+    terminate_handler
+    get_terminate() RE_STD_NOEXCEPT
     {
         return internal::terminate_shadow();
     }
 
-    // terminate
-    //   function: invokes the current handler; aborts if it returns.
-    inline void terminate() RE_STD_NOEXCEPT
+    /**
+     * @brief Calls the installed terminate handler, and ends the process if
+     *        the handler returns.
+     */
+    inline
+    void
+    terminate() RE_STD_NOEXCEPT
     {
-        terminate_handler h = internal::terminate_shadow();
-        if (h != 0)
+        const terminate_handler handler = internal::terminate_shadow();
+
+        if (handler != 0)
         {
-            h();
+            handler();
         }
 
         abort();
     }
 
 }  // re_std
-#endif // RE_STD_HAS_EXCEPTIONS
+
+#endif  // RE_STD_HAS_EXCEPTIONS
 
 #endif  // RE_STD_EXCEPTION_TERMINATE_HPP

@@ -39,7 +39,7 @@
 #if RE_STD_HAS_EXCEPTIONS
 
     // std
-    #include <exception>  // exception
+    #include <exception>  // bad_exception
 
 
 namespace re_std
@@ -49,7 +49,8 @@ namespace re_std
     using std::bad_exception;
 
 }  // re_std
-#else // freestanding fallback
+
+#else  // freestanding fallback
 
 namespace re_std
 {
@@ -58,12 +59,23 @@ namespace re_std
     class bad_exception : public exception
     {
     public:
+        /**
+         * @brief Constructs a bad_exception.
+         */
         bad_exception() RE_STD_NOEXCEPT
         {}
 
+        /**
+         * @brief Destroys the bad_exception.
+         */
         virtual ~bad_exception() RE_STD_NOEXCEPT
         {}
 
+        /**
+         * @brief Describes the exception.
+         *
+         * @return "bad_exception", a static string.
+         */
         virtual const char* what() const RE_STD_NOEXCEPT
         {
             return "bad_exception";
@@ -71,6 +83,7 @@ namespace re_std
     };
 
 }  // re_std
-#endif // RE_STD_HAS_EXCEPTIONS
+
+#endif  // RE_STD_HAS_EXCEPTIONS
 
 #endif  // RE_STD_EXCEPTION_BAD_EXCEPTION_HPP

@@ -38,8 +38,8 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-#if ( RE_STD_LANG_IS_CPP11_OR_HIGHER && \
-      RE_STD_HAS_EXCEPTIONS )
+#if ( (RE_STD_LANG_IS_CPP11_OR_HIGHER) &&                                      \
+      (RE_STD_HAS_EXCEPTIONS) )
 
     // std
     #include <exception>  // exception_ptr, current_exception, rethrow_exception
@@ -62,7 +62,8 @@ namespace re_std
     using std::rethrow_exception;
 
 }  // re_std
-#endif // C++11+ && <exception>
+
+#endif  // C++11+ and <exception>
 // C++98 (or freestanding): exception_ptr is ABI-provided and has no
 // portable reimplementation; the facility is intentionally absent.
 
