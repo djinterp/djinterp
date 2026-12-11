@@ -24,7 +24,7 @@
 * path:      /inc/re_std/cpp/memory/shared_ptr_hash.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -43,6 +43,7 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
+#include <cstddef>
 #include "./shared_ptr.hpp"
 #include "../functional/hash.hpp"
 

@@ -52,6 +52,7 @@ TABLE OF CONTENTS
 // std
 #include <compare>
 #include <cstddef>
+#include <utility>
 
 #include "./array.hpp"
 

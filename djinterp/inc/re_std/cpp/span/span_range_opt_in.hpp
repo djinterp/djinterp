@@ -54,6 +54,7 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
+#include <cstddef>
 #include "./span.hpp"
 #include "./dynamic_extent.hpp"
 #include "../ranges/enable_borrowed_range.hpp"

@@ -27,6 +27,7 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
+    #include <cstddef>
     #include "./shared_ptr.hpp"
     #include "./bad_weak_ptr.hpp"
     #include "../type_traits/enable_if.hpp"

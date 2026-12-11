@@ -107,6 +107,11 @@ RE_STD_LONG_LONG_DIAG_PUSH
     #include <utility>
 #endif
 
+#if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
+    // std
+    #include <initializer_list>
+#endif
+
 // re_std - re_std's own traits, never std's: the names below are declared
 // in namespace re_std, so importing std's would collide with them the moment
 // a translation unit also includes re_std's type_traits.
