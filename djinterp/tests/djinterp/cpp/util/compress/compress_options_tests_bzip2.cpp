@@ -2,7 +2,7 @@
 * djinterp [cpp][utility]                       compress_options_tests_bzip2.cpp
 *
 *   Tests for the bzip2 block (DBzip2Options): block size, work factor,
-* verbosity and the small-decompress flag (compress_options.hpp section II).
+* verbosity and the small-decompress flag (compress_options.hpp section 2).
 * The block is the core's struct; a pristine one has every knob UNSET.
 *
 *
@@ -12,8 +12,7 @@
 *                                                            revised: 2026.11.10
 *******************************************************************************/
 
-// djinterp
-#include "./compress_options_tests.hpp"
+#include "./compress_options_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -27,10 +26,12 @@ tests_compress_options_bzip2_defaults
   a block is initialised by the option set it lives in.)
   Tests the following:
   - each of the 4 knobs is D_COMPRESS_KNOB_UNSET
+
 */
-bool tests_compress_options_bzip2_defaults()
+bool
+tests_compress_options_bzip2_defaults()
 {
-    compress_options o;
+    DCompressOptions o;
     D_CO_CHECK(o.bzip2.block_size_100k == D_COMPRESS_KNOB_UNSET);
     D_CO_CHECK(o.bzip2.work_factor == D_COMPRESS_KNOB_UNSET);
     D_CO_CHECK(o.bzip2.verbosity == D_COMPRESS_KNOB_UNSET);
@@ -46,10 +47,12 @@ tests_compress_options_bzip2_fields
   Tests the following:
   - each written knob reads back its value
   - every knob not yet written is still UNSET
+
 */
-bool tests_compress_options_bzip2_fields()
+bool
+tests_compress_options_bzip2_fields()
 {
-    compress_options o;
+    DCompressOptions o;
 
     o.bzip2.block_size_100k = 9;
     D_CO_CHECK(o.bzip2.block_size_100k == 9);
@@ -80,8 +83,10 @@ tests_compress_options_bzip2_layout
   - the struct is trivially copyable, standard-layout, trivially destructible
     and non-polymorphic
   - its size is 4 int32_t
+
 */
-bool tests_compress_options_bzip2_layout()
+bool
+tests_compress_options_bzip2_layout()
 {
     D_CO_CHECK(pod_ish_layout<DBzip2Options>());
     D_CO_CHECK(sizeof(DBzip2Options) == (4 * sizeof(int32_t)));

@@ -2,10 +2,10 @@
 * djinterp [cpp][utility]                              compress_tests_status.cpp
 *
 *   Tests for the shared status vocabulary of the compression facade: the
-* status enum (compress.hpp section II) and the status_message() lookup
-* (compress.cpp section I).  These lock the numeric values callers and the
-* dispatch leaves depend on, and confirm every code - plus an out-of-range
-* value - maps to a non-empty, distinct human-readable string.
+* status enum and the status_message() lookup (compress.hpp section 1).  These
+* lock the numeric values callers and the dispatch leaves depend on, and confirm
+* every code - plus an out-of-range value - maps to a non-empty, distinct
+* human-readable string.
 *
 *
 * path:      /tests/djinterp/cpp/util/compress/compress_tests_status.cpp
@@ -13,12 +13,10 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
 *                                                            revised: 2026.11.10
 *******************************************************************************/
-
+#include "./compress_tests.hpp"  // corresponding header
 // std
-#include <cstring>
-#include <string>
-// djinterp
-#include "./compress_tests.hpp"
+#include <cstddef>  // std::size_t
+#include <cstring>  // std::strcmp
 
 
 NS_DJINTERP
@@ -32,8 +30,10 @@ tests_compress_status_messages
   - each of the six status codes yields a non-null, non-empty string
   - no two codes share the same message (each is distinct)
   - the message is the kernel's (d_pack_status_message), word for word
+
 */
-bool tests_compress_status_messages()
+bool
+tests_compress_status_messages()
 {
     const status codes[] =
     {
@@ -81,8 +81,10 @@ tests_compress_status_unknown
   Tests the following:
   - a value outside the enum maps to a non-null, non-empty message
   - that fallback differs from the "ok" message
+
 */
-bool tests_compress_status_unknown()
+bool
+tests_compress_status_unknown()
 {
     // a value deliberately outside the defined enumerators exercises the
     // switch's default arm
@@ -91,7 +93,8 @@ bool tests_compress_status_unknown()
 
     D_CP_CHECK(msg != 0);
     D_CP_CHECK(msg[0] != '\0');
-    D_CP_CHECK(std::strcmp(msg, status_message(status_ok)) != 0);
+    D_CP_CHECK(std::strcmp(msg,
+                           status_message(status_ok)) != 0);
 
     return true;
 }
@@ -107,8 +110,10 @@ tests_compress_status_enum_values
   - status_ok is zero
   - the formal codes are 1 to 6, in the kernel's order
   - the mechanical codes start at 0x100, and the facade's names map to them
+
 */
-bool tests_compress_status_enum_values()
+bool
+tests_compress_status_enum_values()
 {
     D_CP_CHECK(static_cast<int>(status_ok)               == 0);
 

@@ -1,59 +1,81 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                                   compress_options.hpp
 *
-*   Codec tuning knobs for the C++ facade - RE-BASED onto the shared kernel.
+* Codec tuning knobs for the C++ facade - re-based onto the shared kernel.
 *
-*   WHAT CHANGED, AND WHY IT HAD TO:
-*   This header used to define the knob set itself, in parallel
-* with the C fork's own copy.  Two definitions of one formal object make parity
-* a coincidence: nothing stops one side gaining a knob, reordering a block, or
-* choosing a different default.  The struct now DERIVES from
-* dj_compress_options, so there is exactly one definition and the C++ type is
-* notation over it.
+*   What changed, and why it had to. This header used to define the knob set
+* itself, in parallel with the C fork's own copy. Two definitions of one formal
+* object make parity a coincidence: nothing stops one side gaining a knob,
+* reordering a block, or choosing a different default. The struct now derives
+* from dj_compress_options, so there is exactly one definition and the C++ type
+* is notation over it.
 *
-*   THE DERIVATION COSTS NOTHING, AND THAT IS ASSERTED BELOW.
-*   compress_options adds no data member - only a constructor and comparison
-* operators, neither of which occupies storage.  sizeof(compress_options) ==
+*   The derivation costs nothing, and that is asserted below. DCompressOptions
+* adds no data member - only a constructor and comparison operators, neither of
+* which occupies storage. sizeof(DCompressOptions) ==
 * sizeof(dj_compress_options) is checked at compile time rather than assumed,
 * because "the wrapper is free" is exactly the kind of claim that quietly stops
 * being true.
 *
-*   This works only because every knob in the core is an int32_t.  Had the core
+*   This works only because every knob in the core is an int32_t. Had the core
 * declared its enum-valued members with enum types, or its flags with bool,
 * their sizes would be implementation-defined and C and C++ would be free to
 * disagree about the layout of one declaration - so the derivation would have
 * been a gamble rather than a guarantee.
 *
-*   EVERY EXISTING CALL SITE STILL COMPILES.  `opt.level = 9`,
-* `opt.zstd.workers = 4`, `opt.deflate.strategy = deflate_strategy_rle` and
-* `a.deflate.window_bits == b.deflate.window_bits` all work unchanged: the
-* member names and nesting are identical, and assigning an enumerator to an
-* int32_t is an ordinary integral conversion.
+*   Every existing call site still compiles. `opt.level = 9`,
+* `opt.zstd.workers = 4`, `opt.deflate.strategy =
+* deflate_strategy_rle` and `a.deflate.window_bits == b.deflate.window_bits` all
+* work unchanged: the member names and nesting are identical, and assigning an
+* enumerator to an int32_t is an ordinary integral conversion.
 *
-*   ONE BEHAVIOURAL CHANGE, DELIBERATE.  A default-constructed set is PRISTINE
-* (every knob D_COMPRESS_KNOB_UNSET), not zero.  It has to be: 0 is a
-* meaningful value for most of these knobs - level 0 means "no compression" -
-* so a zero-filled set is a fully-specified request masquerading as an untouched
-* one.  The core resolves UNSET knobs to its own pinned defaults at dispatch,
-* which is what keeps C and C++ sending a backend identical parameters.
+*   One behavioural change, deliberate. A default-constructed set is pristine
+* (every knob D_COMPRESS_KNOB_UNSET), not zero. It has to be: 0 is a meaningful
+* value for most of these knobs - level 0 means "no compression" - so a
+* zero-filled set is a fully-specified request masquerading as an untouched one.
+* The core resolves unset knobs to its own pinned defaults at dispatch, which is
+* what keeps C and C++ sending a backend identical parameters.
 *
-*   PORTABILITY:
-*   Target floor is C++98.  The EFFECTIVE floor today is C++11, and not because
-* of anything in this header - djinterp.hpp gates below it outright ("djinterp
-* requires C++11 or later"), so no header that includes it can compile at C++98
-* regardless of what it uses.  Nothing here needs C++11 in its own right, so
-* this returns to the target floor the day the gate moves.  Verified building
-* at C++11, C++17 and C++20.
+*   Portability. Target floor is C++98. The effective floor today is C++11, and
+* not because of anything in this header - djinterp.hpp gates below it outright
+* ("djinterp requires C++11 or later"), so no header that includes it can
+* compile at C++98 regardless of what it uses. Nothing here needs C++11 in its
+* own right, so this returns to the target floor the day the gate moves.
+* Verified building at C++11, C++17 and C++20.
 *
 *   The C++98-era style constraints are kept for now - D_STATIC_ASSERT with its
 * fallback, no constexpr, no nullptr - so that returning to the target floor
 * stays a gate change rather than a rewrite.
 *
+* HOW TO USE
+* ----------
+*   Default-construct a set, change what matters, and pass it to a call:
+*
+*     DCompressOptions opt;
+*
+*     opt.level        = 9;
+*     opt.zstd.workers = 4;
+*     byte_blob packed = compress<codecs::zstd>(data, opt);
+*
+* OPTIONS
+* -------
+*   Every knob of DCompressOptions, at run time; a knob left unset resolves to
+* the kernel's default.
+*
+* CONFIGURATION
+* -------------
+*   The compression kernel's knobs (config/c/util/compress/cfg_compress.h) reach
+* it through compress_common.h: D_CFG_COMPRESS_ALL and the
+* D_CFG_COMPRESS_CODEC_* knobs, which codecs are compiled in;
+* D_CFG_COMPRESS_PIN_THREADS and D_CFG_COMPRESS_PIN_DEFAULTS, determinism;
+* D_CFG_COMPRESS_CHUNK, D_CFG_COMPRESS_DEFAULT_LEVEL and D_CFG_COMPRESS_GZIP_OS,
+* sizes and defaults; and D_CFG_COMPRESS_VALIDATE, the range checks.
+*
 *
 * path:      /inc/djinterp/cpp/util/compress/compress_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -73,15 +95,15 @@ TABLE OF CONTENTS
     ---------------
 */
 
-#ifndef DJINTERP_UTIL_COMPRESS_COMPRESS_OPTIONS_HPP
-#define DJINTERP_UTIL_COMPRESS_COMPRESS_OPTIONS_HPP 1
+#ifndef DJINTERP_UTIL_COMPRESS_OPTIONS_HPP
+#define DJINTERP_UTIL_COMPRESS_OPTIONS_HPP 1
 
 // std
-#include <cstddef>
-#include <string>
+#include <cstddef>  // size_t
+#include <string>   // std::string
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../../c/util/compress/compress_common.h"      // the one definition of the knob set
+#include "../../djinterp.hpp"                          // framework root
+#include "../../../c/util/compress/compress_common.h"  // the one definition of the knob set
 
 
 NS_DJINTERP
@@ -94,6 +116,8 @@ NS_DJINTERP
 // second declarations.  Named constants rather than enumerators of a fresh
 // enum: one enum, two vocabularies.
 
+// DDeflateStrategy
+//   type: the kernel's dj_deflate_strategy, with its constants below.
 typedef enum dj_deflate_strategy DDeflateStrategy;
 D_STATIC const DDeflateStrategy deflate_strategy_default      =
     D_DEFLATE_STRATEGY_DEFAULT;
@@ -106,16 +130,22 @@ D_STATIC const DDeflateStrategy deflate_strategy_rle          =
 D_STATIC const DDeflateStrategy deflate_strategy_fixed        =
     D_DEFLATE_STRATEGY_FIXED;
 
+// DLzmaCheck
+//   type: the kernel's dj_lzma_check, with its constants below.
 typedef enum dj_lzma_check DLzmaCheck;
 D_STATIC const DLzmaCheck lzma_check_none   = D_LZMA_CHECK_NONE;
 D_STATIC const DLzmaCheck lzma_check_crc32  = D_LZMA_CHECK_CRC32;
 D_STATIC const DLzmaCheck lzma_check_crc64  = D_LZMA_CHECK_CRC64;
 D_STATIC const DLzmaCheck lzma_check_sha256 = D_LZMA_CHECK_SHA256;
 
+// DLzmaMode
+//   type: the kernel's dj_lzma_mode, with its constants below.
 typedef enum dj_lzma_mode DLzmaMode;
 D_STATIC const DLzmaMode lzma_mode_fast   = D_LZMA_MODE_FAST;
 D_STATIC const DLzmaMode lzma_mode_normal = D_LZMA_MODE_NORMAL;
 
+// DLzmaMf
+//   type: the kernel's dj_lzma_mf, with its constants below.
 typedef enum dj_lzma_mf DLzmaMf;
 D_STATIC const DLzmaMf lzma_mf_hc3 = D_LZMA_MF_HC3;
 D_STATIC const DLzmaMf lzma_mf_hc4 = D_LZMA_MF_HC4;
@@ -123,6 +153,8 @@ D_STATIC const DLzmaMf lzma_mf_bt2 = D_LZMA_MF_BT2;
 D_STATIC const DLzmaMf lzma_mf_bt3 = D_LZMA_MF_BT3;
 D_STATIC const DLzmaMf lzma_mf_bt4 = D_LZMA_MF_BT4;
 
+// DZstdStrategy
+//   type: the kernel's dj_zstd_strategy, with its constants below.
 typedef enum dj_zstd_strategy DZstdStrategy;
 D_STATIC const DZstdStrategy zstd_strategy_fast     = D_ZSTD_STRATEGY_FAST;
 D_STATIC const DZstdStrategy zstd_strategy_dfast    = D_ZSTD_STRATEGY_DFAST;
@@ -134,6 +166,8 @@ D_STATIC const DZstdStrategy zstd_strategy_btopt    = D_ZSTD_STRATEGY_BTOPT;
 D_STATIC const DZstdStrategy zstd_strategy_btultra  = D_ZSTD_STRATEGY_BTULTRA;
 D_STATIC const DZstdStrategy zstd_strategy_btultra2 = D_ZSTD_STRATEGY_BTULTRA2;
 
+// DLz4BlockSize
+//   type: the kernel's dj_lz4_block_size, with its constants below.
 typedef enum dj_lz4_block_size DLz4BlockSize;
 D_STATIC const DLz4BlockSize lz4_block_size_default = D_LZ4_BLOCK_SIZE_DEFAULT;
 D_STATIC const DLz4BlockSize lz4_block_size_64kb    = D_LZ4_BLOCK_SIZE_64KB;
@@ -141,6 +175,8 @@ D_STATIC const DLz4BlockSize lz4_block_size_256kb   = D_LZ4_BLOCK_SIZE_256KB;
 D_STATIC const DLz4BlockSize lz4_block_size_1mb     = D_LZ4_BLOCK_SIZE_1MB;
 D_STATIC const DLz4BlockSize lz4_block_size_4mb     = D_LZ4_BLOCK_SIZE_4MB;
 
+// DLz4BlockMode
+//   type: the kernel's dj_lz4_block_mode, with its constants below.
 typedef enum dj_lz4_block_mode DLz4BlockMode;
 D_STATIC const DLz4BlockMode lz4_block_mode_linked      =
     D_LZ4_BLOCK_MODE_LINKED;
@@ -156,6 +192,8 @@ D_STATIC const int32_t gzip_os_default = D_GZIP_OS_DEFAULT;
 D_STATIC const int32_t gzip_os_zlib    = D_GZIP_OS_ZLIB;
 D_STATIC const int32_t gzip_os_unknown = D_GZIP_OS_UNKNOWN;
 
+// DBrotliMode
+//   type: the kernel's dj_brotli_mode, with its constants below.
 typedef enum dj_brotli_mode DBrotliMode;
 D_STATIC const DBrotliMode brotli_mode_generic = D_BROTLI_MODE_GENERIC;
 D_STATIC const DBrotliMode brotli_mode_text    = D_BROTLI_MODE_TEXT;
@@ -177,18 +215,26 @@ typedef struct dj_lz4_options     DLz4Options;
 typedef struct dj_brotli_options  DBrotliOptions;
 typedef struct dj_gzip_options    DGzipOptions;
 
-// compress_options
+// DCompressOptions
 //   struct: the whole codec-tuning surface.  Derives from the core struct and
 // adds no data member, so it IS the core struct with C++ notation attached.
 // A default-constructed set is pristine - see the header banner.
-struct compress_options : dj_compress_options
+struct DCompressOptions : dj_compress_options
 {
-    compress_options()
+    /**
+     * @brief Constructs a pristine option set, as d_compress_options_init makes
+     *        one.
+     */
+    DCompressOptions()
     {
         d_compress_options_init(this);
     }
 
-    // is_default - whether nothing anywhere has been touched.
+    /**
+     * @brief Tells whether nothing anywhere has been touched.
+     *
+     * @return true if the set is pristine.
+     */
     bool is_default() const
     {
         return (d_compress_options_are_default(this) != 0);
@@ -198,8 +244,8 @@ struct compress_options : dj_compress_options
 //   The Cost law, checked rather than trusted.  If a data member is ever added
 // here this fires immediately, at the point of the mistake, rather than
 // surfacing later as a layout mismatch across the language boundary.
-D_STATIC_ASSERT(sizeof(compress_options) == sizeof(struct dj_compress_options),
-                "compress_options must cost nothing over dj_compress_options");
+D_STATIC_ASSERT(sizeof(DCompressOptions) == sizeof(struct dj_compress_options),
+                "DCompressOptions must cost nothing over dj_compress_options");
 
 
 //==============================================================================
@@ -208,22 +254,40 @@ D_STATIC_ASSERT(sizeof(compress_options) == sizeof(struct dj_compress_options),
 //   Both operators forward to the core's knob-table walk, so "equal" means the
 // same thing in both languages by construction rather than by review.
 
+/**
+ * @brief Compares two option sets knob by knob, through the kernel.
+ *
+ * @param[in] _a  one set.
+ * @param[in] _b  the other.
+ * @return true if every knob holds the same value.
+ */
 inline
-bool operator==(
-    const compress_options& _a,
-    const compress_options& _b
+bool
+operator==(
+    const DCompressOptions& _a,
+    const DCompressOptions& _b
 )
 {
-    return (d_compress_options_equal(&_a, &_b) != 0);
+    return (d_compress_options_equal(&_a,
+                                     &_b) != 0);
 }
 
+/**
+ * @brief Compares two option sets for inequality.
+ *
+ * @param[in] _a  one set.
+ * @param[in] _b  the other.
+ * @return true if any knob differs.
+ */
 inline
-bool operator!=(
-    const compress_options& _a,
-    const compress_options& _b
+bool
+operator!=(
+    const DCompressOptions& _a,
+    const DCompressOptions& _b
 )
 {
-    return (d_compress_options_equal(&_a, &_b) == 0);
+    return (d_compress_options_equal(&_a,
+                                     &_b) == 0);
 }
 
 
@@ -239,139 +303,216 @@ bool operator!=(
 // so a knob added to dj_compress_options is covered here the day it lands,
 // without an edit.  A hand-written field chain would silently stop covering it.
 
-// deflate_options_equal / bzip2_options_equal / ...
-//   function: whether two per-codec blocks carry the same knob values.
+/**
+ * @brief Tells whether two DEFLATE blocks carry the same knob values.
+ *
+ * @param[in] _a  one block.
+ * @param[in] _b  the other.
+ * @return true if they do.
+ */
 inline
-bool deflate_options_equal(
+bool
+deflate_options_equal(
     const DDeflateOptions& _a,
     const DDeflateOptions& _b
 )
 {
-    compress_options ca;
-    compress_options cb;
+    DCompressOptions ca;
+    DCompressOptions cb;
 
     ca.deflate = _a;
     cb.deflate = _b;
 
-    return (d_compress_options_equal(&ca, &cb) != 0);
+    return (d_compress_options_equal(&ca,
+                                     &cb) != 0);
 }
 
+/**
+ * @brief Tells whether two bzip2 blocks carry the same knob values.
+ *
+ * @param[in] _a  one block.
+ * @param[in] _b  the other.
+ * @return true if they do.
+ */
 inline
-bool bzip2_options_equal(
+bool
+bzip2_options_equal(
     const DBzip2Options& _a,
     const DBzip2Options& _b
 )
 {
-    compress_options ca;
-    compress_options cb;
+    DCompressOptions ca;
+    DCompressOptions cb;
 
     ca.bzip2 = _a;
     cb.bzip2 = _b;
 
-    return (d_compress_options_equal(&ca, &cb) != 0);
+    return (d_compress_options_equal(&ca,
+                                     &cb) != 0);
 }
 
+/**
+ * @brief Tells whether two LZMA blocks carry the same knob values.
+ *
+ * @param[in] _a  one block.
+ * @param[in] _b  the other.
+ * @return true if they do.
+ */
 inline
-bool lzma_options_equal(
+bool
+lzma_options_equal(
     const DLzmaOptions& _a,
     const DLzmaOptions& _b
 )
 {
-    compress_options ca;
-    compress_options cb;
+    DCompressOptions ca;
+    DCompressOptions cb;
 
     ca.lzma = _a;
     cb.lzma = _b;
 
-    return (d_compress_options_equal(&ca, &cb) != 0);
+    return (d_compress_options_equal(&ca,
+                                     &cb) != 0);
 }
 
+/**
+ * @brief Tells whether two zstd blocks carry the same knob values.
+ *
+ * @param[in] _a  one block.
+ * @param[in] _b  the other.
+ * @return true if they do.
+ */
 inline
-bool zstd_options_equal(
+bool
+zstd_options_equal(
     const DZstdOptions& _a,
     const DZstdOptions& _b
 )
 {
-    compress_options ca;
-    compress_options cb;
+    DCompressOptions ca;
+    DCompressOptions cb;
 
     ca.zstd = _a;
     cb.zstd = _b;
 
-    return (d_compress_options_equal(&ca, &cb) != 0);
+    return (d_compress_options_equal(&ca,
+                                     &cb) != 0);
 }
 
+/**
+ * @brief Tells whether two LZ4 blocks carry the same knob values.
+ *
+ * @param[in] _a  one block.
+ * @param[in] _b  the other.
+ * @return true if they do.
+ */
 inline
-bool lz4_options_equal(
+bool
+lz4_options_equal(
     const DLz4Options& _a,
     const DLz4Options& _b
 )
 {
-    compress_options ca;
-    compress_options cb;
+    DCompressOptions ca;
+    DCompressOptions cb;
 
     ca.lz4 = _a;
     cb.lz4 = _b;
 
-    return (d_compress_options_equal(&ca, &cb) != 0);
+    return (d_compress_options_equal(&ca,
+                                     &cb) != 0);
 }
 
+/**
+ * @brief Tells whether two Brotli blocks carry the same knob values.
+ *
+ * @param[in] _a  one block.
+ * @param[in] _b  the other.
+ * @return true if they do.
+ */
 inline
-bool brotli_options_equal(
+bool
+brotli_options_equal(
     const DBrotliOptions& _a,
     const DBrotliOptions& _b
 )
 {
-    compress_options ca;
-    compress_options cb;
+    DCompressOptions ca;
+    DCompressOptions cb;
 
     ca.brotli = _a;
     cb.brotli = _b;
 
-    return (d_compress_options_equal(&ca, &cb) != 0);
+    return (d_compress_options_equal(&ca,
+                                     &cb) != 0);
 }
 
+/**
+ * @brief Tells whether two gzip blocks carry the same knob values.
+ *
+ * @param[in] _a  one block.
+ * @param[in] _b  the other.
+ * @return true if they do.
+ */
 inline
-bool gzip_options_equal(
+bool
+gzip_options_equal(
     const DGzipOptions& _a,
     const DGzipOptions& _b
 )
 {
-    compress_options ca;
-    compress_options cb;
+    DCompressOptions ca;
+    DCompressOptions cb;
 
     ca.gzip = _a;
     cb.gzip = _b;
 
-    return (d_compress_options_equal(&ca, &cb) != 0);
+    return (d_compress_options_equal(&ca,
+                                     &cb) != 0);
 }
 
-// compress_options_equal
-//   function: the named spelling of operator==, kept because a caller reading
-// a chain of block comparisons wants the aggregate to read the same way.
+/**
+ * @brief Compares two option sets: operator== by name, kept so a chain of block
+ *        comparisons reads the same way for the whole set.
+ *
+ * @param[in] _a  one set.
+ * @param[in] _b  the other.
+ * @return true if every knob holds the same value.
+ */
 inline
-bool compress_options_equal(
-    const compress_options& _a,
-    const compress_options& _b
+bool
+compress_options_equal(
+    const DCompressOptions& _a,
+    const DCompressOptions& _b
 )
 {
-    return (d_compress_options_equal(&_a, &_b) != 0);
+    return (d_compress_options_equal(&_a,
+                                     &_b) != 0);
 }
 
-// default_compress_options
-//   function: a pristine set.  Named rather than left to the default
-// constructor so that "compare against pristine" reads as one expression.
+/**
+ * @brief Makes a pristine option set; named, so "compare against pristine"
+ *        reads as one expression.
+ *
+ * @return the set.
+ */
 inline
-compress_options default_compress_options()
+DCompressOptions
+default_compress_options()
 {
-    return compress_options();
+    return DCompressOptions();
 }
 
-// compress_options_are_default
-//   function: whether nothing anywhere has been touched.
+/**
+ * @brief Tells whether nothing anywhere has been touched.
+ *
+ * @param[in] _opt  the option set.
+ * @return true if it is pristine.
+ */
 inline
-bool compress_options_are_default(
-    const compress_options& _opt
+bool
+compress_options_are_default(
+    const DCompressOptions& _opt
 )
 {
     return (d_compress_options_are_default(&_opt) != 0);
@@ -387,22 +528,30 @@ bool compress_options_are_default(
 // field list.  Naming is FIELD-level here ("zstd.window_log"), which is the
 // granularity a caller tuning a codec is asking about.
 
-// describe_compress_option_diff
-//   function: a comma-separated list of every knob that differs between two
-// option sets, qualified by its block, or an empty string when the two are
-// identical.
+/**
+ * @brief Lists every knob that differs between two option sets, each named with
+ *        its block.
+ *
+ * @param[in] _a  one set.
+ * @param[in] _b  the other.
+ * @return the knobs, comma-separated; empty if the sets are identical.
+ */
 inline
-std::string describe_compress_option_diff(
-    const compress_options& _a,
-    const compress_options& _b
+std::string
+describe_compress_option_diff(
+    const DCompressOptions& _a,
+    const DCompressOptions& _b
 )
 {
     enum dj_compress_knob moved[D_COMPRESS_KNOB_COUNT];
-    std::string          out;
-    size_t               n;
-    size_t               i;
+    std::string           out;
+    size_t                n;
+    size_t                i;
 
-    n = d_compress_options_diff(&_a, &_b, moved, (size_t)D_COMPRESS_KNOB_COUNT);
+    n = d_compress_options_diff(&_a,
+                                &_b,
+                                moved,
+                                (size_t)D_COMPRESS_KNOB_COUNT);
 
     for (i = 0; i < n; ++i)
     {
@@ -410,23 +559,29 @@ std::string describe_compress_option_diff(
         {
             out += ", ";
         }
+
         out += d_compress_knob_name(moved[i]);
     }
 
     return out;
 }
 
-// describe_compress_diff_from_default
-//   function: the same field list taken against a freshly constructed set -
-// "what has this option set changed from pristine?".
+/**
+ * @brief Lists every knob an option set has changed from pristine.
+ *
+ * @param[in] _opt  the option set.
+ * @return the knobs, comma-separated; empty if it is pristine.
+ */
 inline
-std::string describe_compress_diff_from_default(
-    const compress_options& _opt
+std::string
+describe_compress_diff_from_default(
+    const DCompressOptions& _opt
 )
 {
-    const compress_options fresh;
+    const DCompressOptions fresh;
 
-    return describe_compress_option_diff(_opt, fresh);
+    return describe_compress_option_diff(_opt,
+                                         fresh);
 }
 
 
@@ -437,32 +592,44 @@ std::string describe_compress_diff_from_default(
 // thing, so a caller can assert both the intended change and that nothing else
 // drifted.
 
-// compress_level_options
-//   function: a pristine set with the generic effort set to _level.
+/**
+ * @brief Makes a pristine option set with the generic effort set.
+ *
+ * @param[in] _level  the effort.
+ * @return the set.
+ */
 inline
-compress_options compress_level_options(
+DCompressOptions
+compress_level_options(
     int _level
 )
 {
-    compress_options opt;
+    DCompressOptions opt;
 
     opt.level = _level;
 
     return opt;
 }
 
-// deflate_tuned_options
-//   function: a pristine set with the DEFLATE block tuned.  Named parameters
-// rather than a strategy-only shortcut, since window_bits and mem_level are the
-// two knobs a DEFLATE-consuming caller most often needs to vary together.
+/**
+ * @brief Makes a pristine option set with the DEFLATE block tuned: window_bits
+ *        and mem_level are the two knobs a DEFLATE caller most often varies
+ *        together.
+ *
+ * @param[in] _window_bits  the window, in bits.
+ * @param[in] _mem_level    the memory level.
+ * @param[in] _strategy     the strategy.
+ * @return the set.
+ */
 inline
-compress_options deflate_tuned_options(
+DCompressOptions
+deflate_tuned_options(
     int              _window_bits,
     int              _mem_level,
     DDeflateStrategy _strategy
 )
 {
-    compress_options opt;
+    DCompressOptions opt;
 
     opt.deflate.window_bits = _window_bits;
     opt.deflate.mem_level   = _mem_level;
@@ -471,16 +638,21 @@ compress_options deflate_tuned_options(
     return opt;
 }
 
-// zstd_level_options
-//   function: a pristine set with the zstd block's OWN level set, leaving the
-// generic level untouched.  Pairs with compress_level_options for testing which
-// of the two a call site actually consults.
+/**
+ * @brief Makes a pristine option set with the zstd block's own level set, the
+ *        generic level untouched; with compress_level_options, it tests which
+ *        of the two a call site reads.
+ *
+ * @param[in] _level  zstd's level.
+ * @return the set.
+ */
 inline
-compress_options zstd_level_options(
+DCompressOptions
+zstd_level_options(
     int _level
 )
 {
-    compress_options opt;
+    DCompressOptions opt;
 
     opt.zstd.level = _level;
 
@@ -489,4 +661,4 @@ compress_options zstd_level_options(
 
 NS_END  // djinterp
 
-#endif  // DJINTERP_UTIL_COMPRESS_COMPRESS_OPTIONS_HPP
+#endif  // DJINTERP_UTIL_COMPRESS_OPTIONS_HPP

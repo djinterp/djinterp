@@ -2,7 +2,7 @@
 * djinterp [cpp][utility]                         compress_options_tests_lz4.cpp
 *
 *   Tests for the LZ4 frame block (DLz4Options): level, block size and mode, and
-* the four framing flags (compress_options.hpp section II).
+* the four framing flags (compress_options.hpp section 2).
 * The block is the core's struct; a pristine one has every knob UNSET.
 *
 *
@@ -12,8 +12,7 @@
 *                                                            revised: 2026.11.10
 *******************************************************************************/
 
-// djinterp
-#include "./compress_options_tests.hpp"
+#include "./compress_options_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -27,10 +26,12 @@ tests_compress_options_lz4_defaults
   block is initialised by the option set it lives in.)
   Tests the following:
   - each of the 7 knobs is D_COMPRESS_KNOB_UNSET
+
 */
-bool tests_compress_options_lz4_defaults()
+bool
+tests_compress_options_lz4_defaults()
 {
-    compress_options o;
+    DCompressOptions o;
     D_CO_CHECK(o.lz4.level == D_COMPRESS_KNOB_UNSET);
     D_CO_CHECK(o.lz4.block_size == D_COMPRESS_KNOB_UNSET);
     D_CO_CHECK(o.lz4.block_mode == D_COMPRESS_KNOB_UNSET);
@@ -49,10 +50,12 @@ tests_compress_options_lz4_fields
   Tests the following:
   - each written knob reads back its value
   - every knob not yet written is still UNSET
+
 */
-bool tests_compress_options_lz4_fields()
+bool
+tests_compress_options_lz4_fields()
 {
-    compress_options o;
+    DCompressOptions o;
 
     o.lz4.block_size = lz4_block_size_4mb;
     D_CO_CHECK(o.lz4.block_size == lz4_block_size_4mb);
@@ -92,8 +95,10 @@ tests_compress_options_lz4_layout
   - the struct is trivially copyable, standard-layout, trivially destructible
     and non-polymorphic
   - its size is 7 int32_t
+
 */
-bool tests_compress_options_lz4_layout()
+bool
+tests_compress_options_lz4_layout()
 {
     D_CO_CHECK(pod_ish_layout<DLz4Options>());
     D_CO_CHECK(sizeof(DLz4Options) == (7 * sizeof(int32_t)));

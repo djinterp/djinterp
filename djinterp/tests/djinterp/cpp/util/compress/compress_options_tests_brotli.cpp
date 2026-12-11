@@ -2,7 +2,7 @@
 * djinterp [cpp][utility]                      compress_options_tests_brotli.cpp
 *
 *   Tests for the Brotli block (DBrotliOptions): quality, window and block bits,
-* mode and the large-window flag (compress_options.hpp section II).
+* mode and the large-window flag (compress_options.hpp section 2).
 * The block is the core's struct; a pristine one has every knob UNSET.
 *
 *
@@ -12,8 +12,7 @@
 *                                                            revised: 2026.11.10
 *******************************************************************************/
 
-// djinterp
-#include "./compress_options_tests.hpp"
+#include "./compress_options_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -27,10 +26,12 @@ tests_compress_options_brotli_defaults
   own; a block is initialised by the option set it lives in.)
   Tests the following:
   - each of the 5 knobs is D_COMPRESS_KNOB_UNSET
+
 */
-bool tests_compress_options_brotli_defaults()
+bool
+tests_compress_options_brotli_defaults()
 {
-    compress_options o;
+    DCompressOptions o;
     D_CO_CHECK(o.brotli.quality == D_COMPRESS_KNOB_UNSET);
     D_CO_CHECK(o.brotli.window_bits == D_COMPRESS_KNOB_UNSET);
     D_CO_CHECK(o.brotli.block_bits == D_COMPRESS_KNOB_UNSET);
@@ -47,10 +48,12 @@ tests_compress_options_brotli_fields
   Tests the following:
   - each written knob reads back its value
   - every knob not yet written is still UNSET
+
 */
-bool tests_compress_options_brotli_fields()
+bool
+tests_compress_options_brotli_fields()
 {
-    compress_options o;
+    DCompressOptions o;
 
     o.brotli.quality = 11;
     D_CO_CHECK(o.brotli.quality == 11);
@@ -84,8 +87,10 @@ tests_compress_options_brotli_layout
   - the struct is trivially copyable, standard-layout, trivially destructible
     and non-polymorphic
   - its size is 5 int32_t
+
 */
-bool tests_compress_options_brotli_layout()
+bool
+tests_compress_options_brotli_layout()
 {
     D_CO_CHECK(pod_ish_layout<DBrotliOptions>());
     D_CO_CHECK(sizeof(DBrotliOptions) == (5 * sizeof(int32_t)));

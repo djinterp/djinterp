@@ -3,10 +3,10 @@
 *
 *   Tests for the codec identity surface: the DCodecId enum, the per-codec
 * codec_traits<> specializations (id / name / is_available), and the runtime
-* availability query (compress.hpp sections III, IV, VII; the codec_available
-* leaf in compress.cpp section VII).  Covers every codec tag, pins the enum
-* ordering, and checks the cross-check that a codec runnable at runtime is
-* never marked unavailable at compile time.
+* availability query (compress.hpp sections 2, 3 and 7; the codec_available leaf
+* in compress.cpp).  Covers every codec tag, pins the enum ordering, and checks
+* the cross-check that a codec runnable at runtime is never marked unavailable
+* at compile time.
 *
 *
 * path:      /tests/djinterp/cpp/util/compress/compress_tests_traits.cpp
@@ -14,11 +14,9 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
 *                                                            revised: 2026.09.21
 *******************************************************************************/
-
+#include "./compress_tests.hpp"  // corresponding header
 // std
-#include <cstring>
-// djinterp
-#include "./compress_tests.hpp"
+#include <cstring>  // std::strcmp
 
 
 NS_DJINTERP
@@ -31,8 +29,10 @@ tests_compress_traits_ids
   Tests the following:
   - codec_traits<Codec>::id() returns the matching DCodecId for all nine codecs
   - the DCodecId enum values are 0..8 in the documented order
+
 */
-bool tests_compress_traits_ids()
+bool
+tests_compress_traits_ids()
 {
     // tag -> id
     D_CP_CHECK(codec_traits<codecs::store>::id()   == codec_id_store);
@@ -66,18 +66,29 @@ tests_compress_traits_names
   - codec_traits<Codec>::name() equals the documented spelling for all nine
     codecs
   - every name is non-null and non-empty
+
 */
-bool tests_compress_traits_names()
+bool
+tests_compress_traits_names()
 {
-    D_CP_CHECK(std::strcmp(codec_traits<codecs::store>::name(),   "store")   == 0);
-    D_CP_CHECK(std::strcmp(codec_traits<codecs::deflate>::name(), "deflate") == 0);
-    D_CP_CHECK(std::strcmp(codec_traits<codecs::zlib>::name(),    "zlib")    == 0);
-    D_CP_CHECK(std::strcmp(codec_traits<codecs::gzip>::name(),    "gzip")    == 0);
-    D_CP_CHECK(std::strcmp(codec_traits<codecs::bzip2>::name(),   "bzip2")   == 0);
-    D_CP_CHECK(std::strcmp(codec_traits<codecs::xz>::name(),      "xz")      == 0);
-    D_CP_CHECK(std::strcmp(codec_traits<codecs::zstd>::name(),    "zstd")    == 0);
-    D_CP_CHECK(std::strcmp(codec_traits<codecs::lz4>::name(),     "lz4")     == 0);
-    D_CP_CHECK(std::strcmp(codec_traits<codecs::brotli>::name(),  "brotli")  == 0);
+    D_CP_CHECK(std::strcmp(codec_traits<codecs::store>::name(),
+                           "store")   == 0);
+    D_CP_CHECK(std::strcmp(codec_traits<codecs::deflate>::name(),
+                           "deflate") == 0);
+    D_CP_CHECK(std::strcmp(codec_traits<codecs::zlib>::name(),
+                           "zlib")    == 0);
+    D_CP_CHECK(std::strcmp(codec_traits<codecs::gzip>::name(),
+                           "gzip")    == 0);
+    D_CP_CHECK(std::strcmp(codec_traits<codecs::bzip2>::name(),
+                           "bzip2")   == 0);
+    D_CP_CHECK(std::strcmp(codec_traits<codecs::xz>::name(),
+                           "xz")      == 0);
+    D_CP_CHECK(std::strcmp(codec_traits<codecs::zstd>::name(),
+                           "zstd")    == 0);
+    D_CP_CHECK(std::strcmp(codec_traits<codecs::lz4>::name(),
+                           "lz4")     == 0);
+    D_CP_CHECK(std::strcmp(codec_traits<codecs::brotli>::name(),
+                           "brotli")  == 0);
 
     return true;
 }
@@ -90,8 +101,10 @@ tests_compress_traits_store_always_available
   Tests the following:
   - the compile-time trait is_available is set for store
   - the runtime availability query agrees
+
 */
-bool tests_compress_traits_store_always_available()
+bool
+tests_compress_traits_store_always_available()
 {
     // compile-time: store is always built in
     D_CP_CHECK(codec_traits<codecs::store>::is_available != 0);
@@ -115,8 +128,10 @@ tests_compress_traits_runtime_matches_dispatch
     all nine codecs
   - the query is idempotent (two calls agree)
   - runtime availability implies compile-time availability for every codec
+
 */
-bool tests_compress_traits_runtime_matches_dispatch()
+bool
+tests_compress_traits_runtime_matches_dispatch()
 {
     // a compact helper is not available across tags without a template, so the
     // check is written once per codec; grouped by a small local lambda would
@@ -127,56 +142,56 @@ bool tests_compress_traits_runtime_matches_dispatch()
                ::djinterp::internal::codec_available(codec_id_store));
     D_CP_CHECK(codec_is_available<codecs::store>() ==
                codec_is_available<codecs::store>());
-    D_CP_CHECK(!codec_is_available<codecs::store>() ||
-               (codec_traits<codecs::store>::is_available != 0));
+    D_CP_CHECK( (!codec_is_available<codecs::store>()) ||
+                (codec_traits<codecs::store>::is_available != 0) );
 
     // deflate
     D_CP_CHECK(codec_is_available<codecs::deflate>() ==
                ::djinterp::internal::codec_available(codec_id_deflate));
-    D_CP_CHECK(!codec_is_available<codecs::deflate>() ||
-               (codec_traits<codecs::deflate>::is_available != 0));
+    D_CP_CHECK( (!codec_is_available<codecs::deflate>()) ||
+                (codec_traits<codecs::deflate>::is_available != 0) );
 
     // zlib
     D_CP_CHECK(codec_is_available<codecs::zlib>() ==
                ::djinterp::internal::codec_available(codec_id_zlib));
-    D_CP_CHECK(!codec_is_available<codecs::zlib>() ||
-               (codec_traits<codecs::zlib>::is_available != 0));
+    D_CP_CHECK( (!codec_is_available<codecs::zlib>()) ||
+                (codec_traits<codecs::zlib>::is_available != 0) );
 
     // gzip
     D_CP_CHECK(codec_is_available<codecs::gzip>() ==
                ::djinterp::internal::codec_available(codec_id_gzip));
-    D_CP_CHECK(!codec_is_available<codecs::gzip>() ||
-               (codec_traits<codecs::gzip>::is_available != 0));
+    D_CP_CHECK( (!codec_is_available<codecs::gzip>()) ||
+                (codec_traits<codecs::gzip>::is_available != 0) );
 
     // bzip2
     D_CP_CHECK(codec_is_available<codecs::bzip2>() ==
                ::djinterp::internal::codec_available(codec_id_bzip2));
-    D_CP_CHECK(!codec_is_available<codecs::bzip2>() ||
-               (codec_traits<codecs::bzip2>::is_available != 0));
+    D_CP_CHECK( (!codec_is_available<codecs::bzip2>()) ||
+                (codec_traits<codecs::bzip2>::is_available != 0) );
 
     // xz
     D_CP_CHECK(codec_is_available<codecs::xz>() ==
                ::djinterp::internal::codec_available(codec_id_xz));
-    D_CP_CHECK(!codec_is_available<codecs::xz>() ||
-               (codec_traits<codecs::xz>::is_available != 0));
+    D_CP_CHECK( (!codec_is_available<codecs::xz>()) ||
+                (codec_traits<codecs::xz>::is_available != 0) );
 
     // zstd
     D_CP_CHECK(codec_is_available<codecs::zstd>() ==
                ::djinterp::internal::codec_available(codec_id_zstd));
-    D_CP_CHECK(!codec_is_available<codecs::zstd>() ||
-               (codec_traits<codecs::zstd>::is_available != 0));
+    D_CP_CHECK( (!codec_is_available<codecs::zstd>()) ||
+                (codec_traits<codecs::zstd>::is_available != 0) );
 
     // lz4
     D_CP_CHECK(codec_is_available<codecs::lz4>() ==
                ::djinterp::internal::codec_available(codec_id_lz4));
-    D_CP_CHECK(!codec_is_available<codecs::lz4>() ||
-               (codec_traits<codecs::lz4>::is_available != 0));
+    D_CP_CHECK( (!codec_is_available<codecs::lz4>()) ||
+                (codec_traits<codecs::lz4>::is_available != 0) );
 
     // brotli
     D_CP_CHECK(codec_is_available<codecs::brotli>() ==
                ::djinterp::internal::codec_available(codec_id_brotli));
-    D_CP_CHECK(!codec_is_available<codecs::brotli>() ||
-               (codec_traits<codecs::brotli>::is_available != 0));
+    D_CP_CHECK( (!codec_is_available<codecs::brotli>()) ||
+                (codec_traits<codecs::brotli>::is_available != 0) );
 
     return true;
 }
@@ -187,8 +202,10 @@ tests_compress_traits_out_of_range_unavailable
   reading past its switch - the default arm of codec_available().
   Tests the following:
   - codec_available() on an id outside the enum returns false
+
 */
-bool tests_compress_traits_out_of_range_unavailable()
+bool
+tests_compress_traits_out_of_range_unavailable()
 {
     // an id well past the defined range exercises the switch default
     DCodecId bogus = static_cast<DCodecId>(9999);

@@ -2,7 +2,7 @@
 * djinterp [cpp][utility]                        compress_options_tests_gzip.cpp
 *
 *   Tests for the gzip block (DGzipOptions): the header's OS byte, its choices
-* and its equality helper (compress_options.hpp section II).  The block is the
+* and its equality helper (compress_options.hpp section 2).  The block is the
 * core's struct; a pristine one has its knob UNSET, which the core resolves to
 * the build's byte, 255 unless the build changes it.
 *
@@ -12,11 +12,9 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
 *                                                            revised: 2026.11.17
 *******************************************************************************/
-
+#include "./compress_options_tests.hpp"  // corresponding header
 // std
 #include <cstring>  // std::strcmp
-// djinterp
-#include "./compress_options_tests.hpp"  // the suite
 
 
 NS_DJINTERP
@@ -31,15 +29,19 @@ tests_compress_options_gzip_defaults
   - resolved for GZIP, os is D_INTERNAL_COMPRESS_GZIP_OS, which is
     gzip_os_unknown (255) in a build that doesn't change it
   - the choices are the core's constants
+
 */
-bool tests_compress_options_gzip_defaults()
+bool
+tests_compress_options_gzip_defaults()
 {
-    compress_options           o;
+    DCompressOptions           o;
     struct dj_compress_options r;
 
     D_CO_CHECK(o.gzip.os == D_COMPRESS_KNOB_UNSET);
 
-    D_CO_CHECK(d_compress_options_resolve(D_CODEC_ID_GZIP, &o, &r) ==
+    D_CO_CHECK(d_compress_options_resolve(D_CODEC_ID_GZIP,
+                                          &o,
+                                          &r) ==
                D_PACK_STATUS_OK);
     D_CO_CHECK(r.gzip.os == D_INTERNAL_COMPRESS_GZIP_OS);
 #if (D_CFG_COMPRESS_GZIP_OS == 255)
@@ -61,26 +63,33 @@ tests_compress_options_gzip_fields
   - a written os reads back, and leaves every other knob UNSET
   - gzip_options_equal tells two blocks apart by os alone
   - the set's diff names it "gzip.os"
+
 */
-bool tests_compress_options_gzip_fields()
+bool
+tests_compress_options_gzip_fields()
 {
-    compress_options a;
-    compress_options b;
+    DCompressOptions a;
+    DCompressOptions b;
 
     b.gzip.os = 3;
     D_CO_CHECK(b.gzip.os == 3);
     D_CO_CHECK(b.brotli.large_window == D_COMPRESS_KNOB_UNSET);
     D_CO_CHECK(b.level == D_COMPRESS_KNOB_UNSET);
 
-    D_CO_CHECK(gzip_options_equal(a.gzip, a.gzip));
-    D_CO_CHECK(!gzip_options_equal(a.gzip, b.gzip));
+    D_CO_CHECK(gzip_options_equal(a.gzip,
+                                  a.gzip));
+    D_CO_CHECK(!gzip_options_equal(a.gzip,
+                                   b.gzip));
 
     enum dj_compress_knob moved[D_COMPRESS_KNOB_COUNT];
 
-    D_CO_CHECK(d_compress_options_diff(&a, &b, moved,
+    D_CO_CHECK(d_compress_options_diff(&a,
+                                       &b,
+                                       moved,
                                        (size_t)D_COMPRESS_KNOB_COUNT) == 1u);
     D_CO_CHECK(moved[0] == D_COMPRESS_KNOB_GZIP_OS);
-    D_CO_CHECK(std::strcmp(d_compress_knob_name(moved[0]), "gzip.os") == 0);
+    D_CO_CHECK(std::strcmp(d_compress_knob_name(moved[0]),
+                           "gzip.os") == 0);
 
     return true;
 }
@@ -93,12 +102,15 @@ tests_compress_options_gzip_layout
   - the struct is trivially copyable, standard-layout, trivially destructible
     and non-polymorphic
   - its size is 1 int32_t, at offset 50 int32_t in the set
+
 */
-bool tests_compress_options_gzip_layout()
+bool
+tests_compress_options_gzip_layout()
 {
     D_CO_CHECK(pod_ish_layout<DGzipOptions>());
     D_CO_CHECK(sizeof(DGzipOptions) == sizeof(int32_t));
-    D_CO_CHECK(offsetof(struct dj_compress_options, gzip) ==
+    D_CO_CHECK(offsetof(struct dj_compress_options,
+                        gzip) ==
                (50 * sizeof(int32_t)));
 
     return true;

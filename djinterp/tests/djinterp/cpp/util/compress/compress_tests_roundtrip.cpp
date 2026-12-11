@@ -4,13 +4,13 @@
 *   The reproduction battery.  For every codec, running the shared corpus
 * (empty, tiny, text, long run, byte-cycle, medium and large prose, medium and
 * large high-entropy, NUL-bearing) through compress then decompress must
-* reproduce the input exactly (compress.cpp sections III-VI, reached via the
-* dispatch leaves in section VII).  Each codec is gated on runtime
-* availability: when present it is round-tripped for real AND its produced
-* stream is checked to shrink redundant input and to carry the framing the
-* container mandates; when absent the facade is asserted to report the codec
-* unavailable in both directions.  So this file exercises both the available
-* and the unavailable dispatch arms, whichever apply to the current build.
+* reproduce the input exactly (the C codecs, reached through compress.cpp's
+* dispatch leaves).  Each codec is gated on runtime availability: when present
+* it is round-tripped for real AND its produced stream is checked to shrink
+* redundant input and to carry the framing the container mandates; when absent
+* the facade is asserted to report the codec unavailable in both directions.  So
+* this file exercises both the available and the unavailable dispatch arms,
+* whichever apply to the current build.
 *
 *
 * path:      /tests/djinterp/cpp/util/compress/compress_tests_roundtrip.cpp
@@ -18,12 +18,10 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
 *                                                            revised: 2026.09.21
 *******************************************************************************/
-
+#include "./compress_tests.hpp"  // corresponding header
 // std
-#include <cstddef>
-#include <vector>
-// djinterp
-#include "./compress_tests.hpp"
+#include <cstddef>  // std::size_t
+#include <vector>   // std::vector
 
 
 NS_DJINTERP
@@ -37,24 +35,25 @@ namespace
     // the "must actually shrink a long run" assertion is valid.  When the
     // codec is unavailable it asserts the facade reports so, giving the
     // unavailable dispatch arm coverage on builds lacking the library.
-    template<typename _Codec>
-    bool sweep_codec()
+    template<typename Codec>
+    bool
+    sweep_codec()
     {
         std::vector<byte_blob> corpus = test::standard_corpus();
         std::size_t              i;
 
-        if (test::is_available<_Codec>())
+        if (test::is_available<Codec>())
         {
             // every corpus entry reproduces exactly, both strictly and via the
             // build-agnostic facade check
             for (i = 0; i < corpus.size(); ++i)
             {
-                if (!test::roundtrips<_Codec>(corpus[i]))
+                if (!test::roundtrips<Codec>(corpus[i]))
                 {
                     return false;
                 }
 
-                if (!test::facade_roundtrip_ok<_Codec>(corpus[i]))
+                if (!test::facade_roundtrip_ok<Codec>(corpus[i]))
                 {
                     return false;
                 }
@@ -62,10 +61,12 @@ namespace
 
             // a real compressor must shrink a long, highly redundant run
             {
-                byte_blob redundant = test::make_repeated('Q', 20000);
+                byte_blob redundant = test::make_repeated('Q',
+                                                          20000);
                 byte_blob packed;
 
-                if (try_compress<_Codec>(redundant, packed) != status_ok)
+                if (try_compress<Codec>(redundant,
+                                        packed) != status_ok)
                 {
                     return false;
                 }
@@ -77,7 +78,7 @@ namespace
 
                 // the produced stream carries this codec's mandated framing
                 // (store / raw-deflate / brotli have none and pass trivially)
-                if (!test::has_expected_signature<_Codec>(packed))
+                if (!test::has_expected_signature<Codec>(packed))
                 {
                     return false;
                 }
@@ -93,17 +94,19 @@ namespace
             byte_blob packed;
             byte_blob restored;
 
-            if (try_compress<_Codec>(sample, packed) != status_unavailable)
+            if (try_compress<Codec>(sample,
+                                    packed) != status_unavailable)
             {
                 return false;
             }
 
-            if (try_decompress<_Codec>(sample, restored) != status_unavailable)
+            if (try_decompress<Codec>(sample,
+                                      restored) != status_unavailable)
             {
                 return false;
             }
 
-            if (!test::facade_roundtrip_ok<_Codec>(sample))
+            if (!test::facade_roundtrip_ok<Codec>(sample))
             {
                 return false;
             }
@@ -119,8 +122,10 @@ tests_compress_roundtrip_deflate
   Tests the following:
   - if available: every corpus input round-trips; a long run shrinks
   - if unavailable: the facade reports status_unavailable both ways
+
 */
-bool tests_compress_roundtrip_deflate()
+bool
+tests_compress_roundtrip_deflate()
 {
     return sweep_codec<codecs::deflate>();
 }
@@ -132,8 +137,10 @@ tests_compress_roundtrip_zlib
   - if available: every corpus input round-trips; output carries the zlib
     header
   - if unavailable: the facade reports status_unavailable both ways
+
 */
-bool tests_compress_roundtrip_zlib()
+bool
+tests_compress_roundtrip_zlib()
 {
     return sweep_codec<codecs::zlib>();
 }
@@ -145,8 +152,10 @@ tests_compress_roundtrip_gzip
   - if available: every corpus input round-trips; output carries the gzip
     magic
   - if unavailable: the facade reports status_unavailable both ways
+
 */
-bool tests_compress_roundtrip_gzip()
+bool
+tests_compress_roundtrip_gzip()
 {
     return sweep_codec<codecs::gzip>();
 }
@@ -158,8 +167,10 @@ tests_compress_roundtrip_bzip2
   - if available: every corpus input round-trips; output carries the "BZh"
     magic
   - if unavailable: the facade reports status_unavailable both ways
+
 */
-bool tests_compress_roundtrip_bzip2()
+bool
+tests_compress_roundtrip_bzip2()
 {
     return sweep_codec<codecs::bzip2>();
 }
@@ -170,8 +181,10 @@ tests_compress_roundtrip_xz
   Tests the following:
   - if available: every corpus input round-trips; output carries the xz magic
   - if unavailable: the facade reports status_unavailable both ways
+
 */
-bool tests_compress_roundtrip_xz()
+bool
+tests_compress_roundtrip_xz()
 {
     return sweep_codec<codecs::xz>();
 }
@@ -183,8 +196,10 @@ tests_compress_roundtrip_zstd
   - if available: every corpus input round-trips; output carries the zstd
     frame magic
   - if unavailable: the facade reports status_unavailable both ways
+
 */
-bool tests_compress_roundtrip_zstd()
+bool
+tests_compress_roundtrip_zstd()
 {
     return sweep_codec<codecs::zstd>();
 }
@@ -196,8 +211,10 @@ tests_compress_roundtrip_lz4
   - if available: every corpus input round-trips; output carries the LZ4 frame
     magic
   - if unavailable: the facade reports status_unavailable both ways
+
 */
-bool tests_compress_roundtrip_lz4()
+bool
+tests_compress_roundtrip_lz4()
 {
     return sweep_codec<codecs::lz4>();
 }
@@ -208,8 +225,10 @@ tests_compress_roundtrip_brotli
   Tests the following:
   - if available: every corpus input round-trips; a long run shrinks
   - if unavailable: the facade reports status_unavailable both ways
+
 */
-bool tests_compress_roundtrip_brotli()
+bool
+tests_compress_roundtrip_brotli()
 {
     return sweep_codec<codecs::brotli>();
 }
@@ -222,10 +241,12 @@ tests_compress_roundtrip_signatures
   Tests the following:
   - a produced stream matches its own codec's signature
   - it does NOT match a different codec's signature (framings are distinct)
-  - the framing-free codecs (store / deflate / brotli) pass has_expected_signature
-    unconditionally
+  - the framing-free codecs (store / deflate / brotli) pass
+    has_expected_signature unconditionally
+
 */
-bool tests_compress_roundtrip_signatures()
+bool
+tests_compress_roundtrip_signatures()
 {
     byte_blob sample = test::make_text(1000);
     byte_blob packed;
@@ -237,7 +258,8 @@ bool tests_compress_roundtrip_signatures()
 
     if (test::is_available<codecs::gzip>())
     {
-        D_CP_CHECK(try_compress<codecs::gzip>(sample, packed) == status_ok);
+        D_CP_CHECK(try_compress<codecs::gzip>(sample,
+                                              packed) == status_ok);
         D_CP_CHECK(test::has_gzip_magic(packed));
         D_CP_CHECK(!test::has_zlib_magic(packed));   // gzip is not zlib
         D_CP_CHECK(!test::has_bzip2_magic(packed));
@@ -245,33 +267,38 @@ bool tests_compress_roundtrip_signatures()
 
     if (test::is_available<codecs::zlib>())
     {
-        D_CP_CHECK(try_compress<codecs::zlib>(sample, packed) == status_ok);
+        D_CP_CHECK(try_compress<codecs::zlib>(sample,
+                                              packed) == status_ok);
         D_CP_CHECK(test::has_zlib_magic(packed));
         D_CP_CHECK(!test::has_gzip_magic(packed));   // zlib is not gzip
     }
 
     if (test::is_available<codecs::bzip2>())
     {
-        D_CP_CHECK(try_compress<codecs::bzip2>(sample, packed) == status_ok);
+        D_CP_CHECK(try_compress<codecs::bzip2>(sample,
+                                               packed) == status_ok);
         D_CP_CHECK(test::has_bzip2_magic(packed));
         D_CP_CHECK(!test::has_gzip_magic(packed));
     }
 
     if (test::is_available<codecs::xz>())
     {
-        D_CP_CHECK(try_compress<codecs::xz>(sample, packed) == status_ok);
+        D_CP_CHECK(try_compress<codecs::xz>(sample,
+                                            packed) == status_ok);
         D_CP_CHECK(test::has_xz_magic(packed));
     }
 
     if (test::is_available<codecs::zstd>())
     {
-        D_CP_CHECK(try_compress<codecs::zstd>(sample, packed) == status_ok);
+        D_CP_CHECK(try_compress<codecs::zstd>(sample,
+                                              packed) == status_ok);
         D_CP_CHECK(test::has_zstd_magic(packed));
     }
 
     if (test::is_available<codecs::lz4>())
     {
-        D_CP_CHECK(try_compress<codecs::lz4>(sample, packed) == status_ok);
+        D_CP_CHECK(try_compress<codecs::lz4>(sample,
+                                             packed) == status_ok);
         D_CP_CHECK(test::has_lz4_frame_magic(packed));
     }
 

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                   compress_options_tests_aggregate.cpp
 *
-*   Tests for compress_options itself (compress_options.hpp section II): the
+*   Tests for DCompressOptions itself (compress_options.hpp section 2): the
 * generic effort, the seven blocks composed together, value semantics and ==,
 * the layout it shares with the core, and the UNSET sentinel.
 *
@@ -12,8 +12,7 @@
 *                                                            revised: 2026.11.10
 *******************************************************************************/
 
-// djinterp
-#include "./compress_options_tests.hpp"
+#include "./compress_options_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -25,10 +24,12 @@ tests_compress_options_aggregate_level_default
   UNSET, which the core resolves to its pinned default level at dispatch.
   Tests the following:
   - a default-constructed compress_options has level == D_COMPRESS_KNOB_UNSET
+
 */
-bool tests_compress_options_aggregate_level_default()
+bool
+tests_compress_options_aggregate_level_default()
 {
-    compress_options o;
+    DCompressOptions o;
 
     D_CO_CHECK(o.level == D_COMPRESS_KNOB_UNSET);
 
@@ -44,10 +45,12 @@ tests_compress_options_aggregate_subobjects_defaulted
   Tests the following:
   - each of the D_COMPRESS_KNOB_COUNT knobs reads back UNSET
   - is_default() and compress_options_are_default() both say so
+
 */
-bool tests_compress_options_aggregate_subobjects_defaulted()
+bool
+tests_compress_options_aggregate_subobjects_defaulted()
 {
-    compress_options o;
+    DCompressOptions o;
     int              k;
 
     for (k = 0; k < D_COMPRESS_KNOB_COUNT; ++k)
@@ -55,7 +58,8 @@ bool tests_compress_options_aggregate_subobjects_defaulted()
         const enum dj_compress_knob knob =
             static_cast<enum dj_compress_knob>(k);
 
-        D_CO_CHECK(d_compress_options_knob_get(&o, knob) ==
+        D_CO_CHECK(d_compress_options_knob_get(&o,
+                                               knob) ==
                    D_COMPRESS_KNOB_UNSET);
     }
 
@@ -73,10 +77,12 @@ tests_compress_options_aggregate_independence
   - writing into one block leaves the others UNSET
   - a second write into a different block preserves the first
   - the set is no longer pristine once anything is written
+
 */
-bool tests_compress_options_aggregate_independence()
+bool
+tests_compress_options_aggregate_independence()
 {
-    compress_options o;
+    DCompressOptions o;
 
     o.deflate.window_bits = 15;
     D_CO_CHECK(o.deflate.window_bits   == 15);
@@ -104,10 +110,12 @@ tests_compress_options_aggregate_value_semantics
   - mutating the copy leaves the source unchanged
   - copy assignment likewise produces an independent copy
   - equal sets compare ==, and a single differing knob makes them !=
+
 */
-bool tests_compress_options_aggregate_value_semantics()
+bool
+tests_compress_options_aggregate_value_semantics()
 {
-    compress_options a;
+    DCompressOptions a;
 
     a.level           = 5;
     a.zstd.window_log = 27;
@@ -115,7 +123,7 @@ bool tests_compress_options_aggregate_value_semantics()
     a.lzma.check      = lzma_check_sha256;
 
     // copy construction carries every modified field
-    compress_options b(a);
+    DCompressOptions b(a);
     D_CO_CHECK(b.level           == 5);
     D_CO_CHECK(b.zstd.window_log == 27);
     D_CO_CHECK(b.brotli.quality  == 11);
@@ -130,7 +138,7 @@ bool tests_compress_options_aggregate_value_semantics()
     D_CO_CHECK(b != a);
 
     // copy assignment behaves the same
-    compress_options c;
+    DCompressOptions c;
     c = a;
     D_CO_CHECK(c.level           == 5);
     D_CO_CHECK(c.zstd.window_log == 27);
@@ -149,12 +157,14 @@ tests_compress_options_aggregate_layout
   - compress_options is trivially copyable, standard-layout, trivially
     destructible and non-polymorphic
   - its size is the core struct's, which is D_COMPRESS_KNOB_COUNT int32_t
+
 */
-bool tests_compress_options_aggregate_layout()
+bool
+tests_compress_options_aggregate_layout()
 {
-    D_CO_CHECK(pod_ish_layout<compress_options>());
-    D_CO_CHECK(sizeof(compress_options) == sizeof(struct dj_compress_options));
-    D_CO_CHECK(sizeof(compress_options) ==
+    D_CO_CHECK(pod_ish_layout<DCompressOptions>());
+    D_CO_CHECK(sizeof(DCompressOptions) == sizeof(struct dj_compress_options));
+    D_CO_CHECK(sizeof(DCompressOptions) ==
                (D_COMPRESS_KNOB_COUNT * sizeof(int32_t)));
 
     return true;
@@ -170,10 +180,12 @@ tests_compress_options_aggregate_unset_sentinel
   - D_COMPRESS_KNOB_UNSET is INT32_MIN
   - writing a knob makes the set non-default, restoring UNSET makes it
     default again
+
 */
-bool tests_compress_options_aggregate_unset_sentinel()
+bool
+tests_compress_options_aggregate_unset_sentinel()
 {
-    compress_options o;
+    DCompressOptions o;
 
     D_CO_CHECK(D_COMPRESS_KNOB_UNSET == INT32_MIN);
 

@@ -1,49 +1,48 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                                           compress.cpp
 *
-*   The C++ facade's dispatch leaves - three adapters, and nothing else.
+* The C++ facade's dispatch leaves - three adapters, and nothing else.
 *
-*   WHAT THIS FILE USED TO BE:
-*   Every backend: zlib, bzip2, liblzma, zstd, lz4, brotli, each with an
-* encoder and a decoder, each behind its own #if.  All of it is gone.  It now
-* lives once in compress_common.c, which the C fork compiles too, so a fix to
-* the zstd path is a fix to both languages rather than to whichever one someone
-* remembered.  That is the whole point of the re-basing: not fewer lines here,
-* but ONE place where a compression result is computed.
+*   What this file used to be. Every backend: zlib, bzip2, liblzma, zstd, lz4,
+* brotli, each with an encoder and a decoder, each behind its own #if. All of it
+* is gone. It now lives once in compress_common.c, which the C fork compiles
+* too, so a fix to the zstd path is a fix to both languages rather than to
+* whichever one someone remembered. That is the whole point of the re-basing:
+* not fewer lines here, but one place where a compression result is computed.
 *
-*   WHAT AN ADAPTER DOES:
-*   Exactly two things - turn a byte_blob into a dj_pack_sink, and call the
-* kernel.  Nothing here decides a default, selects a backend, or knows what a
-* codec is.  If a change to this file would move an output byte, the change
-* belongs in the kernel instead.
+*   What an adapter does. Exactly two things - turn a byte_blob into a
+* dj_pack_sink, and call the kernel. Nothing here decides a default, selects a
+* backend, or knows what a codec is. If a change to this file would move an
+* output byte, the change belongs in the kernel instead.
 *
-*   ONE PASS, NOT TWO:
-*   The kernel's buffer form measures and then produces, which costs a full
-* encode twice.  This file does not use it.  A byte_blob can grow, so the
-* adapters bind a sink that appends directly and the encoder runs once - which
-* is what keeps the C++ facade from being slower than a native C++
-* implementation would have been.  A wrapper that costs a pass over what it
-* wraps is a defect, not a tradeoff.
+*   One pass, not two. The kernel's buffer form measures and then produces,
+* which costs a full encode twice. This file does not use it. A byte_blob can
+* grow, so the adapters bind a sink that appends directly and the encoder runs
+* once - which is what keeps the C++ facade from being slower than a native C++
+* implementation would have been. A wrapper that costs a pass over what it wraps
+* is a defect, not a tradeoff.
 *
-*   THE AUTOLINK INCLUDE MUST STAY.  env_compress_link.h turns each detected
+*   The autolink include must stay. env_compress_link.h turns each detected
 * library into a link request on MSVC, and it reacts to whichever env headers
-* the translation unit has already included - so it goes AFTER the facade, and
-* only in an implementation unit.  compress_common.c carries the same include
-* for the C fork.
+* the translation unit has already included - so it goes after the facade, and
+* only in an implementation unit. compress_common.c carries the same include for
+* the C fork.
 *
 *
 * path:      /src/djinterp/cpp/util/compress/compress.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
-#include "../../../../../inc/djinterp/cpp/util/compress/compress.hpp"  // own
+#include "../../../../../inc/djinterp/cpp/util/compress/compress.hpp"  // corresponding header
 // std
 #include <algorithm>  // std::min
+#include <cstddef>    // std::size_t
+#include <string>     // std::string
 #include <vector>     // std::vector
 // djinterp
-#include "../../../../../inc/djinterp/env/util/compress/env_compress_link.h"
+#include "../../../../../inc/djinterp/env/util/compress/env_compress_link.h"  // MSVC link requests for the codecs found
 
 
 NS_DJINTERP
@@ -51,16 +50,25 @@ NS_DJINTERP
 namespace internal
 {
 
-// blob_sink_write
-//   function: the sink write that appends into a byte_blob.  Never refuses, so
-// a short write - which the kernel treats as a sink failure - can only happen
-// if std::string::append throws, and that propagates rather than returning.
-//
-//   This is the whole reason dj_pack_sink carries a context pointer.
-// djinterp.h's fn_write does not, so it could not have driven a growable
-// destination without global mutable state.
+/**
+ * @brief Appends a sink write's bytes to a byte_blob.
+ *
+ * @param[in,out] _context  the byte_blob; null makes the write a no-op.
+ * @param[in]     _data     the bytes.
+ * @param[in]     _size     how many.
+ * @return _size, or 0 when _context is null.
+ *
+ * Never refuses, so a short write - which the kernel treats as a sink failure
+ * - can only happen if std::string::append throws, and that propagates rather
+ * than returning.
+ *
+ * This is the whole reason dj_pack_sink carries a context pointer.
+ * djinterp.h's fn_write does not, so it could not have driven a growable
+ * destination without global mutable state.
+ */
 static
-std::size_t blob_sink_write(
+std::size_t
+blob_sink_write(
     void*       _context,
     const void* _data,
     std::size_t _size
@@ -73,16 +81,22 @@ std::size_t blob_sink_write(
         return 0;
     }
 
-    out->append(static_cast<const char*>(_data), _size);
+    out->append(static_cast<const char*>(_data),
+                _size);
 
     return _size;
 }
 
-// bind_blob_sink
-//   function: a dj_pack_sink that appends into _out.  Borrows _out, which must
-// outlive the call.
+/**
+ * @brief A dj_pack_sink that appends into a byte_blob.
+ *
+ * @param[in,out] _out  the byte_blob; BORROWED, so it must outlive every use
+ *                      of the sink.
+ * @return the sink, writing through blob_sink_write.
+ */
 static
-dj_pack_sink bind_blob_sink(
+dj_pack_sink
+bind_blob_sink(
     byte_blob* _out
 )
 {
@@ -110,19 +124,25 @@ Parameter(s):
   _out: receives the compressed stream.
 Return:
   status_ok, or the kernel's status unchanged.
+
 */
-status compress_buffer(
+status
+compress_buffer(
     DCodecId                _id,
     const char*             _in,
     std::size_t             _n,
-    const compress_options& _opt,
+    const DCompressOptions& _opt,
     byte_blob&              _out
 )
 {
     _out.clear();
 
-    return d_compress_to_sink(_id, _in, _n, &_opt,
-                              bind_blob_sink(&_out), 0);
+    return d_compress_to_sink(_id,
+                              _in,
+                              _n,
+                              &_opt,
+                              bind_blob_sink(&_out),
+                              0);
 }
 
 /*
@@ -136,8 +156,10 @@ Parameter(s):
   _out: receives the decompressed bytes.
 Return:
   status_ok, or the kernel's status unchanged.
+
 */
-status decompress_buffer(
+status
+decompress_buffer(
     DCodecId    _id,
     const char* _in,
     std::size_t _n,
@@ -146,7 +168,11 @@ status decompress_buffer(
 {
     _out.clear();
 
-    return d_decompress_to_sink(_id, _in, _n, bind_blob_sink(&_out), 0);
+    return d_decompress_to_sink(_id,
+                                _in,
+                                _n,
+                                bind_blob_sink(&_out),
+                                0);
 }
 
 /*
@@ -163,12 +189,14 @@ Parameter(s):
 Return:
   status_invalid_argument for a name holding a NUL; otherwise status_ok, or
 the kernel's status unchanged.
+
 */
-status compress_gzip_buffer(
+status
+compress_gzip_buffer(
     const char*             _in,
     std::size_t             _n,
-    const compress_options& _opt,
-    const gzip_header&      _header,
+    const DCompressOptions& _opt,
+    const DGzipHeader&      _header,
     byte_blob&              _out
 )
 {
@@ -186,8 +214,12 @@ status compress_gzip_buffer(
     header.mtime       = _header.mtime;
     header.os          = _header.os;
 
-    return d_compress_gzip_to_sink(_in, _n, &_opt, &header,
-                                   bind_blob_sink(&_out), 0);
+    return d_compress_gzip_to_sink(_in,
+                                   _n,
+                                   &_opt,
+                                   &header,
+                                   bind_blob_sink(&_out),
+                                   0);
 }
 
 /*
@@ -205,15 +237,18 @@ Parameter(s):
   _out:    receives the decompressed bytes.
 Return:
   status_ok, or the kernel's status unchanged, with _header a default one.
+
 */
-status decompress_gzip_buffer(
+status
+decompress_gzip_buffer(
     const char*  _in,
     std::size_t  _n,
-    gzip_header& _header,
+    DGzipHeader& _header,
     byte_blob&   _out
 )
 {
-    std::vector<char> name(256u, '\0');
+    std::vector<char> name(256u,
+                           '\0');
 
     for (;;)
     {
@@ -221,12 +256,17 @@ status decompress_gzip_buffer(
         status                s;
 
         _out.clear();
-        s = d_decompress_gzip_to_sink(_in, _n, &header, &name[0],
-                                      name.size(), bind_blob_sink(&_out), 0);
+        s = d_decompress_gzip_to_sink(_in,
+                                      _n,
+                                      &header,
+                                      &name[0],
+                                      name.size(),
+                                      bind_blob_sink(&_out),
+                                      0);
 
         if (s != status_ok)
         {
-            _header = gzip_header();
+            _header = DGzipHeader();
 
             return s;
         }
@@ -258,8 +298,10 @@ Parameter(s):
   _id: the codec to query.
 Return:
   true when the codec is fully usable.
+
 */
-bool codec_available(
+bool
+codec_available(
     DCodecId _id
 )
 {

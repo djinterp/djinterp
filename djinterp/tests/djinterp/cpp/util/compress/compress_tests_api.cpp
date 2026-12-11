@@ -2,7 +2,7 @@
 * djinterp [cpp][utility]                                 compress_tests_api.cpp
 *
 *   Tests for the non-throwing template API and the dispatch leaves
-* (compress.hpp section VII; compress.cpp section VII).  Covers the argument
+* (compress.hpp section 7, defined in compress.cpp).  Covers the argument
 * guard, the unavailable / out-of-range arms, the decode error branches of the
 * real backends (garbage and truncation), and a deterministically forced
 * backend error (an out-of-range compression level rejected by the zlib
@@ -34,10 +34,8 @@
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <string>
 // djinterp
-#include "./compress_tests.hpp"
+#include "./compress_tests.hpp"  // tests_compress_api_template_dispatch
 
 
 NS_DJINTERP
@@ -46,22 +44,25 @@ NS_TESTING
 namespace
 {
     // garbage_rejected
-    //   helper: if _Codec is available, decoding a clearly-invalid buffer must
+    //   helper: if Codec is available, decoding a clearly-invalid buffer must
     // fail (any non-ok status), never falsely report success.  The buffer opens
     // with 0xFF bytes, which are invalid as a leading block / header for every
     // container the facade emits (including raw DEFLATE), so the decoder errors
     // promptly.  When the codec is unavailable the check is vacuous.
-    template<typename _Codec>
-    bool garbage_rejected()
+    template<typename Codec>
+    bool
+    garbage_rejected()
     {
-        if (!test::is_available<_Codec>())
+        if (!test::is_available<Codec>())
         {
             return true;
         }
 
-        byte_blob garbage(64u, static_cast<char>(0xFF));
+        byte_blob garbage(64u,
+                          static_cast<char>(0xFF));
         byte_blob out;
-        status      s = try_decompress<_Codec>(garbage, out);
+        status      s = try_decompress<Codec>(garbage,
+                                              out);
 
         return (s != status_ok);
     }
@@ -76,21 +77,28 @@ tests_compress_api_template_dispatch
   - try_compress<store> matches compress_buffer(codec_id_store, ...) in status
     and output
   - try_decompress<store> matches decompress_buffer(codec_id_store, ...)
+
 */
-bool tests_compress_api_template_dispatch()
+bool
+tests_compress_api_template_dispatch()
 {
     byte_blob      in = test::make_text(400);
     byte_blob      via_template;
     byte_blob      via_leaf;
-    compress_options opt;
+    DCompressOptions opt;
     status           ts;
     status           ls;
 
     // compress: template vs. explicit leaf with the mapped id
-    ts = try_compress<codecs::store>(in, via_template, opt);
+    ts = try_compress<codecs::store>(in,
+                                     via_template,
+                                     opt);
     ls = ::djinterp::internal::compress_buffer(
-             codec_traits<codecs::store>::id(),
-             in.data(), in.size(), opt, via_leaf);
+                                   codec_traits<codecs::store>::id(),
+                                   in.data(),
+                                   in.size(),
+                                   opt,
+                                   via_leaf);
 
     D_CP_CHECK(ts == ls);
     D_CP_CHECK(via_template == via_leaf);
@@ -99,10 +107,13 @@ bool tests_compress_api_template_dispatch()
     byte_blob dt;
     byte_blob dl;
 
-    ts = try_decompress<codecs::store>(via_template, dt);
+    ts = try_decompress<codecs::store>(via_template,
+                                       dt);
     ls = ::djinterp::internal::decompress_buffer(
-             codec_traits<codecs::store>::id(),
-             via_leaf.data(), via_leaf.size(), dl);
+                                   codec_traits<codecs::store>::id(),
+                                   via_leaf.data(),
+                                   via_leaf.size(),
+                                   dl);
 
     D_CP_CHECK(ts == ls);
     D_CP_CHECK(dt == dl);
@@ -119,21 +130,34 @@ tests_compress_api_invalid_argument_compress
   Tests the following:
   - compress_buffer(id, null, n>0) returns status_invalid_argument for store,
     a real codec, and an out-of-range id alike
+
 */
-bool tests_compress_api_invalid_argument_compress()
+bool
+tests_compress_api_invalid_argument_compress()
 {
     byte_blob      out;
-    compress_options opt;
+    DCompressOptions opt;
 
     D_CP_CHECK(::djinterp::internal::compress_buffer(
-                   codec_id_store, static_cast<const char*>(0), 7u, opt, out)
+                                         codec_id_store,
+                                         static_cast<const char*>(0),
+                                         7u,
+                                         opt,
+                                         out)
                == status_invalid_argument);
     D_CP_CHECK(::djinterp::internal::compress_buffer(
-                   codec_id_gzip, static_cast<const char*>(0), 7u, opt, out)
+                                         codec_id_gzip,
+                                         static_cast<const char*>(0),
+                                         7u,
+                                         opt,
+                                         out)
                == status_invalid_argument);
     D_CP_CHECK(::djinterp::internal::compress_buffer(
-                   static_cast<DCodecId>(9999),
-                   static_cast<const char*>(0), 7u, opt, out)
+                                         static_cast<DCodecId>(9999),
+                                         static_cast<const char*>(0),
+                                         7u,
+                                         opt,
+                                         out)
                == status_invalid_argument);
 
     return true;
@@ -145,20 +169,30 @@ tests_compress_api_invalid_argument_decompress
   Tests the following:
   - decompress_buffer(id, null, n>0) returns status_invalid_argument for store,
     a real codec, and an out-of-range id alike
+
 */
-bool tests_compress_api_invalid_argument_decompress()
+bool
+tests_compress_api_invalid_argument_decompress()
 {
     byte_blob out;
 
     D_CP_CHECK(::djinterp::internal::decompress_buffer(
-                   codec_id_store, static_cast<const char*>(0), 7u, out)
+                                         codec_id_store,
+                                         static_cast<const char*>(0),
+                                         7u,
+                                         out)
                == status_invalid_argument);
     D_CP_CHECK(::djinterp::internal::decompress_buffer(
-                   codec_id_gzip, static_cast<const char*>(0), 7u, out)
+                                         codec_id_gzip,
+                                         static_cast<const char*>(0),
+                                         7u,
+                                         out)
                == status_invalid_argument);
     D_CP_CHECK(::djinterp::internal::decompress_buffer(
-                   static_cast<DCodecId>(9999),
-                   static_cast<const char*>(0), 7u, out)
+                                         static_cast<DCodecId>(9999),
+                                         static_cast<const char*>(0),
+                                         7u,
+                                         out)
                == status_invalid_argument);
 
     return true;
@@ -175,19 +209,26 @@ tests_compress_api_out_of_range_invalid
     status_invalid_argument
   - decompress_buffer(out-of-range id, valid input) returns
     status_invalid_argument
+
 */
-bool tests_compress_api_out_of_range_invalid()
+bool
+tests_compress_api_out_of_range_invalid()
 {
     byte_blob      in = test::make_text(64);
     byte_blob      out;
-    compress_options opt;
+    DCompressOptions opt;
     DCodecId         bogus = static_cast<DCodecId>(9999);
 
-    D_CP_CHECK(::djinterp::internal::compress_buffer(
-                   bogus, in.data(), in.size(), opt, out)
+    D_CP_CHECK(::djinterp::internal::compress_buffer(bogus,
+                                                     in.data(),
+                                                     in.size(),
+                                                     opt,
+                                                     out)
                == status_invalid_argument);
-    D_CP_CHECK(::djinterp::internal::decompress_buffer(
-                   bogus, in.data(), in.size(), out)
+    D_CP_CHECK(::djinterp::internal::decompress_buffer(bogus,
+                                                       in.data(),
+                                                       in.size(),
+                                                       out)
                == status_invalid_argument);
 
     return true;
@@ -201,8 +242,10 @@ tests_compress_api_decompress_garbage
   Tests the following:
   - decoding invalid bytes under deflate / zlib / gzip / bzip2 / xz / zstd / lz4
     yields a non-ok status when the codec is available
+
 */
-bool tests_compress_api_decompress_garbage()
+bool
+tests_compress_api_decompress_garbage()
 {
     D_CP_CHECK(garbage_rejected<codecs::deflate>());
     D_CP_CHECK(garbage_rejected<codecs::zlib>());
@@ -224,8 +267,10 @@ tests_compress_api_decompress_garbage_brotli
   do not make.
   Tests the following:
   - decoding invalid bytes under brotli yields a non-ok status when available
+
 */
-bool tests_compress_api_decompress_garbage_brotli()
+bool
+tests_compress_api_decompress_garbage_brotli()
 {
     // a short invalid input keeps the retry buffer's starting size small
     if (!test::is_available<codecs::brotli>())
@@ -233,10 +278,12 @@ bool tests_compress_api_decompress_garbage_brotli()
         return true;
     }
 
-    byte_blob garbage(16u, static_cast<char>(0xFF));
+    byte_blob garbage(16u,
+                      static_cast<char>(0xFF));
     byte_blob out;
 
-    D_CP_CHECK(try_decompress<codecs::brotli>(garbage, out) != status_ok);
+    D_CP_CHECK(try_decompress<codecs::brotli>(garbage,
+                                              out) != status_ok);
 
     return true;
 }
@@ -251,8 +298,10 @@ tests_compress_api_deflate_bad_level
   Tests the following:
   - compressing with level 999 under deflate / zlib / gzip yields
     status_invalid_argument when the zlib backend is available
+
 */
-bool tests_compress_api_bad_level_invalid()
+bool
+tests_compress_api_bad_level_invalid()
 {
     if (!test::is_available<codecs::deflate>())
     {
@@ -261,16 +310,22 @@ bool tests_compress_api_bad_level_invalid()
 
     byte_blob      in = test::make_text(200);
     byte_blob      out;
-    compress_options opt;
+    DCompressOptions opt;
 
     // above the generic 0..9 (UNSET, not a number, selects the default)
     opt.level = 999;
 
-    D_CP_CHECK(try_compress<codecs::deflate>(in, out, opt) ==
+    D_CP_CHECK(try_compress<codecs::deflate>(in,
+                                             out,
+                                             opt) ==
                status_invalid_argument);
-    D_CP_CHECK(try_compress<codecs::zlib>(in, out, opt)    ==
+    D_CP_CHECK(try_compress<codecs::zlib>(in,
+                                          out,
+                                          opt)    ==
                status_invalid_argument);
-    D_CP_CHECK(try_compress<codecs::gzip>(in, out, opt)    ==
+    D_CP_CHECK(try_compress<codecs::gzip>(in,
+                                          out,
+                                          opt)    ==
                status_invalid_argument);
 
     return true;
@@ -285,8 +340,10 @@ tests_compress_api_zlib_truncated
   - decoding a half-length prefix of a valid stream yields a non-ok status
   - decoding a 3-byte prefix likewise fails
   - this holds for zlib, gzip, and raw deflate when the backend is available
+
 */
-bool tests_compress_api_zlib_truncated()
+bool
+tests_compress_api_zlib_truncated()
 {
     if (!test::is_available<codecs::zlib>())
     {
@@ -301,12 +358,16 @@ bool tests_compress_api_zlib_truncated()
         byte_blob packed;
         byte_blob out;
 
-        D_CP_CHECK(try_compress<codecs::zlib>(in, packed) == status_ok);
+        D_CP_CHECK(try_compress<codecs::zlib>(in,
+                                              packed) == status_ok);
         D_CP_CHECK(packed.size() > 6u);
-        D_CP_CHECK(try_decompress<codecs::zlib>(
-                       packed.substr(0, packed.size() / 2u), out) != status_ok);
-        D_CP_CHECK(try_decompress<codecs::zlib>(
-                       packed.substr(0, 3u), out) != status_ok);
+        D_CP_CHECK(try_decompress<codecs::zlib>(packed.substr(
+                                                           0,
+                                                           packed.size() / 2u),
+                                                out) != status_ok);
+        D_CP_CHECK(try_decompress<codecs::zlib>(packed.substr(0,
+                                                              3u),
+                                                out) != status_ok);
     }
 
     // gzip framing (has a trailer; truncation drops it)
@@ -314,9 +375,12 @@ bool tests_compress_api_zlib_truncated()
         byte_blob packed;
         byte_blob out;
 
-        D_CP_CHECK(try_compress<codecs::gzip>(in, packed) == status_ok);
-        D_CP_CHECK(try_decompress<codecs::gzip>(
-                       packed.substr(0, packed.size() / 2u), out) != status_ok);
+        D_CP_CHECK(try_compress<codecs::gzip>(in,
+                                              packed) == status_ok);
+        D_CP_CHECK(try_decompress<codecs::gzip>(packed.substr(
+                                                           0,
+                                                           packed.size() / 2u),
+                                                out) != status_ok);
     }
 
     // raw deflate framing
@@ -324,9 +388,12 @@ bool tests_compress_api_zlib_truncated()
         byte_blob packed;
         byte_blob out;
 
-        D_CP_CHECK(try_compress<codecs::deflate>(in, packed) == status_ok);
+        D_CP_CHECK(try_compress<codecs::deflate>(in,
+                                                 packed) == status_ok);
         D_CP_CHECK(try_decompress<codecs::deflate>(
-                       packed.substr(0, packed.size() / 2u), out) != status_ok);
+                       packed.substr(0,
+                                     packed.size() / 2u),
+                       out) != status_ok);
     }
 
     return true;

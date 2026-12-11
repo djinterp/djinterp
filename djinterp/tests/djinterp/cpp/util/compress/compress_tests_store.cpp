@@ -1,13 +1,12 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                               compress_tests_store.cpp
 *
-*   Tests for the store codec - the built-in, always-available verbatim copy
-* (compress.cpp section II, store_copy) reached through the facade for both
-* directions.  Because store is unconditional, these run for real in every
-* build: they confirm the copy is byte-exact, length-carrying (embedded NULs
-* survive), and correct at the empty, all-byte-values, and large sizes, and
-* that the leaf rejects a null/size mismatch while accepting the null/zero
-* degenerate case.
+*   Tests for the store codec - the built-in, always-available verbatim copy -
+* reached through the facade for both directions.  Because store is
+* unconditional, these run for real in every build: they confirm the copy is
+* byte-exact, length-carrying (embedded NULs survive), and correct at the empty,
+* all-byte-values, and large sizes, and that the leaf rejects a null/size
+* mismatch while accepting the null/zero degenerate case.
 *
 *
 * path:      /tests/djinterp/cpp/util/compress/compress_tests_store.cpp
@@ -17,10 +16,8 @@
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <string>
 // djinterp
-#include "./compress_tests.hpp"
+#include "./compress_tests.hpp"  // tests_compress_store_roundtrip, D_CP_CHECK
 
 
 NS_DJINTERP
@@ -33,8 +30,10 @@ tests_compress_store_roundtrip
   Tests the following:
   - a text payload compresses and decompresses with status_ok
   - the restored bytes equal the original
+
 */
-bool tests_compress_store_roundtrip()
+bool
+tests_compress_store_roundtrip()
 {
     byte_blob in = test::make_text(500);
 
@@ -50,14 +49,17 @@ tests_compress_store_verbatim
   Tests the following:
   - compression succeeds and the "compressed" output equals the input exactly
   - the output size equals the input size (store adds no framing)
+
 */
-bool tests_compress_store_verbatim()
+bool
+tests_compress_store_verbatim()
 {
     byte_blob in = test::make_pattern(613);
     byte_blob out;
     status      s;
 
-    s = try_compress<codecs::store>(in, out);
+    s = try_compress<codecs::store>(in,
+                                    out);
 
     D_CP_CHECK(s == status_ok);
     D_CP_CHECK(out == in);
@@ -72,8 +74,10 @@ tests_compress_store_empty
   Tests the following:
   - compressing an empty buffer yields status_ok and empty output
   - decompressing that yields status_ok and empty output
+
 */
-bool tests_compress_store_empty()
+bool
+tests_compress_store_empty()
 {
     byte_blob empty;
     byte_blob packed;
@@ -81,8 +85,10 @@ bool tests_compress_store_empty()
     status      cs;
     status      ds;
 
-    cs = try_compress<codecs::store>(empty, packed);
-    ds = try_decompress<codecs::store>(packed, restored);
+    cs = try_compress<codecs::store>(empty,
+                                     packed);
+    ds = try_decompress<codecs::store>(packed,
+                                       restored);
 
     D_CP_CHECK(cs == status_ok);
     D_CP_CHECK(packed.empty());
@@ -98,8 +104,10 @@ tests_compress_store_embedded_nuls
   Tests the following:
   - a buffer riddled with embedded NULs round-trips to an equal buffer
   - the verbatim output preserves the NUL-bearing content exactly
+
 */
-bool tests_compress_store_embedded_nuls()
+bool
+tests_compress_store_embedded_nuls()
 {
     byte_blob in = test::make_with_nuls(300);
     byte_blob out;
@@ -107,7 +115,8 @@ bool tests_compress_store_embedded_nuls()
     // the payload really does contain NULs (guards the test itself)
     D_CP_CHECK(in.find('\0') != byte_blob::npos);
 
-    D_CP_CHECK(try_compress<codecs::store>(in, out) == status_ok);
+    D_CP_CHECK(try_compress<codecs::store>(in,
+                                           out) == status_ok);
     D_CP_CHECK(out == in);
     D_CP_CHECK(out.size() == in.size());
     D_CP_CHECK(test::roundtrips<codecs::store>(in));
@@ -120,8 +129,10 @@ tests_compress_store_all_byte_values
   Confirms every byte value 0x00..0xFF passes through store unaltered.
   Tests the following:
   - a buffer cycling all 256 byte values round-trips to an equal buffer
+
 */
-bool tests_compress_store_all_byte_values()
+bool
+tests_compress_store_all_byte_values()
 {
     byte_blob in = test::make_pattern(256 * 4);   // four full cycles
 
@@ -135,13 +146,16 @@ tests_compress_store_large
   Confirms store handles a large payload without truncation or corruption.
   Tests the following:
   - a one-mebibyte buffer round-trips to an equal buffer
+
 */
-bool tests_compress_store_large()
+bool
+tests_compress_store_large()
 {
     byte_blob in = test::make_incompressible(1024u * 1024u);
     byte_blob out;
 
-    D_CP_CHECK(try_compress<codecs::store>(in, out) == status_ok);
+    D_CP_CHECK(try_compress<codecs::store>(in,
+                                           out) == status_ok);
     D_CP_CHECK(out.size() == in.size());
     D_CP_CHECK(test::roundtrips<codecs::store>(in));
 
@@ -157,18 +171,25 @@ tests_compress_store_invalid_argument
   Tests the following:
   - compress_buffer(store, null, n>0) returns status_invalid_argument
   - decompress_buffer(store, null, n>0) returns status_invalid_argument
+
 */
-bool tests_compress_store_invalid_argument()
+bool
+tests_compress_store_invalid_argument()
 {
     byte_blob      out;
-    compress_options opt;
+    DCompressOptions opt;
     status           cs;
     status           ds;
 
-    cs = ::djinterp::internal::compress_buffer(
-             codec_id_store, static_cast<const char*>(0), 5u, opt, out);
-    ds = ::djinterp::internal::decompress_buffer(
-             codec_id_store, static_cast<const char*>(0), 5u, out);
+    cs = ::djinterp::internal::compress_buffer(codec_id_store,
+                                               static_cast<const char*>(0),
+                                               5u,
+                                               opt,
+                                               out);
+    ds = ::djinterp::internal::decompress_buffer(codec_id_store,
+                                                 static_cast<const char*>(0),
+                                                 5u,
+                                                 out);
 
     D_CP_CHECK(cs == status_invalid_argument);
     D_CP_CHECK(ds == status_invalid_argument);
@@ -184,22 +205,29 @@ tests_compress_store_null_zero_ok
   Tests the following:
   - compress_buffer(store, null, 0) returns status_ok with empty output
   - decompress_buffer(store, null, 0) returns status_ok with empty output
+
 */
-bool tests_compress_store_null_zero_ok()
+bool
+tests_compress_store_null_zero_ok()
 {
     byte_blob      out("prefill");
-    compress_options opt;
+    DCompressOptions opt;
     status           cs;
     status           ds;
 
-    cs = ::djinterp::internal::compress_buffer(
-             codec_id_store, static_cast<const char*>(0), 0u, opt, out);
+    cs = ::djinterp::internal::compress_buffer(codec_id_store,
+                                               static_cast<const char*>(0),
+                                               0u,
+                                               opt,
+                                               out);
     D_CP_CHECK(cs == status_ok);
     D_CP_CHECK(out.empty());
 
     out.assign("prefill");
-    ds = ::djinterp::internal::decompress_buffer(
-             codec_id_store, static_cast<const char*>(0), 0u, out);
+    ds = ::djinterp::internal::decompress_buffer(codec_id_store,
+                                                 static_cast<const char*>(0),
+                                                 0u,
+                                                 out);
     D_CP_CHECK(ds == status_ok);
     D_CP_CHECK(out.empty());
 

@@ -2,7 +2,7 @@
 * djinterp [cpp][utility]                        compress_options_tests_lzma.cpp
 *
 *   Tests for the lzma / xz block (DLzmaOptions, compress_options.hpp
-* section II): eleven knobs, pristine at UNSET, and what the core's resolver
+* section 2): eleven knobs, pristine at UNSET, and what the core's resolver
 * does with them for xz.
 *
 *
@@ -12,8 +12,7 @@
 *                                                            revised: 2026.11.10
 *******************************************************************************/
 
-// djinterp
-#include "./compress_options_tests.hpp"
+#include "./compress_options_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -27,10 +26,12 @@ tests_compress_options_lzma_defaults
   a block is initialised by the option set it lives in.)
   Tests the following:
   - each of the 11 knobs is D_COMPRESS_KNOB_UNSET
+
 */
-bool tests_compress_options_lzma_defaults()
+bool
+tests_compress_options_lzma_defaults()
 {
-    compress_options o;
+    DCompressOptions o;
     D_CO_CHECK(o.lzma.extreme == D_COMPRESS_KNOB_UNSET);
     D_CO_CHECK(o.lzma.check == D_COMPRESS_KNOB_UNSET);
     D_CO_CHECK(o.lzma.dict_size == D_COMPRESS_KNOB_UNSET);
@@ -58,15 +59,19 @@ tests_compress_options_lzma_sentinels
   - lc, lp, pb, mode, nice_len, mf and depth are still UNSET
   - a dict_size the caller set survives resolution
   - the zstd block is still pristine
+
 */
-bool tests_compress_options_lzma_sentinels()
+bool
+tests_compress_options_lzma_sentinels()
 {
-    compress_options in;
-    compress_options out;
+    DCompressOptions in;
+    DCompressOptions out;
 
     in.lzma.dict_size = (1 << 20);
 
-    D_CO_CHECK(d_compress_options_resolve(D_CODEC_ID_XZ, &in, &out) ==
+    D_CO_CHECK(d_compress_options_resolve(D_CODEC_ID_XZ,
+                                          &in,
+                                          &out) ==
                D_PACK_STATUS_OK);
 
     D_CO_CHECK(out.lzma.extreme  != D_COMPRESS_KNOB_UNSET);
@@ -82,7 +87,8 @@ bool tests_compress_options_lzma_sentinels()
     D_CO_CHECK(out.lzma.depth    == D_COMPRESS_KNOB_UNSET);
 
     D_CO_CHECK(out.lzma.dict_size == (1 << 20));
-    D_CO_CHECK(zstd_options_equal(out.zstd, in.zstd));
+    D_CO_CHECK(zstd_options_equal(out.zstd,
+                                  in.zstd));
 
     return true;
 }
@@ -94,10 +100,12 @@ tests_compress_options_lzma_fields
   Tests the following:
   - each written knob reads back its value
   - every knob not yet written is still UNSET
+
 */
-bool tests_compress_options_lzma_fields()
+bool
+tests_compress_options_lzma_fields()
 {
-    compress_options o;
+    DCompressOptions o;
 
     o.lzma.check = lzma_check_sha256;
     D_CO_CHECK(o.lzma.check == lzma_check_sha256);
@@ -162,8 +170,10 @@ tests_compress_options_lzma_layout
   - the struct is trivially copyable, standard-layout, trivially destructible
     and non-polymorphic
   - its size is 11 int32_t
+
 */
-bool tests_compress_options_lzma_layout()
+bool
+tests_compress_options_lzma_layout()
 {
     D_CO_CHECK(pod_ish_layout<DLzmaOptions>());
     D_CO_CHECK(sizeof(DLzmaOptions) == (11 * sizeof(int32_t)));

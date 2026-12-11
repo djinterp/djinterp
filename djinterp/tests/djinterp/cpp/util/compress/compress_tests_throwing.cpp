@@ -21,12 +21,13 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
 *                                                            revised: 2026.10.31
 *******************************************************************************/
-
+#include "./compress_tests.hpp"  // corresponding header
 // std
-#include <cstring>
-#include <string>
-// djinterp
-#include "./compress_tests.hpp"
+#include <cstring>    // std::strstr, std::strlen, std::strcmp
+#include <exception>  // std::exception
+#include <stdexcept>  // std::runtime_error
+
+
 // note: <stdexcept> is included by compress.hpp when exceptions are enabled
 
 NS_DJINTERP
@@ -37,23 +38,24 @@ NS_TESTING
 namespace
 {
     // throwing_roundtrip_if_available
-    //   helper: if _Codec is available, a compress/decompress cycle through the
+    //   helper: if Codec is available, a compress/decompress cycle through the
     // THROWING API must reproduce the input and raise nothing; any exception is
     // a failure.  Vacuous when the codec is absent.
-    template<typename _Codec>
-    bool throwing_roundtrip_if_available(
+    template<typename Codec>
+    bool
+    throwing_roundtrip_if_available(
         const byte_blob& _in
     )
     {
-        if (!test::is_available<_Codec>())
+        if (!test::is_available<Codec>())
         {
             return true;
         }
 
         try
         {
-            byte_blob c = compress<_Codec>(_in);
-            byte_blob d = decompress<_Codec>(c);
+            byte_blob c = compress<Codec>(_in);
+            byte_blob d = decompress<Codec>(c);
 
             return (d == _in);
         }
@@ -75,22 +77,26 @@ tests_compress_throwing_success_matches_try
   - decompress<store> returns the same bytes try_decompress<store> writes, which
     equal the original input
   (trivial pass when exceptions are disabled)
+
 */
-bool tests_compress_throwing_success_matches_try()
+bool
+tests_compress_throwing_success_matches_try()
 {
 #if D_INTERNAL_COMPRESS_EXCEPTIONS
     byte_blob in = test::make_text(400);
     byte_blob via_try;
     byte_blob dec_try;
 
-    D_CP_CHECK(try_compress<codecs::store>(in, via_try) == status_ok);
+    D_CP_CHECK(try_compress<codecs::store>(in,
+                                           via_try) == status_ok);
 
     try
     {
         byte_blob via_throw = compress<codecs::store>(in);
         D_CP_CHECK(via_throw == via_try);
 
-        D_CP_CHECK(try_decompress<codecs::store>(via_try, dec_try) == status_ok);
+        D_CP_CHECK(try_decompress<codecs::store>(via_try,
+                                                 dec_try) == status_ok);
 
         byte_blob dec_throw = decompress<codecs::store>(via_throw);
         D_CP_CHECK(dec_throw == dec_try);
@@ -114,8 +120,10 @@ tests_compress_throwing_roundtrip
   - compress then decompress via the throwing API reproduces the input for each
     available codec, raising nothing
   (trivial pass when exceptions are disabled)
+
 */
-bool tests_compress_throwing_roundtrip()
+bool
+tests_compress_throwing_roundtrip()
 {
 #if D_INTERNAL_COMPRESS_EXCEPTIONS
     byte_blob in = test::make_text(2000);
@@ -144,19 +152,22 @@ tests_compress_throwing_throws_on_failure
   Tests the following:
   - compress<deflate> with an out-of-range level throws DCompressionError
   (trivial pass when exceptions are disabled)
+
 */
-bool tests_compress_throwing_throws_on_failure()
+bool
+tests_compress_throwing_throws_on_failure()
 {
 #if D_INTERNAL_COMPRESS_EXCEPTIONS
     byte_blob      in = test::make_text(200);
-    compress_options opt;
+    DCompressOptions opt;
     bool             threw = false;
 
     opt.level = 999;
 
     try
     {
-        byte_blob out = compress<codecs::deflate>(in, opt);
+        byte_blob out = compress<codecs::deflate>(in,
+                                                  opt);
         (void)out;   // unreachable on a correct facade
     }
     catch (const DCompressionError&)
@@ -180,19 +191,22 @@ tests_compress_throwing_what_message
   - the thrown what() is non-null and contains "compress<deflate>"
   - it is longer than the prefix alone (a status description follows)
   (trivial pass when exceptions are disabled)
+
 */
-bool tests_compress_throwing_what_message()
+bool
+tests_compress_throwing_what_message()
 {
 #if D_INTERNAL_COMPRESS_EXCEPTIONS
     byte_blob      in = test::make_text(200);
-    compress_options opt;
+    DCompressOptions opt;
     bool             checked = false;
 
     opt.level = 999;
 
     try
     {
-        byte_blob out = compress<codecs::deflate>(in, opt);
+        byte_blob out = compress<codecs::deflate>(in,
+                                                  opt);
         (void)out;
     }
     catch (const DCompressionError& e)
@@ -200,7 +214,8 @@ bool tests_compress_throwing_what_message()
         const char* w = e.what();
 
         D_CP_CHECK(w != 0);
-        D_CP_CHECK(std::strstr(w, "compress<deflate>") != 0);
+        D_CP_CHECK(std::strstr(w,
+                               "compress<deflate>") != 0);
         D_CP_CHECK(std::strlen(w) > std::strlen("compress<deflate>: "));
 
         checked = true;
@@ -222,12 +237,14 @@ tests_compress_throwing_error_type
   - the thrown error is catchable as std::runtime_error and as std::exception
   - DCompressionError(msg).what() returns msg verbatim
   (trivial pass when exceptions are disabled)
+
 */
-bool tests_compress_throwing_error_type()
+bool
+tests_compress_throwing_error_type()
 {
 #if D_INTERNAL_COMPRESS_EXCEPTIONS
     byte_blob      in = test::make_text(50);
-    compress_options opt;
+    DCompressOptions opt;
     bool             as_runtime   = false;
     bool             as_exception = false;
 
@@ -236,7 +253,8 @@ bool tests_compress_throwing_error_type()
     // catchable as the runtime_error base
     try
     {
-        byte_blob o = compress<codecs::deflate>(in, opt);
+        byte_blob o = compress<codecs::deflate>(in,
+                                                opt);
         (void)o;
     }
     catch (const std::runtime_error&)
@@ -248,7 +266,8 @@ bool tests_compress_throwing_error_type()
     // catchable as the exception base
     try
     {
-        byte_blob o = compress<codecs::deflate>(in, opt);
+        byte_blob o = compress<codecs::deflate>(in,
+                                                opt);
         (void)o;
     }
     catch (const std::exception&)
@@ -260,7 +279,8 @@ bool tests_compress_throwing_error_type()
     // the message is preserved verbatim through construction
     {
         DCompressionError probe("sentinel-message");
-        D_CP_CHECK(std::strcmp(probe.what(), "sentinel-message") == 0);
+        D_CP_CHECK(std::strcmp(probe.what(),
+                               "sentinel-message") == 0);
     }
 
     return true;
@@ -272,18 +292,21 @@ bool tests_compress_throwing_error_type()
 /*
 tests_compress_throwing_decompress_throws
   Confirms decompress<Codec> raises DCompressionError on invalid input, with a
-  message naming the decompress operation.  Invalid bytes make decompress<deflate>
-  fail on every build (a backend error with the backend present, an unavailable
-  error without it).
+  message naming the decompress operation.  Invalid bytes make
+  decompress<deflate> fail on every build (a backend error with the backend
+  present, an unavailable error without it).
   Tests the following:
   - decompress<deflate> on invalid input throws DCompressionError
   - the message contains "decompress<deflate>"
   (trivial pass when exceptions are disabled)
+
 */
-bool tests_compress_throwing_decompress_throws()
+bool
+tests_compress_throwing_decompress_throws()
 {
 #if D_INTERNAL_COMPRESS_EXCEPTIONS
-    byte_blob garbage(64u, static_cast<char>(0xFF));
+    byte_blob garbage(64u,
+                      static_cast<char>(0xFF));
     bool        threw = false;
 
     try
@@ -294,7 +317,8 @@ bool tests_compress_throwing_decompress_throws()
     catch (const DCompressionError& e)
     {
         threw = true;
-        D_CP_CHECK(std::strstr(e.what(), "decompress<deflate>") != 0);
+        D_CP_CHECK(std::strstr(e.what(),
+                               "decompress<deflate>") != 0);
     }
 
     D_CP_CHECK(threw);

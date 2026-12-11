@@ -1,105 +1,144 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                                           compress.hpp
 *
-* djinterp portable compression facade:
-*   A version-portable (C++98 - C++23), OS-cross-platform interface for buffer
-* compression and decompression. The user selects a codec with a tag type and
-* the call dispatches, at runtime, to whichever backend env_compress.h
-* detected for this build:
+* The portable compression facade: one interface, from C++98 to C++23 and on
+* every OS, for compressing and decompressing buffers.
+*   The user selects a codec with a tag type and the call dispatches, at
+* runtime, to whichever backend env_compress.h detected for this build.
 *
-*     using namespace djinterp::codecs;
-*     byte_blob packed = compress<gzip>(data);     // throwing
-*     status s = try_compress<zstd>(data, out);       // non-throwing
-*
-* Tag dispatch (rather than an enum class) keeps the public surface identical
+*   Tag dispatch (rather than an enum class) keeps the public surface identical
 * across every C++ standard. Thin template entry points forward to non-template
 * leaves defined in compress.cpp, so backend code is compiled once.
 *
-* codecs:
-*   store, deflate, zlib, gzip, bzip2, xz, zstd, lz4, brotli
+*   Codecs: store, deflate, zlib, gzip, bzip2, xz, zstd, lz4, brotli
 *
-* availability:
-*   each codec maps to a D_ENV_COMPRESSION_* capability flag. Unavailable
-*   codecs compile fine and return status_unavailable at runtime; query at
-*   compile time with codec_traits<Codec>::is_available.
+*   Availability: each codec maps to a D_ENV_COMPRESSION_* capability flag.
+* Unavailable codecs compile fine and return status_unavailable at runtime;
+* query at compile time with codec_traits<Codec>::is_available.
 *
-*   RE-BASED ONTO THE SHARED KERNEL (2026-07-30)
-*   ============================================
-*   The public surface above is unchanged.  What changed is where the
-* definitions come from.  This header used to declare `status`, `DCodecId` and
-* the option set itself, in parallel with the C fork's own copies - two
-* definitions of one formal object, so parity was a coincidence rather than a
-* construction.  All three now come from compress_common.h, which both
-* languages compile.
+*   Re-based onto the shared kernel (2026-07-30). The public surface above is
+* unchanged. What changed is where the definitions come from. This header used
+* to declare `status`, `DCodecId` and the option set itself, in parallel with
+* the C fork's own copies - two definitions of one formal object, so parity was
+* a coincidence rather than a construction. All three now come from
+* compress_common.h, which both languages compile.
 *
-*   The C++ spellings are preserved as ALIASES plus named constants, not as
+*   The C++ spellings are preserved as aliases plus named constants, not as
 * fresh enums: `status_ok`, `codec_id_gzip` and `deflate_strategy_rle` still
 * work, over one underlying declaration.
 *
-*   The backend code is gone from compress.cpp.  What remains there is three
+*   The backend code is gone from compress.cpp. What remains there is three
 * adapter functions that lower a byte_blob to the kernel's sink and call in.
 *
-*   TWO THINGS A CALLER MAY NOTICE
-*   ------------------------------
-*   1. `status` GAINED MEMBERS AND ITS NUMERIC VALUES MOVED.  The kernel
-*      distinguishes failures the request caused (unavailable, corrupt input,
-*      wrong password) from failures the machinery hit (buffer too small, out
-*      of memory), and puts them in disjoint numeric ranges so a caller can ask
-*      "is this retryable?" by range instead of by enumerating cases.  Every
-*      previous enumerator still exists and still means what it did.  Code that
-*      compares against the NAMES is unaffected; code that persisted or
-*      transmitted the integer VALUE is not.  Nothing in this facade or in
-*      archive.hpp did that - both only ever compare against status_ok - but
-*      an external caller might have.
+*   Two things a caller may notice:
+*     1. `status` gained members and its numeric values moved. The kernel
+*        distinguishes failures the request caused (unavailable, corrupt input,
+*        wrong password) from failures the machinery hit (buffer too small, out
+*        of memory), and puts them in disjoint numeric ranges so a caller can
+*        ask "is this retryable?" by range instead of by enumerating cases.
+*        Every previous enumerator still exists and still means what it did.
+*        Code that compares against the names is unaffected; code that persisted
+*        or transmitted the integer value is not. Nothing in this facade or in
+*        archive.hpp did that - both only ever compare against status_ok - but
+*        an external caller might have.
 *
-*   2. A default-constructed compress_options is PRISTINE, not zero.  See
-*      compress_options.hpp; the short version is that 0 is a meaningful value
-*      for most of these knobs, so a zero-filled set is a fully-specified
-*      request wearing the costume of an untouched one.
+*     2. A default-constructed DCompressOptions is pristine, not zero. See
+*        compress_options.hpp; the short version is that 0 is a meaningful value
+*        for most of these knobs, so a zero-filled set is a fully-specified
+*        request wearing the costume of an untouched one.
+*
+* HOW TO USE
+* ----------
+*   Name a codec by its tag and compress or decompress a buffer; the try_ forms
+* return a status instead of throwing:
+*
+*     using namespace djinterp::codecs;
+*
+*     byte_blob packed = compress<gzip>(data);           // throwing
+*     byte_blob back   = decompress<gzip>(packed);
+*     status    s      = try_compress<zstd>(data, out);  // non-throwing
+*
+* OPTIONS
+* -------
+*   The codec, a tag at compile time; the DCompressOptions
+* (compress_options.hpp) given to each call.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_COMPRESS_EXCEPTIONS, whether the throwing API is compiled (it follows
+* the compiler's exception support). The compression kernel's knobs
+* (config/c/util/compress/cfg_compress.h) reach it through compress_common.h:
+* D_CFG_COMPRESS_ALL and the D_CFG_COMPRESS_CODEC_* knobs, which codecs are
+* compiled in; D_CFG_COMPRESS_PIN_THREADS and D_CFG_COMPRESS_PIN_DEFAULTS,
+* determinism; D_CFG_COMPRESS_CHUNK, D_CFG_COMPRESS_DEFAULT_LEVEL and
+* D_CFG_COMPRESS_GZIP_OS, sizes and defaults; and D_CFG_COMPRESS_VALIDATE, the
+* range checks.
 *
 *
 * path:      /inc/djinterp/cpp/util/compress/compress.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
-#ifndef DJINTERP_UTIL_COMPRESS_COMPRESS_HPP
-#define DJINTERP_UTIL_COMPRESS_COMPRESS_HPP 1
+/*
+TABLE OF CONTENTS
+=================
+1.  SHARED TYPES
+    ------------
+2.  CODEC TAGS AND IDENTIFIERS
+    --------------------------
+3.  CODEC TRAITS
+    ------------
+4.  OPTIONS
+    -------
+5.  DISPATCH LEAVES (defined in compress.cpp)
+    -----------------------------------------
+6.  GZIP'S HEADER
+    -------------
+7.  NON-THROWING TEMPLATE API
+    -------------------------
+8.  THROWING CONVENIENCE API
+    ------------------------
+*/
+
+#ifndef DJINTERP_UTIL_COMPRESS_HPP
+#define DJINTERP_UTIL_COMPRESS_HPP 1
 
 // A test build that defines DTEST_PACK_USE_FACADE_DOUBLE gets the recording
 // double instead of this facade, wherever this header is reached, so a unit
 // never holds both (the owner's ruling of 2026.10.02, lane 4's Q4). The
 // double keeps its own path-derived guard: the guard rule has no exceptions.
 #ifdef DTEST_PACK_USE_FACADE_DOUBLE
-    #include "../../../modules/test/cpp/pack_facade/compress.hpp" // the double
+    // djinterp
+    #include "../../../modules/test/cpp/pack_facade/compress.hpp"  // the double
 #else
 
 // std
-#include <cstddef>
-#include <string>
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../../env/util/compress/env_compress.h"
-#include "../../../c/util/compress/compress_common.h"     // status, DCodecId, the transforms
-#include "./compress_options.hpp"  // compress_options (full, codec-aware)
+#include "../../djinterp.hpp"  // framework root
+#include "../../../env/util/compress/env_compress.h"  // D_ENV_COMPRESSION_*, for this facade's users
+#include "../../../c/util/compress/compress_common.h"  // status, DCodecId, the transforms
+#include "./compress_options.hpp"  // DCompressOptions (full, codec-aware)
 
 
 //   The throwing convenience API is compiled only under
-// D_INTERNAL_COMPRESS_EXCEPTIONS: D_CFG_COMPRESS_EXCEPTIONS, which defaults from
-// the compiler's exception support, resolved in cfg_compress.h (through
+// D_INTERNAL_COMPRESS_EXCEPTIONS: D_CFG_COMPRESS_EXCEPTIONS, which defaults
+// from the compiler's exception support, resolved in cfg_compress.h (through
 // compress_common.h). The non-throwing try_* API is always available.
 
 #if D_INTERNAL_COMPRESS_EXCEPTIONS
     // std
-    #include <stdexcept>
+    #include <stdexcept>  // std::runtime_error
 #endif
 
 NS_DJINTERP
 
 
 //==============================================================================
-// 2.  SHARED TYPES
+// 1.  SHARED TYPES
 //==============================================================================
 
 // byte_blob
@@ -134,22 +173,35 @@ D_STATIC const status status_truncated_input  = D_PACK_STATUS_TRUNCATED_INPUT;
 D_STATIC const status status_wrong_password   = D_PACK_STATUS_WRONG_PASSWORD;
 D_STATIC const status status_no_memory        = D_PACK_STATUS_NO_MEMORY;
 
-// status_message
-//   function: returns a static, human-readable description for a status code.
+/**
+ * @brief Describes a status code.
+ *
+ * @param[in] _s  the status.
+ * @return a static, human-readable description.
+ */
 inline
-const char* status_message(
+const char*
+status_message(
     status _s
 )
 {
     return d_pack_status_message(_s);
 }
 
-// status_is_retryable
-//   function: whether _s says the request was fine and only the machinery ran
-// short, so growing a buffer and calling again may succeed.  A formal failure
-// is never retryable, which is why the two kinds occupy disjoint ranges.
+/**
+ * @brief Tells whether a status says the request was sound and only the
+ *        machinery ran short, so growing a buffer and calling again may
+ *        succeed.
+ *
+ * @note A formal failure is never retryable, which is why the two kinds occupy
+ *       ranges that do not meet.
+ *
+ * @param[in] _s  the status.
+ * @return true for status_buffer_error.
+ */
 inline
-bool status_is_retryable(
+bool
+status_is_retryable(
     status _s
 )
 {
@@ -158,7 +210,7 @@ bool status_is_retryable(
 
 
 //==============================================================================
-// 3.  CODEC TAGS AND IDENTIFIERS
+// 2.  CODEC TAGS AND IDENTIFIERS
 //==============================================================================
 
 namespace codecs
@@ -229,7 +281,7 @@ D_STATIC const DCodecId codec_id_brotli  = D_CODEC_ID_BROTLI;
 
 
 //==============================================================================
-// 4.  CODEC TRAITS
+// 3.  CODEC TRAITS
 //==============================================================================
 
 // codec_traits
@@ -248,8 +300,28 @@ template<>
 struct codec_traits<codecs::store>
 {
     enum { is_available = 1 };
-    static DCodecId    id()   { return codec_id_store; }
-    static const char* name() { return "store"; }
+
+    /**
+     * @brief Gives the codec's id.
+     *
+     * @return codec_id_store.
+     */
+    static
+    DCodecId id()
+    {
+        return codec_id_store;
+    }
+
+    /**
+     * @brief Gives the codec's name, for messages.
+     *
+     * @return "store".
+     */
+    static
+    const char* name()
+    {
+        return "store";
+    }
 };
 
 // codec_traits<codecs::deflate>
@@ -258,8 +330,28 @@ template<>
 struct codec_traits<codecs::deflate>
 {
     enum { is_available = (D_INTERNAL_COMPRESS_DEFLATE != 0) };
-    static DCodecId    id()   { return codec_id_deflate; }
-    static const char* name() { return "deflate"; }
+
+    /**
+     * @brief Gives the codec's id.
+     *
+     * @return codec_id_deflate.
+     */
+    static
+    DCodecId id()
+    {
+        return codec_id_deflate;
+    }
+
+    /**
+     * @brief Gives the codec's name, for messages.
+     *
+     * @return "deflate".
+     */
+    static
+    const char* name()
+    {
+        return "deflate";
+    }
 };
 
 // codec_traits<codecs::zlib>
@@ -268,8 +360,28 @@ template<>
 struct codec_traits<codecs::zlib>
 {
     enum { is_available = (D_INTERNAL_COMPRESS_ZLIB_WRAP != 0) };
-    static DCodecId    id()   { return codec_id_zlib; }
-    static const char* name() { return "zlib"; }
+
+    /**
+     * @brief Gives the codec's id.
+     *
+     * @return codec_id_zlib.
+     */
+    static
+    DCodecId id()
+    {
+        return codec_id_zlib;
+    }
+
+    /**
+     * @brief Gives the codec's name, for messages.
+     *
+     * @return "zlib".
+     */
+    static
+    const char* name()
+    {
+        return "zlib";
+    }
 };
 
 // codec_traits<codecs::gzip>
@@ -278,8 +390,28 @@ template<>
 struct codec_traits<codecs::gzip>
 {
     enum { is_available = (D_INTERNAL_COMPRESS_GZIP_WRAP != 0) };
-    static DCodecId    id()   { return codec_id_gzip; }
-    static const char* name() { return "gzip"; }
+
+    /**
+     * @brief Gives the codec's id.
+     *
+     * @return codec_id_gzip.
+     */
+    static
+    DCodecId id()
+    {
+        return codec_id_gzip;
+    }
+
+    /**
+     * @brief Gives the codec's name, for messages.
+     *
+     * @return "gzip".
+     */
+    static
+    const char* name()
+    {
+        return "gzip";
+    }
 };
 
 // codec_traits<codecs::bzip2>
@@ -288,8 +420,28 @@ template<>
 struct codec_traits<codecs::bzip2>
 {
     enum { is_available = (D_INTERNAL_COMPRESS_BZIP2 != 0) };
-    static DCodecId    id()   { return codec_id_bzip2; }
-    static const char* name() { return "bzip2"; }
+
+    /**
+     * @brief Gives the codec's id.
+     *
+     * @return codec_id_bzip2.
+     */
+    static
+    DCodecId id()
+    {
+        return codec_id_bzip2;
+    }
+
+    /**
+     * @brief Gives the codec's name, for messages.
+     *
+     * @return "bzip2".
+     */
+    static
+    const char* name()
+    {
+        return "bzip2";
+    }
 };
 
 // codec_traits<codecs::xz>
@@ -298,8 +450,28 @@ template<>
 struct codec_traits<codecs::xz>
 {
     enum { is_available = (D_INTERNAL_COMPRESS_LZMA != 0) };
-    static DCodecId    id()   { return codec_id_xz; }
-    static const char* name() { return "xz"; }
+
+    /**
+     * @brief Gives the codec's id.
+     *
+     * @return codec_id_xz.
+     */
+    static
+    DCodecId id()
+    {
+        return codec_id_xz;
+    }
+
+    /**
+     * @brief Gives the codec's name, for messages.
+     *
+     * @return "xz".
+     */
+    static
+    const char* name()
+    {
+        return "xz";
+    }
 };
 
 // codec_traits<codecs::zstd>
@@ -308,8 +480,28 @@ template<>
 struct codec_traits<codecs::zstd>
 {
     enum { is_available = (D_INTERNAL_COMPRESS_ZSTD != 0) };
-    static DCodecId    id()   { return codec_id_zstd; }
-    static const char* name() { return "zstd"; }
+
+    /**
+     * @brief Gives the codec's id.
+     *
+     * @return codec_id_zstd.
+     */
+    static
+    DCodecId id()
+    {
+        return codec_id_zstd;
+    }
+
+    /**
+     * @brief Gives the codec's name, for messages.
+     *
+     * @return "zstd".
+     */
+    static
+    const char* name()
+    {
+        return "zstd";
+    }
 };
 
 // codec_traits<codecs::lz4>
@@ -318,8 +510,28 @@ template<>
 struct codec_traits<codecs::lz4>
 {
     enum { is_available = (D_INTERNAL_COMPRESS_LZ4 != 0) };
-    static DCodecId    id()   { return codec_id_lz4; }
-    static const char* name() { return "lz4"; }
+
+    /**
+     * @brief Gives the codec's id.
+     *
+     * @return codec_id_lz4.
+     */
+    static
+    DCodecId id()
+    {
+        return codec_id_lz4;
+    }
+
+    /**
+     * @brief Gives the codec's name, for messages.
+     *
+     * @return "lz4".
+     */
+    static
+    const char* name()
+    {
+        return "lz4";
+    }
 };
 
 // codec_traits<codecs::brotli>
@@ -328,16 +540,36 @@ template<>
 struct codec_traits<codecs::brotli>
 {
     enum { is_available = (D_INTERNAL_COMPRESS_BROTLI != 0) };
-    static DCodecId    id()   { return codec_id_brotli; }
-    static const char* name() { return "brotli"; }
+
+    /**
+     * @brief Gives the codec's id.
+     *
+     * @return codec_id_brotli.
+     */
+    static
+    DCodecId id()
+    {
+        return codec_id_brotli;
+    }
+
+    /**
+     * @brief Gives the codec's name, for messages.
+     *
+     * @return "brotli".
+     */
+    static
+    const char* name()
+    {
+        return "brotli";
+    }
 };
 
 
 //==============================================================================
-// 5.  OPTIONS
+// 4.  OPTIONS
 //==============================================================================
 
-// compress_options
+// DCompressOptions
 //   struct: tuning knobs passed to a compression call.  Defined in
 // compress_options.hpp, which now DERIVES it from the kernel's
 // dj_compress_options at zero cost rather than declaring a parallel copy.  The
@@ -347,7 +579,7 @@ struct codec_traits<codecs::brotli>
 
 
 //==============================================================================
-// 6.  DISPATCH LEAVES (defined in compress.cpp)
+// 5.  DISPATCH LEAVES (defined in compress.cpp)
 //==============================================================================
 //   These are now ADAPTERS, not implementations.  Each lowers a byte_blob to a
 // dj_pack_sink and calls the kernel; there is no backend code left in
@@ -356,62 +588,89 @@ struct codec_traits<codecs::brotli>
 
 namespace internal
 {
-    // compress_buffer
-    //   function: compresses [_in, _in + _n) with codec _id into _out.
-    status compress_buffer(
+    /**
+     * @brief Compresses a range of bytes.
+     *
+     * @param[in]  _id   the codec.
+     * @param[in]  _in   the first byte.
+     * @param[in]  _n    how many bytes.
+     * @param[in]  _opt  the options.
+     * @param[out] _out  the compressed bytes.
+     * @return status_ok, or why it failed.
+     */
+    status
+    compress_buffer(
         DCodecId                _id,
         const char*             _in,
         std::size_t             _n,
-        const compress_options& _opt,
+        const DCompressOptions& _opt,
         byte_blob&              _out
     );
 
-    // decompress_buffer
-    //   function: decompresses [_in, _in + _n) with codec _id into _out.
-    status decompress_buffer(
+    /**
+     * @brief Decompresses a range of bytes.
+     *
+     * @param[in]  _id   the codec.
+     * @param[in]  _in   the first byte.
+     * @param[in]  _n    how many bytes.
+     * @param[out] _out  the decompressed bytes.
+     * @return status_ok, or why it failed.
+     */
+    status
+    decompress_buffer(
         DCodecId    _id,
         const char* _in,
         std::size_t _n,
         byte_blob&  _out
     );
 
-    // codec_available
-    //   function: runtime availability of a codec id.
-    bool codec_available(
+    /**
+     * @brief Tells whether this build has a codec.
+     *
+     * @param[in] _id  the codec.
+     * @return true if it has.
+     */
+    bool
+    codec_available(
         DCodecId _id
     );
 }  // namespace internal
 
-// =============================================================================
-// VI-b. GZIP'S HEADER
-// =============================================================================
+
+//==============================================================================
+// 6.  GZIP'S HEADER
+//==============================================================================
 //   RFC 1952 lets a gzip stream carry the original file's name (FNAME), its
 // modification time (MTIME) and the system that wrote it (OS). codecs::gzip
 // writes no name and no time, and reads past all three, so its output is the
 // same on every machine; the gzip pair below writes and reads them, through
 // the kernel's d_compress_gzip_to_sink and d_decompress_gzip_to_sink. With a
-// default gzip_header, writing gives codecs::gzip's bytes exactly.
+// default DGzipHeader, writing gives codecs::gzip's bytes exactly.
 
 // gzip_name_max
 //   constant: the longest name read back whole, in bytes. A longer one is cut
 // to it, and the header says name_truncated.
 D_STATIC const std::size_t gzip_name_max = 65536u;
 
-// gzip_header
+// DGzipHeader
 //   struct: the parts of a gzip header a caller chooses and reads back.
 // `name` is FNAME, empty for none; it is written as the bytes given, and
 // can't hold a NUL, since the field ends at one. `mtime` is MTIME, seconds
 // since 1970-01-01 UTC, 0 for none. `os` is the OS byte, 0 to 255; writing,
 // it may be gzip_os_default (the options' gzip.os) or gzip_os_zlib.
 // `name_truncated` is set by reading, for a name past gzip_name_max.
-struct gzip_header
+struct DGzipHeader
 {
     std::string name;
     uint32_t    mtime;
     int32_t     os;
     bool        name_truncated;
 
-    gzip_header()
+    /**
+     * @brief Constructs an empty gzip header: no name, mtime 0, and the OS byte
+     *        left to the options' gzip.os.
+     */
+    DGzipHeader()
         : name(),
           mtime(0u),
           os(D_GZIP_OS_DEFAULT),
@@ -421,23 +680,39 @@ struct gzip_header
 
 namespace internal
 {
-    // compress_gzip_buffer
-    //   function: [_in, _in + _n) in gzip with _header, into _out.
-    status compress_gzip_buffer(
+    /**
+     * @brief Compresses a range of bytes as gzip, with a header.
+     *
+     * @param[in]  _in      the first byte.
+     * @param[in]  _n       how many bytes.
+     * @param[in]  _opt     the options.
+     * @param[in]  _header  the header's name, time and OS byte.
+     * @param[out] _out     the gzip stream.
+     * @return status_ok, or why it failed.
+     */
+    status
+    compress_gzip_buffer(
         const char*             _in,
         std::size_t             _n,
-        const compress_options& _opt,
-        const gzip_header&      _header,
+        const DCompressOptions& _opt,
+        const DGzipHeader&      _header,
         byte_blob&              _out
     );
 
-    // decompress_gzip_buffer
-    //   function: a gzip stream's first member into _out, its header into
-    // _header.
-    status decompress_gzip_buffer(
+    /**
+     * @brief Decompresses a gzip stream's first member, reading its header.
+     *
+     * @param[in]  _in      the first byte.
+     * @param[in]  _n       how many bytes.
+     * @param[out] _header  the member's header.
+     * @param[out] _out     the decompressed bytes.
+     * @return status_ok, or why it failed.
+     */
+    status
+    decompress_gzip_buffer(
         const char*  _in,
         std::size_t  _n,
-        gzip_header& _header,
+        DGzipHeader& _header,
         byte_blob&   _out
     );
 }  // namespace internal
@@ -447,14 +722,21 @@ namespace internal
 // 7.  NON-THROWING TEMPLATE API
 //==============================================================================
 
-// try_compress
-//   function: compresses _in into _out using codec Codec. returns a status;
-// never throws.
+/**
+ * @brief Compresses bytes, without throwing.
+ *
+ * @tparam     Codec  the codec's tag.
+ * @param[in]  _in    the bytes.
+ * @param[out] _out   the compressed bytes.
+ * @param[in]  _opt   the options.
+ * @return status_ok, or why it failed.
+ */
 template<typename Codec>
-status try_compress(
+status
+try_compress(
     const byte_blob&        _in,
     byte_blob&              _out,
-    const compress_options& _opt = compress_options()
+    const DCompressOptions& _opt = DCompressOptions()
 )
 {
     return internal::compress_buffer(codec_traits<Codec>::id(),
@@ -464,11 +746,17 @@ status try_compress(
                                      _out);
 }
 
-// try_decompress
-//   function: decompresses _in into _out using codec Codec. returns a status;
-// never throws.
+/**
+ * @brief Decompresses bytes, without throwing.
+ *
+ * @tparam     Codec  the codec's tag.
+ * @param[in]  _in    the compressed bytes.
+ * @param[out] _out   the bytes.
+ * @return status_ok, or why it failed.
+ */
 template<typename Codec>
-status try_decompress(
+status
+try_decompress(
     const byte_blob& _in,
     byte_blob&       _out
 )
@@ -479,43 +767,67 @@ status try_decompress(
                                        _out);
 }
 
-// codec_is_available
-//   function: runtime availability query for codec Codec.
+/**
+ * @brief Tells whether this build has a codec.
+ *
+ * @tparam Codec  the codec's tag.
+ * @return true if it has.
+ */
 template<typename Codec>
-bool codec_is_available()
+bool
+codec_is_available()
 {
     return internal::codec_available(codec_traits<Codec>::id());
 }
 
-// try_compress_gzip
-//   function: compresses _in into _out as gzip, writing _header's name, time
-// and OS byte. returns a status; never throws. A name holding a NUL is
-// status_invalid_argument.
+/**
+ * @brief Compresses bytes as gzip, writing a header's name, time and OS byte,
+ *        without throwing.
+ *
+ * @param[in]  _in      the bytes.
+ * @param[out] _out     the gzip stream.
+ * @param[in]  _header  the header.
+ * @param[in]  _opt     the options.
+ * @return status_ok, or why it failed; status_invalid_argument for a name
+ *         holding a NUL.
+ */
 inline
-status try_compress_gzip(
+status
+try_compress_gzip(
     const byte_blob&        _in,
     byte_blob&              _out,
-    const gzip_header&      _header,
-    const compress_options& _opt = compress_options()
+    const DGzipHeader&      _header,
+    const DCompressOptions& _opt = DCompressOptions()
 )
 {
-    return internal::compress_gzip_buffer(_in.data(), _in.size(), _opt,
-                                          _header, _out);
+    return internal::compress_gzip_buffer(_in.data(),
+                                          _in.size(),
+                                          _opt,
+                                          _header,
+                                          _out);
 }
 
-// try_decompress_gzip
-//   function: decompresses a gzip stream's first member into _out, and reads
-// its name, time and OS byte into _header. returns a status; never throws.
-// On failure _header is a default one.
+/**
+ * @brief Decompresses a gzip stream's first member, reading its name, time and
+ *        OS byte, without throwing.
+ *
+ * @param[in]  _in      the gzip stream.
+ * @param[out] _out     the bytes.
+ * @param[out] _header  the member's header; a default header on failure.
+ * @return status_ok, or why it failed.
+ */
 inline
-status try_decompress_gzip(
+status
+try_decompress_gzip(
     const byte_blob& _in,
     byte_blob&       _out,
-    gzip_header&     _header
+    DGzipHeader&     _header
 )
 {
-    return internal::decompress_gzip_buffer(_in.data(), _in.size(),
-                                            _header, _out);
+    return internal::decompress_gzip_buffer(_in.data(),
+                                            _in.size(),
+                                            _header,
+                                            _out);
 }
 
 
@@ -530,24 +842,40 @@ status try_decompress_gzip(
 class DCompressionError : public std::runtime_error
 {
 public:
-    explicit DCompressionError(const std::string& _what)
+    /**
+     * @brief Constructs the error compress() and its kin throw.
+     *
+     * @param[in] _what  the message: the call, the codec and the status.
+     */
+    explicit
+    DCompressionError(
+        const std::string& _what
+    )
         : std::runtime_error(_what)
     {}
 };
 
-// compress
-//   function: compresses _in using codec Codec and returns the result.
-// throws DCompressionError on failure.
+/**
+ * @brief Compresses bytes.
+ *
+ * @tparam    Codec  the codec's tag.
+ * @param[in] _in    the bytes.
+ * @param[in] _opt   the options.
+ * @return the compressed bytes.
+ */
 template<typename Codec>
-byte_blob compress(
+byte_blob
+compress(
     const byte_blob&        _in,
-    const compress_options& _opt = compress_options()
+    const DCompressOptions& _opt = DCompressOptions()
 )
 {
     byte_blob out;
     status    s;
 
-    s = try_compress<Codec>(_in, out, _opt);
+    s = try_compress<Codec>(_in,
+                            out,
+                            _opt);
 
     // raise on any non-success status
     if (s != status_ok)
@@ -561,18 +889,24 @@ byte_blob compress(
     return out;
 }
 
-// decompress
-//   function: decompresses _in using codec Codec and returns the result.
-// throws DCompressionError on failure.
+/**
+ * @brief Decompresses bytes.
+ *
+ * @tparam    Codec  the codec's tag.
+ * @param[in] _in    the compressed bytes.
+ * @return the bytes.
+ */
 template<typename Codec>
-byte_blob decompress(
+byte_blob
+decompress(
     const byte_blob& _in
 )
 {
     byte_blob out;
     status    s;
 
-    s = try_decompress<Codec>(_in, out);
+    s = try_decompress<Codec>(_in,
+                              out);
 
     // raise on any non-success status
     if (s != status_ok)
@@ -586,18 +920,27 @@ byte_blob decompress(
     return out;
 }
 
-// compress_gzip
-//   function: compresses _in as gzip with _header and returns the stream.
-// throws DCompressionError on failure.
+/**
+ * @brief Compresses bytes as gzip, with a header.
+ *
+ * @param[in] _in      the bytes.
+ * @param[in] _header  the header.
+ * @param[in] _opt     the options.
+ * @return the gzip stream.
+ */
 inline
-byte_blob compress_gzip(
+byte_blob
+compress_gzip(
     const byte_blob&        _in,
-    const gzip_header&      _header,
-    const compress_options& _opt = compress_options()
+    const DGzipHeader&      _header,
+    const DCompressOptions& _opt = DCompressOptions()
 )
 {
     byte_blob    out;
-    const status s = try_compress_gzip(_in, out, _header, _opt);
+    const status s = try_compress_gzip(_in,
+                                       out,
+                                       _header,
+                                       _opt);
 
     if (s != status_ok)
     {
@@ -608,17 +951,24 @@ byte_blob compress_gzip(
     return out;
 }
 
-// decompress_gzip
-//   function: decompresses a gzip stream's first member, reading its header
-// into _header, and returns the bytes. throws DCompressionError on failure.
+/**
+ * @brief Decompresses a gzip stream's first member, reading its header.
+ *
+ * @param[in]  _in      the gzip stream.
+ * @param[out] _header  the member's header.
+ * @return the bytes.
+ */
 inline
-byte_blob decompress_gzip(
+byte_blob
+decompress_gzip(
     const byte_blob& _in,
-    gzip_header&     _header
+    DGzipHeader&     _header
 )
 {
     byte_blob    out;
-    const status s = try_decompress_gzip(_in, out, _header);
+    const status s = try_decompress_gzip(_in,
+                                         out,
+                                         _header);
 
     if (s != status_ok)
     {
@@ -635,4 +985,4 @@ NS_END  // djinterp
 
 #endif  // DTEST_PACK_USE_FACADE_DOUBLE
 
-#endif  // DJINTERP_UTIL_COMPRESS_COMPRESS_HPP
+#endif  // DJINTERP_UTIL_COMPRESS_HPP

@@ -2,7 +2,7 @@
 * djinterp [cpp][utility]                     compress_options_tests_deflate.cpp
 *
 *   Tests for the DEFLATE block (DDeflateOptions): window bits, memory level and
-* strategy (compress_options.hpp section II).
+* strategy (compress_options.hpp section 2).
 * The block is the core's struct; a pristine one has every knob UNSET.
 *
 *
@@ -12,8 +12,7 @@
 *                                                            revised: 2026.11.10
 *******************************************************************************/
 
-// djinterp
-#include "./compress_options_tests.hpp"
+#include "./compress_options_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -27,10 +26,12 @@ tests_compress_options_deflate_defaults
   own; a block is initialised by the option set it lives in.)
   Tests the following:
   - each of the 3 knobs is D_COMPRESS_KNOB_UNSET
+
 */
-bool tests_compress_options_deflate_defaults()
+bool
+tests_compress_options_deflate_defaults()
 {
-    compress_options o;
+    DCompressOptions o;
     D_CO_CHECK(o.deflate.window_bits == D_COMPRESS_KNOB_UNSET);
     D_CO_CHECK(o.deflate.mem_level == D_COMPRESS_KNOB_UNSET);
     D_CO_CHECK(o.deflate.strategy == D_COMPRESS_KNOB_UNSET);
@@ -45,10 +46,12 @@ tests_compress_options_deflate_fields
   Tests the following:
   - each written knob reads back its value
   - every knob not yet written is still UNSET
+
 */
-bool tests_compress_options_deflate_fields()
+bool
+tests_compress_options_deflate_fields()
 {
-    compress_options o;
+    DCompressOptions o;
 
     o.deflate.window_bits = 15;
     D_CO_CHECK(o.deflate.window_bits == 15);
@@ -76,8 +79,10 @@ tests_compress_options_deflate_layout
   - the struct is trivially copyable, standard-layout, trivially destructible
     and non-polymorphic
   - its size is 3 int32_t
+
 */
-bool tests_compress_options_deflate_layout()
+bool
+tests_compress_options_deflate_layout()
 {
     D_CO_CHECK(pod_ish_layout<DDeflateOptions>());
     D_CO_CHECK(sizeof(DDeflateOptions) == (3 * sizeof(int32_t)));

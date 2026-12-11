@@ -2,7 +2,7 @@
 * djinterp [cpp][utility]                        compress_options_tests_zstd.cpp
 *
 *   Tests for the Zstandard block (DZstdOptions, compress_options.hpp
-* section II): nineteen knobs, pristine at UNSET, and the flags the core pins
+* section 2): nineteen knobs, pristine at UNSET, and the flags the core pins
 * when it resolves for zstd.
 *
 *
@@ -12,8 +12,7 @@
 *                                                            revised: 2026.11.10
 *******************************************************************************/
 
-// djinterp
-#include "./compress_options_tests.hpp"
+#include "./compress_options_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -27,10 +26,12 @@ tests_compress_options_zstd_defaults
   a block is initialised by the option set it lives in.)
   Tests the following:
   - each of the 19 knobs is D_COMPRESS_KNOB_UNSET
+
 */
-bool tests_compress_options_zstd_defaults()
+bool
+tests_compress_options_zstd_defaults()
 {
-    compress_options o;
+    DCompressOptions o;
     D_CO_CHECK(o.zstd.level == D_COMPRESS_KNOB_UNSET);
     D_CO_CHECK(o.zstd.window_log == D_COMPRESS_KNOB_UNSET);
     D_CO_CHECK(o.zstd.hash_log == D_COMPRESS_KNOB_UNSET);
@@ -65,13 +66,17 @@ tests_compress_options_zstd_flag_defaults
   - content_size_flag, checksum_flag and dict_id_flag resolve to 1
   - long_distance_matching and workers resolve to 0
   - the encoder's own parameters (window_log .. target_length) stay UNSET
-*/
-bool tests_compress_options_zstd_flag_defaults()
-{
-    compress_options in;
-    compress_options out;
 
-    D_CO_CHECK(d_compress_options_resolve(D_CODEC_ID_ZSTD, &in, &out) ==
+*/
+bool
+tests_compress_options_zstd_flag_defaults()
+{
+    DCompressOptions in;
+    DCompressOptions out;
+
+    D_CO_CHECK(d_compress_options_resolve(D_CODEC_ID_ZSTD,
+                                          &in,
+                                          &out) ==
                D_PACK_STATUS_OK);
 
     D_CO_CHECK(out.zstd.content_size_flag      == 1);
@@ -97,10 +102,12 @@ tests_compress_options_zstd_fields
   Tests the following:
   - each written knob reads back its value
   - every knob not yet written is still UNSET
+
 */
-bool tests_compress_options_zstd_fields()
+bool
+tests_compress_options_zstd_fields()
 {
-    compress_options o;
+    DCompressOptions o;
 
     o.zstd.window_log = 27;
     D_CO_CHECK(o.zstd.window_log == 27);
@@ -176,8 +183,10 @@ tests_compress_options_zstd_layout
   - the struct is trivially copyable, standard-layout, trivially destructible
     and non-polymorphic
   - its size is 19 int32_t
+
 */
-bool tests_compress_options_zstd_layout()
+bool
+tests_compress_options_zstd_layout()
 {
     D_CO_CHECK(pod_ish_layout<DZstdOptions>());
     D_CO_CHECK(sizeof(DZstdOptions) == (19 * sizeof(int32_t)));
