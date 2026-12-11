@@ -112,8 +112,8 @@ TABLE OF CONTENTS
 #include "../../../cpp/djinterp.hpp"                // framework root
 #include "../../../cpp/util/archive/archive.hpp"    // entry_list, formats::
 #include "../../../cpp/util/compress/compress.hpp"  // byte_blob, codecs::
-#include "../../../cpp/util/archive/archive_options.hpp"  // archive_options
-#include "../../../cpp/util/compress/compress_options.hpp"  // compress_options
+#include "../../../cpp/util/archive/archive_options.hpp"  // DArchiveOptions
+#include "../../../cpp/util/compress/compress_options.hpp"  // DCompressOptions
 #include "../../../cpp/util/document/document_format.hpp"  // format_extension
 #include "./test_options.hpp"                       // DTestOptionSet
 
@@ -150,7 +150,7 @@ NS_INTERNAL
     pack_compress_helper(
         DTestCompressor         _codec,
         const byte_blob&        _in,
-        const compress_options& _opt,
+        const DCompressOptions& _opt,
         byte_blob&              _out
     )
     {
@@ -215,7 +215,7 @@ NS_INTERNAL
     pack_archive_helper(
         DTestArchiveFormat     _format,
         const entry_list&      _items,
-        const archive_options& _opt,
+        const DArchiveOptions& _opt,
         byte_blob&             _out
     )
     {
@@ -502,7 +502,7 @@ pack_report(
 
         case DTestOutputPack::archive:
         {
-            entry item{};
+            DArchiveEntry item{};
 
             item.name = internal::pack_entry_name_helper(output_path(_opts),
                                                          document(_opts));

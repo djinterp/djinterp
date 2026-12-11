@@ -415,7 +415,7 @@ bool ta_format_contract_holds(
 {
     dj::byte_blob blob;
     const dj::status cs = dj::try_archive<_Format>(_in, blob,
-                                                   dj::archive_options());
+                                                   dj::DArchiveOptions());
 
     if (cs != dj::status_ok)
     {

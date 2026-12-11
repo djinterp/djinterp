@@ -26,13 +26,13 @@ bool ao_check_block(
 )
 {
     const std::vector<ao_field> t     = ao_all_mutators();
-    const dj::archive_options   fresh = dj::archive_options();
+    const dj::DArchiveOptions   fresh = dj::DArchiveOptions();
     std::size_t                 seen  = 0;
     std::size_t                 i     = 0;
 
     for (i = 0; i < t.size(); ++i)
     {
-        const dj::archive_options moved = ao_mutated(i);
+        const dj::DArchiveOptions moved = ao_mutated(i);
         const bool                mine  = (std::string(t[i].block) ==
                                            std::string(_block));
         const bool                eq    = ao_block_equal(_block, fresh, moved);
@@ -84,8 +84,8 @@ tests_archive_options_blocks_reflexive
 */
 bool tests_archive_options_blocks_reflexive()
 {
-    const dj::archive_options a;
-    const dj::archive_options b;
+    const dj::DArchiveOptions a;
+    const dj::DArchiveOptions b;
 
     D_AO_CHECK(dt::zip_options_equal(a.zip, a.zip));
     D_AO_CHECK(dt::zip_options_equal(a.zip, b.zip));
@@ -191,12 +191,12 @@ tests_archive_options_blocks_are_independent
 bool tests_archive_options_blocks_are_independent()
 {
     const std::vector<ao_field> t     = ao_all_mutators();
-    const dj::archive_options   fresh = dj::archive_options();
+    const dj::DArchiveOptions   fresh = dj::DArchiveOptions();
     std::size_t                 i     = 0;
 
     for (i = 0; i < t.size(); ++i)
     {
-        const dj::archive_options moved = ao_mutated(i);
+        const dj::DArchiveOptions moved = ao_mutated(i);
         const std::string         owner(t[i].block);
 
         std::size_t disagreed = 0;
@@ -249,8 +249,8 @@ tests_archive_options_blocks_compare_strings
 */
 bool tests_archive_options_blocks_compare_strings()
 {
-    dj::archive_options a;
-    dj::archive_options b;
+    dj::DArchiveOptions a;
+    dj::DArchiveOptions b;
 
     // the same passphrase assembled two different ways
     a.zip.password = "secret";
@@ -268,7 +268,7 @@ bool tests_archive_options_blocks_compare_strings()
     D_AO_CHECK(!dt::zip_options_equal(a.zip, b.zip));
 
     // and the pristine default is the empty string
-    const dj::archive_options fresh;
+    const dj::DArchiveOptions fresh;
 
     D_AO_CHECK(fresh.zip.password.empty());
     D_AO_CHECK(fresh.sevenzip.password.empty());
@@ -277,8 +277,8 @@ bool tests_archive_options_blocks_compare_strings()
     D_AO_CHECK(fresh.comment.empty());
 
     // the same holds for the other string-bearing blocks
-    dj::archive_options s1;
-    dj::archive_options s2;
+    dj::DArchiveOptions s1;
+    dj::DArchiveOptions s2;
 
     s1.sevenzip.password = "pw";
     s2.sevenzip.password = "pw";
@@ -287,8 +287,8 @@ bool tests_archive_options_blocks_compare_strings()
     s2.sevenzip.password = "pw2";
     D_AO_CHECK(!dt::sevenzip_options_equal(s1.sevenzip, s2.sevenzip));
 
-    dj::archive_options g1;
-    dj::archive_options g2;
+    dj::DArchiveOptions g1;
+    dj::DArchiveOptions g2;
 
     g1.gz.original_name = "report.txt";
     g2.gz.original_name = "report.txt";
@@ -297,8 +297,8 @@ bool tests_archive_options_blocks_compare_strings()
     g2.gz.original_name = "report.bin";
     D_AO_CHECK(!dt::gz_options_equal(g1.gz, g2.gz));
 
-    dj::archive_options r1;
-    dj::archive_options r2;
+    dj::DArchiveOptions r1;
+    dj::DArchiveOptions r2;
 
     r1.rar.password = "k";
     r2.rar.password = "k";

@@ -25,8 +25,8 @@ tests_archive_options_equal_reflexive
 */
 bool tests_archive_options_equal_reflexive()
 {
-    const dj::archive_options a;
-    const dj::archive_options b;
+    const dj::DArchiveOptions a;
+    const dj::DArchiveOptions b;
 
     D_AO_CHECK(dt::archive_options_equal(a, a));
     D_AO_CHECK(dt::archive_options_equal(a, b));
@@ -46,20 +46,20 @@ tests_archive_options_equal_symmetric
 */
 bool tests_archive_options_equal_symmetric()
 {
-    const dj::archive_options   fresh;
+    const dj::DArchiveOptions   fresh;
     const std::vector<ao_field> t = ao_all_mutators();
     std::size_t                 i = 0;
 
     for (i = 0; i < t.size(); ++i)
     {
-        const dj::archive_options moved = ao_mutated(i);
+        const dj::DArchiveOptions moved = ao_mutated(i);
 
         D_AO_CHECK(dt::archive_options_equal(fresh, moved) ==
                    dt::archive_options_equal(moved, fresh));
         D_AO_CHECK(!dt::archive_options_equal(fresh, moved));
         D_AO_CHECK(!dt::archive_options_equal(moved, fresh));
 
-        const dj::archive_options copy = moved;
+        const dj::DArchiveOptions copy = moved;
 
         D_AO_CHECK(dt::archive_options_equal(moved, copy));
         D_AO_CHECK(dt::archive_options_equal(copy, moved));
@@ -79,13 +79,13 @@ tests_archive_options_equal_all_own_fields
 */
 bool tests_archive_options_equal_all_own_fields()
 {
-    const dj::archive_options   fresh;
+    const dj::DArchiveOptions   fresh;
     const std::vector<ao_field> t = ao_all_mutators();
     std::size_t                 i = 0;
 
     for (i = 0; i < t.size(); ++i)
     {
-        const dj::archive_options moved = ao_mutated(i);
+        const dj::DArchiveOptions moved = ao_mutated(i);
 
         if (dt::archive_options_equal(fresh, moved))
         {
@@ -96,11 +96,11 @@ bool tests_archive_options_equal_all_own_fields()
     }
 
     // the archive-level fields, named explicitly
-    dj::archive_options lv;
-    dj::archive_options so;
-    dj::archive_options cm;
-    dj::archive_options pp;
-    dj::archive_options pm;
+    dj::DArchiveOptions lv;
+    dj::DArchiveOptions so;
+    dj::DArchiveOptions cm;
+    dj::DArchiveOptions pp;
+    dj::DArchiveOptions pm;
 
     lv.level                = (fresh.level + 1);
     so.store_only           = !fresh.store_only;
@@ -134,13 +134,13 @@ tests_archive_options_equal_detects_embedded_codec
 */
 bool tests_archive_options_equal_detects_embedded_codec()
 {
-    const dj::archive_options         fresh;
+    const dj::DArchiveOptions         fresh;
     const std::vector<ao_codec_field> c = ao_codec_fields();
     std::size_t                       i = 0;
 
     for (i = 0; i < c.size(); ++i)
     {
-        dj::archive_options moved;
+        dj::DArchiveOptions moved;
 
         c[i].apply(moved.codec);
 
@@ -166,8 +166,8 @@ bool tests_archive_options_equal_detects_embedded_codec()
     }
 
     // the codec's own level is distinct from the archive-level one
-    dj::archive_options arch;
-    dj::archive_options codec;
+    dj::DArchiveOptions arch;
+    dj::DArchiveOptions codec;
 
     arch.level        = 9;
     codec.codec.level = 9;
@@ -190,9 +190,9 @@ tests_archive_options_equal_multi_change
 */
 bool tests_archive_options_equal_multi_change()
 {
-    const dj::archive_options   fresh;
+    const dj::DArchiveOptions   fresh;
     const std::vector<ao_field> t = ao_all_mutators();
-    dj::archive_options         many;
+    dj::DArchiveOptions         many;
     std::size_t                 i = 0;
 
     many.store_only        = !fresh.store_only;
@@ -213,7 +213,7 @@ bool tests_archive_options_equal_multi_change()
     D_AO_CHECK(dt::archive_options_equal(fresh, many));
 
     // everything moved at once
-    dj::archive_options all;
+    dj::DArchiveOptions all;
 
     for (i = 0; i < t.size(); ++i)
     {
@@ -243,7 +243,7 @@ tests_archive_options_equal_survives_copy
 bool tests_archive_options_equal_survives_copy()
 {
     const std::vector<ao_field> t = ao_all_mutators();
-    dj::archive_options         src;
+    dj::DArchiveOptions         src;
     std::size_t                 i = 0;
 
     for (i = 0; i < t.size(); ++i)
@@ -251,8 +251,8 @@ bool tests_archive_options_equal_survives_copy()
         t[i].apply(src);
     }
 
-    const dj::archive_options copied(src);
-    dj::archive_options       assigned;
+    const dj::DArchiveOptions copied(src);
+    dj::DArchiveOptions       assigned;
 
     assigned = src;
 
@@ -266,8 +266,8 @@ bool tests_archive_options_equal_survives_copy()
     D_AO_CHECK(dt::archive_options_equal(copied, assigned));
 
     // nor does one buried in the embedded codec
-    dj::archive_options src2  = copied;
-    const dj::archive_options snap = src2;
+    dj::DArchiveOptions src2  = copied;
+    const dj::DArchiveOptions snap = src2;
 
     src2.codec.lzma.dict_size = (src2.codec.lzma.dict_size + 1u);
     D_AO_CHECK(!dt::archive_options_equal(src2, snap));

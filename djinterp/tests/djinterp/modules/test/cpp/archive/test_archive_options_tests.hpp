@@ -160,7 +160,7 @@ _T ao_bump(
 
 // ao_mutator_fn
 //   type: moves exactly one field of an option set.
-typedef void (*ao_mutator_fn)(dj::archive_options&);
+typedef void (*ao_mutator_fn)(dj::DArchiveOptions&);
 
 // ao_field
 //   struct: one row of the field table - the diff label the module must emit,
@@ -183,85 +183,85 @@ struct ao_field
 };
 
 // - archive-level (5) -----------------------------------------------------
-inline void ao_m_level(dj::archive_options& o) { o.level = ao_bump(o.level); }
-inline void ao_m_store_only(dj::archive_options& o)
+inline void ao_m_level(dj::DArchiveOptions& o) { o.level = ao_bump(o.level); }
+inline void ao_m_store_only(dj::DArchiveOptions& o)
     { o.store_only = !o.store_only; }
-inline void ao_m_comment(dj::archive_options& o) { o.comment += "x"; }
-inline void ao_m_preserve_permissions(dj::archive_options& o)
+inline void ao_m_comment(dj::DArchiveOptions& o) { o.comment += "x"; }
+inline void ao_m_preserve_permissions(dj::DArchiveOptions& o)
     { o.preserve_permissions = !o.preserve_permissions; }
-inline void ao_m_preserve_mtime(dj::archive_options& o)
+inline void ao_m_preserve_mtime(dj::DArchiveOptions& o)
     { o.preserve_mtime = !o.preserve_mtime; }
 
 // - embedded codec, reported coarsely (7) ---------------------------------
 //   codec.level is named; each block collapses to its own label, so one
 // representative field per block is enough to drive the table.
-inline void ao_m_codec_level(dj::archive_options& o)
+inline void ao_m_codec_level(dj::DArchiveOptions& o)
     { o.codec.level = ao_bump(o.codec.level); }
-inline void ao_m_codec_deflate(dj::archive_options& o)
+inline void ao_m_codec_deflate(dj::DArchiveOptions& o)
     { o.codec.deflate.window_bits = ao_bump(o.codec.deflate.window_bits); }
-inline void ao_m_codec_bzip2(dj::archive_options& o)
+inline void ao_m_codec_bzip2(dj::DArchiveOptions& o)
     { o.codec.bzip2.work_factor = ao_bump(o.codec.bzip2.work_factor); }
-inline void ao_m_codec_lzma(dj::archive_options& o)
+inline void ao_m_codec_lzma(dj::DArchiveOptions& o)
     { o.codec.lzma.nice_len = ao_bump(o.codec.lzma.nice_len); }
-inline void ao_m_codec_zstd(dj::archive_options& o)
+inline void ao_m_codec_zstd(dj::DArchiveOptions& o)
     { o.codec.zstd.window_log = ao_bump(o.codec.zstd.window_log); }
-inline void ao_m_codec_lz4(dj::archive_options& o)
+inline void ao_m_codec_lz4(dj::DArchiveOptions& o)
     { o.codec.lz4.block_checksum = !o.codec.lz4.block_checksum; }
-inline void ao_m_codec_brotli(dj::archive_options& o)
+inline void ao_m_codec_brotli(dj::DArchiveOptions& o)
     { o.codec.brotli.quality = ao_bump(o.codec.brotli.quality); }
 
 // - zip (5) ---------------------------------------------------------------
-inline void ao_m_zip_method(dj::archive_options& o)
+inline void ao_m_zip_method(dj::DArchiveOptions& o)
     { o.zip.method = ao_bump(o.zip.method); }
-inline void ao_m_zip_encryption(dj::archive_options& o)
+inline void ao_m_zip_encryption(dj::DArchiveOptions& o)
     { o.zip.encryption = ao_bump(o.zip.encryption); }
-inline void ao_m_zip_password(dj::archive_options& o)
+inline void ao_m_zip_password(dj::DArchiveOptions& o)
     { o.zip.password += "p"; }
-inline void ao_m_zip_zip64(dj::archive_options& o)
+inline void ao_m_zip_zip64(dj::DArchiveOptions& o)
     { o.zip.zip64 = ao_bump(o.zip.zip64); }
-inline void ao_m_zip_utf8_names(dj::archive_options& o)
+inline void ao_m_zip_utf8_names(dj::DArchiveOptions& o)
     { o.zip.utf8_names = !o.zip.utf8_names; }
 
 // - tar (2) ---------------------------------------------------------------
-inline void ao_m_tar_format(dj::archive_options& o)
+inline void ao_m_tar_format(dj::DArchiveOptions& o)
     { o.tar.format = ao_bump(o.tar.format); }
-inline void ao_m_tar_numeric_owner(dj::archive_options& o)
+inline void ao_m_tar_numeric_owner(dj::DArchiveOptions& o)
     { o.tar.numeric_owner = !o.tar.numeric_owner; }
 
 // - gz (3) ----------------------------------------------------------------
-inline void ao_m_gz_store_name(dj::archive_options& o)
+inline void ao_m_gz_store_name(dj::DArchiveOptions& o)
     { o.gz.store_name = !o.gz.store_name; }
-inline void ao_m_gz_store_mtime(dj::archive_options& o)
+inline void ao_m_gz_store_mtime(dj::DArchiveOptions& o)
     { o.gz.store_mtime = !o.gz.store_mtime; }
-inline void ao_m_gz_original_name(dj::archive_options& o)
+inline void ao_m_gz_original_name(dj::DArchiveOptions& o)
     { o.gz.original_name += "n"; }
 
 // - sevenzip (6) ----------------------------------------------------------
-inline void ao_m_7z_method(dj::archive_options& o)
+inline void ao_m_7z_method(dj::DArchiveOptions& o)
     { o.sevenzip.method = ao_bump(o.sevenzip.method); }
-inline void ao_m_7z_solid(dj::archive_options& o)
+inline void ao_m_7z_solid(dj::DArchiveOptions& o)
     { o.sevenzip.solid = !o.sevenzip.solid; }
-inline void ao_m_7z_header_compression(dj::archive_options& o)
+inline void ao_m_7z_header_compression(dj::DArchiveOptions& o)
     { o.sevenzip.header_compression = !o.sevenzip.header_compression; }
-inline void ao_m_7z_header_encryption(dj::archive_options& o)
+inline void ao_m_7z_header_encryption(dj::DArchiveOptions& o)
     { o.sevenzip.header_encryption = !o.sevenzip.header_encryption; }
-inline void ao_m_7z_password(dj::archive_options& o)
+inline void ao_m_7z_password(dj::DArchiveOptions& o)
     { o.sevenzip.password += "s"; }
-inline void ao_m_7z_threads(dj::archive_options& o)
+inline void ao_m_7z_threads(dj::DArchiveOptions& o)
     { o.sevenzip.threads = ao_bump(o.sevenzip.threads); }
 
 // - rar (4) ---------------------------------------------------------------
-inline void ao_m_rar_level(dj::archive_options& o)
+inline void ao_m_rar_level(dj::DArchiveOptions& o)
     { o.rar.level = ao_bump(o.rar.level); }
-inline void ao_m_rar_solid(dj::archive_options& o)
+inline void ao_m_rar_solid(dj::DArchiveOptions& o)
     { o.rar.solid = !o.rar.solid; }
-inline void ao_m_rar_recovery_record(dj::archive_options& o)
+inline void ao_m_rar_recovery_record(dj::DArchiveOptions& o)
     { o.rar.recovery_record = !o.rar.recovery_record; }
-inline void ao_m_rar_password(dj::archive_options& o)
+inline void ao_m_rar_password(dj::DArchiveOptions& o)
     { o.rar.password += "r"; }
 
 // ao_all_mutators
-//   function: the complete table - one row per archive_options field plus the
+//   function: the complete table - one row per DArchiveOptions field plus the
 // seven coarse codec labels, in the order describe_option_diff walks them,
 // which is the kernel's knob order (dj_archive_knob).  The LZMA block is
 // labelled by the codec it tunes, xz.
@@ -320,12 +320,12 @@ std::vector<ao_field> ao_all_mutators()
 // ao_mutated
 //   function: a pristine option set with row _i of the table applied.
 inline
-dj::archive_options ao_mutated(
+dj::DArchiveOptions ao_mutated(
     std::size_t _i
 )
 {
     const std::vector<ao_field> t = ao_all_mutators();
-    dj::archive_options         o;
+    dj::DArchiveOptions         o;
 
     if (_i < t.size())
     {
@@ -343,8 +343,8 @@ dj::archive_options ao_mutated(
 inline
 bool ao_block_equal(
     const char*                _block,
-    const dj::archive_options& _a,
-    const dj::archive_options& _b
+    const dj::DArchiveOptions& _a,
+    const dj::DArchiveOptions& _b
 )
 {
     const std::string b(_block);
@@ -362,7 +362,7 @@ bool ao_block_equal(
 // ao_codec_mutator_fn
 //   type: moves one field INSIDE the embedded codec, for the sweep proving
 // each such field collapses onto its block label.
-typedef void (*ao_codec_mutator_fn)(dj::compress_options&);
+typedef void (*ao_codec_mutator_fn)(dj::DCompressOptions&);
 
 // ao_codec_field
 //   struct: one codec sub-field and the coarse label it must produce.
@@ -381,35 +381,35 @@ struct ao_codec_field
 };
 
 // - a representative spread inside each codec block -----------------------
-inline void ao_c_deflate_a(dj::compress_options& c)
+inline void ao_c_deflate_a(dj::DCompressOptions& c)
     { c.deflate.window_bits = ao_bump(c.deflate.window_bits); }
-inline void ao_c_deflate_b(dj::compress_options& c)
+inline void ao_c_deflate_b(dj::DCompressOptions& c)
     { c.deflate.mem_level = ao_bump(c.deflate.mem_level); }
-inline void ao_c_deflate_c(dj::compress_options& c)
+inline void ao_c_deflate_c(dj::DCompressOptions& c)
     { c.deflate.strategy = ao_bump(c.deflate.strategy); }
-inline void ao_c_bzip2_a(dj::compress_options& c)
+inline void ao_c_bzip2_a(dj::DCompressOptions& c)
     { c.bzip2.block_size_100k = ao_bump(c.bzip2.block_size_100k); }
-inline void ao_c_bzip2_b(dj::compress_options& c)
+inline void ao_c_bzip2_b(dj::DCompressOptions& c)
     { c.bzip2.small_decompress = !c.bzip2.small_decompress; }
-inline void ao_c_lzma_a(dj::compress_options& c)
+inline void ao_c_lzma_a(dj::DCompressOptions& c)
     { c.lzma.extreme = !c.lzma.extreme; }
-inline void ao_c_lzma_b(dj::compress_options& c)
+inline void ao_c_lzma_b(dj::DCompressOptions& c)
     { c.lzma.dict_size = (c.lzma.dict_size + 1u); }
-inline void ao_c_lzma_c(dj::compress_options& c)
+inline void ao_c_lzma_c(dj::DCompressOptions& c)
     { c.lzma.threads = (c.lzma.threads + 1u); }
-inline void ao_c_zstd_a(dj::compress_options& c)
+inline void ao_c_zstd_a(dj::DCompressOptions& c)
     { c.zstd.level = ao_bump(c.zstd.level); }
-inline void ao_c_zstd_b(dj::compress_options& c)
+inline void ao_c_zstd_b(dj::DCompressOptions& c)
     { c.zstd.dict_id_flag = !c.zstd.dict_id_flag; }
-inline void ao_c_zstd_c(dj::compress_options& c)
+inline void ao_c_zstd_c(dj::DCompressOptions& c)
     { c.zstd.job_size = (c.zstd.job_size + 1u); }
-inline void ao_c_lz4_a(dj::compress_options& c)
+inline void ao_c_lz4_a(dj::DCompressOptions& c)
     { c.lz4.level = ao_bump(c.lz4.level); }
-inline void ao_c_lz4_b(dj::compress_options& c)
+inline void ao_c_lz4_b(dj::DCompressOptions& c)
     { c.lz4.favor_dec_speed = !c.lz4.favor_dec_speed; }
-inline void ao_c_brotli_a(dj::compress_options& c)
+inline void ao_c_brotli_a(dj::DCompressOptions& c)
     { c.brotli.window_bits = ao_bump(c.brotli.window_bits); }
-inline void ao_c_brotli_b(dj::compress_options& c)
+inline void ao_c_brotli_b(dj::DCompressOptions& c)
     { c.brotli.large_window = !c.brotli.large_window; }
 
 // ao_codec_fields

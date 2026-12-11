@@ -76,7 +76,7 @@ d_tests_test_timer_event_init(void)
 
     D_TEST_REQUIRE(start.target.timer == &timer.timer);
     D_TEST_REQUIRE(stop.target.timer == &timer.timer);
-    D_TEST_REQUIRE(start.target.ops == &d_timer_plain_ops);
+    D_TEST_REQUIRE(start.target.ops == &dj_timer_plain_ops);
     D_TEST_REQUIRE(start.target.type == (unsigned char)D_COUNTER_U64);
     D_TEST_REQUIRE(start.op == D_TIMER_EVENT_START);
     D_TEST_REQUIRE(stop.op == D_TIMER_EVENT_STOP);

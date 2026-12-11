@@ -24,7 +24,7 @@ tests_compress_options_default_is_pristine
 */
 bool tests_compress_options_default_is_pristine()
 {
-    const dj::compress_options a;
+    const dj::DCompressOptions a;
 
     D_CO_CHECK(dt::compress_options_are_default(a));
     D_CO_CHECK(dt::compress_options_are_default(
@@ -56,7 +56,7 @@ tests_compress_options_default_returns_fresh_value
 */
 bool tests_compress_options_default_returns_fresh_value()
 {
-    dj::compress_options first = dt::default_compress_options();
+    dj::DCompressOptions first = dt::default_compress_options();
 
     D_CO_CHECK(dt::compress_options_are_default(first));
 
@@ -68,7 +68,7 @@ bool tests_compress_options_default_returns_fresh_value()
     D_CO_CHECK(!dt::compress_options_are_default(first));
 
     // a later call is unaffected
-    const dj::compress_options second = dt::default_compress_options();
+    const dj::DCompressOptions second = dt::default_compress_options();
 
     D_CO_CHECK(dt::compress_options_are_default(second));
     D_CO_CHECK(!dt::compress_options_equal(first, second));
@@ -90,13 +90,13 @@ tests_compress_options_are_default_rejects_all
 */
 bool tests_compress_options_are_default_rejects_all()
 {
-    const dj::compress_options  fresh;
+    const dj::DCompressOptions  fresh;
     const std::vector<co_field> t = co_all_mutators();
     std::size_t                 i = 0;
 
     for (i = 0; i < t.size(); ++i)
     {
-        const dj::compress_options moved = co_mutated(i);
+        const dj::DCompressOptions moved = co_mutated(i);
 
         if (dt::compress_options_are_default(moved))
         {
@@ -125,12 +125,12 @@ tests_compress_options_are_default_after_revert
 */
 bool tests_compress_options_are_default_after_revert()
 {
-    const dj::compress_options  fresh;
+    const dj::DCompressOptions  fresh;
     const std::vector<co_field> t = co_all_mutators();
     std::size_t                 i = 0;
 
     // a numeric field
-    dj::compress_options n;
+    dj::DCompressOptions n;
 
     n.zstd.window_log = 20;
     D_CO_CHECK(!dt::compress_options_are_default(n));
@@ -138,7 +138,7 @@ bool tests_compress_options_are_default_after_revert()
     D_CO_CHECK(dt::compress_options_are_default(n));
 
     // a flag, including one whose default is true
-    dj::compress_options f;
+    dj::DCompressOptions f;
 
     f.zstd.dict_id_flag = !fresh.zstd.dict_id_flag;
     D_CO_CHECK(!dt::compress_options_are_default(f));
@@ -146,7 +146,7 @@ bool tests_compress_options_are_default_after_revert()
     D_CO_CHECK(dt::compress_options_are_default(f));
 
     // an enumerated field
-    dj::compress_options e;
+    dj::DCompressOptions e;
 
     e.deflate.strategy = co_bump(fresh.deflate.strategy);
     D_CO_CHECK(!dt::compress_options_are_default(e));
@@ -154,7 +154,7 @@ bool tests_compress_options_are_default_after_revert()
     D_CO_CHECK(dt::compress_options_are_default(e));
 
     // everything moved at once, then wholesale reset
-    dj::compress_options all;
+    dj::DCompressOptions all;
 
     for (i = 0; i < t.size(); ++i)
     {
@@ -162,7 +162,7 @@ bool tests_compress_options_are_default_after_revert()
     }
 
     D_CO_CHECK(!dt::compress_options_are_default(all));
-    all = dj::compress_options();
+    all = dj::DCompressOptions();
     D_CO_CHECK(dt::compress_options_are_default(all));
 
     return true;

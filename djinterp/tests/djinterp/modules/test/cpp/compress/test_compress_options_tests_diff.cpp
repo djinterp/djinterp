@@ -25,8 +25,8 @@ tests_compress_options_diff_empty_when_equal
 */
 bool tests_compress_options_diff_empty_when_equal()
 {
-    const dj::compress_options  a;
-    const dj::compress_options  b;
+    const dj::DCompressOptions  a;
+    const dj::DCompressOptions  b;
     const std::vector<co_field> t = co_all_mutators();
     std::size_t                 i = 0;
 
@@ -34,14 +34,14 @@ bool tests_compress_options_diff_empty_when_equal()
     D_CO_CHECK(dt::describe_compress_option_diff(a, b).empty());
 
     // a heavily modified set against its own copy
-    dj::compress_options all;
+    dj::DCompressOptions all;
 
     for (i = 0; i < t.size(); ++i)
     {
         t[i].apply(all);
     }
 
-    const dj::compress_options copy = all;
+    const dj::DCompressOptions copy = all;
 
     D_CO_CHECK(dt::describe_compress_option_diff(all, copy).empty());
 
@@ -61,13 +61,13 @@ tests_compress_options_diff_names_every_field
 */
 bool tests_compress_options_diff_names_every_field()
 {
-    const dj::compress_options  fresh;
+    const dj::DCompressOptions  fresh;
     const std::vector<co_field> t = co_all_mutators();
     std::size_t                 i = 0;
 
     for (i = 0; i < t.size(); ++i)
     {
-        const dj::compress_options     moved = co_mutated(i);
+        const dj::DCompressOptions     moved = co_mutated(i);
         const std::string              d =
             dt::describe_compress_option_diff(fresh, moved);
         const std::vector<std::string> parts = co_split_csv(d);
@@ -96,10 +96,10 @@ tests_compress_options_diff_is_field_level
 */
 bool tests_compress_options_diff_is_field_level()
 {
-    const dj::compress_options fresh;
+    const dj::DCompressOptions fresh;
 
     // a zstd knob names the field, not just the block
-    dj::compress_options z;
+    dj::DCompressOptions z;
 
     z.zstd.window_log = 21;
 
@@ -111,20 +111,20 @@ bool tests_compress_options_diff_is_field_level()
 
     // a second zstd knob names a different field, so the block is not the
     // unit of reporting
-    dj::compress_options z2;
+    dj::DCompressOptions z2;
 
     z2.zstd.checksum_flag = !fresh.zstd.checksum_flag;
     D_CO_CHECK(dt::describe_compress_option_diff(fresh, z2) ==
                "zstd.checksum_flag");
 
     // the generic level carries no block qualifier
-    dj::compress_options g;
+    dj::DCompressOptions g;
 
     g.level = 5;
     D_CO_CHECK(dt::describe_compress_option_diff(fresh, g) == "level");
 
     // while the zstd block's own level is qualified
-    dj::compress_options zl;
+    dj::DCompressOptions zl;
 
     zl.zstd.level = 5;
     D_CO_CHECK(dt::describe_compress_option_diff(fresh, zl) == "zstd.level");
@@ -155,8 +155,8 @@ tests_compress_options_diff_separator_and_order
 */
 bool tests_compress_options_diff_separator_and_order()
 {
-    const dj::compress_options fresh;
-    dj::compress_options       o;
+    const dj::DCompressOptions fresh;
+    dj::DCompressOptions       o;
 
     // assign in reverse declaration order to prove the walk decides the
     // emitted order, not the caller
@@ -187,7 +187,7 @@ bool tests_compress_options_diff_separator_and_order()
     D_CO_CHECK(!co_contains(d, "  "));
 
     // two fields produce exactly one separator
-    dj::compress_options two;
+    dj::DCompressOptions two;
 
     two.level      = 1;
     two.lzma.depth = 2;
@@ -209,9 +209,9 @@ tests_compress_options_diff_lists_all_fields_at_once
 */
 bool tests_compress_options_diff_lists_all_fields_at_once()
 {
-    const dj::compress_options  fresh;
+    const dj::DCompressOptions  fresh;
     const std::vector<co_field> t = co_all_mutators();
-    dj::compress_options        all;
+    dj::DCompressOptions        all;
     std::size_t                 i = 0;
 
     for (i = 0; i < t.size(); ++i)
@@ -252,21 +252,21 @@ tests_compress_options_diff_is_symmetric
 */
 bool tests_compress_options_diff_is_symmetric()
 {
-    const dj::compress_options  fresh;
+    const dj::DCompressOptions  fresh;
     const std::vector<co_field> t = co_all_mutators();
     std::size_t                 i = 0;
 
     // every single-field change reads the same both ways
     for (i = 0; i < t.size(); ++i)
     {
-        const dj::compress_options moved = co_mutated(i);
+        const dj::DCompressOptions moved = co_mutated(i);
 
         D_CO_CHECK(dt::describe_compress_option_diff(fresh, moved) ==
                    dt::describe_compress_option_diff(moved, fresh));
     }
 
     // and so does the maximal one
-    dj::compress_options all;
+    dj::DCompressOptions all;
 
     for (i = 0; i < t.size(); ++i)
     {
@@ -289,13 +289,13 @@ tests_compress_options_diff_from_default_matches
 */
 bool tests_compress_options_diff_from_default_matches()
 {
-    const dj::compress_options  fresh;
+    const dj::DCompressOptions  fresh;
     const std::vector<co_field> t = co_all_mutators();
     std::size_t                 i = 0;
 
     for (i = 0; i < t.size(); ++i)
     {
-        const dj::compress_options moved = co_mutated(i);
+        const dj::DCompressOptions moved = co_mutated(i);
 
         D_CO_CHECK(dt::describe_compress_diff_from_default(moved) ==
                    dt::describe_compress_option_diff(moved, fresh));
@@ -304,7 +304,7 @@ bool tests_compress_options_diff_from_default_matches()
     }
 
     // and for a multi-field set
-    dj::compress_options many;
+    dj::DCompressOptions many;
 
     many.level        = 4;
     many.bzip2.verbosity = 2;
@@ -328,7 +328,7 @@ tests_compress_options_diff_from_default_empty
 */
 bool tests_compress_options_diff_from_default_empty()
 {
-    const dj::compress_options a;
+    const dj::DCompressOptions a;
 
     D_CO_CHECK(dt::describe_compress_diff_from_default(a).empty());
     D_CO_CHECK(dt::describe_compress_diff_from_default(
@@ -338,7 +338,7 @@ bool tests_compress_options_diff_from_default_empty()
     D_CO_CHECK(dt::describe_compress_diff_from_default(a).empty() ==
                dt::compress_options_are_default(a));
 
-    dj::compress_options moved;
+    dj::DCompressOptions moved;
 
     moved.lzma.threads = 4u;
 

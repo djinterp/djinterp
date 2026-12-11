@@ -41,7 +41,7 @@ bool tests_dispatch_compress_routing()
     bool ok = true;
     dj::reset_codec_hooks();
 
-    dj::compress_options co; co.level = 5;
+    dj::DCompressOptions co; co.level = 5;
     dj::byte_blob in = "X", out;
 
     #define TP_C(_enum, _id)                                                   \
@@ -72,7 +72,7 @@ bool tests_dispatch_compress_opt_payload()
     bool ok = true;
     dj::reset_codec_hooks();
 
-    dj::compress_options co; co.level = 42;
+    dj::DCompressOptions co; co.level = 42;
     dj::byte_blob in = "PAYLOAD", out;
 
     dj::status s = dt::internal::pack_compress_helper(
@@ -90,7 +90,7 @@ bool tests_dispatch_compress_default()
     bool ok = true;
     dj::reset_codec_hooks();
 
-    dj::compress_options co;
+    dj::DCompressOptions co;
     dj::byte_blob in = "X", out;
 
     dj::status s = dt::internal::pack_compress_helper(
@@ -107,8 +107,8 @@ bool tests_dispatch_archive_routing()
     bool ok = true;
     dj::reset_format_hooks();
 
-    dj::archive_options ao;
-    dj::entry           e; e.name = "foo"; e.data = "data";
+    dj::DArchiveOptions ao;
+    dj::DArchiveEntry           e; e.name = "foo"; e.data = "data";
     e.is_directory = false;
     dj::entry_list      items; items.push_back(e);
     dj::byte_blob     out;
@@ -138,8 +138,8 @@ bool tests_dispatch_archive_items()
     bool ok = true;
     dj::reset_format_hooks();
 
-    dj::archive_options ao;
-    dj::entry           e;  e.name = "the_report.html"; e.data = "bytes";
+    dj::DArchiveOptions ao;
+    dj::DArchiveEntry           e;  e.name = "the_report.html"; e.data = "bytes";
     dj::entry_list      items; items.push_back(e);
     dj::byte_blob     out;
 
@@ -158,7 +158,7 @@ bool tests_dispatch_archive_default()
     bool ok = true;
     dj::reset_format_hooks();
 
-    dj::archive_options ao;
+    dj::DArchiveOptions ao;
     dj::entry_list      items;
     dj::byte_blob     out;
 

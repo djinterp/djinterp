@@ -26,7 +26,7 @@ tests_archive_options_default_is_pristine
 */
 bool tests_archive_options_default_is_pristine()
 {
-    const dj::archive_options a;
+    const dj::DArchiveOptions a;
 
     D_AO_CHECK(dt::options_are_default(a));
     D_AO_CHECK(dt::options_are_default(dt::default_archive_options()));
@@ -69,7 +69,7 @@ tests_archive_options_default_returns_fresh_value
 */
 bool tests_archive_options_default_returns_fresh_value()
 {
-    dj::archive_options first = dt::default_archive_options();
+    dj::DArchiveOptions first = dt::default_archive_options();
 
     D_AO_CHECK(dt::options_are_default(first));
 
@@ -81,7 +81,7 @@ bool tests_archive_options_default_returns_fresh_value()
     D_AO_CHECK(!dt::options_are_default(first));
     D_AO_CHECK(!dt::codec_is_default(first));
 
-    const dj::archive_options second = dt::default_archive_options();
+    const dj::DArchiveOptions second = dt::default_archive_options();
 
     D_AO_CHECK(dt::options_are_default(second));
     D_AO_CHECK(dt::codec_is_default(second));
@@ -103,13 +103,13 @@ tests_archive_options_are_default_rejects_all
 */
 bool tests_archive_options_are_default_rejects_all()
 {
-    const dj::archive_options   fresh;
+    const dj::DArchiveOptions   fresh;
     const std::vector<ao_field> t = ao_all_mutators();
     std::size_t                 i = 0;
 
     for (i = 0; i < t.size(); ++i)
     {
-        const dj::archive_options moved = ao_mutated(i);
+        const dj::DArchiveOptions moved = ao_mutated(i);
 
         if (dt::options_are_default(moved))
         {
@@ -124,7 +124,7 @@ bool tests_archive_options_are_default_rejects_all()
     }
 
     // wholesale reset restores the verdict
-    dj::archive_options all;
+    dj::DArchiveOptions all;
 
     for (i = 0; i < t.size(); ++i)
     {
@@ -132,7 +132,7 @@ bool tests_archive_options_are_default_rejects_all()
     }
 
     D_AO_CHECK(!dt::options_are_default(all));
-    all = dj::archive_options();
+    all = dj::DArchiveOptions();
     D_AO_CHECK(dt::options_are_default(all));
 
     return true;
@@ -149,7 +149,7 @@ tests_archive_options_codec_default_tracks
 bool tests_archive_options_codec_default_tracks()
 {
     const std::vector<ao_field> t = ao_all_mutators();
-    dj::archive_options         container;
+    dj::DArchiveOptions         container;
     std::size_t                 i = 0;
 
     for (i = 0; i < t.size(); ++i)
@@ -162,7 +162,7 @@ bool tests_archive_options_codec_default_tracks()
         }
 
         // a non-codec change must not disturb the codec predicate
-        const dj::archive_options moved = ao_mutated(i);
+        const dj::DArchiveOptions moved = ao_mutated(i);
 
         if (!dt::codec_is_default(moved))
         {
@@ -180,7 +180,7 @@ bool tests_archive_options_codec_default_tracks()
     D_AO_CHECK(!dt::options_are_default(container));
     D_AO_CHECK(dt::codec_is_default(container));
     D_AO_CHECK(dt::compress_options_equal(container.codec,
-                                          dj::compress_options()));
+                                          dj::DCompressOptions()));
 
     return true;
 }
@@ -200,7 +200,7 @@ bool tests_archive_options_codec_default_rejects()
 
     for (i = 0; i < c.size(); ++i)
     {
-        dj::archive_options moved;
+        dj::DArchiveOptions moved;
 
         c[i].apply(moved.codec);
 
@@ -215,11 +215,11 @@ bool tests_archive_options_codec_default_rejects()
         // the predicate is exactly the compress comparison
         D_AO_CHECK(dt::codec_is_default(moved) ==
                    dt::compress_options_equal(moved.codec,
-                                              dj::compress_options()));
+                                              dj::DCompressOptions()));
     }
 
     // codec.level too
-    dj::archive_options lv;
+    dj::DArchiveOptions lv;
 
     lv.codec.level = 9;
     D_AO_CHECK(!dt::codec_is_default(lv));

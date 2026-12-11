@@ -80,7 +80,7 @@ TABLE OF CONTENTS
 #include <vector>      // std::vector
 // djinterp
 #include "../../../../cpp/djinterp.hpp"                       // framework root
-#include "../../../../cpp/util/output/output_packaging.hpp"   // output_config
+#include "../../../../cpp/util/output/output_packaging.hpp"   // DOutputConfig
 #include "../../../../cpp/util/document/document_bundle.hpp"  // DDocumentBundle
 #include "../../../../cpp/util/document/document_format.hpp"  // DDocumentFormat
 #include "../../../../cpp/util/archive/archive.hpp"           // format_id
@@ -286,7 +286,7 @@ to_format_id(
  */
 D_NODISCARD
 inline
-output_config
+DOutputConfig
 to_output_config(
     DTestOutputPack    _pack,
     DTestCompressor    _codec,
@@ -294,7 +294,7 @@ to_output_config(
     const std::string& _archive_name = std::string("report")
 )
 {
-    output_config cfg{};
+    DOutputConfig cfg{};
 
     cfg.pack         = to_pack_mode(_pack);
     cfg.codec        = to_codec_id(_codec);
@@ -385,19 +385,19 @@ emit_report_to_disk(
     DTestOutputPack           _pack,
     DTestCompressor           _codec,
     DTestArchiveFormat        _format,
-    disk_output_sink::path_fn _path
+    DDiskOutputSink::path_fn  _path
 )
 {
     const DDocumentBundle bundle = bundle_report(_base_name,
                                                  _documents);
-    const output_config   cfg    = to_output_config(_pack,
+    const DOutputConfig   cfg    = to_output_config(_pack,
                                                     _codec,
                                                     _format,
                                                     _base_name);
 
     return write_to_disk(bundle,
                          cfg,
-                         static_cast<disk_output_sink::path_fn&&>(_path));
+                         static_cast<DDiskOutputSink::path_fn&&>(_path));
 }
 
 /**
@@ -429,11 +429,11 @@ emit_report_to_buffer(
 {
     const DDocumentBundle bundle = bundle_report(_base_name,
                                                  _documents);
-    const output_config   cfg    = to_output_config(_pack,
+    const DOutputConfig   cfg    = to_output_config(_pack,
                                                     _codec,
                                                     _format,
                                                     _base_name);
-    buffer_output_sink    sink(_out);
+    DBufferOutputSink    sink(_out);
 
     return write(bundle,
                  cfg,

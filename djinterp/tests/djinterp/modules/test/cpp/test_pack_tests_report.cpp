@@ -74,7 +74,7 @@ bool tests_report_compress()
     dt::DTestOptionSet o = dt::default_test_options();
     tp_set_pack(o, dt::DTestOutputPack::compress);
     tp_set_compressor(o, dt::DTestCompressor::zstd);
-    dj::compress_options co; co.level = 9;
+    dj::DCompressOptions co; co.level = 9;
     tp_set_compress_opts(o, co);
 
     dj::byte_blob report = "RPT", out;

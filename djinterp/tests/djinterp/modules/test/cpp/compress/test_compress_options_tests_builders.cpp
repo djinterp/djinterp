@@ -24,8 +24,8 @@ tests_compress_options_level_builder_scope
 */
 bool tests_compress_options_level_builder_scope()
 {
-    const dj::compress_options fresh;
-    const dj::compress_options o = dt::compress_level_options(6);
+    const dj::DCompressOptions fresh;
+    const dj::DCompressOptions o = dt::compress_level_options(6);
 
     D_CO_CHECK(o.level == 6);
     D_CO_CHECK(!dt::compress_options_are_default(o));
@@ -65,7 +65,7 @@ bool tests_compress_options_level_builder_any_value()
     D_CO_CHECK(dt::compress_level_options(-7).level == -7);
 
     // unset IS the default effort, so that set is pristine and its diff empty
-    const dj::compress_options at_default =
+    const dj::DCompressOptions at_default =
         dt::compress_level_options(D_COMPRESS_KNOB_UNSET);
 
     D_CO_CHECK(dt::compress_options_are_default(at_default));
@@ -96,8 +96,8 @@ tests_compress_options_deflate_builder_scope
 */
 bool tests_compress_options_deflate_builder_scope()
 {
-    const dj::compress_options fresh;
-    const dj::compress_options o =
+    const dj::DCompressOptions fresh;
+    const dj::DCompressOptions o =
         dt::deflate_tuned_options(15, 8, dj::deflate_strategy_filtered);
 
     D_CO_CHECK(o.level == fresh.level);
@@ -140,17 +140,17 @@ tests_compress_options_deflate_builder_args
 */
 bool tests_compress_options_deflate_builder_args()
 {
-    const dj::compress_options fresh;
+    const dj::DCompressOptions fresh;
     const dj::DDeflateStrategy alt = dj::deflate_strategy_filtered;
 
-    const dj::compress_options o = dt::deflate_tuned_options(15, 8, alt);
+    const dj::DCompressOptions o = dt::deflate_tuned_options(15, 8, alt);
 
     D_CO_CHECK(o.deflate.window_bits == 15);
     D_CO_CHECK(o.deflate.mem_level == 8);
     D_CO_CHECK(o.deflate.strategy == alt);
 
     // the two integer knobs do not cross over
-    const dj::compress_options swapped =
+    const dj::DCompressOptions swapped =
         dt::deflate_tuned_options(8, 15, alt);
 
     D_CO_CHECK(swapped.deflate.window_bits == 8);
@@ -162,7 +162,7 @@ bool tests_compress_options_deflate_builder_args()
                -15);
 
     // handing back the defaults produces a pristine set
-    dj::compress_options same =
+    dj::DCompressOptions same =
         dt::deflate_tuned_options(fresh.deflate.window_bits,
                                   fresh.deflate.mem_level,
                                   alt);
@@ -185,8 +185,8 @@ tests_compress_options_zstd_builder_scope
 */
 bool tests_compress_options_zstd_builder_scope()
 {
-    const dj::compress_options fresh;
-    const dj::compress_options o = dt::zstd_level_options(19);
+    const dj::DCompressOptions fresh;
+    const dj::DCompressOptions o = dt::zstd_level_options(19);
 
     D_CO_CHECK(o.zstd.level == 19);
     D_CO_CHECK(dt::describe_compress_diff_from_default(o) == "zstd.level");
@@ -221,8 +221,8 @@ tests_compress_options_zstd_vs_generic_level
 */
 bool tests_compress_options_zstd_vs_generic_level()
 {
-    const dj::compress_options generic = dt::compress_level_options(9);
-    const dj::compress_options zstd    = dt::zstd_level_options(9);
+    const dj::DCompressOptions generic = dt::compress_level_options(9);
+    const dj::DCompressOptions zstd    = dt::zstd_level_options(9);
 
     D_CO_CHECK(!dt::compress_options_equal(generic, zstd));
     D_CO_CHECK(dt::describe_compress_diff_from_default(generic) == "level");
@@ -233,13 +233,13 @@ bool tests_compress_options_zstd_vs_generic_level()
     D_CO_CHECK(zstd.level != 9);
 
     // the two are visible to different comparators
-    const dj::compress_options fresh;
+    const dj::DCompressOptions fresh;
 
     D_CO_CHECK(dt::zstd_options_equal(fresh.zstd, generic.zstd));
     D_CO_CHECK(!dt::zstd_options_equal(fresh.zstd, zstd.zstd));
 
     // a set carrying both names both fields
-    dj::compress_options both = dt::compress_level_options(9);
+    dj::DCompressOptions both = dt::compress_level_options(9);
 
     both.zstd.level = 9;
 

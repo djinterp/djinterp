@@ -24,22 +24,22 @@ tests_archive_options_diff_empty_when_equal
 */
 bool tests_archive_options_diff_empty_when_equal()
 {
-    const dj::archive_options   a;
-    const dj::archive_options   b;
+    const dj::DArchiveOptions   a;
+    const dj::DArchiveOptions   b;
     const std::vector<ao_field> t = ao_all_mutators();
     std::size_t                 i = 0;
 
     D_AO_CHECK(dt::describe_option_diff(a, a).empty());
     D_AO_CHECK(dt::describe_option_diff(a, b).empty());
 
-    dj::archive_options all;
+    dj::DArchiveOptions all;
 
     for (i = 0; i < t.size(); ++i)
     {
         t[i].apply(all);
     }
 
-    const dj::archive_options copy = all;
+    const dj::DArchiveOptions copy = all;
 
     D_AO_CHECK(dt::describe_option_diff(all, copy).empty());
     D_AO_CHECK(dt::archive_options_equal(all, copy));
@@ -57,13 +57,13 @@ tests_archive_options_diff_names_every_field
 */
 bool tests_archive_options_diff_names_every_field()
 {
-    const dj::archive_options   fresh;
+    const dj::DArchiveOptions   fresh;
     const std::vector<ao_field> t = ao_all_mutators();
     std::size_t                 i = 0;
 
     for (i = 0; i < t.size(); ++i)
     {
-        const dj::archive_options      moved = ao_mutated(i);
+        const dj::DArchiveOptions      moved = ao_mutated(i);
         const std::string              d =
             dt::describe_option_diff(fresh, moved);
         const std::vector<std::string> parts = ao_split_csv(d);
@@ -92,13 +92,13 @@ tests_archive_options_diff_codec_is_block_granular
 */
 bool tests_archive_options_diff_codec_is_block_granular()
 {
-    const dj::archive_options         fresh;
+    const dj::DArchiveOptions         fresh;
     const std::vector<ao_codec_field> c = ao_codec_fields();
     std::size_t                       i = 0;
 
     for (i = 0; i < c.size(); ++i)
     {
-        dj::archive_options moved;
+        dj::DArchiveOptions moved;
 
         c[i].apply(moved.codec);
 
@@ -117,8 +117,8 @@ bool tests_archive_options_diff_codec_is_block_granular()
     }
 
     // two different zstd knobs both report "codec.zstd"
-    dj::archive_options z1;
-    dj::archive_options z2;
+    dj::DArchiveOptions z1;
+    dj::DArchiveOptions z2;
 
     z1.codec.zstd.window_log = 21;
     z2.codec.zstd.workers    = 4;
@@ -127,7 +127,7 @@ bool tests_archive_options_diff_codec_is_block_granular()
     D_AO_CHECK(dt::describe_option_diff(fresh, z2) == "codec.zstd");
 
     // and a set moving both still names the block once
-    dj::archive_options both;
+    dj::DArchiveOptions both;
 
     both.codec.zstd.window_log = 21;
     both.codec.zstd.workers    = 4;
@@ -153,10 +153,10 @@ tests_archive_options_diff_codec_level_is_named
 */
 bool tests_archive_options_diff_codec_level_is_named()
 {
-    const dj::archive_options fresh;
+    const dj::DArchiveOptions fresh;
 
-    dj::archive_options cl;
-    dj::archive_options al;
+    dj::DArchiveOptions cl;
+    dj::DArchiveOptions al;
 
     cl.codec.level = 9;
     al.level       = 9;
@@ -170,7 +170,7 @@ bool tests_archive_options_diff_codec_level_is_named()
                dt::describe_option_diff(fresh, al));
 
     // both at once, in declaration order (archive level first)
-    dj::archive_options both;
+    dj::DArchiveOptions both;
 
     both.level       = 9;
     both.codec.level = 9;
@@ -197,8 +197,8 @@ tests_archive_options_diff_separator_and_order
 */
 bool tests_archive_options_diff_separator_and_order()
 {
-    const dj::archive_options fresh;
-    dj::archive_options       o;
+    const dj::DArchiveOptions fresh;
+    dj::DArchiveOptions       o;
 
     // assign in reverse declaration order
     o.rar.solid          = !fresh.rar.solid;
@@ -233,7 +233,7 @@ bool tests_archive_options_diff_separator_and_order()
     D_AO_CHECK(!ao_contains(d, "  "));
 
     // two fields produce exactly one separator
-    dj::archive_options two;
+    dj::DArchiveOptions two;
 
     two.level      = 1;
     two.rar.solid  = true;
@@ -253,9 +253,9 @@ tests_archive_options_diff_lists_all_fields_at_once
 */
 bool tests_archive_options_diff_lists_all_fields_at_once()
 {
-    const dj::archive_options   fresh;
+    const dj::DArchiveOptions   fresh;
     const std::vector<ao_field> t = ao_all_mutators();
-    dj::archive_options         all;
+    dj::DArchiveOptions         all;
     std::size_t                 i = 0;
 
     for (i = 0; i < t.size(); ++i)
@@ -294,19 +294,19 @@ tests_archive_options_diff_is_symmetric
 */
 bool tests_archive_options_diff_is_symmetric()
 {
-    const dj::archive_options   fresh;
+    const dj::DArchiveOptions   fresh;
     const std::vector<ao_field> t = ao_all_mutators();
     std::size_t                 i = 0;
 
     for (i = 0; i < t.size(); ++i)
     {
-        const dj::archive_options moved = ao_mutated(i);
+        const dj::DArchiveOptions moved = ao_mutated(i);
 
         D_AO_CHECK(dt::describe_option_diff(fresh, moved) ==
                    dt::describe_option_diff(moved, fresh));
     }
 
-    dj::archive_options all;
+    dj::DArchiveOptions all;
 
     for (i = 0; i < t.size(); ++i)
     {
@@ -330,13 +330,13 @@ tests_archive_options_diff_from_default_matches
 */
 bool tests_archive_options_diff_from_default_matches()
 {
-    const dj::archive_options   fresh;
+    const dj::DArchiveOptions   fresh;
     const std::vector<ao_field> t = ao_all_mutators();
     std::size_t                 i = 0;
 
     for (i = 0; i < t.size(); ++i)
     {
-        const dj::archive_options moved = ao_mutated(i);
+        const dj::DArchiveOptions moved = ao_mutated(i);
 
         D_AO_CHECK(dt::describe_diff_from_default(moved) ==
                    dt::describe_option_diff(moved, fresh));
@@ -367,13 +367,13 @@ tests_archive_options_diff_delegates
 */
 bool tests_archive_options_diff_delegates()
 {
-    const dj::archive_options         fresh;
+    const dj::DArchiveOptions         fresh;
     const std::vector<ao_codec_field> c = ao_codec_fields();
     std::size_t                       i = 0;
 
     for (i = 0; i < c.size(); ++i)
     {
-        dj::archive_options moved;
+        dj::DArchiveOptions moved;
 
         c[i].apply(moved.codec);
 
@@ -402,7 +402,7 @@ bool tests_archive_options_diff_delegates()
 
     // codec.level is the one field both views name the same way, modulo the
     // archive view's qualifier
-    dj::archive_options lv;
+    dj::DArchiveOptions lv;
 
     lv.codec.level = 9;
 

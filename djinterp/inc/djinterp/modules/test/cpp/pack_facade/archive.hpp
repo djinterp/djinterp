@@ -81,7 +81,7 @@ TABLE OF CONTENTS
 // djinterp (in angle brackets, so the double does not depend on where it is;
 // the compress double beside it is reached by its own name)
 #include <djinterp/cpp/djinterp.hpp>                       // framework root
-#include <djinterp/cpp/util/archive/archive_options.hpp>  // archive_options
+#include <djinterp/cpp/util/archive/archive_options.hpp>  // DArchiveOptions
 #include "compress.hpp"                                    // byte_blob, status
 
 NS_DJINTERP
@@ -95,12 +95,12 @@ NS_DJINTERP
 //   struct: one member of an archive. The recorder reads only name, data and
 // is_directory; production's other fields are carried so the surface matches
 // and callers compile unchanged.
-struct entry
+struct DArchiveEntry
 {
     /**
      * @brief Makes an empty entry: a file, with the default mode and time.
      */
-    entry()
+    DArchiveEntry()
         : is_directory(false),
           mode(0),
           mtime(0)
@@ -115,7 +115,7 @@ struct entry
 
 // entry_list
 //   type: archive entries, in order.
-typedef std::vector<entry> entry_list;
+typedef std::vector<DArchiveEntry> entry_list;
 
 
 //==============================================================================
@@ -361,7 +361,7 @@ status
 try_archive(
     const entry_list&      _items,
     byte_blob&             _out,
-    const archive_options& _opt = archive_options()
+    const DArchiveOptions& _opt = DArchiveOptions()
 )
 {
     const status       s = fmt_stat<Format>();
@@ -539,9 +539,9 @@ NS_INTERNAL
     status
     archive_create(
         format_id              _format,
-        const entry*           _items,
+        const DArchiveEntry*           _items,
         std::size_t            _count,
-        const archive_options& _opt,
+        const DArchiveOptions& _opt,
         byte_blob&             _out
     )
     {
@@ -633,7 +633,7 @@ NS_INTERNAL
         }
 
         {
-            entry e = entry();
+            DArchiveEntry e = DArchiveEntry();
 
             e.name = format_id_label(_format);
             e.data = ( _in ? byte_blob(_in,

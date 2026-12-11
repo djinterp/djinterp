@@ -176,7 +176,7 @@ std::size_t co_bump_size(
 
 // co_mutator_fn
 //   type: moves exactly one field of an option set.
-typedef void (*co_mutator_fn)(dj::compress_options&);
+typedef void (*co_mutator_fn)(dj::DCompressOptions&);
 
 // co_field
 //   struct: one row of the field table - the diff label the module must emit
@@ -200,123 +200,123 @@ struct co_field
 };
 
 // - the fifty mutators ----------------------------------------------------
-//   One per field of compress_options, named after the field it moves.
+//   One per field of DCompressOptions, named after the field it moves.
 
-inline void co_m_level(dj::compress_options& o) { o.level = co_bump(o.level); }
+inline void co_m_level(dj::DCompressOptions& o) { o.level = co_bump(o.level); }
 
 // deflate (3)
-inline void co_m_deflate_window_bits(dj::compress_options& o)
+inline void co_m_deflate_window_bits(dj::DCompressOptions& o)
     { o.deflate.window_bits = co_bump(o.deflate.window_bits); }
-inline void co_m_deflate_mem_level(dj::compress_options& o)
+inline void co_m_deflate_mem_level(dj::DCompressOptions& o)
     { o.deflate.mem_level = co_bump(o.deflate.mem_level); }
-inline void co_m_deflate_strategy(dj::compress_options& o)
+inline void co_m_deflate_strategy(dj::DCompressOptions& o)
     { o.deflate.strategy = co_bump(o.deflate.strategy); }
 
 // bzip2 (4)
-inline void co_m_bzip2_block_size(dj::compress_options& o)
+inline void co_m_bzip2_block_size(dj::DCompressOptions& o)
     { o.bzip2.block_size_100k = co_bump(o.bzip2.block_size_100k); }
-inline void co_m_bzip2_work_factor(dj::compress_options& o)
+inline void co_m_bzip2_work_factor(dj::DCompressOptions& o)
     { o.bzip2.work_factor = co_bump(o.bzip2.work_factor); }
-inline void co_m_bzip2_verbosity(dj::compress_options& o)
+inline void co_m_bzip2_verbosity(dj::DCompressOptions& o)
     { o.bzip2.verbosity = co_bump(o.bzip2.verbosity); }
-inline void co_m_bzip2_small_decompress(dj::compress_options& o)
+inline void co_m_bzip2_small_decompress(dj::DCompressOptions& o)
     { o.bzip2.small_decompress = !o.bzip2.small_decompress; }
 
 // lzma (11)
-inline void co_m_lzma_extreme(dj::compress_options& o)
+inline void co_m_lzma_extreme(dj::DCompressOptions& o)
     { o.lzma.extreme = !o.lzma.extreme; }
-inline void co_m_lzma_check(dj::compress_options& o)
+inline void co_m_lzma_check(dj::DCompressOptions& o)
     { o.lzma.check = co_bump(o.lzma.check); }
-inline void co_m_lzma_dict_size(dj::compress_options& o)
+inline void co_m_lzma_dict_size(dj::DCompressOptions& o)
     { o.lzma.dict_size = co_bump_size(o.lzma.dict_size); }
-inline void co_m_lzma_lc(dj::compress_options& o)
+inline void co_m_lzma_lc(dj::DCompressOptions& o)
     { o.lzma.lc = co_bump(o.lzma.lc); }
-inline void co_m_lzma_lp(dj::compress_options& o)
+inline void co_m_lzma_lp(dj::DCompressOptions& o)
     { o.lzma.lp = co_bump(o.lzma.lp); }
-inline void co_m_lzma_pb(dj::compress_options& o)
+inline void co_m_lzma_pb(dj::DCompressOptions& o)
     { o.lzma.pb = co_bump(o.lzma.pb); }
-inline void co_m_lzma_mode(dj::compress_options& o)
+inline void co_m_lzma_mode(dj::DCompressOptions& o)
     { o.lzma.mode = co_bump(o.lzma.mode); }
-inline void co_m_lzma_nice_len(dj::compress_options& o)
+inline void co_m_lzma_nice_len(dj::DCompressOptions& o)
     { o.lzma.nice_len = co_bump(o.lzma.nice_len); }
-inline void co_m_lzma_mf(dj::compress_options& o)
+inline void co_m_lzma_mf(dj::DCompressOptions& o)
     { o.lzma.mf = co_bump(o.lzma.mf); }
-inline void co_m_lzma_depth(dj::compress_options& o)
+inline void co_m_lzma_depth(dj::DCompressOptions& o)
     { o.lzma.depth = co_bump(o.lzma.depth); }
-inline void co_m_lzma_threads(dj::compress_options& o)
+inline void co_m_lzma_threads(dj::DCompressOptions& o)
     { o.lzma.threads = (o.lzma.threads + 1u); }
 
 // zstd (19)
-inline void co_m_zstd_level(dj::compress_options& o)
+inline void co_m_zstd_level(dj::DCompressOptions& o)
     { o.zstd.level = co_bump(o.zstd.level); }
-inline void co_m_zstd_window_log(dj::compress_options& o)
+inline void co_m_zstd_window_log(dj::DCompressOptions& o)
     { o.zstd.window_log = co_bump(o.zstd.window_log); }
-inline void co_m_zstd_hash_log(dj::compress_options& o)
+inline void co_m_zstd_hash_log(dj::DCompressOptions& o)
     { o.zstd.hash_log = co_bump(o.zstd.hash_log); }
-inline void co_m_zstd_chain_log(dj::compress_options& o)
+inline void co_m_zstd_chain_log(dj::DCompressOptions& o)
     { o.zstd.chain_log = co_bump(o.zstd.chain_log); }
-inline void co_m_zstd_search_log(dj::compress_options& o)
+inline void co_m_zstd_search_log(dj::DCompressOptions& o)
     { o.zstd.search_log = co_bump(o.zstd.search_log); }
-inline void co_m_zstd_min_match(dj::compress_options& o)
+inline void co_m_zstd_min_match(dj::DCompressOptions& o)
     { o.zstd.min_match = co_bump(o.zstd.min_match); }
-inline void co_m_zstd_target_length(dj::compress_options& o)
+inline void co_m_zstd_target_length(dj::DCompressOptions& o)
     { o.zstd.target_length = co_bump(o.zstd.target_length); }
-inline void co_m_zstd_strategy(dj::compress_options& o)
+inline void co_m_zstd_strategy(dj::DCompressOptions& o)
     { o.zstd.strategy = co_bump(o.zstd.strategy); }
-inline void co_m_zstd_ldm(dj::compress_options& o)
+inline void co_m_zstd_ldm(dj::DCompressOptions& o)
     { o.zstd.long_distance_matching = !o.zstd.long_distance_matching; }
-inline void co_m_zstd_ldm_hash_log(dj::compress_options& o)
+inline void co_m_zstd_ldm_hash_log(dj::DCompressOptions& o)
     { o.zstd.ldm_hash_log = co_bump(o.zstd.ldm_hash_log); }
-inline void co_m_zstd_ldm_min_match(dj::compress_options& o)
+inline void co_m_zstd_ldm_min_match(dj::DCompressOptions& o)
     { o.zstd.ldm_min_match = co_bump(o.zstd.ldm_min_match); }
-inline void co_m_zstd_ldm_bucket(dj::compress_options& o)
+inline void co_m_zstd_ldm_bucket(dj::DCompressOptions& o)
     { o.zstd.ldm_bucket_size_log = co_bump(o.zstd.ldm_bucket_size_log); }
-inline void co_m_zstd_ldm_rate(dj::compress_options& o)
+inline void co_m_zstd_ldm_rate(dj::DCompressOptions& o)
     { o.zstd.ldm_hash_rate_log = co_bump(o.zstd.ldm_hash_rate_log); }
-inline void co_m_zstd_content_size(dj::compress_options& o)
+inline void co_m_zstd_content_size(dj::DCompressOptions& o)
     { o.zstd.content_size_flag = !o.zstd.content_size_flag; }
-inline void co_m_zstd_checksum(dj::compress_options& o)
+inline void co_m_zstd_checksum(dj::DCompressOptions& o)
     { o.zstd.checksum_flag = !o.zstd.checksum_flag; }
-inline void co_m_zstd_dict_id(dj::compress_options& o)
+inline void co_m_zstd_dict_id(dj::DCompressOptions& o)
     { o.zstd.dict_id_flag = !o.zstd.dict_id_flag; }
-inline void co_m_zstd_workers(dj::compress_options& o)
+inline void co_m_zstd_workers(dj::DCompressOptions& o)
     { o.zstd.workers = co_bump(o.zstd.workers); }
-inline void co_m_zstd_job_size(dj::compress_options& o)
+inline void co_m_zstd_job_size(dj::DCompressOptions& o)
     { o.zstd.job_size = co_bump_size(o.zstd.job_size); }
-inline void co_m_zstd_overlap_log(dj::compress_options& o)
+inline void co_m_zstd_overlap_log(dj::DCompressOptions& o)
     { o.zstd.overlap_log = co_bump(o.zstd.overlap_log); }
 
 // lz4 (7)
-inline void co_m_lz4_level(dj::compress_options& o)
+inline void co_m_lz4_level(dj::DCompressOptions& o)
     { o.lz4.level = co_bump(o.lz4.level); }
-inline void co_m_lz4_block_size(dj::compress_options& o)
+inline void co_m_lz4_block_size(dj::DCompressOptions& o)
     { o.lz4.block_size = co_bump(o.lz4.block_size); }
-inline void co_m_lz4_block_mode(dj::compress_options& o)
+inline void co_m_lz4_block_mode(dj::DCompressOptions& o)
     { o.lz4.block_mode = co_bump(o.lz4.block_mode); }
-inline void co_m_lz4_content_checksum(dj::compress_options& o)
+inline void co_m_lz4_content_checksum(dj::DCompressOptions& o)
     { o.lz4.content_checksum = !o.lz4.content_checksum; }
-inline void co_m_lz4_block_checksum(dj::compress_options& o)
+inline void co_m_lz4_block_checksum(dj::DCompressOptions& o)
     { o.lz4.block_checksum = !o.lz4.block_checksum; }
-inline void co_m_lz4_store_content_size(dj::compress_options& o)
+inline void co_m_lz4_store_content_size(dj::DCompressOptions& o)
     { o.lz4.store_content_size = !o.lz4.store_content_size; }
-inline void co_m_lz4_favor_dec_speed(dj::compress_options& o)
+inline void co_m_lz4_favor_dec_speed(dj::DCompressOptions& o)
     { o.lz4.favor_dec_speed = !o.lz4.favor_dec_speed; }
 
 // brotli (5)
-inline void co_m_brotli_quality(dj::compress_options& o)
+inline void co_m_brotli_quality(dj::DCompressOptions& o)
     { o.brotli.quality = co_bump(o.brotli.quality); }
-inline void co_m_brotli_window_bits(dj::compress_options& o)
+inline void co_m_brotli_window_bits(dj::DCompressOptions& o)
     { o.brotli.window_bits = co_bump(o.brotli.window_bits); }
-inline void co_m_brotli_block_bits(dj::compress_options& o)
+inline void co_m_brotli_block_bits(dj::DCompressOptions& o)
     { o.brotli.block_bits = co_bump(o.brotli.block_bits); }
-inline void co_m_brotli_mode(dj::compress_options& o)
+inline void co_m_brotli_mode(dj::DCompressOptions& o)
     { o.brotli.mode = co_bump(o.brotli.mode); }
-inline void co_m_brotli_large_window(dj::compress_options& o)
+inline void co_m_brotli_large_window(dj::DCompressOptions& o)
     { o.brotli.large_window = !o.brotli.large_window; }
 
 // co_all_mutators
 //   function: the complete field table - one row per field of
-// compress_options, in the order describe_compress_option_diff walks them.
+// DCompressOptions, in the order describe_compress_option_diff walks them.
 // The order matters: the diff test asserts the emitted list follows it.
 inline
 std::vector<co_field> co_all_mutators()
@@ -406,12 +406,12 @@ std::vector<co_field> co_all_mutators()
 // co_mutated
 //   function: a pristine option set with row _i of the table applied.
 inline
-dj::compress_options co_mutated(
+dj::DCompressOptions co_mutated(
     std::size_t _i
 )
 {
     const std::vector<co_field> t = co_all_mutators();
-    dj::compress_options        o;
+    dj::DCompressOptions        o;
 
     if (_i < t.size())
     {
@@ -428,8 +428,8 @@ dj::compress_options co_mutated(
 inline
 bool co_block_equal(
     const char*                 _block,
-    const dj::compress_options& _a,
-    const dj::compress_options& _b
+    const dj::DCompressOptions& _a,
+    const dj::DCompressOptions& _b
 )
 {
     const std::string b(_block);

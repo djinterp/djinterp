@@ -459,7 +459,7 @@ void rr_set_entries(
     int                  _zip_method
 )
 {
-    ::djinterp::archive_options a = dt::archive_opts(_o);
+    ::djinterp::DArchiveOptions a = dt::archive_opts(_o);
 
     a.store_only = _store_only;
 

@@ -24,7 +24,7 @@ tests_archive_make_entry_records_every_field
 */
 bool tests_archive_make_entry_records_every_field()
 {
-    const dj::entry e = dt::make_entry("path/to/file.txt",
+    const dj::DArchiveEntry e = dt::make_entry("path/to/file.txt",
                                        dj::byte_blob("contents"),
                                        false,
                                        0644u,
@@ -37,7 +37,7 @@ bool tests_archive_make_entry_records_every_field()
     D_TA_CHECK(e.mtime == 1700000000L);
 
     // a directory with an explicit mode and time
-    const dj::entry d = dt::make_entry("path/to/dir",
+    const dj::DArchiveEntry d = dt::make_entry("path/to/dir",
                                        dj::byte_blob(),
                                        true,
                                        0755u,
@@ -50,7 +50,7 @@ bool tests_archive_make_entry_records_every_field()
     D_TA_CHECK(d.data.empty());
 
     // the fields do not bleed into one another
-    const dj::entry z = dt::make_entry("", dj::byte_blob(), false, 0u, 0L);
+    const dj::DArchiveEntry z = dt::make_entry("", dj::byte_blob(), false, 0u, 0L);
 
     D_TA_CHECK(z.name.empty());
     D_TA_CHECK(z.data.empty());
@@ -59,7 +59,7 @@ bool tests_archive_make_entry_records_every_field()
     D_TA_CHECK(z.mtime == 0L);
 
     // a negative mtime (pre-epoch) is carried as given
-    const dj::entry old =
+    const dj::DArchiveEntry old =
         dt::make_entry("old", dj::byte_blob("x"), false, 0u, -100L);
 
     D_TA_CHECK(old.mtime == -100L);
@@ -77,7 +77,7 @@ tests_archive_make_file_entry_defaults
 */
 bool tests_archive_make_file_entry_defaults()
 {
-    const dj::entry e =
+    const dj::DArchiveEntry e =
         dt::make_file_entry("notes.md", dj::byte_blob("# title"));
 
     D_TA_CHECK(e.name == "notes.md");
@@ -87,7 +87,7 @@ bool tests_archive_make_file_entry_defaults()
     D_TA_CHECK(e.mtime == 0L);
 
     // it is exactly the fully specified form with those defaults
-    const dj::entry expected =
+    const dj::DArchiveEntry expected =
         dt::make_entry("notes.md", dj::byte_blob("# title"), false, 0u, 0L);
 
     D_TA_CHECK(e.name == expected.name);
@@ -97,7 +97,7 @@ bool tests_archive_make_file_entry_defaults()
     D_TA_CHECK(e.mtime == expected.mtime);
 
     // an empty payload is a legitimate file
-    const dj::entry empty = dt::make_file_entry("empty", dj::byte_blob());
+    const dj::DArchiveEntry empty = dt::make_file_entry("empty", dj::byte_blob());
 
     D_TA_CHECK(empty.data.empty());
     D_TA_CHECK(!empty.is_directory);
@@ -117,8 +117,8 @@ tests_archive_make_text_entry_matches_file_entry
 */
 bool tests_archive_make_text_entry_matches_file_entry()
 {
-    const dj::entry t = dt::make_text_entry("a.txt", "hello, world");
-    const dj::entry f =
+    const dj::DArchiveEntry t = dt::make_text_entry("a.txt", "hello, world");
+    const dj::DArchiveEntry f =
         dt::make_file_entry("a.txt", dj::byte_blob("hello, world"));
 
     D_TA_CHECK(t.name == f.name);
@@ -133,7 +133,7 @@ bool tests_archive_make_text_entry_matches_file_entry()
 
     // a std::string carrying a NUL is not truncated
     const std::string with_nul("a\0b", 3);
-    const dj::entry   n = dt::make_text_entry("n.bin", with_nul);
+    const dj::DArchiveEntry   n = dt::make_text_entry("n.bin", with_nul);
 
     D_TA_CHECK(n.data.size() == 3u);
     D_TA_CHECK(n.data == with_nul);
@@ -155,7 +155,7 @@ tests_archive_make_dir_entry_carries_no_data
 */
 bool tests_archive_make_dir_entry_carries_no_data()
 {
-    const dj::entry d = dt::make_dir_entry("sub/dir");
+    const dj::DArchiveEntry d = dt::make_dir_entry("sub/dir");
 
     D_TA_CHECK(d.name == "sub/dir");
     D_TA_CHECK(d.is_directory);
@@ -164,7 +164,7 @@ bool tests_archive_make_dir_entry_carries_no_data()
     D_TA_CHECK(d.mtime == 0L);
 
     // the name is not normalised at construction time
-    const dj::entry slashed = dt::make_dir_entry("sub/dir/");
+    const dj::DArchiveEntry slashed = dt::make_dir_entry("sub/dir/");
 
     D_TA_CHECK(slashed.name == "sub/dir/");
     D_TA_CHECK(slashed.is_directory);
@@ -187,7 +187,7 @@ tests_archive_entries_carry_binary_payloads
 bool tests_archive_entries_carry_binary_payloads()
 {
     const dj::byte_blob nuls("a\0b\0c", 5);
-    const dj::entry       e = dt::make_file_entry("blob.bin", nuls);
+    const dj::DArchiveEntry       e = dt::make_file_entry("blob.bin", nuls);
 
     D_TA_CHECK(e.data.size() == 5u);
     D_TA_CHECK(e.data == nuls);
@@ -202,7 +202,7 @@ bool tests_archive_entries_carry_binary_payloads()
     high.push_back(static_cast<char>(0x00u));
     high.push_back(static_cast<char>(0x7Fu));
 
-    const dj::entry h = dt::make_file_entry("high.bin", high);
+    const dj::DArchiveEntry h = dt::make_file_entry("high.bin", high);
 
     D_TA_CHECK(h.data.size() == 4u);
     D_TA_CHECK(static_cast<unsigned char>(h.data[0]) == 0xFFu);
@@ -211,7 +211,7 @@ bool tests_archive_entries_carry_binary_payloads()
 
     // a payload that is entirely NULs still has its length
     const dj::byte_blob allnul(16u, static_cast<char>(0));
-    const dj::entry       a = dt::make_file_entry("z.bin", allnul);
+    const dj::DArchiveEntry       a = dt::make_file_entry("z.bin", allnul);
 
     D_TA_CHECK(a.data.size() == 16u);
     D_TA_CHECK(a.data == allnul);
@@ -235,8 +235,8 @@ tests_archive_entries_are_independent_values
 */
 bool tests_archive_entries_are_independent_values()
 {
-    dj::entry a = dt::make_text_entry("same.txt", "payload");
-    dj::entry b = dt::make_text_entry("same.txt", "payload");
+    dj::DArchiveEntry a = dt::make_text_entry("same.txt", "payload");
+    dj::DArchiveEntry b = dt::make_text_entry("same.txt", "payload");
 
     D_TA_CHECK(a.data == b.data);
 
@@ -249,8 +249,8 @@ bool tests_archive_entries_are_independent_values()
     D_TA_CHECK(a.data != b.data);
 
     // a copy is independent of its source
-    const dj::entry src  = dt::make_text_entry("src", "original");
-    dj::entry       copy = src;
+    const dj::DArchiveEntry src  = dt::make_text_entry("src", "original");
+    dj::DArchiveEntry       copy = src;
 
     copy.data = "changed";
     copy.is_directory = true;
@@ -260,7 +260,7 @@ bool tests_archive_entries_are_independent_values()
 
     // a list holds copies
     dj::entry_list items;
-    dj::entry      pushed = dt::make_text_entry("pushed", "v1");
+    dj::DArchiveEntry      pushed = dt::make_text_entry("pushed", "v1");
 
     items.push_back(pushed);
     pushed.data = "v2";

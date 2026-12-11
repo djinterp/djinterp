@@ -24,8 +24,8 @@ tests_archive_options_store_only_builder
 */
 bool tests_archive_options_store_only_builder()
 {
-    const dj::archive_options fresh;
-    const dj::archive_options o = dt::store_only_options();
+    const dj::DArchiveOptions fresh;
+    const dj::DArchiveOptions o = dt::store_only_options();
 
     D_AO_CHECK(o.store_only);
     D_AO_CHECK(!dt::options_are_default(o));
@@ -61,8 +61,8 @@ tests_archive_options_level_builder
 */
 bool tests_archive_options_level_builder()
 {
-    const dj::archive_options fresh;
-    const dj::archive_options o = dt::level_options(6);
+    const dj::DArchiveOptions fresh;
+    const dj::DArchiveOptions o = dt::level_options(6);
 
     D_AO_CHECK(o.level == 6);
     D_AO_CHECK(dt::describe_diff_from_default(o) == "level");
@@ -77,7 +77,7 @@ bool tests_archive_options_level_builder()
 
     // unset IS the default, so that set is pristine; -1 is a value like any
     // other and moves the field
-    const dj::archive_options at_default =
+    const dj::DArchiveOptions at_default =
         dt::level_options(dj::archive_knob_unset);
 
     D_AO_CHECK(dt::options_are_default(at_default));
@@ -101,8 +101,8 @@ tests_archive_options_codec_level_builder
 */
 bool tests_archive_options_codec_level_builder()
 {
-    const dj::archive_options fresh;
-    const dj::archive_options o = dt::codec_level_options(19);
+    const dj::DArchiveOptions fresh;
+    const dj::DArchiveOptions o = dt::codec_level_options(19);
 
     D_AO_CHECK(o.codec.level == 19);
     D_AO_CHECK(o.level == fresh.level);
@@ -139,8 +139,8 @@ tests_archive_options_level_builders_are_distinct
 */
 bool tests_archive_options_level_builders_are_distinct()
 {
-    const dj::archive_options arch  = dt::level_options(9);
-    const dj::archive_options codec = dt::codec_level_options(9);
+    const dj::DArchiveOptions arch  = dt::level_options(9);
+    const dj::DArchiveOptions codec = dt::codec_level_options(9);
 
     D_AO_CHECK(!dt::archive_options_equal(arch, codec));
     D_AO_CHECK(dt::describe_diff_from_default(arch) == "level");
@@ -155,7 +155,7 @@ bool tests_archive_options_level_builders_are_distinct()
     D_AO_CHECK(!dt::codec_is_default(codec));
 
     // a set carrying both names both
-    dj::archive_options both = dt::level_options(9);
+    dj::DArchiveOptions both = dt::level_options(9);
 
     both.codec.level = 9;
 
@@ -180,9 +180,9 @@ tests_archive_options_zip_method_builder
 */
 bool tests_archive_options_zip_method_builder()
 {
-    const dj::archive_options fresh;
+    const dj::DArchiveOptions fresh;
     const dj::zip_method      alt = dj::zip_method_bzip2;
-    const dj::archive_options o   = dt::zip_method_options(alt);
+    const dj::DArchiveOptions o   = dt::zip_method_options(alt);
 
     D_AO_CHECK(o.zip.method == alt);
     D_AO_CHECK(dt::describe_diff_from_default(o) == "zip.method");
@@ -204,7 +204,7 @@ bool tests_archive_options_zip_method_builder()
     D_AO_CHECK(o.store_only == fresh.store_only);
 
     // the fresh method put back: pristine, so the builder moved nothing else
-    dj::archive_options back = o;
+    dj::DArchiveOptions back = o;
 
     back.zip.method = fresh.zip.method;
 
@@ -224,9 +224,9 @@ tests_archive_options_zip_encrypted
 */
 bool tests_archive_options_zip_encrypted()
 {
-    const dj::archive_options fresh;
+    const dj::DArchiveOptions fresh;
     const dj::zip_encryption  scheme = dj::zip_encryption_aes_256;
-    const dj::archive_options o =
+    const dj::DArchiveOptions o =
         dt::zip_encrypted_options(scheme, "s3cr3t!");
 
     D_AO_CHECK(o.zip.encryption == scheme);
@@ -253,7 +253,7 @@ bool tests_archive_options_zip_encrypted()
     D_AO_CHECK(o.rar.password.empty());
 
     // a long passphrase with embedded spaces survives intact
-    const dj::archive_options longpw =
+    const dj::DArchiveOptions longpw =
         dt::zip_encrypted_options(scheme, "a long pass phrase with spaces");
 
     D_AO_CHECK(longpw.zip.password == "a long pass phrase with spaces");
@@ -274,10 +274,10 @@ tests_archive_options_zip_encrypted_empty_pw
 */
 bool tests_archive_options_zip_encrypted_empty_pw()
 {
-    const dj::archive_options fresh;
+    const dj::DArchiveOptions fresh;
     const dj::zip_encryption  scheme = dj::zip_encryption_aes_256;
 
-    const dj::archive_options o =
+    const dj::DArchiveOptions o =
         dt::zip_encrypted_options(scheme, std::string());
 
     D_AO_CHECK(o.zip.encryption == scheme);
@@ -287,7 +287,7 @@ bool tests_archive_options_zip_encrypted_empty_pw()
     D_AO_CHECK(dt::describe_diff_from_default(o) == "zip.encryption");
 
     // the fresh scheme with an empty passphrase: nothing at all has moved
-    dj::archive_options none =
+    dj::DArchiveOptions none =
         dt::zip_encrypted_options(scheme, std::string());
 
     none.zip.encryption = fresh.zip.encryption;
@@ -297,7 +297,7 @@ bool tests_archive_options_zip_encrypted_empty_pw()
     D_AO_CHECK(dt::zip_options_equal(fresh.zip, none.zip));
 
     // a passphrase without a scheme change names only the passphrase
-    dj::archive_options pw_only = dt::zip_encrypted_options(scheme, "pw");
+    dj::DArchiveOptions pw_only = dt::zip_encrypted_options(scheme, "pw");
 
     pw_only.zip.encryption = fresh.zip.encryption;
 

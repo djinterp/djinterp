@@ -76,8 +76,9 @@ TABLE OF CONTENTS
 #include "../../../../cpp/djinterp.hpp"  // framework root
 #include "../../../../cpp/util/pdf/pdf_canvas_document_renderer.hpp"  // renderer
 #include "../../../../cpp/util/document/templates/document_attributes.hpp"  // DDocAttributes
-#include "../../../../cpp/util/pdf/pdf_canvas.hpp"  // canvas_style
-#include "../../../../cpp/util/pdf/pdf_primitives.hpp"  // pdf_color, DPdfTextAlign
+#include "../../../../cpp/util/pdf/pdf_canvas.hpp"  // DCanvasStyle
+#include "../../../../cpp/util/pdf/pdf_primitives.hpp"  // DPdfColor,
+                                                        // DPdfTextAlign
 #include "./test_report_document.hpp"    // render_report_document
 #include "./test_report.hpp"             // DTestReport
 
@@ -108,25 +109,25 @@ apply_report_pdf_palette(
     DPdfCanvasDocumentRenderer& _renderer
 )
 {
-    canvas_style pass{};
-    canvas_style fail{};
-    canvas_style skip{};
-    canvas_style pend{};
-    canvas_style error{};
+    DCanvasStyle pass{};
+    DCanvasStyle fail{};
+    DCanvasStyle skip{};
+    DCanvasStyle pend{};
+    DCanvasStyle error{};
 
-    pass.color  = pdf_color(0.00,
+    pass.color  = DPdfColor(0.00,
                             0.50,
                             0.15);
-    fail.color  = pdf_color(0.80,
+    fail.color  = DPdfColor(0.80,
                             0.05,
                             0.05);
-    skip.color  = pdf_color(0.45,
+    skip.color  = DPdfColor(0.45,
                             0.45,
                             0.45);
-    pend.color  = pdf_color(0.35,
+    pend.color  = DPdfColor(0.35,
                             0.35,
                             0.55);
-    error.color = pdf_color(0.60,
+    error.color = DPdfColor(0.60,
                             0.30,
                             0.00);
 
@@ -148,7 +149,7 @@ apply_report_pdf_palette(
     _renderer.register_style(std::string("verdict.error"),
                              error);
 
-    _renderer.set_zebra(pdf_color::from_rgb255(244,
+    _renderer.set_zebra(DPdfColor::from_rgb255(244,
                                                245,
                                                248));
 

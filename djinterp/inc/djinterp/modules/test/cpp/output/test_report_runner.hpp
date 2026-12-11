@@ -1386,7 +1386,7 @@ private:
     // DRecordingSink
     //   class: a disk sink that lists each path it wrote, so a run that stops
     // part way still reports the files it left.
-    class DRecordingSink : public ::djinterp::output_sink
+    class DRecordingSink : public ::djinterp::DOutputSink
     {
     public:
         /**
@@ -1399,7 +1399,7 @@ private:
             std::vector<std::string>& _written
         )
             : m_written(_written),
-              m_disk(::djinterp::disk_output_sink::path_fn())
+              m_disk(::djinterp::DDiskOutputSink::path_fn())
         {}
 
         /**
@@ -1431,7 +1431,7 @@ private:
 
     private:
         std::vector<std::string>&    m_written;  // the list
-        ::djinterp::disk_output_sink m_disk;     // the sink written through
+        ::djinterp::DDiskOutputSink m_disk;     // the sink written through
     };
 
     /**
@@ -1477,7 +1477,7 @@ private:
                        });
         }
 
-        ::djinterp::output_config cfg =
+        ::djinterp::DOutputConfig cfg =
             to_output_config(pack(m_opts),
                              compressor(m_opts),
                              archive_format(m_opts));
@@ -1547,7 +1547,7 @@ private:
                        });
         }
 
-        ::djinterp::output_config cfg =
+        ::djinterp::DOutputConfig cfg =
             to_output_config(pack(m_opts),
                              compressor(m_opts),
                              archive_format(m_opts));

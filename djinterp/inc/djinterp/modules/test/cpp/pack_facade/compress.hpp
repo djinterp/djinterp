@@ -419,7 +419,7 @@ status
 try_compress(
     const byte_blob&        _in,
     byte_blob&              _out,
-    const compress_options& _opt = compress_options()
+    const DCompressOptions& _opt = DCompressOptions()
 )
 {
     const status       s = codec_stat<Codec>();
@@ -624,7 +624,7 @@ NS_INTERNAL
         DCodecId                _id,
         const char*             _in,
         std::size_t             _n,
-        const compress_options& _opt,
+        const DCompressOptions& _opt,
         byte_blob&              _out
     )
     {

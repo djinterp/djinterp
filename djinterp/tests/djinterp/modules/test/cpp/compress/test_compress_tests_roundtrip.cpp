@@ -242,8 +242,8 @@ tests_compress_roundtrip_accepts_options
 bool tests_compress_roundtrip_accepts_options()
 {
     const dj::byte_blob    in = dt::make_text(2048);
-    dj::compress_options     fast;
-    dj::compress_options     best;
+    dj::DCompressOptions     fast;
+    dj::DCompressOptions     best;
 
     fast.level = 1;
     best.level = 9;
@@ -264,7 +264,7 @@ bool tests_compress_roundtrip_accepts_options()
     D_TC_CHECK(dt::facade_roundtrip_ok<dj::codecs::store>(in, best));
 
     // the defaulted argument matches an explicitly default set
-    const dj::compress_options  fresh;
+    const dj::DCompressOptions  fresh;
     const dt::DRoundtripReport  d = dt::roundtrip<dj::codecs::store>(in);
     const dt::DRoundtripReport  x =
         dt::roundtrip<dj::codecs::store>(in, fresh);
@@ -274,7 +274,7 @@ bool tests_compress_roundtrip_accepts_options()
     D_TC_CHECK(d.restored_equals_input == x.restored_equals_input);
 
     // a deeply tuned set is accepted without disturbing the contract
-    dj::compress_options tuned;
+    dj::DCompressOptions tuned;
 
     tuned.zstd.window_log     = 20;
     tuned.deflate.window_bits = 15;

@@ -136,8 +136,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../cpp/djinterp.hpp"                         // framework root
 #include "../../../cpp/util/document/document_format.hpp"    // DDocumentFormat
-#include "../../../cpp/util/compress/compress_options.hpp"   // compress_options
-#include "../../../cpp/util/archive/archive_options.hpp"     // archive_options
+#include "../../../cpp/util/compress/compress_options.hpp"   // DCompressOptions
+#include "../../../cpp/util/archive/archive_options.hpp"     // DArchiveOptions
 #include "../config/cpp/cfg_test_options.h"                  // packing defaults
 #include "../config/c/cfg_test_suite.h"                      // the run's knobs
 #include "../../../c/util/ostream/ostream.h"                 // dj_ostream
@@ -1057,8 +1057,8 @@ enum class DTestOption
     pack,             // field<DTestOutputPack>
     compressor,       // field<DTestCompressor>
     archive_format,   // field<DTestArchiveFormat>
-    compress_opts,    // field<compress_options>   (complete codec tuning)
-    archive_opts,     // field<archive_options>     (complete container tuning)
+    compress_opts,    // field<DCompressOptions>   (complete codec tuning)
+    archive_opts,     // field<DArchiveOptions>     (complete container tuning)
     split,            // field<DTestOutputSplit>   (whole-run vs per-module)
 
     // conditional overrides (the ordered list, as one slot)
@@ -1243,8 +1243,8 @@ struct DTestOptionSet
     DTestOutputPack         pack;             // pack
     DTestCompressor         compressor;       // compressor
     DTestArchiveFormat      archive_format;   // archive_format
-    compress_options        compress_opts;    // compress_opts
-    archive_options         archive_opts;     // archive_opts
+    DCompressOptions        compress_opts;    // compress_opts
+    DArchiveOptions         archive_opts;     // archive_opts
     DTestOutputSplit        split;            // split
     std::vector<DTestRoute> routes;           // routes
 };
@@ -1387,10 +1387,10 @@ NS_INTERNAL
                          DTestArchiveFormat)
     D_INTERNAL_TEST_SLOT(compress_opts,
                          compress_opts,
-                         compress_options)
+                         DCompressOptions)
     D_INTERNAL_TEST_SLOT(archive_opts,
                          archive_opts,
-                         archive_options)
+                         DArchiveOptions)
     D_INTERNAL_TEST_SLOT(split,
                          split,
                          DTestOutputSplit)
@@ -1567,11 +1567,11 @@ D_INTERNAL_TEST_RO(archive_format,
 D_INTERNAL_TEST_RO(compress_opts,
                    DTestOption::compress_opts,
                    compress_opts,
-                   compress_options)
+                   DCompressOptions)
 D_INTERNAL_TEST_RO(archive_opts,
                    DTestOption::archive_opts,
                    archive_opts,
-                   archive_options)
+                   DArchiveOptions)
 D_INTERNAL_TEST_RO(split,
                    DTestOption::split,
                    split,

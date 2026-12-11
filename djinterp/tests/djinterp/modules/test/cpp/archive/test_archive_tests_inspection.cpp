@@ -16,7 +16,7 @@ NS_TESTING
 
 // ta_no_entry
 //   constant: the null result find_entry returns on a miss.
-static const dj::entry* const ta_no_entry = 0;
+static const dj::DArchiveEntry* const ta_no_entry = 0;
 
 /*
 tests_archive_normalize_name_drops_slash
@@ -96,7 +96,7 @@ tests_archive_find_entry_locates_by_name
 bool tests_archive_find_entry_locates_by_name()
 {
     const dj::entry_list items = ta_sample_entries();
-    const dj::entry*     e     = dt::find_entry(items, "readme.txt");
+    const dj::DArchiveEntry*     e     = dt::find_entry(items, "readme.txt");
 
     D_TA_CHECK(e != ta_no_entry);
     D_TA_CHECK(e->name == "readme.txt");
@@ -107,14 +107,14 @@ bool tests_archive_find_entry_locates_by_name()
     D_TA_CHECK(e == &items[0]);
 
     // a nested name is found too
-    const dj::entry* n = dt::find_entry(items, "data/blob.bin");
+    const dj::DArchiveEntry* n = dt::find_entry(items, "data/blob.bin");
 
     D_TA_CHECK(n != ta_no_entry);
     D_TA_CHECK(n == &items[1]);
     D_TA_CHECK(n->data.size() == 5u);
 
     // and the directory
-    const dj::entry* d = dt::find_entry(items, "data");
+    const dj::DArchiveEntry* d = dt::find_entry(items, "data");
 
     D_TA_CHECK(d != ta_no_entry);
     D_TA_CHECK(d->is_directory);
@@ -227,7 +227,7 @@ bool tests_archive_find_entry_returns_first_match()
     items.push_back(dt::make_text_entry("dup.txt", "first"));
     items.push_back(dt::make_text_entry("dup.txt", "second"));
 
-    const dj::entry* e = dt::find_entry(items, "dup.txt");
+    const dj::DArchiveEntry* e = dt::find_entry(items, "dup.txt");
 
     D_TA_CHECK(e != ta_no_entry);
     D_TA_CHECK(e == &items[0]);

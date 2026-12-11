@@ -32,7 +32,7 @@ bool tests_archive_roundtrip_reports_facade_status()
 
     // zip: whatever creation reports, the driver agrees
     const dj::status zip_create =
-        dj::try_archive<dj::formats::zip>(items, blob, dj::archive_options());
+        dj::try_archive<dj::formats::zip>(items, blob, dj::DArchiveOptions());
 
     if (zip_create != dj::status_ok)
     {
@@ -54,7 +54,7 @@ bool tests_archive_roundtrip_reports_facade_status()
 
     const dj::status sevenzip_create =
         dj::try_archive<dj::formats::sevenzip>(items, blob,
-                                               dj::archive_options());
+                                               dj::DArchiveOptions());
 
     D_TA_CHECK(dt::roundtrip<dj::formats::sevenzip>(items, out) ==
                sevenzip_create);
@@ -62,7 +62,7 @@ bool tests_archive_roundtrip_reports_facade_status()
     blob.clear();
 
     const dj::status rar_create =
-        dj::try_archive<dj::formats::rar>(items, blob, dj::archive_options());
+        dj::try_archive<dj::formats::rar>(items, blob, dj::DArchiveOptions());
 
     D_TA_CHECK(dt::roundtrip<dj::formats::rar>(items, out) == rar_create);
 
@@ -71,7 +71,7 @@ bool tests_archive_roundtrip_reports_facade_status()
     blob.clear();
 
     const dj::status gz_many =
-        dj::try_archive<dj::formats::gz>(items, blob, dj::archive_options());
+        dj::try_archive<dj::formats::gz>(items, blob, dj::DArchiveOptions());
 
     D_TA_CHECK(dt::roundtrip<dj::formats::gz>(items, out) == gz_many);
 
@@ -201,7 +201,7 @@ bool tests_archive_roundtrip_contract_all_formats()
     dj::byte_blob blob;
 
     D_TA_CHECK(dj::try_archive<dj::formats::zip>(items, blob,
-                                                 dj::archive_options()) ==
+                                                 dj::DArchiveOptions()) ==
                dj::status_ok);
     D_TA_CHECK(!blob.empty());
 
@@ -220,9 +220,9 @@ tests_archive_roundtrip_accepts_options
 bool tests_archive_roundtrip_accepts_options()
 {
     const dj::entry_list  items = ta_sample_entries();
-    dj::archive_options   store_only;
-    dj::archive_options   levelled;
-    dj::archive_options   fresh;
+    dj::DArchiveOptions   store_only;
+    dj::DArchiveOptions   levelled;
+    dj::DArchiveOptions   fresh;
 
     store_only.store_only = true;
     levelled.level        = 9;
@@ -262,7 +262,7 @@ bool tests_archive_roundtrip_accepts_options()
     }
 
     // a deeply tuned set is accepted without disturbing the contract
-    dj::archive_options tuned;
+    dj::DArchiveOptions tuned;
 
     tuned.codec.zstd.window_log = 20;
     tuned.zip.utf8_names        = false;
@@ -314,7 +314,7 @@ bool tests_archive_roundtrip_handles_degenerate_lists()
         dj::byte_blob blob;
 
         D_TA_CHECK(dj::try_archive<dj::formats::zip>(empty, blob,
-                                                     dj::archive_options()) ==
+                                                     dj::DArchiveOptions()) ==
                    dj::status_ok);
         D_TA_CHECK(dt::zip_total_entries(blob) == 0L);
         D_TA_CHECK(dt::looks_like_zip(blob));
@@ -380,14 +380,14 @@ bool tests_archive_writability_is_independent()
     // or should format_can_write be widened to admit the built-in writers,
     // one of these two assertions changes and this body reports it.
     D_TA_CHECK(dj::try_archive<dj::formats::zip>(items, blob,
-                                                 dj::archive_options()) ==
+                                                 dj::DArchiveOptions()) ==
                dj::status_ok);
     D_TA_CHECK(!blob.empty());
     D_TA_CHECK(dt::looks_like_zip(blob));
 
     blob.clear();
     D_TA_CHECK(dj::try_archive<dj::formats::tar>(items, blob,
-                                                 dj::archive_options()) ==
+                                                 dj::DArchiveOptions()) ==
                dj::status_ok);
     D_TA_CHECK(!blob.empty());
     D_TA_CHECK(dt::tar_has_ustar_magic(blob));
@@ -399,7 +399,7 @@ bool tests_archive_writability_is_independent()
     if (dj::format_is_writable<dj::formats::gz>())
     {
         D_TA_CHECK(dj::try_archive<dj::formats::gz>(items, blob,
-                                                    dj::archive_options()) !=
+                                                    dj::DArchiveOptions()) !=
                    dj::status_unavailable);
     }
 
@@ -408,7 +408,7 @@ bool tests_archive_writability_is_independent()
     if (dj::format_is_writable<dj::formats::sevenzip>())
     {
         D_TA_CHECK(dj::try_archive<dj::formats::sevenzip>(
-                       items, blob, dj::archive_options()) !=
+                       items, blob, dj::DArchiveOptions()) !=
                    dj::status_unavailable);
     }
 
@@ -417,7 +417,7 @@ bool tests_archive_writability_is_independent()
     if (dj::format_is_writable<dj::formats::rar>())
     {
         D_TA_CHECK(dj::try_archive<dj::formats::rar>(items, blob,
-                                                     dj::archive_options()) !=
+                                                     dj::DArchiveOptions()) !=
                    dj::status_unavailable);
     }
 

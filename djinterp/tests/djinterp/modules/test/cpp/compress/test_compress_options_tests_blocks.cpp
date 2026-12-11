@@ -26,13 +26,13 @@ bool co_check_block(
 )
 {
     const std::vector<co_field> t     = co_all_mutators();
-    const dj::compress_options  fresh = dj::compress_options();
+    const dj::DCompressOptions  fresh = dj::DCompressOptions();
     std::size_t                 seen  = 0;
     std::size_t                 i     = 0;
 
     for (i = 0; i < t.size(); ++i)
     {
-        const dj::compress_options moved = co_mutated(i);
+        const dj::DCompressOptions moved = co_mutated(i);
         const bool                 mine  = (std::string(t[i].block) ==
                                             std::string(_block));
         const bool                 eq    =
@@ -85,8 +85,8 @@ tests_compress_options_deflate_equal_reflexive
 */
 bool tests_compress_options_deflate_equal_reflexive()
 {
-    const dj::compress_options a;
-    const dj::compress_options b;
+    const dj::DCompressOptions a;
+    const dj::DCompressOptions b;
 
     D_CO_CHECK(dt::deflate_options_equal(a.deflate, a.deflate));
     D_CO_CHECK(dt::deflate_options_equal(a.deflate, b.deflate));
@@ -211,13 +211,13 @@ tests_compress_options_blocks_are_independent
 bool tests_compress_options_blocks_are_independent()
 {
     const std::vector<co_field> t     = co_all_mutators();
-    const dj::compress_options  fresh = dj::compress_options();
+    const dj::DCompressOptions  fresh = dj::DCompressOptions();
     std::size_t                 i     = 0;
 
     // for every row, exactly the owning block may disagree
     for (i = 0; i < t.size(); ++i)
     {
-        const dj::compress_options moved = co_mutated(i);
+        const dj::DCompressOptions moved = co_mutated(i);
         const std::string          owner(t[i].block);
 
         const bool d = dt::deflate_options_equal(fresh.deflate, moved.deflate);
@@ -263,8 +263,8 @@ tests_compress_options_blocks_ignore_level
 */
 bool tests_compress_options_blocks_ignore_level()
 {
-    const dj::compress_options fresh;
-    dj::compress_options       moved;
+    const dj::DCompressOptions fresh;
+    dj::DCompressOptions       moved;
 
     moved.level = (fresh.level + 1);
 
@@ -279,7 +279,7 @@ bool tests_compress_options_blocks_ignore_level()
     D_CO_CHECK(!dt::compress_options_equal(fresh, moved));
 
     // and zstd carries its OWN level, which the zstd comparator does own
-    dj::compress_options zmoved;
+    dj::DCompressOptions zmoved;
 
     zmoved.zstd.level = (fresh.zstd.level + 1);
 

@@ -26,8 +26,8 @@ tests_compress_options_equal_reflexive
 */
 bool tests_compress_options_equal_reflexive()
 {
-    const dj::compress_options a;
-    const dj::compress_options b;
+    const dj::DCompressOptions a;
+    const dj::DCompressOptions b;
 
     D_CO_CHECK(dt::compress_options_equal(a, a));
     D_CO_CHECK(dt::compress_options_equal(a, b));
@@ -49,14 +49,14 @@ tests_compress_options_equal_symmetric
 */
 bool tests_compress_options_equal_symmetric()
 {
-    const dj::compress_options  fresh;
+    const dj::DCompressOptions  fresh;
     const std::vector<co_field> t = co_all_mutators();
     std::size_t                 i = 0;
 
     // symmetry across every single-field mutation
     for (i = 0; i < t.size(); ++i)
     {
-        const dj::compress_options moved = co_mutated(i);
+        const dj::DCompressOptions moved = co_mutated(i);
 
         D_CO_CHECK(dt::compress_options_equal(fresh, moved) ==
                    dt::compress_options_equal(moved, fresh));
@@ -64,7 +64,7 @@ bool tests_compress_options_equal_symmetric()
         D_CO_CHECK(!dt::compress_options_equal(moved, fresh));
 
         // and a set is symmetric with its own copy
-        const dj::compress_options copy = moved;
+        const dj::DCompressOptions copy = moved;
 
         D_CO_CHECK(dt::compress_options_equal(moved, copy));
         D_CO_CHECK(dt::compress_options_equal(copy, moved));
@@ -83,8 +83,8 @@ tests_compress_options_equal_detects_generic_level
 */
 bool tests_compress_options_equal_detects_generic_level()
 {
-    const dj::compress_options fresh;
-    dj::compress_options       moved;
+    const dj::DCompressOptions fresh;
+    dj::DCompressOptions       moved;
 
     moved.level = (fresh.level + 1);
 
@@ -95,8 +95,8 @@ bool tests_compress_options_equal_detects_generic_level()
     D_CO_CHECK(dt::compress_options_equal(fresh, moved));
 
     // the generic level is not the zstd level
-    dj::compress_options generic;
-    dj::compress_options zstd_only;
+    dj::DCompressOptions generic;
+    dj::DCompressOptions zstd_only;
 
     generic.level     = 9;
     zstd_only.zstd.level = 9;
@@ -106,7 +106,7 @@ bool tests_compress_options_equal_detects_generic_level()
     D_CO_CHECK(!dt::compress_options_equal(zstd_only, fresh));
 
     // nor the lz4 level
-    dj::compress_options lz4_only;
+    dj::DCompressOptions lz4_only;
 
     lz4_only.lz4.level = 9;
     D_CO_CHECK(!dt::compress_options_equal(generic, lz4_only));
@@ -125,7 +125,7 @@ tests_compress_options_equal_detects_every_field
 */
 bool tests_compress_options_equal_detects_every_field()
 {
-    const dj::compress_options  fresh;
+    const dj::DCompressOptions  fresh;
     const std::vector<co_field> t = co_all_mutators();
     std::size_t                 i = 0;
 
@@ -134,7 +134,7 @@ bool tests_compress_options_equal_detects_every_field()
     // every field must be visible to the aggregate
     for (i = 0; i < t.size(); ++i)
     {
-        const dj::compress_options moved = co_mutated(i);
+        const dj::DCompressOptions moved = co_mutated(i);
 
         if (dt::compress_options_equal(fresh, moved))
         {
@@ -147,9 +147,9 @@ bool tests_compress_options_equal_detects_every_field()
     // and a set built by applying then undoing a change is equal again
     for (i = 0; i < t.size(); ++i)
     {
-        dj::compress_options o = co_mutated(i);
+        dj::DCompressOptions o = co_mutated(i);
 
-        o = dj::compress_options();
+        o = dj::DCompressOptions();
         D_CO_CHECK(dt::compress_options_equal(fresh, o));
     }
 
@@ -166,9 +166,9 @@ tests_compress_options_equal_multi_change
 */
 bool tests_compress_options_equal_multi_change()
 {
-    const dj::compress_options  fresh;
+    const dj::DCompressOptions  fresh;
     const std::vector<co_field> t = co_all_mutators();
-    dj::compress_options        many;
+    dj::DCompressOptions        many;
     std::size_t                 i = 0;
 
     // move one field in each of three different blocks
@@ -188,7 +188,7 @@ bool tests_compress_options_equal_multi_change()
     D_CO_CHECK(dt::compress_options_equal(fresh, many));
 
     // a set with EVERY field moved is unequal
-    dj::compress_options all;
+    dj::DCompressOptions all;
 
     for (i = 0; i < t.size(); ++i)
     {
@@ -220,7 +220,7 @@ tests_compress_options_equal_survives_copy
 bool tests_compress_options_equal_survives_copy()
 {
     const std::vector<co_field> t = co_all_mutators();
-    dj::compress_options        src;
+    dj::DCompressOptions        src;
     std::size_t                 i = 0;
 
     // build a thoroughly non-default source
@@ -229,11 +229,11 @@ bool tests_compress_options_equal_survives_copy()
         t[i].apply(src);
     }
 
-    const dj::compress_options copied(src);
+    const dj::DCompressOptions copied(src);
 
     D_CO_CHECK(dt::compress_options_equal(src, copied));
 
-    dj::compress_options assigned;
+    dj::DCompressOptions assigned;
 
     assigned = src;
     D_CO_CHECK(dt::compress_options_equal(src, assigned));

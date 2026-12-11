@@ -86,7 +86,7 @@ TABLE OF CONTENTS
 #include "../../../../cpp/djinterp.hpp"                     // framework root
 #include "../../../../cpp/util/archive/archive.hpp"         // entry, formats
 #include "../../../../cpp/util/archive/archive_detect.hpp"  // the sniffers
-#include "../../../../cpp/util/archive/archive_options.hpp"  // archive_options
+#include "../../../../cpp/util/archive/archive_options.hpp"  // DArchiveOptions
 #include "../../../../cpp/util/compress/compress.hpp"       // byte_blob, status
 #include "../../c/archive/test_archive.h"  // d_test_archive_names_match
 
@@ -118,7 +118,7 @@ NS_TEST
  * @return the entry.
  */
 D_INLINE
-entry
+DArchiveEntry
 make_entry(
     const std::string& _name,
     const byte_blob&   _data,
@@ -127,7 +127,7 @@ make_entry(
     long               _mtime
 )
 {
-    entry e{};
+    DArchiveEntry e{};
 
     e.name         = _name;
     e.data         = _data;
@@ -148,7 +148,7 @@ make_entry(
  * @return the entry.
  */
 D_INLINE
-entry
+DArchiveEntry
 make_file_entry(
     const std::string& _name,
     const byte_blob&   _data
@@ -172,7 +172,7 @@ make_file_entry(
  * @return the entry.
  */
 D_INLINE
-entry
+DArchiveEntry
 make_text_entry(
     const std::string& _name,
     const std::string& _text
@@ -194,7 +194,7 @@ make_text_entry(
  * @return the entry.
  */
 D_INLINE
-entry
+DArchiveEntry
 make_dir_entry(
     const std::string& _name
 )
@@ -243,7 +243,7 @@ normalize_name(
  * nothing is allocated.
  */
 D_INLINE
-const entry*
+const DArchiveEntry*
 find_entry(
     const entry_list&  _items,
     const std::string& _name
@@ -360,7 +360,7 @@ file_data(
     byte_blob&         _out
 )
 {
-    const entry* e = find_entry(_items,
+    const DArchiveEntry* e = find_entry(_items,
                                 _name);
 
     // no such entry, or a directory
@@ -399,7 +399,7 @@ files_preserved(
     // each original file
     for (i = 0; i < _original.size(); ++i)
     {
-        const entry& src = _original[i];
+        const DArchiveEntry& src = _original[i];
 
         // directories carry no payload; how one is written is the format's
         if (src.is_directory)
@@ -407,7 +407,7 @@ files_preserved(
             continue;
         }
 
-        const entry* got = find_entry(_restored,
+        const DArchiveEntry* got = find_entry(_restored,
                                       src.name);
 
         // missing, a directory now, or other bytes
@@ -474,7 +474,7 @@ status
 roundtrip(
     const entry_list&      _in,
     entry_list&            _out,
-    const archive_options& _opt = archive_options()
+    const DArchiveOptions& _opt = DArchiveOptions()
 )
 {
     byte_blob    blob{};
@@ -508,7 +508,7 @@ template<typename Format>
 bool
 roundtrip_preserves_files(
     const entry_list&      _in,
-    const archive_options& _opt = archive_options()
+    const DArchiveOptions& _opt = DArchiveOptions()
 )
 {
     entry_list   out{};
