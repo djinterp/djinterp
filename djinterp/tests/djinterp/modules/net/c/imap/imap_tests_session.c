@@ -126,10 +126,13 @@ WHEN
 */
 static const struct dj_imap_datetime WHEN = { 2026, 2, 1, 9, 5, 7, -300 };
 
-/*
-d_tests_imap_put
-  Writes a C string to a sink, whole or not at all.
-*/
+/**
+ * @brief Writes a C string to a sink, whole or not at all.
+ *
+ * @param[in] _sink  the sink.
+ * @param[in] _text  the string.
+ * @return true when written whole; false otherwise.
+ */
 static
 bool
 d_tests_imap_put(
@@ -144,10 +147,13 @@ d_tests_imap_put(
                         length) == length);
 }
 
-/*
-d_tests_imap_put_span
-  Writes a span to a sink, whole or not at all.
-*/
+/**
+ * @brief Writes a span to a sink, whole or not at all.
+ *
+ * @param[in] _sink  the sink.
+ * @param[in] _text  the span.
+ * @return true when written whole; false otherwise.
+ */
 static
 bool
 d_tests_imap_put_span(
@@ -161,10 +167,16 @@ d_tests_imap_put_span(
                           _text.length) == _text.length) );
 }
 
-/*
-d_tests_imap_begin
-  Issues the next tag into `_tag` and writes it and the command's keyword.
-*/
+/**
+ * @brief Issues the next tag into `_tag` and writes it and the command's
+ *        keyword.
+ *
+ * @param[in]     _sink     the sink.
+ * @param[in,out] _tagger   the tagger.
+ * @param[out]    _tag      receives the tag issued.
+ * @param[in]     _command  the command.
+ * @return true when written whole; false otherwise.
+ */
 static
 bool
 d_tests_imap_begin(
@@ -184,10 +196,13 @@ d_tests_imap_begin(
                                d_imap_command_name(_command))) );
 }
 
-/*
-d_tests_imap_client_open
-  CAPABILITY, LOGIN, SELECT and STATUS, written to `_sink`.
-*/
+/**
+ * @brief Writes CAPABILITY, LOGIN, SELECT and STATUS to a sink.
+ *
+ * @param[in]     _sink    the sink.
+ * @param[in,out] _tagger  the tagger.
+ * @return true when written whole; false otherwise.
+ */
 static
 bool
 d_tests_imap_client_open(
@@ -255,10 +270,13 @@ d_tests_imap_client_open(
                                "\r\n")) );
 }
 
-/*
-d_tests_imap_client_work
-  UID FETCH, STORE and SEARCH, written to `_sink`.
-*/
+/**
+ * @brief Writes UID FETCH, STORE and SEARCH to a sink.
+ *
+ * @param[in]     _sink    the sink.
+ * @param[in,out] _tagger  the tagger.
+ * @return true when written whole; false otherwise.
+ */
 static
 bool
 d_tests_imap_client_work(
@@ -313,10 +331,13 @@ d_tests_imap_client_work(
                                "\r\n")) );
 }
 
-/*
-d_tests_imap_client_close
-  APPEND's line, CREATE and LOGOUT, written to `_sink`.
-*/
+/**
+ * @brief Writes APPEND's line, CREATE and LOGOUT to a sink.
+ *
+ * @param[in]     _sink    the sink.
+ * @param[in,out] _tagger  the tagger.
+ * @return true when written whole; false otherwise.
+ */
 static
 bool
 d_tests_imap_client_close(
@@ -412,11 +433,15 @@ d_tests_imap_session_client(
                                _suite);
 }
 
-/*
-d_tests_imap_wire_write
-  A sink's write over a connection: what the connection took, or nothing
-when it fails.
-*/
+/**
+ * @brief A sink's write over a connection: what the connection took, or nothing
+ *        when it fails.
+ *
+ * @param[in,out] _context  the connection.
+ * @param[in]     _data     the octets.
+ * @param[in]     _size     how many.
+ * @return how many the connection took; 0 when it fails.
+ */
 static
 size_t
 d_tests_imap_wire_write(
@@ -433,10 +458,12 @@ d_tests_imap_wire_write(
     return (put.error == D_NET_OK) ? put.count : 0u;
 }
 
-/*
-d_tests_imap_wire
-  A sink writing to the session's stream.
-*/
+/**
+ * @brief A sink writing to the session's stream.
+ *
+ * @param[in,out] _session  the session.
+ * @return the sink.
+ */
 static
 struct dj_pack_sink
 d_tests_imap_wire(
@@ -449,12 +476,16 @@ d_tests_imap_wire(
     return sink;
 }
 
-/*
-d_tests_imap_announced
-  Whether a line - `_length` octets ending with its LF - announces a
-literal, "{n}" or "{n+}" just before its line break; `_count` then
-receives n.
-*/
+/**
+ * @brief Whether a line - `_length` octets ending with its LF - announces a
+ *        literal, "{n}" or "{n+}" just before its line break; `_count` then
+ *        receives n.
+ *
+ * @param[in]  _line    the line.
+ * @param[in]  _length  how many octets, its LF among them.
+ * @param[out] _count   receives n, when it does.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_imap_announced(
@@ -519,12 +550,15 @@ d_tests_imap_announced(
     return true;
 }
 
-/*
-d_tests_imap_frame
-  The length of the first whole response in `_data`, or 0 when it is not
-all there: a response ends at a line break no literal announcement
-precedes, and an announced literal's octets follow its line break.
-*/
+/**
+ * @brief The length of the first whole response in `_data`, or 0 when it is not
+ *        all there: a response ends at a line break no literal announcement
+ *        precedes, and an announced literal's octets follow its line break.
+ *
+ * @param[in] _data    the octets held.
+ * @param[in] _length  how many.
+ * @return the response's length; 0 when it is not all there.
+ */
 static
 size_t
 d_tests_imap_frame(
@@ -564,12 +598,16 @@ d_tests_imap_frame(
     return 0u;
 }
 
-/*
-d_tests_imap_receive
-  The next whole response, parsed into `_response`, read from the stream as
-needed; its length, for d_tests_imap_consume, or 0 when the stream ends
-first or the response does not parse.
-*/
+/**
+ * @brief The next whole response, parsed into `_response`, read from the stream
+ *        as needed; its length, for d_tests_imap_consume, or 0 when the stream
+ *        ends first or the response does not parse.
+ *
+ * @param[in,out] _session   the session.
+ * @param[out]    _response  receives the response.
+ * @return the response's length, for d_tests_imap_consume; 0 when the stream
+ *         ends first or the response does not parse.
+ */
 static
 size_t
 d_tests_imap_receive(
@@ -618,10 +656,12 @@ d_tests_imap_receive(
     return length;
 }
 
-/*
-d_tests_imap_consume
-  Drops a handled response from the held octets.
-*/
+/**
+ * @brief Drops a handled response from the held octets.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _length   the response's length.
+ */
 static
 void
 d_tests_imap_consume(
@@ -637,10 +677,13 @@ d_tests_imap_consume(
     return;
 }
 
-/*
-d_tests_imap_number
-  The number a code's argument starts with, through the lexer.
-*/
+/**
+ * @brief The number a code's argument starts with, through the lexer.
+ *
+ * @param[in]  _text   the code's argument.
+ * @param[out] _value  receives the number.
+ * @return true when it starts with one; false otherwise.
+ */
 static
 bool
 d_tests_imap_number(
@@ -664,11 +707,15 @@ d_tests_imap_number(
     return numbered;
 }
 
-/*
-d_tests_imap_on_code
-  What a response code tells the client: capabilities, the mailbox's UID
-validity and next UID, its permanent flags, its access, an appended UID.
-*/
+/**
+ * @brief What a response code tells the client: capabilities, the mailbox's UID
+ *        validity and next UID, its permanent flags, its access, an appended
+ *        UID.
+ *
+ * @param[in,out] _session   the session.
+ * @param[in]     _response  the response.
+ * @return true, always.
+ */
 static
 bool
 d_tests_imap_on_code(
@@ -707,10 +754,14 @@ d_tests_imap_on_code(
     }
 }
 
-/*
-d_tests_imap_on_fetch
-  FETCH data: the number after UID, and the literal's octets as the body.
-*/
+/**
+ * @brief FETCH data: the number after UID, and the literal's octets as the
+ *        body.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _data     the FETCH data.
+ * @return true when a body was read; false otherwise.
+ */
 static
 bool
 d_tests_imap_on_fetch(
@@ -760,10 +811,13 @@ d_tests_imap_on_fetch(
     return false;
 }
 
-/*
-d_tests_imap_on_list
-  A LIST entry: its name decoded, and its special use noted.
-*/
+/**
+ * @brief A LIST entry: its name decoded, and its special use noted.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _data     the LIST data.
+ * @return true when read; false otherwise.
+ */
 static
 bool
 d_tests_imap_on_list(
@@ -791,11 +845,14 @@ d_tests_imap_on_list(
                                   0u) == D_IMAP_OK);
 }
 
-/*
-d_tests_imap_on_status
-  STATUS data: the mailbox's name, decoded, then its items, which follow
-the name.
-*/
+/**
+ * @brief STATUS data: the mailbox's name, decoded, then its items, which follow
+ *        the name.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _data     the STATUS data.
+ * @return true when read; false otherwise.
+ */
 static
 bool
 d_tests_imap_on_status(
@@ -824,11 +881,14 @@ d_tests_imap_on_status(
                                        &_session->status) == D_IMAP_OK) );
 }
 
-/*
-d_tests_imap_on_data
-  Untagged data, by its keyword: EXISTS, FLAGS, SEARCH, FETCH, LIST and
-STATUS; anything else is unexpected here.
-*/
+/**
+ * @brief Untagged data, by its keyword: EXISTS, FLAGS, SEARCH, FETCH, LIST and
+ *        STATUS; anything else is unexpected here.
+ *
+ * @param[in,out] _session   the session.
+ * @param[in]     _response  the response.
+ * @return true when it is data the session expects; false otherwise.
+ */
 static
 bool
 d_tests_imap_on_data(
@@ -882,11 +942,14 @@ d_tests_imap_on_data(
                                        rest)) ) );
 }
 
-/*
-d_tests_imap_handle
-  One untagged response or continuation: APPEND's go-ahead, BYE, a status
-response's code, or data.
-*/
+/**
+ * @brief One untagged response or continuation: APPEND's go-ahead, BYE, a
+ *        status response's code, or data.
+ *
+ * @param[in,out] _session   the session.
+ * @param[in]     _response  the response.
+ * @return true when handled; false otherwise.
+ */
 static
 bool
 d_tests_imap_handle(
@@ -923,12 +986,14 @@ d_tests_imap_handle(
                                 _response);
 }
 
-/*
-d_tests_imap_await
-  Receives responses until the tagged one completing the command in
-flight: each untagged one is handled, and the completion must echo the
-command's tag with OK, its code handled too.
-*/
+/**
+ * @brief Receives responses until the tagged one completing the command in
+ *        flight: each untagged one is handled, and the completion must echo the
+ *        command's tag with OK, its code handled too.
+ *
+ * @param[in,out] _session  the session.
+ * @return true when the command completed as it should; false otherwise.
+ */
 static
 bool
 d_tests_imap_await(
@@ -971,10 +1036,12 @@ d_tests_imap_await(
     }
 }
 
-/*
-d_tests_imap_greet
-  The greeting: an untagged OK whose code advertises the capabilities.
-*/
+/**
+ * @brief The greeting: an untagged OK whose code advertises the capabilities.
+ *
+ * @param[in,out] _session  the session.
+ * @return true when it was; false otherwise.
+ */
 static
 bool
 d_tests_imap_greet(
@@ -1010,10 +1077,12 @@ d_tests_imap_greet(
     return handled;
 }
 
-/*
-d_tests_imap_login
-  LOGIN, then SELECT.
-*/
+/**
+ * @brief LOGIN, then SELECT.
+ *
+ * @param[in,out] _session  the session.
+ * @return true when every command completed; false otherwise.
+ */
 static
 bool
 d_tests_imap_login(
@@ -1056,10 +1125,12 @@ d_tests_imap_login(
              (d_tests_imap_await(_session)) );
 }
 
-/*
-d_tests_imap_read
-  UID FETCH of one message's flags and text, then LIST.
-*/
+/**
+ * @brief UID FETCH of one message's flags and text, then LIST.
+ *
+ * @param[in,out] _session  the session.
+ * @return true when every command completed; false otherwise.
+ */
 static
 bool
 d_tests_imap_read(
@@ -1102,10 +1173,12 @@ d_tests_imap_read(
              (d_tests_imap_await(_session)) );
 }
 
-/*
-d_tests_imap_query
-  STATUS of a mailbox named in modified UTF-7, then SEARCH.
-*/
+/**
+ * @brief STATUS of a mailbox named in modified UTF-7, then SEARCH.
+ *
+ * @param[in,out] _session  the session.
+ * @return true when every command completed; false otherwise.
+ */
 static
 bool
 d_tests_imap_query(
@@ -1148,11 +1221,13 @@ d_tests_imap_query(
              (d_tests_imap_await(_session)) );
 }
 
-/*
-d_tests_imap_append
-  APPEND with a synchronizing literal: the line, the server's go-ahead,
-the octets, the completion.
-*/
+/**
+ * @brief APPEND with a synchronizing literal: the line, the server's go-ahead,
+ *        the octets, the completion.
+ *
+ * @param[in,out] _session  the session.
+ * @return true when every command completed; false otherwise.
+ */
 static
 bool
 d_tests_imap_append(
@@ -1215,10 +1290,13 @@ d_tests_imap_append(
              (d_tests_imap_await(_session)) );
 }
 
-/*
-d_tests_imap_session_learned
-  What the session learned, asserted against what the server said.
-*/
+/**
+ * @brief What the session learned, asserted against what the server said.
+ *
+ * @param[in]     _session  the session.
+ * @param[in,out] _suite    the suite the checks are counted in.
+ * @return true when every assertion held; false otherwise.
+ */
 static
 bool
 d_tests_imap_session_learned(

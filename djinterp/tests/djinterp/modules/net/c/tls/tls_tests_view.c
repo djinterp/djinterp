@@ -21,11 +21,13 @@
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
-/*
-d_tests_tls_view_pair
-  Opens a pair over the run's contexts and handshakes it; false if either
-step failed.
-*/
+/**
+ * @brief Opens a pair over the run's contexts and handshakes it; false if
+ *        either step failed.
+ *
+ * @param[out] _pair  the pair.
+ * @return true when open and handshaken; false otherwise.
+ */
 static
 bool
 d_tests_tls_view_pair(
@@ -46,10 +48,14 @@ d_tests_tls_view_pair(
                                          &server)) );
 }
 
-/*
-d_tests_tls_view_is
-  Whether a result moved `_count` bytes and reported `_error`.
-*/
+/**
+ * @brief Whether a result moved `_count` bytes and reported `_error`.
+ *
+ * @param[in] _result  the result.
+ * @param[in] _count   the count expected.
+ * @param[in] _error   the error expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_tls_view_is(
@@ -215,11 +221,16 @@ d_tests_tls_view_ends(
              (result) );
 }
 
-/*
-d_tests_tls_view_mock
-  A client session over `_mock`, a full mock given `_output` for the
-session's hello; false if the session could not be made.
-*/
+/**
+ * @brief A client session over `_mock`, a full mock given `_output` for the
+ *        session's hello; false if the session could not be made.
+ *
+ * @param[out] _session   the session.
+ * @param[out] _mock      the mock.
+ * @param[out] _output    receives the session's hello.
+ * @param[in]  _capacity  the size of `_output`.
+ * @return true when made; false otherwise.
+ */
 static
 bool
 d_tests_tls_view_mock(
@@ -310,11 +321,12 @@ d_tests_tls_view_failures(
              (result) );
 }
 
-/*
-d_tests_tls_view_closed_once
-  Whether a session told to own its transport, a mock, closes it once
-however often its view is closed.
-*/
+/**
+ * @brief Whether a session told to own its transport, a mock, closes it once
+ *        however often its view is closed.
+ *
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_tls_view_closed_once(void)
@@ -407,11 +419,12 @@ d_tests_tls_view_ownership(
                                  _suite)) );
 }
 
-/*
-d_tests_tls_view_failed_shutdown
-  Whether a session its transport failed answers a shutdown of its view with
-the transport's error, leaving the transport alone.
-*/
+/**
+ * @brief Whether a session its transport failed answers a shutdown of its view
+ *        with the transport's error, leaving the transport alone.
+ *
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_tls_view_failed_shutdown(void)
@@ -601,11 +614,14 @@ d_tests_tls_view_endpoints(
                               _suite);
 }
 
-/*
-d_tests_tls_nested_handshake
-  Handshakes two sessions in turn, as d_tests_tls_pair_handshake does, for
-sessions that are not a pair's.
-*/
+/**
+ * @brief Handshakes two sessions in turn, as d_tests_tls_pair_handshake does,
+ *        for sessions that are not a pair's.
+ *
+ * @param[in,out] _client  the client's session.
+ * @param[in,out] _server  the server's session.
+ * @return true when both finished; false otherwise.
+ */
 static
 bool
 d_tests_tls_nested_handshake(

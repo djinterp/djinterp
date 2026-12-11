@@ -105,12 +105,26 @@ struct dj_tests_curl_peer
 // nothing left open, if it couldn't. d_tests_curl_peer_finish joins the
 // thread and closes the listener; it may be called on a peer that never
 // started.
+/**
+ * @brief Listens and starts the peer's thread, which takes one connection,
+ *        answers it, and waits for the client's close.
+ *
+ * @param[in,out] _peer       the peer.
+ * @param[in]     _speaks_h2  whether it answers in HTTP/2.
+ * @return true when started; false, with nothing left open, otherwise.
+ */
 bool
 d_tests_curl_peer_start(
     struct dj_tests_curl_peer* _peer,
     bool                       _speaks_h2
 );
 
+/**
+ * @brief Joins the peer's thread and closes its listener; a peer that never
+ *        started is accepted.
+ *
+ * @param[in,out] _peer  the peer.
+ */
 void
 d_tests_curl_peer_finish(
     struct dj_tests_curl_peer* _peer

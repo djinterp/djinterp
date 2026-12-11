@@ -19,10 +19,12 @@
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
-/*
-d_tests_codec_text
-  A span over a NUL-terminated string.
-*/
+/**
+ * @brief A span over a NUL-terminated string.
+ *
+ * @param[in] _text  the string.
+ * @return the span.
+ */
 static
 struct dj_pack_text
 d_tests_codec_text(
@@ -35,12 +37,14 @@ d_tests_codec_text(
     return text;
 }
 
-/*
-d_tests_codec_class_holds
-  Whether the classes and the folding of the character with code `_code`, 0
-to 255, are what the ASCII table says: each class decided here by listing,
-not by range.
-*/
+/**
+ * @brief Whether the classes and the folding of the character with code
+ *        `_code`, 0 to 255, are what the ASCII table says: each class decided
+ *        here by listing, not by range.
+ *
+ * @param[in] _code  the character's code, 0 to 255.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_codec_class_holds(
@@ -191,10 +195,15 @@ d_tests_codec_ascii_compare(
     return result;
 }
 
-/*
-d_tests_codec_trims_to
-  Whether `_trim` narrows `_text` to exactly `_expected`, as a part of it.
-*/
+/**
+ * @brief Whether `_trim` narrows `_text` to exactly `_expected`, as a part of
+ *        it.
+ *
+ * @param[in] _trim      the trimming function.
+ * @param[in] _text      the text.
+ * @param[in] _expected  the part expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_codec_trims_to(
@@ -262,11 +271,15 @@ d_tests_codec_ascii_trim(
     return result;
 }
 
-/*
-d_tests_codec_trims_to_end
-  Whether `_trim` narrows `_length` characters at `_text`, every one of them
-trimmed, to the empty span at their end.
-*/
+/**
+ * @brief Whether `_trim` narrows `_length` characters at `_text`, every one of
+ *        them trimmed, to the empty span at their end.
+ *
+ * @param[in] _trim    the trimming function.
+ * @param[in] _text    the text.
+ * @param[in] _length  how many characters.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_codec_trims_to_end(

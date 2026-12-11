@@ -100,6 +100,12 @@ struct dj_tests_lmtp_mailboxes
 //------------------------------------------------------------------------------
 // peers - a scripted peer that says `_script` at once and hangs up after
 // it, or NULL when it cannot be made
+/**
+ * @brief A scripted peer that says a script at once and hangs up after it.
+ *
+ * @param[in] _script  the script.
+ * @return the peer, for d_tests_net_peer_free; NULL when it cannot be made.
+ */
 struct dj_tests_net_peer*
 d_tests_lmtp_peer(
     const char* _script
@@ -107,6 +113,14 @@ d_tests_lmtp_peer(
 
 // clients - a fresh LMTP client attached to `_connection`, greeted, and
 // past LHLO as "c.example"
+/**
+ * @brief Attaches a fresh LMTP client to a connection, takes the greeting, and
+ *        sends LHLO as "c.example".
+ *
+ * @param[out]    _client      the client.
+ * @param[in,out] _connection  the connection.
+ * @return D_SMTP_OK; the first failure otherwise.
+ */
 enum dj_smtp_error
 d_tests_lmtp_open(
     struct dj_lmtp_client*    _client,
@@ -118,6 +132,16 @@ d_tests_lmtp_open(
 // whose local part starts with "full" (452), or else takes each message once
 // and refuses one whose data holds "refuse" (554); all of it recorded in
 // `_mailboxes`
+/**
+ * @brief A server handler that refuses recipients whose local part starts with
+ *        "reject" (550), and, with `_each`, delivers each recipient, refusing
+ *        those whose local part starts with "full" (452), or else takes each
+ *        message once and refuses one whose data holds "refuse" (554).
+ *
+ * @param[out]    _handler    the handler.
+ * @param[in,out] _mailboxes  where all of it is recorded.
+ * @param[in]     _each       whether each recipient is delivered on its own.
+ */
 void
 d_tests_lmtp_handler(
     struct dj_smtp_server_handler*  _handler,
@@ -127,6 +151,14 @@ d_tests_lmtp_handler(
 
 // the environment - a variable's value in `_out`, false when it is unset,
 // empty, or longer than `_capacity` allows
+/**
+ * @brief An environment variable's value.
+ *
+ * @param[in]  _name      the variable's name.
+ * @param[out] _out       receives the value, terminated.
+ * @param[in]  _capacity  the size of `_out`.
+ * @return true when set; false when it is unset, empty, or too long.
+ */
 bool
 d_tests_lmtp_setting(
     const char* _name,

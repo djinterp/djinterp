@@ -104,23 +104,53 @@ struct dj_tests_tls_pair
 // the world - d_tests_tls_world returns the run's, made by
 // d_tests_tls_world_open, NULL before then or after a failure; a context
 // may be remade from a configuration the test adjusts
+/**
+ * @brief Opens the TLS tests' world: the certificates, then a context for each
+ *        side.
+ *
+ * @return true when open; false, nothing left open, otherwise.
+ */
 bool
 d_tests_tls_world_open(void);
 
+/**
+ * @brief Closes the TLS tests' world.
+ */
 void
 d_tests_tls_world_close(void);
 
+/**
+ * @brief A context over the OpenSSL-family engine.
+ *
+ * @param[out] _out     receives the context.
+ * @param[in]  _config  the configuration.
+ * @return true when made; false otherwise.
+ */
 bool
 d_tests_tls_context(
     struct dj_tls_context*      _out,
     const struct dj_tls_config* _config
 );
 
+/**
+ * @brief A client's configuration: it trusts the run's CA alone and checks the
+ *        server's name.
+ *
+ * @param[out] _config  the configuration.
+ */
 void
 d_tests_tls_client_config(
     struct dj_tls_config* _config
 );
 
+/**
+ * @brief A server's configuration: it presents a certificate and key, asking
+ *        nothing of clients.
+ *
+ * @param[out] _config       the configuration.
+ * @param[in]  _certificate  the certificate's path.
+ * @param[in]  _key          the key's path.
+ */
 void
 d_tests_tls_server_config(
     struct dj_tls_config* _config,
@@ -128,6 +158,11 @@ d_tests_tls_server_config(
     const char*           _key
 );
 
+/**
+ * @brief The TLS tests' world.
+ *
+ * @return the world; NULL until it is open.
+ */
 struct dj_tests_tls_world*
 d_tests_tls_world(void);
 
@@ -135,6 +170,16 @@ d_tests_tls_world(void);
 // handshake calls both sides in turn until both are established or one
 // fails, reporting the two outcomes; move sends `_size` bytes one way,
 // reading them as they go, and checks they arrived whole
+/**
+ * @brief Opens a pipe, a client session over one end and a server session over
+ *        the other.
+ *
+ * @param[out] _pair    the pair.
+ * @param[in]  _client  the client's context.
+ * @param[in]  _server  the server's context.
+ * @param[in]  _host    the name the client checks; NULL for none.
+ * @return true when open; false otherwise.
+ */
 bool
 d_tests_tls_pair_open(
     struct dj_tests_tls_pair*    _pair,
@@ -143,11 +188,24 @@ d_tests_tls_pair_open(
     const char*                  _host
 );
 
+/**
+ * @brief Closes a pair's two sessions.
+ *
+ * @param[in,out] _pair  the pair.
+ */
 void
 d_tests_tls_pair_close(
     struct dj_tests_tls_pair* _pair
 );
 
+/**
+ * @brief Handshakes each side in turn while it would block.
+ *
+ * @param[in,out] _pair           the pair.
+ * @param[out]    _client_status  receives the client's last result.
+ * @param[out]    _server_status  receives the server's last result.
+ * @return true when both finished; false otherwise.
+ */
 bool
 d_tests_tls_pair_handshake(
     struct dj_tests_tls_pair* _pair,
@@ -155,6 +213,15 @@ d_tests_tls_pair_handshake(
     enum dj_tls_error*        _server_status
 );
 
+/**
+ * @brief Sends and receives in turns until every byte has arrived, a side
+ *        fails, or the rounds run out.
+ *
+ * @param[in,out] _from  the session that sends.
+ * @param[in,out] _to    the session that receives.
+ * @param[in]     _size  how many bytes.
+ * @return true when every byte arrived; false otherwise.
+ */
 bool
 d_tests_tls_pair_move(
     struct dj_tls_session* _from,

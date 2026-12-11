@@ -190,10 +190,12 @@ static const char* const MEDIA_TYPES[] =
     D_HTTP_MEDIA_TEXT_HTML, D_HTTP_MEDIA_EVENT_STREAM
 };
 
-/*
-d_tests_http_text
-  A view of a C string.
-*/
+/**
+ * @brief A view of a C string.
+ *
+ * @param[in] _text  the string.
+ * @return the view.
+ */
 static
 struct dj_pack_text
 d_tests_http_text(
@@ -325,10 +327,11 @@ d_tests_http_versions(
     return result;
 }
 
-/*
-d_tests_http_status_parses
-  How many of STATUS_CASES parse as listed.
-*/
+/**
+ * @brief How many of STATUS_CASES parse as listed.
+ *
+ * @return how many did.
+ */
 static
 size_t
 d_tests_http_status_parses(void)
@@ -473,10 +476,11 @@ d_tests_http_reasons(
     return result;
 }
 
-/*
-d_tests_http_values_right
-  How many of VALUE_CASES are judged as listed.
-*/
+/**
+ * @brief How many of VALUE_CASES are judged as listed.
+ *
+ * @return how many were.
+ */
 static
 size_t
 d_tests_http_values_right(void)
@@ -558,10 +562,12 @@ d_tests_http_syntax(
     return result;
 }
 
-/*
-d_tests_http_media_is_type
-  Whether a media type is a token, '/', and a token.
-*/
+/**
+ * @brief Whether a media type is a token, '/', and a token.
+ *
+ * @param[in] _media  the media type.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_http_media_is_type(

@@ -21,12 +21,14 @@
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
-/*
-d_tests_codec_value_holds
-  Whether the value d_net_hex_value gives the character with code `_code`, 0
-to 255, is its place in a listing of the digits of either case, or -1, and
-d_net_hex_is_digit agrees.
-*/
+/**
+ * @brief Whether the value d_net_hex_value gives the character with code
+ *        `_code`, 0 to 255, is its place in a listing of the digits of either
+ *        case, or -1, and d_net_hex_is_digit agrees.
+ *
+ * @param[in] _code  the character's code, 0 to 255.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_codec_value_holds(
@@ -265,12 +267,14 @@ d_tests_codec_hex_buffers(
     return result;
 }
 
-/*
-d_tests_codec_hex_limits
-  Whether an encoding as long as a size_t allows, its NUL aside, is measured,
-and one octet more refused. The octets are never read: a measure stops
-before them.
-*/
+/**
+ * @brief Whether an encoding as long as a size_t allows, its NUL aside, is
+ *        measured, and one octet more refused.
+ *
+ * @return true if so; false otherwise.
+ *
+ * The octets are never read: a measure stops before them.
+ */
 static
 bool
 d_tests_codec_hex_limits(void)
@@ -297,13 +301,14 @@ d_tests_codec_hex_limits(void)
               D_NET_CODEC_ERROR_INVALID_ARGUMENT) );
 }
 
-/*
-d_tests_codec_hex_edges_encode
-  Whether no octets encode to an empty string; octets missing, or a buffer
-missing that is said to have room, are refused; and a buffer of one byte, too
-small, is left an empty string, while one with room to spare keeps every byte
-past the NUL.
-*/
+/**
+ * @brief Whether no octets encode to an empty string; octets missing, or a
+ *        buffer missing that is said to have room, are refused; and a buffer of
+ *        one byte, too small, is left an empty string, while one with room to
+ *        spare keeps every byte past the NUL.
+ *
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_codec_hex_edges_encode(void)
@@ -354,12 +359,13 @@ d_tests_codec_hex_edges_encode(void)
                      7) == 0) );
 }
 
-/*
-d_tests_codec_hex_edges_decode
-  Whether no text decodes to no octets; text missing, or a buffer missing that
-is said to have room, is refused; a stray first character is caught; and the
-first octet is written, and nothing past the last.
-*/
+/**
+ * @brief Whether no text decodes to no octets; text missing, or a buffer
+ *        missing that is said to have room, is refused; a stray first character
+ *        is caught; and the first octet is written, and nothing past the last.
+ *
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_codec_hex_edges_decode(void)

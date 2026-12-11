@@ -137,20 +137,47 @@ struct dj_tests_net_peer
 // hang-up; connection gives its connection, with or without available; say
 // adds a turn, sealed if the toy engine will read it; `sent` compares
 // everything the session has sent with `_expected`
+/**
+ * @brief A scripted peer: nothing scripted, every limit off, no hang-up.
+ *
+ * @return the peer, for d_tests_net_peer_free; NULL when memory runs out.
+ */
 struct dj_tests_net_peer*
 d_tests_net_peer_new(void);
 
+/**
+ * @brief Frees a peer.
+ *
+ * @param[in,out] _peer  the peer; NULL is accepted.
+ */
 void
 d_tests_net_peer_free(
     struct dj_tests_net_peer* _peer
 );
 
+/**
+ * @brief A peer's connection.
+ *
+ * @param[in,out] _peer    the peer.
+ * @param[in]     _counts  whether the connection counts what is waiting.
+ * @return the connection, the peer's.
+ */
 struct dj_net_connection*
 d_tests_net_peer_connection(
     struct dj_tests_net_peer* _peer,
     bool                      _counts
 );
 
+/**
+ * @brief Adds a text turn to the script.
+ *
+ * @param[in,out] _peer   the peer.
+ * @param[in]     _after  what the session must have sent before the turn; ""
+ *                        releases it with the turn before, or at once for the
+ *                        first.
+ * @param[in]     _text   what the peer says.
+ * @return true when added; false when the script or the turn is full.
+ */
 bool
 d_tests_net_peer_say(
     struct dj_tests_net_peer* _peer,
@@ -158,6 +185,17 @@ d_tests_net_peer_say(
     const char*               _text
 );
 
+/**
+ * @brief Adds a turn of bytes to the script.
+ *
+ * @param[in,out] _peer    the peer.
+ * @param[in]     _after   what the session must have sent before the turn; ""
+ *                         releases it with the turn before, or at once for the
+ *                         first.
+ * @param[in]     _bytes   what the peer says.
+ * @param[in]     _length  how many bytes.
+ * @return true when added; false when the script or the turn is full.
+ */
 bool
 d_tests_net_peer_say_bytes(
     struct dj_tests_net_peer* _peer,
@@ -166,6 +204,17 @@ d_tests_net_peer_say_bytes(
     size_t                    _length
 );
 
+/**
+ * @brief Adds a turn the toy engine will read: the text, and what releases it,
+ *        sealed by the toy cipher.
+ *
+ * @param[in,out] _peer   the peer.
+ * @param[in]     _after  what the session must have sent before the turn; ""
+ *                        releases it with the turn before, or at once for the
+ *                        first.
+ * @param[in]     _text   what the peer says.
+ * @return true when added; false when the script or the turn is full.
+ */
 bool
 d_tests_net_peer_say_sealed(
     struct dj_tests_net_peer* _peer,
@@ -173,6 +222,14 @@ d_tests_net_peer_say_sealed(
     const char*               _text
 );
 
+/**
+ * @brief Whether the session has sent exactly what is expected, and nothing
+ *        more.
+ *
+ * @param[in] _peer      the peer.
+ * @param[in] _expected  the text expected.
+ * @return true if so; false otherwise.
+ */
 bool
 d_tests_net_peer_sent(
     const struct dj_tests_net_peer* _peer,
@@ -244,6 +301,19 @@ struct dj_tests_net_toy
 // destroys with d_tls_context_destroy, verifying as asked: a client checks
 // its peer, and a server asks for a client certificate it will do without;
 // and the toy's cipher, which is its own inverse
+/**
+ * @brief A context over the toy engine in a role.
+ *
+ * @note The caller destroys it with d_tls_context_destroy.
+ *
+ * @param[out]    _out     receives the context.
+ * @param[in,out] _toy     the toy engine.
+ * @param[in]     _role    the role.
+ * @param[in]     _verify  whether it verifies: a client checks its peer, a
+ *                         server asks for a client certificate it will do
+ *                         without.
+ * @return true when made; false otherwise.
+ */
 bool
 d_tests_net_toy_context(
     struct dj_tls_context*   _out,
@@ -252,6 +322,13 @@ d_tests_net_toy_context(
     bool                     _verify
 );
 
+/**
+ * @brief The toy cipher, its own inverse, on a string.
+ *
+ * @param[out] _out       receives the result, terminated; truncated to fit.
+ * @param[in]  _capacity  the size of `_out`.
+ * @param[in]  _text      the string.
+ */
 void
 d_tests_net_toy_seal(
     char*       _out,

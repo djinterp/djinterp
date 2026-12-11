@@ -100,13 +100,16 @@ struct dj_tests_curl_conn
     size_t                   end;
 };
 
-/*
-d_tests_curl_fill
-  Makes at least _count bytes available, reading as needed; the bytes kept
-move to the front first, so the buffer never runs out while there is room.
-Returns false at the end of the stream, on an error, or for a count larger
-than the buffer.
-*/
+/**
+ * @brief Makes at least _count bytes available, reading as needed; the bytes
+ *        kept move to the front first, so the buffer never runs out while there
+ *        is room.
+ *
+ * @param[in,out] _conn   the connection.
+ * @param[in]     _count  how many bytes.
+ * @return true when there are; false at the end of the stream, on an error, or
+ *         for a count larger than the buffer.
+ */
 static
 bool
 d_tests_curl_fill(
@@ -150,10 +153,14 @@ d_tests_curl_fill(
     return true;
 }
 
-/*
-d_tests_curl_send
-  Writes every byte, or reports false.
-*/
+/**
+ * @brief Writes every byte, or reports false.
+ *
+ * @param[in,out] _conn  the connection.
+ * @param[in]     _data  the bytes.
+ * @param[in]     _size  how many.
+ * @return true when every byte was written; false otherwise.
+ */
 static
 bool
 d_tests_curl_send(
@@ -171,10 +178,17 @@ d_tests_curl_send(
              (written == _size) );
 }
 
-/*
-d_tests_curl_frame
-  Writes one HTTP/2 frame: the nine-byte head, then the payload.
-*/
+/**
+ * @brief Writes one HTTP/2 frame: the nine-byte head, then the payload.
+ *
+ * @param[in,out] _conn     the connection.
+ * @param[in]     _type     the frame's type.
+ * @param[in]     _flags    its flags.
+ * @param[in]     _stream   its stream.
+ * @param[in]     _payload  its payload.
+ * @param[in]     _size     the payload's length.
+ * @return true when written; false otherwise.
+ */
 static
 bool
 d_tests_curl_frame(
@@ -207,12 +221,15 @@ d_tests_curl_frame(
                                   _size)) ) );
 }
 
-/*
-d_tests_curl_answer_h2
-  Answers a stream: a header block of :status 200 (static table index 8,
-indexed) and x-peer: h2 (a literal never indexed, its name new), then the
-body, which ends the stream.
-*/
+/**
+ * @brief Answers a stream: a header block of :status 200 (static table index 8,
+ *        indexed) and x-peer: h2 (a literal never indexed, its name new), then
+ *        the body, which ends the stream.
+ *
+ * @param[in,out] _conn    the connection.
+ * @param[in]     _stream  the stream.
+ * @return true when written; false otherwise.
+ */
 static
 bool
 d_tests_curl_answer_h2(
@@ -242,14 +259,20 @@ d_tests_curl_answer_h2(
                                  strlen(D_TESTS_CURL_BODY_H2))) );
 }
 
-/*
-d_tests_curl_serve_h2
-  Speaks HTTP/2 once the client's preface has been consumed: SETTINGS first,
-as the server's preface, then frame by frame until the client goes. An
-upgraded connection's stream 1 is answered at once; any other stream when
-its header block ends. Returns D_NET_OK when the client closed or sent
-GOAWAY after the answer.
-*/
+/**
+ * @brief Speaks HTTP/2 once the client's preface has been consumed: SETTINGS
+ *        first, as the server's preface, then frame by frame until the client
+ *        goes.
+ *
+ * @param[in,out] _peer      the peer.
+ * @param[in,out] _conn      the connection.
+ * @param[in]     _upgraded  whether the connection was upgraded from HTTP/1.
+ * @return D_NET_OK when the client closed or sent GOAWAY after an answer;
+ *         D_NET_ERROR_PROTOCOL or D_NET_ERROR_UNKNOWN otherwise.
+ *
+ * An upgraded connection's stream 1 is answered at once; any other stream when
+ * its header block ends.
+ */
 static
 enum dj_net_error
 d_tests_curl_serve_h2(
@@ -363,11 +386,13 @@ d_tests_curl_serve_h2(
     return (answered) ? D_NET_OK : D_NET_ERROR_PROTOCOL;
 }
 
-/*
-d_tests_curl_head_end
-  Where an HTTP/1 request head ends - the offset past its blank line - in
-the bytes kept, or 0 if it hasn't ended yet.
-*/
+/**
+ * @brief Where an HTTP/1 request head ends - the offset past its blank line -
+ *        in the bytes kept, or 0 if it hasn't ended yet.
+ *
+ * @param[in] _conn  the connection.
+ * @return the offset; 0 when it has not ended yet.
+ */
 static
 size_t
 d_tests_curl_head_end(
@@ -391,11 +416,14 @@ d_tests_curl_head_end(
     return 0u;
 }
 
-/*
-d_tests_curl_asks_h2c
-  Whether a request head asks to upgrade to h2c: a line "Upgrade: h2c",
-the name in any case, as libcurl sends it.
-*/
+/**
+ * @brief Whether a request head asks to upgrade to h2c: a line "Upgrade: h2c",
+ *        the name in any case, as libcurl sends it.
+ *
+ * @param[in] _head  the head.
+ * @param[in] _size  how many bytes.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_curl_asks_h2c(
@@ -426,14 +454,19 @@ d_tests_curl_asks_h2c(
     return false;
 }
 
-/*
-d_tests_curl_serve_h1
-  Answers an HTTP/1 request whose head has arrived: 101 and HTTP/2 for an
-Upgrade to h2c, where the peer speaks it; otherwise a 200 in the request's
-own version, the connection closed after it. A request that isn't HTTP/1 -
-HTTP/2's preface sent to a peer that only speaks HTTP/1 - gets a 400, as
-such a server answers.
-*/
+/**
+ * @brief Answers an HTTP/1 request whose head has arrived: 101 and HTTP/2 for
+ *        an Upgrade to h2c, where the peer speaks it; otherwise a 200 in the
+ *        request's own version, the connection closed after it.
+ *
+ * @param[in,out] _peer  the peer.
+ * @param[in,out] _conn  the connection.
+ * @param[in]     _head  where the head ends.
+ * @return D_NET_OK when answered; D_NET_ERROR_PROTOCOL otherwise.
+ *
+ * A request that isn't HTTP/1 - HTTP/2's preface sent to a peer that only
+ * speaks HTTP/1 - gets a 400, as such a server answers.
+ */
 static
 enum dj_net_error
 d_tests_curl_serve_h1(
@@ -527,11 +560,14 @@ d_tests_curl_serve_h1(
                : D_NET_ERROR_UNKNOWN;
 }
 
-/*
-d_tests_curl_serve
-  Takes the first bytes and decides: HTTP/2's preface to a peer that speaks
-it, or an HTTP/1 request read to its blank line.
-*/
+/**
+ * @brief Takes the first bytes and decides: HTTP/2's preface to a peer that
+ *        speaks it, or an HTTP/1 request read to its blank line.
+ *
+ * @param[in,out] _peer  the peer.
+ * @param[in,out] _conn  the connection.
+ * @return D_NET_OK when answered; D_NET_ERROR_PROTOCOL otherwise.
+ */
 static
 enum dj_net_error
 d_tests_curl_serve(
@@ -578,12 +614,16 @@ d_tests_curl_serve(
                                  head);
 }
 
-/*
-d_tests_curl_peer_main
-  The peer's thread: one connection, answered, then read until the client
-closes it, so the client never sees a reset. The connection's state is
-static, its buffer too big for a thread's stack; one peer runs at a time.
-*/
+/**
+ * @brief The peer's thread: one connection, answered, then read until the
+ *        client closes it, so the client never sees a reset.
+ *
+ * @param[in,out] _argument  the peer, as the thread was given it.
+ * @return D_THREAD_SUCCESS, always.
+ *
+ * The connection's state is static, its buffer too big for a thread's stack;
+ * one peer runs at a time.
+ */
 static
 dj_thread_result_t
 d_tests_curl_peer_main(

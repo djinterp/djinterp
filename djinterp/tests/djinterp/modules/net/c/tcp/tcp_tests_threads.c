@@ -56,11 +56,13 @@ static const size_t FRAME_SIZES[] = { 0u, 1u, 1000u, 70000u };
 static unsigned char g_sent[1024u * 1024u];
 static unsigned char g_received[1024u * 1024u];
 
-/*
-d_tests_tcp_pattern
-  Fills a buffer with bytes that differ at every short period, so a
-misplaced or dropped byte cannot compare equal.
-*/
+/**
+ * @brief Fills a buffer with bytes that differ at every short period, so a
+ *        misplaced or dropped byte cannot compare equal.
+ *
+ * @param[out] _bytes  receives the pattern.
+ * @param[in]  _size   how many bytes.
+ */
 static
 void
 d_tests_tcp_pattern(
@@ -77,11 +79,13 @@ d_tests_tcp_pattern(
     return;
 }
 
-/*
-d_tests_tcp_writer
-  Writes the peer's bytes whole, then shuts down its writing side, which the
-reader sees as the end of the stream.
-*/
+/**
+ * @brief Writes the peer's bytes whole, then shuts down its writing side, which
+ *        the reader sees as the end of the stream.
+ *
+ * @param[in,out] _argument  the peer, as the thread was given it.
+ * @return D_THREAD_SUCCESS, always.
+ */
 static
 dj_thread_result_t
 d_tests_tcp_writer(
@@ -100,10 +104,12 @@ d_tests_tcp_writer(
     return D_THREAD_SUCCESS;
 }
 
-/*
-d_tests_tcp_reader
-  Reads exactly the peer's size into its bytes.
-*/
+/**
+ * @brief Reads exactly the peer's size into its bytes.
+ *
+ * @param[in,out] _argument  the peer, as the thread was given it.
+ * @return D_THREAD_SUCCESS, always.
+ */
 static
 dj_thread_result_t
 d_tests_tcp_reader(
@@ -120,10 +126,12 @@ d_tests_tcp_reader(
     return D_THREAD_SUCCESS;
 }
 
-/*
-d_tests_tcp_framer
-  Writes one frame of each size in FRAME_SIZES, then closes.
-*/
+/**
+ * @brief Writes one frame of each size in FRAME_SIZES, then closes.
+ *
+ * @param[in,out] _argument  the peer, as the thread was given it.
+ * @return D_THREAD_SUCCESS, always.
+ */
 static
 dj_thread_result_t
 d_tests_tcp_framer(
@@ -151,10 +159,12 @@ d_tests_tcp_framer(
     return D_THREAD_SUCCESS;
 }
 
-/*
-d_tests_tcp_waiting
-  Blocks in accept until a connection comes or the listener closes.
-*/
+/**
+ * @brief Blocks in accept until a connection comes or the listener closes.
+ *
+ * @param[in,out] _argument  the listener, as the thread was given it.
+ * @return D_THREAD_SUCCESS, always.
+ */
 static
 dj_thread_result_t
 d_tests_tcp_waiting(
@@ -300,11 +310,13 @@ d_tests_tcp_bulk(
     return result;
 }
 
-/*
-d_tests_tcp_read_frames
-  Reads one frame per FRAME_SIZES entry, checking each length and prefix of
-the pattern; then the closed stream reports D_NET_ERROR_CLOSED.
-*/
+/**
+ * @brief Reads one frame per FRAME_SIZES entry, checking each length and prefix
+ *        of the pattern; then the closed stream reports D_NET_ERROR_CLOSED.
+ *
+ * @param[in,out] _connection  the connection.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_tcp_read_frames(

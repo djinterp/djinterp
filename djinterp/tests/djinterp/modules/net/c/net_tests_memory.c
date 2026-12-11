@@ -22,10 +22,14 @@
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
-/*
-d_tests_net_memory_is
-  Whether a result moved `_count` bytes and reported `_error`.
-*/
+/**
+ * @brief Whether a result moved `_count` bytes and reported `_error`.
+ *
+ * @param[in] _result  the result.
+ * @param[in] _count   the count expected.
+ * @param[in] _error   the error expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_net_memory_is(
@@ -97,12 +101,18 @@ d_tests_net_pipe_refusals(
                                _suite);
 }
 
-/*
-d_tests_net_pipe_chunked
-  The chunked part of d_tests_net_pipe_limits: end B, under a limit of two
-bytes and then of one, reads and writes no more than the limit at a time.
-Its reads land at `_read` + 3, after what the test read before.
-*/
+/**
+ * @brief The chunked part of d_tests_net_pipe_limits: end B, under a limit of
+ *        two bytes and then of one, reads and writes no more than the limit at
+ *        a time.
+ *
+ * @param[in,out] _pipe   the pipe.
+ * @param[in]     _bytes  the bytes written.
+ * @param[out]    _read   receives the bytes read, from 3 on.
+ * @return true when every check held; false otherwise.
+ *
+ * Its reads land at `_read` + 3, after what the test read before.
+ */
 static
 bool
 d_tests_net_pipe_chunked(
@@ -289,11 +299,14 @@ d_tests_net_pipe_wrap(
                               _suite);
 }
 
-/*
-d_tests_net_pipe_framing
-  The two ends limited to a byte per read and write, net.h's framing still
-carries a frame whole.
-*/
+/**
+ * @brief The two ends limited to a byte per read and write, net.h's framing
+ *        still carries a frame whole.
+ *
+ * @param[in,out] _pipe   the pipe.
+ * @param[in,out] _suite  the suite the checks are counted in.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_net_pipe_framing(
@@ -421,12 +434,15 @@ d_tests_net_pipes(
              (result) );
 }
 
-/*
-d_tests_net_pipe_halves
-  Half-closes: an end done writing lets its peer drain and then end, and
-still reads what its peer writes; an end done reading reads the end of the
-stream, whatever is waiting.
-*/
+/**
+ * @brief Half-closes: an end done writing lets its peer drain and then end, and
+ *        still reads what its peer writes; an end done reading reads the end of
+ *        the stream, whatever is waiting.
+ *
+ * @param[in,out] _pipe   the pipe.
+ * @param[in,out] _suite  the suite the checks are counted in.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_net_pipe_halves(
@@ -501,12 +517,15 @@ d_tests_net_pipe_halves(
                                _suite);
 }
 
-/*
-d_tests_net_pipe_closed
-  End A, having sent four bytes, is closed twice: it then does nothing, and
-end B drains the four bytes, reads the end of the stream, and finds no one
-reading its writes.
-*/
+/**
+ * @brief End A, having sent four bytes, is closed twice: it then does nothing,
+ *        and end B drains the four bytes, reads the end of the stream, and
+ *        finds no one reading its writes.
+ *
+ * @param[in,out] _pipe   the pipe.
+ * @param[in,out] _suite  the suite the checks are counted in.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_net_pipe_closed(
@@ -676,12 +695,14 @@ d_tests_net_memory_writes(
                                _suite);
 }
 
-/*
-d_tests_net_memory_afresh
-  The last part of d_tests_net_memory_reads: `_memory`, read in chunks and
-told to stall, is made again over new input, which it reads from its start,
-unlimited, and then ends.
-*/
+/**
+ * @brief The last part of d_tests_net_memory_reads: `_memory`, read in chunks
+ *        and told to stall, is made again over new input, which it reads from
+ *        its start, unlimited, and then ends.
+ *
+ * @param[in,out] _memory  the memory connection.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_net_memory_afresh(

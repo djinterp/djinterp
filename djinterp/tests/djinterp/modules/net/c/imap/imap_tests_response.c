@@ -359,10 +359,12 @@ static const struct dj_tests_imap_decode_case MAILBOX_VALUES[] =
       "NIL names no mailbox" }
 };
 
-/*
-d_tests_imap_response_row
-  A row's line parsed, every field compared.
-*/
+/**
+ * @brief A row's line parsed, every field compared.
+ *
+ * @param[in] _row  the row.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_imap_response_row(
@@ -470,11 +472,14 @@ d_tests_imap_response_refusals(
     return result;
 }
 
-/*
-d_tests_imap_render_octets
-  Appends `_size` octets, spelling CR and LF as \r and \n and every other
-octet outside printable ASCII as \xHH, and keeping what fits.
-*/
+/**
+ * @brief Appends `_size` octets, spelling CR and LF as \r and \n and every
+ *        other octet outside printable ASCII as \xHH, and keeping what fits.
+ *
+ * @param[in,out] _rendering  the rendering.
+ * @param[in]     _data       the octets.
+ * @param[in]     _size       how many.
+ */
 static
 void
 d_tests_imap_render_octets(
@@ -524,10 +529,12 @@ d_tests_imap_render_octets(
     return;
 }
 
-/*
-d_tests_imap_render_text
-  Appends a C string, as d_tests_imap_render_octets would.
-*/
+/**
+ * @brief Appends a C string, as d_tests_imap_render_octets would.
+ *
+ * @param[in,out] _rendering  the rendering.
+ * @param[in]     _text       the string.
+ */
 static
 void
 d_tests_imap_render_text(
@@ -542,10 +549,12 @@ d_tests_imap_render_text(
     return;
 }
 
-/*
-d_tests_imap_render_token
-  Appends one token, after a space unless it is the first.
-*/
+/**
+ * @brief Appends one token, after a space unless it is the first.
+ *
+ * @param[in,out] _rendering  the rendering.
+ * @param[in]     _token      the token.
+ */
 static
 void
 d_tests_imap_render_token(
@@ -624,11 +633,14 @@ d_tests_imap_render_token(
     return;
 }
 
-/*
-d_tests_imap_render
-  Lexes all of `_input` with `_flags` into `_rendering`, to the end or the
-first error, which it spells errN@position.
-*/
+/**
+ * @brief Lexes all of `_input` with `_flags` into `_rendering`, to the end or
+ *        the first error, which it spells errN@position.
+ *
+ * @param[in,out] _rendering  the rendering.
+ * @param[in]     _input      the input.
+ * @param[in]     _flags      the lexer's flags.
+ */
 static
 void
 d_tests_imap_render(
@@ -747,11 +759,13 @@ d_tests_imap_lexer(
     return result;
 }
 
-/*
-d_tests_imap_partial_row
-  A row lexed once: INCOMPLETE, the position unmoved, and the partial token
-described as the row has it.
-*/
+/**
+ * @brief A row lexed once: INCOMPLETE, the position unmoved, and the partial
+ *        token described as the row has it.
+ *
+ * @param[in] _row  the row.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_imap_partial_row(
@@ -777,13 +791,14 @@ d_tests_imap_partial_row(
                                        _row->present)) ) ) );
 }
 
-/*
-d_tests_imap_literal_arrives
-  FETCH data whose literal arrives an octet at a time, lexed from a lexer
-saved before it: each partial input is INCOMPLETE, the position kept and
-the literal described - its count, and the octets present - until the
-last octet completes it.
-*/
+/**
+ * @brief FETCH data whose literal arrives an octet at a time, lexed from a
+ *        lexer saved before it: each partial input is INCOMPLETE, the position
+ *        kept and the literal described - its count, and the octets present -
+ *        until the last octet completes it.
+ *
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_imap_literal_arrives(void)
@@ -866,11 +881,14 @@ d_tests_imap_lexer_incomplete(
     return result;
 }
 
-/*
-d_tests_imap_decode_row
-  A row's token, lexed as an astring for a mailbox name, decoded; the
-octets are compared on success.
-*/
+/**
+ * @brief A row's token, lexed as an astring for a mailbox name, decoded; the
+ *        octets are compared on success.
+ *
+ * @param[in] _row      the row.
+ * @param[in] _mailbox  whether it is a mailbox name.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_imap_decode_row(

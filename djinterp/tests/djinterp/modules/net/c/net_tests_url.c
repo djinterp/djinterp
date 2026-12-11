@@ -187,10 +187,12 @@ static const char* const UNREACHABLE[] =
     "http://%C3%A9.example/"
 };
 
-/*
-d_tests_url_cstr
-  A view of a C string; the net foundation links nothing that makes one.
-*/
+/**
+ * @brief A view of a C string; the net foundation links nothing that makes one.
+ *
+ * @param[in] _text  the text.
+ * @return the view.
+ */
 static
 struct dj_pack_text
 d_tests_url_cstr(
@@ -203,10 +205,14 @@ d_tests_url_cstr(
     return view;
 }
 
-/*
-d_tests_url_parse_cstr
-  Parses a C string into a URL.
-*/
+/**
+ * @brief Parses a C string into a URL.
+ *
+ * @param[in]  _text  the text.
+ * @param[out] _out   receives the URL.
+ * @param[out] _at    receives where an error was found.
+ * @return the parse's result.
+ */
 static
 enum dj_net_url_error
 d_tests_url_parse_cstr(
@@ -220,10 +226,13 @@ d_tests_url_parse_cstr(
                            _at);
 }
 
-/*
-d_tests_url_text_is
-  Whether a view holds exactly a C string.
-*/
+/**
+ * @brief Whether a view holds exactly a C string.
+ *
+ * @param[in] _text      the text.
+ * @param[in] _expected  the text expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_url_text_is(
@@ -240,10 +249,13 @@ d_tests_url_text_is(
                        length) == 0) ) );
 }
 
-/*
-d_tests_url_parts_are
-  Whether a parsed URL's text components are exactly those expected.
-*/
+/**
+ * @brief Whether a parsed URL's text components are exactly those expected.
+ *
+ * @param[in] _url     the URL.
+ * @param[in] _expect  the components expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_url_parts_are(
@@ -265,11 +277,12 @@ d_tests_url_parts_are(
                                   _expect->fragment)) );
 }
 
-/*
-d_tests_url_kinds_hold
-  Whether each host kind is recognized: IPv4, zoned IPv6 with a port, and
-IPvFuture.
-*/
+/**
+ * @brief Whether each host kind is recognized: IPv4, zoned IPv6 with a port,
+ *        and IPvFuture.
+ *
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_url_kinds_hold(void)
@@ -295,11 +308,12 @@ d_tests_url_kinds_hold(void)
              (future.host_kind == D_NET_URL_HOST_IPVFUTURE) );
 }
 
-/*
-d_tests_url_marks_hold
-  Whether absent parts are told from empty ones, and the relative forms
-parse: a network-path reference and the empty one.
-*/
+/**
+ * @brief Whether absent parts are told from empty ones, and the relative forms
+ *        parse: a network-path reference and the empty one.
+ *
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_url_marks_hold(void)
@@ -378,11 +392,16 @@ d_tests_net_url_components(
     return result;
 }
 
-/*
-d_tests_url_authority_ok
-  Whether an authority parses alone, with the host, port, and userinfo
-presence given.
-*/
+/**
+ * @brief Whether an authority parses alone, with the host, port, and userinfo
+ *        presence given.
+ *
+ * @param[in] _text  the text.
+ * @param[in] _host  the host expected.
+ * @param[in] _port  the port expected.
+ * @param[in] _kind  the host's kind expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_url_authority_ok(
@@ -404,10 +423,14 @@ d_tests_url_authority_ok(
              (url.host_kind == _kind) );
 }
 
-/*
-d_tests_url_authority_refused
-  Whether an authority is refused with an error, at an offset.
-*/
+/**
+ * @brief Whether an authority is refused with an error, at an offset.
+ *
+ * @param[in] _text   the text.
+ * @param[in] _error  the error expected.
+ * @param[in] _at     the offset expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_url_authority_refused(
@@ -551,11 +574,15 @@ d_tests_net_url_refusals(
     return result;
 }
 
-/*
-d_tests_url_count_valid
-  How many of a list of hosts, each put in "http://<host>/", parse, and of
-kind _kind.
-*/
+/**
+ * @brief How many of a list of hosts, each put in "http://<host>/", parse, and
+ *        of kind _kind.
+ *
+ * @param[in] _hosts  the hosts.
+ * @param[in] _count  how many.
+ * @param[in] _kind   the kind they must be.
+ * @return how many did.
+ */
 static
 size_t
 d_tests_url_count_valid(
@@ -704,11 +731,13 @@ d_tests_net_url_format(
     return result;
 }
 
-/*
-d_tests_url_resolve_edges
-  Whether a relative base is refused, and a sizing call reports a length
-that then suffices for the target.
-*/
+/**
+ * @brief Whether a relative base is refused, and a sizing call reports a length
+ *        that then suffices for the target.
+ *
+ * @param[in] _base  an absolute base.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_url_resolve_edges(
@@ -813,10 +842,13 @@ d_tests_net_url_resolve(
     return result;
 }
 
-/*
-d_tests_url_matches
-  How many pairs a function taking a parsed URL maps as expected.
-*/
+/**
+ * @brief How many pairs a function taking a parsed URL maps as expected.
+ *
+ * @param[in] _pairs  the pairs.
+ * @param[in] _count  how many.
+ * @return how many did.
+ */
 static
 size_t
 d_tests_url_matches(
@@ -875,10 +907,14 @@ d_tests_net_url_normalize(
                               _suite);
 }
 
-/*
-d_tests_url_encodes_to
-  Whether raw text encodes, for a part, to exactly the expected text.
-*/
+/**
+ * @brief Whether raw text encodes, for a part, to exactly the expected text.
+ *
+ * @param[in] _raw       the raw text.
+ * @param[in] _part      the part.
+ * @param[in] _expected  the text expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_url_encodes_to(
@@ -902,11 +938,14 @@ d_tests_url_encodes_to(
                      _expected) == 0) );
 }
 
-/*
-d_tests_url_decodes_to
-  Whether text decodes to exactly the expected bytes; with NULL expected,
-whether it is refused as a malformed escape.
-*/
+/**
+ * @brief Whether text decodes to exactly the expected bytes; with NULL
+ *        expected, whether it is refused as a malformed escape.
+ *
+ * @param[in] _encoded   the encoded text.
+ * @param[in] _expected  the bytes expected; NULL for a refusal.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_url_decodes_to(
@@ -931,10 +970,11 @@ d_tests_url_decodes_to(
                        : (found == D_NET_URL_ERROR_PERCENT);
 }
 
-/*
-d_tests_url_sizes_exactly
-  Whether sizing calls, with no buffer, report the exact lengths.
-*/
+/**
+ * @brief Whether sizing calls, with no buffer, report the exact lengths.
+ *
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_url_sizes_exactly(void)
@@ -1009,10 +1049,11 @@ d_tests_net_url_percent(
     return result;
 }
 
-/*
-d_tests_url_reaches
-  How many of ENDPOINTS reach exactly their host and port, over TCP.
-*/
+/**
+ * @brief How many of ENDPOINTS reach exactly their host and port, over TCP.
+ *
+ * @return how many did.
+ */
 static
 size_t
 d_tests_url_reaches(void)
@@ -1044,10 +1085,11 @@ d_tests_url_reaches(void)
     return reached;
 }
 
-/*
-d_tests_url_unreachable
-  How many of UNREACHABLE parse and yet have no endpoint.
-*/
+/**
+ * @brief How many of UNREACHABLE parse and yet have no endpoint.
+ *
+ * @return how many did.
+ */
 static
 size_t
 d_tests_url_unreachable(void)

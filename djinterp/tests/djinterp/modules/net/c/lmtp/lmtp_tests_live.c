@@ -43,10 +43,12 @@ struct dj_tests_lmtp_live
     size_t      full_at;     // the full one's place, or count
 };
 
-/*
-d_tests_lmtp_live_names
-  The mailboxes, from the environment; false without ACCEPTS.
-*/
+/**
+ * @brief The mailboxes, from the environment; false without ACCEPTS.
+ *
+ * @param[out] _live  the mailboxes.
+ * @return true when ACCEPTS is set; false otherwise.
+ */
 static
 bool
 d_tests_lmtp_live_names(
@@ -85,13 +87,18 @@ d_tests_lmtp_live_names(
     return true;
 }
 
-/*
-d_tests_lmtp_live_round
-  One session: connect, send to the named mailboxes, and quit; whether the
-replies are what the names say - the accepting one delivered, the refused
-one refused at RCPT and given no final reply, the full one accepted at RCPT
-and refused after the data.
-*/
+/**
+ * @brief One session: connect, send to the named mailboxes, and quit; whether
+ *        the replies are what the names say - the accepting one delivered, the
+ *        refused one refused at RCPT and given no final reply, the full one
+ *        accepted at RCPT and refused after the data.
+ *
+ * @param[in,out] _suite    the suite the checks are counted in.
+ * @param[in]     _test     the test's name, for its report.
+ * @param[in]     _options  the client's options.
+ * @param[in]     _live     the mailboxes.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_lmtp_live_round(

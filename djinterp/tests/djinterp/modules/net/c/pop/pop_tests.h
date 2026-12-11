@@ -106,6 +106,13 @@ struct dj_tests_pop_capture
 // 1.2    Helpers
 //------------------------------------------------------------------------------
 // scripts - init opens a script over `_count` steps, which it borrows
+/**
+ * @brief Sets a script at its first step, with no reads made.
+ *
+ * @param[out] _script  the script.
+ * @param[in]  _steps   the steps.
+ * @param[in]  _count   how many.
+ */
 void
 d_tests_pop_script_init(
     struct dj_tests_pop_script*     _script,
@@ -115,12 +122,27 @@ d_tests_pop_script_init(
 
 // lines - a command with one argument, or none for a NULL `_argument`, and
 // a status line without a response code; each borrows its C strings
+/**
+ * @brief A command line of a command and an argument; its keyword left for the
+ *        formatter to write.
+ *
+ * @param[in] _command   the command.
+ * @param[in] _argument  the argument; NULL for none.
+ * @return the line.
+ */
 struct dj_pop_command_line
 d_tests_pop_command(
     enum dj_pop_command _command,
     const char*         _argument
 );
 
+/**
+ * @brief A response of an indicator and text, with no response code.
+ *
+ * @param[in] _indicator  the indicator.
+ * @param[in] _text       the text.
+ * @return the response.
+ */
 struct dj_pop_response
 d_tests_pop_response(
     enum dj_pop_indicator _indicator,
@@ -131,22 +153,48 @@ d_tests_pop_response(
 // with a C string; connection_sink writes all it is given to a connection,
 // and takes nothing when the connection fails; text_is compares a span with
 // a C string
+/**
+ * @brief A sink that writes into a capture.
+ *
+ * @param[in,out] _capture  the capture.
+ * @return the sink.
+ */
 struct dj_pack_sink
 d_tests_pop_capture_sink(
     struct dj_tests_pop_capture* _capture
 );
 
+/**
+ * @brief Whether a capture holds exactly the octets of a string.
+ *
+ * @param[in] _capture  the capture.
+ * @param[in] _text     the string.
+ * @return true if so; false otherwise.
+ */
 bool
 d_tests_pop_capture_is(
     const struct dj_tests_pop_capture* _capture,
     const char*                        _text
 );
 
+/**
+ * @brief A sink that writes to a connection.
+ *
+ * @param[in,out] _connection  the connection.
+ * @return the sink.
+ */
 struct dj_pack_sink
 d_tests_pop_connection_sink(
     struct dj_net_connection* _connection
 );
 
+/**
+ * @brief Whether a span holds exactly the octets of a string.
+ *
+ * @param[in] _text      the span.
+ * @param[in] _expected  the string.
+ * @return true if so; false otherwise.
+ */
 bool
 d_tests_pop_text_is(
     struct dj_pack_text _text,

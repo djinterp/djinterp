@@ -26,11 +26,15 @@
 //   variable: the script, which d_tests_ftp_fake_on sets.
 struct dj_tests_ftp_fake g_ftp_fake;
 
-/*
-fake_read
-  Hands out the script's input from where the last read stopped, at most `_n`
-bytes; with none left, nothing, and the script's read error.
-*/
+/**
+ * @brief Hands out the script's input from where the last read stopped, at most
+ *        `_n` bytes; with none left, nothing, and the script's read error.
+ *
+ * @param[in]  _c  the fake's connection.
+ * @param[out] _b  receives the input.
+ * @param[in]  _n  how many bytes, at most.
+ * @return the read's result.
+ */
 static
 struct dj_net_io_result
 fake_read(
@@ -61,12 +65,16 @@ fake_read(
                                 D_NET_OK);
 }
 
-/*
-fake_write
-  Appends what is written to the script's output, at most its limit per write
-and the room left; a set write error, or a stall, takes nothing and answers that
-error.
-*/
+/**
+ * @brief Appends what is written to the script's output, at most its limit per
+ *        write and the room left; a set write error, or a stall, takes nothing
+ *        and answers that error.
+ *
+ * @param[in] _c  the fake's connection.
+ * @param[in] _d  the bytes.
+ * @param[in] _n  how many.
+ * @return the write's result.
+ */
 static
 struct dj_net_io_result
 fake_write(
@@ -103,10 +111,12 @@ fake_write(
                                 D_NET_OK);
 }
 
-/*
-fake_is_open
-  The fake connection says it is always open.
-*/
+/**
+ * @brief Whether the fake connection is open: it always says it is.
+ *
+ * @param[in] _c  the fake's connection.
+ * @return true, always.
+ */
 static
 bool
 fake_is_open(
@@ -118,10 +128,11 @@ fake_is_open(
     return true;
 }
 
-/*
-fake_close
-  Closing the fake connection does nothing.
-*/
+/**
+ * @brief Closes the fake connection: nothing to do.
+ *
+ * @param[in] _c  the fake's connection.
+ */
 static
 void
 fake_close(

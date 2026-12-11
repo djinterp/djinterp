@@ -172,11 +172,13 @@ d_tests_ssh_view_ends(
                                  _suite)) );
 }
 
-/*
-d_tests_ssh_view_half_close
-  The first half of d_tests_ssh_view_closing, over an open fixture whose
-script holds "reply": the shutdowns, then a write and a read past EOF.
-*/
+/**
+ * @brief The first half of d_tests_ssh_view_closing, over an open fixture whose
+ *        script holds "reply": the shutdowns, then a write and a read past EOF.
+ *
+ * @param[in,out] _fixture  the fixture.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_ssh_view_half_close(
@@ -216,11 +218,13 @@ d_tests_ssh_view_half_close(
              (d_net_connection_is_open(base)) );
 }
 
-/*
-d_tests_ssh_view_closed
-  Whether a view is a closed connection: not open, and reading, writing and
-shutting down nothing, in either direction.
-*/
+/**
+ * @brief Whether a view is a closed connection: not open, and reading, writing
+ *        and shutting down nothing, in either direction.
+ *
+ * @param[in,out] _base  the view's connection.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_ssh_view_closed(
@@ -347,12 +351,16 @@ static const struct dj_tests_ssh_failure READ_FAILURES[] =
     { D_SSH_ERROR_STATE,         D_NET_ERROR_CLOSED,        false }
 };
 
-/*
-d_tests_ssh_view_failed
-  Whether a channel failed by `_status` answers a read, a write and a
-shutdown either way through its view with `_reported`, asking the engine
-nothing more, with the status kept and the session failed too.
-*/
+/**
+ * @brief Whether a channel failed by `_status` answers a read, a write and a
+ *        shutdown either way through its view with `_reported`, asking the
+ *        engine nothing more, with the status kept and the session failed too.
+ *
+ * @param[in,out] _fixture   the fixture.
+ * @param[in]     _status    the channel's failure.
+ * @param[in]     _reported  the error expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_ssh_view_failed(
@@ -393,11 +401,13 @@ d_tests_ssh_view_failed(
               D_SSH_STATE_FAILED) );
 }
 
-/*
-d_tests_ssh_view_reads_on
-  Whether a channel whose read failed with a status that is not fatal reads
-its script on through its view, open, in a session untouched.
-*/
+/**
+ * @brief Whether a channel whose read failed with a status that is not fatal
+ *        reads its script on through its view, open, in a session untouched.
+ *
+ * @param[in,out] _fixture  the fixture.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_ssh_view_reads_on(
@@ -417,12 +427,14 @@ d_tests_ssh_view_reads_on(
               D_SSH_STATE_AUTHENTICATED) );
 }
 
-/*
-d_tests_ssh_view_read_fails
-  Opens a fixture whose engine's next read fails as `_failure` says, and
-reads through the view: whether the read reported what it should, keeping
-the status, and the channel was left as the status leaves it.
-*/
+/**
+ * @brief Opens a fixture whose engine's next read fails as `_failure` says, and
+ *        reads through the view: whether the read reported what it should,
+ *        keeping the status, and the channel was left as the status leaves it.
+ *
+ * @param[in] _failure  the failure.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_ssh_view_read_fails(
@@ -458,13 +470,18 @@ d_tests_ssh_view_read_fails(
     return after;
 }
 
-/*
-d_tests_ssh_view_write_fails
-  Opens a fixture and, as `_eof` says, makes its engine's next write or EOF
-fail with `_status`, then writes or shuts down through the view: whether
-that reported `_reported`, keeping the status, and whether the channel is
-then failed or still writes, as `_fatal` says it should be.
-*/
+/**
+ * @brief Opens a fixture and, as `_eof` says, makes its engine's next write or
+ *        EOF fail with `_status`, then writes or shuts down through the view:
+ *        whether that reported `_reported`, keeping the status, and whether the
+ *        channel is then failed or still writes, as `_fatal` says it should be.
+ *
+ * @param[in] _status    the engine's failure.
+ * @param[in] _reported  the error expected.
+ * @param[in] _fatal     whether it is fatal.
+ * @param[in] _eof       whether it is the end of file that fails, not a write.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_ssh_view_write_fails(
@@ -561,13 +578,14 @@ d_tests_ssh_view_failures(
                                  _suite)) );
 }
 
-/*
-d_tests_ssh_view_gone
-  Opens a fixture and a second channel of its session, which a fatal read
-fails, and so the session with it: whether the fixture's channel was then a
-closed connection, its own state untouched, and closed through its view had
-no exit status to report.
-*/
+/**
+ * @brief Opens a fixture and a second channel of its session, which a fatal
+ *        read fails, and so the session with it: whether the fixture's channel
+ *        was then a closed connection, its own state untouched, and closed
+ *        through its view had no exit status to report.
+ *
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_ssh_view_gone(void)

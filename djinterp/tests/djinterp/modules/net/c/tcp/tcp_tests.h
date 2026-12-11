@@ -92,6 +92,14 @@ struct dj_tests_tcp_codes
 //------------------------------------------------------------------------------
 // endpoints and pairs - a pair listens on 127.0.0.1 port 0, connects, and
 // accepts; opening reports false, leaving everything closed, on any failure
+/**
+ * @brief A TCP endpoint of a host and a port.
+ *
+ * @param[out] _out   receives the endpoint.
+ * @param[in]  _host  the host; it must fit a record.
+ * @param[in]  _port  the port.
+ * @return true when made; false otherwise.
+ */
 bool
 d_tests_tcp_endpoint(
     struct dj_net_endpoint* _out,
@@ -99,17 +107,39 @@ d_tests_tcp_endpoint(
     dj_net_port             _port
 );
 
+/**
+ * @brief Listens on an ephemeral loopback port, connects, and accepts, in one
+ *        thread.
+ *
+ * @param[out] _pair     the pair.
+ * @param[in]  _options  the options; NULL for the defaults.
+ * @return true when open; false otherwise.
+ */
 bool
 d_tests_tcp_pair_open(
     struct dj_tests_tcp_pair*    _pair,
     const struct dj_tcp_options* _options
 );
 
+/**
+ * @brief Closes a pair's three sockets; each close tolerates what is closed
+ *        already.
+ *
+ * @param[in,out] _pair  the pair.
+ */
 void
 d_tests_tcp_pair_close(
     struct dj_tests_tcp_pair* _pair
 );
 
+/**
+ * @brief Writes a short text on one end and reads it whole on the other.
+ *
+ * @param[in,out] _from  the end that writes.
+ * @param[in,out] _to    the end that reads.
+ * @param[in]     _text  the text.
+ * @return true when it arrived whole; false otherwise.
+ */
 bool
 d_tests_tcp_exchange(
     struct dj_tcp_connection* _from,
@@ -123,14 +153,30 @@ d_tests_tcp_exchange(
 // for Winsock (tcp_tests_native.c); the tests call only tcp.h and these
 // time - a pause of at least the time given, a monotonic clock in
 // milliseconds, and a watchdog that ends the process when time runs out
+/**
+ * @brief Sleeps for at least a time.
+ *
+ * @param[in] _milliseconds  the time, in milliseconds.
+ */
 void
 d_tests_tcp_pause_ms(
     long _milliseconds
 );
 
+/**
+ * @brief Milliseconds since the first reading, by the monotonic clock.
+ *
+ * @return the milliseconds.
+ */
 long
 d_tests_tcp_now_ms(void);
 
+/**
+ * @brief Starts a thread that ends the process after a time, for a run that
+ *        hangs.
+ *
+ * @param[in] _seconds  the time, in seconds.
+ */
 void
 d_tests_tcp_watchdog(
     unsigned _seconds
@@ -141,37 +187,80 @@ d_tests_tcp_watchdog(
 // inherited, and the copy dropped; TCP_NODELAY as read back; non-blocking
 // mode set; and a SO_RCVTIMEO or SO_SNDTIMEO limit as read back, in
 // milliseconds, or -1 when unreadable
+/**
+ * @brief Whether a socket is closed.
+ *
+ * @param[in] _socket  the socket.
+ * @return true if so; false otherwise.
+ */
 bool
 d_tests_tcp_descriptor_closed(
     dj_tcp_socket _socket
 );
 
+/**
+ * @brief A copy of a socket that a child process would inherit.
+ *
+ * @param[in] _socket  the socket.
+ * @return the copy, for d_tests_tcp_drop.
+ */
 dj_tcp_socket
 d_tests_tcp_inheritable(
     dj_tcp_socket _socket
 );
 
+/**
+ * @brief Whether a child process would inherit a socket.
+ *
+ * @param[in] _socket  the socket.
+ * @return true if so; false otherwise.
+ */
 bool
 d_tests_tcp_inherited(
     dj_tcp_socket _socket
 );
 
+/**
+ * @brief Lets go of a copy d_tests_tcp_inheritable made.
+ *
+ * @param[in] _copy  the copy.
+ */
 void
 d_tests_tcp_drop(
     dj_tcp_socket _copy
 );
 
+/**
+ * @brief TCP_NODELAY as a socket reports it.
+ *
+ * @param[in]  _socket  the socket.
+ * @param[out] _on      receives whether it is on.
+ * @return true when read; false otherwise.
+ */
 bool
 d_tests_tcp_no_delay(
     dj_tcp_socket _socket,
     bool*         _on
 );
 
+/**
+ * @brief Puts a socket in non-blocking mode.
+ *
+ * @param[in] _socket  the socket.
+ * @return true when done; false otherwise.
+ */
 bool
 d_tests_tcp_nonblocking(
     dj_tcp_socket _socket
 );
 
+/**
+ * @brief A SO_RCVTIMEO or SO_SNDTIMEO limit as a socket reports it.
+ *
+ * @param[in] _socket   the socket.
+ * @param[in] _receive  whether the receive limit is asked for, not the send.
+ * @return the limit, in milliseconds; -1 when it cannot be read.
+ */
 long
 d_tests_tcp_timeout_ms(
     dj_tcp_socket _socket,
@@ -180,15 +269,37 @@ d_tests_tcp_timeout_ms(
 
 // the system - its native error codes, its name for the machine, a
 // unix-domain path for this process and tag, and whether a path exists
+/**
+ * @brief The system's codes for a call that would block, a refused connection,
+ *        and a write after the connection's own shutdown.
+ *
+ * @return the codes.
+ */
 struct dj_tests_tcp_codes
 d_tests_tcp_native_codes(void);
 
+/**
+ * @brief The machine's name, as gethostname gives it.
+ *
+ * @param[out] _buffer    receives the name, terminated.
+ * @param[in]  _capacity  the size of `_buffer`.
+ * @return true when read; false otherwise.
+ */
 bool
 d_tests_tcp_system_name(
     char*  _buffer,
     size_t _capacity
 );
 
+/**
+ * @brief A unix-domain path unique to this process and a tag, in the temporary
+ *        folder.
+ *
+ * @param[out] _buffer    receives the path, terminated.
+ * @param[in]  _capacity  the size of `_buffer`.
+ * @param[in]  _tag       the tag.
+ * @return true when it fits; false otherwise.
+ */
 bool
 d_tests_tcp_unix_path(
     char*       _buffer,
@@ -196,6 +307,12 @@ d_tests_tcp_unix_path(
     const char* _tag
 );
 
+/**
+ * @brief Whether anything is at a path.
+ *
+ * @param[in] _path  the path.
+ * @return true if so; false otherwise.
+ */
 bool
 d_tests_tcp_path_exists(
     const char* _path

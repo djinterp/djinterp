@@ -18,13 +18,15 @@
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
-/*
-d_tests_ssh_lied_to
-  Opens a fixture whose engine's next read claims success with `_claims`
-bytes and reads none, then reads into eight bytes: whether that read was a
-stalled transport that failed the channel and the session, with nothing
-counted.
-*/
+/**
+ * @brief Opens a fixture whose engine's next read claims success with `_claims`
+ *        bytes and reads none, then reads into eight bytes: whether that read
+ *        was a stalled transport that failed the channel and the session, with
+ *        nothing counted.
+ *
+ * @param[in] _claims  how many bytes the read claims.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_ssh_lied_to(
@@ -224,12 +226,18 @@ d_tests_ssh_failure_mild(
                               _suite);
 }
 
-/*
-d_tests_ssh_refused_read
-  Reads as told with the count's storage first set to a value no read
-gives: whether the read was refused with `_expected` and the count, where
-there was one, was zeroed.
-*/
+/**
+ * @brief Reads as told with the count's storage first set to a value no read
+ *        gives: whether the read was refused with `_expected` and the count,
+ *        where there was one, was zeroed.
+ *
+ * @param[in,out] _channel   the channel.
+ * @param[out]    _buffer    the buffer read into.
+ * @param[in]     _capacity  the size of `_buffer`.
+ * @param[in]     _stream    the stream read.
+ * @param[in]     _expected  the error expected.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_ssh_refused_read(

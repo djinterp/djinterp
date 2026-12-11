@@ -80,11 +80,13 @@ d_tests_tcp_now_ms(void)
     return (long)(now - origin);
 }
 
-/*
-d_tests_tcp_watchdog_wait
-  The watchdog's thread: ends the process when its time runs out, as
-alarm's signal would.
-*/
+/**
+ * @brief The watchdog's thread: ends the process when its time runs out, as
+ *        alarm's signal would.
+ *
+ * @param[in] _unused  unused.
+ * @return 0, never reached.
+ */
 static
 DWORD WINAPI
 d_tests_tcp_watchdog_wait(

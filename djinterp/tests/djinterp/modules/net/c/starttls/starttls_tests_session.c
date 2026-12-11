@@ -19,11 +19,15 @@
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
-/*
-d_tests_starttls_repeat
-  Fills `_out` with `_count` copies of `_byte`, then `_tail`, and terminates
-it; `_out` must hold them.
-*/
+/**
+ * @brief Fills `_out` with `_count` copies of `_byte`, then `_tail`, and
+ *        terminates it; `_out` must hold them.
+ *
+ * @param[out] _out    receives them, terminated.
+ * @param[in]  _byte   the byte.
+ * @param[in]  _count  how many copies.
+ * @param[in]  _tail   what follows them.
+ */
 static
 void
 d_tests_starttls_repeat(
@@ -85,11 +89,15 @@ d_tests_starttls_defaults(
                               _suite);
 }
 
-/*
-d_tests_starttls_refused_with
-  Whether d_starttls_init answers `_options` and `_connection` with
-`_expected`, leaving the session's every byte as it was.
-*/
+/**
+ * @brief Whether d_starttls_init answers `_options` and `_connection` with
+ *        `_expected`, leaving the session's every byte as it was.
+ *
+ * @param[in]     _options     the options.
+ * @param[in,out] _connection  the connection.
+ * @param[in]     _expected    the status expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_starttls_refused_with(
@@ -116,10 +124,14 @@ d_tests_starttls_refused_with(
                      sizeof(session)) == 0) );
 }
 
-/*
-d_tests_starttls_accepted
-  Whether d_starttls_init accepts `_options`; the session is destroyed again.
-*/
+/**
+ * @brief Whether d_starttls_init accepts `_options`; the session is destroyed
+ *        again.
+ *
+ * @param[in]     _options     the options.
+ * @param[in,out] _connection  the connection.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_starttls_accepted(
@@ -141,12 +153,17 @@ d_tests_starttls_accepted(
     return (status == D_STARTTLS_OK);
 }
 
-/*
-d_tests_starttls_answers
-  Whether d_starttls_init answers each of `_count` options with its expected
-status: D_STARTTLS_OK as a session accepted and destroyed again, anything
-else as a refusal that leaves the session untouched.
-*/
+/**
+ * @brief Whether d_starttls_init answers each of `_count` options with its
+ *        expected status: D_STARTTLS_OK as a session accepted and destroyed
+ *        again, anything else as a refusal that leaves the session untouched.
+ *
+ * @param[in]     _options     the options, `_count` of them.
+ * @param[in]     _expected    the status each expects.
+ * @param[in]     _count       how many.
+ * @param[in,out] _connection  the connection.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_starttls_answers(
@@ -339,13 +356,19 @@ d_tests_starttls_init_values(
     return result;
 }
 
-/*
-d_tests_starttls_unusable
-  Fills five options from `_fixture`'s: an empty context, a server's
-context, a verifying client named by an empty string and by nothing, and a
-client whose context does not verify, unnamed. `_server` and `_trusting`
-are the contexts the second and the last use.
-*/
+/**
+ * @brief Fills five options from `_fixture`'s: an empty context, a server's
+ *        context, a verifying client named by an empty string and by nothing,
+ *        and a client whose context does not verify, unnamed.
+ *
+ * @param[out] _options   receives the five options.
+ * @param[in]  _empty     an empty context.
+ * @param[in]  _server    a server's context.
+ * @param[in]  _trusting  a verifying client's context.
+ * @param[in]  _fixture   the fixture's options.
+ *
+ * `_server` and `_trusting` are the contexts the second and the last use.
+ */
 static
 void
 d_tests_starttls_unusable(
@@ -524,11 +547,13 @@ d_tests_starttls_new_session(
     return result;
 }
 
-/*
-d_tests_starttls_all_refused
-  Whether every call that needs an open session reports
-D_STARTTLS_ERROR_STATE.
-*/
+/**
+ * @brief Whether every call that needs an open session reports
+ *        D_STARTTLS_ERROR_STATE.
+ *
+ * @param[in,out] _session  the session.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_starttls_all_refused(
@@ -633,10 +658,13 @@ d_tests_starttls_close(
     return result;
 }
 
-/*
-d_tests_starttls_satisfied_by_plaintext
-  Whether a new session under `_options` counts as satisfied.
-*/
+/**
+ * @brief Whether a new session under `_options` counts as satisfied.
+ *
+ * @param[in]     _options     the options.
+ * @param[in,out] _connection  the connection.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_starttls_satisfied_by_plaintext(
@@ -774,11 +802,12 @@ d_tests_starttls_null_queries(
     return result;
 }
 
-/*
-d_tests_starttls_names_distinct
-  Whether every status from D_STARTTLS_OK to D_STARTTLS_ERROR_VERIFY has a
-description of its own, none of them the fallback.
-*/
+/**
+ * @brief Whether every status from D_STARTTLS_OK to D_STARTTLS_ERROR_VERIFY has
+ *        a description of its own, none of them the fallback.
+ *
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_starttls_names_distinct(void)
@@ -1174,12 +1203,16 @@ struct dj_tests_starttls_first
     char                  line[64];  // the line, when there was one
 };
 
-/*
-d_tests_starttls_first_line
-  Opens a plaintext session over one turn of `_length` bytes, with the peer
-hanging up after it, and receives one line: what the receive reported, the
-line when there is one, and the state that follows.
-*/
+/**
+ * @brief Opens a plaintext session over one turn of `_length` bytes, with the
+ *        peer hanging up after it, and receives one line: what the receive
+ *        reported, the line when there is one, and the state that follows.
+ *
+ * @param[in] _bytes        the bytes.
+ * @param[in] _length       how many.
+ * @param[in] _strict_crlf  whether lines must end in CRLF.
+ * @return what the receive saw.
+ */
 static
 struct dj_tests_starttls_first
 d_tests_starttls_first_line(
@@ -1232,12 +1265,16 @@ d_tests_starttls_first_line(
     return first;
 }
 
-/*
-d_tests_starttls_malformed
-  Whether one line of `_text` (`_length` bytes) is refused as a protocol
-violation, fatally, both with strict_crlf on and with it off - or, when
-`_strict_only`, with it on alone.
-*/
+/**
+ * @brief Whether one line of `_text` (`_length` bytes) is refused as a protocol
+ *        violation, fatally, both with strict_crlf on and with it off - or,
+ *        when `_strict_only`, with it on alone.
+ *
+ * @param[in] _text         the bytes.
+ * @param[in] _length       how many.
+ * @param[in] _strict_only  whether only strict CRLF refuses it.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_starttls_malformed(
@@ -1398,13 +1435,18 @@ d_tests_starttls_failed_session(
     return result;
 }
 
-/*
-d_tests_starttls_long_line
-  Whether a line of `_count` 'a's and a CRLF, delivered `_chunk` bytes a
-read (0 for all at once), is received whole by a session whose buffer is
-`_buffer_bytes`; *_status receives what the receive reported, or
-D_STARTTLS_ERROR_STATE for a failure that did not end the session.
-*/
+/**
+ * @brief Whether a line of `_count` 'a's and a CRLF, delivered `_chunk` bytes a
+ *        read (0 for all at once), is received whole by a session whose buffer
+ *        is `_buffer_bytes`; *_status receives what the receive reported, or
+ *        D_STARTTLS_ERROR_STATE for a failure that did not end the session.
+ *
+ * @param[in]  _count         how many 'a's.
+ * @param[in]  _chunk         how many bytes a read gives; 0 for all at once.
+ * @param[in]  _buffer_bytes  the session's buffer's size.
+ * @param[out] _status        receives the receive's status.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_starttls_long_line(
@@ -1526,11 +1568,15 @@ d_tests_starttls_line_limit(
     return result;
 }
 
-/*
-d_tests_starttls_bytes_are
-  Whether the next receive of at most `_capacity` bytes returns exactly
-`_expected`.
-*/
+/**
+ * @brief Whether the next receive of at most `_capacity` bytes returns exactly
+ *        `_expected`.
+ *
+ * @param[in,out] _session   the session.
+ * @param[in]     _capacity  the most the receive takes.
+ * @param[in]     _expected  the bytes expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_starttls_bytes_are(
@@ -1553,12 +1599,13 @@ d_tests_starttls_bytes_are(
                      count) == 0) );
 }
 
-/*
-d_tests_starttls_literal_peer
-  A peer that sends an IMAP literal between two lines and three bytes more,
-then three, four, and three bytes in reads of their own; NULL if it could
-not be made.
-*/
+/**
+ * @brief A peer that sends an IMAP literal between two lines and three bytes
+ *        more, then three, four, and three bytes in reads of their own; NULL if
+ *        it could not be made.
+ *
+ * @return the peer, for d_tests_net_peer_free; NULL when it cannot be made.
+ */
 static
 struct dj_tests_net_peer*
 d_tests_starttls_literal_peer(void)
@@ -1588,12 +1635,14 @@ d_tests_starttls_literal_peer(void)
     return NULL;
 }
 
-/*
-d_tests_starttls_reads_literal
-  Whether `_session` receives the literal peer's opening: a line, exactly
-its five counted bytes from the bytes the line reader buffered, and the two
-lines after them, leaving three bytes buffered.
-*/
+/**
+ * @brief Whether `_session` receives the literal peer's opening: a line,
+ *        exactly its five counted bytes from the bytes the line reader
+ *        buffered, and the two lines after them, leaving three bytes buffered.
+ *
+ * @param[in,out] _session  the session.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_starttls_reads_literal(
@@ -1696,11 +1745,14 @@ d_tests_starttls_literal(
     return result;
 }
 
-/*
-d_tests_starttls_refuses_bytes
-  Whether every byte call refuses NULL buffers, a zero capacity, and NULL
-outputs, and a send of nothing succeeds without reaching `_peer`.
-*/
+/**
+ * @brief Whether every byte call refuses NULL buffers, a zero capacity, and
+ *        NULL outputs, and a send of nothing succeeds without reaching `_peer`.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _peer     the peer.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_starttls_refuses_bytes(
@@ -1813,11 +1865,15 @@ d_tests_starttls_byte_refusals(
     return result;
 }
 
-/*
-d_tests_starttls_ends
-  Whether a stream of `_text` that then ends makes an exact receive of five
-bytes report `_expected`, leaving the session in `_state`.
-*/
+/**
+ * @brief Whether a stream of `_text` that then ends makes an exact receive of
+ *        five bytes report `_expected`, leaving the session in `_state`.
+ *
+ * @param[in] _text      what the stream holds.
+ * @param[in] _expected  the status expected.
+ * @param[in] _state     the state expected after.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_starttls_ends(
@@ -1896,10 +1952,14 @@ d_tests_starttls_stream_ends(
     return result;
 }
 
-/*
-d_tests_starttls_refuses_line
-  Whether the session refuses to send `_line`, sending nothing.
-*/
+/**
+ * @brief Whether the session refuses to send `_line`, sending nothing.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _peer     the peer.
+ * @param[in]     _line     the line.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_starttls_refuses_line(
@@ -1916,12 +1976,15 @@ d_tests_starttls_refuses_line(
              (_peer->sent == before) );
 }
 
-/*
-d_tests_starttls_refuses_lines
-  Whether `_session` refuses every line that holds a break or a NUL -
-plain, or put there by a formatted argument - a NULL line, and a NULL
-session, sending nothing, and stays plaintext.
-*/
+/**
+ * @brief Whether `_session` refuses every line that holds a break or a NUL -
+ *        plain, or put there by a formatted argument - a NULL line, and a NULL
+ *        session, sending nothing, and stays plaintext.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _peer     the peer.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_starttls_refuses_lines(
@@ -2078,12 +2141,17 @@ d_tests_starttls_send_limit(
     return result;
 }
 
-/*
-d_tests_starttls_sends_edges
-  Whether `_session`, whose buffer is 1024 bytes, sends whole a formatted
-line of exactly the stack scratch's 512 characters, then one of exactly its
-limit, 1022, after the `_before` bytes `_peer` already holds.
-*/
+/**
+ * @brief Whether `_session`, whose buffer is 1024 bytes, sends whole a
+ *        formatted line of exactly the stack scratch's 512 characters, then one
+ *        of exactly its limit, 1022, after the `_before` bytes `_peer` already
+ *        holds.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _peer     the peer.
+ * @param[in]     _before   how many bytes the peer held before.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_starttls_sends_edges(
@@ -2216,12 +2284,16 @@ d_tests_starttls_send_long(
     return result;
 }
 
-/*
-d_tests_starttls_write_fails
-  Whether, over `_peer` as the caller set it up, sending NOOP reports
-`_expected`, with `_cause` kept as the connection's error, and leaves the
-session failed when that is an error.
-*/
+/**
+ * @brief Whether, over `_peer` as the caller set it up, sending NOOP reports
+ *        `_expected`, with `_cause` kept as the connection's error, and leaves
+ *        the session failed when that is an error.
+ *
+ * @param[in,out] _peer      the peer.
+ * @param[in]     _expected  the status expected.
+ * @param[in]     _cause     the connection's error expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_starttls_write_fails(
@@ -2312,12 +2384,16 @@ d_tests_starttls_broken_writes(
     return result;
 }
 
-/*
-d_tests_starttls_read_fails
-  Whether, over `_peer` as the caller set it up, receiving a line reports
-`_expected`, with `_cause` kept as the connection's error, and leaves the
-session failed.
-*/
+/**
+ * @brief Whether, over `_peer` as the caller set it up, receiving a line
+ *        reports `_expected`, with `_cause` kept as the connection's error, and
+ *        leaves the session failed.
+ *
+ * @param[in,out] _peer      the peer.
+ * @param[in]     _expected  the status expected.
+ * @param[in]     _cause     the connection's error expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_starttls_read_fails(

@@ -792,10 +792,11 @@ static const struct dj_internal_tls_flag_entry d_internal_tls_flags[] =
 #define D_INTERNAL_TLS_FLAG_COUNT                                              \
     (sizeof(d_internal_tls_flags) / sizeof(d_internal_tls_flags[0]))
 
-/*
-d_internal_tls_flags_known
-  The union of every assigned flag bit.
-*/
+/**
+ * @brief The union of every flag bit assigned.
+ *
+ * @return the bits.
+ */
 static
 uint32_t
 d_internal_tls_flags_known(void)
@@ -3193,6 +3194,15 @@ d_tls_context_destroy(
 //==============================================================================
 
 // the table of a session's connection view, which section 15 defines
+/**
+ * @brief The table of a session's connection view, which every session's base
+ *        points at.
+ *
+ * @return the table; static.
+ *
+ * No destroy, the storage being the caller's, and no available: plaintext
+ * waiting inside an engine is not counted through its interface.
+ */
 static
 const struct dj_net_connection_vtable*
 d_internal_tls_view_table(void);
@@ -5101,12 +5111,15 @@ d_internal_tls_view_local(
                _out);
 }
 
-/*
-d_internal_tls_view_table
-  The table every session's base points at. No destroy, the storage being
-the caller's, and no available: plaintext waiting inside an engine is not
-counted through its interface.
-*/
+/**
+ * @brief The table of a session's connection view, which every session's base
+ *        points at.
+ *
+ * @return the table; static.
+ *
+ * No destroy, the storage being the caller's, and no available: plaintext
+ * waiting inside an engine is not counted through its interface.
+ */
 static
 const struct dj_net_connection_vtable*
 d_internal_tls_view_table(void)

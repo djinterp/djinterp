@@ -43,12 +43,15 @@ struct dj_tests_net_log_row
     uint16_t                  grade;
 };
 
-/*
-d_tests_net_log_rows
-  Every row against what it must be: numbered as its enumerator, of its
-table, with a name, its class and its grade; and the table holds them all,
-in their order.
-*/
+/**
+ * @brief Every row against what it must be: numbered as its enumerator, of its
+ *        table, with a name, its class and its grade; and the table holds them
+ *        all, in their order.
+ *
+ * @param[in] _module  net's log module.
+ * @param[in] _rows    the rows.
+ * @param[in] _count   how many.
+ */
 static
 void
 d_tests_net_log_rows(
@@ -79,10 +82,11 @@ d_tests_net_log_rows(
     return;
 }
 
-/*
-d_tests_net_log_templates
-  Every template compiles against its facts.
-*/
+/**
+ * @brief Every template compiles against its facts.
+ *
+ * @param[in] _module  net's log module.
+ */
 static
 void
 d_tests_net_log_templates(

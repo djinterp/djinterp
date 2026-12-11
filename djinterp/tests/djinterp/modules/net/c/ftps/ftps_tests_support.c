@@ -70,10 +70,12 @@ struct dj_tests_ftps_toy_session
     unsigned char                    out[1 << 17];
 };
 
-/*
-be32
-  Reads a big-endian 32-bit integer from four octets.
-*/
+/**
+ * @brief Reads a big-endian 32-bit integer from four octets.
+ *
+ * @param[in] _p  the four octets.
+ * @return the integer.
+ */
 static
 uint32_t
 be32(
@@ -84,12 +86,18 @@ be32(
            ((uint32_t)_p[2] << 8) | _p[3];
 }
 
-/*
-toy_queue
-  Appends one toy record - a five-octet header with the payload's length,
-then the payload - to the session's outgoing octets; 0 when it does not
-fit.
-*/
+/**
+ * @brief Appends one toy record - a five-octet header with the payload's
+ *        length, then the payload - to the session's outgoing octets; 0 when it
+ *        does not fit.
+ *
+ * @param[in,out] _s      the toy session.
+ * @param[in]     _type   the record's type.
+ * @param[in]     _p      the payload.
+ * @param[in]     _n      the payload's length.
+ * @param[in]     _minor  the record's minor version.
+ * @return 1 when queued; 0 when it does not fit.
+ */
 static
 int
 toy_queue(
@@ -119,11 +127,16 @@ toy_queue(
     return 1;
 }
 
-/*
-toy_peek
-  Whether a whole record has arrived: the header's length against the octets
-buffered.
-*/
+/**
+ * @brief Whether a whole record has arrived: the header's length against the
+ *        octets buffered.
+ *
+ * @param[in]  _s     the toy session.
+ * @param[out] _type  receives the record's type.
+ * @param[out] _p     receives where its payload starts.
+ * @param[out] _n     receives the payload's length.
+ * @return 1 when a whole record has arrived; 0 otherwise.
+ */
 static
 int
 toy_peek(
@@ -151,10 +164,11 @@ toy_peek(
     return 1;
 }
 
-/*
-toy_pop
-  Drops the record at the front of the incoming octets.
-*/
+/**
+ * @brief Drops the record at the front of the incoming octets.
+ *
+ * @param[in,out] _s  the toy session.
+ */
 static
 void
 toy_pop(
@@ -171,11 +185,15 @@ toy_pop(
     return;
 }
 
-/*
-toy_context_create
-  A context of the toy engine: its role, and the session cache a client
-context keeps.
-*/
+/**
+ * @brief A context of the toy engine: its role, and the session cache a client
+ *        context keeps.
+ *
+ * @param[in]  _c     the configuration.
+ * @param[in]  _plan  the kernel's plan.
+ * @param[out] _out   receives the context.
+ * @return D_TLS_OK; D_TLS_ERROR_OUT_OF_MEMORY otherwise.
+ */
 static
 enum dj_tls_error
 toy_context_create(
@@ -200,10 +218,11 @@ toy_context_create(
     return D_TLS_OK;
 }
 
-/*
-toy_context_destroy
-  Frees a context.
-*/
+/**
+ * @brief Frees a context.
+ *
+ * @param[in,out] _x  the context; freed.
+ */
 static
 void
 toy_context_destroy(
@@ -215,10 +234,15 @@ toy_context_destroy(
     return;
 }
 
-/*
-toy_session_create
-  A session over a context, at the start of its handshake.
-*/
+/**
+ * @brief A session over a context, at the start of its handshake.
+ *
+ * @param[in]  _ctx   the context.
+ * @param[in]  _host  the host checked.
+ * @param[in]  _sni   the name sent; NULL for none.
+ * @param[out] _out   receives the session.
+ * @return D_TLS_OK; D_TLS_ERROR_OUT_OF_MEMORY otherwise.
+ */
 static
 enum dj_tls_error
 toy_session_create(
@@ -251,10 +275,11 @@ toy_session_create(
     return D_TLS_OK;
 }
 
-/*
-toy_session_destroy
-  Frees a session.
-*/
+/**
+ * @brief Frees a session.
+ *
+ * @param[in,out] _s  the session; freed.
+ */
 static
 void
 toy_session_destroy(
@@ -266,11 +291,15 @@ toy_session_destroy(
     return;
 }
 
-/*
-toy_feed
-  Takes octets the kernel read from the transport into the session's incoming
-buffer.
-*/
+/**
+ * @brief Takes octets the kernel read from the transport into the session's
+ *        incoming buffer.
+ *
+ * @param[in,out] _v  the toy session, as the kernel holds it.
+ * @param[in]     _d  the octets.
+ * @param[in]     _n  how many.
+ * @return D_TLS_OK; D_TLS_ERROR_OUT_OF_MEMORY otherwise.
+ */
 static
 enum dj_tls_error
 toy_feed(
@@ -293,10 +322,15 @@ toy_feed(
     return D_TLS_OK;
 }
 
-/*
-toy_drain
-  Hands the kernel the octets the session has queued for the transport.
-*/
+/**
+ * @brief Hands the kernel the octets the session has queued for the transport.
+ *
+ * @param[in,out] _v    the toy session, as the kernel holds it.
+ * @param[out]    _b    receives the octets.
+ * @param[in]     _cap  the size of `_b`.
+ * @param[out]    _out  receives how many.
+ * @return D_TLS_OK, always.
+ */
 static
 enum dj_tls_error
 toy_drain(
@@ -320,11 +354,15 @@ toy_drain(
     return D_TLS_OK;
 }
 
-/*
-toy_handshake
-  The handshake, as a small state machine over toy records; a client context
-offers the session it cached for the host, which is how resumption is seen.
-*/
+/**
+ * @brief The handshake, as a small state machine over toy records; a client
+ *        context offers the session it cached for the host, which is how
+ *        resumption is seen.
+ *
+ * @param[in,out] _v  the toy session, as the kernel holds it.
+ * @return D_TLS_OK when done; D_TLS_ERROR_WANT_READ while it waits;
+ *         D_TLS_ERROR_HANDSHAKE for a record out of place.
+ */
 static
 enum dj_tls_error
 toy_handshake(
@@ -450,10 +488,17 @@ toy_handshake(
     return D_TLS_OK;
 }
 
-/*
-toy_read
-  Opens the next application record into the caller's buffer.
-*/
+/**
+ * @brief Opens the next application record into the caller's buffer.
+ *
+ * @param[in,out] _v    the toy session, as the kernel holds it.
+ * @param[out]    _b    receives the plaintext.
+ * @param[in]     _cap  the size of `_b`.
+ * @param[out]    _out  receives how many octets.
+ * @return D_TLS_OK; D_TLS_ERROR_WANT_READ while a record is incomplete;
+ *         D_TLS_ERROR_CLOSED after a close notify; D_TLS_ERROR_PROTOCOL for a
+ *         record out of place.
+ */
 static
 enum dj_tls_error
 toy_read(
@@ -528,10 +573,16 @@ toy_read(
     }
 }
 
-/*
-toy_write
-  Queues up to 16384 octets as one application record.
-*/
+/**
+ * @brief Queues up to 16384 octets as one application record.
+ *
+ * @param[in,out] _v    the toy session, as the kernel holds it.
+ * @param[in]     _d    the plaintext.
+ * @param[in]     _n    how many octets.
+ * @param[out]    _out  receives how many were taken.
+ * @return D_TLS_OK; D_TLS_ERROR_WANT_READ when the record does not fit what is
+ *         queued.
+ */
 static
 enum dj_tls_error
 toy_write(
@@ -557,10 +608,12 @@ toy_write(
     return D_TLS_OK;
 }
 
-/*
-toy_close
-  Queues a close notify, so the peer sees an orderly end.
-*/
+/**
+ * @brief Queues a close notify, so the peer sees an orderly end.
+ *
+ * @param[in,out] _v  the toy session, as the kernel holds it.
+ * @return D_TLS_OK, always.
+ */
 static
 enum dj_tls_error
 toy_close(
@@ -582,10 +635,12 @@ toy_close(
     return D_TLS_OK;
 }
 
-/*
-toy_describe
-  The session's protocol and suite, once the handshake is done.
-*/
+/**
+ * @brief The session's protocol and suite, once the handshake is done.
+ *
+ * @param[in,out] _v  the toy session, as the kernel holds it.
+ * @param[out]    _i  receives the protocol and suite.
+ */
 static
 void
 toy_describe(
@@ -611,11 +666,15 @@ toy_describe(
     return;
 }
 
-/*
-toy_peer_name
-  The name in the server's certificate, for a client, once the handshake is
-done.
-*/
+/**
+ * @brief The name in the server's certificate, for a client, once the handshake
+ *        is done.
+ *
+ * @param[in,out] _v      the toy session, as the kernel holds it.
+ * @param[in]     _index  the name's index; only 0 is there.
+ * @param[out]    _out    receives the name.
+ * @return true when there is one; false otherwise.
+ */
 static
 bool
 toy_peer_name(
@@ -639,11 +698,14 @@ toy_peer_name(
     return true;
 }
 
-/*
-toy_peer_certificate
-  A fixed five-octet DER value, so the kernel has a certificate to
-fingerprint.
-*/
+/**
+ * @brief A fixed five-octet DER value, so the kernel has a certificate to
+ *        fingerprint.
+ *
+ * @param[in,out] _v    the toy session, as the kernel holds it.
+ * @param[out]    _der  receives the DER value.
+ * @return true for a client whose handshake is done; false otherwise.
+ */
 static
 bool
 toy_peer_certificate(
@@ -704,11 +766,17 @@ struct dj_tests_ftps_connection
 char       g_big[200000];
 const char HELLO[] = "Hello, FTPS!\r\nLine two\r\n";
 
-/*
-sc_tread
-  The server's plain reads, over net.h, in the TLS statuses its TLS reads
-give; a TLS session reads and writes the same connection itself.
-*/
+/**
+ * @brief The server's plain reads, over net.h, in the TLS statuses its TLS
+ *        reads give; a TLS session reads and writes the same connection itself.
+ *
+ * @param[in,out] _c    the server's connection.
+ * @param[out]    _b    receives the octets.
+ * @param[in]     _cap  the size of `_b`.
+ * @param[out]    _n    receives how many.
+ * @return D_TLS_OK; D_TLS_ERROR_CLOSED at the end; D_TLS_ERROR_TRANSPORT on an
+ *         error.
+ */
 static
 enum dj_tls_error
 sc_tread(
@@ -730,11 +798,16 @@ sc_tread(
     return r.count ? D_TLS_OK : D_TLS_ERROR_CLOSED;
 }
 
-/*
-sc_read
-  A read on the server's connection: TLS's when it is secured, plain
-otherwise.
-*/
+/**
+ * @brief A read on the server's connection: TLS's when it is secured, plain
+ *        otherwise.
+ *
+ * @param[in,out] _c    the server's connection.
+ * @param[out]    _b    receives the octets.
+ * @param[in]     _cap  the size of `_b`.
+ * @param[out]    _n    receives how many.
+ * @return the read's status.
+ */
 static
 enum dj_tls_error
 sc_read(
@@ -758,10 +831,14 @@ sc_read(
                     _n);
 }
 
-/*
-sc_write
-  Writes the whole buffer, through TLS when the connection is secured.
-*/
+/**
+ * @brief Writes the whole buffer, through TLS when the connection is secured.
+ *
+ * @param[in,out] _c  the server's connection.
+ * @param[in]     _d  the octets.
+ * @param[in]     _n  how many.
+ * @return 1 when every octet was written; 0 otherwise.
+ */
 static
 int
 sc_write(
@@ -785,10 +862,13 @@ sc_write(
                            NULL) == D_NET_OK;
 }
 
-/*
-sc_say
-  Writes one reply line.
-*/
+/**
+ * @brief Writes one reply line.
+ *
+ * @param[in,out] _c     the server's connection.
+ * @param[in]     _text  the line, its CRLF among it.
+ * @return 1 when written; 0 otherwise.
+ */
 static
 int
 sc_say(
@@ -801,10 +881,14 @@ sc_say(
                     strlen(_text));
 }
 
-/*
-sc_line
-  Reads one command line, up to its CRLF.
-*/
+/**
+ * @brief Reads one command line, up to its CRLF.
+ *
+ * @param[in,out] _c     the server's connection.
+ * @param[out]    _line  receives the line, without its CRLF, terminated.
+ * @param[in]     _cap   the size of `_line`.
+ * @return 1 when a line was read; 0 otherwise.
+ */
 static
 int
 sc_line(
@@ -852,10 +936,13 @@ sc_line(
     }
 }
 
-/*
-sc_secure
-  Secures a server connection with the server's toy context.
-*/
+/**
+ * @brief Secures a server connection with the server's toy context.
+ *
+ * @param[in,out] _s  the server.
+ * @param[in,out] _c  the server's connection.
+ * @return 1 when secured; 0 otherwise.
+ */
 static
 int
 sc_secure(
@@ -884,11 +971,13 @@ sc_secure(
     return 1;
 }
 
-/*
-sc_close
-  Closes a server connection, with a close notify first when it is secured and
-the end is orderly.
-*/
+/**
+ * @brief Closes a server connection, with a close notify first when it is
+ *        secured and the end is orderly.
+ *
+ * @param[in,out] _c        the server's connection.
+ * @param[in]     _orderly  whether the end is orderly.
+ */
 static
 void
 sc_close(
@@ -912,11 +1001,18 @@ sc_close(
     return;
 }
 
-/*
-srv_data
-  Opens the data connection a transfer command needs; 0 on failure, 2 when TLS
-did not resume and the configuration requires it.
-*/
+/**
+ * @brief Opens the data connection a transfer command needs; 0 on failure, 2
+ *        when TLS did not resume and the configuration requires it.
+ *
+ * @param[in,out] _s       the server.
+ * @param[out]    _d       the data connection.
+ * @param[in,out] _pl      the passive listener, when one is open.
+ * @param[in,out] _target  the client's address, for an active connection.
+ * @param[in]     _prot    the protection asked: 'P' private, 'C' clear.
+ * @return 1 when open; 0 on failure; 2 when TLS did not resume and the
+ *         configuration requires it.
+ */
 static
 int
 srv_data(
@@ -1002,11 +1098,14 @@ srv_data(
     return 1;
 }
 
-/*
-srv_listen_pasv
-  Listens on an ephemeral port of 127.0.0.1 for a passive data connection,
-giving the port; 0 on failure.
-*/
+/**
+ * @brief Listens on an ephemeral port of 127.0.0.1 for a passive data
+ *        connection, giving the port; 0 on failure.
+ *
+ * @param[out] _pl    the listener.
+ * @param[out] _port  receives the port.
+ * @return 1 when listening; 0 otherwise.
+ */
 static
 int
 srv_listen_pasv(
@@ -1036,10 +1135,14 @@ srv_listen_pasv(
     return 1;
 }
 
-/*
-srv_send_file
-  Sends hello.txt or big.bin over the data connection.
-*/
+/**
+ * @brief Sends hello.txt or big.bin over the data connection.
+ *
+ * @param[in,out] _s     the server.
+ * @param[in]     _ctl   the control connection.
+ * @param[in,out] _d     the data connection.
+ * @param[in]     _name  the file's name.
+ */
 static
 void
 srv_send_file(
@@ -1071,10 +1174,14 @@ srv_send_file(
     return;
 }
 
-/*
-srv_receive_file
-  Receives an upload, keeping as much of it as fits in the server's record.
-*/
+/**
+ * @brief Receives an upload, keeping as much of it as fits in the server's
+ *        record.
+ *
+ * @param[in,out] _s    the server.
+ * @param[in]     _ctl  the control connection.
+ * @param[in,out] _d    the data connection.
+ */
 static
 void
 srv_receive_file(
@@ -1126,11 +1233,13 @@ srv_receive_file(
     return;
 }
 
-/*
-srv_main
-  The session, on its own thread: the greeting, then one command after another
-until QUIT, answered as the configuration says.
-*/
+/**
+ * @brief The session, on its own thread: the greeting, then one command after
+ *        another until QUIT, answered as the configuration says.
+ *
+ * @param[in,out] _arg  the server, as the thread was given it.
+ * @return NULL, always.
+ */
 static
 void*
 srv_main(

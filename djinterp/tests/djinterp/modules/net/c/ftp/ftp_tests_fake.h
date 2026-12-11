@@ -70,6 +70,15 @@ extern struct dj_tests_ftp_fake g_ftp_fake;
 //   function: scripts the fake afresh - `_in` to read, then `_read_error`;
 // writes of at most `_limit` bytes, or failing with `_write_error` - and
 // puts `_connection`, zeroed, over it.
+/**
+ * @brief Scripts the fake afresh and puts a connection, zeroed, over it.
+ *
+ * @param[out] _connection   the connection, zeroed and put over the fake.
+ * @param[in]  _in           what the fake gives to read.
+ * @param[in]  _read_error   the error a read gives once `_in` is spent.
+ * @param[in]  _limit        the most a write takes; 0 for no limit.
+ * @param[in]  _write_error  the error a write gives; D_NET_OK for none.
+ */
 void
 d_tests_ftp_fake_on(
     struct dj_ftp_connection* _connection,

@@ -38,11 +38,14 @@ struct dj_tests_starttls_breakage
     const char*           detail;   // the session's detail
 };
 
-/*
-d_tests_starttls_secure_client
-  Opens `_fixture` for a client that upgrades at once, as implicit TLS does,
-and `_session` over it; true if the session is secure.
-*/
+/**
+ * @brief Opens `_fixture` for a client that upgrades at once, as implicit TLS
+ *        does, and `_session` over it; true if the session is secure.
+ *
+ * @param[out] _session  the session.
+ * @param[out] _fixture  the fixture.
+ * @return true when the session is secure; false otherwise.
+ */
 static
 bool
 d_tests_starttls_secure_client(
@@ -62,10 +65,13 @@ d_tests_starttls_secure_client(
              (d_starttls_upgrade(_session) == D_STARTTLS_OK) );
 }
 
-/*
-d_tests_starttls_meets
-  Makes the call `_case` names on `_session`.
-*/
+/**
+ * @brief Makes the call `_case` names on `_session`.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _case     the case.
+ * @return the call's result.
+ */
 static
 enum dj_starttls_error
 d_tests_starttls_meets(
@@ -93,12 +99,15 @@ d_tests_starttls_meets(
     return d_starttls_close(_session);
 }
 
-/*
-d_tests_starttls_breaks
-  Opens a secure client, breaks it as `_case` says, and makes the call the
-case names. True if the call reported what the case expects, kept its cause
-and detail, and left the session failed - or closed, after a close.
-*/
+/**
+ * @brief Opens a secure client, breaks it as `_case` says, and makes the call
+ *        the case names.
+ *
+ * @param[in] _case  the case.
+ * @return true when the call reported what the case expects, kept its cause and
+ *         detail, and left the session failed - or closed, after a close; false
+ *         otherwise.
+ */
 static
 bool
 d_tests_starttls_breaks(
@@ -204,12 +213,16 @@ d_tests_starttls_secure_failures(
     return result;
 }
 
-/*
-d_tests_starttls_optional_server
-  Opens `_fixture` for a server whose context asks for a client certificate
-without requiring one, with a client that sends the toy hello and presents
-none, and `_session` over it, upgraded; true if the session is secure.
-*/
+/**
+ * @brief Opens `_fixture` for a server whose context asks for a client
+ *        certificate without requiring one, with a client that sends the toy
+ *        hello and presents none, and `_session` over it, upgraded; true if the
+ *        session is secure.
+ *
+ * @param[out] _session  the session.
+ * @param[out] _fixture  the fixture.
+ * @return true when the server is secure; false otherwise.
+ */
 static
 bool
 d_tests_starttls_optional_server(

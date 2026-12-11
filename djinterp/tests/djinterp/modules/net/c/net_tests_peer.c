@@ -24,11 +24,16 @@
 
 
 // the scripted peer
-/*
-d_tests_net_peer_find
-  Whether `_text` occurs in the `_size` bytes at `_bytes`, and if so the
-offset just past its first occurrence, in *_end.
-*/
+/**
+ * @brief Whether `_text` occurs in the `_size` bytes at `_bytes`, and if so the
+ *        offset just past its first occurrence, in *_end.
+ *
+ * @param[in]  _bytes  the bytes.
+ * @param[in]  _size   how many.
+ * @param[in]  _text   the text looked for.
+ * @param[out] _end    receives the offset past its first occurrence.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_net_peer_find(
@@ -57,12 +62,13 @@ d_tests_net_peer_find(
     return false;
 }
 
-/*
-d_tests_net_peer_release
-  Releases each turn whose `after` the session has now sent, in order: a
-turn waits for its text after the point where the turn before it matched,
-and an empty `after` comes with the turn before.
-*/
+/**
+ * @brief Releases each turn whose `after` the session has now sent, in order: a
+ *        turn waits for its text after the point where the turn before it
+ *        matched, and an empty `after` comes with the turn before.
+ *
+ * @param[in,out] _peer  the peer.
+ */
 static
 void
 d_tests_net_peer_release(
@@ -92,10 +98,12 @@ d_tests_net_peer_release(
     return;
 }
 
-/*
-d_tests_net_peer_waiting
-  The bytes released and not yet read.
-*/
+/**
+ * @brief The bytes released and not yet read.
+ *
+ * @param[in,out] _peer  the peer.
+ * @return how many.
+ */
 static
 size_t
 d_tests_net_peer_waiting(
@@ -115,11 +123,15 @@ d_tests_net_peer_waiting(
     return waiting;
 }
 
-/*
-d_tests_net_peer_read
-  The connection's read: bytes from the first released turn not yet read,
-no more than one turn's worth.
-*/
+/**
+ * @brief The connection's read: bytes from the first released turn not yet
+ *        read, no more than one turn's worth.
+ *
+ * @param[in,out] _connection  the peer's connection.
+ * @param[out]    _buffer      receives the bytes.
+ * @param[in]     _size        how many, at most.
+ * @return the read's result.
+ */
 static
 struct dj_net_io_result
 d_tests_net_peer_read(
@@ -182,12 +194,16 @@ d_tests_net_peer_read(
                                 D_NET_OK);
 }
 
-/*
-d_tests_net_peer_write
-  The connection's write: keeps what it takes, up to `send_chunk` bytes a
-call, and fails a write that would pass `fail_after`, or that `output` has
-no room for.
-*/
+/**
+ * @brief The connection's write: keeps what it takes, up to `send_chunk` bytes
+ *        a call, and fails a write that would pass `fail_after`, or that
+ *        `output` has no room for.
+ *
+ * @param[in,out] _connection  the peer's connection.
+ * @param[in]     _data        the bytes.
+ * @param[in]     _size        how many.
+ * @return the write's result.
+ */
 static
 struct dj_net_io_result
 d_tests_net_peer_write(
@@ -233,10 +249,12 @@ d_tests_net_peer_write(
                                 D_NET_OK);
 }
 
-/*
-d_tests_net_peer_is_open
-  Open until closed once.
-*/
+/**
+ * @brief Whether the peer's connection is open: until it is closed once.
+ *
+ * @param[in] _connection  the peer's connection.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_net_peer_is_open(
@@ -246,10 +264,11 @@ d_tests_net_peer_is_open(
     return (((const struct dj_tests_net_peer*)_connection)->closes == 0);
 }
 
-/*
-d_tests_net_peer_close
-  Counted; closing again is harmless.
-*/
+/**
+ * @brief Counted; closing again is harmless.
+ *
+ * @param[in,out] _connection  the peer's connection.
+ */
 static
 void
 d_tests_net_peer_close(
@@ -261,11 +280,12 @@ d_tests_net_peer_close(
     return;
 }
 
-/*
-d_tests_net_peer_destroy
-  Counted; the peer's storage is the test's, freed by
-d_tests_net_peer_free.
-*/
+/**
+ * @brief Counted; the peer's storage is the test's, freed by
+ *        d_tests_net_peer_free.
+ *
+ * @param[in,out] _connection  the peer's connection.
+ */
 static
 void
 d_tests_net_peer_destroy(
@@ -277,10 +297,13 @@ d_tests_net_peer_destroy(
     return;
 }
 
-/*
-d_tests_net_peer_available
-  Every byte released and unread, unless the peer will not count.
-*/
+/**
+ * @brief Every byte released and unread, unless the peer will not count.
+ *
+ * @param[in]  _connection  the peer's connection.
+ * @param[out] _out_count   receives the count.
+ * @return true when the peer counts; false otherwise.
+ */
 static
 bool
 d_tests_net_peer_available(
@@ -517,11 +540,13 @@ struct dj_tests_net_toy_session
 //   the record a context is being made over; context_create takes it.
 static struct dj_tests_net_toy* d_tests_net_toy_making = NULL;
 
-/*
-d_tests_net_toy_byte
-  The toy cipher on one byte: letters rotate by 13 and digits by 5, so
-applying it twice restores the byte; everything else is left alone.
-*/
+/**
+ * @brief The toy cipher on one byte: letters rotate by 13 and digits by 5, so
+ *        applying it twice restores the byte; everything else is left alone.
+ *
+ * @param[in] _byte  the byte.
+ * @return the byte, enciphered.
+ */
 static
 unsigned char
 d_tests_net_toy_byte(
@@ -574,10 +599,14 @@ d_tests_net_toy_seal(
     return;
 }
 
-/*
-d_tests_net_toy_queue
-  Appends to what a session has queued; false if it does not fit.
-*/
+/**
+ * @brief Appends to what a session has queued; false if it does not fit.
+ *
+ * @param[in,out] _session  the toy session.
+ * @param[in]     _data     the bytes.
+ * @param[in]     _size     how many.
+ * @return true when queued; false when they do not fit.
+ */
 static
 bool
 d_tests_net_toy_queue(
@@ -599,10 +628,12 @@ d_tests_net_toy_queue(
     return true;
 }
 
-/*
-d_tests_net_toy_consume
-  Drops the first `_size` bytes fed to a session.
-*/
+/**
+ * @brief Drops the first `_size` bytes fed to a session.
+ *
+ * @param[in,out] _session  the toy session.
+ * @param[in]     _size     how many bytes.
+ */
 static
 void
 d_tests_net_toy_consume(
@@ -618,10 +649,15 @@ d_tests_net_toy_consume(
     return;
 }
 
-/*
-d_tests_net_toy_context_create
-  The context is the record being made over, which learns its role here.
-*/
+/**
+ * @brief Makes a context of the toy engine: the test's record, which learns its
+ *        role here.
+ *
+ * @param[in]  _config       the configuration.
+ * @param[in]  _plan         the kernel's plan.
+ * @param[out] _out_context  receives the context.
+ * @return D_TLS_OK; D_TLS_ERROR_BACKEND when the record says to fail.
+ */
 static
 enum dj_tls_error
 d_tests_net_toy_context_create(
@@ -644,10 +680,11 @@ d_tests_net_toy_context_create(
     return D_TLS_OK;
 }
 
-/*
-d_tests_net_toy_context_destroy
-  Counts; the record is the test's own.
-*/
+/**
+ * @brief Destroys a toy context: counts it; the record is the test's own.
+ *
+ * @param[in,out] _context  the context.
+ */
 static
 void
 d_tests_net_toy_context_destroy(
@@ -659,10 +696,17 @@ d_tests_net_toy_context_destroy(
     return;
 }
 
-/*
-d_tests_net_toy_session_create
-  Records the names it was given, then makes a session unless told not to.
-*/
+/**
+ * @brief Records the names it was given, then makes a session unless told not
+ *        to.
+ *
+ * @param[in,out] _context      the context.
+ * @param[in]     _host         the host checked.
+ * @param[in]     _sni          the name sent; NULL for none.
+ * @param[out]    _out_session  receives the session.
+ * @return D_TLS_OK; the record's status when told to fail;
+ *         D_TLS_ERROR_OUT_OF_MEMORY otherwise.
+ */
 static
 enum dj_tls_error
 d_tests_net_toy_session_create(
@@ -704,10 +748,11 @@ d_tests_net_toy_session_create(
     return D_TLS_OK;
 }
 
-/*
-d_tests_net_toy_session_destroy
-  Counts, then frees.
-*/
+/**
+ * @brief Destroys a toy session: counts it, then frees it.
+ *
+ * @param[in,out] _session  the session; freed.
+ */
 static
 void
 d_tests_net_toy_session_destroy(
@@ -722,10 +767,14 @@ d_tests_net_toy_session_destroy(
     return;
 }
 
-/*
-d_tests_net_toy_feed
-  Keeps the ciphertext until a step consumes it.
-*/
+/**
+ * @brief Keeps the ciphertext until a step consumes it.
+ *
+ * @param[in,out] _session  the toy session.
+ * @param[in]     _data     the ciphertext.
+ * @param[in]     _size     how many bytes.
+ * @return D_TLS_OK; D_TLS_ERROR_OUT_OF_MEMORY otherwise.
+ */
 static
 enum dj_tls_error
 d_tests_net_toy_feed(
@@ -749,10 +798,15 @@ d_tests_net_toy_feed(
     return D_TLS_OK;
 }
 
-/*
-d_tests_net_toy_drain
-  Hands over what is queued, from the front.
-*/
+/**
+ * @brief Hands over what is queued, from the front.
+ *
+ * @param[in,out] _session   the toy session.
+ * @param[out]    _buffer    receives the bytes.
+ * @param[in]     _capacity  the size of `_buffer`.
+ * @param[out]    _out_size  receives how many.
+ * @return D_TLS_OK, always.
+ */
 static
 enum dj_tls_error
 d_tests_net_toy_drain(
@@ -779,12 +833,17 @@ d_tests_net_toy_drain(
     return D_TLS_OK;
 }
 
-/*
-d_tests_net_toy_handshake
-  A client queues its hello and waits for the reply; a server waits for the
-hello and replies. Anything else where the other's step belongs is a failed
-handshake.
-*/
+/**
+ * @brief A client queues its hello and waits for the reply; a server waits for
+ *        the hello and replies.
+ *
+ * @param[in,out] _session  the toy session.
+ * @return D_TLS_OK when done; D_TLS_ERROR_WANT_READ while it waits; the
+ *         record's status when told to fail; D_TLS_ERROR_HANDSHAKE for anything
+ *         out of place.
+ *
+ * Anything else where the other's step belongs is a failed handshake.
+ */
 static
 enum dj_tls_error
 d_tests_net_toy_handshake(
@@ -843,11 +902,16 @@ d_tests_net_toy_handshake(
     return D_TLS_OK;
 }
 
-/*
-d_tests_net_toy_read
-  Unseals what was fed, up to the toy close_notify, which ends the data;
-or reports the failure the record asks for instead.
-*/
+/**
+ * @brief Unseals what was fed, up to the toy close_notify, which ends the data;
+ *        or reports the failure the record asks for instead.
+ *
+ * @param[in,out] _session   the toy session.
+ * @param[out]    _buffer    receives the plaintext.
+ * @param[in]     _capacity  the size of `_buffer`.
+ * @param[out]    _out_read  receives how many bytes.
+ * @return D_TLS_OK; the record's status when told to fail.
+ */
 static
 enum dj_tls_error
 d_tests_net_toy_read(
@@ -902,10 +966,15 @@ d_tests_net_toy_read(
                              : D_TLS_ERROR_WANT_READ;
 }
 
-/*
-d_tests_net_toy_write
-  Seals and queues as much as fits.
-*/
+/**
+ * @brief Seals and queues as much as fits.
+ *
+ * @param[in,out] _session      the toy session.
+ * @param[in]     _data         the plaintext.
+ * @param[in]     _size         how many bytes.
+ * @param[out]    _out_written  receives how many were taken.
+ * @return D_TLS_OK; D_TLS_ERROR_BACKEND when nothing fits.
+ */
 static
 enum dj_tls_error
 d_tests_net_toy_write(
@@ -941,10 +1010,12 @@ d_tests_net_toy_write(
     return D_TLS_OK;
 }
 
-/*
-d_tests_net_toy_close
-  Queues the toy close_notify, once, and counts it.
-*/
+/**
+ * @brief Queues the toy close_notify, once, and counts it.
+ *
+ * @param[in,out] _session  the toy session.
+ * @return D_TLS_OK, always.
+ */
 static
 enum dj_tls_error
 d_tests_net_toy_close(
@@ -961,11 +1032,13 @@ d_tests_net_toy_close(
                                             : D_TLS_ERROR_BACKEND;
 }
 
-/*
-d_tests_net_toy_describe
-  The alerts the record names, at any point; then TLS 1.3 once done, a
-client's chain as the record says, and a server's as unchecked.
-*/
+/**
+ * @brief The alerts the record names, at any point; then TLS 1.3 once done, a
+ *        client's chain as the record says, and a server's as unchecked.
+ *
+ * @param[in]  _session  the toy session.
+ * @param[out] _out      receives what is known of the session.
+ */
 static
 void
 d_tests_net_toy_describe(
@@ -999,10 +1072,15 @@ d_tests_net_toy_describe(
     return;
 }
 
-/*
-d_tests_net_toy_peer_name
-  A client's peer has one name: the record's, or the suite's server name.
-*/
+/**
+ * @brief A client's peer has one name: the record's, or the suite's server
+ *        name.
+ *
+ * @param[in]  _session  the toy session.
+ * @param[in]  _index    the name's index; only 0 is there.
+ * @param[out] _out      receives the name.
+ * @return true for a client's peer; false otherwise.
+ */
 static
 bool
 d_tests_net_toy_peer_name(
@@ -1030,10 +1108,13 @@ d_tests_net_toy_peer_name(
     return true;
 }
 
-/*
-d_tests_net_toy_peer_certificate
-  A client's peer presents a token certificate, enough to fingerprint.
-*/
+/**
+ * @brief A client's peer presents a token certificate, enough to fingerprint.
+ *
+ * @param[in]  _session  the toy session.
+ * @param[out] _out_der  receives the DER value.
+ * @return true for a client's peer; false otherwise.
+ */
 static
 bool
 d_tests_net_toy_peer_certificate(

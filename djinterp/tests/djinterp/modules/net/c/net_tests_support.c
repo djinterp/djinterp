@@ -16,10 +16,12 @@
 #include <string.h>  // memcpy, memset
 
 
-/*
-d_tests_net_mock_of
-  Recovers the mock from its head, which is its first member.
-*/
+/**
+ * @brief Recovers the mock from its head, which is its first member.
+ *
+ * @param[in,out] _connection  the mock's connection.
+ * @return the mock.
+ */
 static
 struct dj_tests_net_mock*
 d_tests_net_mock_of(
@@ -29,11 +31,15 @@ d_tests_net_mock_of(
     return (struct dj_tests_net_mock*)_connection;
 }
 
-/*
-d_tests_net_mock_read
-  Delivers the next slice of the input, cut to the request and the read
-limit; once the input is spent, reports the scripted error.
-*/
+/**
+ * @brief Delivers the next slice of the input, cut to the request and the read
+ *        limit; once the input is spent, reports the scripted error.
+ *
+ * @param[in,out] _connection  the mock's connection.
+ * @param[out]    _buffer      receives the bytes.
+ * @param[in]     _size        how many, at most.
+ * @return the read's result.
+ */
 static
 struct dj_net_io_result
 d_tests_net_mock_read(
@@ -77,11 +83,15 @@ d_tests_net_mock_read(
                                 D_NET_OK);
 }
 
-/*
-d_tests_net_mock_write
-  Appends what fits, cut to the write limit; once the output is full,
-reports the scripted error, which may be none.
-*/
+/**
+ * @brief Appends what fits, cut to the write limit; once the output is full,
+ *        reports the scripted error, which may be none.
+ *
+ * @param[in,out] _connection  the mock's connection.
+ * @param[in]     _data        the bytes.
+ * @param[in]     _size        how many.
+ * @return the write's result.
+ */
 static
 struct dj_net_io_result
 d_tests_net_mock_write(
@@ -126,10 +136,12 @@ d_tests_net_mock_write(
                                 D_NET_OK);
 }
 
-/*
-d_tests_net_mock_is_open
-  Reports the flag close clears.
-*/
+/**
+ * @brief Whether the mock is open: the flag close clears.
+ *
+ * @param[in] _connection  the mock's connection.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_net_mock_is_open(
@@ -139,11 +151,12 @@ d_tests_net_mock_is_open(
     return ((const struct dj_tests_net_mock*)_connection)->open;
 }
 
-/*
-d_tests_net_mock_close
-  Clears the flag and counts the call, every call, so tests can see how often
-close ran.
-*/
+/**
+ * @brief Clears the flag and counts the call, every call, so tests can see how
+ *        often close ran.
+ *
+ * @param[in,out] _connection  the mock's connection.
+ */
 static
 void
 d_tests_net_mock_close(
@@ -158,10 +171,13 @@ d_tests_net_mock_close(
     return;
 }
 
-/*
-d_tests_net_mock_shutdown
-  Records the mode it was given.
-*/
+/**
+ * @brief Shuts the mock down: records the mode it was given.
+ *
+ * @param[in,out] _connection  the mock's connection.
+ * @param[in]     _mode        the mode.
+ * @return D_NET_OK, always.
+ */
 static
 enum dj_net_error
 d_tests_net_mock_shutdown(
@@ -177,10 +193,13 @@ d_tests_net_mock_shutdown(
     return D_NET_OK;
 }
 
-/*
-d_tests_net_mock_remote
-  Knows its peer: 192.0.2.1:80, from the documentation address block.
-*/
+/**
+ * @brief The mock's peer: 192.0.2.1:80, from the documentation address block.
+ *
+ * @param[in]  _connection  the mock's connection.
+ * @param[out] _out         receives the address.
+ * @return true, always.
+ */
 static
 bool
 d_tests_net_mock_remote(
@@ -198,12 +217,17 @@ d_tests_net_mock_remote(
                                D_NET_PROTOCOL_TCP) == D_NET_OK);
 }
 
-/*
-d_tests_net_mock_local
-  Knows its own address once told to: 198.51.100.7:8080, from the
-documentation address blocks. Until then it scribbles on the output and
-refuses, which the dispatch must not pass on.
-*/
+/**
+ * @brief Knows its own address once told to: 198.51.100.7:8080, from the
+ *        documentation address blocks.
+ *
+ * @param[in]  _connection  the mock's connection.
+ * @param[out] _out         receives the address.
+ * @return true once told to know it; false before.
+ *
+ * Until it is told, it scribbles on the output and refuses, which the dispatch
+ * must not pass on.
+ */
 static
 bool
 d_tests_net_mock_local(
@@ -231,10 +255,11 @@ d_tests_net_mock_local(
     return false;
 }
 
-/*
-d_tests_net_mock_destroy
-  Counts the call; the mock's storage belongs to the test.
-*/
+/**
+ * @brief Counts the call; the mock's storage belongs to the test.
+ *
+ * @param[in,out] _connection  the mock's connection.
+ */
 static
 void
 d_tests_net_mock_destroy(
@@ -246,12 +271,15 @@ d_tests_net_mock_destroy(
     return;
 }
 
-/*
-d_tests_net_mock_available
-  Counts the input not yet delivered while the mock is open; a closed mock
-scribbles on the count and then refuses, which the dispatch must not pass
-on.
-*/
+/**
+ * @brief Counts the input not yet delivered while the mock is open; a closed
+ *        mock scribbles on the count and then refuses, which the dispatch must
+ *        not pass on.
+ *
+ * @param[in]  _connection  the mock's connection.
+ * @param[out] _out_count   receives the count.
+ * @return true while the mock is open; false otherwise.
+ */
 static
 bool
 d_tests_net_mock_available(
@@ -275,10 +303,14 @@ d_tests_net_mock_available(
     return true;
 }
 
-/*
-d_tests_net_sink_write
-  Takes what fits in the buffer and reports how much that was.
-*/
+/**
+ * @brief Takes what fits in the buffer and reports how much that was.
+ *
+ * @param[in,out] _context  the buffer.
+ * @param[in]     _data     the bytes.
+ * @param[in]     _size     how many.
+ * @return how many fit.
+ */
 static
 size_t
 d_tests_net_sink_write(

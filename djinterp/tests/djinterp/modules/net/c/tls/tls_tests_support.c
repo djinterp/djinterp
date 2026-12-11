@@ -245,11 +245,13 @@ d_tests_tls_pair_handshake(
              (server == D_TLS_OK) );
 }
 
-/*
-d_tests_tls_byte
-  The byte at offset `_at` of every transfer: a pattern no record boundary
-lines up with.
-*/
+/**
+ * @brief The byte at offset `_at` of every transfer: a pattern no record
+ *        boundary lines up with.
+ *
+ * @param[in] _at  the offset.
+ * @return the byte.
+ */
 static
 unsigned char
 d_tests_tls_byte(
@@ -259,11 +261,15 @@ d_tests_tls_byte(
     return (unsigned char)((_at * 31u + 7u) % 251u);
 }
 
-/*
-d_tests_tls_pair_send
-  One turn of a transfer's sending side: pending ciphertext first, then as
-much new data as one write takes. False on any failure.
-*/
+/**
+ * @brief One turn of a transfer's sending side: pending ciphertext first, then
+ *        as much new data as one write takes.
+ *
+ * @param[in,out] _from  the sending session.
+ * @param[in,out] _sent  how many bytes have been sent; added to.
+ * @param[in]     _size  how many to send in all.
+ * @return true when the turn went; false on any failure.
+ */
 static
 bool
 d_tests_tls_pair_send(
@@ -313,11 +319,14 @@ d_tests_tls_pair_send(
              (status == D_TLS_ERROR_WOULD_BLOCK) );
 }
 
-/*
-d_tests_tls_pair_receive
-  One turn of a transfer's receiving side: what one read gives, checked
-against the pattern. False on any failure or wrong byte.
-*/
+/**
+ * @brief One turn of a transfer's receiving side: what one read gives, checked
+ *        against the pattern.
+ *
+ * @param[in,out] _to        the receiving session.
+ * @param[in,out] _received  how many bytes have been received; added to.
+ * @return true when the turn went; false on any failure or wrong byte.
+ */
 static
 bool
 d_tests_tls_pair_receive(

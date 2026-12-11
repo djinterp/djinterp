@@ -41,10 +41,12 @@ struct dj_tests_codec_line_stream
     size_t count;
 };
 
-/*
-d_tests_codec_line_text
-  A span over a NUL-terminated string.
-*/
+/**
+ * @brief A span over a NUL-terminated string.
+ *
+ * @param[in] _text  the string.
+ * @return the span.
+ */
 static
 struct dj_pack_text
 d_tests_codec_line_text(
@@ -57,11 +59,16 @@ d_tests_codec_line_text(
     return text;
 }
 
-/*
-d_tests_codec_line_is
-  Whether `_line` is exactly `_expected`, `_size` bytes with its terminator,
-ended by CR LF when `_crlf`.
-*/
+/**
+ * @brief Whether `_line` is exactly `_expected`, `_size` bytes with its
+ *        terminator, ended by CR LF when `_crlf`.
+ *
+ * @param[in] _line      the line.
+ * @param[in] _expected  the bytes expected.
+ * @param[in] _size      how many, its terminator among them.
+ * @param[in] _crlf      whether it ends in CR LF.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_codec_line_is(
@@ -79,11 +86,17 @@ d_tests_codec_line_is(
              (_line->crlf == _crlf) );
 }
 
-/*
-d_tests_codec_found
-  Whether d_net_line_find finds `_expected` in `_text`, searching from
-`_from`.
-*/
+/**
+ * @brief Whether d_net_line_find finds `_expected` in `_text`, searching from
+ *        `_from`.
+ *
+ * @param[in] _text      the text.
+ * @param[in] _from      where to search from.
+ * @param[in] _expected  the line expected.
+ * @param[in] _size      how many bytes, its terminator among them.
+ * @param[in] _crlf      whether it ends in CR LF.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_codec_found(
@@ -197,11 +210,16 @@ d_tests_codec_line_find(
     return result;
 }
 
-/*
-d_tests_codec_splits_to
-  Whether d_net_line_next splits `_length` bytes at `_text` into exactly the
-`_count` lines `_lines` lists, then finds no more.
-*/
+/**
+ * @brief Whether d_net_line_next splits `_length` bytes at `_text` into exactly
+ *        the `_count` lines `_lines` lists, then finds no more.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ * @param[in] _lines   the lines expected.
+ * @param[in] _count   how many.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_codec_splits_to(
@@ -311,10 +329,13 @@ d_tests_codec_line_next(
     return result;
 }
 
-/*
-d_tests_codec_chomps_to
-  Whether d_net_line_chomp narrows `_text` to its first `_length` bytes.
-*/
+/**
+ * @brief Whether d_net_line_chomp narrows `_text` to its first `_length` bytes.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_codec_chomps_to(
@@ -388,10 +409,14 @@ d_tests_codec_line_checks(
     return result;
 }
 
-/*
-d_tests_codec_line_put
-  Copies `_text` into a buffer's room, reporting whether it all fit.
-*/
+/**
+ * @brief Copies `_text` into a buffer's room, reporting whether it all fit.
+ *
+ * @param[out]    _buffer   the buffer, over `_storage`.
+ * @param[in,out] _storage  the buffer's room.
+ * @param[in]     _text     the text.
+ * @return true when it all fit; false otherwise.
+ */
 static
 bool
 d_tests_codec_line_put(
@@ -854,10 +879,13 @@ d_tests_codec_line_spill(
     return result;
 }
 
-/*
-d_tests_codec_line_random
-  The next number of a fixed sequence, 0 to `_bound` - 1.
-*/
+/**
+ * @brief The next number of a fixed sequence, 0 to `_bound` - 1.
+ *
+ * @param[in,out] _state  the sequence's state.
+ * @param[in]     _bound  the bound.
+ * @return the number.
+ */
 static
 size_t
 d_tests_codec_line_random(
@@ -870,12 +898,16 @@ d_tests_codec_line_random(
     return (size_t)((*_state >> 8) % (unsigned long)_bound);
 }
 
-/*
-d_tests_codec_line_generate
-  Fills `_stream` with lines of 0 to 20 bytes, any byte but LF among them,
-each ended by CR LF or a bare LF. A line ended by a bare LF never ends in
-CR, since that CR would read as the terminator's.
-*/
+/**
+ * @brief Fills `_stream` with lines of 0 to 20 bytes, any byte but LF among
+ *        them, each ended by CR LF or a bare LF.
+ *
+ * @param[out]    _stream  receives the lines.
+ * @param[in,out] _state   the sequence's state.
+ *
+ * A line ended by a bare LF never ends in CR, since that CR would read as the
+ * terminator's.
+ */
 static
 void
 d_tests_codec_line_generate(
@@ -942,10 +974,12 @@ struct dj_tests_codec_line_reader
     unsigned long*                          state;
 };
 
-/*
-d_tests_codec_line_append
-  Adds a piece to the line being assembled.
-*/
+/**
+ * @brief Adds a piece to the line being assembled.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in]     _piece   the piece.
+ */
 static
 void
 d_tests_codec_line_append(
@@ -961,11 +995,14 @@ d_tests_codec_line_append(
     return;
 }
 
-/*
-d_tests_codec_line_take
-  Finishes the line being assembled with `_found`, and reports whether it is
-the next line the stream was made of.
-*/
+/**
+ * @brief Finishes the line being assembled with `_found`, and reports whether
+ *        it is the next line the stream was made of.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in]     _found   the line found.
+ * @return true when it is; false otherwise.
+ */
 static
 bool
 d_tests_codec_line_take(
@@ -994,11 +1031,12 @@ d_tests_codec_line_take(
                      length) == 0) );
 }
 
-/*
-d_tests_codec_line_feed
-  Reads the stream's next piece into the buffer's room: 1 byte to all the
-room, at random, and no further than the stream goes.
-*/
+/**
+ * @brief Reads the stream's next piece into the buffer's room: 1 byte to all
+ *        the room, at random, and no further than the stream goes.
+ *
+ * @param[in,out] _reader  the reader.
+ */
 static
 void
 d_tests_codec_line_feed(
@@ -1025,12 +1063,16 @@ d_tests_codec_line_feed(
     return;
 }
 
-/*
-d_tests_codec_line_read
-  Reads `_stream` through a buffer of `_capacity` bytes, assembling each line
-from its spills and its end, and reports whether every line came back as it
-was made, with nothing left over.
-*/
+/**
+ * @brief Reads `_stream` through a buffer of `_capacity` bytes, assembling each
+ *        line from its spills and its end, and reports whether every line came
+ *        back as it was made, with nothing left over.
+ *
+ * @param[in]     _stream    the stream.
+ * @param[in]     _capacity  the buffer's size.
+ * @param[in,out] _state     the sequence's state.
+ * @return true when every line came back as it was made; false otherwise.
+ */
 static
 bool
 d_tests_codec_line_read(

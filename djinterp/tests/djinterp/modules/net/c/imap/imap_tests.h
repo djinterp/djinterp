@@ -87,17 +87,36 @@ struct dj_tests_imap_capture
 // captures - init empties a capture and sets its limit, held to the size of
 // `data`; capture_sink writes into one; capture_is compares what it holds
 // with a C string, octet for octet
+/**
+ * @brief Empties a capture and sets its limit, held to the size of its storage.
+ *
+ * @param[out] _capture  the capture.
+ * @param[in]  _limit    the most it holds.
+ */
 void
 d_tests_imap_capture_init(
     struct dj_tests_imap_capture* _capture,
     size_t                        _limit
 );
 
+/**
+ * @brief A sink that writes into a capture.
+ *
+ * @param[in,out] _capture  the capture.
+ * @return the sink.
+ */
 struct dj_pack_sink
 d_tests_imap_capture_sink(
     struct dj_tests_imap_capture* _capture
 );
 
+/**
+ * @brief Whether a capture holds exactly the octets of a string.
+ *
+ * @param[in] _capture  the capture.
+ * @param[in] _text     the string.
+ * @return true if so; false otherwise.
+ */
 bool
 d_tests_imap_capture_is(
     const struct dj_tests_imap_capture* _capture,
@@ -106,6 +125,14 @@ d_tests_imap_capture_is(
 
 // spans - span_is compares a span with a C string; a span without data, or
 // a NULL string, is empty
+/**
+ * @brief Whether a span holds exactly the octets of a string; a span without
+ *        data, and a NULL string, are both empty.
+ *
+ * @param[in] _span  the span.
+ * @param[in] _text  the string.
+ * @return true if so; false otherwise.
+ */
 bool
 d_tests_imap_span_is(
     struct dj_pack_text _span,

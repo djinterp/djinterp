@@ -33,10 +33,12 @@ struct dj_fuzz_http1_setup
     struct dj_pack_text message;
 };
 
-/*
-d_fuzz_http1_parser
-  A parser with the setup's limits.
-*/
+/**
+ * @brief A parser with the setup's limits.
+ *
+ * @param[in]  _setup   the fuzzer's setup.
+ * @param[out] _parser  the parser.
+ */
 static
 void
 d_fuzz_http1_parser(
@@ -51,10 +53,14 @@ d_fuzz_http1_parser(
     return;
 }
 
-/*
-d_fuzz_http1_inside
-  Whether a view lies within the first _length bytes of a message.
-*/
+/**
+ * @brief Whether a view lies within the first _length bytes of a message.
+ *
+ * @param[in] _view     the view.
+ * @param[in] _message  the message.
+ * @param[in] _length   how many of its bytes.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_fuzz_http1_inside(
@@ -68,10 +74,17 @@ d_fuzz_http1_inside(
                (_view.data + _view.length <= _message.data + _length) ) );
 }
 
-/*
-d_fuzz_http1_parse
-  One parse of a prefix, as a request or a response, into fields.
-*/
+/**
+ * @brief One parse of a prefix, as a request or a response, into fields.
+ *
+ * @param[in,out] _parser    the parser.
+ * @param[in]     _data      the prefix.
+ * @param[in]     _request   whether it is a request, not a response.
+ * @param[out]    _out       receives the head; a response's through the
+ *                           request's fields.
+ * @param[out]    _consumed  receives how many bytes the head took.
+ * @return the parse's result.
+ */
 static
 enum dj_http_error
 d_fuzz_http1_parse(
@@ -106,11 +119,15 @@ d_fuzz_http1_parse(
     return result;
 }
 
-/*
-d_fuzz_http1_views_inside
-  Whether a head's length lies within the message, and every view within
-the head.
-*/
+/**
+ * @brief Whether a head's length lies within the message, and every view within
+ *        the head.
+ *
+ * @param[in]  _setup  the fuzzer's setup.
+ * @param[out] _out    the head parsed.
+ * @param[in]  _whole  the head's length.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_fuzz_http1_views_inside(
@@ -145,11 +162,16 @@ d_fuzz_http1_views_inside(
     return inside;
 }
 
-/*
-d_fuzz_http1_pieces
-  The message fed in the setup's pieces, into a fresh parser, until a
-verdict or the end: that verdict, and the head's length.
-*/
+/**
+ * @brief The message fed in the setup's pieces, into a fresh parser, until a
+ *        verdict or the end: that verdict, and the head's length.
+ *
+ * @param[in]  _setup    the fuzzer's setup.
+ * @param[in]  _request  whether it is a request, not a response.
+ * @param[out] _out      receives the head.
+ * @param[out] _fed      receives the head's length.
+ * @return the verdict.
+ */
 static
 enum dj_http_error
 d_fuzz_http1_pieces(
@@ -193,11 +215,13 @@ d_fuzz_http1_pieces(
     return verdict;
 }
 
-/*
-d_fuzz_http1_check
-  Parses the message whole and in pieces, and aborts on any disagreement,
-or on a length or view outside the head.
-*/
+/**
+ * @brief Parses the message whole and in pieces, and aborts on any
+ *        disagreement, or on a length or view outside the head.
+ *
+ * @param[in] _setup    the fuzzer's setup.
+ * @param[in] _request  whether it is a request, not a response.
+ */
 static
 void
 d_fuzz_http1_check(

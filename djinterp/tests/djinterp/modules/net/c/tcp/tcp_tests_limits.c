@@ -21,11 +21,14 @@
 #include <string.h>  // memset, strcmp, strlen
 
 
-/*
-d_tests_tcp_read_expires
-  A read with nothing to read, under a limit: TIMED_OUT, once `_after_ms`
-have passed, and well before a second has.
-*/
+/**
+ * @brief A read with nothing to read, under a limit: TIMED_OUT, once
+ *        `_after_ms` have passed, and well before a second has.
+ *
+ * @param[in,out] _connection  the connection.
+ * @param[in]     _after_ms    the limit, in milliseconds.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_tcp_read_expires(
@@ -123,11 +126,14 @@ d_tests_tcp_read_timeout(
     return result;
 }
 
-/*
-d_tests_tcp_limit_held
-  Whether a connection given the limit `_timeout_ms` holds it on its socket,
-receiving and sending, to within the kernel's tick.
-*/
+/**
+ * @brief Whether a connection given the limit `_timeout_ms` holds it on its
+ *        socket, receiving and sending, to within the kernel's tick.
+ *
+ * @param[in,out] _connection  the connection.
+ * @param[in]     _timeout_ms  the limit, in milliseconds.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_tcp_limit_held(
@@ -331,11 +337,15 @@ d_tests_tcp_accept_wait(
     return result;
 }
 
-/*
-d_tests_tcp_await_count
-  Asks for the count until the expected bytes have all arrived, or a second
-has passed; loopback delivers at once, but not within the same call.
-*/
+/**
+ * @brief Asks for the count until the expected bytes have all arrived, or a
+ *        second has passed; loopback delivers at once, but not within the same
+ *        call.
+ *
+ * @param[in,out] _connection  the connection.
+ * @param[in]     _expected    the count expected.
+ * @return true when they arrived; false after a second.
+ */
 static
 bool
 d_tests_tcp_await_count(
@@ -439,12 +449,16 @@ d_tests_tcp_available(
     return result;
 }
 
-/*
-d_tests_tcp_host_name_fits
-  Whether the name fills a buffer of exactly its size, terminator and all,
-and is refused by one a byte short. The buffer is the heap's, so the
-sanitizer sees a byte written or read past it.
-*/
+/**
+ * @brief Whether the name fills a buffer of exactly its size, terminator and
+ *        all, and is refused by one a byte short.
+ *
+ * @param[in] _system  the machine's name.
+ * @return true if so; false otherwise.
+ *
+ * The buffer is the heap's, so the sanitizer sees a byte written or read past
+ * it.
+ */
 static
 bool
 d_tests_tcp_host_name_fits(

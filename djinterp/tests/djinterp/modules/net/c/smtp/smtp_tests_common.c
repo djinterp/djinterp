@@ -119,10 +119,13 @@ static const struct dj_tests_smtp_path_case PATH_CASES[] =
     { "FROM:<x@y.example>", "TO:", false, NULL, NULL }
 };
 
-/*
-d_tests_smtp_feed
-  Feeds a CRLF-separated reply into a dj_smtp_reply one line at a time.
-*/
+/**
+ * @brief Feeds a CRLF-separated reply into a dj_smtp_reply one line at a time.
+ *
+ * @param[in,out] _reply  the reply.
+ * @param[in]     _text   the lines.
+ * @return the last line's result.
+ */
 static
 enum dj_smtp_error
 d_tests_smtp_feed(
@@ -151,10 +154,14 @@ d_tests_smtp_feed(
     return result;
 }
 
-/*
-d_tests_smtp_span_is
-  Whether a counted span equals a C string (NULL matching NULL).
-*/
+/**
+ * @brief Whether a counted span equals a C string (NULL matching NULL).
+ *
+ * @param[in] _span    the span; NULL matches NULL.
+ * @param[in] _length  its length.
+ * @param[in] _text    the string.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_smtp_span_is(
@@ -727,11 +734,15 @@ d_tests_smtp_base64(
     return result;
 }
 
-/*
-d_tests_smtp_encode_all
-  Runs the DATA encoder over `_input` with output buffers of `_capacity`
-bytes, concatenating everything into `_out`, then finishes the message.
-*/
+/**
+ * @brief Runs the DATA encoder over `_input` with output buffers of `_capacity`
+ *        bytes, concatenating everything into `_out`, then finishes the
+ *        message.
+ *
+ * @param[in]  _input     the message.
+ * @param[in]  _capacity  each output buffer's size.
+ * @param[out] _out       receives everything encoded.
+ */
 static
 void
 d_tests_smtp_encode_all(

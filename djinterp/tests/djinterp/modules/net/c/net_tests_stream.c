@@ -19,10 +19,14 @@
 #include <string.h>  // memcmp, strcmp
 
 
-/*
-d_tests_net_result_is
-  Tells whether a result carries exactly the given count and error.
-*/
+/**
+ * @brief Whether a result carries exactly a count and an error.
+ *
+ * @param[in] _result  the result.
+ * @param[in] _count   the count expected.
+ * @param[in] _error   the error expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_net_result_is(
@@ -35,10 +39,14 @@ d_tests_net_result_is(
              (_result.error == _error) );
 }
 
-/*
-d_tests_net_liar_read
-  Claims one byte more than it was asked for.
-*/
+/**
+ * @brief A liar's read: it claims one byte more than it was asked for.
+ *
+ * @param[in]  _connection  the connection; unused.
+ * @param[out] _buffer      receives nothing.
+ * @param[in]  _size        how many, at most.
+ * @return a count one past `_size`.
+ */
 static
 struct dj_net_io_result
 d_tests_net_liar_read(
@@ -54,10 +62,14 @@ d_tests_net_liar_read(
                                 D_NET_OK);
 }
 
-/*
-d_tests_net_liar_write
-  Claims one byte more than it was given.
-*/
+/**
+ * @brief A liar's write: it claims one byte more than it was given.
+ *
+ * @param[in] _connection  the connection; unused.
+ * @param[in] _data        the bytes.
+ * @param[in] _size        how many.
+ * @return a count one past `_size`.
+ */
 static
 struct dj_net_io_result
 d_tests_net_liar_write(
@@ -73,10 +85,12 @@ d_tests_net_liar_write(
                                 D_NET_OK);
 }
 
-/*
-d_tests_net_liar_is_open
-  Is always open.
-*/
+/**
+ * @brief Whether a liar is open: it always is.
+ *
+ * @param[in] _connection  the connection; unused.
+ * @return true, always.
+ */
 static
 bool
 d_tests_net_liar_is_open(
@@ -88,10 +102,11 @@ d_tests_net_liar_is_open(
     return true;
 }
 
-/*
-d_tests_net_liar_close
-  Has nothing to release.
-*/
+/**
+ * @brief Has nothing to release.
+ *
+ * @param[in] _connection  the connection; unused.
+ */
 static
 void
 d_tests_net_liar_close(
@@ -350,11 +365,15 @@ d_tests_net_lifetime_end(
                                _suite);
 }
 
-/*
-d_tests_net_endpoint_emptied
-  Whether a query that said `_known` left `_address` empty, as an address
-that is not known must; then dirties it again for the next query.
-*/
+/**
+ * @brief Whether a query that said `_known` left `_address` empty, as an
+ *        address that is not known must; then dirties it again for the next
+ *        query.
+ *
+ * @param[in]     _known    what the query said.
+ * @param[in,out] _address  the address; dirtied again after.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_net_endpoint_emptied(
@@ -372,12 +391,16 @@ d_tests_net_endpoint_emptied(
     return emptied;
 }
 
-/*
-d_tests_net_endpoints_unknown
-  The unknown half of d_tests_net_lifetime's endpoints: whatever the
-output held, an address that is not known leaves it empty - one a backend
-refuses, one it has no query for, and one an incomplete connection asks.
-*/
+/**
+ * @brief The unknown half of d_tests_net_lifetime's endpoints: whatever the
+ *        output held, an address that is not known leaves it empty - one a
+ *        backend refuses, one it has no query for, and one an incomplete
+ *        connection asks.
+ *
+ * @param[in,out] _full     a mock with every operation.
+ * @param[in,out] _minimal  a mock with read, write, is_open and close alone.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_net_endpoints_unknown(
@@ -974,12 +997,18 @@ d_tests_net_bulk(
              (result) );
 }
 
-/*
-d_tests_net_frame_out
-  Writes one frame through a scripted connection into _wire and returns the
-bytes it took; _out_writes, when not NULL, receives how many writes that
-was.
-*/
+/**
+ * @brief Writes one frame through a scripted connection into _wire and returns
+ *        the bytes it took; _out_writes, when not NULL, receives how many
+ *        writes that was.
+ *
+ * @param[in]  _payload     the frame's payload.
+ * @param[in]  _size        its length.
+ * @param[out] _wire        receives the bytes written.
+ * @param[in]  _capacity    the size of `_wire`.
+ * @param[out] _out_writes  receives how many writes; may be NULL.
+ * @return how many bytes it took.
+ */
 static
 size_t
 d_tests_net_frame_out(

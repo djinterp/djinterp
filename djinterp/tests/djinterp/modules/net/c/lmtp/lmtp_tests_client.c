@@ -33,10 +33,12 @@ static const char* const RECIPIENTS[] = { "bob@example.com",
     "250-lmtp.example\r\n250-PIPELINING\r\n250-ENHANCEDSTATUSCODES\r\n"        \
     "250 8BITMIME\r\n"
 
-/*
-d_tests_lmtp_envelope
-  An envelope from alice to `_count` of RECIPIENTS.
-*/
+/**
+ * @brief An envelope from alice to `_count` of RECIPIENTS.
+ *
+ * @param[in] _count  how many recipients.
+ * @return the envelope.
+ */
 static
 struct dj_smtp_envelope
 d_tests_lmtp_envelope(

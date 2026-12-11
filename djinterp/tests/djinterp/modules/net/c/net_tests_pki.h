@@ -47,11 +47,22 @@ struct dj_tests_net_pki
 // the PKI - made in a fresh directory in the one c/filesys gives for
 // temporary files, and removed with it; making reports false, leaving
 // nothing behind, on any failure
+/**
+ * @brief Makes a directory of keys and certificates for the run.
+ *
+ * @param[in,out] _pki  where they go; their paths written.
+ * @return true when made; false, whatever was written removed, otherwise.
+ */
 bool
 d_tests_net_pki_make(
     struct dj_tests_net_pki* _pki
 );
 
+/**
+ * @brief Removes the directory and everything made in it, following no link.
+ *
+ * @param[in] _pki  what was made.
+ */
 void
 d_tests_net_pki_remove(
     const struct dj_tests_net_pki* _pki

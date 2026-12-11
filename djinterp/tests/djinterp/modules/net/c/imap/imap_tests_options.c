@@ -458,10 +458,12 @@ d_tests_imap_tags(
     return result;
 }
 
-/*
-d_tests_imap_options_row
-  The block a row describes, validated.
-*/
+/**
+ * @brief The block a row describes, validated.
+ *
+ * @param[in] _row  the row.
+ * @return the validation's result.
+ */
 static
 enum dj_imap_error
 d_tests_imap_options_row(
@@ -642,11 +644,13 @@ d_tests_imap_options(
     return result;
 }
 
-/*
-d_tests_imap_auth_row
-  A row's choice: its capabilities parsed and its options built, then the
-mechanism chosen compared with the row's.
-*/
+/**
+ * @brief A row's choice: its capabilities parsed and its options built, then
+ *        the mechanism chosen compared with the row's.
+ *
+ * @param[in] _row  the row.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_imap_auth_row(

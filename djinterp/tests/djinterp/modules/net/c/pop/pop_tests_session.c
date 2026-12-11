@@ -28,10 +28,12 @@ struct dj_tests_pop_ends
     struct dj_pop_reader      client_reader;
 };
 
-/*
-d_tests_pop_greet
-  The server's greeting, as the client reads and parses it.
-*/
+/**
+ * @brief The server's greeting, as the client reads and parses it.
+ *
+ * @param[in,out] _ends  the two ends of the conversation.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_pop_greet(
@@ -60,11 +62,13 @@ d_tests_pop_greet(
                                   "<1.2@host>")) );
 }
 
-/*
-d_tests_pop_serve_retr
-  The server's half of a RETR: the command read and checked, then a status
-line and a stuffed body, encoded straight onto the connection.
-*/
+/**
+ * @brief The server's half of a RETR: the command read and checked, then a
+ *        status line and a stuffed body, encoded straight onto the connection.
+ *
+ * @param[in,out] _ends  the two ends of the conversation.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_pop_serve_retr(
@@ -103,11 +107,15 @@ d_tests_pop_serve_retr(
                                        out) == D_POP_OK) );
 }
 
-/*
-d_tests_pop_fetch
-  The client's half of a RETR: the command sent, the status line read, and
-the body decoded into `_body`, its stuffing and line endings undone.
-*/
+/**
+ * @brief The client's half of a RETR: the command sent, the status line read,
+ *        and the body decoded into `_body`, its stuffing and line endings
+ *        undone.
+ *
+ * @param[in,out] _ends  the two ends of the conversation.
+ * @param[out]    _body  receives the body.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_pop_fetch(
@@ -143,11 +151,13 @@ d_tests_pop_fetch(
                                      "a\r\nb\r\n.c\r\n")) );
 }
 
-/*
-d_tests_pop_quit
-  QUIT, its answer, and the server's goodbye: after the last line the client
-reads the end of the stream, with nothing left buffered.
-*/
+/**
+ * @brief QUIT, its answer, and the server's goodbye: after the last line the
+ *        client reads the end of the stream, with nothing left buffered.
+ *
+ * @param[in,out] _ends  the two ends of the conversation.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_pop_quit(

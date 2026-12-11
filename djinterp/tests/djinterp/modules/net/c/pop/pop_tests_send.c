@@ -60,10 +60,14 @@ static const struct dj_tests_pop_from_net_case FROM_NET[] =
     { D_NET_ERROR_HOST_NOT_FOUND,      D_POP_ERROR_TRANSPORT        }
 };
 
-/*
-d_tests_pop_refuse
-  A sink that takes nothing: a peer that stopped listening.
-*/
+/**
+ * @brief A sink that takes nothing: a peer that stopped listening.
+ *
+ * @param[in] _context  unused.
+ * @param[in] _data     the bytes.
+ * @param[in] _size     how many.
+ * @return 0, always.
+ */
 static
 size_t
 d_tests_pop_refuse(

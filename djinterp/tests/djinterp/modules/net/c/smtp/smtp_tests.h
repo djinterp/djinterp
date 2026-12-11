@@ -89,11 +89,25 @@ struct dj_tests_smtp_inbox
 //------------------------------------------------------------------------------
 // peers - a scripted peer that says `_script` at once and hangs up after
 // it; and whether a peer's output is exactly `_expected`'s text
+/**
+ * @brief A scripted peer that says a script at once and hangs up after it.
+ *
+ * @param[in] _script  the script.
+ * @return the peer, for d_tests_net_peer_free; NULL when it cannot be made.
+ */
 struct dj_tests_net_peer*
 d_tests_smtp_peer(
     const char* _script
 );
 
+/**
+ * @brief Whether a peer's output is an expectation built with
+ *        d_tests_smtp_expect.
+ *
+ * @param[in] _peer      the peer.
+ * @param[in] _expected  the expectation.
+ * @return true if so; false otherwise.
+ */
 bool
 d_tests_smtp_sent(
     const struct dj_tests_net_peer* _peer,
@@ -102,6 +116,14 @@ d_tests_smtp_sent(
 
 // expectations - appends `_text` to `_out`, through the toy cipher when
 // `_sealed`, as the toy engine would put it on the wire
+/**
+ * @brief Appends to an expectation, sealed by the toy cipher when asked; one
+ *        that does not fit fails its comparison.
+ *
+ * @param[in,out] _out     the expectation.
+ * @param[in]     _text    the text.
+ * @param[in]     _sealed  whether it is sealed.
+ */
 void
 d_tests_smtp_expect(
     struct dj_smtp_buffer* _out,
@@ -112,6 +134,14 @@ d_tests_smtp_expect(
 // contexts - a toy context for each role in `_contexts`, the server's
 // first, which never verifies; the client's verifies when `_verify`. False,
 // with neither left to destroy, when either cannot be made
+/**
+ * @brief A server's and a client's context over the toy engine.
+ *
+ * @param[out]    _contexts  receives the two contexts, the server's first.
+ * @param[in,out] _toys      the two toy engines.
+ * @param[in]     _verify    whether they verify.
+ * @return true when both are made; false otherwise.
+ */
 bool
 d_tests_smtp_toy_pair(
     struct dj_tls_context*   _contexts,
@@ -121,6 +151,15 @@ d_tests_smtp_toy_pair(
 
 // clients - a fresh client attached to `_connection`, greeted, and past
 // EHLO as "c.example"
+/**
+ * @brief Attaches a fresh SMTP client to a connection, takes the greeting, and
+ *        sends EHLO.
+ *
+ * @param[out]    _client      the client.
+ * @param[in,out] _connection  the connection.
+ * @param[in]     _secure      whether the connection is secure already.
+ * @return D_SMTP_OK; the first failure otherwise.
+ */
 enum dj_smtp_error
 d_tests_smtp_open(
     struct dj_smtp_client*    _client,
@@ -131,6 +170,13 @@ d_tests_smtp_open(
 // servers - a handler that refuses recipients whose local part starts
 // with "reject", records messages in `_inbox`, and, when `_with_auth`,
 // accepts alice with s3cret; and one session over `_connection` with it
+/**
+ * @brief A server handler of the test callbacks.
+ *
+ * @param[out]    _handler    the handler.
+ * @param[in,out] _inbox      where they record.
+ * @param[in]     _with_auth  whether it takes AUTH.
+ */
 void
 d_tests_smtp_handler(
     struct dj_smtp_server_handler* _handler,
@@ -138,6 +184,15 @@ d_tests_smtp_handler(
     bool                           _with_auth
 );
 
+/**
+ * @brief Serves one session over a connection with the test handlers.
+ *
+ * @param[in,out] _connection  the connection.
+ * @param[in]     _config      the server's configuration.
+ * @param[in,out] _inbox       where the handlers record.
+ * @param[in]     _with_auth   whether it takes AUTH.
+ * @return the session's result.
+ */
 enum dj_smtp_error
 d_tests_smtp_serve(
     struct dj_net_connection*           _connection,
@@ -365,9 +420,18 @@ d_tests_smtp_starttls_server_failures(
 //------------------------------------------------------------------------------
 // smtp_tests_loopback.c: setup makes the certificates the TLS tests use,
 // and reports whether they and the engine are there; teardown removes them
+/**
+ * @brief Sets up the loopback tests: a TCP backend, the engine, and the
+ *        certificates the TLS tests use.
+ *
+ * @return true when ready; false otherwise.
+ */
 bool
 d_tests_smtp_loopback_setup(void);
 
+/**
+ * @brief Removes the certificates, if they were made.
+ */
 void
 d_tests_smtp_loopback_teardown(void);
 

@@ -15,11 +15,15 @@
 #include <string.h>  // memcmp, memcpy, strlen
 
 
-/*
-d_tests_pop_script_read
-  The current step's bytes, as many as the read asks for; the step's error
-comes with the last of them.
-*/
+/**
+ * @brief The current step's bytes, as many as the read asks for; the step's
+ *        error comes with the last of them.
+ *
+ * @param[in,out] _connection  the script's connection.
+ * @param[out]    _buffer      receives the bytes.
+ * @param[in]     _size        how many, at most.
+ * @return the read's result.
+ */
 static
 struct dj_net_io_result
 d_tests_pop_script_read(
@@ -65,10 +69,14 @@ d_tests_pop_script_read(
                                 step->error);
 }
 
-/*
-d_tests_pop_script_write
-  A script is read, never written.
-*/
+/**
+ * @brief A script's write: a script is read, never written.
+ *
+ * @param[in] _connection  the script's connection.
+ * @param[in] _data        the bytes.
+ * @param[in] _size        how many.
+ * @return nothing written, and an error.
+ */
 static
 struct dj_net_io_result
 d_tests_pop_script_write(
@@ -85,10 +93,13 @@ d_tests_pop_script_write(
                                 D_NET_ERROR_CLOSED);
 }
 
-/*
-d_tests_pop_script_is_open
-  A script stays open; its steps decide what each read reports.
-*/
+/**
+ * @brief Whether a script is open: it always is; its steps decide what each
+ *        read reports.
+ *
+ * @param[in] _connection  the script's connection.
+ * @return true, always.
+ */
 static
 bool
 d_tests_pop_script_is_open(
@@ -100,10 +111,11 @@ d_tests_pop_script_is_open(
     return true;
 }
 
-/*
-d_tests_pop_script_close
-  A script holds nothing to release.
-*/
+/**
+ * @brief A script holds nothing to release.
+ *
+ * @param[in,out] _connection  the script's connection.
+ */
 static
 void
 d_tests_pop_script_close(
@@ -195,10 +207,14 @@ d_tests_pop_response(
     return response;
 }
 
-/*
-d_tests_pop_capture_write
-  Takes what fits, and no more.
-*/
+/**
+ * @brief Takes what fits, and no more.
+ *
+ * @param[in,out] _context  the capture.
+ * @param[in]     _data     the bytes.
+ * @param[in]     _size     how many.
+ * @return how many fit.
+ */
 static
 size_t
 d_tests_pop_capture_write(
@@ -255,10 +271,14 @@ d_tests_pop_capture_is(
                      length) == 0) );
 }
 
-/*
-d_tests_pop_connection_write
-  All of it, or nothing taken.
-*/
+/**
+ * @brief All of it, or nothing taken.
+ *
+ * @param[in,out] _context  the connection.
+ * @param[in]     _data     the bytes.
+ * @param[in]     _size     how many.
+ * @return `_size` when written whole; 0 otherwise.
+ */
 static
 size_t
 d_tests_pop_connection_write(

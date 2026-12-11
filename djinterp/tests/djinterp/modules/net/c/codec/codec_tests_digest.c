@@ -264,11 +264,15 @@ d_tests_codec_span_fill(
     return _span->count;
 }
 
-/*
-d_tests_codec_digest_matches
-  Whether `_kind`'s digest of `_data` renders as `_expected`; prints what it
-got when it does not.
-*/
+/**
+ * @brief Whether `_kind`'s digest of `_data` renders as `_expected`; prints
+ *        what it got when it does not.
+ *
+ * @param[in] _kind      the digest kind.
+ * @param[in] _data      the data.
+ * @param[in] _expected  the hex expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_codec_digest_matches(
@@ -302,11 +306,16 @@ d_tests_codec_digest_matches(
     return true;
 }
 
-/*
-d_tests_codec_known
-  Every message of D_TESTS_CODEC_MESSAGES against `_expected`, its digests
-under `_kind`.
-*/
+/**
+ * @brief Every message of D_TESTS_CODEC_MESSAGES against `_expected`, its
+ *        digests under `_kind`.
+ *
+ * @param[in]     _kind      the digest kind.
+ * @param[in]     _expected  each message's digest, in hex.
+ * @param[in]     _test      the test's name, for its report.
+ * @param[in,out] _suite     the suite the checks are counted in.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_codec_known(
@@ -490,11 +499,15 @@ d_tests_codec_digest_million(
     return result;
 }
 
-/*
-d_tests_codec_pieces_match
-  Whether `_length` octets of `_data`, fed to `_kind` in pieces whose sizes
-cycle through SIZES, digest as they do in one piece.
-*/
+/**
+ * @brief Whether `_length` octets of `_data`, fed to `_kind` in pieces whose
+ *        sizes cycle through SIZES, digest as they do in one piece.
+ *
+ * @param[in] _kind    the digest kind.
+ * @param[in] _data    the octets.
+ * @param[in] _length  how many.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_codec_pieces_match(
@@ -583,10 +596,13 @@ d_tests_codec_digest_pieces(
     return result;
 }
 
-/*
-d_tests_codec_refused
-  Whether d_net_digest_final refuses `_digest` and leaves `_out` as it was.
-*/
+/**
+ * @brief Whether d_net_digest_final refuses `_digest` and leaves `_out` as it
+ *        was.
+ *
+ * @param[in] _digest  the digest.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_codec_refused(
@@ -690,11 +706,17 @@ d_tests_codec_digest_refusals(
     return result;
 }
 
-/*
-d_tests_codec_macs
-  Every case of `_cases` under `_kind`, comparing as much of the MAC as the
-case's expected hex gives.
-*/
+/**
+ * @brief Every case of `_cases` under `_kind`, comparing as much of the MAC as
+ *        the case's expected hex gives.
+ *
+ * @param[in]     _kind   the digest kind.
+ * @param[in]     _cases  the cases.
+ * @param[in]     _count  how many.
+ * @param[in]     _test   the test's name, for its report.
+ * @param[in,out] _suite  the suite the checks are counted in.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_codec_macs(
@@ -804,11 +826,16 @@ d_tests_codec_hmac_sha256_known(
                               _suite);
 }
 
-/*
-d_tests_codec_mac_of
-  The MAC of a fixed message under `_kind`, keyed with `_size` octets of
-`_key`, into `_mac`; false if refused.
-*/
+/**
+ * @brief The MAC of a fixed message under `_kind`, keyed with `_size` octets of
+ *        `_key`, into `_mac`; false if refused.
+ *
+ * @param[in]  _kind  the digest kind.
+ * @param[in]  _key   the key.
+ * @param[in]  _size  how many octets of the key.
+ * @param[out] _mac   receives the MAC.
+ * @return true when made; false when refused.
+ */
 static
 bool
 d_tests_codec_mac_of(
@@ -829,12 +856,16 @@ d_tests_codec_mac_of(
                       _mac);
 }
 
-/*
-d_tests_codec_key_digested
-  Whether `_kind` authenticates with the first `_length` octets of `_key` as it
-does with their digest: what RFC 2104 requires of a key longer than a block,
-and what cannot happen with one that fits.
-*/
+/**
+ * @brief Whether `_kind` authenticates with the first `_length` octets of
+ *        `_key` as it does with their digest: what RFC 2104 requires of a key
+ *        longer than a block, and what cannot happen with one that fits.
+ *
+ * @param[in] _kind    the digest kind.
+ * @param[in] _key     the key.
+ * @param[in] _length  how many octets of the key.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_codec_key_digested(
@@ -867,12 +898,15 @@ d_tests_codec_key_digested(
                      size) == 0) );
 }
 
-/*
-d_tests_codec_key_padded
-  Whether `_kind` authenticates with 20 octets of `_key` as it does with the
-same octets followed by zeros to a block's length, as RFC 2104's padding of
-the key makes it.
-*/
+/**
+ * @brief Whether `_kind` authenticates with 20 octets of `_key` as it does with
+ *        the same octets followed by zeros to a block's length, as RFC 2104's
+ *        padding of the key makes it.
+ *
+ * @param[in] _kind  the digest kind.
+ * @param[in] _key   the key.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_codec_key_padded(

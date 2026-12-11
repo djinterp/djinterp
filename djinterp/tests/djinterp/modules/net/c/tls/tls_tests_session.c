@@ -22,11 +22,14 @@
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
-/*
-d_tests_tls_ready_pair
-  Opens a pair over the run's contexts and handshakes it; false if either
-step failed.
-*/
+/**
+ * @brief Opens a pair over the run's contexts and handshakes it; false if
+ *        either step failed.
+ *
+ * @param[out] _pair  the pair.
+ * @param[in]  _host  the name the client checks.
+ * @return true when open and handshaken; false otherwise.
+ */
 static
 bool
 d_tests_tls_ready_pair(
@@ -57,10 +60,14 @@ struct dj_tests_tls_broken
     enum dj_net_error        error;
 };
 
-/*
-d_tests_tls_broken_read
-  Fails with the error it was given.
-*/
+/**
+ * @brief A broken connection's read: it fails with the error it was given.
+ *
+ * @param[in]  _connection  the connection.
+ * @param[out] _buffer      receives nothing.
+ * @param[in]  _size        how many, at most.
+ * @return nothing read, and the error.
+ */
 static
 struct dj_net_io_result
 d_tests_tls_broken_read(
@@ -77,10 +84,14 @@ d_tests_tls_broken_read(
                                 ->error);
 }
 
-/*
-d_tests_tls_broken_write
-  Takes everything.
-*/
+/**
+ * @brief A broken connection's write: it takes everything.
+ *
+ * @param[in] _connection  the connection.
+ * @param[in] _data        the bytes.
+ * @param[in] _size        how many.
+ * @return every byte taken.
+ */
 static
 struct dj_net_io_result
 d_tests_tls_broken_write(
@@ -96,10 +107,13 @@ d_tests_tls_broken_write(
                                 D_NET_OK);
 }
 
-/*
-d_tests_tls_broken_is_open
-  Always open: the failure is in its reads.
-*/
+/**
+ * @brief Whether a broken connection is open: always, the failure being in its
+ *        reads.
+ *
+ * @param[in] _connection  the connection.
+ * @return true, always.
+ */
 static
 bool
 d_tests_tls_broken_is_open(
@@ -111,10 +125,11 @@ d_tests_tls_broken_is_open(
     return true;
 }
 
-/*
-d_tests_tls_broken_close
-  Nothing to release.
-*/
+/**
+ * @brief Nothing to release.
+ *
+ * @param[in] _connection  the connection.
+ */
 static
 void
 d_tests_tls_broken_close(
@@ -160,11 +175,14 @@ static const struct dj_net_connection_vtable PARTIAL_OPERATIONS =
     NULL
 };
 
-/*
-d_tests_tls_init_hosts
-  The host half of d_tests_tls_init: a server names none, a verifying
-client must name one, and a name must be well formed.
-*/
+/**
+ * @brief The host half of d_tests_tls_init: a server names none, a verifying
+ *        client must name one, and a name must be well formed.
+ *
+ * @param[in]     _world  the world.
+ * @param[in,out] _suite  the suite the checks are counted in.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_tls_init_hosts(
@@ -502,11 +520,16 @@ d_tests_tls_resume(
     return result;
 }
 
-/*
-d_tests_tls_collect
-  Reads `_size` bytes at a pair's server into `_out`, flushing the client
-whenever it waits to write; false on any failure, or if the rounds run out.
-*/
+/**
+ * @brief Reads `_size` bytes at a pair's server into `_out`, flushing the
+ *        client whenever it waits to write; false on any failure, or if the
+ *        rounds run out.
+ *
+ * @param[in,out] _pair  the pair.
+ * @param[out]    _out   receives the bytes.
+ * @param[in]     _size  how many.
+ * @return true when every byte arrived; false otherwise.
+ */
 static
 bool
 d_tests_tls_collect(
@@ -773,11 +796,16 @@ d_tests_tls_transport_failure(
                                  _suite)) );
 }
 
-/*
-d_tests_tls_refused
-  Handshakes a pair whose client names `_host`, expecting the client to
-refuse the server with VERIFY and the flag `_flag`.
-*/
+/**
+ * @brief Handshakes a pair whose client names `_host`, expecting the client to
+ *        refuse the server with VERIFY and the flag `_flag`.
+ *
+ * @param[in] _client  the client's context.
+ * @param[in] _server  the server's context.
+ * @param[in] _host    the name the client checks.
+ * @param[in] _flag    the flag expected.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_tls_refused(
@@ -943,11 +971,16 @@ d_tests_tls_trust(
                                  _suite)) );
 }
 
-/*
-d_tests_tls_alpn_context
-  A context like the world's client or server, offering the ALPN wire list
-`_list`.
-*/
+/**
+ * @brief A context like the world's client or server, offering the ALPN wire
+ *        list `_list`.
+ *
+ * @param[out] _out     receives the context.
+ * @param[in]  _server  whether it is a server's.
+ * @param[in]  _list    the ALPN wire list.
+ * @param[in]  _length  its length.
+ * @return true when made; false otherwise.
+ */
 static
 bool
 d_tests_tls_alpn_context(

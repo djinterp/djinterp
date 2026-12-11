@@ -125,10 +125,11 @@ d_tests_smtp_server_script(
     return result;
 }
 
-/*
-d_tests_smtp_auth_script
-  Builds the AUTH conversation for d_tests_smtp_server_auth.
-*/
+/**
+ * @brief Builds the AUTH conversation for d_tests_smtp_server_auth.
+ *
+ * @param[out] _text  receives the conversation.
+ */
 static
 void
 d_tests_smtp_auth_script(
@@ -158,12 +159,17 @@ d_tests_smtp_auth_script(
     return;
 }
 
-/*
-d_tests_smtp_serve_text
-  One session with AUTH over a peer that says `_script`; true when it ends
-at QUIT and every check on its output holds: each of `_present` written,
-none of `_absent`.
-*/
+/**
+ * @brief One session with AUTH over a peer that says `_script`; true when it
+ *        ends at QUIT and every check on its output holds: each of `_present`
+ *        written, none of `_absent`.
+ *
+ * @param[in] _script   what the peer says.
+ * @param[in] _config   the server's configuration.
+ * @param[in] _present  what must be written, NULL-ended.
+ * @param[in] _absent   what must not be, NULL-ended.
+ * @return true when it ended at QUIT and every check held; false otherwise.
+ */
 static
 bool
 d_tests_smtp_serve_text(
@@ -276,13 +282,15 @@ d_tests_smtp_server_auth(
     return result;
 }
 
-/*
-d_tests_smtp_long_answer
-  A session, secure and with AUTH, over a client that answers AUTH LOGIN's
-first prompt with 4100 'A's, the first 4096 a turn of their own: the
-answer is too long for the line it is read into, so the server must say it
-cannot decode it, and stay in step for the QUIT that follows.
-*/
+/**
+ * @brief A session, secure and with AUTH, over a client that answers AUTH
+ *        LOGIN's first prompt with 4100 'A's, the first 4096 a turn of their
+ *        own: the answer is too long for the line it is read into, so the
+ *        server must say it cannot decode it, and stay in step for the QUIT
+ *        that follows.
+ *
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_smtp_long_answer(void)
@@ -401,11 +409,14 @@ struct dj_tests_smtp_bad_config
     const struct dj_tls_context* tls;
 };
 
-/*
-d_tests_smtp_refused_config
-  Whether a session over `_peer` with the defaults, changed as `_bad` says,
-is refused before anything is written.
-*/
+/**
+ * @brief Whether a session over `_peer` with the defaults, changed as `_bad`
+ *        says, is refused before anything is written.
+ *
+ * @param[in,out] _peer  the peer.
+ * @param[in]     _bad   what is changed.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_smtp_refused_config(
@@ -431,11 +442,13 @@ d_tests_smtp_refused_config(
              (_peer->sent == 0u) );
 }
 
-/*
-d_tests_smtp_refused_parts
-  Whether a session is refused for a NULL or incomplete connection, a NULL
-configuration, or a NULL handler.
-*/
+/**
+ * @brief Whether a session is refused for a NULL or incomplete connection, a
+ *        NULL configuration, or a NULL handler.
+ *
+ * @param[in,out] _peer  the peer.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_smtp_refused_parts(
@@ -651,11 +664,14 @@ struct dj_tests_smtp_ending
     const char*       absent;    // a reply that must not be written
 };
 
-/*
-d_tests_smtp_ends
-  One session, secure and with AUTH, over a client that behaves as `_case`
-says: it must end as the case expects, without writing what it must not.
-*/
+/**
+ * @brief One session, secure and with AUTH, over a client that behaves as
+ *        `_case` says: it must end as the case expects, without writing what it
+ *        must not.
+ *
+ * @param[in] _case  the case.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_smtp_ends(
@@ -693,13 +709,14 @@ d_tests_smtp_ends(
     return ended;
 }
 
-/*
-d_tests_smtp_protocol_mid_sasl
-  A connection that answers AUTH LOGIN's prompt with a protocol failure of
-its own - a tunnel's malformed frame, say - but would still take a reply:
-the session must end on it, PROTOCOL, without the 501 it gives a client's
-undecodable answer.
-*/
+/**
+ * @brief A connection that answers AUTH LOGIN's prompt with a protocol failure
+ *        of its own - a tunnel's malformed frame, say - but would still take a
+ *        reply: the session must end on it, PROTOCOL, without the 501 it gives
+ *        a client's undecodable answer.
+ *
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_smtp_protocol_mid_sasl(void)

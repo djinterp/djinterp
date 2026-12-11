@@ -20,12 +20,13 @@
 #include <string.h>  // memset, strcmp, strlen
 
 
-/*
-d_tests_tcp_init_forgets
-  Whether the three inits overwrite records holding other values throughout:
-options come out as the defaults, and a connection and a listener closed,
-with nothing recorded.
-*/
+/**
+ * @brief Whether the three inits overwrite records holding other values
+ *        throughout: options come out as the defaults, and a connection and a
+ *        listener closed, with nothing recorded.
+ *
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_tcp_init_forgets(void)
@@ -202,11 +203,15 @@ d_tests_tcp_closed(
     return result;
 }
 
-/*
-d_tests_tcp_refuses_udp
-  Whether connect and listen refuse an endpoint turned UDP, and adopt
-refuses no socket, leaving the connection closed.
-*/
+/**
+ * @brief Whether connect and listen refuse an endpoint turned UDP, and adopt
+ *        refuses no socket, leaving the connection closed.
+ *
+ * @param[in,out] _connection  the connection.
+ * @param[in,out] _listener    the listener.
+ * @param[in,out] _endpoint    an endpoint; turned UDP.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_tcp_refuses_udp(
@@ -808,12 +813,14 @@ d_tests_tcp_would_block(
     return result;
 }
 
-/*
-d_tests_tcp_nagle_at
-  Whether both ends of a pair opened with `_no_delay` have Nagle's
-algorithm off exactly when it was asked: the client's by connect, the
-server's by accept.
-*/
+/**
+ * @brief Whether both ends of a pair opened with `_no_delay` have Nagle's
+ *        algorithm off exactly when it was asked: the client's by connect, the
+ *        server's by accept.
+ *
+ * @param[in] _no_delay  whether TCP_NODELAY is asked.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_tcp_nagle_at(
@@ -1010,11 +1017,15 @@ d_tests_tcp_listener_errors(
     return result;
 }
 
-/*
-d_tests_tcp_unix_refused
-  Without unix-domain support: listen and connect both refuse a unix-domain
-endpoint as UNSUPPORTED, as tcp.h says, leaving no path behind.
-*/
+/**
+ * @brief Without unix-domain support: listen and connect both refuse a
+ *        unix-domain endpoint as UNSUPPORTED, as tcp.h says, leaving no path
+ *        behind.
+ *
+ * @param[in]     _test   the test's name, for its report.
+ * @param[in,out] _suite  the suite the checks are counted in.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_tcp_unix_refused(
@@ -1142,11 +1153,13 @@ d_tests_tcp_unix(
     return result;
 }
 
-/*
-d_tests_tcp_make_stale
-  Leaves an ordinary file at a path, as a crashed listener would leave its
-socket file.
-*/
+/**
+ * @brief Leaves an ordinary file at a path, as a crashed listener would leave
+ *        its socket file.
+ *
+ * @param[in] _path  the path.
+ * @return true when left; false otherwise.
+ */
 static
 bool
 d_tests_tcp_make_stale(
@@ -1165,11 +1178,15 @@ d_tests_tcp_make_stale(
     return (fclose(stale) == 0);
 }
 
-/*
-d_tests_tcp_refuses_path
-  Whether listen and connect both refuse a unix-domain path, as address
-problems rather than system errors.
-*/
+/**
+ * @brief Whether listen and connect both refuse a unix-domain path, as address
+ *        problems rather than system errors.
+ *
+ * @param[in,out] _listener    the listener.
+ * @param[in,out] _connection  the connection.
+ * @param[in]     _path        the path.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_tcp_refuses_path(

@@ -99,10 +99,11 @@ struct dj_tests_net_pki_validity
     int until;
 };
 
-/*
-d_tests_net_pki_key
-  A fresh P-256 key, or NULL.
-*/
+/**
+ * @brief A fresh P-256 key, or NULL.
+ *
+ * @return the key, for EVP_PKEY_free; NULL when it cannot be made.
+ */
 static
 EVP_PKEY*
 d_tests_net_pki_key(void)
@@ -128,11 +129,15 @@ d_tests_net_pki_key(void)
     return key;
 }
 
-/*
-d_tests_net_pki_extend
-  Adds `_extensions` to `_certificate`, which `_issuer` signs; a CA signs
-itself.
-*/
+/**
+ * @brief Adds `_extensions` to `_certificate`, which `_issuer` signs; a CA
+ *        signs itself.
+ *
+ * @param[in,out] _certificate  the certificate.
+ * @param[in]     _issuer       its issuer.
+ * @param[in]     _extensions   the extensions.
+ * @return true when added; false otherwise.
+ */
 static
 bool
 d_tests_net_pki_extend(
@@ -193,11 +198,15 @@ struct dj_tests_net_pki_signer
     EVP_PKEY* key;
 };
 
-/*
-d_tests_net_pki_certificate
-  A certificate for `_key` as `_profile` describes it, signed by `_signer`,
-or by `_key` itself when the signer is empty. NULL on any failure.
-*/
+/**
+ * @brief A certificate for `_key` as `_profile` describes it, signed by
+ *        `_signer`, or by `_key` itself when the signer is empty.
+ *
+ * @param[in,out] _key      the key.
+ * @param[in]     _profile  what the certificate says.
+ * @param[in]     _signer   who signs it; empty for `_key` itself.
+ * @return the certificate, for X509_free; NULL on any failure.
+ */
 static
 X509*
 d_tests_net_pki_certificate(
@@ -260,11 +269,16 @@ d_tests_net_pki_certificate(
     return certificate;
 }
 
-/*
-d_tests_net_pki_path
-  `_file` in `_directory`, with the running platform's separator, into
-`_out`; false if it does not fit.
-*/
+/**
+ * @brief `_file` in `_directory`, with the running platform's separator, into
+ *        `_out`; false if it does not fit.
+ *
+ * @param[out] _out        receives the path, terminated.
+ * @param[in]  _capacity   the size of `_out`.
+ * @param[in]  _directory  the directory.
+ * @param[in]  _file       the file's name.
+ * @return true when it fits; false otherwise.
+ */
 static
 bool
 d_tests_net_pki_path(
@@ -280,13 +294,17 @@ d_tests_net_pki_path(
                              _file) != NULL);
 }
 
-/*
-d_tests_net_pki_write
-  Writes a certificate, or with `_certificate` NULL a private key, as PEM,
-through a BIO OpenSSL opens itself: a FILE from this program's C runtime
-handed to OpenSSL's library is one runtime's stream read by another on
-Windows, where the two need not be the same.
-*/
+/**
+ * @brief Writes a certificate, or with `_certificate` NULL a private key, as
+ *        PEM, through a BIO OpenSSL opens itself: a FILE from this program's C
+ *        runtime handed to OpenSSL's library is one runtime's stream read by
+ *        another on Windows, where the two need not be the same.
+ *
+ * @param[in]     _path         where to write.
+ * @param[in,out] _certificate  the certificate; NULL to write the key.
+ * @param[in,out] _key          the key.
+ * @return true when written and flushed; false otherwise.
+ */
 static
 bool
 d_tests_net_pki_write(
@@ -341,10 +359,12 @@ struct dj_tests_net_pki_parts
     X509*     rogue;
 };
 
-/*
-d_tests_net_pki_keys
-  Makes every key; false if any one failed.
-*/
+/**
+ * @brief Makes every key; false if any one failed.
+ *
+ * @param[in,out] _parts  the keys and certificates.
+ * @return true when every one was made; false otherwise.
+ */
 static
 bool
 d_tests_net_pki_keys(
@@ -366,10 +386,12 @@ d_tests_net_pki_keys(
              (_parts->rogue_key) );
 }
 
-/*
-d_tests_net_pki_authorities
-  Makes the two CAs, each signing itself; false if either failed.
-*/
+/**
+ * @brief Makes the two CAs, each signing itself; false if either failed.
+ *
+ * @param[in,out] _parts  the keys and certificates.
+ * @return true when both were made; false otherwise.
+ */
 static
 bool
 d_tests_net_pki_authorities(
@@ -407,12 +429,14 @@ d_tests_net_pki_authorities(
              (_parts->rogue_ca) );
 }
 
-/*
-d_tests_net_pki_leaves
-  Makes the four end certificates: the server's, the client's, and the
-expired one from the trusted CA, and the server's from the untrusted one;
-false if any failed.
-*/
+/**
+ * @brief Makes the four end certificates: the server's, the client's, and the
+ *        expired one from the trusted CA, and the server's from the untrusted
+ *        one; false if any failed.
+ *
+ * @param[in,out] _parts  the keys and certificates.
+ * @return true when all four were made; false otherwise.
+ */
 static
 bool
 d_tests_net_pki_leaves(
@@ -463,11 +487,14 @@ d_tests_net_pki_leaves(
              (_parts->rogue) );
 }
 
-/*
-d_tests_net_pki_build
-  Makes every key and certificate; false if any one failed. What was made is
-in `_parts` either way, for d_tests_net_pki_free.
-*/
+/**
+ * @brief Makes every key and certificate; false if any one failed.
+ *
+ * @param[in,out] _parts  the keys and certificates.
+ * @return true when every one was made; false otherwise.
+ *
+ * What was made is in `_parts` either way, for d_tests_net_pki_free.
+ */
 static
 bool
 d_tests_net_pki_build(
@@ -479,10 +506,11 @@ d_tests_net_pki_build(
              (d_tests_net_pki_leaves(_parts)) );
 }
 
-/*
-d_tests_net_pki_free
-  Frees whatever d_tests_net_pki_build made; each free accepts NULL.
-*/
+/**
+ * @brief Frees whatever d_tests_net_pki_build made; each free accepts NULL.
+ *
+ * @param[in,out] _parts  the keys and certificates; freed.
+ */
 static
 void
 d_tests_net_pki_free(
@@ -505,10 +533,12 @@ d_tests_net_pki_free(
     return;
 }
 
-/*
-d_tests_net_pki_paths
-  Names every file in `_pki->directory`.
-*/
+/**
+ * @brief Names every file in `_pki->directory`.
+ *
+ * @param[in,out] _pki  the files; their paths written.
+ * @return true when every path fits; false otherwise.
+ */
 static
 bool
 d_tests_net_pki_paths(
@@ -555,15 +585,19 @@ d_tests_net_pki_paths(
                                    "rogue.key")) );
 }
 
-/*
-d_tests_net_pki_directory
-  A fresh directory for the files, its path into `_out`, in the one
-c/filesys gives for temporary files. d_file_temp_create claims a name no
-file has; the file is let go, and the name made a directory at once, on
-POSIX for its owner alone. Should anything take the name in between, the
-directory's creation fails with EEXIST, since it never follows a link, and
-another name is claimed.
-*/
+/**
+ * @brief A fresh directory for the files, its path into `_out`, in the one
+ *        c/filesys gives for temporary files. d_file_temp_create claims a name
+ *        no file has; the file is let go, and the name made a directory at
+ *        once, on POSIX for its owner alone.
+ *
+ * @param[out] _out       receives the path, terminated.
+ * @param[in]  _capacity  the size of `_out`.
+ * @return true when made; false otherwise.
+ *
+ * Should anything take the name in between, the directory's creation fails with
+ * EEXIST, since it never follows a link, and another name is claimed.
+ */
 static
 bool
 d_tests_net_pki_directory(

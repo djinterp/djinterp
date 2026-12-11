@@ -19,11 +19,14 @@
 #include <string.h>   // memcmp, strcmp, strlen
 
 
-/*
-d_tests_lmtp_said
-  Whether the server's output holds every one of `_parts`, in order, each
-after the one before; a NULL ends the list.
-*/
+/**
+ * @brief Whether the server's output holds every one of `_parts`, in order,
+ *        each after the one before; a NULL ends the list.
+ *
+ * @param[in] _peer   the peer.
+ * @param[in] _parts  the parts, NULL-ended.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_lmtp_said(
@@ -58,10 +61,13 @@ d_tests_lmtp_said(
     return true;
 }
 
-/*
-d_tests_lmtp_count
-  How many times the server's output holds `_part`.
-*/
+/**
+ * @brief How many times the server's output holds `_part`.
+ *
+ * @param[in] _peer  the peer.
+ * @param[in] _part  the part.
+ * @return how many times.
+ */
 static
 size_t
 d_tests_lmtp_count(
@@ -82,12 +88,19 @@ d_tests_lmtp_count(
     return count;
 }
 
-/*
-d_tests_lmtp_serve
-  One session of `_script`, in LMTP or, without `_lmtp`, in SMTP, with the
-test handler; the peer is left for the caller to read and free, NULL when
-it could not be made.
-*/
+/**
+ * @brief One session of `_script`, in LMTP or, without `_lmtp`, in SMTP, with
+ *        the test handler; the peer is left for the caller to read and free,
+ *        NULL when it could not be made.
+ *
+ * @param[in]     _script     what the client says.
+ * @param[in]     _lmtp       whether it speaks LMTP, not SMTP.
+ * @param[in]     _each       whether each recipient is delivered on its own.
+ * @param[in]     _limit      the server's limit on a message; 0 for none.
+ * @param[in,out] _mailboxes  where the handler records.
+ * @param[out]    _result     receives the session's result.
+ * @return the peer, for d_tests_net_peer_free; NULL when it could not be made.
+ */
 static
 struct dj_tests_net_peer*
 d_tests_lmtp_serve(

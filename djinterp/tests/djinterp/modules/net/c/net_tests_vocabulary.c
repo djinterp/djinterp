@@ -19,10 +19,12 @@
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
-/*
-d_tests_net_text
-  Spans a NUL-terminated literal.
-*/
+/**
+ * @brief Spans a NUL-terminated literal.
+ *
+ * @param[in] _text  the string.
+ * @return the span.
+ */
 static
 struct dj_pack_text
 d_tests_net_text(
@@ -34,10 +36,13 @@ d_tests_net_text(
     return text;
 }
 
-/*
-d_tests_net_text_is
-  Tells whether a span holds exactly the given literal.
-*/
+/**
+ * @brief Tells whether a span holds exactly the given literal.
+ *
+ * @param[in] _text      the text.
+ * @param[in] _expected  the text expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_net_text_is(
@@ -53,10 +58,13 @@ d_tests_net_text_is(
                      length) == 0) );
 }
 
-/*
-d_tests_net_phrase_is
-  Tells whether an error's phrase is the given one.
-*/
+/**
+ * @brief Whether an error's phrase is the one expected.
+ *
+ * @param[in] _error     the error.
+ * @param[in] _expected  the phrase expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_net_phrase_is(
@@ -68,10 +76,12 @@ d_tests_net_phrase_is(
                    _expected) == 0);
 }
 
-/*
-d_tests_net_fill_host
-  Fills a buffer with `_length` copies of 'a' and a terminator.
-*/
+/**
+ * @brief Fills a buffer with `_length` copies of 'a' and a terminator.
+ *
+ * @param[out] _buffer  receives the 'a's, terminated.
+ * @param[in]  _length  how many 'a's.
+ */
 static
 void
 d_tests_net_fill_host(
@@ -315,12 +325,15 @@ d_tests_net_ports(
              (result) );
 }
 
-/*
-d_tests_net_endpoint_equality
-  The comparison half of d_tests_net_endpoint_records: a copy equals its
-original, NULL equals only NULL, and set_local refuses an empty path, then
-makes the copy a different endpoint.
-*/
+/**
+ * @brief The comparison half of d_tests_net_endpoint_records: a copy equals its
+ *        original, NULL equals only NULL, and set_local refuses an empty path,
+ *        then makes the copy a different endpoint.
+ *
+ * @param[in,out] _suite     the suite the checks are counted in.
+ * @param[in]     _endpoint  an endpoint to compare.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_net_endpoint_equality(

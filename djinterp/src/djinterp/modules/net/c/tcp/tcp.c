@@ -143,10 +143,11 @@ d_tcp_os_map(
     }
 }
 
-/*
-d_tcp_os_error
-  The last socket call's error.
-*/
+/**
+ * @brief The last socket call's error.
+ *
+ * @return the error, as net names it.
+ */
 static
 enum dj_net_error
 d_tcp_os_error(void)
@@ -154,10 +155,11 @@ d_tcp_os_error(void)
     return d_tcp_os_map(errno);
 }
 
-/*
-d_tcp_os_interrupted
-  Whether the last socket call was interrupted by a signal.
-*/
+/**
+ * @brief Whether the last socket call was interrupted by a signal.
+ *
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tcp_os_interrupted(void)
@@ -165,10 +167,12 @@ d_tcp_os_interrupted(void)
     return (errno == EINTR);
 }
 
-/*
-d_tcp_os_in_progress
-  Whether the last connect is still completing, as a non-blocking one does.
-*/
+/**
+ * @brief Whether the last connect is still completing, as a non-blocking one
+ *        does.
+ *
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tcp_os_in_progress(void)
@@ -192,10 +196,11 @@ d_tcp_os_resolver_system(
     return (_code == EAI_SYSTEM);
 }
 
-/*
-d_tcp_os_startup
-  BSD sockets need no starting.
-*/
+/**
+ * @brief Starts the socket library: BSD sockets need no starting.
+ *
+ * @return true, always.
+ */
 static
 bool
 d_tcp_os_startup(void)
@@ -1072,10 +1077,11 @@ d_tcp_os_map(
     }
 }
 
-/*
-d_tcp_os_error
-  The last socket call's error.
-*/
+/**
+ * @brief The last socket call's error, as WSAGetLastError gives it.
+ *
+ * @return the error, as net names it.
+ */
 static
 enum dj_net_error
 d_tcp_os_error(void)
@@ -1083,11 +1089,12 @@ d_tcp_os_error(void)
     return d_tcp_os_map(WSAGetLastError());
 }
 
-/*
-d_tcp_os_interrupted
-  Whether the last socket call was interrupted, as closesocket interrupts a
-call blocked on the same socket.
-*/
+/**
+ * @brief Whether the last socket call was interrupted, as closesocket
+ *        interrupts a call blocked on the same socket.
+ *
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tcp_os_interrupted(void)
@@ -1095,11 +1102,12 @@ d_tcp_os_interrupted(void)
     return (WSAGetLastError() == WSAEINTR);
 }
 
-/*
-d_tcp_os_in_progress
-  Whether the last connect is still completing: Winsock reports a
-non-blocking connect under way as WSAEWOULDBLOCK.
-*/
+/**
+ * @brief Whether the last connect is still completing: Winsock reports a
+ *        non-blocking connect under way as WSAEWOULDBLOCK.
+ *
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tcp_os_in_progress(void)
@@ -1152,10 +1160,13 @@ d_tcp_winsock_start(
     return TRUE;
 }
 
-/*
-d_tcp_os_startup
-  Starts Winsock on first use; InitOnceExecuteOnce makes that thread-safe.
-*/
+/**
+ * @brief Starts the socket library: Winsock, on first use.
+ *
+ * @return true when Winsock started; false otherwise.
+ *
+ * InitOnceExecuteOnce makes the start thread-safe.
+ */
 static
 bool
 d_tcp_os_startup(void)

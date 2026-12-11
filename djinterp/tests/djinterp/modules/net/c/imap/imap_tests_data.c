@@ -363,11 +363,13 @@ static const struct dj_tests_imap_list_case LISTINGS[] =
       0, "", "", "a NIL name" }
 };
 
-/*
-d_tests_imap_capabilities_row
-  A row parsed over a sentinel: on success the parse must match, and on
-failure the sentinel must survive, as the header promises.
-*/
+/**
+ * @brief A row parsed over a sentinel: on success the parse must match, and on
+ *        failure the sentinel must survive, as the header promises.
+ *
+ * @param[in] _row  the row.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_imap_capabilities_row(
@@ -463,11 +465,14 @@ d_tests_imap_capabilities(
     return result;
 }
 
-/*
-d_tests_imap_set_row
-  A flag list, or with `_attributes` a LIST attribute list, parsed; the set
-and count are compared on success.
-*/
+/**
+ * @brief A flag list, or with `_attributes` a LIST attribute list, parsed; the
+ *        set and count are compared on success.
+ *
+ * @param[in] _row         the row.
+ * @param[in] _attributes  whether it is a LIST attribute list.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_imap_set_row(
@@ -493,11 +498,14 @@ d_tests_imap_set_row(
                  (unknown == _row->unknown) ) ) );
 }
 
-/*
-d_tests_imap_write_row
-  A set written as a flag list, or with `_items` as a STATUS item list; the
-octets are compared on success.
-*/
+/**
+ * @brief A set written as a flag list, or with `_items` as a STATUS item list;
+ *        the octets are compared on success.
+ *
+ * @param[in] _row    the row.
+ * @param[in] _items  whether it is a STATUS item list.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_imap_write_row(
@@ -630,10 +638,13 @@ d_tests_imap_mailbox_attributes(
     return result;
 }
 
-/*
-d_tests_imap_status_same
-  Whether two STATUS records hold the same items, field by field.
-*/
+/**
+ * @brief Whether two STATUS records hold the same items, field by field.
+ *
+ * @param[in] _a  the one record.
+ * @param[in] _b  the other.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_imap_status_same(
@@ -652,11 +663,13 @@ d_tests_imap_status_same(
              (_a->deleted == _b->deleted) );
 }
 
-/*
-d_tests_imap_status_row
-  A row parsed over a sentinel: on success the record must match, and on
-failure the sentinel must survive.
-*/
+/**
+ * @brief A row parsed over a sentinel: on success the record must match, and on
+ *        failure the sentinel must survive.
+ *
+ * @param[in] _row  the row.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_imap_status_row(
@@ -726,11 +739,13 @@ d_tests_imap_status(
     return result;
 }
 
-/*
-d_tests_imap_search_row
-  A row parsed with room for three results; they and the MODSEQ are
-compared on success.
-*/
+/**
+ * @brief A row parsed with room for three results; they and the MODSEQ are
+ *        compared on success.
+ *
+ * @param[in] _row  the row.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_imap_search_row(
@@ -831,11 +846,13 @@ d_tests_imap_search(
     return result;
 }
 
-/*
-d_tests_imap_list_row
-  A row parsed over a sentinel entry: on success the entry must match, and
-on failure the sentinel must survive.
-*/
+/**
+ * @brief A row parsed over a sentinel entry: on success the entry must match,
+ *        and on failure the sentinel must survive.
+ *
+ * @param[in] _row  the row.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_imap_list_row(

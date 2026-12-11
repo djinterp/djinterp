@@ -36,10 +36,12 @@ static struct dj_test_suite* g_suite = NULL;
 // say whether its tests passed.
 static size_t g_failed = 0u;
 
-/*
-d_tests_ftps_held
-  Counts a check that failed, and gives back whether it held.
-*/
+/**
+ * @brief Counts a check that failed, and gives back whether it held.
+ *
+ * @param[in] _held  whether the check held.
+ * @return `_held`.
+ */
 static
 bool
 d_tests_ftps_held(
@@ -67,10 +69,11 @@ d_tests_ftps_held(
 
 static struct dj_ftps_client g_fc;
 
-/*
-fc_tls
-  g_fc's kernel status, as d_ftps_client_tls_status gives it.
-*/
+/**
+ * @brief g_fc's kernel status, as d_ftps_client_tls_status gives it.
+ *
+ * @return the status.
+ */
 static
 enum dj_tls_error
 fc_tls(void)
@@ -78,10 +81,12 @@ fc_tls(void)
     return d_ftps_client_tls_status(&g_fc);
 }
 
-/*
-d_tests_ftps_session_of
-  The session of g_fc's that runs over `_k`.
-*/
+/**
+ * @brief The session of g_fc's that runs over `_k`.
+ *
+ * @param[in] _k  the connection.
+ * @return the control connection's session, or the data connection's.
+ */
 static
 struct dj_tls_session*
 d_tests_ftps_session_of(
@@ -92,12 +97,15 @@ d_tests_ftps_session_of(
                                      : &g_fc.data_tls;
 }
 
-/*
-secured
-  Starts a TLS session for ftp.example over the connection's scripted transport,
-as the layer's secure leaves one; the connection is secured when the session
-starts.
-*/
+/**
+ * @brief Starts a TLS session for ftp.example over the connection's scripted
+ *        transport, as the layer's secure leaves one; the connection is secured
+ *        when the session starts.
+ *
+ * @param[in,out] _k    the connection.
+ * @param[in]     _ctx  the context.
+ * @return 1 when secured; 0 otherwise.
+ */
 static
 int
 secured(
@@ -115,10 +123,11 @@ secured(
     return _k->secured;
 }
 
-/*
-unsecured
-  Destroys the connection's TLS session, and marks it unsecured.
-*/
+/**
+ * @brief Destroys the connection's TLS session, and marks it unsecured.
+ *
+ * @param[in,out] _k  the connection.
+ */
 static
 void
 unsecured(
@@ -131,18 +140,17 @@ unsecured(
     return;
 }
 
-/*
-t_adapter_tls
-  The TLS adapter: securing a connection, and judging failures under TLS.
-  Tests the following:
-  - skipped without the TLS engine
-  - a handshake whose transport times out: TIMED_OUT, no session, the TLS status
-    TRANSPORT, and the net error kept
-  - a handshake whose peer hangs up: TLS, its status TRUNCATED
-  - under TLS, a read's transport failure judged TIMED_OUT, with its net error
-  - under TLS, a write cut short by a reset judged CLOSED, the net error
-    CONNECTION_RESET
-*/
+/**
+ * @brief The TLS adapter: securing a connection, and judging failures under
+ *        TLS.
+ *
+ * Tests the following: - skipped without the TLS engine - a handshake whose
+ * transport times out: TIMED_OUT, no session, the TLS status TRANSPORT, and the
+ * net error kept - a handshake whose peer hangs up: TLS, its status TRUNCATED -
+ * under TLS, a read's transport failure judged TIMED_OUT, with its net error -
+ * under TLS, a write cut short by a reset judged CLOSED, the net error
+ * CONNECTION_RESET
+ */
 static
 void
 t_adapter_tls(void)

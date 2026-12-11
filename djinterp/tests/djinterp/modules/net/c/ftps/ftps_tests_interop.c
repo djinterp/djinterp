@@ -57,10 +57,12 @@ static size_t g_failed = 0u;
 static char g_user[128];
 static char g_password[128];
 
-/*
-d_tests_ftps_interop_held
-  Counts a check that failed, and gives back whether it held.
-*/
+/**
+ * @brief Counts a check that failed, and gives back whether it held.
+ *
+ * @param[in] _held  whether the check held.
+ * @return `_held`.
+ */
 static
 bool
 d_tests_ftps_interop_held(
@@ -109,11 +111,15 @@ struct dj_tests_ftp_interop_source
     size_t      position;
 };
 
-/*
-sink_mem
-  Appends what a transfer delivers to the buffer `_context` names; what would
-not fit is refused as BUFFER_TOO_SMALL.
-*/
+/**
+ * @brief Appends what a transfer delivers to the buffer `_context` names; what
+ *        would not fit is refused as BUFFER_TOO_SMALL.
+ *
+ * @param[in,out] _context  the buffer.
+ * @param[in]     _data     the bytes.
+ * @param[in]     _size     how many.
+ * @return D_FTP_OK; D_FTP_ERROR_BUFFER_TOO_SMALL for what would not fit.
+ */
 static
 enum dj_ftp_error
 sink_mem(
@@ -136,11 +142,16 @@ sink_mem(
     return D_FTP_OK;
 }
 
-/*
-source_mem
-  Hands a transfer the next part of the source `_context` names, at most
-`_capacity` bytes, and none at its end.
-*/
+/**
+ * @brief Hands a transfer the next part of the source `_context` names, at most
+ *        `_capacity` bytes, and none at its end.
+ *
+ * @param[in,out] _context   the source.
+ * @param[out]    _buffer    receives the bytes.
+ * @param[in]     _capacity  the size of `_buffer`.
+ * @param[out]    _out       receives how many; 0 at the end.
+ * @return D_FTP_OK, always.
+ */
 static
 enum dj_ftp_error
 source_mem(
@@ -166,11 +177,17 @@ source_mem(
     return D_FTP_OK;
 }
 
-/*
-env
-  A variable's value, copied into `_buffer`, or `_fallback` when it is not
-set, is empty, or does not fit.
-*/
+/**
+ * @brief A variable's value, copied into `_buffer`, or `_fallback` when it is
+ *        not set, is empty, or does not fit.
+ *
+ * @param[in]  _name      the variable's name.
+ * @param[out] _buffer    receives the value, terminated.
+ * @param[in]  _size      the size of `_buffer`.
+ * @param[in]  _fallback  what to give when it is not set, is empty, or does not
+ *                        fit.
+ * @return the value, in `_buffer`; `_fallback` otherwise.
+ */
 static
 const char*
 env(
@@ -192,11 +209,14 @@ env(
                : _fallback;
 }
 
-/*
-report
-  Notes a failure under `_label` in the suite: the error, the last reply's code,
-and the TLS and net errors behind it.
-*/
+/**
+ * @brief Notes a failure under `_label` in the suite: the error, the last
+ *        reply's code, and the TLS and net errors behind it.
+ *
+ * @param[in] _label  the session's label.
+ * @param[in] _c      the client.
+ * @param[in] _e      the error.
+ */
 static
 void
 report(
@@ -218,12 +238,17 @@ report(
 }
 
 // one session: connect, login, and a file's whole life
-/*
-session_file
-  A file's whole life over an open session: stored, sized, retrieved and
-compared, found in a listing, and deleted; then QUIT, and a line saying how
-it went.
-*/
+/**
+ * @brief A file's whole life over an open session: stored, sized, retrieved and
+ *        compared, found in a listing, and deleted; then QUIT, and a line
+ *        saying how it went.
+ *
+ * @param[in,out] _c         the client.
+ * @param[in]     _label     the session's label.
+ * @param[in]     _name      the file's name.
+ * @param[in]     _failures  how many failures the suite had before, to say how
+ *                           it went.
+ */
 static
 void
 session_file(
@@ -304,13 +329,20 @@ session_file(
     return;
 }
 
-/*
-session
-  One session with the server under `_label`: connect and log in, a failure of
-either reported and ending it; the control connection secured exactly when the
-options ask; then session_file's transfers, and close. A secured session runs
-ftps's client, a plain one ftp's.
-*/
+/**
+ * @brief One session with the server under `_label`: connect and log in, a
+ *        failure of either reported and ending it; the control connection
+ *        secured exactly when the options ask; then session_file's transfers,
+ *        and close.
+ *
+ * @param[in] _label  the session's label.
+ * @param[in] _o      the options.
+ * @param[in] _tls    the context; NULL for a plain session.
+ * @param[in] _host   the server's host.
+ * @param[in] _port   the server's port.
+ *
+ * A secured session runs ftps's client, a plain one ftp's.
+ */
 static
 void
 session(
@@ -383,12 +415,16 @@ session(
     return;
 }
 
-/*
-options
-  Options for the server: the user and password the environment names, or
-ftpuser and none; `_security` and `_mode`; ten seconds to connect. A secured
-session protects its data, and requires security.
-*/
+/**
+ * @brief Options for the server: the user and password the environment names,
+ *        or ftpuser and none; `_security` and `_mode`; ten seconds to connect.
+ *
+ * @param[out] _o         the options.
+ * @param[in]  _security  the security asked.
+ * @param[in]  _mode      the data mode.
+ *
+ * A secured session protects its data, and requires security.
+ */
 static
 void
 options(
@@ -418,12 +454,16 @@ options(
     return;
 }
 
-/*
-context
-  A context for the client from the options' TLS configuration, trusting the
-test CA alone when `_ca` names it, or else the system store alone; says whether
-it was made.
-*/
+/**
+ * @brief A context for the client from the options' TLS configuration, trusting
+ *        the test CA alone when `_ca` names it, or else the system store alone;
+ *        says whether it was made.
+ *
+ * @param[out] _ctx  the context.
+ * @param[in]  _o    the options.
+ * @param[in]  _ca   the test CA's path; NULL for the system store.
+ * @return 1 when made; 0 otherwise.
+ */
 static
 int
 context(
@@ -444,10 +484,12 @@ context(
            D_TLS_OK;
 }
 
-/*
-run_plain
-  Plain FTP, passive and active.
-*/
+/**
+ * @brief Plain FTP, passive and active.
+ *
+ * @param[in] _address  the server's address.
+ * @param[in] _port     the server's port.
+ */
 static
 void
 run_plain(
@@ -479,11 +521,15 @@ run_plain(
     return;
 }
 
-/*
-run_ftps
-  Explicit FTPS, passive and active, over a context trusting `_ca`; then
-implicit FTPS, where the server offers it on `_implicit`.
-*/
+/**
+ * @brief Explicit FTPS, passive and active, over a context trusting `_ca`; then
+ *        implicit FTPS, where the server offers it on `_implicit`.
+ *
+ * @param[in] _ca        the test CA's path; NULL for the system store.
+ * @param[in] _tls_host  the name the server's certificate is checked against.
+ * @param[in] _port      the server's port.
+ * @param[in] _implicit  the port implicit FTPS is offered on; 0 for none.
+ */
 static
 void
 run_ftps(
@@ -548,10 +594,12 @@ run_ftps(
     return;
 }
 
-/*
-run_untrusted
-  A certificate the context does not trust ends the session in TLS.
-*/
+/**
+ * @brief A certificate the context does not trust ends the session in TLS.
+ *
+ * @param[in] _tls_host  the name the server's certificate is checked against.
+ * @param[in] _port      the server's port.
+ */
 static
 void
 run_untrusted(
@@ -587,13 +635,18 @@ run_untrusted(
     return;
 }
 
-/*
-run_reuse
-  A server requiring session reuse on data connections, as vsftpd does by
-default: the listing must succeed, which it can only by resuming the control
-connection's session (d_tls_session_resume). A failure is still reported
-cleanly, and so is the next command after it, to say why.
-*/
+/**
+ * @brief A server requiring session reuse on data connections, as vsftpd does
+ *        by default: the listing must succeed, which it can only by resuming
+ *        the control connection's session (d_tls_session_resume).
+ *
+ * @param[in] _ca        the test CA's path; NULL for the system store.
+ * @param[in] _tls_host  the name the server's certificate is checked against.
+ * @param[in] _reuse     the port of the server that requires reuse.
+ *
+ * A failure is still reported cleanly, and so is the next command after it, to
+ * say why.
+ */
 static
 void
 run_reuse(

@@ -32,10 +32,13 @@ struct dj_tests_starttls_outcome
     char                  sent[64];   // everything the session sent
 };
 
-/*
-d_tests_starttls_output
-  What the peer has received, as text, truncated to fit `_out`.
-*/
+/**
+ * @brief What the peer has received, as text, truncated to fit `_out`.
+ *
+ * @param[in]  _peer      the peer.
+ * @param[out] _out       receives the text, terminated.
+ * @param[in]  _capacity  the size of `_out`.
+ */
 static
 void
 d_tests_starttls_output(
@@ -55,13 +58,21 @@ d_tests_starttls_output(
     return;
 }
 
-/*
-d_tests_starttls_negotiation
-  One client negotiation under `_policy`: the peer answers STARTTLS with
-`_reply` (no answer if NULL) and completes the toy handshake; the
-negotiator's callbacks report `_request` and `_reply_status` instead of
-running when those are not D_STARTTLS_OK.
-*/
+/**
+ * @brief One client negotiation under `_policy`: the peer answers STARTTLS with
+ *        `_reply` (no answer if NULL) and completes the toy handshake; the
+ *        negotiator's callbacks report `_request` and `_reply_status` instead
+ *        of running when those are not D_STARTTLS_OK.
+ *
+ * @param[in] _policy        the policy.
+ * @param[in] _offered       whether the server offers STARTTLS.
+ * @param[in] _reply         the reply to STARTTLS; NULL for none.
+ * @param[in] _request       what the request callback reports; D_STARTTLS_OK to
+ *                           run.
+ * @param[in] _reply_status  what the reply callback reports; D_STARTTLS_OK to
+ *                           run.
+ * @return the outcome.
+ */
 static
 struct dj_tests_starttls_outcome
 d_tests_starttls_negotiation(
@@ -120,11 +131,17 @@ d_tests_starttls_negotiation(
     return outcome;
 }
 
-/*
-d_tests_starttls_ended
-  Whether `_outcome` is `_status` in `_state`, satisfied or not as given,
-having sent `_sent`.
-*/
+/**
+ * @brief Whether `_outcome` is `_status` in `_state`, satisfied or not as
+ *        given, having sent `_sent`.
+ *
+ * @param[out] _outcome    the outcome.
+ * @param[in]  _status     the status expected.
+ * @param[in]  _state      the state expected.
+ * @param[in]  _satisfied  whether it should be satisfied.
+ * @param[in]  _sent       what it should have sent.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_starttls_ended(
@@ -427,13 +444,18 @@ d_tests_starttls_negotiate_refusals(
     return result;
 }
 
-/*
-d_tests_starttls_upgraded_client
-  Scripts a whole client conversation - greeting, go-ahead, toy handshake,
-a sealed farewell, and the toy close_notify - then opens `_session` with
-on_upgrade recording into `_forget`, reads the greeting, and negotiates.
-True if the negotiation succeeded.
-*/
+/**
+ * @brief Scripts a whole client conversation - greeting, go-ahead, toy
+ *        handshake, a sealed farewell, and the toy close_notify - then opens
+ *        `_session` with on_upgrade recording into `_forget`, reads the
+ *        greeting, and negotiates.
+ *
+ * @param[out]    _session  the session.
+ * @param[in,out] _fixture  the fixture.
+ * @param[in]     _smtp     the SMTP lines.
+ * @param[in,out] _forget   what on_upgrade records.
+ * @return true when the negotiation succeeded; false otherwise.
+ */
 static
 bool
 d_tests_starttls_upgraded_client(
@@ -474,11 +496,16 @@ d_tests_starttls_upgraded_client(
                                    true) == D_STARTTLS_OK) );
 }
 
-/*
-d_tests_starttls_made_for
-  Whether `_fixture`'s toy made one TLS session, which checked `_name` as its
-host and sent it as SNI - "(null)" for neither - and `_session` holds it.
-*/
+/**
+ * @brief Whether `_fixture`'s toy made one TLS session, which checked `_name`
+ *        as its host and sent it as SNI - "(null)" for neither - and `_session`
+ *        holds it.
+ *
+ * @param[in] _fixture  the fixture.
+ * @param[in] _session  the session.
+ * @param[in] _name     the name expected; NULL for none.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_starttls_made_for(
@@ -582,11 +609,14 @@ d_tests_starttls_upgrade_client(
     return result;
 }
 
-/*
-d_tests_starttls_notifies
-  Whether closing the secure session sends the toy close_notify as its last
-byte and then closes the connection, once.
-*/
+/**
+ * @brief Whether closing the secure session sends the toy close_notify as its
+ *        last byte and then closes the connection, once.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _fixture  the fixture.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_starttls_notifies(
@@ -823,13 +853,17 @@ struct dj_tests_starttls_leftover
     bool        uncounted;        // whether its count is refused
 };
 
-/*
-d_tests_starttls_leftover_case
-  One client negotiation over a toy fixture whose peer follows its go-ahead
-as `_case` says and then completes the toy handshake. The session's buffer
-is D_STARTTLS_BUFFER_MIN. *_creates receives the TLS sessions made, and
-*_discarded the bytes the session dropped.
-*/
+/**
+ * @brief One client negotiation over a toy fixture whose peer follows its
+ *        go-ahead as `_case` says and then completes the toy handshake.
+ *
+ * @param[in]  _case       the case.
+ * @param[out] _creates    receives how many TLS sessions were made.
+ * @param[out] _discarded  receives how many bytes the session dropped.
+ * @return the negotiation's status.
+ *
+ * The session's buffer is D_STARTTLS_BUFFER_MIN.
+ */
 static
 enum dj_starttls_error
 d_tests_starttls_leftover_case(
@@ -1026,13 +1060,16 @@ d_tests_starttls_leftover_dropped(
     return result;
 }
 
-/*
-d_tests_starttls_server_upgrade_after
-  A server fixture whose client sends `_first` and then, in a read of its
-own, `_second` (none if NULL); the server reads the STARTTLS line and
-upgrades. Returns what the upgrade reported; *_creates receives the TLS
-sessions made.
-*/
+/**
+ * @brief A server fixture whose client sends `_first` and then, in a read of
+ *        its own, `_second` (none if NULL); the server reads the STARTTLS line
+ *        and upgrades.
+ *
+ * @param[in]  _first    what the client sends first.
+ * @param[in]  _second   what it sends in a read of its own; NULL for none.
+ * @param[out] _creates  receives how many TLS sessions were made.
+ * @return the upgrade's status.
+ */
 static
 enum dj_starttls_error
 d_tests_starttls_server_upgrade_after(
@@ -1116,14 +1153,20 @@ d_tests_starttls_injection_server(
     return result;
 }
 
-/*
-d_tests_starttls_failing
-  A client negotiation whose go-ahead is followed, if `_answers`, by the toy
-reply, with the engine set up as `_toy` says; the peer hangs up after its
-last turn. The result is D_TESTS_STARTTLS_UNREACHED unless any failure
-also left the session failed at epoch 0. *_toy receives the engine's
-record, and *_detail the session's detail before it was closed.
-*/
+/**
+ * @brief A client negotiation whose go-ahead is followed, if `_answers`, by the
+ *        toy reply, with the engine set up as `_toy` says; the peer hangs up
+ *        after its last turn.
+ *
+ * @param[in,out] _toy      the engine's set-up; its record written.
+ * @param[in]     _answers  whether the toy reply follows the go-ahead.
+ * @param[in,out] _forget   what on_upgrade records.
+ * @param[out]    _detail   receives the session's detail before it was closed.
+ * @return the negotiation's status.
+ *
+ * The result is D_TESTS_STARTTLS_UNREACHED unless any failure also left the
+ * session failed at epoch 0.
+ */
 static
 enum dj_starttls_error
 d_tests_starttls_failing(
@@ -1275,11 +1318,15 @@ d_tests_starttls_engine_failures(
     return result;
 }
 
-/*
-d_tests_starttls_alerting
-  Sets `_toy` to fail its handshakes with `_status`, reporting `_sent` and
-`_received` as the alerts of the failure.
-*/
+/**
+ * @brief Sets `_toy` to fail its handshakes with `_status`, reporting `_sent`
+ *        and `_received` as the alerts of the failure.
+ *
+ * @param[in,out] _toy       the toy engine's record.
+ * @param[in]     _status    the status.
+ * @param[in]     _sent      the alert sent.
+ * @param[in]     _received  the alert received.
+ */
 static
 void
 d_tests_starttls_alerting(
@@ -1297,11 +1344,16 @@ d_tests_starttls_alerting(
     return;
 }
 
-/*
-d_tests_starttls_failed_as
-  Whether a failure that reported `_status`, described as `_detail`, was
-`_expected`, described as `_described`.
-*/
+/**
+ * @brief Whether a failure that reported `_status`, described as `_detail`, was
+ *        `_expected`, described as `_described`.
+ *
+ * @param[in] _status     the status reported.
+ * @param[in] _detail     the detail reported.
+ * @param[in] _expected   the status expected.
+ * @param[in] _described  the detail expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_starttls_failed_as(
@@ -1317,12 +1369,13 @@ d_tests_starttls_failed_as(
                      _described) == 0) );
 }
 
-/*
-d_tests_starttls_detail_cases
-  The six engine records of d_tests_starttls_failure_details: two
-certificates refused for more than one reason, three handshakes failed with
-alerts, and one failed by the engine's configuration.
-*/
+/**
+ * @brief The six engine records of d_tests_starttls_failure_details: two
+ *        certificates refused for more than one reason, three handshakes failed
+ *        with alerts, and one failed by the engine's configuration.
+ *
+ * @param[out] _toys  receive the six records.
+ */
 static
 void
 d_tests_starttls_detail_cases(
@@ -1471,12 +1524,15 @@ d_tests_starttls_upgrade_disabled(
     return result;
 }
 
-/*
-d_tests_starttls_sealed_session
-  A client fixture that upgrades at once, sends a few bytes and a line
-under the toy engine, and reads the sealed line its peer sends before
-hanging up without close_notify. True if all of that went as expected.
-*/
+/**
+ * @brief A client fixture that upgrades at once, sends a few bytes and a line
+ *        under the toy engine, and reads the sealed line its peer sends before
+ *        hanging up without close_notify.
+ *
+ * @param[out]    _session  the session.
+ * @param[in,out] _fixture  the fixture.
+ * @return true when all of it went as expected; false otherwise.
+ */
 static
 bool
 d_tests_starttls_sealed_session(

@@ -28,10 +28,11 @@
 // listened for them.
 static volatile sig_atomic_t g_sigpipes = 0;
 
-/*
-d_tests_starttls_on_sigpipe
-  Counts a SIGPIPE, which tcp.c exists to prevent.
-*/
+/**
+ * @brief Counts a SIGPIPE, which tcp.c exists to prevent.
+ *
+ * @param[in] _signal  the signal.
+ */
 static
 void
 d_tests_starttls_on_sigpipe(
@@ -44,10 +45,13 @@ d_tests_starttls_on_sigpipe(
     return;
 }
 
-/*
-d_tests_starttls_write_text
-  Writes `_text` to `_socket` with one write, as the peer.
-*/
+/**
+ * @brief Writes `_text` to `_socket` with one write, as the peer.
+ *
+ * @param[in] _socket  the socket.
+ * @param[in] _text    the text.
+ * @return true when written whole; false otherwise.
+ */
 static
 bool
 d_tests_starttls_write_text(
@@ -62,10 +66,13 @@ d_tests_starttls_write_text(
                   length) == (ssize_t)length);
 }
 
-/*
-d_tests_starttls_read_text
-  Whether the next bytes on `_socket` are `_expected`, read as the peer.
-*/
+/**
+ * @brief Whether the next bytes on `_socket` are `_expected`, read as the peer.
+ *
+ * @param[in] _socket    the socket.
+ * @param[in] _expected  the bytes expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_starttls_read_text(
@@ -102,10 +109,14 @@ d_tests_starttls_read_text(
                    length) == 0);
 }
 
-/*
-d_tests_starttls_tcp_session
-  A plaintext client session over `_connection`, owning it or not.
-*/
+/**
+ * @brief A plaintext client session over `_connection`, owning it or not.
+ *
+ * @param[out]    _session     the session.
+ * @param[in,out] _connection  the connection.
+ * @param[in]     _owns        whether it owns the connection.
+ * @return true when made; false otherwise.
+ */
 static
 bool
 d_tests_starttls_tcp_session(
@@ -126,11 +137,14 @@ d_tests_starttls_tcp_session(
                             &_connection->base) == D_STARTTLS_OK);
 }
 
-/*
-d_tests_starttls_counts
-  Whether five bytes the peer writes on `_peer` are counted as waiting by
-the session's connection, without being taken, and then received.
-*/
+/**
+ * @brief Whether five bytes the peer writes on `_peer` are counted as waiting
+ *        by the session's connection, without being taken, and then received.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _peer     the peer's socket.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_starttls_counts(
@@ -154,11 +168,14 @@ d_tests_starttls_counts(
                      sizeof(bytes)) == 0) );
 }
 
-/*
-d_tests_starttls_tcp_pair
-  A socket pair whose first end a TCP connection adopts; false, with
-nothing left open, if either step failed.
-*/
+/**
+ * @brief A socket pair whose first end a TCP connection adopts; false, with
+ *        nothing left open, if either step failed.
+ *
+ * @param[out] _connection  the connection, over the first end.
+ * @param[out] _sockets     receive the two sockets.
+ * @return true when made; false, nothing left open, otherwise.
+ */
 static
 bool
 d_tests_starttls_tcp_pair(

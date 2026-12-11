@@ -26,10 +26,13 @@
 
 
 // negotiation
-/*
-d_tests_starttls_smtp_request
-  STARTTLS, or the failure the test asked for.
-*/
+/**
+ * @brief STARTTLS, or the failure the test asked for.
+ *
+ * @param[in]     _session  the session.
+ * @param[in,out] _context  the SMTP state.
+ * @return D_STARTTLS_OK; the failure the test asked for.
+ */
 static
 enum dj_starttls_error
 d_tests_starttls_smtp_request(
@@ -50,11 +53,15 @@ d_tests_starttls_smtp_request(
                                 "STARTTLS");
 }
 
-/*
-d_tests_starttls_smtp_reply
-  Reads the reply, as a line or as `exact` bytes, and classifies it by its
-code.
-*/
+/**
+ * @brief Reads the reply, as a line or as `exact` bytes, and classifies it by
+ *        its code.
+ *
+ * @param[in]     _session  the session.
+ * @param[in,out] _context  the SMTP state.
+ * @param[out]    _reply    receives the reply's class.
+ * @return D_STARTTLS_OK; the failure the test asked for, or the read's.
+ */
 static
 enum dj_starttls_error
 d_tests_starttls_smtp_reply(
@@ -302,11 +309,14 @@ d_tests_starttls_fixture_close(
     return;
 }
 
-/*
-d_tests_starttls_deadline
-  Sets one deadline on both directions of a socket, directly, so the helper
-needs nothing of the module under test.
-*/
+/**
+ * @brief Sets one deadline on both directions of a socket, directly, so the
+ *        helper needs nothing of the module under test.
+ *
+ * @param[in] _socket   the socket.
+ * @param[in] _seconds  the deadline, in seconds.
+ * @return true when set; false otherwise.
+ */
 static
 bool
 d_tests_starttls_deadline(

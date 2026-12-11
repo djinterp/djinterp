@@ -64,10 +64,12 @@ static const char* const HOST = "ssh.example";
 static struct dj_tests_ssh_toy* d_tests_ssh_toy_starting = NULL;
 
 // the session
-/*
-d_tests_ssh_toy_once
-  The failure set up in `*_fails`, cleared so that it happens once.
-*/
+/**
+ * @brief The failure set up in `*_fails`, cleared so that it happens once.
+ *
+ * @param[in,out] _fails  the failure set up; cleared.
+ * @return the failure; D_SSH_OK for none.
+ */
 static
 enum dj_ssh_error
 d_tests_ssh_toy_once(
@@ -81,11 +83,15 @@ d_tests_ssh_toy_once(
     return status;
 }
 
-/*
-d_tests_ssh_toy_create
-  The session is the toy being started; outside d_tests_ssh_toy_connect
-there is none to make.
-*/
+/**
+ * @brief Creates a toy session: the toy being started is the session, so there
+ *        is none to make.
+ *
+ * @param[in]  _algorithms  the algorithms asked; unused.
+ * @param[in]  _timeout_ms  the limit; unused.
+ * @param[out] _handle      receives the session: the toy.
+ * @return D_SSH_OK; D_SSH_ERROR_UNSUPPORTED outside d_tests_ssh_toy_connect.
+ */
 static
 enum dj_ssh_error
 d_tests_ssh_toy_create(
@@ -102,10 +108,13 @@ d_tests_ssh_toy_create(
                                       : D_SSH_ERROR_UNSUPPORTED;
 }
 
-/*
-d_tests_ssh_toy_handshake
-  Nothing crosses the socket.
-*/
+/**
+ * @brief Handshakes a toy session: nothing crosses the socket.
+ *
+ * @param[in,out] _handle  the toy, as the engine holds it.
+ * @param[in]     _socket  the socket; unused.
+ * @return D_SSH_OK, always.
+ */
 static
 enum dj_ssh_error
 d_tests_ssh_toy_handshake(
@@ -119,10 +128,14 @@ d_tests_ssh_toy_handshake(
     return D_SSH_OK;
 }
 
-/*
-d_tests_ssh_toy_host_key
-  The same key for every session.
-*/
+/**
+ * @brief A toy session's host key: the same for every session.
+ *
+ * @param[in,out] _handle  the toy, as the engine holds it.
+ * @param[out]    _key     receives the key.
+ * @param[out]    _size    receives its size.
+ * @return D_SSH_OK, always.
+ */
 static
 enum dj_ssh_error
 d_tests_ssh_toy_host_key(
@@ -138,10 +151,15 @@ d_tests_ssh_toy_host_key(
     return D_SSH_OK;
 }
 
-/*
-d_tests_ssh_toy_auth_methods
-  No methods: "none" has already let the user in.
-*/
+/**
+ * @brief The methods a toy session offers: none, "none" having let the user in
+ *        already.
+ *
+ * @param[in,out] _handle   the toy, as the engine holds it.
+ * @param[in]     _user     the user's name.
+ * @param[out]    _methods  receives the methods: "".
+ * @return D_SSH_OK, always.
+ */
 static
 enum dj_ssh_error
 d_tests_ssh_toy_auth_methods(
@@ -157,10 +175,15 @@ d_tests_ssh_toy_auth_methods(
     return D_SSH_OK;
 }
 
-/*
-d_tests_ssh_toy_auth_password
-  Never asked, a user being in at once; refused should it be.
-*/
+/**
+ * @brief Signs in by password: never asked, the user being in at once, and
+ *        refused should it be.
+ *
+ * @param[in,out] _handle    the toy, as the engine holds it.
+ * @param[in]     _user      the user's name.
+ * @param[in]     _password  the password.
+ * @return D_SSH_ERROR_AUTH, always.
+ */
 static
 enum dj_ssh_error
 d_tests_ssh_toy_auth_password(
@@ -176,10 +199,16 @@ d_tests_ssh_toy_auth_password(
     return D_SSH_ERROR_AUTH;
 }
 
-/*
-d_tests_ssh_toy_auth_key_file
-  Never asked; refused should it be.
-*/
+/**
+ * @brief Signs in by key: never asked, and refused should it be.
+ *
+ * @param[in,out] _handle       the toy, as the engine holds it.
+ * @param[in]     _user         the user's name.
+ * @param[in]     _public_key   the public key's path.
+ * @param[in]     _private_key  the private key's path.
+ * @param[in]     _passphrase   the passphrase.
+ * @return D_SSH_ERROR_AUTH, always.
+ */
 static
 enum dj_ssh_error
 d_tests_ssh_toy_auth_key_file(
@@ -199,10 +228,13 @@ d_tests_ssh_toy_auth_key_file(
     return D_SSH_ERROR_AUTH;
 }
 
-/*
-d_tests_ssh_toy_auth_agent
-  Never asked; refused should it be.
-*/
+/**
+ * @brief Signs in by agent: never asked, and refused should it be.
+ *
+ * @param[in,out] _handle  the toy, as the engine holds it.
+ * @param[in]     _user    the user's name.
+ * @return D_SSH_ERROR_AUTH, always.
+ */
 static
 enum dj_ssh_error
 d_tests_ssh_toy_auth_agent(
@@ -216,10 +248,15 @@ d_tests_ssh_toy_auth_agent(
     return D_SSH_ERROR_AUTH;
 }
 
-/*
-d_tests_ssh_toy_auth_interactive
-  Never asked; refused should it be.
-*/
+/**
+ * @brief Signs in interactively: never asked, and refused should it be.
+ *
+ * @param[in,out] _handle   the toy, as the engine holds it.
+ * @param[in]     _user     the user's name.
+ * @param[in]     _prompt   the prompt callback.
+ * @param[in]     _context  its context.
+ * @return D_SSH_ERROR_AUTH, always.
+ */
 static
 enum dj_ssh_error
 d_tests_ssh_toy_auth_interactive(
@@ -237,10 +274,13 @@ d_tests_ssh_toy_auth_interactive(
     return D_SSH_ERROR_AUTH;
 }
 
-/*
-d_tests_ssh_toy_disconnect
-  Counted.
-*/
+/**
+ * @brief Disconnects a toy session: counted.
+ *
+ * @param[in,out] _handle  the toy, as the engine holds it.
+ * @param[in]     _reason  the reason.
+ * @return D_SSH_OK, always.
+ */
 static
 enum dj_ssh_error
 d_tests_ssh_toy_disconnect(
@@ -256,10 +296,12 @@ d_tests_ssh_toy_disconnect(
     return D_SSH_OK;
 }
 
-/*
-d_tests_ssh_toy_detail
-  The toy has one thing to say of any failure.
-*/
+/**
+ * @brief What a toy session says of a failure: the one thing it has to say.
+ *
+ * @param[in] _handle  the toy.
+ * @return the text; static.
+ */
 static
 const char*
 d_tests_ssh_toy_detail(
@@ -271,10 +313,11 @@ d_tests_ssh_toy_detail(
     return "the toy engine failed as it was told to";
 }
 
-/*
-d_tests_ssh_toy_destroy
-  Counted; the toy is the test's, and stays.
-*/
+/**
+ * @brief Destroys a toy session: counted; the toy is the test's, and stays.
+ *
+ * @param[in,out] _handle  the toy, as the engine holds it.
+ */
 static
 void
 d_tests_ssh_toy_destroy(
@@ -289,11 +332,16 @@ d_tests_ssh_toy_destroy(
 }
 
 // channels
-/*
-d_tests_ssh_toy_channel_open
-  The next of the toy's channels, unless a refusal was set up for this open
-or none is left.
-*/
+/**
+ * @brief The next of the toy's channels, unless a refusal was set up for this
+ *        open or none is left.
+ *
+ * @param[in,out] _handle   the toy, as the engine holds it.
+ * @param[in]     _host     the host; unused.
+ * @param[in]     _port     the port; unused.
+ * @param[out]    _channel  receives the channel.
+ * @return D_SSH_OK; the refusal set up; D_SSH_ERROR_CHANNEL when none is left.
+ */
 static
 enum dj_ssh_error
 d_tests_ssh_toy_channel_open(
@@ -328,10 +376,15 @@ d_tests_ssh_toy_channel_open(
     return D_SSH_OK;
 }
 
-/*
-d_tests_ssh_toy_channel_request
-  Records the request, then grants it unless a refusal was set up for it.
-*/
+/**
+ * @brief Records the request, then grants it unless a refusal was set up for
+ *        it.
+ *
+ * @param[in,out] _channel  the toy channel.
+ * @param[in]     _type     the request's type.
+ * @param[in]     _value    its value.
+ * @return D_SSH_OK; the refusal set up for it.
+ */
 static
 enum dj_ssh_error
 d_tests_ssh_toy_channel_request(
@@ -358,11 +411,17 @@ d_tests_ssh_toy_channel_request(
 
 #if (D_INTERNAL_SSH_BSD == 1)
 
-/*
-d_tests_ssh_toy_relay_read
-  What the descriptor reads, waiting for it: its end is the stream's, and
-any failure the transport's.
-*/
+/**
+ * @brief What the descriptor reads, waiting for it: its end is the stream's,
+ *        and any failure the transport's.
+ *
+ * @param[in]  _relay     the descriptor.
+ * @param[out] _buffer    receives the bytes.
+ * @param[in]  _capacity  the size of `_buffer`.
+ * @param[out] _received  receives how many.
+ * @return D_SSH_OK; D_SSH_ERROR_CLOSED at the end; D_SSH_ERROR_TRANSPORT on a
+ *         failure.
+ */
 static
 enum dj_ssh_error
 d_tests_ssh_toy_relay_read(
@@ -397,10 +456,16 @@ d_tests_ssh_toy_relay_read(
 
 #else
 
-/*
-d_tests_ssh_toy_relay_read
-  A relay is a POSIX descriptor, which this platform has not.
-*/
+/**
+ * @brief Reads nothing: a relay is a POSIX descriptor, which this platform has
+ *        not.
+ *
+ * @param[in]  _relay     the descriptor; unused.
+ * @param[out] _buffer    receives nothing.
+ * @param[in]  _capacity  the size of `_buffer`; unused.
+ * @param[out] _received  receives nothing.
+ * @return D_SSH_ERROR_UNSUPPORTED, always.
+ */
 static
 enum dj_ssh_error
 d_tests_ssh_toy_relay_read(
@@ -420,11 +485,16 @@ d_tests_ssh_toy_relay_read(
 
 #endif  // D_INTERNAL_SSH_BSD
 
-/*
-d_tests_ssh_toy_script_read
-  The next of the scripted bytes, at most `read_chunk` of them; their end is
-the stream's.
-*/
+/**
+ * @brief The next of the scripted bytes, at most `read_chunk` of them; their
+ *        end is the stream's.
+ *
+ * @param[in,out] _channel   the toy channel.
+ * @param[out]    _buffer    receives the bytes.
+ * @param[in]     _capacity  the size of `_buffer`.
+ * @param[out]    _received  receives how many.
+ * @return D_SSH_OK; D_SSH_ERROR_CLOSED at the end of the script.
+ */
 static
 enum dj_ssh_error
 d_tests_ssh_toy_script_read(
@@ -459,11 +529,17 @@ d_tests_ssh_toy_script_read(
     return D_SSH_OK;
 }
 
-/*
-d_tests_ssh_toy_channel_read
-  A failure set up for this read comes first, then a lie set up for it;
-standard error has ended; standard output is relayed or scripted.
-*/
+/**
+ * @brief A failure set up for this read comes first, then a lie set up for it;
+ *        standard error has ended; standard output is relayed or scripted.
+ *
+ * @param[in,out] _channel   the toy channel.
+ * @param[in]     _stream    the stream read.
+ * @param[out]    _buffer    receives the bytes.
+ * @param[in]     _capacity  the size of `_buffer`.
+ * @param[out]    _received  receives how many.
+ * @return D_SSH_OK; the failure set up; D_SSH_ERROR_CLOSED at the end.
+ */
 static
 enum dj_ssh_error
 d_tests_ssh_toy_channel_read(
@@ -516,10 +592,15 @@ d_tests_ssh_toy_channel_read(
 
 #if (D_INTERNAL_SSH_BSD == 1)
 
-/*
-d_tests_ssh_toy_relay_write
-  As much as the descriptor takes at once; taking nothing is a failure.
-*/
+/**
+ * @brief As much as the descriptor takes at once; taking nothing is a failure.
+ *
+ * @param[in]  _relay  the descriptor.
+ * @param[in]  _data   the bytes.
+ * @param[in]  _size   how many.
+ * @param[out] _sent   receives how many were taken.
+ * @return D_SSH_OK; D_SSH_ERROR_TRANSPORT when nothing was taken.
+ */
 static
 enum dj_ssh_error
 d_tests_ssh_toy_relay_write(
@@ -554,10 +635,16 @@ d_tests_ssh_toy_relay_write(
 
 #else
 
-/*
-d_tests_ssh_toy_relay_write
-  A relay is a POSIX descriptor, which this platform has not.
-*/
+/**
+ * @brief Writes nothing: a relay is a POSIX descriptor, which this platform
+ *        has not.
+ *
+ * @param[in]  _relay  the descriptor; unused.
+ * @param[in]  _data   the bytes; unused.
+ * @param[in]  _size   how many; unused.
+ * @param[out] _sent   receives nothing.
+ * @return D_SSH_ERROR_UNSUPPORTED, always.
+ */
 static
 enum dj_ssh_error
 d_tests_ssh_toy_relay_write(
@@ -577,11 +664,16 @@ d_tests_ssh_toy_relay_write(
 
 #endif  // D_INTERNAL_SSH_BSD
 
-/*
-d_tests_ssh_toy_script_write
-  Keeps what fits, at most `write_chunk` bytes, and with `echo` makes it
-readable too; a channel with no room left has stalled.
-*/
+/**
+ * @brief Keeps what fits, at most `write_chunk` bytes, and with `echo` makes it
+ *        readable too; a channel with no room left has stalled.
+ *
+ * @param[in,out] _channel  the toy channel.
+ * @param[in]     _data     the bytes.
+ * @param[in]     _size     how many.
+ * @param[out]    _sent     receives how many were kept.
+ * @return D_SSH_OK; D_SSH_ERROR_TRANSPORT when the channel has stalled.
+ */
 static
 enum dj_ssh_error
 d_tests_ssh_toy_script_write(
@@ -631,11 +723,16 @@ d_tests_ssh_toy_script_write(
     return D_SSH_OK;
 }
 
-/*
-d_tests_ssh_toy_channel_write
-  A failure set up for this write comes first; then the data is relayed or
-kept.
-*/
+/**
+ * @brief A failure set up for this write comes first; then the data is relayed
+ *        or kept.
+ *
+ * @param[in,out] _channel  the toy channel.
+ * @param[in]     _data     the bytes.
+ * @param[in]     _size     how many.
+ * @param[out]    _sent     receives how many were taken.
+ * @return D_SSH_OK; the failure set up; the relay's or the script's failure.
+ */
 static
 enum dj_ssh_error
 d_tests_ssh_toy_channel_write(
@@ -670,10 +767,13 @@ d_tests_ssh_toy_channel_write(
                                               _sent);
 }
 
-/*
-d_tests_ssh_toy_channel_send_eof
-  Counted, and granted unless a failure was set up for it.
-*/
+/**
+ * @brief Sends a toy channel's end of file: counted, and granted unless a
+ *        failure was set up.
+ *
+ * @param[in,out] _channel  the toy channel.
+ * @return D_SSH_OK; the failure set up for it.
+ */
 static
 enum dj_ssh_error
 d_tests_ssh_toy_channel_send_eof(
@@ -688,10 +788,13 @@ d_tests_ssh_toy_channel_send_eof(
     return d_tests_ssh_toy_once(&channel->eof_fails);
 }
 
-/*
-d_tests_ssh_toy_channel_close
-  Counted, with the exit status the test chose.
-*/
+/**
+ * @brief Closes a toy channel: counted, with the exit status the test chose.
+ *
+ * @param[in,out] _channel      the toy channel.
+ * @param[out]    _exit_status  receives the exit status.
+ * @return D_SSH_OK, always.
+ */
 static
 enum dj_ssh_error
 d_tests_ssh_toy_channel_close(
@@ -708,10 +811,11 @@ d_tests_ssh_toy_channel_close(
     return D_SSH_OK;
 }
 
-/*
-d_tests_ssh_toy_channel_free
-  Recorded; the channel's storage is the toy's.
-*/
+/**
+ * @brief Frees a toy channel: recorded; the channel's storage is the toy's.
+ *
+ * @param[in,out] _channel  the toy channel.
+ */
 static
 void
 d_tests_ssh_toy_channel_free(
@@ -785,10 +889,11 @@ d_tests_ssh_toy_engine(void)
 
 #if (D_INTERNAL_SSH_BSD == 1)
 
-/*
-d_tests_ssh_toy_socket_open
-  A socket for a session to own: a unix-domain one, never connected.
-*/
+/**
+ * @brief A socket for a session to own: a unix-domain one, never connected.
+ *
+ * @return the socket; D_SSH_SOCKET_INVALID when it cannot be made.
+ */
 static
 dj_ssh_socket
 d_tests_ssh_toy_socket_open(void)
@@ -801,10 +906,11 @@ d_tests_ssh_toy_socket_open(void)
                        : D_SSH_SOCKET_INVALID;
 }
 
-/*
-d_tests_ssh_toy_socket_close
-  Closes a socket no session took.
-*/
+/**
+ * @brief Closes a socket no session took.
+ *
+ * @param[in] _socket  the socket.
+ */
 static
 void
 d_tests_ssh_toy_socket_close(
@@ -821,11 +927,13 @@ d_tests_ssh_toy_socket_close(
 // Winsock, started once for the run; the process's end releases it
 static bool d_tests_ssh_toy_winsock_started = false;
 
-/*
-d_tests_ssh_toy_socket_open
-  A socket for a session to own: a TCP one, never connected, once Winsock is
-started.
-*/
+/**
+ * @brief A socket for a session to own: a TCP one, never connected, once
+ *        Winsock is started.
+ *
+ * @return the socket; D_SSH_SOCKET_INVALID when Winsock or the socket cannot
+ *         be had.
+ */
 static
 dj_ssh_socket
 d_tests_ssh_toy_socket_open(void)
@@ -854,10 +962,11 @@ d_tests_ssh_toy_socket_open(void)
                                     : D_SSH_SOCKET_INVALID;
 }
 
-/*
-d_tests_ssh_toy_socket_close
-  Closes a socket no session took.
-*/
+/**
+ * @brief Closes a socket no session took.
+ *
+ * @param[in] _socket  the socket.
+ */
 static
 void
 d_tests_ssh_toy_socket_close(
@@ -871,10 +980,11 @@ d_tests_ssh_toy_socket_close(
 
 #else
 
-/*
-d_tests_ssh_toy_socket_open
-  No socket API, so no socket: every connect fails.
-*/
+/**
+ * @brief No socket API, so no socket: every connect fails.
+ *
+ * @return D_SSH_SOCKET_INVALID, always.
+ */
 static
 dj_ssh_socket
 d_tests_ssh_toy_socket_open(void)
@@ -882,10 +992,11 @@ d_tests_ssh_toy_socket_open(void)
     return D_SSH_SOCKET_INVALID;
 }
 
-/*
-d_tests_ssh_toy_socket_close
-  No socket API, so no socket was opened.
-*/
+/**
+ * @brief Closes nothing: with no socket API, no socket was opened.
+ *
+ * @param[in] _socket  the socket; unused.
+ */
 static
 void
 d_tests_ssh_toy_socket_close(

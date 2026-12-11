@@ -132,6 +132,13 @@ struct dj_tests_starttls_fixture
 //------------------------------------------------------------------------------
 // negotiation - the SMTP-like negotiator, and an on_upgrade that records
 extern const struct dj_starttls_negotiator d_tests_starttls_smtp_negotiator;
+/**
+ * @brief Records a call to forget: a test has none of what a protocol module
+ *        would discard.
+ *
+ * @param[in]     _session  the session.
+ * @param[in,out] _context  the count of calls.
+ */
 void
 d_tests_starttls_forget(
     struct dj_starttls_session* _session,
@@ -143,6 +150,14 @@ d_tests_starttls_forget(
 // plaintext client over a peer that may never upgrade, with a buffer of
 // `_buffer_bytes` (0 for the default); and whether the next line received
 // is `_expected`
+/**
+ * @brief The module's defaults, with what every scripted session sets.
+ *
+ * @param[in] _role    the role.
+ * @param[in] _policy  the policy.
+ * @param[in] _tls     the context; NULL for none.
+ * @return the options.
+ */
 struct dj_starttls_options
 d_tests_starttls_options(
     enum dj_starttls_role        _role,
@@ -150,6 +165,16 @@ d_tests_starttls_options(
     const struct dj_tls_context* _tls
 );
 
+/**
+ * @brief A client session with STARTTLS disabled, over a peer's connection, for
+ *        tests of plaintext I/O.
+ *
+ * @param[out]    _session       the session; it owns the connection.
+ * @param[in,out] _peer          the peer.
+ * @param[in]     _buffer_bytes  the size of its buffer.
+ * @param[in]     _strict_crlf   whether lines must end in CRLF.
+ * @return true when made; false otherwise.
+ */
 bool
 d_tests_starttls_plain(
     struct dj_starttls_session* _session,
@@ -158,6 +183,13 @@ d_tests_starttls_plain(
     bool                        _strict_crlf
 );
 
+/**
+ * @brief Receives one line and compares it, length included.
+ *
+ * @param[in,out] _session   the session.
+ * @param[in]     _expected  the line expected.
+ * @return true when it is; false otherwise.
+ */
 bool
 d_tests_starttls_line_is(
     struct dj_starttls_session* _session,
@@ -165,6 +197,15 @@ d_tests_starttls_line_is(
 );
 
 // fixtures - opened for a role and a policy, and closed again
+/**
+ * @brief Opens a fixture: a peer, a toy context for a role, the peer's counting
+ *        connection, and options that own it.
+ *
+ * @param[out] _fixture  the fixture.
+ * @param[in]  _role     the role.
+ * @param[in]  _policy   the policy.
+ * @return true when open; false otherwise.
+ */
 bool
 d_tests_starttls_fixture_open(
     struct dj_tests_starttls_fixture* _fixture,
@@ -172,6 +213,11 @@ d_tests_starttls_fixture_open(
     enum dj_starttls_policy           _policy
 );
 
+/**
+ * @brief Destroys a fixture's context and frees its peer.
+ *
+ * @param[in,out] _fixture  the fixture.
+ */
 void
 d_tests_starttls_fixture_close(
     struct dj_tests_starttls_fixture* _fixture
@@ -180,16 +226,36 @@ d_tests_starttls_fixture_close(
 // sockets - a connected AF_UNIX stream pair with five-second deadlines;
 // whether a descriptor is closed; and a TCP connection adopting a socket,
 // with five-second I/O deadlines, the socket closed if adopting fails
+/**
+ * @brief A connected pair of sockets, each with a five-second deadline.
+ *
+ * @param[out] _sockets  receive the two sockets.
+ * @return true when made; false otherwise.
+ */
 bool
 d_tests_starttls_socket_pair(
     int _sockets[2]
 );
 
+/**
+ * @brief Whether a descriptor is closed.
+ *
+ * @param[in] _socket  the descriptor.
+ * @return true if so; false otherwise.
+ */
 bool
 d_tests_starttls_is_closed(
     int _socket
 );
 
+/**
+ * @brief Has a connection adopt a socket, which it owns from then on, even when
+ *        adopting fails.
+ *
+ * @param[in,out] _connection  the connection.
+ * @param[in]     _socket      the socket.
+ * @return true when adopted; false otherwise.
+ */
 bool
 d_tests_starttls_adopt(
     struct dj_tcp_connection* _connection,
@@ -440,9 +506,17 @@ d_tests_starttls_tcp_vanished(
 //------------------------------------------------------------------------------
 // setup makes the run's certificates and reports whether the engine and
 // they are there to test with; teardown removes them
+/**
+ * @brief Sets up the OpenSSL tests: the engine, then the certificates.
+ *
+ * @return true when ready; false otherwise.
+ */
 bool
 d_tests_starttls_openssl_setup(void);
 
+/**
+ * @brief Removes the certificates, if they were made.
+ */
 void
 d_tests_starttls_openssl_teardown(void);
 

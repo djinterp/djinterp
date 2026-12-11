@@ -26,11 +26,14 @@
 #include <string.h>   // memcpy, memset, strlen
 
 
-/*
-d_tests_smtp_pipelined_wire
-  What the pipelined session must write: EHLO, AUTH PLAIN, then MAIL with
-SIZE, both RCPTs and DATA, the message dot-stuffed and ended, and QUIT.
-*/
+/**
+ * @brief What the pipelined session must write: EHLO, AUTH PLAIN, then MAIL
+ *        with SIZE, both RCPTs and DATA, the message dot-stuffed and ended, and
+ *        QUIT.
+ *
+ * @param[out] _text  receives the bytes.
+ * @param[in]  _size  the message's size, as SIZE gives it.
+ */
 static
 void
 d_tests_smtp_pipelined_wire(
@@ -57,11 +60,16 @@ d_tests_smtp_pipelined_wire(
     return;
 }
 
-/*
-d_tests_smtp_pipelined_run
-  Opens over an already-secure connection, authenticates, sends and quits;
-the first failure ends it.
-*/
+/**
+ * @brief Opens over an already-secure connection, authenticates, sends and
+ *        quits; the first failure ends it.
+ *
+ * @param[in,out] _client   the client.
+ * @param[in,out] _peer     the peer.
+ * @param[in]     _message  the message's text.
+ * @param[out]    _report   receives the send's report.
+ * @return D_SMTP_OK; the first failure otherwise.
+ */
 static
 enum dj_smtp_error
 d_tests_smtp_pipelined_run(
@@ -504,11 +512,16 @@ d_tests_smtp_client_guards(
                               _suite);
 }
 
-/*
-d_tests_smtp_attach_refusals
-  Whether attach refuses a NULL client, a NULL connection and `_broken`,
-leaving the client closed, then takes `_connection` once, and not twice.
-*/
+/**
+ * @brief Whether attach refuses a NULL client, a NULL connection and `_broken`,
+ *        leaving the client closed, then takes `_connection` once, and not
+ *        twice.
+ *
+ * @param[in,out] _client      the client.
+ * @param[in,out] _connection  a working connection.
+ * @param[in,out] _broken      a connection attach must refuse.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_smtp_attach_refusals(
@@ -538,12 +551,15 @@ d_tests_smtp_attach_refusals(
                                    false) == D_SMTP_ERROR_STATE) );
 }
 
-/*
-d_tests_smtp_attached_afresh
-  Whether a closed client, given the causes an earlier session's end might
-have left it, attaches to `_connection` as secure with them forgotten, and
-its last reply too.
-*/
+/**
+ * @brief Whether a closed client, given the causes an earlier session's end
+ *        might have left it, attaches to `_connection` as secure with them
+ *        forgotten, and its last reply too.
+ *
+ * @param[in,out] _client      the client.
+ * @param[in,out] _connection  the connection.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_smtp_attached_afresh(
@@ -658,12 +674,14 @@ struct dj_tests_smtp_breakage
     enum dj_net_error  cause;       // the cause the reader must keep
 };
 
-/*
-d_tests_smtp_breaks
-  Greets over a peer that says 220 and then breaks as `_case` says, then
-says EHLO, which must fail as it expects, keeping the cause and leaving the
-client where it was.
-*/
+/**
+ * @brief Greets over a peer that says 220 and then breaks as `_case` says, then
+ *        says EHLO, which must fail as it expects, keeping the cause and
+ *        leaving the client where it was.
+ *
+ * @param[in] _case  the case.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_smtp_breaks(
@@ -789,11 +807,12 @@ d_tests_smtp_client_failures(
 }
 
 // edges
-/*
-d_tests_smtp_long_greeting
-  A peer whose greeting is one line of 4100 bytes, longer than the line a
-client reads into, said in two turns; it hangs up after.
-*/
+/**
+ * @brief A peer whose greeting is one line of 4100 bytes, longer than the line
+ *        a client reads into, said in two turns; it hangs up after.
+ *
+ * @return the peer, for d_tests_net_peer_free; NULL when it cannot be made.
+ */
 static
 struct dj_tests_net_peer*
 d_tests_smtp_long_greeting(void)
@@ -830,11 +849,12 @@ d_tests_smtp_long_greeting(void)
     return peer;
 }
 
-/*
-d_tests_smtp_truncated_greeting
-  Whether a client takes the long greeting: its code intact, and the reply
-marked truncated.
-*/
+/**
+ * @brief Whether a client takes the long greeting: its code intact, and the
+ *        reply marked truncated.
+ *
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_smtp_truncated_greeting(void)
@@ -937,10 +957,13 @@ d_tests_smtp_client_replies(
     return result;
 }
 
-/*
-d_tests_smtp_command
-  Appends `_verb`, `_address`, and the ">\r\n" that ends MAIL or RCPT.
-*/
+/**
+ * @brief Appends `_verb`, `_address`, and the ">\r\n" that ends MAIL or RCPT.
+ *
+ * @param[in,out] _out      the bytes, appended to.
+ * @param[in]     _verb     the verb and its "<".
+ * @param[in]     _address  the address.
+ */
 static
 void
 d_tests_smtp_command(
@@ -959,13 +982,18 @@ d_tests_smtp_command(
     return;
 }
 
-/*
-d_tests_smtp_script_for
-  What a peer that takes everything says to a pipelined session sending from
-`_envelope` - a greeting, an EHLO list of PIPELINING alone, and a positive
-reply to every command - into `_replies`; and what the session must write
-into `_wire`, `_body` being the message as it must go, its end included.
-*/
+/**
+ * @brief What a peer that takes everything says to a pipelined session sending
+ *        from `_envelope` - a greeting, an EHLO list of PIPELINING alone, and a
+ *        positive reply to every command - into `_replies`; and what the
+ *        session must write into `_wire`, `_body` being the message as it must
+ *        go, its end included.
+ *
+ * @param[in]  _envelope  the envelope.
+ * @param[in]  _body      the message's body, dot-stuffed.
+ * @param[out] _replies   receives the peer's replies.
+ * @param[out] _wire      receives what the session must write.
+ */
 static
 void
 d_tests_smtp_script_for(
@@ -1004,13 +1032,18 @@ d_tests_smtp_script_for(
     return;
 }
 
-/*
-d_tests_smtp_sent_as
-  Sends `_message` from `_envelope` as d_tests_smtp_script_for has a peer
-take it, then quits: whether each step succeeded, the transaction ending
-with the client ready for another, and the session wrote exactly what it
-must.
-*/
+/**
+ * @brief Sends `_message` from `_envelope` as d_tests_smtp_script_for has a
+ *        peer take it, then quits: whether each step succeeded, the transaction
+ *        ending with the client ready for another, and the session wrote
+ *        exactly what it must.
+ *
+ * @param[in] _envelope  the envelope.
+ * @param[in] _message   the message.
+ * @param[in] _length    its length.
+ * @param[in] _body      its body, dot-stuffed.
+ * @return true when every step succeeded; false otherwise.
+ */
 static
 bool
 d_tests_smtp_sent_as(

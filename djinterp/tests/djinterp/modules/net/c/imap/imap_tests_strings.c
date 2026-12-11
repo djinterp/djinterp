@@ -281,11 +281,13 @@ static const struct dj_tests_imap_string_case MAILBOXES[] =
       "invalid UTF-8 is refused" }
 };
 
-/*
-d_tests_imap_astring_row
-  A row through d_imap_astring_form and d_imap_astring_write, which must
-agree with it and with each other.
-*/
+/**
+ * @brief A row through d_imap_astring_form and d_imap_astring_write, which must
+ *        agree with it and with each other.
+ *
+ * @param[in] _row  the row.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_imap_astring_row(
@@ -439,11 +441,14 @@ d_tests_imap_astring(
     return result;
 }
 
-/*
-d_tests_imap_quoted_row
-  A row through d_imap_quoted_write, or d_imap_quoted_unescape when
-`_unescape` is set; the octets are compared on success.
-*/
+/**
+ * @brief A row through d_imap_quoted_write, or d_imap_quoted_unescape when
+ *        `_unescape` is set; the octets are compared on success.
+ *
+ * @param[in] _row       the row.
+ * @param[in] _unescape  whether to unescape, not write.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_imap_quoted_row(
@@ -541,11 +546,13 @@ d_tests_imap_quoted(
     return result;
 }
 
-/*
-d_tests_imap_literal_row
-  A row through d_imap_literal_prefix_write; the form and octets are
-compared on success.
-*/
+/**
+ * @brief A row through d_imap_literal_prefix_write; the form and octets are
+ *        compared on success.
+ *
+ * @param[in] _row  the row.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_imap_literal_row(
@@ -634,11 +641,15 @@ d_tests_imap_literal(
     return result;
 }
 
-/*
-d_tests_imap_mutf7_way
-  `_input` encoded, or decoded when `_decode` is set, and compared with
-`_expected`: true when the call succeeds and agrees.
-*/
+/**
+ * @brief `_input` encoded, or decoded when `_decode` is set, and compared with
+ *        `_expected`: true when the call succeeds and agrees.
+ *
+ * @param[in] _input     the input.
+ * @param[in] _expected  the result expected.
+ * @param[in] _decode    whether to decode, not encode.
+ * @return true when the call succeeds and agrees; false otherwise.
+ */
 static
 bool
 d_tests_imap_mutf7_way(
@@ -749,11 +760,13 @@ d_tests_imap_mutf7(
     return result;
 }
 
-/*
-d_tests_imap_mailbox_row
-  A row through d_imap_mailbox_write; the form and octets are compared on
-success.
-*/
+/**
+ * @brief A row through d_imap_mailbox_write; the form and octets are compared
+ *        on success.
+ *
+ * @param[in] _row  the row.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_imap_mailbox_row(
@@ -838,11 +851,13 @@ d_tests_imap_mailbox(
     return result;
 }
 
-/*
-d_tests_imap_write_astring
-  d_imap_astring_write of a "b", which must be quoted, whose output takes
-several writes.
-*/
+/**
+ * @brief d_imap_astring_write of a "b", which must be quoted, whose output
+ *        takes several writes.
+ *
+ * @param[in] _sink  the sink.
+ * @return the call's result.
+ */
 static
 enum dj_imap_error
 d_tests_imap_write_astring(
@@ -857,11 +872,13 @@ d_tests_imap_write_astring(
                                 &form);
 }
 
-/*
-d_tests_imap_write_literal
-  d_imap_literal_prefix_write for 4,096 octets, whose output takes several
-writes.
-*/
+/**
+ * @brief d_imap_literal_prefix_write for 4,096 octets, whose output takes
+ *        several writes.
+ *
+ * @param[in] _sink  the sink.
+ * @return the call's result.
+ */
 static
 enum dj_imap_error
 d_tests_imap_write_literal(
@@ -874,11 +891,13 @@ d_tests_imap_write_literal(
                                        NULL);
 }
 
-/*
-d_tests_imap_write_encoded
-  d_imap_mutf7_encode of RFC 3501's example name, whose output takes several
-writes.
-*/
+/**
+ * @brief d_imap_mutf7_encode of RFC 3501's example name, whose output takes
+ *        several writes.
+ *
+ * @param[in] _sink  the sink.
+ * @return the call's result.
+ */
 static
 enum dj_imap_error
 d_tests_imap_write_encoded(
@@ -889,11 +908,13 @@ d_tests_imap_write_encoded(
                                d_pack_text_from_cstr(MUTF7[3].utf8));
 }
 
-/*
-d_tests_imap_write_decoded
-  d_imap_mutf7_decode of RFC 3501's example name, whose output takes several
-writes.
-*/
+/**
+ * @brief d_imap_mutf7_decode of RFC 3501's example name, whose output takes
+ *        several writes.
+ *
+ * @param[in] _sink  the sink.
+ * @return the call's result.
+ */
 static
 enum dj_imap_error
 d_tests_imap_write_decoded(
@@ -904,11 +925,13 @@ d_tests_imap_write_decoded(
                                d_pack_text_from_cstr(MUTF7[3].mutf7));
 }
 
-/*
-d_tests_imap_write_mailbox
-  d_imap_mailbox_write of a name that needs modified UTF-7, whose output takes
-several writes.
-*/
+/**
+ * @brief d_imap_mailbox_write of a name that needs modified UTF-7, whose output
+ *        takes several writes.
+ *
+ * @param[in] _sink  the sink.
+ * @return the call's result.
+ */
 static
 enum dj_imap_error
 d_tests_imap_write_mailbox(
@@ -923,11 +946,13 @@ d_tests_imap_write_mailbox(
                                 &form);
 }
 
-/*
-d_tests_imap_write_unescaped
-  d_imap_quoted_unescape of a quoted string with two escapes, whose output takes
-several writes.
-*/
+/**
+ * @brief d_imap_quoted_unescape of a quoted string with two escapes, whose
+ *        output takes several writes.
+ *
+ * @param[in] _sink  the sink.
+ * @return the call's result.
+ */
 static
 enum dj_imap_error
 d_tests_imap_write_unescaped(
@@ -938,11 +963,13 @@ d_tests_imap_write_unescaped(
                                   d_pack_text_from_cstr("a\\\"b\\\\c"));
 }
 
-/*
-d_tests_imap_write_flags
-  d_imap_flags_write of \Seen, \Deleted and \Draft, whose output takes several
-writes.
-*/
+/**
+ * @brief d_imap_flags_write of \Seen, \Deleted and \Draft, whose output takes
+ *        several writes.
+ *
+ * @param[in] _sink  the sink.
+ * @return the call's result.
+ */
 static
 enum dj_imap_error
 d_tests_imap_write_flags(
@@ -955,11 +982,13 @@ d_tests_imap_write_flags(
                               D_IMAP_FLAG_BIT(D_IMAP_FLAG_DRAFT));
 }
 
-/*
-d_tests_imap_write_items
-  d_imap_status_items_write of MESSAGES and UNSEEN, whose output takes several
-writes.
-*/
+/**
+ * @brief d_imap_status_items_write of MESSAGES and UNSEEN, whose output takes
+ *        several writes.
+ *
+ * @param[in] _sink  the sink.
+ * @return the call's result.
+ */
 static
 enum dj_imap_error
 d_tests_imap_write_items(
@@ -971,10 +1000,12 @@ d_tests_imap_write_items(
                                      D_IMAP_STATUS_BIT(D_IMAP_STATUS_UNSEEN));
 }
 
-/*
-d_tests_imap_write_seqset
-  d_imap_seqset_write of 1:4,7,9:*, whose output takes several writes.
-*/
+/**
+ * @brief d_imap_seqset_write of 1:4,7,9:*, whose output takes several writes.
+ *
+ * @param[in] _sink  the sink.
+ * @return the call's result.
+ */
 static
 enum dj_imap_error
 d_tests_imap_write_seqset(
@@ -993,11 +1024,13 @@ d_tests_imap_write_seqset(
                                3u);
 }
 
-/*
-d_tests_imap_write_datetime
-  d_imap_datetime_write of 1 February 2026, 09:05:07 -0500, whose output takes
-several writes.
-*/
+/**
+ * @brief d_imap_datetime_write of 1 February 2026, 09:05:07 -0500, whose output
+ *        takes several writes.
+ *
+ * @param[in] _sink  the sink.
+ * @return the call's result.
+ */
 static
 enum dj_imap_error
 d_tests_imap_write_datetime(
@@ -1028,11 +1061,14 @@ static const struct dj_tests_imap_writer WRITERS[] =
     { "d_imap_datetime_write",       d_tests_imap_write_datetime }
 };
 
-/*
-d_tests_imap_refusal_check
-  A writer's whole output, then the writer again under a sink that refuses
-after each shorter length: each time SINK, with exactly that prefix kept.
-*/
+/**
+ * @brief A writer's whole output, then the writer again under a sink that
+ *        refuses after each shorter length: each time SINK, with exactly that
+ *        prefix kept.
+ *
+ * @param[in] _writer  the writer.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_imap_refusal_check(

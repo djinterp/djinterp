@@ -85,11 +85,15 @@ static const struct dj_tests_starttls_case D_TESTS_STARTTLS_OPENSSL_CASES[] =
       d_tests_starttls_openssl_client_cert }
 };
 
-/*
-d_tests_starttls_run_cases
-  Runs the `_count` tests of `_cases` in order, each in a test of its own.
-True if every one passed.
-*/
+/**
+ * @brief Runs the `_count` tests of `_cases` in order, each in a test of its
+ *        own.
+ *
+ * @param[in]     _cases  the tests.
+ * @param[in]     _count  how many.
+ * @param[in,out] _suite  the suite the checks are counted in.
+ * @return true when every one passed; false otherwise.
+ */
 static
 bool
 d_tests_starttls_run_cases(

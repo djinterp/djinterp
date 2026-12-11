@@ -55,10 +55,12 @@ static struct dj_test_suite* g_suite = NULL;
 // say whether its tests passed.
 static size_t g_failed = 0u;
 
-/*
-d_tests_sftp_held
-  Counts a check that failed, and gives back whether it held.
-*/
+/**
+ * @brief Counts a check that failed, and gives back whether it held.
+ *
+ * @param[in] _held  whether the check held.
+ * @return `_held`.
+ */
 static
 bool
 d_tests_sftp_held(
@@ -84,22 +86,19 @@ d_tests_sftp_held(
                                          __FILE__,                             \
                                          __LINE__))
 
-/*
-t_codec
-  The codec.
-  Tests the following:
-  - attributes written and read back the same, a regular file's; permissions
-    telling a directory, but not without their flag
-  - undefined flag bits refused, the record left empty; extended pairs skipped,
-    their flag dropped; attributes with extended pairs not written
-  - a packet begun and ended; framed whole, short, empty and too large; parsed,
-    and a short one refused
-  - a status with its message and without, and statuses to errors
-  - a handle of 256 bytes read, and one of 257 refused
-  - extensions: known names set their bits, unknown ones skipped, and a cut list
-    refused
-  - every error's string, and MESSAGE_TOO_LARGE's
-*/
+/**
+ * @brief The codec.
+ *
+ * Tests the following: - attributes written and read back the same, a regular
+ * file's; permissions telling a directory, but not without their flag -
+ * undefined flag bits refused, the record left empty; extended pairs skipped,
+ * their flag dropped; attributes with extended pairs not written - a packet
+ * begun and ended; framed whole, short, empty and too large; parsed, and a
+ * short one refused - a status with its message and without, and statuses to
+ * errors - a handle of 256 bytes read, and one of 257 refused - extensions:
+ * known names set their bits, unknown ones skipped, and a cut list refused -
+ * every error's string, and MESSAGE_TOO_LARGE's
+ */
 static
 void
 t_codec(void)
@@ -362,10 +361,12 @@ struct dj_tests_sftp_fake
     int                      shortened;
 };
 
-/*
-be32
-  Reads a big-endian 32-bit integer from four octets.
-*/
+/**
+ * @brief Reads a big-endian 32-bit integer from four octets.
+ *
+ * @param[in] _p  the four octets.
+ * @return the integer.
+ */
 static
 uint32_t
 be32(
@@ -376,11 +377,16 @@ be32(
            ((uint32_t)_p[2] << 8) | _p[3];
 }
 
-/*
-read_exact
-  Reads exactly the octets asked for from a descriptor, across short reads;
-false at the end of the stream or on an error.
-*/
+/**
+ * @brief Reads exactly the octets asked for from a descriptor, across short
+ *        reads; false at the end of the stream or on an error.
+ *
+ * @param[in]  _fd  the descriptor.
+ * @param[out] _b   receives the octets.
+ * @param[in]  _n   how many.
+ * @return 1 when every octet arrived; 0 at the end of the stream or on an
+ *         error.
+ */
 static
 int
 read_exact(
@@ -412,10 +418,15 @@ read_exact(
     return 1;
 }
 
-/*
-write_all
-  Writes every octet to a descriptor, across short writes; false on an error.
-*/
+/**
+ * @brief Writes every octet to a descriptor, across short writes; false on an
+ *        error.
+ *
+ * @param[in] _fd  the descriptor.
+ * @param[in] _b   the octets.
+ * @param[in] _n   how many.
+ * @return 1 when every octet was written; 0 on an error.
+ */
 static
 int
 write_all(
@@ -447,11 +458,14 @@ write_all(
     return 1;
 }
 
-/*
-fs_begin
-  Starts a packet in the writer: a length to fill in later, the type, and the
-request id.
-*/
+/**
+ * @brief Starts a packet in the writer: a length to fill in later, the type,
+ *        and the request id.
+ *
+ * @param[in,out] _w     the writer the packet is built in.
+ * @param[in]     _type  the packet's type.
+ * @param[in]     _id    the request's id.
+ */
 static
 void
 fs_begin(
@@ -472,11 +486,12 @@ fs_begin(
     return;
 }
 
-/*
-fs_flush
-  Sends the replies held back, newest first, so the client sees them out of
-order.
-*/
+/**
+ * @brief Sends the replies held back, newest first, so the client sees them out
+ *        of order.
+ *
+ * @param[in,out] _f  the in-process server.
+ */
 static
 void
 fs_flush(
@@ -497,11 +512,15 @@ fs_flush(
     return;
 }
 
-/*
-fs_send
-  Fills in the packet's length and sends it; with reordering on, a reply that
-may be reordered is held back instead, up to 64 of them.
-*/
+/**
+ * @brief Fills in the packet's length and sends it; with reordering on, a reply
+ *        that may be reordered is held back instead, up to 64 of them.
+ *
+ * @param[in,out] _f            the in-process server.
+ * @param[in,out] _w            the writer the packet is built in.
+ * @param[in]     _reorderable  whether the reply may be held back and
+ *                              reordered.
+ */
 static
 void
 fs_send(
@@ -536,10 +555,17 @@ fs_send(
     return;
 }
 
-/*
-fs_status
-  Sends a STATUS reply with its code and message.
-*/
+/**
+ * @brief Sends a STATUS reply with its code and message.
+ *
+ * @param[in,out] _f            the in-process server.
+ * @param[in,out] _w            the writer the packet is built in.
+ * @param[in]     _id           the request's id.
+ * @param[in]     _code         the status code.
+ * @param[in]     _text         the message.
+ * @param[in]     _reorderable  whether the reply may be held back and
+ *                              reordered.
+ */
 static
 void
 fs_status(
@@ -567,10 +593,14 @@ fs_status(
     return;
 }
 
-/*
-fs_find
-  The slot of the open file with a name, or -1; there are 16.
-*/
+/**
+ * @brief The open file of a name, among the 16 slots.
+ *
+ * @param[in,out] _f     the in-process server.
+ * @param[in]     _name  the name's octets.
+ * @param[in]     _len   how many.
+ * @return the file; NULL for none.
+ */
 static
 struct dj_tests_sftp_file*
 fs_find(
@@ -594,10 +624,15 @@ fs_find(
     return NULL;
 }
 
-/*
-fs_create
-  A file in the first free slot of 16, or -1 when they are all taken.
-*/
+/**
+ * @brief A file in the first free slot of 16.
+ *
+ * @param[in,out] _f     the in-process server.
+ * @param[in]     _name  the name's octets.
+ * @param[in]     _len   how many.
+ * @param[in]     _dir   whether it is a directory.
+ * @return the file; NULL when every slot is taken.
+ */
 static
 struct dj_tests_sftp_file*
 fs_create(
@@ -630,10 +665,14 @@ fs_create(
     return NULL;
 }
 
-/*
-fs_attrs
-  Writes a file's attributes as the version spoken lays them out.
-*/
+/**
+ * @brief Writes a file's attributes as the version spoken lays them out.
+ *
+ * @param[in,out] _w    the writer the packet is built in.
+ * @param[in]     _x    the file.
+ * @param[in]     _bad  whether to write a flag no version knows, in place of
+ *                      the size and permissions.
+ */
 static
 void
 fs_attrs(
@@ -653,11 +692,15 @@ fs_attrs(
     return;
 }
 
-/*
-fs_handle
-  The file a handle names - "F" and a slot below 16 that is in use - or
-NULL.
-*/
+/**
+ * @brief The file a handle names - "F" and a slot below 16 that is in use - or
+ *        NULL.
+ *
+ * @param[in,out] _f  the in-process server.
+ * @param[in]     _h  the handle's octets.
+ * @param[in]     _n  how many.
+ * @return the file; NULL for a handle that names none.
+ */
 static
 struct dj_tests_sftp_file*
 fs_handle(
@@ -675,10 +718,12 @@ fs_handle(
                : NULL;
 }
 
-/*
-input_pending
-  Whether input waits on a descriptor within 30 milliseconds.
-*/
+/**
+ * @brief Whether input waits on a descriptor within 30 milliseconds.
+ *
+ * @param[in] _fd  the descriptor.
+ * @return 1 when input waits; 0 otherwise.
+ */
 static
 int
 input_pending(
@@ -692,14 +737,17 @@ input_pending(
                 30) > 0;
 }
 
-/*
-fs_main
-  The in-process server, on its own thread: the version exchange, then one
-request after another until the client goes, each answered as the
-configuration says - out of order, short, or broken on purpose.
-  Its dispatch has one branch for each kind of request; those that read and
-write a file nest past four levels there.
-*/
+/**
+ * @brief The in-process server, on its own thread: the version exchange, then
+ *        one request after another until the client goes, each answered as the
+ *        configuration says - out of order, short, or broken on purpose.
+ *
+ * @param[in,out] _arg  the server, as the thread was given it.
+ * @return NULL, always.
+ *
+ * Its dispatch has one branch for each kind of request; those that read and
+ * write a file nest past four levels there.
+ */
 static
 void*
 fs_main(
@@ -1290,11 +1338,16 @@ static struct dj_tcp_connection  g_conn;
 static int                      g_adopted;
 static struct dj_sftp_client     g_client;
 
-/*
-fake_start
-  Starts the in-process server on one end of a socket pair, speaking the
-version given, with its limits, reordering and short reads as asked.
-*/
+/**
+ * @brief Starts the in-process server on one end of a socket pair, speaking the
+ *        version given, with its limits, reordering and short reads as asked.
+ *
+ * @param[in] _version     the version it speaks.
+ * @param[in] _limits      whether it offers limits@openssh.com.
+ * @param[in] _reorder     whether it reorders the replies it may.
+ * @param[in] _short_read  how short its reads are; 0 for whole.
+ * @return 1 when started; 0 otherwise.
+ */
 static
 int
 fake_start(
@@ -1337,11 +1390,13 @@ fake_start(
     return 1;
 }
 
-/*
-fake_open
-  Opens the client over the socket pair's other end, adopted as a TCP
-connection.
-*/
+/**
+ * @brief Opens the client over the socket pair's other end, adopted as a TCP
+ *        connection.
+ *
+ * @return the client's open; D_SFTP_ERROR_TRANSPORT when the socket cannot be
+ *         adopted.
+ */
 static
 enum dj_sftp_error
 fake_open(void)
@@ -1359,11 +1414,10 @@ fake_open(void)
                                          &g_conn.base);
 }
 
-/*
-fake_stop
-  Ends the session: the client leaves a caller's connection open, so closing
-its end ends the server's loop, and the thread is joined.
-*/
+/**
+ * @brief Ends the session: the client leaves a caller's connection open, so
+ *        closing its end ends the server's loop, and the thread is joined.
+ */
 static
 void
 fake_stop(void)
@@ -1412,11 +1466,15 @@ struct dj_tests_sftp_failing
     int                     closes;
 };
 
-/*
-fc_read
-  A read of the failing connection: data from its script, then the failure it
-was told to give.
-*/
+/**
+ * @brief A read of the failing connection: data from its script, then the
+ *        failure it was told to give.
+ *
+ * @param[in,out] _c  the failing connection.
+ * @param[out]    _b  receives the data.
+ * @param[in]     _n  how many octets, at most.
+ * @return the read's result.
+ */
 static
 struct dj_net_io_result
 fc_read(
@@ -1447,11 +1505,15 @@ fc_read(
                                 D_NET_OK);
 }
 
-/*
-fc_write
-  A write of the failing connection: accepted until the failure it was told to
-give.
-*/
+/**
+ * @brief A write of the failing connection: accepted until the failure it was
+ *        told to give.
+ *
+ * @param[in,out] _c  the failing connection.
+ * @param[in]     _d  the octets.
+ * @param[in]     _n  how many.
+ * @return the write's result.
+ */
 static
 struct dj_net_io_result
 fc_write(
@@ -1474,10 +1536,12 @@ fc_write(
                                 D_NET_OK);
 }
 
-/*
-fc_is_open
-  Open until it is closed.
-*/
+/**
+ * @brief Whether the failing connection is open: until it is closed.
+ *
+ * @param[in] _c  the failing connection.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 fc_is_open(
@@ -1487,10 +1551,11 @@ fc_is_open(
     return ((const struct dj_tests_sftp_failing*)_c)->closes == 0;
 }
 
-/*
-fc_close
-  Counts the close.
-*/
+/**
+ * @brief Counts the close.
+ *
+ * @param[in,out] _c  the failing connection.
+ */
 static
 void
 fc_close(
@@ -1508,10 +1573,16 @@ static const struct dj_net_connection_vtable FC_TABLE = {
 static const unsigned char VERSION3[] = { 0, 0, 0, 5, D_SFTP_FXP_VERSION,
                                           0, 0, 0, 3 };
 
-/*
-fc_make
-  A failing connection: its operations, and how and when they fail.
-*/
+/**
+ * @brief A failing connection: its operations, and how and when they fail.
+ *
+ * @param[out] _f            the failing connection.
+ * @param[in]  _data         what it gives to read.
+ * @param[in]  _size         how many octets.
+ * @param[in]  _read_error   the error a read gives once the data is spent.
+ * @param[in]  _budget       how many octets it accepts before writes fail.
+ * @param[in]  _write_error  the error a write gives past `_budget`.
+ */
 static
 void
 fc_make(
@@ -1537,11 +1608,16 @@ fc_make(
     return;
 }
 
-/*
-fc_open_fails
-  Opening over a connection that fails: the error, its two causes, and the
-connection still the caller's.
-*/
+/**
+ * @brief Opening over a connection that fails: the error, its two causes, and
+ *        the connection still the caller's.
+ *
+ * @param[in] _read_error   the error a read gives once the data is spent.
+ * @param[in] _budget       how many octets it accepts before writes fail.
+ * @param[in] _write_error  the error a write gives past `_budget`.
+ * @param[in] _expected     the open's error expected.
+ * @param[in] _cause        the network error expected as its cause.
+ */
 static
 void
 fc_open_fails(
@@ -1578,11 +1654,15 @@ fc_open_fails(
     return;
 }
 
-/*
-fc_replies
-  A reply big enough that the buffer fills and empties many times: VERSION,
-then `count` STATUS replies to requests 1 on, each with a long message.
-*/
+/**
+ * @brief A reply big enough that the buffer fills and empties many times:
+ *        VERSION, then `count` STATUS replies to requests 1 on, each with a
+ *        long message.
+ *
+ * @param[in]  _count  how many STATUS replies.
+ * @param[out] _size   receives the reply's size.
+ * @return the reply, for the caller to free; NULL when memory runs out.
+ */
 static
 unsigned char*
 fc_replies(
@@ -1638,15 +1718,14 @@ fc_replies(
     return data;
 }
 
-/*
-t_failing
-  Failing connections: opening over a connection that fails.
-  Tests the following:
-  - a read that times out TRANSPORT; a stream that ends too soon or is reset
-    CONNECTION_LOST; no memory OUT_OF_MEMORY; a protocol failure TRANSPORT
-  - a write aborted CONNECTION_LOST, and one denied TRANSPORT
-  - each with its net error, and the connection still the caller's
-*/
+/**
+ * @brief Failing connections: opening over a connection that fails.
+ *
+ * Tests the following: - a read that times out TRANSPORT; a stream that ends
+ * too soon or is reset CONNECTION_LOST; no memory OUT_OF_MEMORY; a protocol
+ * failure TRANSPORT - a write aborted CONNECTION_LOST, and one denied TRANSPORT
+ * - each with its net error, and the connection still the caller's
+ */
 static
 void
 t_failing(void)
@@ -1690,22 +1769,19 @@ t_failing(void)
     return;
 }
 
-/*
-t_failing_2
-  Failing connections, continued: an open client's stream.
-  Tests the following:
-  - a stream failing beneath a request: TRANSPORT and its net error, which close
-    keeps, the connection left open
-  - a new open forgets the cause; a second open STATE; a stream that ends
-    CONNECTION_LOST
-  - the version and extensions are the session's, gone when it closes; its last
-    status stays until a new session starts
-  - a client open over a connection opens no channel besides
-  - a buffer filled and emptied many times over, a partial packet moved to its
-    front, each read held to the room left, a status message cut to fit
-  - initialization makes any client a closed one, its diagnostics clear, and a
-    null client is ignored
-*/
+/**
+ * @brief Failing connections, continued: an open client's stream.
+ *
+ * Tests the following: - a stream failing beneath a request: TRANSPORT and its
+ * net error, which close keeps, the connection left open - a new open forgets
+ * the cause; a second open STATE; a stream that ends CONNECTION_LOST - the
+ * version and extensions are the session's, gone when it closes; its last
+ * status stays until a new session starts - a client open over a connection
+ * opens no channel besides - a buffer filled and emptied many times over, a
+ * partial packet moved to its front, each read held to the room left, a status
+ * message cut to fit - initialization makes any client a closed one, its
+ * diagnostics clear, and a null client is ignored
+ */
 static
 void
 t_failing_2(void)
@@ -1889,10 +1965,15 @@ static struct
     size_t         fail_after;
 } g_sink;
 
-/*
-sink_mem
-  Collects a download in g_sink, failing once it holds as much as told to.
-*/
+/**
+ * @brief Collects a download in g_sink, failing once it holds as much as told
+ *        to.
+ *
+ * @param[in] _c  the sink's context, unused.
+ * @param[in] _d  the octets.
+ * @param[in] _n  how many.
+ * @return D_SFTP_OK; a failure once it holds as much as told to.
+ */
 static
 enum dj_sftp_error
 sink_mem(
@@ -1934,10 +2015,15 @@ struct dj_tests_sftp_source
     size_t               step;
 };
 
-/*
-source_mem
-  Gives an upload's octets from a source, a block at a time.
-*/
+/**
+ * @brief Gives an upload's octets from a source, a block at a time.
+ *
+ * @param[in,out] _c    the source.
+ * @param[out]    _b    receives the octets.
+ * @param[in]     _cap  the size of `_b`.
+ * @param[out]    _out  receives how many were given.
+ * @return D_SFTP_OK, always.
+ */
 static
 enum dj_sftp_error
 source_mem(
@@ -1972,10 +2058,13 @@ source_mem(
 static int g_entries;
 static int g_saw_blob;
 
-/*
-on_entry
-  Counts a listing's entries.
-*/
+/**
+ * @brief Counts a listing's entries, in g_entries.
+ *
+ * @param[in] _c  unused.
+ * @param[in] _e  the entry.
+ * @return D_SFTP_OK, always.
+ */
 static
 enum dj_sftp_error
 on_entry(
@@ -1997,11 +2086,13 @@ on_entry(
 
 static unsigned char g_blob[300000];
 
-/*
-fake_transfer_round
-  One round against the in-process server: an upload, its attributes, a
-download compared with it, a listing, and the file removed.
-*/
+/**
+ * @brief One round against the in-process server: an upload, its attributes, a
+ *        download compared with it, a listing, and the file removed.
+ *
+ * @param[in] _reorder     whether the server reorders replies.
+ * @param[in] _short_read  how short its reads are; 0 for whole.
+ */
 static
 void
 fake_transfer_round(
@@ -2199,14 +2290,13 @@ fake_transfer_round(
     return;
 }
 
-/*
-t_fake
-  The in-process server.
-  Tests the following:
-  - fake_transfer_round's four rounds: replies in order and in reverse batches,
-    reads whole and short
-  - a server without the limits extension leaves the default chunk sizes
-*/
+/**
+ * @brief The in-process server.
+ *
+ * Tests the following: - fake_transfer_round's four rounds: replies in order
+ * and in reverse batches, reads whole and short - a server without the limits
+ * extension leaves the default chunk sizes
+ */
 static
 void
 t_fake(void)
@@ -2239,15 +2329,14 @@ t_fake(void)
     return;
 }
 
-/*
-t_fake_2
-  The in-process server, continued: refusals.
-  Tests the following:
-  - a version-2 server refused, the client left closed without a buffer
-  - a reply to another request, attributes that cannot be read, and a length
-    past the limit, each PROTOCOL
-  - a client not open refused as STATE, and a null one as an argument
-*/
+/**
+ * @brief The in-process server, continued: refusals.
+ *
+ * Tests the following: - a version-2 server refused, the client left closed
+ * without a buffer - a reply to another request, attributes that cannot be
+ * read, and a length past the limit, each PROTOCOL - a client not open refused
+ * as STATE, and a null one as an argument
+ */
 static
 void
 t_fake_2(void)
@@ -2343,15 +2432,13 @@ t_fake_2(void)
     return;
 }
 
-/*
-t_fake_3
-  The in-process server, continued: arguments.
-  Tests the following:
-  - a get without a sink refused
-  - opening over no connection, a bare one, or one that cannot close refused, as
-    is a null client, the client left closed
-  - a closed client closed twice
-*/
+/**
+ * @brief The in-process server, continued: arguments.
+ *
+ * Tests the following: - a get without a sink refused - opening over no
+ * connection, a bare one, or one that cannot close refused, as is a null
+ * client, the client left closed - a closed client closed twice
+ */
 static
 void
 t_fake_3(void)
@@ -2391,11 +2478,12 @@ t_fake_3(void)
 static struct dj_tests_ssh_toy g_toy;
 static struct dj_ssh_session   g_session;
 
-/*
-toy_start
-  Starts the in-process server behind the toy SSH engine, and opens an SSH
-session and an SFTP channel to it.
-*/
+/**
+ * @brief Starts the in-process server behind the toy SSH engine, and opens an
+ *        SSH session and an SFTP channel to it.
+ *
+ * @return 1 when started; 0 otherwise.
+ */
 static
 int
 toy_start(void)
@@ -2415,10 +2503,9 @@ toy_start(void)
                                    &g_session);
 }
 
-/*
-toy_stop
-  Stops the in-process server and disconnects the SSH session.
-*/
+/**
+ * @brief Stops the in-process server and disconnects the SSH session.
+ */
 static
 void
 toy_stop(void)
@@ -2431,22 +2518,19 @@ toy_stop(void)
     return;
 }
 
-/*
-t_over_ssh
-  Over SSH: SFTP on a channel of the toy SSH server.
-  Tests the following:
-  - a whole session: the sftp subsystem asked for, the extensions and read size
-    taken, 100,000 bytes up and back the same, a second open refused, and a
-    close that sends EOF, closes and frees the channel
-  - the stream failing beneath a request: TRANSPORT, the channel's status
-    beneath the connection's error, the same on every later request, the session
-    failed; close frees the channel without closing it
-  - the channel's output ending: CONNECTION_LOST, the session still
-    authenticated
-  - a write the server timed out on: TRANSPORT with TIMED_OUT
-  - the session ending under the client: CONNECTION_LOST, the channel gone with
-    the session
-*/
+/**
+ * @brief Over SSH: SFTP on a channel of the toy SSH server.
+ *
+ * Tests the following: - a whole session: the sftp subsystem asked for, the
+ * extensions and read size taken, 100,000 bytes up and back the same, a second
+ * open refused, and a close that sends EOF, closes and frees the channel - the
+ * stream failing beneath a request: TRANSPORT, the channel's status beneath the
+ * connection's error, the same on every later request, the session failed;
+ * close frees the channel without closing it - the channel's output ending:
+ * CONNECTION_LOST, the session still authenticated - a write the server timed
+ * out on: TRANSPORT with TIMED_OUT - the session ending under the client:
+ * CONNECTION_LOST, the channel gone with the session
+ */
 static
 void
 t_over_ssh(void)
@@ -2604,12 +2688,11 @@ t_over_ssh(void)
     return;
 }
 
-/*
-t_over_ssh_2
-  Over SSH, continued.
-  Tests the following:
-  - the last scenario's server stopped
-*/
+/**
+ * @brief Over SSH, continued.
+ *
+ * Tests the following: - the last scenario's server stopped
+ */
 static
 void
 t_over_ssh_2(void)
@@ -2619,10 +2702,14 @@ t_over_ssh_2(void)
     return;
 }
 
-/*
-toy_refused
-  Refusals before any SFTP is spoken: the channel released, the client closed.
-*/
+/**
+ * @brief Refusals before any SFTP is spoken: the channel released, the client
+ *        closed.
+ *
+ * @param[in] _open_fails     the error the channel's open gives.
+ * @param[in] _request_fails  the error the subsystem request gives.
+ * @param[in] _expected       the open's error expected.
+ */
 static
 void
 toy_refused(
@@ -2677,17 +2764,15 @@ toy_refused(
     return;
 }
 
-/*
-t_ssh_refusals
-  SSH refusals: refusals before any SFTP is spoken.
-  Tests the following:
-  - no sftp subsystem UNSUPPORTED, a transport failure on its request TRANSPORT
-  - no channel UNSUPPORTED, a channel that timed out TRANSPORT
-  - each releasing the channel and leaving the client closed
-  - a session not authenticated: TRANSPORT, its SSH status STATE, no channel
-    owned
-  - a null client or session refused as an argument
-*/
+/**
+ * @brief SSH refusals: refusals before any SFTP is spoken.
+ *
+ * Tests the following: - no sftp subsystem UNSUPPORTED, a transport failure on
+ * its request TRANSPORT - no channel UNSUPPORTED, a channel that timed out
+ * TRANSPORT - each releasing the channel and leaving the client closed - a
+ * session not authenticated: TRANSPORT, its SSH status STATE, no channel owned
+ * - a null client or session refused as an argument
+ */
 static
 void
 t_ssh_refusals(void)
@@ -2727,10 +2812,13 @@ t_ssh_refusals(void)
     return;
 }
 
-/*
-on_real_entry
-  Against a real server, through the SSH module.
-*/
+/**
+ * @brief Marks the entries a real server lists that the test looks for.
+ *
+ * @param[in,out] _c  the marks.
+ * @param[in]     _e  the entry.
+ * @return D_SFTP_OK, always.
+ */
 static
 enum dj_sftp_error
 on_real_entry(
@@ -2748,11 +2836,15 @@ on_real_entry(
     return D_SFTP_OK;
 }
 
-/*
-t_setting
-  A variable's value, copied into `_out`; false when it is not set, is
-empty, or does not fit.
-*/
+/**
+ * @brief A variable's value, copied into `_out`; false when it is not set, is
+ *        empty, or does not fit.
+ *
+ * @param[in]  _name      the variable's name.
+ * @param[out] _out       receives the value, terminated.
+ * @param[in]  _capacity  the size of `_out`.
+ * @return true when set; false when it is not set, is empty, or does not fit.
+ */
 static
 bool
 t_setting(
@@ -2770,22 +2862,20 @@ t_setting(
              (length != 0u) );
 }
 
-/*
-t_real
-  A real server: a whole session over the default SSH engine.
-  Tests the following:
-  - skipped unless SFTP_TEST_PORT, _USER, _KEY, _DIR and _KNOWN_HOSTS are set
-  - connect, the host key's type and fingerprint, and authentication by key
-  - a directory made, and a second make refused
-  - 1 MiB up with mode 0600, its attributes, and back the same; the directory's
-    listing finds it
-  - realpath absolute; a symlink read back, lstat seeing a link and stat a file
-  - setstat's mode; a rename onto a file refused unless told to overwrite
-  - a file opened to read and write: a write at an offset read back, fsync, EOF
-    past the end, and close
-  - the link, the file and the directory removed; a missing file NO_SUCH_FILE
-  - close releasing the channel, and disconnect
-*/
+/**
+ * @brief A real server: a whole session over the default SSH engine.
+ *
+ * Tests the following: - skipped unless SFTP_TEST_PORT, _USER, _KEY, _DIR and
+ * _KNOWN_HOSTS are set - connect, the host key's type and fingerprint, and
+ * authentication by key - a directory made, and a second make refused - 1 MiB
+ * up with mode 0600, its attributes, and back the same; the directory's listing
+ * finds it - realpath absolute; a symlink read back, lstat seeing a link and
+ * stat a file - setstat's mode; a rename onto a file refused unless told to
+ * overwrite - a file opened to read and write: a write at an offset read back,
+ * fsync, EOF past the end, and close - the link, the file and the directory
+ * removed; a missing file NO_SUCH_FILE - close releasing the channel, and
+ * disconnect
+ */
 static
 void
 t_real(void)
@@ -3071,12 +3161,11 @@ t_real(void)
     return;
 }
 
-/*
-t_real_2
-  A real server, continued.
-  Tests the following:
-  - the SSH library cleaned up
-*/
+/**
+ * @brief A real server, continued.
+ *
+ * Tests the following: - the SSH library cleaned up
+ */
 static
 void
 t_real_2(void)
@@ -3086,13 +3175,12 @@ t_real_2(void)
     return;
 }
 
-/*
-t_sftp_errors_to_net
-  SFTP errors to net: d_sftp_error_to_net.
-  Tests the following:
-  - each SFTP error in MAP to its net error
-  - an unknown value to UNKNOWN
-*/
+/**
+ * @brief SFTP errors to net: d_sftp_error_to_net.
+ *
+ * Tests the following: - each SFTP error in MAP to its net error - an unknown
+ * value to UNKNOWN
+ */
 static
 void
 t_sftp_errors_to_net(void)
@@ -3130,13 +3218,12 @@ t_sftp_errors_to_net(void)
     return;
 }
 
-/*
-t_sftp_errors_from_net
-  SFTP errors from net: d_sftp_error_from_net.
-  Tests the following:
-  - each net error in MAP to its SFTP error
-  - an unknown value to TRANSPORT
-*/
+/**
+ * @brief SFTP errors from net: d_sftp_error_from_net.
+ *
+ * Tests the following: - each net error in MAP to its SFTP error - an unknown
+ * value to TRANSPORT
+ */
 static
 void
 t_sftp_errors_from_net(void)
@@ -3180,13 +3267,12 @@ t_sftp_errors_from_net(void)
     return;
 }
 
-/*
-t_ssh_errors_to_net
-  SSH errors to net: d_ssh_error_to_net.
-  Tests the following:
-  - each SSH error in MAP to its net error
-  - an unknown value to UNKNOWN
-*/
+/**
+ * @brief SSH errors to net: d_ssh_error_to_net.
+ *
+ * Tests the following: - each SSH error in MAP to its net error - an unknown
+ * value to UNKNOWN
+ */
 static
 void
 t_ssh_errors_to_net(void)

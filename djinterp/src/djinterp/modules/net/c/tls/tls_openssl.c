@@ -145,12 +145,13 @@ d_internal_tls_openssl_peer(
 
 #endif  // D_ENV_SSL_OPENSSL_HAS_GET1_PEER
 
-/*
-d_internal_tls_openssl_out_of_memory
-  Whether the library's most recent error is an allocation failure: the one
-failure an engine reports as OUT_OF_MEMORY rather than as a verdict on the
-exchange.
-*/
+/**
+ * @brief Whether the library's most recent error is an allocation failure: the
+ *        one failure an engine reports as OUT_OF_MEMORY rather than as a
+ *        verdict on the exchange.
+ *
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_internal_tls_openssl_out_of_memory(void)
@@ -160,13 +161,16 @@ d_internal_tls_openssl_out_of_memory(void)
     return (ERR_GET_REASON(error) == ERR_R_MALLOC_FAILURE);
 }
 
-/*
-d_internal_tls_openssl_missing_certificate
-  Whether the library failed because the peer withheld a certificate the
-plan requires. The alert sent for that differs by version -
-certificate_required in TLS 1.3, handshake_failure in TLS 1.2 - so it is
-recognized by the library's reason instead, which every fork shares.
-*/
+/**
+ * @brief Whether the library failed because the peer withheld a certificate the
+ *        plan requires.
+ *
+ * @return true if so; false otherwise.
+ *
+ * The alert sent for that differs by version - certificate_required in TLS 1.3,
+ * handshake_failure in TLS 1.2 - so it is recognized by the library's reason
+ * instead, which every fork shares.
+ */
 static
 bool
 d_internal_tls_openssl_missing_certificate(void)

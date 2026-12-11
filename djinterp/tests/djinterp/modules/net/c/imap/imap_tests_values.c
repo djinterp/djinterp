@@ -259,10 +259,13 @@ static const struct dj_tests_imap_parse_case PARSES[] =
       { 0, 0, 0, 0, 0, 0, 0 }, "an unclosed quote" }
 };
 
-/*
-d_tests_imap_datetime_same
-  Whether two local times are the same, field by field.
-*/
+/**
+ * @brief Whether two local times are the same, field by field.
+ *
+ * @param[in] _a  the one time.
+ * @param[in] _b  the other.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_imap_datetime_same(
@@ -279,10 +282,12 @@ d_tests_imap_datetime_same(
              (_a->zone == _b->zone) );
 }
 
-/*
-d_tests_imap_seqset_parsed
-  A row's text parsed, compared with its ranges on success.
-*/
+/**
+ * @brief A row's text parsed, compared with its ranges on success.
+ *
+ * @param[in] _row  the row.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_imap_seqset_parsed(
@@ -314,10 +319,12 @@ d_tests_imap_seqset_parsed(
     return same;
 }
 
-/*
-d_tests_imap_seqset_written
-  A row's ranges written, compared with its text.
-*/
+/**
+ * @brief A row's ranges written, compared with its text.
+ *
+ * @param[in] _row  the row.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_imap_seqset_written(
@@ -520,11 +527,13 @@ d_tests_imap_seqset(
     return result;
 }
 
-/*
-d_tests_imap_rendered
-  A row converted to Unix time and written as a date and a date-time; each
-result is compared, the writers' with their text or with RANGE.
-*/
+/**
+ * @brief A row converted to Unix time and written as a date and a date-time;
+ *        each result is compared, the writers' with their text or with RANGE.
+ *
+ * @param[in] _row  the row.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_imap_rendered(

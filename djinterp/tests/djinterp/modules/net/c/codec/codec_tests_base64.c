@@ -49,12 +49,17 @@ static const char* const D_TESTS_CODEC_BASE64_UNPADDED[] =
     (sizeof(D_TESTS_CODEC_BASE64_PLAIN) /                                      \
      sizeof(D_TESTS_CODEC_BASE64_PLAIN[0]))
 
-/*
-d_tests_codec_decodes
-  Whether `_text` decodes under `_flags` with `_expected` as the status and,
-when that is success, `_plain` as the octets; on a refusal, whether nothing
-was written.
-*/
+/**
+ * @brief Whether `_text` decodes under `_flags` with `_expected` as the status
+ *        and, when that is success, `_plain` as the octets; on a refusal,
+ *        whether nothing was written.
+ *
+ * @param[in] _text      the text.
+ * @param[in] _flags     the codec's flags.
+ * @param[in] _expected  the status expected.
+ * @param[in] _plain     the octets expected on success.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_codec_decodes(
@@ -100,11 +105,15 @@ d_tests_codec_decodes(
                        sizeof(out)) == 0) );
 }
 
-/*
-d_tests_codec_encodes
-  Whether `_plain` encodes under `_flags` as exactly `_expected`, the length
-reported to match.
-*/
+/**
+ * @brief Whether `_plain` encodes under `_flags` as exactly `_expected`, the
+ *        length reported to match.
+ *
+ * @param[in] _plain     the octets.
+ * @param[in] _flags     the codec's flags.
+ * @param[in] _expected  the text expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_codec_encodes(
@@ -354,11 +363,14 @@ d_tests_codec_base64_blanks(
     return result;
 }
 
-/*
-d_tests_codec_alphabets_agree
-  Whether every six-bit value maps to a character and back under `_flags`,
-and `_last` is the character for 63.
-*/
+/**
+ * @brief Whether every six-bit value maps to a character and back under
+ *        `_flags`, and `_last` is the character for 63.
+ *
+ * @param[in] _flags  the codec's flags.
+ * @param[in] _last   the character expected for 63.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_codec_alphabets_agree(
@@ -488,12 +500,14 @@ d_tests_codec_base64_lengths(
     return result;
 }
 
-/*
-d_tests_codec_too_small
-  Whether "foobar" is refused by an encode into 8 characters, its length still
-reported and `_out` left empty, and its encoding by a decode into 5 octets,
-its size still reported and `_out` otherwise as it was.
-*/
+/**
+ * @brief Whether "foobar" is refused by an encode into 8 characters, its length
+ *        still reported and `_out` left empty, and its encoding by a decode
+ *        into 5 octets, its size still reported and `_out` otherwise as it was.
+ *
+ * @param[out] _out  receives the text, terminated.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_codec_too_small(
@@ -526,11 +540,12 @@ d_tests_codec_too_small(
                      "ntouched") == 0) );
 }
 
-/*
-d_tests_codec_refusals
-  Whether an unknown flag, a NULL buffer with room, a NULL size, and text
-missing its characters are each refused.
-*/
+/**
+ * @brief Whether an unknown flag, a NULL buffer with room, a NULL size, and
+ *        text missing its characters are each refused.
+ *
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_codec_refusals(void)
@@ -624,11 +639,15 @@ d_tests_codec_base64_buffers(
     return result;
 }
 
-/*
-d_tests_codec_round_trips
-  Whether `_size` octets of `_data` encode under `_flags` and decode back,
-canonically, to themselves.
-*/
+/**
+ * @brief Whether `_size` octets of `_data` encode under `_flags` and decode
+ *        back, canonically, to themselves.
+ *
+ * @param[in] _data   the octets.
+ * @param[in] _size   how many.
+ * @param[in] _flags  the codec's flags.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_codec_round_trips(

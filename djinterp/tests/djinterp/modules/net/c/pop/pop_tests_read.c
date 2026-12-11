@@ -32,10 +32,15 @@ static const char CONVERSATION[] =
     ".\r\n"
     "+OK next\r\n";
 
-/*
-d_tests_pop_line_is
-  Reads one line and checks its status, and its text when it has one.
-*/
+/**
+ * @brief Reads one line and checks its status, and its text when it has one.
+ *
+ * @param[in,out] _reader      the reader.
+ * @param[in,out] _connection  the connection.
+ * @param[in]     _status      the status expected.
+ * @param[in]     _text        the text expected; NULL for none.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_pop_line_is(
@@ -56,11 +61,13 @@ d_tests_pop_line_is(
                                     _text)) ) );
 }
 
-/*
-d_tests_pop_converse
-  Reads CONVERSATION from a memory stream cutting every read to `_chunk`
-bytes, 0 for none, and then the end of the stream.
-*/
+/**
+ * @brief Reads CONVERSATION from a memory stream cutting every read to `_chunk`
+ *        bytes, 0 for none, and then the end of the stream.
+ *
+ * @param[in] _chunk  the most a read gives; 0 for no limit.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_pop_converse(
@@ -141,12 +148,15 @@ d_tests_pop_read_pieces(
                               _suite);
 }
 
-/*
-d_tests_pop_body_ends
-  Whether a status line and then the body `_body`, its terminator the
-stream's last byte, read a byte at a time, give the body whole and end
-cleanly on that byte.
-*/
+/**
+ * @brief Whether a status line and then the body `_body`, its terminator the
+ *        stream's last byte, read a byte at a time, give the body whole and end
+ *        cleanly on that byte.
+ *
+ * @param[in] _stream  the status line and body.
+ * @param[in] _body    the body expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_pop_body_ends(
@@ -182,13 +192,14 @@ d_tests_pop_body_ends(
                                      _body)) );
 }
 
-/*
-d_tests_pop_body_at_end
-  The last part of d_tests_pop_read_body: a body whose terminator is the
-stream's last byte, arriving a byte at a time, ends cleanly on that byte,
-whether that byte is the first of a read the reader had to make with
-nothing held, or follows one already held.
-*/
+/**
+ * @brief The last part of d_tests_pop_read_body: a body whose terminator is the
+ *        stream's last byte, arriving a byte at a time, ends cleanly on that
+ *        byte, whether that byte is the first of a read the reader had to make
+ *        with nothing held, or follows one already held.
+ *
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_pop_body_at_end(void)
@@ -347,11 +358,15 @@ d_tests_pop_read_strict(
     return result;
 }
 
-/*
-d_tests_pop_stalled_body
-  The body half of d_tests_pop_read_stalls: a body read stalls between
-the peer's writes, and the same decoder resumes it.
-*/
+/**
+ * @brief The body half of d_tests_pop_read_stalls: a body read stalls between
+ *        the peer's writes, and the same decoder resumes it.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in,out] _server  the peer's end.
+ * @param[in,out] _client  the reader's end.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_pop_stalled_body(
@@ -566,12 +581,15 @@ d_tests_pop_read_failures(
     return result;
 }
 
-/*
-d_tests_pop_read_nulls
-  The NULL half of d_tests_pop_read_refusals, over a reader holding a
-whole line: each call is refused before the buffer is looked at, so the line
-stays buffered and the connection unread.
-*/
+/**
+ * @brief The NULL half of d_tests_pop_read_refusals, over a reader holding a
+ *        whole line: each call is refused before the buffer is looked at, so
+ *        the line stays buffered and the connection unread.
+ *
+ * @param[in,out] _reader      the reader.
+ * @param[in,out] _connection  the connection.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_pop_read_nulls(

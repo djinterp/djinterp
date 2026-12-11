@@ -24,10 +24,14 @@
 #include <string.h>   // memcpy, memset, strcmp, strlen, strspn
 
 
-/*
-d_tests_smtp_line_is
-  Reads one line, which must come back as `_status` holding `_expected`.
-*/
+/**
+ * @brief Reads one line, which must come back as `_status` holding `_expected`.
+ *
+ * @param[in,out] _reader    the reader.
+ * @param[in]     _status    the status expected.
+ * @param[in]     _expected  the line expected.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_smtp_line_is(
@@ -49,13 +53,16 @@ d_tests_smtp_line_is(
                      _expected) == 0) );
 }
 
-/*
-d_tests_smtp_reader_ends
-  Whether a reader at its peer's last line, unfinished, gives up what it
-holds of it as CLOSED, then reads only CLOSED, with no cause; and whether,
-started again over `_connection`, it has forgotten the last line's
-terminator and holds nothing.
-*/
+/**
+ * @brief Whether a reader at its peer's last line, unfinished, gives up what it
+ *        holds of it as CLOSED, then reads only CLOSED, with no cause; and
+ *        whether, started again over `_connection`, it has forgotten the last
+ *        line's terminator and holds nothing.
+ *
+ * @param[in,out] _reader      the reader.
+ * @param[in,out] _connection  the connection.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_smtp_reader_ends(
@@ -157,11 +164,14 @@ d_tests_smtp_reader_lines(
     return result;
 }
 
-/*
-d_tests_smtp_edge
-  A peer whose first turn is a line of `_count` 'a's and a CR, exactly the
-reader's buffer, and whose second is the LF that ends it and one more line.
-*/
+/**
+ * @brief A peer whose first turn is a line of `_count` 'a's and a CR, exactly
+ *        the reader's buffer, and whose second is the LF that ends it and one
+ *        more line.
+ *
+ * @param[in] _count  how many 'a's.
+ * @return the peer, for d_tests_net_peer_free; NULL when it cannot be made.
+ */
 static
 struct dj_tests_net_peer*
 d_tests_smtp_edge(
@@ -193,11 +203,15 @@ d_tests_smtp_edge(
     return peer;
 }
 
-/*
-d_tests_smtp_edge_line
-  Reads the edge peer's long line into `_capacity` bytes: its status, its
-length, and whether the line after it is still found.
-*/
+/**
+ * @brief Reads the edge peer's long line into `_capacity` bytes: its status,
+ *        its length, and whether the line after it is still found.
+ *
+ * @param[in] _capacity  the size of the line read into.
+ * @param[in] _status    the status expected.
+ * @param[in] _length    the length expected.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_smtp_edge_line(
@@ -234,13 +248,17 @@ d_tests_smtp_edge_line(
     return held;
 }
 
-/*
-d_tests_smtp_spilled_line
-  Reads a line of 6000 'b's - said in two turns, the first filling the
-reader's buffer - into `_capacity` bytes of the heap, which hold no more:
-its status, its length, whether what was kept is all 'b's, and whether the
-line after it is still found.
-*/
+/**
+ * @brief Reads a line of 6000 'b's - said in two turns, the first filling the
+ *        reader's buffer - into `_capacity` bytes of the heap, which hold no
+ *        more: its status, its length, whether what was kept is all 'b's, and
+ *        whether the line after it is still found.
+ *
+ * @param[in] _capacity  the size of the line read into.
+ * @param[in] _status    the status expected.
+ * @param[in] _length    the length expected.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_smtp_spilled_line(
@@ -385,12 +403,15 @@ d_tests_smtp_reader_limits(
     return result;
 }
 
-/*
-d_tests_smtp_reader_refusals
-  Every argument the reader refuses, and the queries on NULL. A reader
-without a connection refuses to read, and keeps no cause: nothing failed
-beneath it.
-*/
+/**
+ * @brief Every argument the reader refuses, and the queries on NULL.
+ *
+ * @param[in,out] _reader  the reader.
+ * @return true when every check held; false otherwise.
+ *
+ * A reader without a connection refuses to read, and keeps no cause: nothing
+ * failed beneath it.
+ */
 static
 bool
 d_tests_smtp_reader_refusals(
@@ -429,13 +450,19 @@ d_tests_smtp_reader_refusals(
              (d_smtp_reader_pending(NULL) == 0u) );
 }
 
-/*
-d_tests_smtp_reader_cause
-  A reader over a peer that says `_script` and then stalls - or, with
-`_lies`, claims more than each read had room for - must fail its first
-read with `_status`, giving up `_held` and holding nothing more, and keep
-`_cause` until it starts again.
-*/
+/**
+ * @brief A reader over a peer that says `_script` and then stalls - or, with
+ *        `_lies`, claims more than each read had room for - must fail its first
+ *        read with `_status`, giving up `_held` and holding nothing more, and
+ *        keep `_cause` until it starts again.
+ *
+ * @param[in] _script  what the peer says.
+ * @param[in] _lies    whether the peer claims more than each read had room for.
+ * @param[in] _status  the status expected.
+ * @param[in] _held    the text expected to be held.
+ * @param[in] _cause   the connection's error expected.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_smtp_reader_cause(

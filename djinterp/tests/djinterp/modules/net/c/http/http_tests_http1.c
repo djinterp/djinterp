@@ -106,10 +106,12 @@ static const struct dj_tests_http1_case RESPONSES[] =
     { "HTTP/1.1 200 OK\r\n",                          D_HTTP_ERROR_INCOMPLETE }
 };
 
-/*
-d_tests_http1_text
-  A view of a C string.
-*/
+/**
+ * @brief A view of a C string.
+ *
+ * @param[in] _text  the string.
+ * @return the view.
+ */
 static
 struct dj_pack_text
 d_tests_http1_text(
@@ -122,10 +124,15 @@ d_tests_http1_text(
     return view;
 }
 
-/*
-d_tests_http1_request
-  Parses a request head whole, into a fresh parser and eight fields.
-*/
+/**
+ * @brief Parses a request head whole, into a fresh parser and eight fields.
+ *
+ * @param[in]  _text      the head.
+ * @param[out] _out       receives the request.
+ * @param[out] _items     receive the fields; eight.
+ * @param[out] _consumed  receives how many bytes the head took.
+ * @return the parse's result.
+ */
 static
 enum dj_http_error
 d_tests_http1_request(
@@ -150,10 +157,15 @@ d_tests_http1_request(
                                  _consumed);
 }
 
-/*
-d_tests_http1_response
-  Parses a response head whole, into a fresh parser and eight fields.
-*/
+/**
+ * @brief Parses a response head whole, into a fresh parser and eight fields.
+ *
+ * @param[in]  _text      the head.
+ * @param[out] _out       receives the response.
+ * @param[out] _items     receive the fields; eight.
+ * @param[out] _consumed  receives how many bytes the head took.
+ * @return the parse's result.
+ */
 static
 enum dj_http_error
 d_tests_http1_response(
@@ -178,10 +190,15 @@ d_tests_http1_response(
                                   _consumed);
 }
 
-/*
-d_tests_http1_right
-  How many cases of a table parse as listed, as requests or as responses.
-*/
+/**
+ * @brief How many cases of a table parse as listed, as requests or as
+ *        responses.
+ *
+ * @param[in] _cases     the cases.
+ * @param[in] _count     how many.
+ * @param[in] _requests  whether they are requests, not responses.
+ * @return how many did.
+ */
 static
 size_t
 d_tests_http1_right(
@@ -251,10 +268,13 @@ d_tests_http1_heads(
     return result;
 }
 
-/*
-d_tests_http1_text_is
-  Whether a view holds exactly a C string.
-*/
+/**
+ * @brief Whether a view holds exactly a C string.
+ *
+ * @param[in] _text      the text.
+ * @param[in] _expected  the text expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_http1_text_is(
@@ -271,11 +291,12 @@ d_tests_http1_text_is(
                        length) == 0) ) );
 }
 
-/*
-d_tests_http1_forms_hold
-  Whether CONNECT's target is authority-form, and an extension method keeps
-its name.
-*/
+/**
+ * @brief Whether CONNECT's target is authority-form, and an extension method
+ *        keeps its name.
+ *
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_http1_forms_hold(void)
@@ -368,11 +389,15 @@ d_tests_http1_parts(
     return result;
 }
 
-/*
-d_tests_http1_fed
-  Whether a case fed one byte at a time, into one parser, reaches the
-verdict and length its whole parse does, answering INCOMPLETE until then.
-*/
+/**
+ * @brief Whether a case fed one byte at a time, into one parser, reaches the
+ *        verdict and length its whole parse does, answering INCOMPLETE until
+ *        then.
+ *
+ * @param[in] _case      the case.
+ * @param[in] _requests  whether they are requests, not responses.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_http1_fed(
@@ -498,10 +523,12 @@ static const struct dj_tests_http1_limit_case LIMITS[] =
       D_HTTP_ERROR_START_LINE_TOO_LONG }
 };
 
-/*
-d_tests_http1_limited
-  A limit case's request parsed whole with its limits and field room.
-*/
+/**
+ * @brief A limit case's request parsed whole with its limits and field room.
+ *
+ * @param[in] _case  the case.
+ * @return the parse's result.
+ */
 static
 enum dj_http_error
 d_tests_http1_limited(
@@ -525,11 +552,13 @@ d_tests_http1_limited(
                                  &used);
 }
 
-/*
-d_tests_http1_limited_fed
-  A limit case's request fed one byte at a time, with its limits: the
-verdict it reaches.
-*/
+/**
+ * @brief A limit case's request fed one byte at a time, with its limits: the
+ *        verdict it reaches.
+ *
+ * @param[in] _case  the case.
+ * @return the verdict reached.
+ */
 static
 enum dj_http_error
 d_tests_http1_limited_fed(

@@ -77,10 +77,14 @@ d_tests_lmtp_open(
                                  : result;
 }
 
-/*
-d_tests_lmtp_copy
-  A text into a fixed field, cut to fit.
-*/
+/**
+ * @brief A text into a fixed field, cut to fit.
+ *
+ * @param[out] _out       receives the text, terminated.
+ * @param[in]  _capacity  the size of `_out`.
+ * @param[in]  _text      the text.
+ * @param[in]  _length    the length of `_text`, in bytes.
+ */
 static
 void
 d_tests_lmtp_copy(
@@ -101,10 +105,14 @@ d_tests_lmtp_copy(
     return;
 }
 
-/*
-d_tests_lmtp_on_rcpt
-  Refuses recipients whose local part starts with "reject".
-*/
+/**
+ * @brief Refuses recipients whose local part starts with "reject".
+ *
+ * @param[in,out] _context    the mailboxes.
+ * @param[in]     _session    the session's facts.
+ * @param[in]     _recipient  the recipient.
+ * @return 550 for a recipient refused; 0 otherwise.
+ */
 static
 unsigned int
 d_tests_lmtp_on_rcpt(
@@ -125,10 +133,17 @@ d_tests_lmtp_on_rcpt(
                     6u) == 0) ? 550u : 0u;
 }
 
-/*
-d_tests_lmtp_on_deliver
-  Records one recipient's delivery, refusing a full mailbox.
-*/
+/**
+ * @brief Records one recipient's delivery, refusing a full mailbox.
+ *
+ * @param[in,out] _context    the mailboxes.
+ * @param[in]     _session    the session's facts.
+ * @param[in]     _index      the recipient's index.
+ * @param[in]     _recipient  the recipient.
+ * @param[in]     _data       the message.
+ * @param[in]     _length     its length.
+ * @return 452 for a full mailbox; 0 otherwise.
+ */
 static
 unsigned int
 d_tests_lmtp_on_deliver(
@@ -165,10 +180,15 @@ d_tests_lmtp_on_deliver(
                     4u) == 0) ? 452u : 0u;
 }
 
-/*
-d_tests_lmtp_on_message
-  Takes a message once for every recipient, refusing one that asks.
-*/
+/**
+ * @brief Takes a message once for every recipient, refusing one that asks.
+ *
+ * @param[in,out] _context  the mailboxes.
+ * @param[in]     _session  the session's facts.
+ * @param[in]     _data     the message.
+ * @param[in]     _length   its length.
+ * @return 554 for a message that asks to be refused; 0 otherwise.
+ */
 static
 unsigned int
 d_tests_lmtp_on_message(

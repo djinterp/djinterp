@@ -16,11 +16,15 @@
 #include <string.h>  // memcmp, memcpy, strlen
 
 
-/*
-d_tests_imap_capture_write
-  A capture's sink: keeps what fits under the limit, and reports taking only
-that much, which ends the writer's output.
-*/
+/**
+ * @brief A capture's sink: keeps what fits under the limit, and reports taking
+ *        only that much, which ends the writer's output.
+ *
+ * @param[in,out] _context  the capture.
+ * @param[in]     _data     the octets.
+ * @param[in]     _size     how many.
+ * @return how many it kept.
+ */
 static
 size_t
 d_tests_imap_capture_write(

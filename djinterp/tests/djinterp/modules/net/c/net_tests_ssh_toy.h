@@ -129,20 +129,47 @@ struct dj_tests_ssh_toy
 // the session, accepting any host key, and reports whether the session
 // came out authenticated, the session's to destroy either way; say adds
 // bytes to a scripted channel's input
+/**
+ * @brief Sets up the toy SSH engine: every operation succeeds, every channel
+ *        scripted.
+ *
+ * @param[out] _toy  the toy.
+ */
 void
 d_tests_ssh_toy_init(
     struct dj_tests_ssh_toy* _toy
 );
 
+/**
+ * @brief The toy SSH engine's operations.
+ *
+ * @return the table; static.
+ */
 const struct dj_ssh_engine_vtable*
 d_tests_ssh_toy_engine(void);
 
+/**
+ * @brief Runs a session's own course - init, connect, authenticate - over the
+ *        toy.
+ *
+ * @param[in,out] _toy      the toy.
+ * @param[out]    _session  the session.
+ * @return true when authenticated; false otherwise.
+ */
 bool
 d_tests_ssh_toy_connect(
     struct dj_tests_ssh_toy* _toy,
     struct dj_ssh_session*   _session
 );
 
+/**
+ * @brief Adds bytes to a channel's script, if they fit.
+ *
+ * @param[in,out] _channel  the channel.
+ * @param[in]     _data     the bytes.
+ * @param[in]     _size     how many.
+ * @return true when added; false when they do not fit.
+ */
 bool
 d_tests_ssh_toy_say(
     struct dj_tests_ssh_toy_channel* _channel,

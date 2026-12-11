@@ -126,6 +126,13 @@ struct dj_tests_codec_mac
 //   d_tests_codec_hex renders octets as lowercase hex, independently of the
 // codec; d_tests_codec_span_fill writes a span's octets to `_out` and returns
 // how many there are.
+/**
+ * @brief Renders octets as lowercase hex, independently of the codec.
+ *
+ * @param[in]  _bytes  the octets.
+ * @param[in]  _size   how many.
+ * @param[out] _out    receives the hex, terminated: 2 * `_size` + 1 bytes.
+ */
 void
 d_tests_codec_hex(
     const uint8_t* _bytes,
@@ -133,6 +140,14 @@ d_tests_codec_hex(
     char*          _out
 );
 
+/**
+ * @brief Writes a span's octets: text copied, a fill repeated, a run counting
+ *        up from 1.
+ *
+ * @param[in]  _span  the span.
+ * @param[out] _out   receives the octets.
+ * @return how many there are.
+ */
 size_t
 d_tests_codec_span_fill(
     const struct dj_tests_codec_span* _span,
