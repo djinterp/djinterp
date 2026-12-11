@@ -11,7 +11,10 @@
 * for z > 0, cosh and sinh of sqrt(-z) for z < 0, and c_k(z) = 1/k! - z
 * c_(k+2)(z), the functions of Kepler's problem in universal variables;
 * stumpff_each(z, n, c) gives c0 to c(n-1) at once. Each value is
-* computed in a big float of 256 bits - from the series where |z| < 4,
+* computed first in pairs of doubles with a bound on its error, and
+* rounded where the bound allows, every value but some four in 10^5
+* where |z| < 4, 4 <= z < 2^52 or -2^18 <= z <= -4 (chunk 81);
+* else in a big float of 256 bits - from the series where |z| < 4,
 * from cos and sin, or cosh and sinh, of s = sqrt|z| where |z| >= 4, s a
 * sum of doubles within 2^-231 and each part reduced by
 * circular.h's fixed path - and rounded once: correctly rounded where
@@ -36,7 +39,8 @@
 * OPTIONS
 * -------
 *   None: nothing in this header is chosen at run time; every value is computed
-* one way, in a big float of 256 bits, and rounded once.
+* first in pairs of doubles and rounded where its bound allows, else in a big
+* float of 256 bits and rounded once, the same bits either way.
 *
 * CONFIGURATION
 * -------------
@@ -50,7 +54,7 @@
 * path:      /inc/djinterp/modules/math/c/real/stumpff.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.05
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -66,7 +70,15 @@ TABLE OF CONTENTS
     -----------------------------
     1.  The circle: cos s, sin s and sin^2(s/2)
     2.  The hyperbola: cosh s and sinh s
-4.  THE STUMPFF FUNCTIONS
+4.  THE FIRST PHASE, IN PAIRS OF DOUBLES
+    ------------------------------------
+    1.  The constants
+    2.  A value and its bound, and the rounding test
+    3.  The series, where |z| < 4
+    4.  The circle, where 4 <= z < 2^52
+    5.  The hyperbola, where -2^18 <= z <= -4
+    6.  The first phase of c_k, and of c_0 to c_(n-1)
+5.  THE STUMPFF FUNCTIONS
     ---------------------
     1.  The series, where |z| < 4
     2.  The closed forms, where |z| >= 4
@@ -80,16 +92,19 @@ TABLE OF CONTENTS
 #include <float.h>             // DBL_MIN
 #include <math.h>              // NAN, INFINITY
 // djinterp
-#include "../precision/big_float.h"    // dj_internal_math_big_dbl,
-                                       // d_internal_math_big_*
-#include "./trigonometric/circular.h"  // d_internal_math_reduce_fixed_dbl,
-                                       // d_internal_math_sincos_series_dbl
-#include "../precision/dd.h"           // dj_math_dd, d_math_dd_two_sum, ...
-#include "../precision/fixed_point.h"  // d_internal_math_exp_fixed_*_dbl,
-                                       // d_internal_math_exp_series_dbl
-#include "../core/float_order.h"       // d_internal_math_binade_of_dbl
-#include "../core/math_common.h"       // D_MATH_FN, D_MATH_FN_KERNEL,
-                                       // D_MATH_DBL_EVAL_WIDE
+#include "../precision/big_float.h"         // dj_internal_math_big_dbl,
+                                            // d_internal_math_big_*
+#include "./trigonometric/circular.h"       // d_internal_math_reduce_fixed_dbl,
+                                            // d_internal_math_sincos_series_dbl
+#include "../precision/dd.h"                // dj_math_dd, d_math_dd_two_sum,
+                                            // ...
+#include "./exponential/exponential_dbl.h"  // d_internal_math_exp_arg_of_dbl,
+                                            // d_internal_math_exp_pair2_dbl
+#include "../precision/fixed_point.h"       // d_internal_math_exp_fixed_*_dbl,
+                                            // d_internal_math_exp_series_dbl
+#include "../core/float_order.h"            // d_internal_math_binade_of_dbl
+#include "../core/math_common.h"            // D_MATH_FN, D_MATH_FN_KERNEL,
+                                            // D_MATH_DBL_EVAL_WIDE
 
 
 // no multiply and add fused by the compiler in this header, where it can be
@@ -616,15 +631,690 @@ d_internal_math_stumpff_hyperbola_dbl(
 
 
 //==============================================================================
-// 4.  THE STUMPFF FUNCTIONS
+// 4.  THE FIRST PHASE, IN PAIRS OF DOUBLES
+//==============================================================================
+// Each value is first computed in pairs of doubles (dd.h), and beside it a
+// bound on its distance from the exact value, carried operation by
+// operation: each pair operation's error, by dd.h's bounds in u^2, u =
+// 2^-53, added to what its inputs bring, the bound itself summed in doubles
+// of the same sign and raised by 2^-40 at the end for its own roundings. The
+// value is rounded where both ends of its bound round alike (section 4.2);
+// where they do not, or where z lies outside the first phase's ranges -
+// |z| < 4 by the series, 4 <= z < 2^52 on the circle, -2^18 <= z <= -4 on
+// the hyperbola - the big float computes it (section 5). A value the first
+// phase gives is the exact value correctly rounded, so it is the bits the big
+// float gives (S607). The big float is left some four values in 10^5 on the
+// circle and almost none elsewhere, those whose bound reaches a rounding
+// midpoint, and those near a zero of c0, c1 or c2, and every value past the
+// ranges. In chunk 81's record, proofs/stumpff_phase1.py derives each
+// constant below and checks each error term, and tools/check_c81.c checks
+// the bounds against the big float.
+
+// 4.1    The constants
+//------------------------------------------------------------------------------
+
+// D_INTERNAL_MATH_STUMPFF_CONSTANTS_DBL
+//   1/n! for n from 0 to 7, then 1/(n (n + 1)) for n from 1 to 44, as pairs,
+// high and low, each within 2^-106 of its value, relatively: the closed
+// forms' and the step's first terms, and the series' ratios.
+#define D_INTERNAL_MATH_STUMPFF_CONSTANTS_DBL                                  \
+    {                                                                          \
+        1.0,                                                                   \
+        0.0,                                                                   \
+        1.0,                                                                   \
+        0.0,                                                                   \
+        (1.0 / 2.0),                                                           \
+        0.0,                                                                   \
+        (6004799503160661.0 / 36028797018963968.0),                            \
+        (6004799503160661.0 / 649037107316853453566312041152512.0),            \
+        (6004799503160661.0 / 144115188075855872.0),                           \
+        (6004799503160661.0 / 2596148429267413814265248164610048.0),           \
+        (4803839602528529.0 / 576460752303423488.0),                           \
+        (4803839602528529.0 / 41538374868278621028243970633760768.0),          \
+        (6405119470038039.0 / 4611686018427387904.0),                          \
+        -(8807039271302303.0 / 166153499473114484112975882535043072.0),        \
+        (3660068268593165.0 / 18446744073709551616.0),                         \
+        (3660068268593165.0 / 21267647932558653966460912964485513216.0),       \
+        (1.0 / 2.0),                                                           \
+        0.0,                                                                   \
+        (6004799503160661.0 / 36028797018963968.0),                            \
+        (6004799503160661.0 / 649037107316853453566312041152512.0),            \
+        (6004799503160661.0 / 72057594037927936.0),                            \
+        (6004799503160661.0 / 1298074214633706907132624082305024.0),           \
+        (3602879701896397.0 / 72057594037927936.0),                            \
+        -(3602879701896397.0 / 1298074214633706907132624082305024.0),          \
+        (4803839602528529.0 / 144115188075855872.0),                           \
+        (4803839602528529.0 / 10384593717069655257060992658440192.0),          \
+        (857828500451523.0 / 36028797018963968.0),                             \
+        (857828500451523.0 / 649037107316853453566312041152512.0),             \
+        (2573485501354569.0 / 144115188075855872.0),                           \
+        (2573485501354569.0 / 2596148429267413814265248164610048.0),           \
+        (2001599834386887.0 / 144115188075855872.0),                           \
+        (2001599834386887.0 / 2596148429267413814265248164610048.0),           \
+        (6405119470038039.0 / 576460752303423488.0),                           \
+        -(8807039271302303.0 / 20769187434139310514121985316880384.0),         \
+        (2620276146833743.0 / 288230376151711744.0),                           \
+        (2292741628479525.0 / 5192296858534827628530496329220096.0),           \
+        (1091781727847393.0 / 144115188075855872.0),                           \
+        -(1091781727847393.0 / 5192296858534827628530496329220096.0),          \
+        (3695261232714253.0 / 576460752303423488.0),                           \
+        (288692283805801.0 / 1298074214633706907132624082305024.0),            \
+        (6334733541795863.0 / 1152921504606846976.0),                          \
+        -(278381845098451.0 / 649037107316853453566312041152512.0),            \
+        (1372525600722437.0 / 288230376151711744.0),                           \
+        -(278794262646745.0 / 649037107316853453566312041152512.0),            \
+        (4803839602528529.0 / 1152921504606846976.0),                          \
+        (4803839602528529.0 / 83076749736557242056487941267521536.0),          \
+        (4238682002231055.0 / 1152921504606846976.0),                          \
+        (4238682002231055.0 / 83076749736557242056487941267521536.0),          \
+        (7535434670632987.0 / 2305843009213693952.0),                          \
+        -(8241881671004829.0 / 83076749736557242056487941267521536.0),         \
+        (105347359704573.0 / 36028797018963968.0),                             \
+        (105347359704573.0 / 649037107316853453566312041152512.0),             \
+        (6068007918983405.0 / 2305843009213693952.0),                          \
+        (4930256434174017.0 / 83076749736557242056487941267521536.0),          \
+        (1372525600722437.0 / 576460752303423488.0),                           \
+        -(278794262646745.0 / 1298074214633706907132624082305024.0),           \
+        (4991002184445225.0 / 2305843009213693952.0),                          \
+        (4991002184445225.0 / 2658455991569831745807614120560689152.0),        \
+        (2278500997246733.0 / 1152921504606846976.0),                          \
+        (347115386299307.0 / 2596148429267413814265248164610048.0),            \
+        (8354503656571355.0 / 4611686018427387904.0),                          \
+        -(228443459359373.0 / 10384593717069655257060992658440192.0),          \
+        (7686143364045647.0 / 4611686018427387904.0),                          \
+        -(8887103264677779.0 / 83076749736557242056487941267521536.0),         \
+        (3547450783405683.0 / 2305843009213693952.0),                          \
+        (3547450783405683.0 / 2658455991569831745807614120560689152.0),        \
+        (6569353302603117.0 / 4611686018427387904.0),                          \
+        -(46110573107871.0 / 649037107316853453566312041152512.0),             \
+        (95314277827947.0 / 72057594037927936.0),                              \
+        (95314277827947.0 / 1298074214633706907132624082305024.0),             \
+        (5679416278851463.0 / 4611686018427387904.0),                          \
+        -(2307262863283407.0 / 166153499473114484112975882535043072.0),        \
+        (165649641466501.0 / 144115188075855872.0),                            \
+        (165649641466501.0 / 10384593717069655257060992658440192.0),           \
+        (2479401085176015.0 / 2305843009213693952.0),                          \
+        (2479401085176015.0 / 2658455991569831745807614120560689152.0),        \
+        (1162219258676257.0 / 1152921504606846976.0),                          \
+        (1162219258676257.0 / 41538374868278621028243970633760768.0),          \
+        (1091781727847393.0 / 1152921504606846976.0),                          \
+        -(1091781727847393.0 / 41538374868278621028243970633760768.0),         \
+        (2055118546536269.0 / 2305843009213693952.0),                          \
+        (8605808913620627.0 / 166153499473114484112975882535043072.0),         \
+        (1937683201019911.0 / 2305843009213693952.0),                          \
+        -(4178129402199183.0 / 83076749736557242056487941267521536.0),         \
+        (3660068268593165.0 / 4611686018427387904.0),                          \
+        (3660068268593165.0 / 5316911983139663491615228241121378304.0),        \
+        (1731113370280551.0 / 2305843009213693952.0),                          \
+        (8655566851402755.0 / 1329227995784915872903807060280344576.0),        \
+        (6560008561063141.0 / 9223372036854775808.0),                          \
+        -(21921415327039.0 / 649037107316853453566312041152512.0),             \
+        (6223597865624005.0 / 9223372036854775808.0),                          \
+        (18897948841235.0 / 649037107316853453566312041152512.0),              \
+        (5912417972342805.0 / 9223372036854775808.0),                          \
+        (5912417972342805.0 / 10633823966279326983230456482242756608.0),       \
+        (5624007339545595.0 / 9223372036854775808.0),                          \
+        (5624007339545595.0 / 10633823966279326983230456482242756608.0),       \
+        (1339049366558475.0 / 2305843009213693952.0),                          \
+        (1339049366558475.0 / 2658455991569831745807614120560689152.0),        \
+        (5107072002688137.0 / 9223372036854775808.0),                          \
+        (7700507004053207.0 / 332306998946228968225951765070086144.0),         \
+        (4874932366202313.0 / 9223372036854775808.0),                          \
+        -(1847142341881345.0 / 83076749736557242056487941267521536.0),         \
+        (2329134352741105.0 / 4611686018427387904.0),                          \
+        (2329134352741105.0 / 5316911983139663491615228241121378304.0)         \
+    }
+
+#ifdef __cplusplus
+// dj_internal_math_stumpff_constants
+//   struct: the pairs as a template's static member, so that every
+// translation unit shares one copy and a constant evaluation can read it.
+template <int Unused>
+struct dj_internal_math_stumpff_constants
+{
+#if D_ENV_LANG_IS_CPP11_OR_HIGHER
+    static constexpr double value[104] = D_INTERNAL_MATH_STUMPFF_CONSTANTS_DBL;
+#else
+    static const double value[104];
+#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+};
+
+#if !D_ENV_LANG_IS_CPP11_OR_HIGHER
+template <int Unused>
+const double dj_internal_math_stumpff_constants<Unused>::value[104] =
+    D_INTERNAL_MATH_STUMPFF_CONSTANTS_DBL;
+#elif !D_ENV_LANG_IS_CPP17_OR_HIGHER
+template <int Unused>
+constexpr double dj_internal_math_stumpff_constants<Unused>::value[104];
+#endif
+#endif  // __cplusplus
+
+// d_internal_math_stumpff_constant_dbl
+//   the table's pair _index, from 0 to 51. In C a function's own table, so
+// that a translation unit that never reaches it holds none.
+D_MATH_FN struct dj_math_dd
+d_internal_math_stumpff_constant_dbl(
+    int _index
+)
+{
+    struct dj_math_dd result = { 0.0, 0.0 };
+#ifdef __cplusplus
+    result.high = dj_internal_math_stumpff_constants<0>::value[2 * _index];
+    result.low  =
+        dj_internal_math_stumpff_constants<0>::value[(2 * _index) + 1];
+#else
+    static const double table[104] = D_INTERNAL_MATH_STUMPFF_CONSTANTS_DBL;
+
+    result.high = table[2 * _index];
+    result.low  = table[(2 * _index) + 1];
+#endif  // __cplusplus
+
+    return result;
+}
+
+// d_internal_math_stumpff_inverse_factorial_dbl
+//   1/_n! as a pair, _n from 0 to 7.
+D_MATH_FN struct dj_math_dd
+d_internal_math_stumpff_inverse_factorial_dbl(
+    int _n
+)
+{
+    return d_internal_math_stumpff_constant_dbl(_n);
+}
+
+// d_internal_math_stumpff_ratio_dbl
+//   1/(_n (_n + 1)) as a pair, _n from 1 to 44.
+D_MATH_FN struct dj_math_dd
+d_internal_math_stumpff_ratio_dbl(
+    int _n
+)
+{
+    return d_internal_math_stumpff_constant_dbl(7 + _n);
+}
+
+// 4.2    A value and its bound, and the rounding test
+//------------------------------------------------------------------------------
+
+// dj_internal_math_stumpff_bounded_dbl
+//   struct: a pair and a bound on its distance from the exact value.
+struct dj_internal_math_stumpff_bounded_dbl
+{
+    struct dj_math_dd value;
+    double            err;
+};
+
+#if !D_MATH_DBL_EVAL_WIDE
+// d_internal_math_stumpff_decide_dbl
+//   whether _c rounds as the exact value does, and then the value in *_out:
+// where the bound, raised by 2^-103 of the high part for the roundings of
+// low - err and low + err, is at most 2^-60 of the high part, and both ends
+// round alike. Rounding to nearest is monotonic, so the exact value, which
+// lies between the ends, rounds as they do. Every value here is normal: the
+// ranges hold none near the subnormals or past the largest double.
+D_MATH_FN bool
+d_internal_math_stumpff_decide_dbl(
+    struct dj_internal_math_stumpff_bounded_dbl _c,
+    double*                                     _out
+)
+{
+    const double ah   = (_c.value.high < 0.0) ? -_c.value.high
+                                              : _c.value.high;
+    const double e    =
+        _c.err + (ah * (1.0 / 10141204801825835211973625643008.0));
+    const double low  = _c.value.high + (_c.value.low - e);
+    const double high = _c.value.high + (_c.value.low + e);
+
+    if ( (e <= (ah * (1.0 / 1152921504606846976.0))) && (low == high) )
+    {
+        *_out = low;
+
+        return true;
+    }
+
+    return false;
+}
+
+// 4.3    The series, where |z| < 4
+//------------------------------------------------------------------------------
+// c_k(z) = q_0 / k!, q_J = 1 and q_j = 1 - z q_(j+1) / ((k + 2j + 1) (k + 2j
+// + 2)): the series' J + 1 terms by Horner's rule in pairs, the ratios read
+// from the table, J 12, 15 and 19 for |z| below 1/4, 1 and 4, each the tail
+// at most 2^-112 for every k (stumpff_first.py's stumpff_first_terms). A
+// step adds to q's error, times |z| over the ratio, the product by z's 3
+// u^2, the product by the ratio's 7 u^2 and the ratio's own u^2, and the
+// sum's 2 u^2: 12 u^2 of the product and 3 u^2 of the sum, with the margin
+// for high parts; 2^-1000 for a product that underflows, where |z| is
+// subnormal. Then the product by 1/k!, its 7 u^2 and the constant's u^2.
+// The batch's way down, c_k = 1/k! - z c_(k+2), is a step of its own
+// (section 4.6, d_internal_math_stumpff_down_dbl).
+
+// d_internal_math_stumpff_series1_dbl
+//   c_k(_z) and its bound, |_z| < 4, 0 <= _k <= 7.
+D_MATH_FN_KERNEL struct dj_internal_math_stumpff_bounded_dbl
+d_internal_math_stumpff_series1_dbl(
+    int    _k,
+    double _z
+)
+{
+    // u^2 = 2^-106
+    const double u2  = (1.0 / 81129638414606681695789005144064.0);
+    const double az  = (_z < 0.0) ? -_z : _z;
+    const int    top = (az < 0.25) ? 12 : ((az < 1.0) ? 15 : 19);
+    const struct dj_math_dd a = d_internal_math_stumpff_inverse_factorial_dbl(
+                                    _k);
+    struct dj_math_dd q = { 1.0, 0.0 };
+    struct dj_internal_math_stumpff_bounded_dbl result = { { 0.0, 0.0 }, 0.0 };
+    double e = 0.0;
+    int    j = 0;
+
+    for (j = top - 1; j >= 0; --j)
+    {
+        const int               n = (_k + (2 * j)) + 1;
+        const struct dj_math_dd r = d_internal_math_stumpff_ratio_dbl(n);
+        const struct dj_math_dd t =
+            d_math_dd_mul(d_math_dd_mul_d(q, -_z), r);
+
+        q = d_math_dd_add_d(t, 1.0);
+        e = ( (e * (az * r.high)) * (1.0 + (1.0 / 1125899906842624.0)) ) +
+            ( ((12.0 * u2) * ((t.high < 0.0) ? -t.high : t.high)) +
+              ((3.0 * u2) * ((q.high < 0.0) ? -q.high : q.high)) );
+    }
+
+    // times 1/k!: q's error, the product's 7 u^2 and the constant's u^2; the
+    // tail's 2^-112 and the underflow's 2^-1000; 2^-40 for the bound's own
+    // roundings
+    result.value = d_math_dd_mul(q, a);
+    result.err   =
+        ( ( (e * a.high) +
+            ((9.0 * u2) * ((result.value.high < 0.0) ? -result.value.high
+                                                     : result.value.high)) ) +
+          ( (1.0 / 5192296858534827628530496329220096.0) +
+            (DBL_MIN * 4194304.0) ) ) * (1.0 + (1.0 / 1099511627776.0));
+
+    return result;
+}
+
+// 4.4    The circle, where 4 <= z < 2^52
+//------------------------------------------------------------------------------
+// s = sqrt z as a pair, within 32 u^2 of it (dd.h), so the angle s is
+// within 34 u^2 s.high of sqrt z, below 2^-75; s.high reduced as the sine's
+// first phase reduces it (circular.h) and sin and cos of it by that phase's
+// pairs, within 2^-67.28 of them, relatively, the reductions' error among it
+// (proofs/sincos_phase1.py, chunk 71); then sin and cos of s.high + s.low by
+// cos(a + b) = C (1 - b^2/2) - S b and sin(a + b) = S (1 - b^2/2) + C b, |b|
+// <= 2^-28, the terms past them below |b|^3/6 + 2^-116. c0 = cos s, c1 =
+// sin s / s; and c2 = (1 - cos s)/z, where 1 - cos s is sin^2 s / (1 + cos
+// s) where cos s >= 0, so that it keeps its relative accuracy near s = 2 pi
+// n, and 1 - cos s where cos s < 0 (S608).
+
+// dj_internal_math_stumpff_base1_dbl
+//   struct: c0, c1 and c2, each with its bound.
+struct dj_internal_math_stumpff_base1_dbl
+{
+    struct dj_internal_math_stumpff_bounded_dbl c0;
+    struct dj_internal_math_stumpff_bounded_dbl c1;
+    struct dj_internal_math_stumpff_bounded_dbl c2;
+};
+
+// d_internal_math_stumpff_circle1_dbl
+//   c0, c1 and c2 of _z and their bounds, 4 <= _z < 2^52.
+D_MATH_FN_KERNEL struct dj_internal_math_stumpff_base1_dbl
+d_internal_math_stumpff_circle1_dbl(
+    double _z
+)
+{
+    // u^2 = 2^-106; the pairs' 2^-67.28, as 7/8 2^-67; 1 + 2^-40, 1 + 2^-50
+    const double u2   = (1.0 / 81129638414606681695789005144064.0);
+    const double rel  = (7.0 / 1180591620717411303424.0);
+    const double up40 = 1.0 + (1.0 / 1099511627776.0);
+    const double up50 = 1.0 + (1.0 / 1125899906842624.0);
+    const struct dj_math_dd one = { 1.0, 0.0 };
+    const struct dj_math_dd s   = d_math_dd_sqrt(d_math_dd_of(_z));
+    const struct dj_internal_math_angle_dbl a =
+        d_internal_math_sincos_angle_dbl(s.high);
+    const int    q   = a.quadrant;
+    const int    qc  = (q + 1) % 4;
+    const struct dj_math_dd sn  = d_internal_math_sincos_pair_dbl(
+        a.r, (q % 2) == 1, (q >= 2) ? -1.0 : 1.0);
+    const struct dj_math_dd cs  = d_internal_math_sincos_pair_dbl(
+        a.r, (qc % 2) == 1, (qc >= 2) ? -1.0 : 1.0);
+    const double b   = s.low;
+    const double ab  = (b < 0.0) ? -b : b;
+    const double h2  = (b * b) * 0.5;
+    const struct dj_math_dd ts  = d_math_dd_mul_d(sn, b);
+    const struct dj_math_dd tc  = d_math_dd_mul_d(cs, b);
+    const struct dj_math_dd cc  =
+        d_math_dd_add_d(d_math_dd_sub(cs, ts), -(cs.high * h2));
+    const struct dj_math_dd ss  =
+        d_math_dd_add_d(d_math_dd_add(sn, tc), -(sn.high * h2));
+    const double asn = (sn.high < 0.0) ? -sn.high : sn.high;
+    const double acs = (cs.high < 0.0) ? -cs.high : cs.high;
+    const double ass = (ss.high < 0.0) ? -ss.high : ss.high;
+    const double acc = (cc.high < 0.0) ? -cc.high : cc.high;
+    const double ats = (ts.high < 0.0) ? -ts.high : ts.high;
+    const double atc = (tc.high < 0.0) ? -tc.high : tc.high;
+    // the terms dropped, |b|^3/6 and 2^-116; the angle's 34 u^2 s; the
+    // operations', 10 u^2 of every value they touch, and 2^-105 for the
+    // doubles' products by b^2/2
+    const double drop = ( ((ab * ab) * ab) * (1.01 / 6.0) ) +
+                        (1.0 / 83076749736557242056487941267521536.0);
+    const double ang  = (34.0 * u2) * s.high;
+    const double ops  = ( (10.0 * u2) *
+                          ( ((acc + ats) + (atc + ass)) + (asn + acs) ) ) +
+                        (1.0 / 40564819207303340847894502572032.0);
+    const double ec   = ( ((rel * ((acs + (asn * ab)) + (acs * h2))) + drop) +
+                          (ang + ops) ) * up40;
+    const double es   = ( ((rel * ((asn + (acs * ab)) + (asn * h2))) + drop) +
+                          (ang + ops) ) * up40;
+    struct dj_internal_math_stumpff_base1_dbl result =
+        { { { 0.0, 0.0 }, 0.0 }, { { 0.0, 0.0 }, 0.0 },
+          { { 0.0, 0.0 }, 0.0 } };
+    struct dj_internal_math_stumpff_bounded_dbl om = { { 0.0, 0.0 }, 0.0 };
+
+    result.c0.value = cc;
+    result.c0.err   = ec;
+
+    // c1 = sin s / s: the sine's error over s, s's own 32 u^2, the
+    // quotient's 38 u^2
+    result.c1.value = d_math_dd_div(ss, s);
+    result.c1.err   =
+        ( ((es + ((34.0 * u2) * ass)) / s.high) +
+          ((40.0 * u2) * ((result.c1.value.high < 0.0)
+                          ? -result.c1.value.high
+                          : result.c1.value.high)) ) * up40;
+
+    // 1 - cos s; where cos s >= 0 as A^2 / B, A = sin s, B = 1 + cos s >= 1:
+    // |A^2/B - a^2/b| <= (2|A| + eA) eA / B + (|A| + eA)^2 eB / (B (B - eB)),
+    // and the square's, the sum's and the quotient's 48 u^2, taken as 60
+    if (cc.high >= 0.0)
+    {
+        const struct dj_math_dd bb = d_math_dd_add_d(cc, 1.0);
+        const double aa  = ass * up50;
+        const double blo = bb.high / up50;
+        const double eb  = ec;
+
+        om.value = d_math_dd_div(d_math_dd_mul(ss, ss), bb);
+        om.err   = ( ( (((2.0 * aa) + es) * es) / blo ) +
+                     ( (((aa + es) * (aa + es)) * eb) / (blo * (blo - eb)) ) +
+                     ((60.0 * u2) * om.value.high) ) * up40;
+    }
+    else
+    {
+        om.value = d_math_dd_sub(one, cc);
+        om.err   = (ec + ((4.0 * u2) * om.value.high)) * up40;
+    }
+
+    // c2 = (1 - cos s) / z, the quotient's 12 u^2
+    result.c2.value = d_math_dd_div_d(om.value, _z);
+    result.c2.err   = ( (om.err / _z) +
+                        ((13.0 * u2) * result.c2.value.high) ) * up50;
+
+    return result;
+}
+
+// 4.5    The hyperbola, where -2^18 <= z <= -4
+//------------------------------------------------------------------------------
+// s = sqrt(-z) as a pair, 2 <= s < 512; e^s.high by exp's second phase's
+// pair, within 2^-101.2 of it over 2^e, relatively 2^-101 as that pair is at
+// least 0.99 (S609), scaled by 2^e exactly; e^s = e^s.high (1 + b + b^2/2),
+// b = s.low, |b| <= 2^-45, the terms past them below 2^-136; e^-s its
+// reciprocal. Each relatively: the angle's 34 u^2 s, the pair's 2^-101, the
+// operations' 14 u^2; the reciprocal's 38 u^2 more. c0 = (e^s + e^-s)/2 and
+// sinh s = (e^s - e^-s)/2, the difference within 1.04 of the larger relative
+// error as e^2s >= e^4; c1 = sinh s / s, s's 32 u^2 and the quotient's 38
+// u^2 more; c2 = (1 - c0)/z, with no cancellation, c0 >= cosh 2.
+
+// d_internal_math_stumpff_hyperbola1_dbl
+//   c0, c1 and c2 of _z and their bounds, -2^18 <= _z <= -4.
+D_MATH_FN_KERNEL struct dj_internal_math_stumpff_base1_dbl
+d_internal_math_stumpff_hyperbola1_dbl(
+    double _z
+)
+{
+    // u^2 = 2^-106; 1 + 2^-40
+    const double u2   = (1.0 / 81129638414606681695789005144064.0);
+    const double up40 = 1.0 + (1.0 / 1099511627776.0);
+    const struct dj_math_dd one = { 1.0, 0.0 };
+    const struct dj_math_dd s   = d_math_dd_sqrt(d_math_dd_of(-_z));
+    const struct dj_internal_math_exp_arg_dbl a =
+        d_internal_math_exp_arg_of_dbl(s.high);
+    const struct dj_math_dd y   = d_internal_math_exp_pair2_dbl(a);
+    const double p2  = d_internal_math_exp_pow2_dbl(a.e);
+    const struct dj_math_dd ey  = { y.high * p2, y.low * p2 };
+    const double b   = s.low;
+    const struct dj_math_dd g   = d_math_dd_fast_two_sum(b, (b * b) * 0.5);
+    const struct dj_math_dd ep  = d_math_dd_add(ey, d_math_dd_mul(ey, g));
+    const struct dj_math_dd em  = d_math_dd_div(one, ep);
+    const struct dj_math_dd sum = d_math_dd_add(ep, em);
+    const struct dj_math_dd dif = d_math_dd_sub(ep, em);
+    const struct dj_math_dd ch  = { sum.high * 0.5, sum.low * 0.5 };
+    const struct dj_math_dd sh  = { dif.high * 0.5, dif.low * 0.5 };
+    // e^s's relative error: 2^-101, 34 u^2 s (1.01), 2^-136, 14 u^2; e^-s's
+    // 1.01 of it and 39 u^2
+    const double rp  = ( (1.0 / 2535301200456458802993406410752.0) +
+                         (((34.0 * u2) * s.high) * 1.01) ) +
+                       ( (1.0 / 87112285931760246646623899502532662132736.0) +
+                         (14.0 * u2) );
+    const double rm  = (rp * 1.01) + (39.0 * u2);
+    const double rmax = (rm > rp) ? rm : rp;
+    struct dj_internal_math_stumpff_base1_dbl result =
+        { { { 0.0, 0.0 }, 0.0 }, { { 0.0, 0.0 }, 0.0 },
+          { { 0.0, 0.0 }, 0.0 } };
+
+    result.c0.value = ch;
+    result.c0.err   = ((rmax + (4.0 * u2)) * ch.high) * up40;
+    result.c1.value = d_math_dd_div(sh, s);
+    result.c1.err   = ( ( ((rmax * 1.04) + (4.0 * u2)) + (74.0 * u2) ) *
+                        result.c1.value.high ) * up40;
+    result.c2.value = d_math_dd_div_d(d_math_dd_sub(one, ch), _z);
+    result.c2.err   = ( ((result.c0.err + ((4.0 * u2) * (ch.high - 1.0))) /
+                         -_z) +
+                        ((13.0 * u2) * result.c2.value.high) ) * up40;
+
+    return result;
+}
+
+// 4.6    The first phase of c_k, and of c_0 to c_(n-1)
+//------------------------------------------------------------------------------
+// From c_(k-2), c_k = (1/(k-2)! - c_(k-2)) / z: the difference's 3 u^2 and
+// the coefficient's u^2, over |z|, and the quotient's 12 u^2, each taken
+// with a margin. The batch below 4 takes the two highest it needs by the
+// series and the rest by the step down, c_k = 1/k! - z c_(k+2) (S610).
+
+// d_internal_math_stumpff_down_dbl
+//   c_k = 1/k! - _z c_(k+2) from _c, c_(k+2), and its bound, 0 <= _k <= 5,
+// |_z| < 4: _c's error times |z|, the product's and the sum's 3 u^2 of their
+// values and the constant's u^2, each taken as 4 u^2 of a high part.
+D_MATH_FN struct dj_internal_math_stumpff_bounded_dbl
+d_internal_math_stumpff_down_dbl(
+    struct dj_internal_math_stumpff_bounded_dbl _c,
+    int                                         _k,
+    double                                      _z
+)
+{
+    // u^2 = 2^-106
+    const double u2 = (1.0 / 81129638414606681695789005144064.0);
+    const double az = (_z < 0.0) ? -_z : _z;
+    const struct dj_math_dd a = d_internal_math_stumpff_inverse_factorial_dbl(
+                                    _k);
+    const struct dj_math_dd m = d_math_dd_mul_d(_c.value, -_z);
+    struct dj_internal_math_stumpff_bounded_dbl result = { { 0.0, 0.0 }, 0.0 };
+
+    result.value = d_math_dd_add(a, m);
+    result.err   =
+        ( ( (_c.err * az) +
+            ((4.0 * u2) * ((m.high < 0.0) ? -m.high : m.high)) ) +
+          ( (u2 * a.high) +
+            ((4.0 * u2) * ((result.value.high < 0.0) ? -result.value.high
+                                                     : result.value.high)) ) ) *
+        (1.0 + (1.0 / 1125899906842624.0));
+
+    return result;
+}
+
+// d_internal_math_stumpff_up_dbl
+//   c_k from _c, c_(k-2), and its bound, 2 <= _k <= 7, |_z| >= 4.
+D_MATH_FN struct dj_internal_math_stumpff_bounded_dbl
+d_internal_math_stumpff_up_dbl(
+    struct dj_internal_math_stumpff_bounded_dbl _c,
+    int                                         _k,
+    double                                      _z
+)
+{
+    // u^2 = 2^-106
+    const double u2 = (1.0 / 81129638414606681695789005144064.0);
+    const double az = (_z < 0.0) ? -_z : _z;
+    const struct dj_math_dd a = d_internal_math_stumpff_inverse_factorial_dbl(
+                                    _k - 2);
+    const struct dj_math_dd d = d_math_dd_sub(a, _c.value);
+    struct dj_internal_math_stumpff_bounded_dbl result = { { 0.0, 0.0 }, 0.0 };
+
+    result.value = d_math_dd_div_d(d, _z);
+    result.err   =
+        ( ( ((_c.err + (u2 * a.high)) +
+             ((4.0 * u2) * ((d.high < 0.0) ? -d.high : d.high))) / az ) +
+          ((13.0 * u2) * ((result.value.high < 0.0) ? -result.value.high
+                                                    : result.value.high)) ) *
+        (1.0 + (1.0 / 1125899906842624.0));
+
+    return result;
+}
+
+// d_internal_math_stumpff_in_range1_dbl
+//   whether the first phase computes at _z: |z| < 4, 4 <= z < 2^52, or
+// -2^18 <= z <= -4.
+D_MATH_FN bool
+d_internal_math_stumpff_in_range1_dbl(
+    double _z
+)
+{
+    return (_z < 4503599627370496.0) && (_z >= -262144.0);
+}
+
+// d_internal_math_stumpff_base_of1_dbl
+//   c0, c1 and c2 of _z and their bounds, |_z| >= 4, in the first phase's
+// range.
+D_MATH_FN struct dj_internal_math_stumpff_base1_dbl
+d_internal_math_stumpff_base_of1_dbl(
+    double _z
+)
+{
+    return (_z > 0.0) ? d_internal_math_stumpff_circle1_dbl(_z)
+                      : d_internal_math_stumpff_hyperbola1_dbl(_z);
+}
+
+// d_internal_math_stumpff_one1_dbl
+//   whether the first phase decides c_k(_z), and then the value in *_out;
+// _z finite, 0 <= _k <= 7.
+D_MATH_FN_KERNEL bool
+d_internal_math_stumpff_one1_dbl(
+    int     _k,
+    double  _z,
+    double* _out
+)
+{
+    struct dj_internal_math_stumpff_base1_dbl  base =
+        { { { 0.0, 0.0 }, 0.0 }, { { 0.0, 0.0 }, 0.0 },
+          { { 0.0, 0.0 }, 0.0 } };
+    struct dj_internal_math_stumpff_bounded_dbl c = { { 0.0, 0.0 }, 0.0 };
+    int k = 0;
+
+    if (!d_internal_math_stumpff_in_range1_dbl(_z))
+    {
+        return false;
+    }
+
+    if ( (_z < 4.0) && (_z > -4.0) )
+    {
+        return d_internal_math_stumpff_decide_dbl(
+                   d_internal_math_stumpff_series1_dbl(_k, _z), _out);
+    }
+
+    base = d_internal_math_stumpff_base_of1_dbl(_z);
+    c    = (_k % 2 == 0) ? ((_k == 0) ? base.c0 : base.c2)
+                         : base.c1;
+
+    // up from c2 or c1 by twos
+    for (k = (_k % 2 == 0) ? 4 : 3; k <= _k; k += 2)
+    {
+        c = d_internal_math_stumpff_up_dbl(c, k, _z);
+    }
+
+    return d_internal_math_stumpff_decide_dbl(c, _out);
+}
+
+// d_internal_math_stumpff_each1_dbl
+//   the first phase of c_0(_z) to c_(n-1)(_z), _count from 1 to 8, _z
+// finite: each value it decides in _c[k], and a bit 2^k set for it.
+D_MATH_FN_KERNEL int
+d_internal_math_stumpff_each1_dbl(
+    double  _z,
+    int     _count,
+    double* _c
+)
+{
+    struct dj_internal_math_stumpff_bounded_dbl c[8] =
+        { { { 0.0, 0.0 }, 0.0 } };
+    int decided = 0;
+    int k       = 0;
+
+    if (!d_internal_math_stumpff_in_range1_dbl(_z))
+    {
+        return 0;
+    }
+
+    if ( (_z < 4.0) && (_z > -4.0) )
+    {
+        // the two highest by the series, then down
+        for (k = _count - 1; (k >= 0) && (k >= _count - 2); --k)
+        {
+            c[k] = d_internal_math_stumpff_series1_dbl(k, _z);
+        }
+
+        for (k = _count - 3; k >= 0; --k)
+        {
+            c[k] = d_internal_math_stumpff_down_dbl(c[k + 2], k, _z);
+        }
+    }
+    else
+    {
+        const struct dj_internal_math_stumpff_base1_dbl base =
+            d_internal_math_stumpff_base_of1_dbl(_z);
+
+        c[0] = base.c0;
+        c[1] = base.c1;
+        c[2] = base.c2;
+
+        for (k = 3; k < _count; ++k)
+        {
+            c[k] = d_internal_math_stumpff_up_dbl(c[k - 2], k, _z);
+        }
+    }
+
+    for (k = 0; k < _count; ++k)
+    {
+        if (d_internal_math_stumpff_decide_dbl(c[k], &_c[k]))
+        {
+            decided |= (1 << k);
+        }
+    }
+
+    return decided;
+}
+#endif  // !D_MATH_DBL_EVAL_WIDE
+
+
+//==============================================================================
+// 5.  THE STUMPFF FUNCTIONS
 //==============================================================================
 // c_k(z) = the sum over j of (-z)^j / (k + 2 j)!, c0(z) = cos sqrt z and
 // c1(z) = sin sqrt z / sqrt z for z > 0, cosh and sinh of sqrt(-z) for z <
 // 0, c_k(z) = 1/k! - z c_(k+2)(z): the functions of Kepler's problem in
-// universal variables, for 0 <= k <= 7. Each is computed in the big float
-// and rounded once.
+// universal variables, for 0 <= k <= 7. Each is first computed by the first
+// phase (section 4), and where it does not decide in the big float and
+// rounded once.
 
-// 4.1    The series, where |z| < 4
+// 5.1    The series, where |z| < 4
 //------------------------------------------------------------------------------
 // The terms from 1/k!, each the last times -z and divided by (k + 2 j + 1)
 // (k + 2 j + 2), the positive and the negative summed apart, until a term
@@ -683,7 +1373,7 @@ d_internal_math_stumpff_series_dbl(
     return d_internal_math_big_sub_dbl(plus, minus);
 }
 
-// 4.2    The closed forms, where |z| >= 4
+// 5.2    The closed forms, where |z| >= 4
 //------------------------------------------------------------------------------
 
 // d_internal_math_stumpff_base_of_dbl
@@ -766,7 +1456,7 @@ d_internal_math_stumpff_closed_dbl(
     return d;
 }
 
-// 4.3    stumpff and stumpff_each
+// 5.3    stumpff and stumpff_each
 //------------------------------------------------------------------------------
 // NaN gives NaN, and so does a k outside [0, 7]; c_k(0) = 1/k!; c_k(-inf)
 // = +inf, and so for z < -1100^2, where every c_k overflows; c0(+inf) is
@@ -808,11 +1498,12 @@ d_internal_math_stumpff_special_dbl(
 
 // d_math_stumpff_dbl
 //   c_k(_z), the Stumpff function, for 0 <= _k <= 7, correctly rounded where
-// the computation's bound decides (proofs/stumpff_bounds.py): before its one
-// rounding the value lies within 2^-210 of itself, or, for c0, c1 and c2
-// where z >= 4, within 2^-216 of itself over |cos s|, |sin s| or 1 - cos s,
-// s = sqrt z; at c0's zero below 4, 2^-192. See section 4.3 for the special
-// values.
+// the computation's bound decides: the first phase's, where it decides
+// (section 4), and the big float's elsewhere (proofs/stumpff_bounds.py):
+// before its one rounding the value lies within 2^-210 of itself, or, for
+// c0, c1 and c2 where z >= 4, within 2^-216 of itself over |cos s|, |sin s|
+// or 1 - cos s, s = sqrt z; at c0's zero below 4, 2^-192. See section 5.3
+// for the special values.
 D_MATH_FN double
 d_math_stumpff_dbl(
     int    _k,
@@ -827,6 +1518,13 @@ d_math_stumpff_dbl(
     {
         return value;
     }
+
+#if !D_MATH_DBL_EVAL_WIDE
+    if (d_internal_math_stumpff_one1_dbl(_k, _z, &value))
+    {
+        return value;
+    }
+#endif  // !D_MATH_DBL_EVAL_WIDE
 
     if ( (_z < 4.0) && (_z > -4.0) )
     {
@@ -846,7 +1544,8 @@ d_math_stumpff_dbl(
 
 // d_math_stumpff_each_dbl
 //   c_0(_z) to c_(_count - 1)(_z) in _c[0] to _c[_count - 1], each as
-// stumpff gives it, from one square root and one reduction; the count
+// stumpff gives it, from one square root and one reduction: the first
+// phase's, and the big float's for each value it does not decide; the count
 // written, 0 where _count is outside [1, 8].
 D_MATH_FN int
 d_math_stumpff_each_dbl(
@@ -855,7 +1554,8 @@ d_math_stumpff_each_dbl(
     double* _c
 )
 {
-    int k = 0;
+    int decided = 0;
+    int k       = 0;
 
     D_MATH_DBL_REFUSE(_z);
 
@@ -874,12 +1574,24 @@ d_math_stumpff_each_dbl(
         return _count;
     }
 
+#if !D_MATH_DBL_EVAL_WIDE
+    decided = d_internal_math_stumpff_each1_dbl(_z, _count, _c);
+
+    if (decided == ((1 << _count) - 1))
+    {
+        return _count;
+    }
+#endif  // !D_MATH_DBL_EVAL_WIDE
+
     if ( (_z < 4.0) && (_z > -4.0) )
     {
         for (k = 0; k < _count; ++k)
         {
-            _c[k] = d_internal_math_big_round_dbl(
-                        d_internal_math_stumpff_series_dbl(k, _z));
+            if ((decided & (1 << k)) == 0)
+            {
+                _c[k] = d_internal_math_big_round_dbl(
+                            d_internal_math_stumpff_series_dbl(k, _z));
+            }
         }
 
         return _count;
@@ -892,8 +1604,11 @@ d_math_stumpff_each_dbl(
 
         for (k = 0; k < _count; ++k)
         {
-            _c[k] = d_internal_math_big_round_dbl(
-                        d_internal_math_stumpff_closed_dbl(base, k));
+            if ((decided & (1 << k)) == 0)
+            {
+                _c[k] = d_internal_math_big_round_dbl(
+                            d_internal_math_stumpff_closed_dbl(base, k));
+            }
         }
     }
 #else

@@ -2335,6 +2335,33 @@ main, for the first window after the interfaces' freeze (S605). That
 math's generated headers take the tree's new empty lines and banner
 tags, its decisions 101 and 102, by the generator is proposed
 (S606).</p>
+<p><strong>The Stumpff functions' first phase.</strong> Chunk 81 (S607
+to S612), as S579 proposed; the owner's rulings of 2026.12.11 at 05:12
+accepted chunk 80's decisions, each as recommended, S606 with his note
+that the tree-wide passes' owners fix their script, or the headers,
+where they can. Each value of <code>d_math_stumpff_dbl</code> and
+<code>d_math_stumpff_each_dbl</code> is now computed first in pairs of
+doubles, a bound on its error carried beside it operation by operation,
+and rounded where both ends of the bound round alike; the big float of
+chunk 77 computes the rest, so every result is the bits it was (S607).
+The series below 4 by Horner's rule in pairs; on the circle, from 4 to
+2^52, the cosine and sine of s = sqrt z by the sine's own first phase, 1
+- cos s as sin^2 s / (1 + cos s) where cos s &gt;= 0, so that c2 keeps
+its accuracy near each zero (S608); on the hyperbola, from -2^18 to -4,
+e^s by exp's second phase's pair, now a function of its own, exp's bits
+the same (S609). The batch takes its two highest values by the series
+and steps down to the rest below 4, steps up from c0, c1 and c2 beyond,
+and leaves the big float only the values not decided (S610). The first
+phase decides every value but some 4 in 100,000; the rest lie near a
+zero of c0, c1 or c2, within the bound of a midpoint, or past its
+ranges. A value takes about 1,550 instructions on the circle and the
+hyperbola where it took some 450,000 and 410,000, and 1,935 on the
+series where it took 200,835; a batch of eight about 2,260 on the circle
+where it took 559,691. A proof script derives each constant and checks
+each error term in exact rationals, and the header is checked against
+its own big float at millions of values, alone and in the batch (S611).
+Cut on chunk 80's tip, for the window after the interfaces' freeze
+(S612).</p>
 <p><strong>Decimal text.</strong> <code>decimal.h</code> reads a decimal
 number of any length as the nearest <code>float</code>,
 <code>double</code> or <code>long double</code>, ties to even, whatever
@@ -2399,7 +2426,8 @@ is unordered with everything, as a NaN is.</p>
     power.h            cbrt, pow, hypot
     hyperbolic.h       sinh, cosh, tanh, asinh, acosh, atanh
     stumpff.h          the double Stumpff functions c0 to c7, correctly
-                       rounded where the bound decides (chunk 77)
+                       rounded where the bound decides (chunk 77), first
+                       in pairs of doubles (chunk 81)
     self_test.h        the double family&#39;s start-up self-test
     exponential/       exponential.h (umbrella): exp, log, exp2, log2,
                        log10, log1p, expm1; its kernels and its families&#39;
@@ -3008,6 +3036,12 @@ and 170 to 180, 161 (S589) as A; nothing done before the handoff</td>
 <td>the lane goes on ("Let's continue on with djinterp-math"): chunk 80,
 the fixed point faster (S568)</td>
 </tr>
+<tr class="odd">
+<td>2026.12.11</td>
+<td>chunk 80's decisions as recommended (05:12): 181 to 185, 185 (S606)
+with his note that the passes' owners fix their script, or the headers,
+where they can; chunk 81, the Stumpff functions' first phase (S579)</td>
+</tr>
 </tbody>
 </table>
 <hr />
@@ -3081,10 +3115,10 @@ chunk 77's after chunk 76's (S580), and chunk 78's after chunk 77's
 (S590), and chunk 79's after chunk 78's (S592). Chunk 74 landed in his
 main on 2026.12.05 (<code>a5e57bc2</code>) and chunks 75 to 79 on
 2026.12.09 (<code>e755cb99</code>), each as cut; chunk 80's goes over
-his main of 2026.12.10, <code>ccf716e0</code> (S605). From 2026.11.18
-the lane's notes and deliveries go out once a day. From 2026.11.26 the
-module's documents are HTML pages in
-<code>docs/djinterp/modules/math/cpp/</code>, as the owner's rule on
+his main of 2026.12.10, <code>ccf716e0</code> (S605), and chunk 81's
+after chunk 80's (S612). From 2026.11.18 the lane's notes and deliveries
+go out once a day. From 2026.11.26 the module's documents are HTML pages
+in <code>docs/djinterp/modules/math/cpp/</code>, as the owner's rule on
 file kinds has them; the lane keeps their Markdown with its records and
 writes each page from it by pandoc and the tree's hyphen pass, as his
 conversion did, the pages of his main coming out byte for byte

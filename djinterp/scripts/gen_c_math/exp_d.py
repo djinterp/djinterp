@@ -519,14 +519,15 @@ d_internal_math_exp_phase1_dbl(
     return d_internal_math_exp_decide_dbl(one.high, one.low, one.err, _a.e);
 }
 
-// d_internal_math_exp_phase2_dbl
-//   exp(x) from _a in pairs of doubles: r = rH + rL exactly; e^rH - 1 by the
-// polynomial rH + rH^2/2 + rH^3 P(rH), P of degree 6 (Sollya's), within
+// d_internal_math_exp_pair2_dbl
+//   exp(x) 2^-e from _a in pairs of doubles: r = rH + rL exactly; e^rH - 1 by
+// the polynomial rH + rH^2/2 + rH^3 P(rH), P of degree 6 (Sollya's), within
 // 2^-110.3, its tail in doubles and its first coefficients as pairs; then
-// rL (1 + E) and T (1 + E). Within 2^-101.2 of exp(x), absolutely, the
-// result below 2.01 (proofs/exp_phase2.g): tested against 2^-100.
-D_MATH_FN struct dj_internal_math_exp_result_dbl
-d_internal_math_exp_phase2_dbl(
+// rL (1 + E) and T (1 + E). Within 2^-101.2 of exp(x) 2^-e, absolutely, the
+// result in [0.99, 2.01] (proofs/exp_phase2.g): tested against 2^-100. The
+// second phase rounds it; stumpff.h's first phase takes it as it is (S607).
+D_MATH_FN struct dj_math_dd
+d_internal_math_exp_pair2_dbl(
     struct dj_internal_math_exp_arg_dbl _a
 )
 {
@@ -558,7 +559,19 @@ d_internal_math_exp_phase2_dbl(
         d_math_dd_add_d(d_math_dd_mul(d_math_dd_two_product(rh, rh), q), rh);
     // + rL (1 + E), then T (1 + E)
     const struct dj_math_dd e2 = d_math_dd_add_d(e, r.low + (r.low * e.high));
-    const struct dj_math_dd y  = d_math_dd_add(t, d_math_dd_mul(t, e2));
+
+    return d_math_dd_add(t, d_math_dd_mul(t, e2));
+}
+
+// d_internal_math_exp_phase2_dbl
+//   exp(x) from _a in pairs of doubles, exp_pair2's pair rounded where its
+// bound, 2^-100 of it, allows.
+D_MATH_FN struct dj_internal_math_exp_result_dbl
+d_internal_math_exp_phase2_dbl(
+    struct dj_internal_math_exp_arg_dbl _a
+)
+{
+    const struct dj_math_dd y = d_internal_math_exp_pair2_dbl(_a);
 
     return d_internal_math_exp_decide_dbl(y.high, y.low,
                                       1.0 / 1267650600228229401496703205376.0,

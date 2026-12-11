@@ -259,7 +259,8 @@ SPLIT_DATE = "2026.11.28"
 # a split header revised since SPLIT_DATE: its own date
 SPLIT_REVISED = {}
 # a part revised since PART_DATE: its own date
-PART_REVISED = {"fixed_point.h": "2026.12.10", "reduction.h": "2026.12.10"}
+PART_REVISED = {"fixed_point.h": "2026.12.10", "reduction.h": "2026.12.10",
+                "exponential_dbl.h": "2026.12.11"}
 
 
 def strip_c_comments(text):

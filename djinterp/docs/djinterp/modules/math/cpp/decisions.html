@@ -165,15 +165,15 @@
   </style>
 </head>
 <body>
-<h1 id="djinterp-math-the-lanes-decisions-s1-to-s606">djinterp math: the
-lane's decisions, S1 to S606</h1>
+<h1 id="djinterp-math-the-lanes-decisions-s1-to-s612">djinterp math: the
+lane's decisions, S1 to S612</h1>
 <p>Every decision the math lane has taken, in the words of the record
 that took it, with the alternative it set aside. The numbers run across
 the lane's records from S1 (slice 3, 2026.10.08); each record's section
 of decisions is here as its README has it, its own first lines among it.
 A decision was the lane's to take within the owner's rulings, and stands
 once his next word on its delivery, his "continue", has accepted it: S1
-to S601 stand, his own rulings of 2026.10.27 on complex numbers and
+to S606 stand, his own rulings of 2026.10.27 on complex numbers and
 quaternions, S265 to S278, the design of steps 22 to 24, and his choice
 of 2026.11.07, S383, among them. His rulings of 2026.11.03 and
 2026.11.04 on the flagged decisions are in the reviews they rule, each
@@ -273,11 +273,15 @@ largest headers split, which stand by his rulings of 2026.12.05 at
 phase faster after the interfaces' freeze; chunk 74 is on his main since
 2026.12.05 (<code>a5e57bc2</code>) and chunks 75 to 79 since 2026.12.09
 (<code>e755cb99</code>), as cut. S602 to S606 are chunk 80's, the fixed
-point faster, as S568 proposed, its bits the same, open. His word of
-2026.11.14 on the language's names, which kept them flat in
-<code>djinterp::math</code>, is S397's. Where a later decision changes
-an earlier one, the later one says so; the earlier one stays here as it
-was taken.</p>
+point faster, as S568 proposed, its bits the same, which stand by his
+rulings of 2026.12.11 at 05:12, each as recommended, S606 as A, with his
+note that the tree-wide passes' owners fix their script, or the headers,
+where they can. S607 to S612 are chunk 81's, the Stumpff functions'
+first phase in pairs of doubles, as S579 proposed, their bits the same,
+open. His word of 2026.11.14 on the language's names, which kept them
+flat in <code>djinterp::math</code>, is S397's. Where a later decision
+changes an earlier one, the later one says so; the earlier one stays
+here as it was taken.</p>
 <p>A decision names files and functions as they were when it was taken.
 Chunk 79 put the C core's headers in nine submodules' folders and gave
 the family files <code>_dbl</code> and <code>_ldbl</code> (S591, S594):
@@ -322,7 +326,7 @@ review recommends, judged on accuracy and functionality, the best
 solution rather than the cheapest. A review ends "Taken" where the path
 taken is the one it recommends, or "Ruled" where the owner ruled it; it
 ends in a flag where the path taken is not the one it recommends, or has
-a significant drawback. The 29 flagged decisions, the outstanding ones,
+a significant drawback. The 28 flagged decisions, the outstanding ones,
 come first, in ten groups by what they concern, the most urgent first in
 each (section 1); then every decision, by record (section 2).</p>
 <p>The questions put to the owner before the S numbers began, M0 to M3,
@@ -332,14 +336,14 @@ the notes that followed it; his rulings on them are the roadmap's
 principles and items (<code>roadmap.html</code>). From chunk 34 on, each
 chunk's delivery brings this file, its own decisions added at the end.
 This file is made by
-<code>_handoffs/math98_chunk80_2026.12.10/tools/decisions_c80.py</code>.</p>
+<code>_handoffs/math98_chunk81_2026.12.11/tools/decisions_c81.py</code>.</p>
 <h2 id="1-outstanding-decisions">1. Outstanding decisions</h2>
-<p>The 29 flagged decisions: those whose review recommends what is not
+<p>The 28 flagged decisions: those whose review recommends what is not
 yet done, or names a significant drawback of what was. Each gives when
 it is due, by the roadmap's steps, its flag and its review's
 recommendation; the decision itself and its whole review are in its
 record's part of section 2. The groups and the steps are
-<code>decisions_outstanding_c80.md</code>'s, in chunk 80's record.</p>
+<code>decisions_outstanding_c81.md</code>'s, in chunk 81's record.</p>
 <h3 id="11-the-expression-language">1.1 The expression language</h3>
 <ul>
 <li>S190. When: before step 25 (4a): decided on 2026.11.06 with lane F,
@@ -518,31 +522,29 @@ S527); each group done with its step. Recommended: the plan, in its
 order. The double tangent done in chunk 78 (S581 to S588); the fixed
 point's carries and 2/pi's limbs in chunk 80 (S602, S603), as S568
 proposed, the fifth group's 32-bit limbs not taken.</li>
-<li>S579. When: accepted 2026.12.05 (07:27), A: the Stumpff functions'
-first phase in pairs of doubles, the same bits, a chunk of its own after
-the interfaces' freeze of 2026.12.11 and before the features' of
-2026.12.18, with S589. A proposal, for the owner. Recommended: as
-proposed, after the interfaces' freeze and before the features' of
-2026.12.18, with S568. Ruled 2026.12.05 (07:27): A, a chunk of its own,
-after the interfaces' freeze.</li>
 <li>S589. When: accepted 2026.12.05 (18:57), A: the first phase on
 [-pi/4, pi/4] cheaper for the double sine, cosine and tangent, the same
 bits, after the interfaces' freeze of 2026.12.11 and before the
-features' of 2026.12.18, with S579. A proposal, accepted; for a window
-after the interfaces' freeze, before the features'. Recommended: as
-proposed, after the interfaces' freeze and before the features' of
-2026.12.18, with S568 and S579. Ruled 2026.12.05 (18:57): A, after the
-interfaces' freeze, with S568 and S579.</li>
+features' of 2026.12.18; S579's done in chunk 81. A proposal, accepted;
+for a window after the interfaces' freeze, before the features'.
+Recommended: as proposed, after the interfaces' freeze and before the
+features' of 2026.12.18, with S568 and S579. Ruled 2026.12.05 (18:57):
+A, after the interfaces' freeze, with S568 and S579.</li>
 </ul>
 <h3 id="17-the-generator-and-the-trees-passes">1.7 The generator and the
 tree's passes</h3>
 <ul>
-<li>S606. When: a proposal: math's generated headers take the tree's
-decisions 101 (empty lines) and 102 (the banner tags) by the generator,
-in math's own zip before the last commit of the window that lands them;
-with 101 and 102, Monday 2026.12.14 at 09:00. A proposal, for the owner,
-with the tree's decisions 101 and 102 on Monday 2026.12.14. Recommended:
-as proposed, once the owner rules 101 and 102.</li>
+<li>S606. When: accepted 2026.12.11 (05:12), A: math's generated headers
+take the tree's decisions 101 (empty lines) and 102 (the banner tags) by
+the generator, in math's own zip before the last commit of the window
+that lands them, once their rules are final, unless the passes take
+those headers themselves, as the owner's note asks where it can be. A
+proposal, accepted; the generator's part waits on 101's and 102's final
+rules and on whether the passes take math's generated headers
+themselves. Recommended: as proposed, once the owner rules 101 and 102.
+Ruled 2026.12.11 (05:12): A, as recommended, with his note that the
+tree-wide passes' owners fix their script, or the headers, where they
+can.</li>
 </ul>
 <h3 id="18-the-reduction-and-the-wraps">1.8 The reduction and the
 wraps</h3>
@@ -16938,7 +16940,10 @@ and its bounds to prove, and its tests, in a window of their own. The
 alternatives: in this chunk; left. Recommended: as proposed, after the
 interfaces' freeze and before the features' of 2026.12.18, with S568.
 Ruled 2026.12.05 (07:27): A, a chunk of its own, after the interfaces'
-freeze. <strong>Flag:</strong> a proposal, for the owner.</p>
+freeze. Done in chunk 81 (S607 to S611): every value first in pairs of
+doubles with its bound, the same bits, the big float for the values near
+a zero or a midpoint and past the ranges; some 290 times fewer
+instructions a value on the circle and 100 on the series.</p>
 </blockquote>
 <p><strong>S580. The delivery: chunk 77's zip, cut on chunk 76's tip,
 over the owner's main <code>a3be66d2</code> with chunks 74's, 75's and
@@ -17616,7 +17621,8 @@ and three million pairs show; against, none: the narrowest
 summed in registers, no gain; a row's products first, a gain under clang
 alone; 32-bit limbs, a quarter of the products, but a 64-bit integer,
 which ISO strict C++98 at -m32 lacks, and every user rewritten.
-Recommended: as taken. Taken.</p>
+Recommended: as taken. Taken. Ruled 2026.12.11 (05:12): A, as
+recommended.</p>
 </blockquote>
 <p><strong>S603. 2/pi's first 1,280 bits are 80 limbs of 16 bits,
 <code>D_INTERNAL_MATH_TWO_OVER_PI_LIMBS_DBL</code>, read by
@@ -17650,7 +17656,8 @@ against, a table of 160 bytes in each C translation unit that reaches
 it. The alternatives: exp's digits as limbs too, some 3 percent of a
 rare phase; the window read at once, about as fast, the contract
 changed. Recommended: as taken, exp's digits with the next step that
-touches its third phase. Taken.</p>
+touches its third phase. Taken. Ruled 2026.12.11 (05:12): A, as
+recommended.</p>
 </blockquote>
 <p><strong>S604. How the chunk proves itself: one program,
 <code>tools/fixed_bench_c80.c</code>, built on the tree before the chunk
@@ -17691,7 +17698,8 @@ millions of each path's, and the speed counted in instructions, which
 the machine's clock does not move; against, the full tier run over the
 four harnesses that test the fixed point, not over every harness. The
 alternative: the full tier over every harness, hours over the same text.
-Recommended: as taken. Taken.</p>
+Recommended: as taken. Taken. Ruled 2026.12.11 (05:12): A, as
+recommended.</p>
 </blockquote>
 <p><strong>S605. The delivery: chunk 80's zip, cut on the owner's main
 <code>ccf716e0</code>, which holds chunks 74 to 79 as cut, for the first
@@ -17710,7 +17718,7 @@ in the freeze's own window, against S568's acceptance.</li>
 accepted for, on main as it stands, no base to name, no interface or
 path changed after the freeze; against, none. The alternative: Friday's
 window, before the freeze, against the acceptance. Recommended: as
-taken. Taken.</p>
+taken. Taken. Ruled 2026.12.11 (05:12): A, as recommended.</p>
 </blockquote>
 <p><strong>S606. A proposal, for the owner with the tree's decisions 101
 (empty lines) and 102 (the banner tags without their language), each due
@@ -17742,8 +17750,228 @@ window's last commit laid in order, and the rules' final form waiting on
 the owner's rulings of 101 and 102. The alternatives: the passes over
 math's files, <code>--check</code> failing until math's next zip; the
 generator running the passes' scripts. Recommended: as proposed, once
-the owner rules 101 and 102. <strong>Flag:</strong> a proposal, for the
-owner, with the tree's decisions 101 and 102 on Monday 2026.12.14.</p>
+the owner rules 101 and 102. Ruled 2026.12.11 (05:12): A, as
+recommended, with his note that the tree-wide passes' owners fix their
+script, or the headers, where they can. <strong>Flag:</strong> a
+proposal, accepted; the generator's part waits on 101's and 102's final
+rules and on whether the passes take math's generated headers
+themselves.</p>
+</blockquote>
+<h3 id="s607-to-s612-chunk-81-20261211">S607 to S612: chunk 81,
+2026.12.11</h3>
+<p>The record:
+<code>_handoffs/math98_chunk81_2026.12.11/README.md</code>.</p>
+<p>Chunk 81's decisions, S607 to S612: the Stumpff functions' first
+phase in pairs of doubles, their bits the same, as S579 proposed and the
+owner ruled on 2026.12.05 at 07:27, A, a chunk of its own for the window
+after the interfaces' freeze of 2026.12.11 and before the features' of
+2026.12.18. His rulings of 2026.12.11 at 05:12, each of chunk 80's five
+decisions as recommended, accept S602 to S606, S606 as A with his note
+that the tree-wide passes' owners fix their script, or the headers,
+where they can; they are recorded here, in the reviews. The chunk is cut
+on chunk 80's tip, which his main does not hold yet. Nothing here rests
+on a decision still open.</p>
+<p><strong>S607. The Stumpff functions' first phase, as S579 proposed:
+each value is computed first in pairs of doubles (<code>dd.h</code>), a
+bound on its distance from the exact value carried beside it operation
+by operation, and rounded where both ends of the bound round alike;
+elsewhere the big float computes it as before, so every result is the
+bits chunk 77's gave. Its ranges: |z| &lt; 4 by the series, 4 &lt;= z
+&lt; 2^52 by the cosine and sine of s = sqrt z, and -2^18 &lt;= z &lt;=
+-4 by e^s; past them the big float alone. It is <code>stumpff.h</code>'s
+new section 4, written by the generator's new module
+<code>stumpff_first.py</code>; <code>d_math_stumpff_dbl</code> and
+<code>d_math_stumpff_each_dbl</code> try it first, except where double
+is evaluated wider than double, where they refuse to compile as
+before.</strong> The series: J + 1 terms by Horner's rule in pairs, J
+12, 15 and 19 for |z| below 1/4, 1 and 4, the tail at most 2^-112; its
+ratios 1/(n (n + 1)) and the first terms 1/k! are pairs read from one
+table of 104 doubles. The circle: s by <code>dd.h</code>'s square root;
+s.high reduced as the sine's first phase reduces it, and its sine and
+cosine by that phase's pairs, within 2^-67.28 (chunk 71's proof); then
+s.low by the angle's sum to its second order; c1 = sin s / s, c2 = (1 -
+cos s)/z (S608), and c_k from c_(k-2) by (1/(k-2)! - c_(k-2))/z. The
+hyperbola: e^s.high by exp's second phase's pair (S609), times 2^e, then
+s.low to its second order, and e^-s its reciprocal. The rounding test:
+the bound, raised by 2^-103 of the high part for the roundings of its
+own ends, at most 2^-60 of it, and its two ends rounding alike. At
+500,000 random arguments a range, eight values each (S611), the first
+phase decides every value on the series and the hyperbola, and on the
+circle all but 198 of 4,000,000 from 4 to 64 and 146 to 2^52, some 4 in
+100,000 (<code>raw/check_500k_s12.txt</code>); the values left are those
+near a zero of c0, c1 or c2, where the bound is too large beside the
+value, and those within the bound of a rounding midpoint. Instructions a
+value, by gcc 13 at -O2: on the circle 1,549 where it took 452,078, 292
+times fewer; on the hyperbola 1,557 where it took 414,249, 266 times; on
+the series 1,935 where it took 200,835, 104 times
+(<code>raw/count_before.txt</code>,
+<code>raw/count_after.txt</code>).</p>
+<ul>
+<li>Alternative: a first try in a big float of 128 bits: no bound to
+carry by hand, but a few times faster, not a few hundred.</li>
+<li>Alternative: the first phase for every finite z: past 2^52, s.low is
+no longer small beside the angle and needs its own sine and cosine;
+below -2^18, toward overflow, e^s and its scaling need the care the big
+float already takes; arguments few reach.</li>
+<li>Alternative: a first phase in doubles alone: a bound of a few units
+in the last place, wider than the rounding it must decide, which decides
+almost nothing.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the C library's kind of time for
+nearly every value, a few hundred times fewer instructions, every result
+the big float's bits, which S579 asked; each constant derived and each
+error term checked by a script, and the header checked against its big
+float at millions of values. Against: some 700 lines of generated
+header, and a bound carried by hand through each operation, which a
+change to the phase must carry again. The alternatives: a big float of
+128 bits first, a few times faster, not a few hundred; the first phase
+for every finite z, past where its forms hold, for arguments few reach;
+doubles alone, whose bound of a few units in the last place decides
+almost nothing. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S608. On the circle, 1 - cos s, which c2 = (1 - cos s)/z
+takes, is computed as sin^2 s / (1 + cos s) where cos s &gt;= 0, and as
+1 - cos s where cos s &lt; 0.</strong> Near s = 2 pi n, 1 - cos s
+cancels: its error is the cosine's, about 2^-67, while its value falls
+toward 0. The quotient keeps the sine's relative error, so c2 decides
+there as anywhere. With 1 - cos s alone the prototype left c2 undecided
+at about 4 in 100 arguments from 4 to 64; with the quotient, c2 is
+decided as often as c0 and c1. Its bound comes from those of the sine
+and of 1 + cos s, |A^2/B - a^2/b| &lt;= (2|A| + eA) eA / B</p>
+<ul>
+<li>(|A| + eA)^2 eB / (B (B - eB)), with the square's, the sum's and the
+quotient's 60 u^2.</li>
+</ul>
+<ul>
+<li>Alternative: 2 sin^2(s/2), as the big float has it: a second
+reduction, of s/2, and its pairs, where the quotient reuses the sine
+already computed.</li>
+<li>Alternative: 1 - cos s throughout: c2 left to the big float near
+each s = 2 pi n, some 4 arguments in 100.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, c2 decided near each s = 2 pi n
+as anywhere, at the cost of a square and a quotient. Against: none of
+note. The alternatives: 2 sin^2(s/2), a second reduction and its pairs;
+1 - cos s alone, c2 left to the big float at some 4 in 100 arguments of
+the near circle. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S609. Exp's second phase's pair is a function of its own,
+<code>d_internal_math_exp_pair2_dbl</code>, which returns the pair
+within 2^-101.2 of exp(x) 2^-e, absolutely, in [0.99, 2.01];
+<code>d_internal_math_exp_phase2_dbl</code> rounds it as before, and the
+hyperbola takes it as it is.</strong> The same expressions in the same
+order, so the same bits: exp's second phase's decision and value, and
+<code>d_math_exp_dbl</code>, hash alike before the change and after at
+3,000,000 arguments (<code>tools/exp_hash_c81.c</code>).
+<code>stumpff.h</code> now includes
+<code>exponential/exponential_dbl.h</code>, within its own submodule,
+<code>real</code>, as S591's order allows; <code>split.py</code> dates
+the part 2026.12.11.</p>
+<ul>
+<li>Alternative: the hyperbola's own e^s in pairs: a second exponential
+to prove, for the same work.</li>
+<li>Alternative: exp's whole second phase, rounded: a double, within
+2^-53, too coarse for a bound of 2^-100.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the hyperbola on exp's proven
+pair, no second exponential to prove; exp's bits shown the same.
+Against: <code>stumpff.h</code> now includes
+<code>exponential_dbl.h</code>, within its submodule. The alternatives:
+an exponential of the hyperbola's own; exp's rounded result, too coarse.
+Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S610. The batch, <code>d_math_stumpff_each_dbl</code>: where
+|z| &lt; 4 its first phase takes the two highest values asked for by the
+series and steps down to the rest by c_k = 1/k! - z c_(k+2), whose error
+grows at most |z| times a step; where |z| &gt;= 4 it takes c0, c1 and c2
+from one square root and one reduction, or one exponential, and steps
+up. It returns where every value is decided, and the big float computes
+only the values left, each as <code>d_math_stumpff_dbl</code>
+would.</strong> The batch and the singles give the same bits, each value
+either decided, so correctly rounded, or the big float's; checked at
+every argument of S611's checks. Eight values on the series in 4,685
+instructions, where eight singles take 15,480 and chunk 80's batch took
+1,606,567; on the circle in 2,259, where eight singles take 12,393 and
+chunk 80's batch took 559,691.</p>
+<ul>
+<li>Alternative: each value by its own series: 3.3 times the batch's
+work on the series.</li>
+<li>Alternative: up from c0 and c1 where |z| &lt; 4: the step up divides
+by z and cancels as z nears 0, where the step down multiplies by
+it.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the batch a third of eight
+singles' work on the series and a fifth on the closed forms, the big
+float only for the values left, the bits the singles'. Against: the step
+down's error growing by |z| a step, which leaves the values a little
+wider bounds than the series gives. The alternatives: each value by its
+own series, 3.3 times the work; up from c0 and c1, which cancels near 0.
+Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S611. How the chunk proves itself:
+<code>proofs/stumpff_phase1.py</code> derives each constant of section 4
+and checks each error term against <code>dd.h</code>'s bounds in exact
+rationals, and the series' tail by mpmath at 400 bits;
+<code>tools/check_c81.c</code> checks the header itself against its own
+big float at 500,000 random arguments in each of six ranges, at as many
+on the ranges' edges and the zeros of c0, c1 and c2, and as many past
+the ranges: each value the first phase decides, alone and in the batch,
+is the big float's, bit for bit, the pair lies within its bound of the
+big float's value, and <code>d_math_stumpff_dbl</code> and
+<code>d_math_stumpff_each_dbl</code>, for eight values and for a count
+drawn from 1 to 8, give the big float's bits. <code>t_stumpff.c</code>
+checks the same at 1,000 random arguments, that the first phase decides
+at least 99.5% of the values, and that it decides nothing past its
+ranges.</strong> The generator's <code>--check</code> holds; the smoke
+tier passes, 169 of 169, each with chunk 80's count of checks but
+<code>t_stumpff</code>, 1,003 more; the full tier over
+<code>t_stumpff</code>, <code>t_exponential</code> and
+<code>t_circular</code>, 48 of 48, and the fused tier over them, 18 of
+18, the builds of <code>t_exponential</code> and <code>t_circular</code>
+each with chunk 80's count; every header compiles alone, and each
+include keeps the submodules' order.</p>
+<ul>
+<li>Alternative: the bound proven by a tool such as Gappa: a second
+language for some thirty inequalities, each a line here.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, every constant derived and every
+term checked in exact rationals, the header's own values checked against
+its big float at millions of values, alone and in the batch, and a check
+of the shares in the tests, so that a phase which stopped deciding would
+fail. Against: the proof a script of inequalities, not a machine-checked
+one. The alternative: Gappa, a second language for some thirty one-line
+inequalities. Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S612. The delivery: chunk 81's zip, cut on chunk 80's tip,
+which the owner's main does not hold yet, for the window after the
+interfaces' freeze of 2026.12.11 and before the features' of 2026.12.18,
+as S579 was ruled. No interface changes: the public names, signatures
+and results are as they were, and section 4's names are internal. The
+window lays chunk 80's zip first, and chunk 81's base is main with it
+laid over:
+<code>--base-of math98_chunk81_2026.12.11.zip=ccf716e09+math98_chunk80_2026.12.10.zip</code>.</strong>
+Its files: <code>stumpff.h</code> and <code>exponential_dbl.h</code>,
+the generator's modules (<code>stumpff_first.py</code> new;
+<code>stumpff.py</code>, <code>exp_d.py</code>, <code>split.py</code>
+and <code>banner_sections.py</code>), <code>t_stumpff.c</code>, and the
+module's three pages.</p>
+<ul>
+<li>Alternative: waiting for chunk 80 to land first: days of the window
+lost, and nothing gained; the two zips share <code>exp_d.py</code>,
+<code>split.py</code> and the pages, and <code>--base-of</code> keeps
+their order.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the first phase in the window
+S579 was ruled for, on chunk 80's tip, no interface changed after the
+freeze; against, a zip that needs chunk 80's before it. The alternative:
+waiting for chunk 80 to land, days of the window lost. Recommended: as
+taken. Taken.</p>
 </blockquote>
 </body>
 </html>

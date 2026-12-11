@@ -18,6 +18,10 @@
 *     which a correct rounding keeps: c_k(z) at most 1/k! for z > 0 and at
 *     least it for z < 0, |c0| and |c1| at most 1 for z > 0, and c_k not
 *     below 0 for k >= 2;
+*   - the first phase in pairs of doubles (chunk 81, S607): at 1,000 random
+*     arguments over its ranges, each value it decides, alone and in the
+*     batch, the big float's value rounded, bit for bit, and its share of
+*     the values at least 99.5%; past its ranges it decides nothing;
 *   - the specials: NaN and a k outside [0, 7] give NaN, a zero gives 1/k!,
 *     -inf and z below -1210000 give +inf, +inf gives NaN for c0 and +0 for
 *     the rest; stumpff_each with n outside [1, 8] returns 0 and writes
@@ -40,7 +44,7 @@
 * path:      /tests/djinterp/modules/math/c/real/t_stumpff.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.05
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 // std
 #include <float.h>   // DBL_MAX, DBL_EPSILON
@@ -311,6 +315,143 @@ d_tests_random(
     return;
 }
 
+// d_tests_big
+//   c_k(_z) by the big float alone, rounded once: the value the first phase
+// must give where it decides.
+static double
+d_tests_big(
+    int    _k,
+    double _z
+)
+{
+    if ( (_z < 4.0) && (_z > -4.0) )
+    {
+        return d_internal_math_big_round_dbl(
+                   d_internal_math_stumpff_series_dbl(_k, _z));
+    }
+
+    return d_internal_math_big_round_dbl(
+               d_internal_math_stumpff_closed_dbl(
+                   d_internal_math_stumpff_base_of_dbl(_z), _k));
+}
+
+// d_tests_first_phase
+//   _count random arguments, a quarter over each of (-4, 4), the tiny, [4,
+// 2^52) and [-2^18, -4], the last two by binades: each value the first
+// phase decides, alone (one1) and in the batch of eight (each1), the big
+// float's value rounded, bit for bit, and the share each decides at least
+// 99.5%; then the ranges' ends, where past them it decides nothing.
+static void
+d_tests_first_phase(
+    long _count
+)
+{
+    long   values  = 0;
+    long   singles = 0;
+    long   batches = 0;
+    long   i       = 0;
+    int    k       = 0;
+
+    for (i = 0; i < _count; ++i)
+    {
+        const int    range = (int)(i % 4);
+        const double u     = d_tests_unit();
+        double       z     = 0.0;
+        double       out[8];
+        bool         same  = true;
+        int          mask  = 0;
+
+        switch (range)
+        {
+            case 0:
+                z = (8.0 * u) - 4.0;
+                break;
+            case 1:
+                z = ldexp(1.0 + d_tests_unit(), -1 - (int)floor(1069.0 * u));
+                z = ((i % 8) == 1) ? z : -z;
+                break;
+            case 2:
+                z = ldexp(1.0 + d_tests_unit(), 2 + (int)floor(50.0 * u));
+                break;
+            default:
+                z = -ldexp(1.0 + d_tests_unit(), 2 + (int)floor(16.0 * u));
+                break;
+        }
+
+        mask = d_internal_math_stumpff_each1_dbl(z, 8, out);
+
+        for (k = 0; k < 8; ++k)
+        {
+            const double big = d_tests_big(k, z);
+            double       one = 0.0;
+
+            ++values;
+
+            if (d_internal_math_stumpff_one1_dbl(k, z, &one))
+            {
+                ++singles;
+                same = same && d_tests_same_dbl(one, big);
+            }
+
+            if ((mask & (1 << k)) != 0)
+            {
+                ++batches;
+                same = same && d_tests_same_dbl(out[k], big);
+            }
+        }
+
+        D_TESTS_EXPECT(same, "the first phase's values the big float's, "
+                             "alone and in the batch", z);
+    }
+
+    D_TESTS_EXPECT((double)singles >= (0.995 * (double)values),
+                   "the first phase alone decides 99.5% of the values",
+                   (double)singles / (double)values);
+    D_TESTS_EXPECT((double)batches >= (0.995 * (double)values),
+                   "the batch's first phase decides 99.5% of the values",
+                   (double)batches / (double)values);
+
+    {
+        // the last arguments in its ranges, and the first past them
+        const double inside[4]  = { 4503599627370495.0, -262144.0,
+                                    3.9999999999999996, -4.0 };
+        const double outside[3] = { 4503599627370496.0,
+                                    -262144.00000000006, 1.0e300 };
+        double       out[8];
+        double       one = 0.0;
+        bool         ends = true;
+        int          j    = 0;
+
+        for (j = 0; j < 4; ++j)
+        {
+            ends = ends &&
+                   (d_internal_math_stumpff_each1_dbl(inside[j], 8, out) != 0);
+        }
+
+        for (j = 0; j < 3; ++j)
+        {
+            ends = ends &&
+                   (d_internal_math_stumpff_each1_dbl(outside[j], 8, out) == 0);
+
+            for (k = 0; k < 8; ++k)
+            {
+                ends = ends &&
+                       !d_internal_math_stumpff_one1_dbl(k, outside[j], &one);
+            }
+        }
+
+        D_TESTS_EXPECT(ends, "the first phase computes up to its ranges' "
+                             "ends and decides nothing past them", 0);
+    }
+
+    printf("first phase: %ld values at %ld random arguments; %.4f decided "
+           "alone, %.4f in the batch\n", values, _count,
+           (double)singles / (double)values,
+           (double)batches / (double)values);
+
+    return;
+}
+
 // d_tests_specials
 //   NaN, the infinities, the zeros, a k outside [0, 7], z below -1210000,
 // and stumpff_each's counts outside [1, 8].
@@ -487,6 +628,7 @@ main(void)
 #if !D_MATH_DBL_EVAL_WIDE
     d_tests_refs();
     d_tests_random(4000L);
+    d_tests_first_phase(1000L);
     d_tests_specials();
 #if ( defined(__cplusplus) &&                                                 \
       (__cplusplus >= 201402L) )
