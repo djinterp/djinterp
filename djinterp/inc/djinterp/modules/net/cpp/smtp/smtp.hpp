@@ -168,7 +168,7 @@ NS_END  // internal
 //==============================================================================
 // 1.  VOCABULARY
 //==============================================================================
-// The kernel's vocabulary in C++ dress. Every enumerator is the kernel's own
+// the kernel's vocabulary in C++ dress. Every enumerator is the kernel's own
 // value, so crossing between the two is a cast, never a table. Each
 // enumeration is scoped in a struct at every level (decision 3.4): the type
 // of an error is DError::value.
@@ -381,11 +381,23 @@ struct DSendReport;
 // for each payload at every level, and from C++11 the alias template DResult<T>
 // as well, which names the same types.
 typedef ::re_std::expected<smtp::DReply, DFailure> DReplyResult;
-typedef ::re_std::expected<DSendReport, DFailure>  DReportResult;
+
+// DReportResult
+//   type: a send's report, or the failure that prevented the send.
+typedef ::re_std::expected<DSendReport, DFailure> DReportResult;
+
+// DPortResult
+//   type: the port a server listens on, or the failure that prevented it.
 typedef ::re_std::expected<unsigned int, DFailure> DPortResult;
-typedef ::re_std::expected<void, DFailure>         DVoidResult;
+
+// DVoidResult
+//   type: success, or the failure that prevented it.
+typedef ::re_std::expected<void, DFailure> DVoidResult;
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
+// DResult
+//   type: a Type, or the failure that prevented it; from C++11, the alias
+// template the four names above spell for their payloads.
 template<typename Type>
 using DResult = ::re_std::expected<Type, DFailure>;
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -812,7 +824,7 @@ send(
 //==============================================================================
 // 3.  SERVER
 //==============================================================================
-// The kernel's server engine behind a listener and a thread per session.
+// the kernel's server engine behind a listener and a thread per session.
 
 // 3.1    Options and handlers
 //------------------------------------------------------------------------------

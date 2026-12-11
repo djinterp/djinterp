@@ -110,7 +110,7 @@ NS_NET
 //==============================================================================
 // 1.  VOCABULARY
 //==============================================================================
-// The C URL vocabulary under C++ names. Each enumerator is defined as its C
+// the C URL vocabulary under C++ names. Each enumerator is defined as its C
 // counterpart, so the two cannot disagree.
 
 // 1.1    Enumerations
@@ -487,7 +487,7 @@ NS_END  // internal
 //==============================================================================
 // 2.  THE URL
 //==============================================================================
-// An owning URI reference, and the results of calls that may refuse one.
+// an owning URI reference, and the results of calls that may refuse one.
 
 // 2.1    The class
 //------------------------------------------------------------------------------
@@ -501,6 +501,8 @@ struct DUrlResult;
 class DUrl
 {
 public:
+    // view_type
+    //   type: a view into the url's own text, as its accessors return.
     typedef ::re_std::string_view view_type;
 
     DUrl()
@@ -751,9 +753,6 @@ public:
     DUrlResult normalized() const;
 
 private:
-    std::string  m_text;
-    ::dj_net_url m_parts;
-
     // m_parse - parses the text in place; used only on text known to parse
     void m_parse() D_NOEXCEPT
     {
@@ -808,6 +807,9 @@ private:
 
         return;
     }
+
+    std::string  m_text;
+    ::dj_net_url m_parts;
 };
 
 // 2.2    Results
@@ -818,10 +820,6 @@ private:
 // the first character refused. On failure the url is the empty reference.
 struct DUrlResult
 {
-    DUrl             value;
-    DUrlError::value error;
-    std::size_t      position;
-
     DUrlResult()
         : value(),
           error(DUrlError::none),
@@ -833,6 +831,10 @@ struct DUrlResult
     {
         return (error == DUrlError::none);
     }
+
+    DUrl             value;
+    DUrlError::value error;
+    std::size_t      position;
 };
 
 // 2.2.2
@@ -840,9 +842,6 @@ struct DUrlResult
 //   struct: text a call produced, or why it refused its input.
 struct DUrlTextResult
 {
-    std::string      text;
-    DUrlError::value error;
-
     DUrlTextResult()
         : text(),
           error(DUrlError::none)
@@ -853,13 +852,16 @@ struct DUrlTextResult
     {
         return (error == DUrlError::none);
     }
+
+    std::string      text;
+    DUrlError::value error;
 };
 
 
 //==============================================================================
 // 3.  OPERATIONS
 //==============================================================================
-// Each a thin call into the C foundation.
+// each a thin call into the C foundation.
 
 // 3.1    Parsing
 //------------------------------------------------------------------------------
@@ -1055,7 +1057,7 @@ url_endpoint(
 //==============================================================================
 // 4.  SCHEMES, QUERIES AND URL PARTS
 //==============================================================================
-// Schemes by name, percent-encoding and query strings over std::string, and
+// schemes by name, percent-encoding and query strings over std::string, and
 // an absolute URL split into its parts.
 
 // 4.1    Schemes
@@ -1406,14 +1408,6 @@ parse_query(
 // `port` is 0 when the URL carried no explicit port.
 struct DUrlParts
 {
-    std::string scheme;
-    std::string userinfo;
-    std::string host;
-    DPortType   port;
-    std::string path;
-    std::string query;
-    std::string fragment;
-
     DUrlParts()
         : scheme(),
           userinfo(),
@@ -1423,6 +1417,14 @@ struct DUrlParts
           query(),
           fragment()
     {}
+
+    std::string scheme;
+    std::string userinfo;
+    std::string host;
+    DPortType   port;
+    std::string path;
+    std::string query;
+    std::string fragment;
 };
 
 NS_INTERNAL

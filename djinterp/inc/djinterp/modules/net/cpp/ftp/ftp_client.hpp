@@ -129,7 +129,7 @@ namespace ftp
 //==============================================================================
 // 1.  VOCABULARY
 //==============================================================================
-// Each enumeration is scoped in a struct at every level (decision 3.4): the
+// each enumeration is scoped in a struct at every level (decision 3.4): the
 // enumerators are spelled type::enumerator, the type is type::value, and
 // each value is its C counterpart's.
 

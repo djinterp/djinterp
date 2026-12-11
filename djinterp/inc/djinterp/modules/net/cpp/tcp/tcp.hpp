@@ -100,14 +100,6 @@ NS_NET
 // replaced tcp.hpp's defaults; the backlog comes from cfg_tcp.h.
 struct DSocketOptions
 {
-    bool no_delay;            // set TCP_NODELAY, disabling Nagle
-    bool reuse_address;       // set SO_REUSEADDR on listeners
-    bool reuse_port;          // set SO_REUSEPORT on listeners, where it exists
-    long connect_timeout_ms;  // per address tried; 0 waits as the system does
-    long io_timeout_ms;       // per read and write of a connection opened or
-                              // accepted; 0: no limit
-    int  listen_backlog;      // listen()'s backlog
-
     DSocketOptions()
         : no_delay(false),
           reuse_address(true),
@@ -116,6 +108,14 @@ struct DSocketOptions
           io_timeout_ms(0),
           listen_backlog(D_INTERNAL_TCP_LISTEN_BACKLOG)
     {}
+
+    bool no_delay;            // set TCP_NODELAY, disabling Nagle
+    bool reuse_address;       // set SO_REUSEADDR on listeners
+    bool reuse_port;          // set SO_REUSEPORT on listeners, where it exists
+    long connect_timeout_ms;  // per address tried; 0 waits as the system does
+    long io_timeout_ms;       // per read and write of a connection opened or
+                              // accepted; 0: no limit
+    int  listen_backlog;      // listen()'s backlog
 };
 
 NS_INTERNAL
@@ -171,6 +171,8 @@ NS_END  // internal
 class DSocketConnection : public DConnection
 {
 public:
+    // native_handle_type
+    //   type: the socket's native handle, as native_handle() returns it.
     typedef DSocketNativeHandle native_handle_type;
 
     // a closed connection, for connect and accept to open in place
@@ -473,6 +475,9 @@ private:
 class DTcpAcceptor
 {
 public:
+    // native_handle_type
+    //   type: the listening socket's native handle, as native_handle()
+    // returns it.
     typedef DSocketNativeHandle native_handle_type;
 
     DTcpAcceptor()
@@ -661,7 +666,7 @@ private:
 //==============================================================================
 // 4.  NATIVE HELPERS
 //==============================================================================
-// The replaced tcp.hpp's internal helpers that its consumers call:
+// the replaced tcp.hpp's internal helpers that its consumers call:
 // reactor.hpp maps errno and prepares the sockets it accepts itself, as the
 // replaced tls.hpp mapped errno. Each now forwards to tcp.h, so the mapping
 // and the preparation exist once.

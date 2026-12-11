@@ -118,7 +118,7 @@ NS_NET
 //==============================================================================
 // 1.  VOCABULARY
 //==============================================================================
-// The C vocabulary under C++ names. Each enumerator is defined as its C
+// the C vocabulary under C++ names. Each enumerator is defined as its C
 // counterpart, so the two cannot disagree.
 
 // 1.1    Enumerations
@@ -467,7 +467,7 @@ NS_END  // http_media
 //==============================================================================
 // 3.  OPERATIONS
 //==============================================================================
-// Each a thin call into the C foundation.
+// each a thin call into the C foundation.
 
 // 3.1    Methods
 //------------------------------------------------------------------------------
@@ -782,7 +782,7 @@ http_error_to_net(
 //==============================================================================
 // 4.  MESSAGES
 //==============================================================================
-// Transport errors; names and classes of methods, versions and status codes;
+// transport errors; names and classes of methods, versions and status codes;
 // header lists; and the neutral request and response a client sends and
 // receives.
 
@@ -1280,12 +1280,6 @@ set_header(
 // own native calls; higher layers populate it without knowing the backend.
 struct DRequest
 {
-    net::DHttpMethod::value  method;
-    std::string              url;
-    DHeaderList              headers;
-    std::string              body;
-    net::DHttpVersion::value preferred_version;
-
     DRequest()
         : method(net::DHttpMethod::get),
           url(),
@@ -1321,6 +1315,12 @@ struct DRequest
                             _name,
                             _fallback);
     }
+
+    net::DHttpMethod::value  method;
+    std::string              url;
+    DHeaderList              headers;
+    std::string              body;
+    net::DHttpVersion::value preferred_version;
 };
 
 // 4.4.3
@@ -1332,12 +1332,6 @@ struct DRequest
 // neutral terms.
 struct DResponse
 {
-    int                    status;
-    DHttpVersion::value    version;
-    DHeaderList            headers;
-    std::string            body;
-    DTransportError::value error;
-
     DResponse()
         : status(0),
           version(DHttpVersion::unknown),
@@ -1374,6 +1368,12 @@ struct DResponse
                             _name,
                             _fallback);
     }
+
+    int                    status;
+    DHttpVersion::value    version;
+    DHeaderList            headers;
+    std::string            body;
+    DTransportError::value error;
 };
 
 NS_END  // net

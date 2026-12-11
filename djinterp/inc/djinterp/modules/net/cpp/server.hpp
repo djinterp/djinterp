@@ -114,13 +114,6 @@ D_NAMESPACE(http)
 // at most 64 connections served at once, and an identifying Server header.
 struct DServerOptions
 {
-    bool        keep_alive;
-    std::size_t max_header_bytes;
-    std::size_t max_body_bytes;
-    int         max_requests_per_connection;
-    std::size_t max_connections;
-    std::string server_name;
-
     DServerOptions()
         : keep_alive(true),
           max_header_bytes(64u * 1024u),
@@ -129,6 +122,13 @@ struct DServerOptions
           max_connections(64u),
           server_name("djinterp-http/1.0")
     {}
+
+    bool        keep_alive;
+    std::size_t max_header_bytes;
+    std::size_t max_body_bytes;
+    int         max_requests_per_connection;
+    std::size_t max_connections;
+    std::string server_name;
 };
 
 // DRequestHandler
@@ -1146,6 +1146,19 @@ internal::serve_requests(
 template<typename Acceptor = net::DTcpAcceptor>
 class DServer
 {
+private:
+    // DSession
+    //   struct: one connection being served on a thread of its own. The
+    // connection is closed under the server's lock, so stop() never touches
+    // it closed, and deleted by run()'s thread once the session is joined.
+    struct DSession
+    {
+        DServer*          owner;
+        net::DConnection* connection;  // owned
+        dj_thread_t       thread;
+        bool              done;        // under the owner's lock
+    };
+
 public:
     DServer()
         : m_acceptor(),
@@ -1283,18 +1296,6 @@ public:
 private:
     D_DELETED_FN(DServer(const DServer&))
     D_DELETED_FN(DServer& operator=(const DServer&))
-
-    // session
-    //   struct: one connection being served on a thread of its own. The
-    // connection is closed under the server's lock, so stop() never touches
-    // it closed, and deleted by run()'s thread once the session is joined.
-    struct DSession
-    {
-        DServer*          owner;
-        net::DConnection* connection;  // owned
-        dj_thread_t       thread;
-        bool              done;        // under the owner's lock
-    };
 
     // session_main
     //   function: a connection's thread: serves it, closes it, and says so.

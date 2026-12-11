@@ -217,11 +217,6 @@ is_retryable(
 // opt into retries explicitly.
 struct DRetryPolicy
 {
-    unsigned max_attempts;
-    long     initial_delay_ms;
-    double   backoff_multiplier;
-    long     max_delay_ms;
-
     DRetryPolicy()
         : max_attempts(1),
           initial_delay_ms(100),
@@ -240,6 +235,11 @@ struct DRetryPolicy
           backoff_multiplier(_backoff_multiplier),
           max_delay_ms(_max_delay_ms)
     {}
+
+    unsigned max_attempts;
+    long     initial_delay_ms;
+    double   backoff_multiplier;
+    long     max_delay_ms;
 };
 
 NS_INTERNAL

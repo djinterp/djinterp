@@ -346,9 +346,30 @@ NS_END  // internal
 class DReactor
 {
 public:
+    // callback
+    //   type: what a registration runs when its descriptor is ready, given the
+    // descriptor and the events it is ready for.
     typedef re_std::function<void(int,
                                   DEventMask::value)> callback;
 
+private:
+    // DEntry
+    //   struct: a registered descriptor: its callback, the events it wants, and
+    // whether it has been removed while a dispatch was under way.
+    struct DEntry
+    {
+        DEntry()
+            : cb(),
+              interest(DEventMask::none),
+              dead(false)
+        {}
+
+        callback          cb;
+        DEventMask::value interest;
+        bool              dead;
+    };
+
+public:
     DReactor()
         : m_epoll(-1),
           m_wake(-1),
@@ -665,22 +686,6 @@ public:
 private:
     D_DELETED_FN(DReactor(const DReactor&))
     D_DELETED_FN(DReactor& operator=(const DReactor&))
-
-    // DEntry
-    //   struct: a registered descriptor: its callback, the events it wants, and
-    // whether it has been removed while a dispatch was under way.
-    struct DEntry
-    {
-        callback          cb;
-        DEventMask::value interest;
-        bool              dead;
-
-        DEntry()
-            : cb(),
-              interest(DEventMask::none),
-              dead(false)
-        {}
-    };
 
     // stopping, set_flags
     //   function: the run flags, read and written under their lock.
@@ -1135,6 +1140,59 @@ private:
 // thread-safe. Non-copyable, non-movable.
 class DEventServer
 {
+private:
+    // DListenerReady
+    //   struct: the listener's reactor callback, as a function object over the
+    // server.
+    struct DListenerReady
+    {
+        explicit
+        DListenerReady(
+            DEventServer* _server
+        )
+            : server(_server)
+        {}
+
+        void operator()(
+            int               _fd,
+            DEventMask::value _ready
+        ) const
+        {
+            (void)_fd;
+            server->on_listener(_ready);
+
+            return;
+        }
+
+        DEventServer* server;
+    };
+
+    // DConnectionReady
+    //   struct: a connection's reactor callback, as a function object over the
+    // server.
+    struct DConnectionReady
+    {
+        explicit
+        DConnectionReady(
+            DEventServer* _server
+        )
+            : server(_server)
+        {}
+
+        void operator()(
+            int               _fd,
+            DEventMask::value _ready
+        ) const
+        {
+            server->on_connection(_fd,
+                                  _ready);
+
+            return;
+        }
+
+        DEventServer* server;
+    };
+
 public:
     // DCallbacks
     //   struct: the server's three callbacks: on_connect, on_data and on_close.
@@ -1270,58 +1328,6 @@ public:
 private:
     D_DELETED_FN(DEventServer(const DEventServer&))
     D_DELETED_FN(DEventServer& operator=(const DEventServer&))
-
-    // DListenerReady
-    //   struct: the listener's reactor callback, as a function object over the
-    // server.
-    struct DListenerReady
-    {
-        explicit
-        DListenerReady(
-            DEventServer* _server
-        )
-            : server(_server)
-        {}
-
-        void operator()(
-            int               _fd,
-            DEventMask::value _ready
-        ) const
-        {
-            (void)_fd;
-            server->on_listener(_ready);
-
-            return;
-        }
-
-        DEventServer* server;
-    };
-
-    // DConnectionReady
-    //   struct: a connection's reactor callback, as a function object over the
-    // server.
-    struct DConnectionReady
-    {
-        explicit
-        DConnectionReady(
-            DEventServer* _server
-        )
-            : server(_server)
-        {}
-
-        void operator()(
-            int               _fd,
-            DEventMask::value _ready
-        ) const
-        {
-            server->on_connection(_fd,
-                                  _ready);
-
-            return;
-        }
-
-        DEventServer* server;
-    };
 
     // on_listener
     //   function: accepts all pending connections (non-blocking), wraps and

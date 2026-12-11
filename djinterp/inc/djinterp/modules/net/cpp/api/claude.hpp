@@ -765,9 +765,6 @@ to_string(
 // serialized as a JSON string (the API's shorthand for a single text block).
 struct DMessage
 {
-    DRoleType::value role;
-    std::string      content;
-
     DMessage()
         : role(DRoleType::user),
           content()
@@ -780,6 +777,9 @@ struct DMessage
         : role(_role),
           content(_content)
     {}
+
+    DRoleType::value role;
+    std::string      content;
 };
 
 // user_message
@@ -815,16 +815,6 @@ assistant_message(
 // containers).
 struct DMessageRequest
 {
-    std::string              model;
-    std::vector<DMessage>    messages;
-    std::string              system;          // omitted when empty
-    int                      max_tokens;
-    double                   temperature;     // omitted when < 0
-    double                   top_p;           // omitted when < 0
-    int                      top_k;           // omitted when < 0
-    std::vector<std::string> stop_sequences;  // omitted when empty
-    bool                     stream;
-
     DMessageRequest()
         : model(default_model),
           messages(),
@@ -907,6 +897,16 @@ struct DMessageRequest
         return w.str();
     }
 
+    std::string              model;
+    std::vector<DMessage>    messages;
+    std::string              system;          // omitted when empty
+    int                      max_tokens;
+    double                   temperature;     // omitted when < 0
+    double                   top_p;           // omitted when < 0
+    int                      top_k;           // omitted when < 0
+    std::vector<std::string> stop_sequences;  // omitted when empty
+    bool                     stream;
+
 private:
     // write_messages
     //   function: the conversation, as to_json's "messages" array.
@@ -984,8 +984,6 @@ private:
 // body is always available via raw() for full JSON parsing.
 struct DMessageResponse
 {
-    DResponse http;
-
     // ok
     //   function: whether the call both completed transport-cleanly and
     // returned a 2xx status.
@@ -1083,6 +1081,8 @@ struct DMessageResponse
                                            "error",
                                            "message");
     }
+
+    DResponse http;
 };
 
 
@@ -1296,6 +1296,30 @@ private:
 // stream()).
 class DClient
 {
+private:
+    // DSseFeeder
+    //   struct: stream()'s sink: hands each body chunk to the SSE parser.
+    struct DSseFeeder
+    {
+        explicit
+        DSseFeeder(
+            DSseParser* _parser
+        )
+            : parser(_parser)
+        {}
+
+        bool operator()(
+            const char* _data,
+            std::size_t _length
+        ) const
+        {
+            return parser->feed(_data,
+                                _length);
+        }
+
+        DSseParser* parser;
+    };
+
 public:
     explicit
     DClient(
@@ -1453,29 +1477,6 @@ public:
     }
 
 private:
-    // DSseFeeder
-    //   struct: stream()'s sink: hands each body chunk to the SSE parser.
-    struct DSseFeeder
-    {
-        explicit
-        DSseFeeder(
-            DSseParser* _parser
-        )
-            : parser(_parser)
-        {}
-
-        bool operator()(
-            const char* _data,
-            std::size_t _length
-        ) const
-        {
-            return parser->feed(_data,
-                                _length);
-        }
-
-        DSseParser* parser;
-    };
-
     std::string    m_api_key;
     std::string    m_base_url;
     std::string    m_version;

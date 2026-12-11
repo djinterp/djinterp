@@ -196,7 +196,7 @@ to_net(
 
 // 1.2    Records
 //------------------------------------------------------------------------------
-// The C records themselves: plain data, with nothing a wrapper would add.
+// the C records themselves: plain data, with nothing a wrapper would add.
 
 // 1.2.1
 // DAttributes
@@ -428,8 +428,15 @@ namespace internal
 // copied nor moved: hold it where it is made, or on the heap.
 class DClient
 {
-public:
+private:
+    // text_fn
+    //   type: the C form of realpath and readlink.
+    typedef ::dj_sftp_error (*text_fn)(::dj_sftp_client*,
+                                      const char*,
+                                      char*,
+                                      size_t);
 
+public:
     DClient() D_NOEXCEPT
     {
         ::d_sftp_client_init(&m_client);
@@ -1141,12 +1148,6 @@ public:
 private:
     D_DELETED_FN(DClient(const DClient&))
     D_DELETED_FN(DClient& operator=(const DClient&))
-
-    // text_fn - the C form of realpath and readlink
-    typedef ::dj_sftp_error (*text_fn)(::dj_sftp_client*,
-                                      const char*,
-                                      char*,
-                                      size_t);
 
     // text_of - runs a text-producing call into a string, doubling the
     // room from 4 KiB while the answer does not fit, up to 1 MiB

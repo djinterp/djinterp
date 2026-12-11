@@ -82,9 +82,6 @@ checksum(
 // a checksum.
 struct DTally
 {
-    std::size_t   size;
-    unsigned long sum;
-
     DTally()
         : size(0u),
           sum(0u)
@@ -104,6 +101,9 @@ struct DTally
 
         return ftp::DError::none;
     }
+
+    std::size_t   size;
+    unsigned long sum;
 };
 
 // DRefuser

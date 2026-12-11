@@ -235,10 +235,6 @@ tests_sftp_client_failing(void)
 // with the expected ones.
 struct DCompare
 {
-    const std::string* expected;
-    std::size_t        at;
-    bool               same;
-
     explicit
     DCompare(
         const std::string& _expected
@@ -262,16 +258,16 @@ struct DCompare
 
         return sftp::DError::none;
     }
+
+    const std::string* expected;
+    std::size_t        at;
+    bool               same;
 };
 
 // DFinder
 //   struct: a directory walker that looks for one name, and counts the entries.
 struct DFinder
 {
-    const char* wanted;
-    bool        found;
-    int         entries;
-
     explicit
     DFinder(
         const char* _wanted
@@ -294,6 +290,10 @@ struct DFinder
 
         return sftp::DError::none;
     }
+
+    const char* wanted;
+    bool        found;
+    int         entries;
 };
 
 /*

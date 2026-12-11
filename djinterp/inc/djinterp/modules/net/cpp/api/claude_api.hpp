@@ -294,12 +294,6 @@ processing_state_from_string(
 //   struct: the tally of per-request outcomes reported on a batch object.
 struct DRequestCounts
 {
-    long processing;
-    long succeeded;
-    long errored;
-    long canceled;
-    long expired;
-
     DRequestCounts()
         : processing(0),
           succeeded(0),
@@ -315,6 +309,12 @@ struct DRequestCounts
     {
         return processing + succeeded + errored + canceled + expired;
     }
+
+    long processing;
+    long succeeded;
+    long errored;
+    long canceled;
+    long expired;
 };
 
 // result_type
@@ -396,8 +396,6 @@ result_type_from_string(
 // demand from the JSON body. The complete body is available via raw().
 struct DStatus
 {
-    DResponse http;
-
     // ok
     //   function: whether the call completed transport-cleanly with a 2xx
     // status (i.e. the batch object was returned).
@@ -552,6 +550,8 @@ struct DStatus
                                            "error",
                                            "message");
     }
+
+    DResponse http;
 };
 
 
@@ -565,10 +565,6 @@ struct DStatus
 // demand; the full line is available via raw().
 struct DResult
 {
-    std::string        custom_id;
-    result_type::value type;
-    std::string        line;  // the raw JSON for this result
-
     DResult()
         : custom_id(),
           type(result_type::unknown),
@@ -649,6 +645,10 @@ struct DResult
                                            "error",
                                            "message");
     }
+
+    std::string        custom_id;
+    result_type::value type;
+    std::string        line;  // the raw JSON for this result
 };
 
 // parse_results
@@ -729,9 +729,6 @@ find_result(
 // ^[a-zA-Z0-9_-]{1,64}$ (see is_valid_custom_id) and be unique within a batch.
 struct DItem
 {
-    std::string     custom_id;
-    DMessageRequest params;
-
     DItem()
         : custom_id(),
           params()
@@ -744,6 +741,9 @@ struct DItem
         : custom_id(_custom_id),
           params(_params)
     {}
+
+    std::string     custom_id;
+    DMessageRequest params;
 };
 
 // is_valid_custom_id
@@ -856,9 +856,6 @@ build_create_body(
 // batch ends or the server's 24-hour ceiling expires it).
 struct DPollConfig
 {
-    long interval_ms;
-    long max_wait_ms;
-
     DPollConfig()
         : interval_ms(60000),
           max_wait_ms(0)
@@ -871,6 +868,9 @@ struct DPollConfig
         : interval_ms(_interval_ms),
           max_wait_ms(_max_wait_ms)
     {}
+
+    long interval_ms;
+    long max_wait_ms;
 };
 
 // DOutcome

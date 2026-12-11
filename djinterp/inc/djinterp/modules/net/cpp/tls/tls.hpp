@@ -856,6 +856,24 @@ NS_END  // internal
 // Made by adopt, which DTlsConnector and DTlsAcceptor call.
 class DTlsConnection : public DConnection
 {
+private:
+    // DState
+    //   struct: the adapter that shows the session its transport, and the
+    // session; they point into each other, so they never move.
+    struct DState
+    {
+        explicit
+        DState(
+            DConnection& _transport
+        )
+            : adapter(_transport),
+              session()
+        {}
+
+        DCConnectionAdapter adapter;
+        ::dj_tls_session    session;
+    };
+
 public:
     /**
      * @brief Runs TLS over a transport connection, which it adopts.
@@ -1122,23 +1140,6 @@ public:
     }
 
 private:
-    // DState
-    //   struct: the adapter that shows the session its transport, and the
-    // session; they point into each other, so they never move.
-    struct DState
-    {
-        explicit
-        DState(
-            DConnection& _transport
-        )
-            : adapter(_transport),
-              session()
-        {}
-
-        DCConnectionAdapter adapter;
-        ::dj_tls_session    session;
-    };
-
     DTlsConnection(
         DConnection*         _transport,
         DState*              _state,

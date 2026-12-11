@@ -129,7 +129,7 @@ D_NAMESPACE(D_KEYWORD_CURL)
 //==============================================================================
 // 2.  ERRORS
 //==============================================================================
-// The binding's statuses in http.hpp's vocabulary. The categories match one
+// the binding's statuses in http.hpp's vocabulary. The categories match one
 // for one; the two the binding adds have no counterpart in http.hpp and map
 // to the nearest honest one.
 
@@ -196,7 +196,7 @@ to_transport_error(
 //==============================================================================
 // 3.  LIBRARY
 //==============================================================================
-// What the libcurl this program runs with can do, and its global state. All
+// what the libcurl this program runs with can do, and its global state. All
 // of it answers without libcurl: nothing is available, nothing supported.
 
 // 3.1    Features
@@ -474,7 +474,7 @@ struct DOptions
 
 // 4.2    The bridge to C
 //------------------------------------------------------------------------------
-// How a request becomes the binding's records, which borrow from the
+// how a request becomes the binding's records, which borrow from the
 // request, the options, and a field list built beside them, all outliving
 // the transfer; and how the binding's callbacks reach C++ again.
 //
@@ -526,6 +526,17 @@ NS_INTERNAL
     // other std::exception as its what(), anything else as the fact.
     class DCaughtException
     {
+    private:
+        // DKind
+        //   enum: which of the standard kinds was caught, if any.
+        enum DKind
+        {
+            none,
+            out_of_memory,
+            standard,
+            other
+        };
+
     public:
         DCaughtException()
             : m_kind(none),
@@ -552,16 +563,6 @@ NS_INTERNAL
         void rethrow() const;
 
     private:
-        // DKind
-        //   enum: which of the standard kinds was caught, if any.
-        enum DKind
-        {
-            none,
-            out_of_memory,
-            standard,
-            other
-        };
-
         DKind       m_kind;
         std::string m_what;
     };

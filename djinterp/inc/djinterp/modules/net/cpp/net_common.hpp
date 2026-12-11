@@ -134,7 +134,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  NAMESPACE
 //==============================================================================
-// The version macros live in net.h, which every C++ includer reaches through
+// the version macros live in net.h, which every C++ includer reaches through
 // this header.
 
 // 1.1    Keywords
@@ -162,7 +162,7 @@ NS_NET
 //==============================================================================
 // 2.  VOCABULARY
 //==============================================================================
-// The C vocabulary under C++ names. Each enumeration's enumerators are
+// the C vocabulary under C++ names. Each enumeration's enumerators are
 // defined as their C counterparts, so the two cannot disagree.
 
 // 2.1    Scalars and buffers
@@ -403,7 +403,7 @@ from_c(
 //==============================================================================
 // 3.  ENDPOINTS
 //==============================================================================
-// An endpoint owning its host as a std::string. Parsing and formatting go
+// an endpoint owning its host as a std::string. Parsing and formatting go
 // through net.h's span functions, so the C and C++ forms read and write
 // exactly the same text.
 
@@ -601,7 +601,7 @@ to_c(
 //==============================================================================
 // 4.  CONNECTIONS
 //==============================================================================
-// The runtime-polymorphic I/O object, and the two bridges that let a C
+// the runtime-polymorphic I/O object, and the two bridges that let a C
 // connection serve C++ callers and a C++ connection serve C ones.
 
 // 4.1    The connection interface
@@ -1147,7 +1147,7 @@ D_STATIC_ASSERT((std::is_standard_layout<DCConnectionAdapter>::value),
 
 // 5.1    Stream detection
 //------------------------------------------------------------------------------
-// Detecting the four operations takes expression SFINAE, which C++11 brought,
+// detecting the four operations takes expression SFINAE, which C++11 brought,
 // so the trait and the concept exist from C++11 and C++20. Below C++11 the
 // algorithms still take any byte stream; they just cannot check it first.
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -1302,7 +1302,7 @@ NS_END  // internal
 //==============================================================================
 // 6.  STREAM ALGORITHMS
 //==============================================================================
-// Templates over any byte stream: a concrete backend is called directly, and
+// templates over any byte stream: a concrete backend is called directly, and
 // the abstract connection through its virtuals. Each asserts that its stream
 // is one. Scratch space is a stack buffer of D_NET_IO_CHUNK bytes, the size
 // net.h's algorithms use; results go to a caller's buffer.
