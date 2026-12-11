@@ -9,17 +9,19 @@
 * path:      /tests/djinterp/tools/bitwisedom/platform/win32_hresult.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.10.10
+*                                                            revised: 2026.12.07
 *******************************************************************************/
-
-#include <stdint.h>              // uint32_t
-#include <windows.h>             // winerror.h
-#include "win32_hresult.h"       // the example, as bitwisedom-gen wrote it
+// std
+#include <stdint.h>  // uint32_t
+// windows
+#include <windows.h>  // winerror.h
+// bitwisedom
+#include "win32_hresult.h"  // the example, as bitwisedom-gen wrote it
 
 
 // SAME
-//   ours is theirs, compared as the 32 unsigned bits both are: winerror.h's
-//   codes are signed HRESULTs, the example's unsigned.
+//   macro: ours is theirs, compared as the 32 unsigned bits both are:
+// winerror.h's codes are signed HRESULTs, the example's unsigned.
 #define SAME(_ours, _theirs)                                                   \
     _Static_assert((uint32_t)(_ours) == (uint32_t)(_theirs),                   \
                    #_ours " is " #_theirs)

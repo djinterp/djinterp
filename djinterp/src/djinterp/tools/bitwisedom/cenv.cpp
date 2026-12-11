@@ -18,7 +18,7 @@
 * path:      /src/djinterp/tools/bitwisedom/cenv.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.09
-*                                                            revised: 2026.10.10
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include <djinterp/tools/bitwisedom/cenv.hpp>  // corresponding header
 
@@ -964,8 +964,6 @@ trimmed(
  *
  * @param[in,out] _token  the token.
  * @param[in]     _space  whether it has one.
- *
- * gives a token, or takes from it, the space before it.
  */
 void
 set_leading(
@@ -1218,8 +1216,6 @@ public:
      *
      * @param[in] _origin  the token's invocation record.
      * @return their names.
-     *
-     * the invocations a token came out of, innermost first.
      */
     std::vector<std::string> chain_of(
         int _origin
@@ -1278,9 +1274,6 @@ public:
      * @param[in] _problem  the problem.
      * @param[in] _message  the message.
      * @param[in] _where    the token it is about.
-     *
-     * An error, with the chain of invocations the token came out of and its
-     * place in the evaluated text.
      */
     void report(
         DCProblem          _problem,
@@ -1333,8 +1326,6 @@ private:
      *
      * @param[in,out] _work    the work list.
      * @param[in,out] _tokens  the tokens, moved.
-     *
-     * tokens put back on top of the work, first on top.
      */
     static
     void m_push_front(
@@ -2530,8 +2521,6 @@ private:
      * @param[in,out] _operand  the operand, left with no value.
      * @param[in]     _message  the message.
      * @param[in]     _where    the token it is about.
-     *
-     * undefined behaviour met, where the operand is evaluated.
      */
     void m_undefined(
         DOperand&          _operand,
@@ -2559,8 +2548,6 @@ private:
      * @param[in] _problem  the problem.
      * @param[in] _message  the message.
      * @param[in] _where    the token it is about.
-     *
-     * A note, unless the operand is not being evaluated.
      */
     void m_noted(
         DCProblem          _problem,
@@ -5135,8 +5122,6 @@ private:
  *
  * @param[in] _tokens  the tokens.
  * @return the tokens.
- *
- * scanned tokens as the expander's, comments left out.
  */
 std::vector<DXtok>
 as_xtoks(
@@ -5168,8 +5153,6 @@ as_xtoks(
  *
  * @param[in] _tokens  the tokens.
  * @return the text.
- *
- * trimmed, under the name the evaluation's text is shown by.
  */
 std::string
 spelled_x(

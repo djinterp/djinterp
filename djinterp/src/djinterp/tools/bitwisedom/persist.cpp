@@ -13,7 +13,7 @@
 * path:      /src/djinterp/tools/bitwisedom/persist.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include <djinterp/tools/bitwisedom/persist.hpp>  // corresponding header
 
@@ -86,8 +86,6 @@ const DWords PLACES     = { { "bottom", "top", "tree" }, 0 };
  * @param[in] _table  the enumeration's words.
  * @param[in] _value  the value.
  * @return the word.
- *
- * an enumeration's value as its word.
  */
 template<typename Enum>
 DJsonValue
@@ -153,9 +151,6 @@ read_word(
  *
  * @param[in] _value  the value.
  * @return the text.
- *
- * A value of any width as 0x-prefixed hexadecimal text, as long as its highest
- * set bit needs.
  */
 DJsonValue
 hex_value(
@@ -202,8 +197,6 @@ read_hex(
  *
  * @param[in] _colour  the colour.
  * @return the text.
- *
- * A colour as #RRGGBBAA text.
  */
 DJsonValue
 colour_value(
@@ -629,8 +622,6 @@ load_row(
  *
  * @param[in] _line  the spec.
  * @return the object.
- *
- * A line's spec: shown, its colour and its thickness.
  */
 DJsonValue
 save_line(
@@ -664,8 +655,6 @@ save_line(
  * @param[in] _value     the JSON; nullptr for none.
  * @param[in] _fallback  the spec it falls back on.
  * @return the spec.
- *
- * A line's spec, each member it leaves out from the fallback.
  */
 DLineSpec
 load_line(
@@ -1288,8 +1277,6 @@ forget_old_defaults(
  *
  * @param[in]     _value    the JSON; nullptr for none.
  * @param[in,out] _colours  the colour settings.
- *
- * Every colour setting the object has, the rest left as they are.
  */
 void
 load_colours(
@@ -1347,8 +1334,6 @@ load_colours(
  *
  * @param[in] _gen  the settings.
  * @return the object.
- *
- * Every generator setting, by its name, its templates as an array.
  */
 DJsonValue
 save_gen(

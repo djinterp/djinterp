@@ -15,7 +15,7 @@
 * path:      /src/djinterp/tools/bitwisedom/bits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.10.11
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include <djinterp/tools/bitwisedom/bits.hpp>  // corresponding header
 
@@ -2087,9 +2087,6 @@ number_head(
  * @param[in] _digit  its value as a digit; -1 for none.
  * @param[in] _base   the base.
  * @return the words.
- *
- * What a character that is no digit of the base is: no digit at all, or a digit
- * too big for the base.
  */
 std::string
 digit_error(

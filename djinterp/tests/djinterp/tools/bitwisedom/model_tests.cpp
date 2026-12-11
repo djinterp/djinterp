@@ -87,12 +87,12 @@ checked(
  * Its verdict is cleared, the section run, and the verdict returned; DTest
  * has each failed check already, with its file and line.
  */
-template <void (*TSection)()>
+template<void (*Section)()>
 bool
 section()
 {
     g_held = true;
-    TSection();
+    Section();
 
     return g_held;
 }
@@ -113,8 +113,6 @@ section()
  * @param[in] _name  its name.
  * @param[in] _def   its definition.
  * @return the row.
- *
- * a symbol row, for building sheets in the sections below.
  */
 DRow
 symbol(
@@ -135,8 +133,6 @@ symbol(
  * @param[in] _name    its name.
  * @param[in] _prefix  its prefix.
  * @return the row.
- *
- * a group row.
  */
 DRow
 group(
@@ -1050,8 +1046,6 @@ expressions_print()
  * @brief Makes a sheet exercising names, kinds and checks.
  *
  * @return the sheet.
- *
- * a sheet exercising names, kinds and checks.
  */
 DSheet
 small()
@@ -3876,8 +3870,6 @@ colours_and_schemes()
  * @param[in] _order  the order.
  * @param[in] _group  the group's id.
  * @return the names.
- *
- * the local names of a group's rows, in an order of the resolution's.
  */
 std::vector<std::string>
 locals_in(

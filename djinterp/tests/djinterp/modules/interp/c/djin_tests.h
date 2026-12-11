@@ -12,16 +12,20 @@
 * path:      /tests/djinterp/modules/interp/c/djin_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
 1.  THE SET
+    -------
 2.  AS TEXT
+    -------
 3.  THE CALL
+    --------
 4.  THE MODULE
+    ----------
 */
 
 #ifndef DJINTERP_TESTS_INTERP_DJIN_TESTS_H

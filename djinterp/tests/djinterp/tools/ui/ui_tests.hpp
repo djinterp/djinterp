@@ -165,8 +165,6 @@ heatmap_config()
 /**
  * @brief Tests sampling a colour ramp between, at and beyond its stops.
  *
- * @note Sampling a ramp between, at, and beyond its stops.
- *
  * @return whether every check held.
  */
 bool
@@ -176,8 +174,6 @@ tests_colormap_stops();
  * @brief Tests the colormap presets, and the default the rest of the module
  *        relies on.
  *
- * @note The presets, and the default the rest of the module relies on.
- *
  * @return whether every check held.
  */
 bool
@@ -185,8 +181,6 @@ tests_colormap_presets();
 
 /**
  * @brief Tests counting visits by cell and frame.
- *
- * @note Counting visits by cell and frame.
  *
  * @return whether every check held.
  */
@@ -196,8 +190,6 @@ tests_visit_source_counts();
 /**
  * @brief Tests the path at a frame: the caller's, kept between asks.
  *
- * @note The path at a frame comes from the caller, and is kept between asks.
- *
  * @return whether every check held.
  */
 bool
@@ -205,8 +197,6 @@ tests_visit_source_paths();
 
 /**
  * @brief Tests the heatmap lens over a DVisitSource.
- *
- * @note The heatmap lens over a DVisitSource draws the counts as of a frame.
  *
  * @return whether every check held.
  */
@@ -216,8 +206,6 @@ tests_heatmap_on_visits();
 /**
  * @brief Tests picking a field's points and cells, both ways.
  *
- * @note Points and cells map both ways, with row 0 at the bottom.
- *
  * @return whether every check held.
  */
 bool
@@ -225,8 +213,6 @@ tests_field_picking();
 
 /**
  * @brief Tests a labelled field panel's layout.
- *
- * @note A labelled field panel: captions, thinned labels, overlay, hairlines.
  *
  * @return whether every check held.
  */
@@ -236,8 +222,6 @@ tests_field_layout();
 /**
  * @brief Tests exporting draw lists and field panels as SVG.
  *
- * @note Draw lists and field panels as SVG documents.
- *
  * @return whether every check held.
  */
 bool
@@ -246,8 +230,6 @@ tests_svg_export();
 /**
  * @brief Tests a heatmap scene projected through the render3d camera, and
  *        picked back.
- *
- * @note A heatmap scene projected through the render3d camera and picked back.
  *
  * @return whether every check held.
  */

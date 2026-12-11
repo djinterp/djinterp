@@ -12,7 +12,7 @@
 * path:      /src/djinterp/tools/bitwisedom/ops.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.10.11
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include <djinterp/tools/bitwisedom/ops.hpp>  // corresponding header
 
@@ -115,8 +115,6 @@ operable(
  *
  * @param[in] _value  the value.
  * @return the text.
- *
- * a value as 0x-prefixed hexadecimal, for messages and expressions.
  */
 std::string
 hex(
@@ -161,8 +159,6 @@ count_of(
  * @param[in] _operand  the operand.
  * @param[in] _width    the sheet's width.
  * @return the count.
- *
- * an operand as a rotation: its integer, round the width.
  */
 int
 turn_of(
@@ -181,8 +177,6 @@ turn_of(
  * @param[in] _lsb    the lowest bit.
  * @param[in] _width  the width.
  * @return the text.
- *
- * "bit n" or "bits a..b".
  */
 std::string
 span(
@@ -261,8 +255,6 @@ wrapped(
  *
  * @param[in] _row  the resolved row.
  * @return the bits.
- *
- * the bits a resolved field_value's field covers.
  */
 DWide
 field_mask(
@@ -370,9 +362,6 @@ to_literal(
  * @param[in]     _op        the operation.
  * @param[in]     _operand   the operand.
  * @param[in]     _after     its bits after the operation.
- *
- * applies the operation to one definition, keeping its kind where the result
- * still fits it.
  */
 void
 rewrite(
@@ -587,8 +576,6 @@ count_usage(
  *
  * @param[in] _flow  for each bit, the source bit it comes from; -1 for none.
  * @return the bits.
- *
- * The source bits a flow carries anywhere; the rest fall off.
  */
 DWide
 carried_bits(

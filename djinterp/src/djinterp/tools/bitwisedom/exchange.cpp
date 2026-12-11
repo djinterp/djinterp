@@ -14,7 +14,7 @@
 * path:      /src/djinterp/tools/bitwisedom/exchange.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.10.11
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include <djinterp/tools/bitwisedom/exchange.hpp>  // corresponding header
 
@@ -87,8 +87,6 @@ text_of(
  * @param[in] _lsb    the lowest bit.
  * @param[in] _width  the width.
  * @return the text.
- *
- * a span as a bitfield writes it: lowest..highest.
  */
 std::string
 bits_text(
@@ -132,8 +130,6 @@ integer_value(
  *
  * @param[in] _level  the level.
  * @return the name.
- *
- * a language level as the command line names it: c99, cpp17.
  */
 std::string
 level_word(
@@ -1652,8 +1648,6 @@ private:
  * @param[in] _object   the object.
  * @param[in] _default  the default one.
  * @return those members.
- *
- * the members of an object that a default one does not have the same.
  */
 DJsonValue
 differences(
@@ -1899,8 +1893,6 @@ private:
      * @param[in,out] _object  the object written.
      * @param[in]     _key     the member's key.
      * @param[in]     _text    the text.
-     *
-     * a string member, when it is not empty.
      */
     static
     void m_maybe(
@@ -1925,8 +1917,6 @@ private:
      *
      * @param[in,out] _object  the object written.
      * @param[in]     _row     the row.
-     *
-     * the keys every row may have, where they are not the defaults.
      */
     static
     void m_common(

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* bitwisedom [tests]                                              attachment.inc
+* djinterp [cpp][tools]                                           attachment.inc
 *
 * The code attached to the request of 2026.10.09, as it was attached -
 * tabs, trailing blanks and all - for the import and environment
@@ -7,10 +7,11 @@
 * macros built on one another, interval predicates over several lines,
 * and error codes, some of whose definitions use names nothing defines.
 *
-* path:      /tests/attachment.inc
+*
+* path:      /tests/djinterp/tools/bitwisedom/attachment.inc
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.09
-*                                                            revised: 2026.10.09
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 // ATTACHMENT

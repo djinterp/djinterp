@@ -15,20 +15,21 @@
 * path:      /tests/djinterp/tools/bitwisedom/platform/x86_cpuid.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.10.11
+*                                                            revised: 2026.12.07
 *******************************************************************************/
-
-#include <cpuid.h>               // bit_*
-#include "x86_cpuid.h"           // the example, as bitwisedom-gen wrote it
+// the compiler
+#include <cpuid.h>  // bit_*
+// bitwisedom
+#include "x86_cpuid.h"  // the example, as bitwisedom-gen wrote it
 
 
 // SAME
-//   our bit's mask in its word is the compiler's mask for it.
+//   macro: our bit's mask in its word is the compiler's mask for it.
 #define SAME(_ours, _theirs)                                                   \
     _Static_assert(CPUID_MASK(_ours) == (unsigned int)(_theirs),               \
                    #_ours " is " #_theirs)
 
-// Leaf 1, ECX, word 0
+// leaf 1, ECX, word 0
 #if defined(bit_SSE3)
 SAME(CPUID_SSE3, bit_SSE3);
 #endif
@@ -129,7 +130,7 @@ SAME(CPUID_F16C, bit_F16C);
 SAME(CPUID_RDRAND, bit_RDRND);
 #endif
 
-// Leaf 1, EDX, word 1
+// leaf 1, EDX, word 1
 #if defined(bit_FPU)
 SAME(CPUID_FPU, bit_FPU);
 #endif
@@ -224,7 +225,7 @@ SAME(CPUID_TM, bit_TM);
 SAME(CPUID_PBE, bit_PBE);
 #endif
 
-// Leaf 7, EBX, word 2
+// leaf 7, EBX, word 2
 #if defined(bit_FSGSBASE)
 SAME(CPUID_FSGSBASE, bit_FSGSBASE);
 #endif
@@ -298,7 +299,7 @@ SAME(CPUID_AVX512BW, bit_AVX512BW);
 SAME(CPUID_AVX512VL, bit_AVX512VL);
 #endif
 
-// Leaf 7, ECX, word 3
+// leaf 7, ECX, word 3
 #if defined(bit_PREFETCHWT1)
 SAME(CPUID_PREFETCHWT1, bit_PREFETCHWT1);
 #endif
@@ -360,7 +361,7 @@ SAME(CPUID_MOVDIR64B, bit_MOVDIR64B);
 SAME(CPUID_ENQCMD, bit_ENQCMD);
 #endif
 
-// Leaf 7, EDX, word 4
+// leaf 7, EDX, word 4
 #if defined(bit_AVX5124VNNIW)
 SAME(CPUID_AVX512_4VNNIW, bit_AVX5124VNNIW);
 #endif
@@ -407,7 +408,7 @@ SAME(CPUID_AMX_INT8, bit_AMX_INT8);
 SAME(CPUID_AMX_INT8, bit_AMXINT8);
 #endif
 
-// Leaf 7.1, EAX, word 5
+// leaf 7.1, EAX, word 5
 #if defined(bit_RAOINT)
 SAME(CPUID_RAO_INT, bit_RAOINT);
 #endif
@@ -433,7 +434,7 @@ SAME(CPUID_HRESET, bit_HRESET);
 SAME(CPUID_AVX_IFMA, bit_AVXIFMA);
 #endif
 
-// Leaf 7.1, EDX, word 6
+// leaf 7.1, EDX, word 6
 #if defined(bit_AVXVNNIINT8)
 SAME(CPUID_AVX_VNNI_INT8, bit_AVXVNNIINT8);
 #endif
@@ -447,7 +448,7 @@ SAME(CPUID_AMX_COMPLEX, bit_AMX_COMPLEX);
 SAME(CPUID_PREFETCHI, bit_PREFETCHI);
 #endif
 
-// Leaf 0Dh.1, EAX, word 7
+// leaf 0Dh.1, EAX, word 7
 #if defined(bit_XSAVEOPT)
 SAME(CPUID_XSAVEOPT, bit_XSAVEOPT);
 #endif
@@ -458,7 +459,7 @@ SAME(CPUID_XSAVEC, bit_XSAVEC);
 SAME(CPUID_XSAVES, bit_XSAVES);
 #endif
 
-// Leaf 80000001h, ECX, word 8
+// leaf 80000001h, ECX, word 8
 #if defined(bit_LAHF_LM)
 SAME(CPUID_LAHF_LM, bit_LAHF_LM);
 #endif
@@ -490,7 +491,7 @@ SAME(CPUID_TBM, bit_TBM);
 SAME(CPUID_MONITORX, bit_MWAITX);
 #endif
 
-// Leaf 80000001h, EDX, word 9
+// leaf 80000001h, EDX, word 9
 #if defined(bit_MMXEXT)
 SAME(CPUID_MMXEXT, bit_MMXEXT);
 #endif

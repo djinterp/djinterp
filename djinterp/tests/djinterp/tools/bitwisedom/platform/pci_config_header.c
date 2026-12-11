@@ -12,39 +12,40 @@
 * path:      /tests/djinterp/tools/bitwisedom/platform/pci_config_header.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.10.11
+*                                                            revised: 2026.12.07
 *******************************************************************************/
-
-#include <linux/pci_regs.h>     // PCI_VENDOR_ID, PCI_COMMAND_IO, ...
+// linux
+#include <linux/pci_regs.h>  // PCI_VENDOR_ID, PCI_COMMAND_IO, ...
+// bitwisedom
 #include "pci_config_header.h"  // the example, as bitwisedom-gen wrote it
 
 
 // AT
-//   a register is where Linux puts it.
+//   macro: a register is where Linux puts it.
 #define AT(_ours, _offset)                                                     \
     _Static_assert((_ours) == (_offset) * 8, #_ours " is at " #_offset)
 
 // MASK_IN
-//   _width bits from _lsb, as their mask in the register at _offset.
+//   macro: _width bits from _lsb, as their mask in the register at _offset.
 #define MASK_IN(_lsb, _width, _offset)                                         \
     (((1ul << (_width)) - 1ul) << ((_lsb) - (_offset) * 8))
 
 // BIT
-//   a bit is the mask Linux gives it in its register.
+//   macro: a bit is the mask Linux gives it in its register.
 #define BIT(_ours, _offset, _theirs)                                           \
     _Static_assert(MASK_IN(_ours, 1, _offset) ==                               \
                        ((unsigned long)(_theirs) & 0xFFFFFFFFul),              \
                    #_ours " is " #_theirs)
 
 // FIELD
-//   a field's bits are the mask Linux gives them in its register.
+//   macro: a field's bits are the mask Linux gives them in its register.
 #define FIELD(_ours, _offset, _theirs)                                         \
     _Static_assert(MASK_IN(_ours, _ours##_WIDTH, _offset) ==                   \
                        ((unsigned long)(_theirs) & 0xFFFFFFFFul),              \
                    #_ours " is " #_theirs)
 
 // VALUE
-//   a named value, put in its field, is Linux's value in the register.
+//   macro: a named value, put in its field, is Linux's value in the register.
 #define VALUE(_ours, _field, _offset, _theirs)                                 \
     _Static_assert(((unsigned long)(_ours) << ((_field) - (_offset) * 8)) ==   \
                        (unsigned long)(_theirs),                               \

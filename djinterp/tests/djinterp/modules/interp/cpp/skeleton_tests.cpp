@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/modules/interp/cpp/skeleton_tests.cpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./skeleton_tests.hpp"  // corresponding header
 
@@ -108,8 +108,6 @@ static std::string seen;
  * @brief Makes the running cases' commands.
  *
  * @return the commands.
- *
- * The running cases' commands.
  */
 static
 DCommands

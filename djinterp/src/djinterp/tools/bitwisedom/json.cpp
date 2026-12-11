@@ -13,7 +13,7 @@
 * path:      /src/djinterp/tools/bitwisedom/json.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.10.11
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include <djinterp/tools/bitwisedom/json.hpp>  // corresponding header
 
@@ -95,8 +95,6 @@ private:
      * @brief Says where the parse stands, as `line L, column C`, from 1.
      *
      * @return the text.
-     *
-     * The line and column the parse stands at, from 1, as `line L, column C`.
      */
     std::string m_where() const
     {
@@ -141,8 +139,6 @@ private:
 
     /**
      * @brief Passes over blanks: spaces, tabs, newlines and carriage returns.
-     *
-     * Passes over blanks: spaces, tabs, newlines and carriage returns.
      */
     void m_skip()
     {
@@ -282,8 +278,6 @@ private:
      *
      * @param[in,out] _out   the text.
      * @param[in]     _code  the code point.
-     *
-     * A code point as UTF-8: one byte to four.
      */
     static
     void m_append_utf8(
@@ -572,8 +566,6 @@ private:
  *
  * @param[in] _text  the string.
  * @return the literal.
- *
- * a string as a JSON string literal.
  */
 std::string
 quoted(

@@ -13,7 +13,7 @@
 * path:      /src/djinterp/tools/bitwisedom/selftest.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.10.22
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include <djinterp/tools/bitwisedom/selftest.hpp>  // corresponding header
 
@@ -101,8 +101,6 @@ has_template(
  * @param[in] _resolution  its resolution.
  * @param[in] _header      the header's file name.
  * @return the text.
- *
- * a translation unit that compiles only if the header is right.
  */
 std::string
 narrow_self_test(

@@ -14,7 +14,7 @@
 * path:      /src/djinterp/tools/bitwisedom/resolve.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.10.19
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include <djinterp/tools/bitwisedom/resolve.hpp>  // corresponding header
 
@@ -218,8 +218,6 @@ enum class DEvalState
  * @param[in] _lsb    the lowest bit.
  * @param[in] _width  the width.
  * @return the text.
- *
- * "bit n" or "bits a..b", for messages.
  */
 std::string
 span_text(
@@ -635,9 +633,6 @@ private:
      *
      * @param[in,out] _target  the row.
      * @param[in]     _bits    the bits.
-     *
-     * a row's bits, within the sheet's width, and its value as an integer from
-     * them.
      */
     void m_settle(
         DResolvedRow& _target,
@@ -1747,8 +1742,6 @@ private:
 
     /**
      * @brief Gathers each group's value: the union of everything in it.
-     *
-     * a group's value is the union of everything in it.
      */
     void m_gather_groups()
     {

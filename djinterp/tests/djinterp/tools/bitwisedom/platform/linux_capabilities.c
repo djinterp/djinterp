@@ -10,16 +10,18 @@
 * path:      /tests/djinterp/tools/bitwisedom/platform/linux_capabilities.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.10.10
+*                                                            revised: 2026.12.07
 *******************************************************************************/
-
-#include <stdint.h>              // uint64_t
-#include <linux/capability.h>    // CAP_CHOWN, ...
+// std
+#include <stdint.h>  // uint64_t
+// linux
+#include <linux/capability.h>  // CAP_CHOWN, ...
+// bitwisedom
 #include "linux_capabilities.h"  // the example, as bitwisedom-gen wrote it
 
 
 // SAME
-//   ours is theirs, compared as the 64 unsigned bits both are.
+//   macro: ours is theirs, compared as the 64 unsigned bits both are.
 #define SAME(_ours, _theirs)                                                   \
     _Static_assert((uint64_t)(_ours) == (uint64_t)(_theirs),                   \
                    #_ours " is " #_theirs)

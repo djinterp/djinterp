@@ -17,7 +17,7 @@
 * path:      /src/djinterp/tools/cli/c/cli_settings.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../inc/djinterp/tools/cli/c/cli_settings.h"  // corresponding header
 // std
@@ -1830,11 +1830,10 @@ d_cli_settings_start(
                                                       : NULL,
                                    prefix,
                                    sizeof(prefix));
-    (void)d_option_env_registry_import_each(
-              registry,
-              "DJINTERP_",
-              d_internal_cli_settings_reported,
-              (void*)&CLI_SETTINGS_SHARED);
+    (void)d_option_env_registry_import_each(registry,
+                                            "DJINTERP_",
+                                            d_internal_cli_settings_reported,
+                                            (void*)&CLI_SETTINGS_SHARED);
 
     // the program's own prefix, where it has one not the shared one
     if ( (prefix[0] != '\0') &&

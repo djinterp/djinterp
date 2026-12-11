@@ -8,7 +8,7 @@
 * path:      /build/cmake/config/testing/djinterp/modules/interp/cpp/skeleton/skeleton_tests_runner.cpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.11.22
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 // djinterp
 #include "../../../../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
@@ -21,8 +21,6 @@
  * @param[in]     _argc  the argument count.
  * @param[in,out] _argv  the arguments.
  * @return the suite's status.
- *
- * The suite's one module, run as the command line asks.
  */
 int
 main(

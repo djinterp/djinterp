@@ -17,7 +17,7 @@
 * path:      /src/djinterp/tools/bitwisedom/cimport.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.09
-*                                                            revised: 2026.10.10
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include <djinterp/tools/bitwisedom/cimport.hpp>  // corresponding header
 
@@ -586,8 +586,6 @@ private:
      *
      * @param[in] _options  the options.
      * @return the settings.
-     *
-     * The options' level and data model.
      */
     static
     DCSettings m_settings_of(
@@ -606,8 +604,6 @@ private:
      *
      * @param[in] _line  the line.
      * @param[in] _text  the note.
-     *
-     * A note, with the line it is about.
      */
     void m_note(
         int                _line,
@@ -2408,8 +2404,6 @@ private:
  * @param[in]  _group       the group's id.
  * @param[out] _prefix      receives the prefix.
  * @param[out] _suffix      receives the suffix.
- *
- * the prefix and suffix the names directly inside a group take.
  */
 void
 affixes_inside(
@@ -2456,9 +2450,6 @@ affixes_inside(
  *
  * @param[in,out] _row   the row given it.
  * @param[in]     _from  the row it comes from.
- *
- * one row's definition, given to another: everything that says what the symbol
- * is, not where it is or what it is called.
  */
 void
 take_definition(

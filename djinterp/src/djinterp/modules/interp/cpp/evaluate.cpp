@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/interp/cpp/evaluate.cpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/interp/cpp/evaluate.hpp"  // corresponding header
 
@@ -1135,8 +1135,6 @@ struct DWalk
  * @param[in] _message  its words.
  * @param[in] _node     the node whose span it takes.
  * @return the outcome.
- *
- * An outcome of trouble: no value, status 2, its words and span.
  */
 static
 DOutcome

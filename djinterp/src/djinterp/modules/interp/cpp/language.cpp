@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/interp/cpp/language.cpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/interp/cpp/language.hpp"  // corresponding header
 
@@ -50,8 +50,6 @@ struct DScript::DHeld
 
     /**
      * @brief Makes an empty term on the heap, with no root yet.
-     *
-     * An empty term on the heap, with no root yet.
      */
     DHeld()
         : root(D_PARSE_EXPR_NO_NODE)

@@ -11,7 +11,7 @@
 * path:      /src/djinterp/tools/bitwisedom/sheet.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.10.19
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include <djinterp/tools/bitwisedom/sheet.hpp>  // corresponding header
 
@@ -45,8 +45,6 @@ const float GOLDEN = 0.61803398875f;
  *
  * @param[in] _channel  the channel.
  * @return the byte.
- *
- * a channel in [0, 1] as a byte.
  */
 re_std::uint32_t
 to_byte(
@@ -102,8 +100,6 @@ hex_value(
  *
  * @param[in,out] _sheet  the sheet, which counts the ids.
  * @param[in,out] _row    the row.
- *
- * gives a row and all of its descendants fresh ids.
  */
 void
 assign_ids(
@@ -294,8 +290,6 @@ open_within(
  * @param[in] _colour     its colour.
  * @param[in] _style      its style.
  * @return the spec.
- *
- * a DLineSpec, for the defaults below.
  */
 DLineSpec
 line(
@@ -324,8 +318,6 @@ line(
  * @param[in] _body     its body.
  * @param[in] _note     its note.
  * @return the template.
- *
- * one macro template, for the defaults below.
  */
 DMacroTemplate
 make_template(

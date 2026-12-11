@@ -11,7 +11,7 @@
 * path:      /src/djinterp/tools/bitwisedom/rename.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.09
-*                                                            revised: 2026.10.10
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include <djinterp/tools/bitwisedom/rename.hpp>  // corresponding header
 
@@ -280,8 +280,6 @@ body_edits(
  *
  * @param[in,out] _group  the group.
  * @param[in]     _visit  called with each row.
- *
- * every row below a group, depth first.
  */
 void
 each_row(

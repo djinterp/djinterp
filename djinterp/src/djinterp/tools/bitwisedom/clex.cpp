@@ -12,7 +12,7 @@
 * path:      /src/djinterp/tools/bitwisedom/clex.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.09
-*                                                            revised: 2026.10.10
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include <djinterp/tools/bitwisedom/clex.hpp>  // corresponding header
 
@@ -142,8 +142,6 @@ listen(
  *
  * @param[in] _kind  the kind.
  * @return the class.
- *
- * a djinterp kind as the expander's class.
  */
 DCClass
 class_of(
@@ -211,8 +209,6 @@ lexer_for(
  * @param[in] _text  the spelling.
  * @param[in] _base  the base.
  * @return how many.
- *
- * how many characters of an integer's spelling are its base's prefix.
  */
 std::size_t
 prefix_length(

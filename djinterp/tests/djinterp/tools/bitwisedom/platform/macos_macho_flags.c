@@ -9,16 +9,18 @@
 * path:      /tests/djinterp/tools/bitwisedom/platform/macos_macho_flags.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.10.10
+*                                                            revised: 2026.12.07
 *******************************************************************************/
-
-#include <stdint.h>              // uint32_t
-#include <mach-o/loader.h>       // MH_NOUNDEFS, ...
-#include "macos_macho_flags.h"   // the example, as bitwisedom-gen wrote it
+// std
+#include <stdint.h>  // uint32_t
+// macos
+#include <mach-o/loader.h>  // MH_NOUNDEFS, ...
+// bitwisedom
+#include "macos_macho_flags.h"  // the example, as bitwisedom-gen wrote it
 
 
 // SAME
-//   ours is theirs, compared as the 32 unsigned bits both are.
+//   macro: ours is theirs, compared as the 32 unsigned bits both are.
 #define SAME(_ours, _theirs)                                                   \
     _Static_assert((uint32_t)(_ours) == (uint32_t)(_theirs),                   \
                    #_ours " is " #_theirs)

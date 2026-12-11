@@ -93,8 +93,8 @@ tests_visit_source_counts()
     coarse.level   = 1;
     coarse.indices = origin;
 
-    held = ( (D_UI_CHECK(( (src.cell_count() == 6)   &&
-                           (src.axis_count() == 2)   &&
+    held = ( (D_UI_CHECK(( (src.cell_count() == 6) &&
+                           (src.axis_count() == 2) &&
                            (src.frame_count() == 10) ),
                          "cell_count, axis_count and frame_count")) &&
              (held) );

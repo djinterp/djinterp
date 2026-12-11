@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/tools/cli/cli_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./cli_tests.hpp"  // corresponding header
 // std
@@ -591,9 +591,6 @@ public:
      * @param[in,out] _program  the program.
      * @param[in]     _command  the command.
      * @return nothing: it always throws.
-     *
-     * Throws a std::runtime_error with words for 0, a std::bad_alloc for 1, and
-     * an int, of no standard type, for anything else.
      */
     int operator()(
         kit::DProgram& _program,

@@ -17,7 +17,7 @@
 * path:      /build/cmake/config/testing/djinterp/tools/cli/cli_cpp_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 // std
 #include <cstddef>  // std::size_t
@@ -33,8 +33,6 @@
  * @param[in]     _argc  the argument count.
  * @param[in,out] _argv  the arguments.
  * @return the suite's status.
- *
- * Runs the C++ suite's sections, as one module of one block.
  */
 int
 main(

@@ -19,7 +19,7 @@
 * path:      /src/djinterp/tools/bitwisedom/codegen.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include <djinterp/tools/bitwisedom/codegen.hpp>  // corresponding header
 
@@ -230,8 +230,6 @@ private:
      * @brief Writes one line, as it is.
      *
      * @param[in] _text  the text.
-     *
-     * One line, as it is.
      */
     void m_line(
         const std::string& _text
@@ -247,8 +245,6 @@ private:
      *
      * @param[in] _text  the text.
      * @return the line.
-     *
-     * a line with its continuation backslash in the last column.
      */
     static
     std::string m_continued(
@@ -681,8 +677,6 @@ private:
 
     /**
      * @brief Writes one empty line.
-     *
-     * One empty line.
      */
     void m_blank()
     {
@@ -827,8 +821,6 @@ private:
      * @param[in] _name      the name.
      * @param[in] _category  its category.
      * @param[in] _text      the text.
-     *
-     * the style guide's two-line comment over a definition.
      */
     void m_brief(
         const std::string& _name,
@@ -954,8 +946,6 @@ private:
      * @param[in] _lsb   the shift.
      * @param[in] _row   the resolved row.
      * @return the text.
-     *
-     * (mask << lsb), the shift radix's spelling of a run.
      */
     std::string m_shifted(
         DU64                _mask,
@@ -1032,9 +1022,6 @@ private:
      *        unsigned type the level has.
      *
      * @return the type.
-     *
-     * the type a field is moved in, across words: the widest unsigned type the
-     * level has.
      */
     std::string m_carrier() const
     {
@@ -1071,8 +1058,6 @@ private:
      * @brief Says how many words a wide sheet's arrays have.
      *
      * @return how many.
-     *
-     * how many words a wide sheet's arrays have.
      */
     int m_words_of() const
     {
@@ -1110,8 +1095,6 @@ private:
      *
      * @param[in] _bits  the bits.
      * @return the initializer.
-     *
-     * a set of bits as the words of an array, lowest first.
      */
     std::string m_initializer(
         const DWide& _bits
@@ -1280,8 +1263,6 @@ private:
      * @param[in] _name  the name.
      * @param[in] _from  the id of the row it is named from.
      * @return the macro name.
-     *
-     * the macro name a name in an expression or a body stands for.
      */
     std::string m_full_name_of(
         const std::string& _name,
@@ -1701,8 +1682,6 @@ private:
      * @param[in] _row     the resolved row.
      * @param[in] _source  the row's source in the sheet.
      * @return the body.
-     *
-     * a macro row's body with {name} placeholders as macro names.
      */
     std::string m_body_text(
         const DResolvedRow& _row,
@@ -1911,8 +1890,6 @@ private:
      * @param[in] _params  the parameters, as written.
      * @param[in] _body    the macro's body.
      * @param[in] _column  the column values align to.
-     *
-     * one function-like macro.
      */
     void m_function_macro(
         const std::string& _name,
@@ -2039,8 +2016,6 @@ private:
      *
      * @param[in] _group  the group.
      * @return the column.
-     *
-     * the column a group's values align to: past its longest name.
      */
     std::size_t m_column_for(
         const DRow& _group

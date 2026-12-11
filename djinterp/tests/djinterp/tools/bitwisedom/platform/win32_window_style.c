@@ -9,16 +9,18 @@
 * path:      /tests/djinterp/tools/bitwisedom/platform/win32_window_style.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.10.10
+*                                                            revised: 2026.12.07
 *******************************************************************************/
-
-#include <stdint.h>              // uint32_t
-#include <windows.h>             // winuser.h
+// std
+#include <stdint.h>  // uint32_t
+// windows
+#include <windows.h>  // winuser.h
+// bitwisedom
 #include "win32_window_style.h"  // the example, as bitwisedom-gen wrote it
 
 
 // SAME
-//   ours is theirs, compared as the 32 unsigned bits both are.
+//   macro: ours is theirs, compared as the 32 unsigned bits both are.
 #define SAME(_ours, _theirs)                                                   \
     _Static_assert((uint32_t)(_ours) == (uint32_t)(_theirs),                   \
                    #_ours " is " #_theirs)

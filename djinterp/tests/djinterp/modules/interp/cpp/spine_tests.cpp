@@ -62,12 +62,12 @@ checked(
  * Its verdict is cleared, the section run, and the verdict returned; DTest
  * has each failed check already, with its file and line.
  */
-template <void (*TSection)()>
+template<void (*Section)()>
 bool
 section()
 {
     g_held = true;
-    TSection();
+    Section();
 
     return g_held;
 }

@@ -22,7 +22,7 @@
 * path:      /src/djinterp/tools/bitwisedom/cli/cli_rows.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./cli_internal.hpp"  // corresponding header
 
@@ -204,9 +204,6 @@ run_duplicate(
  * @param[in]     _command  the command.
  * @param[in]     _request  the request, as parsed.
  * @return D_CLI_EXIT_OK; or D_CLI_EXIT_TROUBLE, said.
- *
- * Every row found first - one that is not stops it, nothing removed - then all
- * of them, and everything in them.
  */
 int
 run_remove(
@@ -273,8 +270,6 @@ struct DRenameRequest
  * @param[in]     _command  the command.
  * @param[in]     _request  the request, as parsed.
  * @return D_CLI_EXIT_OK; or D_CLI_EXIT_TROUBLE, said.
- *
- * The model's rename, which rewrites every reference, or says why not.
  */
 int
 run_rename(
@@ -477,9 +472,6 @@ move_beside(
  * @param[in]     _command  the command.
  * @param[in]     _request  the request, as parsed.
  * @return D_CLI_EXIT_OK; or D_CLI_EXIT_TROUBLE, said.
- *
- * One step up or down among its group's rows, or beside another row, or into a
- * group.
  */
 int
 run_move(
@@ -781,8 +773,6 @@ keys_taken(
  *
  * @param[in]  _command  the command.
  * @param[out] _which    receives --keys's word.
- *
- * --keys=WHICH, on set and get.
  */
 void
 add_keys(
@@ -1035,9 +1025,6 @@ set_one(
  * @param[in]     _command  the command.
  * @param[in]     _request  the request, as parsed.
  * @return D_CLI_EXIT_OK; or D_CLI_EXIT_TROUBLE, said.
- *
- * Each KEY=VALUE applied in turn - the first mistake stops it, nothing
- * written - then the sheet stored.
  */
 int
 run_set(
@@ -1323,8 +1310,6 @@ struct DOpRequest
  *
  * @param[in] _name  the name.
  * @return the word.
- *
- * a name as a word: lower case, each run of anything else one `_`.
  */
 std::string
 word_of(
@@ -1361,8 +1346,6 @@ word_of(
  *        toggle_bit.
  *
  * @return the words.
- *
- * the operations' words, in DOpKind's order: shift_left ... toggle_bit.
  */
 std::vector<std::string>
 op_words()
@@ -1646,8 +1629,6 @@ add_rows(
  * @brief Defines `duplicate` and `remove`: rows named, copied or taken out.
  *
  * @param[in,out] _program  the program.
- *
- * duplicate and remove: rows named, copied or taken out.
  */
 void
 define_duplicate_remove(
@@ -1705,8 +1686,6 @@ define_duplicate_remove(
  * @brief Defines `rename`: a row's own name, every reference following.
  *
  * @param[in,out] _program  the program.
- *
- * rename: a row's own name, every reference following.
  */
 void
 define_rename(
@@ -1748,8 +1727,6 @@ define_rename(
  * @brief Defines `move`: one of five places.
  *
  * @param[in,out] _program  the program.
- *
- * move: one of five places.
  */
 void
 define_move(
@@ -1810,8 +1787,6 @@ define_move(
  * @brief Defines `sort`: the order rows are shown in, made the sheet's own.
  *
  * @param[in,out] _program  the program.
- *
- * sort: the order rows are shown in, made the sheet's own.
  */
 void
 define_sort(
@@ -1921,8 +1896,6 @@ define_set_get(
  * @brief Defines `op`: an operation over rows, previewed or applied.
  *
  * @param[in,out] _program  the program.
- *
- * op: an operation over rows, previewed or applied.
  */
 void
 define_op(

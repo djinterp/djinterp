@@ -25,7 +25,7 @@
 * path:      /src/djinterp/tools/bitwisedom/cli/cli_common.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./cli_internal.hpp"  // corresponding header
 
@@ -106,8 +106,6 @@ errors_by_row(
  *
  * @param[in] _sink  the sink.
  * @param[in] _text  the text.
- *
- * text to a sink, when it has a writer and there is text.
  */
 void
 write_to(
@@ -134,9 +132,6 @@ write_to(
  * @param[in] _from  one word.
  * @param[in] _to    the other.
  * @return how many.
- *
- * the edits - a letter put in, taken out or changed - from one word to another,
- * as the parser's suggestions count them.
  */
 std::size_t
 distance(
@@ -268,11 +263,12 @@ digit_of(
 {
     const int lower = std::tolower(static_cast<unsigned char>(_digit));
     const int value = ( (lower >= '0') &&
-                        (lower <= '9') ) ? (lower - '0')
-                    : ( (lower >= 'a') &&
-                        (lower <= 'z') ) ? (lower - 'a' +
-                                                              10)
-                                                           : 99;
+                        (lower <= '9') )
+                          ? (lower - '0')
+                          : ( (lower >= 'a') &&
+                              (lower <= 'z') )
+                              ? (lower - 'a' + 10)
+                              : 99;
 
     return (value < _base) ? value : -1;
 }
@@ -388,9 +384,6 @@ digits_of(
  *
  * @param[in] _named  the rows.
  * @return the text.
- *
- * The rows a name is several rows' own name of, by their macro names, the first
- * three, as a usage error lists them.
  */
 std::string
 which_rows(
@@ -1631,8 +1624,6 @@ struct DDjinFrame
  * @brief The one frame of the djin, made on its first use.
  *
  * @return the frame.
- *
- * The one frame, made on its first use.
  */
 DDjinFrame&
 djin()

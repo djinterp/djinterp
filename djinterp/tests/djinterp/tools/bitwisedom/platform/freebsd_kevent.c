@@ -10,23 +10,25 @@
 * path:      /tests/djinterp/tools/bitwisedom/platform/freebsd_kevent.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.10.10
+*                                                            revised: 2026.12.07
 *******************************************************************************/
-
-#include <stdint.h>              // uint16_t
-#include <sys/types.h>           // what sys/event.h needs
-#include <sys/event.h>           // EVFILT_READ, EV_ADD, ...
-#include "freebsd_kevent.h"      // the example, as bitwisedom-gen wrote it
+// std
+#include <stdint.h>  // uint16_t
+// freebsd
+#include <sys/types.h>  // what sys/event.h needs
+#include <sys/event.h>  // EVFILT_READ, EV_ADD, ...
+// bitwisedom
+#include "freebsd_kevent.h"  // the example, as bitwisedom-gen wrote it
 
 
 // SAME
-//   ours is theirs, compared as the 16 unsigned bits both are.
+//   macro: ours is theirs, compared as the 16 unsigned bits both are.
 #define SAME(_ours, _theirs)                                                   \
     _Static_assert((uint16_t)(_ours) == (uint16_t)(_theirs),                   \
                    #_ours " is " #_theirs)
 
 // SAME_SIGNED
-//   ours is theirs, compared as the signed numbers both are.
+//   macro: ours is theirs, compared as the signed numbers both are.
 #define SAME_SIGNED(_ours, _theirs)                                            \
     _Static_assert((long long)(_ours) == (long long)(_theirs),                \
                    #_ours " is " #_theirs)

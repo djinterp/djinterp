@@ -20,7 +20,7 @@
 * path:      /src/djinterp/tools/bitwisedom/cli/cli_edit.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.10.25
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./cli_internal.hpp"  // corresponding header
 
@@ -127,8 +127,6 @@ const char* const ONE_DEFINITION =
  *        order.
  *
  * @return the words.
- *
- * Each encoding's word, as a sheet file writes it, in DEncoding's order.
  */
 std::vector<std::string>
 encoding_words()
@@ -148,8 +146,6 @@ encoding_words()
  * @brief Lists each radix's word, inherit to shift, in DRadix's order.
  *
  * @return the words.
- *
- * Each radix's word, inherit to shift, in DRadix's order.
  */
 std::vector<std::string>
 radix_words()
@@ -172,8 +168,6 @@ radix_words()
  *        order.
  *
  * @return the words.
- *
- * Each integer suffix's word, inherit to ull, in DIntSuffix's order.
  */
 std::vector<std::string>
 suffix_words()
@@ -450,8 +444,6 @@ import_one(
  * @param[in]     _command  the command.
  * @param[in]     _request  the request, as parsed.
  * @return D_CLI_EXIT_OK; or D_CLI_EXIT_TROUBLE, said.
- *
- * Every file imported in turn, then the sheet written whole.
  */
 int
 run_import(
@@ -765,8 +757,6 @@ read_range(
  * @param[in]     _parent   the id of the row's group.
  * @param[in,out] _row      the row.
  * @return D_CLI_EXIT_OK; or D_CLI_EXIT_TROUBLE, said.
- *
- * --bit, alone the next bit free in the row's group.
  */
 int
 define_bit(
@@ -811,8 +801,6 @@ define_bit(
  * @param[in]     _sheet    the sheet.
  * @param[in,out] _row      the row.
  * @return D_CLI_EXIT_OK; or D_CLI_EXIT_TROUBLE, said.
- *
- * --width, a range's part: one bit or more, inside the sheet from its lowest.
  */
 int
 range_width(
@@ -1067,8 +1055,6 @@ define_value(
  * @param[in]     _command  the command.
  * @param[in]     _options  the options given.
  * @param[in,out] _row      the row.
- *
- * --params and --callable, a macro's parts: each given set, the rest kept.
  */
 void
 macro_parts(
@@ -1173,9 +1159,6 @@ define_text(
  * @param[in]     _kind        the definition chosen, as chosen_kind says it.
  * @param[in,out] _row         the row.
  * @return D_CLI_EXIT_OK; or D_CLI_EXIT_TROUBLE, said.
- *
- * The definition the options chose, with its parts; - none chosen - the parts
- * alone, of the definition the row has.
  */
 int
 define(
@@ -1264,9 +1247,6 @@ define(
  * @param[in]     _colour   the word given.
  * @param[in,out] _row      the row.
  * @return D_CLI_EXIT_OK; or D_CLI_EXIT_TROUBLE, said.
- *
- * --colour: #RRGGBB, #RRGGBBAA; auto, a colour of the scheme's; or none, no
- * fill.
  */
 int
 row_colour(
@@ -1452,9 +1432,6 @@ row_form(
  * @param[in]     _options  the options given.
  * @param[in,out] _row      the row.
  * @return D_CLI_EXIT_OK; or D_CLI_EXIT_TROUBLE, said.
- *
- * Every option given of what a row says besides its definition; the rest left
- * as the row has them.
  */
 int
 apply_row_options(
@@ -1589,9 +1566,6 @@ add_parent(
  * @param[in]     _done     what was done, as said.
  * @param[in]     _before   the sheet's resolution before.
  * @return D_CLI_EXIT_OK; or D_CLI_EXIT_TROUBLE, said.
- *
- * A row tried in a copy: refused as the window refuses it, or the copy kept and
- * stored, the row said with the bits it took.
  */
 int
 keep_trial(
@@ -1646,9 +1620,6 @@ keep_trial(
  * @param[in]     _command  the command.
  * @param[in]     _request  the request, as parsed.
  * @return D_CLI_EXIT_OK; or D_CLI_EXIT_TROUBLE, said.
- *
- * One definition, a place to put it, the rest of what it says, and the row
- * tried in a copy of the sheet.
  */
 int
 run_add(
@@ -1801,9 +1772,6 @@ anything_given(
  * @param[in]     _kind     the definition chosen.
  * @param[in,out] _row      the row.
  * @return D_CLI_EXIT_OK; or D_CLI_EXIT_TROUBLE, said.
- *
- * A group has none to change; a symbol takes the definition given, or the parts
- * of its own.
  */
 int
 change_definition(
@@ -2119,9 +2087,6 @@ add_text_options(
  *
  * @param[in]     _command  the command.
  * @param[in,out] _options  the options they are bound to.
- *
- * What a row says besides its definition: its texts, colour and switches, and
- * how its literal is written.
  */
 void
 add_row_options(
@@ -2189,8 +2154,6 @@ add_row_options(
  * @brief Defines `new`: a sheet as File > New makes one.
  *
  * @param[in,out] _program  the program.
- *
- * new: a sheet as File > New makes one.
  */
 void
 define_new(
@@ -2245,8 +2208,6 @@ define_new(
  * @brief Defines `import`: a sheet from C headers.
  *
  * @param[in,out] _program  the program.
- *
- * import: a sheet from C headers.
  */
 void
 define_import(
@@ -2309,8 +2270,6 @@ define_import(
  * @brief Defines `add`: a row by a bitfield's keys.
  *
  * @param[in,out] _program  the program.
- *
- * add: a row by a bitfield's keys.
  */
 void
 define_add(
@@ -2364,8 +2323,6 @@ define_add(
  * @brief Defines `change`: a row's definition, or anything else it says.
  *
  * @param[in,out] _program  the program.
- *
- * change: a row's definition, or anything else it says.
  */
 void
 define_change(
