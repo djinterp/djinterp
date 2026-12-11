@@ -669,8 +669,8 @@ NS_INTERNAL
         // walk every key occurrence, appending each string value
         for (;;)
         {
-            std::size_t pos = _s.find(needle,
-                                      from);
+            const std::size_t pos = _s.find(needle,
+                                            from);
 
             if (pos == std::string::npos)
             {
@@ -1498,7 +1498,7 @@ quick_message(
     int                _max_tokens = 1024
 )
 {
-    DClient c(_api_key);
+    const DClient c(_api_key);
 
     DMessageRequest req;
     req.model      = _model;

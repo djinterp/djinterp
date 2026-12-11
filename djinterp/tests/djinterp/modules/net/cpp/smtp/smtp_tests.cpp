@@ -958,9 +958,9 @@ tests_smtp_send_once
 bool
 tests_smtp_send_once()
 {
-    internal::DRunning server;
-    smtp::DCredentials nobody;
-    bool               result = true;
+    internal::DRunning       server;
+    const smtp::DCredentials nobody;
+    bool                     result = true;
 
     const bool                 started = internal::start(server);
     const smtp::DClientOptions options = internal::options_for(server);
@@ -1002,11 +1002,11 @@ tests_smtp_listen
 bool
 tests_smtp_listen()
 {
-    smtp::DServerOptions options;
-    smtp::DServerOptions implicit;
-    smtp::DServerOptions missing;
-    smtp::DServerHandler handler;
-    bool                 result = true;
+    const smtp::DServerOptions options;
+    smtp::DServerOptions       implicit;
+    smtp::DServerOptions       missing;
+    const smtp::DServerHandler handler;
+    bool                       result = true;
 
     implicit.implicit_tls        = true;
     missing.tls.certificate_file = "/nonexistent/server.pem";
@@ -1235,8 +1235,8 @@ tests_smtp_own_context(
     const ::dj_tests_net_pki* _files
 )
 {
-    ::dj_tls_config  config = ::dj_tls_config();
-    ::dj_tls_context context;
+    ::dj_tls_config  config  = ::dj_tls_config();
+    ::dj_tls_context context = ::dj_tls_context();
 
     ::d_tls_config_init(&config,
                         D_TLS_ROLE_CLIENT);
@@ -1299,14 +1299,14 @@ tests_smtp_tls_paths()
         D_TEST_SKIP("no engine, or no certificates");
     }
 
-    internal::DRunning server;
-    internal::DRunning implicit;
-    smtp::DEnvelope    envelope;
-    bool               result = true;
-    const bool        started = internal::start(
-                                    server,
-                                    internal::tls_server(files,
-                                                         false));
+    internal::DRunning    server;
+    internal::DRunning    implicit;
+    const smtp::DEnvelope envelope;
+    bool                  result  = true;
+    const bool            started = internal::start(
+                                        server,
+                                        internal::tls_server(files,
+                                                             false));
 
     result = D_TESTS_NET_CHECK( (started) &&
                                 (tests_smtp_attached_tls(server,

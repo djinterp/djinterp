@@ -812,9 +812,9 @@ tests_tls_context
 bool
 tests_tls_context()
 {
-    net::DTlsContext client(net::DTlsContext::DRole::client);
-    net::DTlsContext server(net::DTlsContext::DRole::server);
-    bool             result = true;
+    const net::DTlsContext client(net::DTlsContext::DRole::client);
+    net::DTlsContext       server(net::DTlsContext::DRole::server);
+    bool                   result = true;
 
     result = D_TESTS_NET_CHECK( (client.is_valid()) &&
                                 (server.is_valid()),
@@ -1445,15 +1445,15 @@ tests_tls_closing()
 {
     typedef net::DTlsConnector<internal::DCountingConnector> counting_tls;
 
-    int                  closes = 0;
-    internal::DServer    polite;
-    internal::DServer    closing;
-    net::DTlsConnector<> connector;
-    internal::DCountingConnector transport(&closes);
-    counting_tls                 counting(transport);
-    net::DOpenResult             client;
-    char                         buffer[8] = { 0 };
-    bool                         result    = true;
+    int                                closes    = 0;
+    internal::DServer                  polite;
+    internal::DServer                  closing;
+    net::DTlsConnector<>               connector;
+    const internal::DCountingConnector transport(&closes);
+    counting_tls                       counting(transport);
+    net::DOpenResult                   client;
+    char                               buffer[8] = { 0 };
+    bool                               result    = true;
 
     connector.set_verify(false);
     counting.set_verify(false);
@@ -1751,19 +1751,19 @@ tests_tls_moves()
                                 "a live context moves, and runs TLS where it "
                                 "goes") && result;
 
-    const bool          loaded =
+    const bool             loaded   =
         ( (server.use_certificate_file(internal::pem().certificate) ==
            net::DIoError::none) &&
           (server.use_private_key_file(internal::pem().key) ==
            net::DIoError::none) );
-    net::DTlsAcceptor<> taking(std::move(server));
-    const bool          bound  =
+    net::DTlsAcceptor<>    taking(std::move(server));
+    const bool             bound    =
         ( (loaded)                                                &&
           (taking.bind(net::DEndpoint("127.0.0.1",
                                       0u)) == net::DIoError::none) &&
           (plain.connect(taking.local_endpoint(),
                          opened) == net::DIoError::none) );
-    net::DOpenResult    accepted =
+    const net::DOpenResult accepted =
         (bound) ? taking.accept()
                 : net::DOpenResult(net::DIoError::unknown);
 

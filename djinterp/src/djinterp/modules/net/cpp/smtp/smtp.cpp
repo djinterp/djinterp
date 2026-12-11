@@ -1486,7 +1486,8 @@ DVoidResult DClient::open(
     state->adapter = new (std::nothrow) net::DCConnectionAdapter(
                                             *_connection);
 
-    ::dj_smtp_client_attach_options kernel_options;
+    ::dj_smtp_client_attach_options kernel_options =
+        ::dj_smtp_client_attach_options();
 
     ::d_smtp_client_attach_options_init(&kernel_options);
     kernel_options.secure              = _options.secure;

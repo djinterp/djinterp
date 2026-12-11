@@ -432,7 +432,7 @@ tests_ftp_client_errors(void)
                              D_FTP_DATA_EXTENDED_ACTIVE);
 
     // a value-initialized error is success, dj_ftp_error's zero
-    ftp::DError::value defaulted = ftp::DError::value();
+    const ftp::DError::value defaulted = ftp::DError::value();
     D_TESTS_FTP_CLIENT_CHECK(defaulted == ftp::DError::none);
 
     ftp::DOptions o;

@@ -1489,7 +1489,7 @@ private:
         // until the socket is empty, the stream ends, or a close is asked
         for (;;)
         {
-            DByte            buffer[16384];
+            DByte           buffer[16384];  // filled before it is read
             const DIoResult r = _c.socket().read(buffer,
                                                  sizeof(buffer));
 

@@ -548,7 +548,7 @@ tests_tcp_moves()
     net::DTcpAcceptor second(std::move(pair.acceptor));
     net::DTcpConnector connector;
 
-    net::DOpenResult again = connector.connect(second.local_endpoint());
+    const net::DOpenResult again = connector.connect(second.local_endpoint());
 
     result = D_TESTS_NET_CHECK( (!pair.acceptor.is_open())            &&
                                 (second.native_handle() == listening) &&
@@ -646,12 +646,12 @@ tests_tcp_adopt()
                                          ::d_tcp_connection_release(
                                              &server.c_view()));
 
-    net::DSocketConnection adopted(raw,
-                                   net::DProtocol::tcp);
-    net::DSocketConnection tagged(::dup(raw),
-                                  net::DProtocol::udp);
-    net::DSocketConnection none(-1);
-    char                   byte = '\0';
+    net::DSocketConnection       adopted(raw,
+                                         net::DProtocol::tcp);
+    const net::DSocketConnection tagged(::dup(raw),
+                                        net::DProtocol::udp);
+    net::DSocketConnection       none(-1);
+    char                         byte = '\0';
 
     result = D_TESTS_NET_CHECK( (opened)                              &&
                                 (adopted.is_open())                   &&

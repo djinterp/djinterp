@@ -335,14 +335,14 @@ t_session(
                                (cmp.same)                         &&
                                (cmp.at == body.size()) );
 
-    sftp::DAttributes a;
+    sftp::DAttributes a = sftp::DAttributes();
     D_TESTS_SFTP_CLIENT_CHECK(_c.stat(file.c_str(),
                                       a) == sftp::DError::none);
     D_TESTS_SFTP_CLIENT_CHECK( ((a.flags & sftp::ATTR_SIZE) != 0u) &&
                                (a.size == 300000u) );
 
     // an open file: write at an offset, read it back, fstat, close
-    sftp::DHandle     h;
+    sftp::DHandle     h     = sftp::DHandle();
     const std::string small = _dir + "/small.txt";
     D_TESTS_SFTP_CLIENT_CHECK(
         _c.open_file(small.c_str(),
@@ -543,7 +543,7 @@ tests_sftp_client_server(void)
         (made && ::realpath(made,
                             resolved)) ? resolved : "";
 
-    DChild server;
+    DChild server = DChild();
     D_TESTS_SFTP_CLIENT_CHECK(spawn(server));
     {
         // the client is made last, so it goes first, before what it borrows

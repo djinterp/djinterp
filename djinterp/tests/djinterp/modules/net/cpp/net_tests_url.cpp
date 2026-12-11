@@ -259,8 +259,8 @@ tests_net_url_ownership()
                      result;
         }
 
-        net::DUrl  duplicate(copied);
-        net::DUrl& alias = duplicate;
+        net::DUrl        duplicate(copied);
+        const net::DUrl& alias = duplicate;
 
         duplicate = alias;
 

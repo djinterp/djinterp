@@ -480,33 +480,35 @@ tests_server_requests()
     kept.reset();
     held.clear();
 
-    const bool       closer = ( (started)                 &&
-                                (internal::dial(live,
-                                                closing)) &&
-                                (internal::ask(*closing,
-                                               "GET /hello HTTP/1.1\r\n"
-                                               "Host: x\r\n"
-                                               "Connection: close\r\n\r\n")) );
-    internal::DReply  last   =
+    const bool             closer = ( (started)                 &&
+                                      (internal::dial(live,
+                                                      closing)) &&
+                                      (internal::ask(*closing,
+                                                     "GET /hello HTTP/1.1\r\n"
+                                                     "Host: x\r\n"
+                                                     "Connection: close\r\n"
+                                                     "\r\n")) );
+    const internal::DReply last   =
         (closer) ? internal::receive(*closing,
                                      held,
                                      false) : internal::DReply();
-    const bool       ended  = ( (closer)                           &&
-                                (internal::closed_after(*closing)) );
+    const bool             ended  = ( (closer)                           &&
+                                      (internal::closed_after(*closing)) );
 
     held.clear();
 
-    const bool      older = ( (started)             &&
-                              (internal::dial(live,
-                                              old)) &&
-                              (internal::ask(*old,
-                                             "GET /hello HTTP/1.0\r\n\r\n")) );
-    internal::DReply once  =
+    const bool             older = ( (started)             &&
+                                     (internal::dial(live,
+                                                     old)) &&
+                                     (internal::ask(*old,
+                                                    "GET /hello HTTP/1.0\r\n"
+                                                    "\r\n")) );
+    const internal::DReply once  =
         (older) ? internal::receive(*old,
                                     held,
                                     false) : internal::DReply();
-    const bool      done  = ( (older)                        &&
-                              (internal::closed_after(*old)) );
+    const bool             done  = ( (older)                        &&
+                                     (internal::closed_after(*old)) );
 
     internal::finish(live);
     result = D_TESTS_NET_CHECK( (hello.complete)                           &&
@@ -578,7 +580,7 @@ tests_server_refusals()
                                                garbled)) &&
                                (internal::ask(*garbled,
                                               "garbage\r\n\r\n")) );
-    internal::DReply bad =
+    const internal::DReply bad =
         (sent_garble) ? internal::receive(*garbled,
                                           held,
                                           false)
@@ -597,7 +599,7 @@ tests_server_refusals()
                                               std::string(2000u,
                                                           'h') +
                                               "\r\n\r\n")) );
-    internal::DReply long_head =
+    const internal::DReply long_head =
         (sent_header) ? internal::receive(*headed,
                                           held,
                                           false)
@@ -611,7 +613,7 @@ tests_server_refusals()
                              (internal::ask(*heavy,
                                             "POST /echo HTTP/1.1\r\n"
                                             "Content-Length: 9999\r\n\r\n")) );
-    internal::DReply long_body =
+    const internal::DReply long_body =
         (sent_body) ? internal::receive(*heavy,
                                         held,
                                         false)
@@ -626,7 +628,7 @@ tests_server_refusals()
                                               "POST /echo HTTP/1.1\r\n"
                                               "Transfer-Encoding: chunked"
                                               "\r\n\r\nzz\r\n")) );
-    internal::DReply bad_chunks =
+    const internal::DReply bad_chunks =
         (sent_chunks) ? internal::receive(*broken,
                                           held,
                                           false)
@@ -670,17 +672,17 @@ tests_server_concurrency()
     std::string        held;
     bool               result = true;
 
-    const bool started = internal::start(live);
-    const bool parked  = ( (started) &&
-                           (internal::dial(live,
-                                           idle)) );
-    const bool asked   = ( (started)              &&
-                           (internal::dial(live,
-                                           busy)) &&
-                           (internal::ask(*busy,
-                                          "GET /hello HTTP/1.1\r\n"
-                                          "Host: x\r\n\r\n")) );
-    internal::DReply served =
+    const bool             started = internal::start(live);
+    const bool             parked  = ( (started) &&
+                                       (internal::dial(live,
+                                                       idle)) );
+    const bool             asked   = ( (started)              &&
+                                       (internal::dial(live,
+                                                       busy)) &&
+                                       (internal::ask(*busy,
+                                                      "GET /hello HTTP/1.1\r\n"
+                                                      "Host: x\r\n\r\n")) );
+    const internal::DReply served  =
         (asked) ? internal::receive(*busy,
                                     held,
                                     false) : internal::DReply();
@@ -760,7 +762,7 @@ tests_server_https()
                          (internal::ask(*opened,
                                         "GET /hello HTTP/1.1\r\n"
                                         "Host: x\r\n\r\n")) );
-    internal::DReply got =
+    const internal::DReply got =
         (asked) ? internal::receive(*opened,
                                     held,
                                     false) : internal::DReply();

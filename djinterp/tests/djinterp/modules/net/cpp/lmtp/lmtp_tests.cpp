@@ -744,17 +744,17 @@ tests_lmtp_held()
              result;
 
     // an SMTP server, which knows no LHLO
-    smtp::DServerOptions     plain;
-    smtp::DServer             smtp_server(plain,
-                                          smtp::DServerHandler());
-    const smtp::DPortResult  bound   = smtp_server.listen("127.0.0.1",
-                                                          0u);
-    dj_thread_t               thread = dj_thread_t();
-    const bool               looping = ( (bound.has_value()) &&
-                                         (::d_thread_create(
-                                              &thread,
-                                              &internal::smtp_main,
-                                              &smtp_server) == 0) );
+    const smtp::DServerOptions plain;
+    smtp::DServer              smtp_server(plain,
+                                           smtp::DServerHandler());
+    const smtp::DPortResult    bound   = smtp_server.listen("127.0.0.1",
+                                                            0u);
+    dj_thread_t                thread  = dj_thread_t();
+    const bool                 looping = ( (bound.has_value()) &&
+                                           (::d_thread_create(
+                                                &thread,
+                                                &internal::smtp_main,
+                                                &smtp_server) == 0) );
 
     if (looping)
     {

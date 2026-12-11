@@ -427,8 +427,8 @@ tests_claude_request
 bool
 tests_claude_request()
 {
-    claude::DClient          client("test-key",
-                                    "http://example.invalid");
+    const claude::DClient   client("test-key",
+                                   "http://example.invalid");
     claude::DMessageRequest request;
     bool                    result = true;
 
@@ -485,7 +485,7 @@ tests_claude_send()
     const bool started = internal::start(api,
                                          2u);
 
-    claude::DClient         client = internal::local(api);
+    const claude::DClient   client = internal::local(api);
     claude::DMessageRequest good;
     claude::DMessageRequest bad;
 
@@ -539,7 +539,7 @@ tests_claude_stream()
     const bool started = internal::start(api,
                                          1u);
 
-    claude::DClient          client = internal::local(api);
+    const claude::DClient    client = internal::local(api);
     claude::DMessageRequest  request;
     claude::DMessageResponse meta;
 

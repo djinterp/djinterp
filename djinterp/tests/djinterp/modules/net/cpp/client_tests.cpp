@@ -243,7 +243,7 @@ tests_client_facade()
              result;
 
 #if (D_MOVE_ENABLED == 1)
-    net::DOpenResult by_value = client.connect(acceptor.local_endpoint());
+    const net::DOpenResult by_value = client.connect(acceptor.local_endpoint());
     net::DOpenResult taken;
 
     (void)acceptor.accept(taken);
