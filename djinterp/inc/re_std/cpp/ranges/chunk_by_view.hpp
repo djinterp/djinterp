@@ -66,8 +66,9 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"   // decay
-#include "../iterator/iterator_traits.hpp"  // iterator_traits
+#include "../type_traits/type_traits.hpp"   // decay, conditional, is_base_of
+#include "../iterator/iterator_traits.hpp"  // iterator_traits,
+                                            // bidirectional_iterator_tag
 #include "./view_interface.hpp"             // view_interface
 #include "./iterator_t.hpp"                 // iterator_t
 #include "./sentinel_t.hpp"                 // sentinel_t
@@ -117,8 +118,13 @@ public:
         struct bidi_clamp
         {
             // type
-            //   type: the result of bidi_clamp.
-            typedef Cat type;
+            //   type: bidirectional_iterator_tag where Cat derives from it,
+            // Cat otherwise.
+            typedef typename conditional<
+                is_base_of<bidirectional_iterator_tag, Cat>::value,
+                bidirectional_iterator_tag,
+                Cat
+            >::type type;
         };
 
     public:

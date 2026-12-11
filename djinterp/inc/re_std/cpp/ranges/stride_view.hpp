@@ -124,7 +124,7 @@ public:
         struct bidi_clamp
         {
             // type
-            //   type: the result of bidi_clamp.
+            //   type: Cat, unchanged.
             typedef Cat type;
         };
 
