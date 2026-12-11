@@ -11,6 +11,8 @@
 #include <stdint.h>
 
 
+// D_INTERNAL_DLINE_UNICODE_VERSION
+//   constant: the Unicode version the tables follow, Python's unicodedata's.
 #define D_INTERNAL_DLINE_UNICODE_VERSION "15.0.0"
 
 static const uint32_t d_internal_dline_wide[][2] =

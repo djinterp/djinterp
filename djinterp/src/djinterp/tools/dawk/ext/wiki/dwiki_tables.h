@@ -15,8 +15,13 @@
 #include <stdint.h>
 
 
+// D_INTERNAL_DWIKI_UNICODE_VERSION
+//   constant: the Unicode version the tables follow, Python's unicodedata's.
 #define D_INTERNAL_DWIKI_UNICODE_VERSION "15.1.0"
 
+// dj_internal_dwiki_entity
+//   struct: a name, a named reference's or an emoji's, and the UTF-8
+//   text it stands for.
 struct dj_internal_dwiki_entity
 {
     const char* name;
@@ -279,6 +284,9 @@ static const struct dj_internal_dwiki_entity d_internal_dwiki_entities[] =
     { "zwj", "\xE2\x80\x8D" },
     { "zwnj", "\xE2\x80\x8C" },
 };
+
+// D_INTERNAL_DWIKI_ENTITIES_COUNT
+//   constant: how many rows d_internal_dwiki_entities holds.
 #define D_INTERNAL_DWIKI_ENTITIES_COUNT 253u
 
 static const uint32_t d_internal_dwiki_punctuation[][2] =
@@ -619,6 +627,9 @@ static const uint32_t d_internal_dwiki_punctuation[][2] =
     { 0x01FB00, 0x01FB92 },
     { 0x01FB94, 0x01FBCA },
 };
+
+// D_INTERNAL_DWIKI_PUNCTUATION_COUNT
+//   constant: how many rows d_internal_dwiki_punctuation holds.
 #define D_INTERNAL_DWIKI_PUNCTUATION_COUNT 335u
 
 static const uint32_t d_internal_dwiki_word[][2] =
@@ -1387,6 +1398,9 @@ static const uint32_t d_internal_dwiki_word[][2] =
     { 0x031350, 0x0323AF },
     { 0x0E0100, 0x0E01EF },
 };
+
+// D_INTERNAL_DWIKI_WORD_COUNT
+//   constant: how many rows d_internal_dwiki_word holds.
 #define D_INTERNAL_DWIKI_WORD_COUNT 763u
 
 static const uint32_t d_internal_dwiki_space[][2] =
@@ -1398,8 +1412,14 @@ static const uint32_t d_internal_dwiki_space[][2] =
     { 0x00205F, 0x00205F },
     { 0x003000, 0x003000 },
 };
+
+// D_INTERNAL_DWIKI_SPACE_COUNT
+//   constant: how many rows d_internal_dwiki_space holds.
 #define D_INTERNAL_DWIKI_SPACE_COUNT 6u
 
+// dj_internal_dwiki_lower
+//   struct: a run of characters whose simple lower case is each one's
+//   code point plus `delta`: from `first` to `last`, every `step`th.
 struct dj_internal_dwiki_lower
 {
     uint32_t first;
@@ -1591,6 +1611,9 @@ static const struct dj_internal_dwiki_lower d_internal_dwiki_lowers[] =
     { 0x016E40, 0x016E5F, 1, 32 },
     { 0x01E900, 0x01E921, 1, 34 },
 };
+
+// D_INTERNAL_DWIKI_LOWERS_COUNT
+//   constant: how many rows d_internal_dwiki_lowers holds.
 #define D_INTERNAL_DWIKI_LOWERS_COUNT 180u
 
 static const struct dj_internal_dwiki_entity d_internal_dwiki_emoji[] =
@@ -3509,6 +3532,10 @@ static const struct dj_internal_dwiki_entity d_internal_dwiki_emoji[] =
     { "zombie_woman", "\xF0\x9F\xA7\x9F\xE2\x80\x8D\xE2\x99\x80\xEF\xB8\x8F" },
     { "zzz", "\xF0\x9F\x92\xA4" },
 };
+
+// D_INTERNAL_DWIKI_EMOJI_COUNT
+//   constant: how many rows d_internal_dwiki_emoji holds; 0 when no
+//   emoji database was at hand, its one row then a placeholder.
 #define D_INTERNAL_DWIKI_EMOJI_COUNT 1913u
 
 #endif  /* DJINTERP_TOOLS_DAWK_EXT_WIKI_DWIKI_TABLES_H */
