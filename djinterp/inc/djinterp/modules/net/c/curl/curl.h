@@ -180,16 +180,35 @@ enum dj_curl_error
 // dj_curl_result.code carries them, or NULL without libcurl.
 // d_curl_error_to_net gives the dj_net_error an error maps to, by the rules
 // net.h gives with it.
+/**
+ * @brief Names a status in lower case, as "timed out".
+ *
+ * @param[in] _error  the status.
+ * @return the name, static; "invalid status" for a value the enum does not
+ *         list.
+ */
 const char*
 d_curl_error_string(
     enum dj_curl_error _error
 );
 
+/**
+ * @brief Gives libcurl's own text for one of its codes.
+ *
+ * @param[in] _code  the code, as dj_curl_result.code carries it.
+ * @return libcurl's text, static; NULL in a build without libcurl.
+ */
 const char*
 d_curl_code_message(
     int _code
 );
 
+/**
+ * @brief Maps a status to the dj_net_error net.h's rules give it.
+ *
+ * @param[in] _error  the status.
+ * @return the error; D_NET_ERROR_UNKNOWN for a value outside the enum.
+ */
 enum dj_net_error
 d_curl_error_to_net(
     enum dj_curl_error _error
@@ -237,12 +256,30 @@ enum dj_curl_feature
 // its version text ("8.5.0") and d_curl_version_number its version as
 // 0xMMmmpp, or NULL and 0 without libcurl. d_curl_supports reports a
 // feature, false for one the build's headers predate and without libcurl.
+/**
+ * @brief Gives the version text of the libcurl in use.
+ *
+ * @return the text, as "8.5.0", static; NULL in a build without libcurl. It may
+ *         be newer than the headers the build used.
+ */
 const char*
 d_curl_version(void);
 
+/**
+ * @brief Gives the version of the libcurl in use.
+ *
+ * @return the version as 0xMMmmpp; 0 in a build without libcurl.
+ */
 uint32_t
 d_curl_version_number(void);
 
+/**
+ * @brief Whether the libcurl in use has a feature.
+ *
+ * @param[in] _feature  the feature.
+ * @return true if it has it; false if not, for a feature the build's headers
+ *         predate, and in a build without libcurl.
+ */
 bool
 d_curl_supports(
     enum dj_curl_feature _feature
@@ -403,6 +440,16 @@ struct dj_curl_options
 // every coding accepted, the default User-Agent, libcurl's default proxy, and
 // libcurl's choice of HTTP version.
 // A NULL _options is ignored.
+/**
+ * @brief Fills options with the defaults.
+ *
+ * @note The defaults: no timeouts, redirects followed up to
+ *       D_CURL_MAX_REDIRECTS_DEFAULT, TLS verified, quiet, every coding
+ *       accepted, the default User-Agent, libcurl's default proxy and its
+ *       choice of HTTP version.
+ *
+ * @param[out] _options  the options; NULL is ignored.
+ */
 void
 d_curl_options_init(
     struct dj_curl_options* _options

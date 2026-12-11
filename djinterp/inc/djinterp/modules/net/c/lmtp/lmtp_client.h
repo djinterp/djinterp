@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/modules/net/c/lmtp/lmtp_client.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -132,11 +132,25 @@ struct dj_lmtp_client
 // kernel's but in three things: LMTP's dialect, no port, which a session
 // over TCP must be given, and STARTTLS when offered, with a context, rather
 // than STARTTLS required; a client is closed, in LMTP's dialect.
+/**
+ * @brief Fills a client's options with LMTP's defaults.
+ *
+ * @note The kernel's defaults but in three things: LMTP's dialect; no port,
+ *       which a session over TCP must be given; and STARTTLS when offered, with
+ *       a context, rather than required.
+ *
+ * @param[out] _options  the options; NULL is ignored.
+ */
 void
 d_lmtp_client_options_init(
     struct dj_smtp_client_options* _options
 );
 
+/**
+ * @brief Makes a closed client, in LMTP's dialect.
+ *
+ * @param[out] _client  the client; NULL is ignored.
+ */
 void
 d_lmtp_client_init(
     struct dj_lmtp_client* _client

@@ -189,12 +189,27 @@ d_net_pipe_init(
 // or NULL for a NULL pipe or an unknown side; d_net_pipe_set_chunk caps that
 // end's reads and writes at _chunk bytes, 0 lifting the cap, and ignores a
 // NULL pipe or an unknown side
+/**
+ * @brief Gives one end of a pipe, as a connection.
+ *
+ * @param[in] _pipe  the pipe.
+ * @param[in] _side  the end.
+ * @return the end's connection, borrowed from the pipe; NULL for a NULL pipe or
+ *         an unknown side.
+ */
 struct dj_net_connection*
 d_net_pipe_connection(
     struct dj_net_pipe*   _pipe,
     enum dj_net_pipe_side _side
 );
 
+/**
+ * @brief Caps one end's reads and writes.
+ *
+ * @param[in,out] _pipe   the pipe; NULL is ignored.
+ * @param[in]     _side   the end; an unknown one is ignored.
+ * @param[in]     _chunk  the most bytes a call moves; 0 lifts the cap.
+ */
 void
 d_net_pipe_set_chunk(
     struct dj_net_pipe*   _pipe,
@@ -245,6 +260,16 @@ struct dj_net_memory
 // borrows, as it does `_output`'s context, with no chunk limit and the end
 // of the stream at the input's end; a NULL `_input` reads as empty, and a
 // NULL `_memory` is ignored
+/**
+ * @brief Opens a memory stream at the start of its input.
+ *
+ * @note The stream has no chunk limit.
+ *
+ * @param[out] _memory      the stream; NULL is ignored.
+ * @param[in]  _input       what it reads, borrowed; NULL reads as empty.
+ * @param[in]  _input_size  its size; the stream ends there.
+ * @param[in]  _output      where writes go; its context is borrowed.
+ */
 void
 d_net_memory_init(
     struct dj_net_memory* _memory,

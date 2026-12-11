@@ -23,10 +23,14 @@
 #include "../../../../../../inc/djinterp/modules/net/c/net_url.h"  // targets, Host
 
 
-/*
-d_http1_view
-  The bytes of a text between two offsets.
-*/
+/**
+ * @brief Gives the bytes of a text between two offsets.
+ *
+ * @param[in] _text   the text.
+ * @param[in] _start  the first offset.
+ * @param[in] _end    the offset after the last.
+ * @return the view, inside the text.
+ */
 static
 struct dj_pack_text
 d_http1_view(
@@ -41,10 +45,14 @@ d_http1_view(
     return view;
 }
 
-/*
-d_http1_find
-  The offset of a byte at or after _from, or the text's length.
-*/
+/**
+ * @brief Finds a byte at or after an offset.
+ *
+ * @param[in] _text  the text.
+ * @param[in] _from  where to start.
+ * @param[in] _c     the byte.
+ * @return its offset; the text's length if it is not there.
+ */
 static
 size_t
 d_http1_find(
@@ -261,11 +269,16 @@ d_http1_scan(
                                _data.length);
 }
 
-/*
-d_http1_next_line
-  The line beginning at *_pos, without its CRLF, and *_pos moved past it.
-Only lines the scan has seen end are read this way.
-*/
+/**
+ * @brief Gives the line at a position, without its CRLF, and moves the position
+ *        past it.
+ *
+ * @note Only lines the scan has seen end are read this way.
+ *
+ * @param[in]     _data  the bytes.
+ * @param[in,out] _pos   the position.
+ * @return the line, inside the bytes.
+ */
 static
 struct dj_pack_text
 d_http1_next_line(

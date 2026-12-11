@@ -66,6 +66,19 @@ D_EXTERN_C_BEGIN
 // D_FTP_ERROR_TLS with the layer's status kept in `security_status` - a
 // secured stream ending without its close counts as lost, not as TLS, on
 // the control connection alone, whose replies frame themselves.
+/**
+ * @brief Reads from a connection, through the security layer while it is in
+ *        force there.
+ *
+ * @param[in,out] _client      the client, which keeps a layer's failure for
+ *                             d_ftp_internal_client_failure().
+ * @param[in,out] _connection  the control or data connection.
+ * @param[out]    _buffer      where the bytes go.
+ * @param[in]     _capacity    the most to read.
+ * @param[out]    _out_read    how many were read.
+ * @return D_FTP_IO_OK; CLOSED at the end of the stream; TRANSPORT for a
+ *         transport failure, or the security layer's status.
+ */
 enum dj_ftp_io
 d_ftp_internal_client_read(
     struct dj_ftp_client*     _client,
@@ -75,6 +88,18 @@ d_ftp_internal_client_read(
     size_t*                   _out_read
 );
 
+/**
+ * @brief Writes everything to a connection and flushes it, through the security
+ *        layer while it is in force there.
+ *
+ * @param[in,out] _client      the client, which keeps a layer's failure for
+ *                             d_ftp_internal_client_failure().
+ * @param[in,out] _connection  the control or data connection.
+ * @param[in]     _data        the bytes.
+ * @param[in]     _size        how many.
+ * @return D_FTP_IO_OK; CLOSED at the end of the stream; TRANSPORT for a
+ *         transport failure, or the security layer's status.
+ */
 enum dj_ftp_io
 d_ftp_internal_client_write(
     struct dj_ftp_client*     _client,
@@ -83,6 +108,14 @@ d_ftp_internal_client_write(
     size_t                    _size
 );
 
+/**
+ * @brief Sends the security layer's close on a secured connection.
+ *
+ * @param[in,out] _client      the client.
+ * @param[in,out] _connection  the connection.
+ * @return D_FTP_IO_OK for a plain connection, which has none to send; the
+ *         layer's answer otherwise.
+ */
 enum dj_ftp_io
 d_ftp_internal_client_shutdown(
     struct dj_ftp_client*     _client,
@@ -180,6 +213,15 @@ d_ftp_internal_client_secure(
     struct dj_ftp_connection* _connection
 );
 
+/**
+ * @brief Releases a connection: its security layer, then its transport.
+ *
+ * @note The transport's kept error is forgotten with it.
+ *
+ * @param[in,out] _client      the client.
+ * @param[in,out] _connection  the connection, closed after.
+ * @param[in]     _orderly     whether the layer is closed in order first.
+ */
 void
 d_ftp_internal_client_drop(
     struct dj_ftp_client*     _client,
@@ -247,6 +289,12 @@ d_ftp_internal_client_exchange(
     const char*           _argument
 );
 
+/**
+ * @brief Whether the client's last reply was a positive completion, 2yz.
+ *
+ * @param[in] _client  the client.
+ * @return true if it was; false otherwise.
+ */
 bool
 d_ftp_internal_client_positive(
     const struct dj_ftp_client* _client

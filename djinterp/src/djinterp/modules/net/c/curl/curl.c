@@ -179,10 +179,13 @@ d_curl_options_init(
     return;
 }
 
-/*
-d_internal_curl_span_ok
-  A span is well-formed when its pointer is set or its length is zero.
-*/
+/**
+ * @brief Whether a span is well-formed: its pointer set, or its length zero.
+ *
+ * @param[in] _data    the span's bytes.
+ * @param[in] _length  its length.
+ * @return true if it is; false otherwise.
+ */
 static
 bool
 d_internal_curl_span_ok(
@@ -194,11 +197,15 @@ d_internal_curl_span_ok(
              (_length == 0) );
 }
 
-/*
-d_internal_curl_clean
-  Whether text holds none of the bytes in _banned, nor a NUL, which would end
-the field early in the copy libcurl keeps.
-*/
+/**
+ * @brief Whether a text holds none of the banned bytes, nor a NUL.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _banned  the bytes it may not hold, NUL-terminated.
+ * @return true if it holds none; false otherwise.
+ *
+ * A NUL would end the field early in the copy libcurl keeps.
+ */
 static
 bool
 d_internal_curl_clean(
@@ -234,12 +241,16 @@ d_internal_curl_clean(
     return true;
 }
 
-/*
-d_internal_curl_field_ok
-  A request header field is safe to send when its name is non-empty and
-holds no colon, and neither part holds a line break or a NUL: each would let
-the field end early and smuggle in another, or be cut short.
-*/
+/**
+ * @brief Whether a request header field is safe to send.
+ *
+ * @param[in] _field  the field.
+ * @return true if its name is non-empty and holds no colon, and neither part
+ *         holds a line break or a NUL; false otherwise.
+ *
+ * Each refusal is a field that would end early and smuggle in another, or be
+ * cut short.
+ */
 static
 bool
 d_internal_curl_field_ok(
@@ -256,11 +267,15 @@ d_internal_curl_field_ok(
                                     "\r\n")) );
 }
 
-/*
-d_internal_curl_request_ok
-  Checks a request as d_curl_perform documents, before any library call, so
-builds with and without libcurl reject the same requests.
-*/
+/**
+ * @brief Checks a request as d_curl_perform() documents, before any library
+ *        call.
+ *
+ * @param[in] _request  the request.
+ * @return true if it may be sent; false otherwise.
+ *
+ * Run first, so builds with and without libcurl reject the same requests.
+ */
 static
 bool
 d_internal_curl_request_ok(
@@ -290,12 +305,14 @@ d_internal_curl_request_ok(
     return true;
 }
 
-/*
-d_internal_curl_options_ok
-  Checks options as d_curl_perform documents: their HTTP version is one
-dj_curl_http_version lists. NULL options are d_curl_options_init's, and
-pass.
-*/
+/**
+ * @brief Checks options as d_curl_perform() documents: their HTTP version is
+ *        one dj_curl_http_version lists.
+ *
+ * @param[in] _options  the options; NULL stands for d_curl_options_init()'s,
+ *                      and passes.
+ * @return true if they pass; false otherwise.
+ */
 static
 bool
 d_internal_curl_options_ok(
@@ -456,11 +473,18 @@ d_internal_curl_status(
     }
 }
 
-/*
-d_internal_curl_on_body
-  libcurl's write callback. Pieces go to the sink's body callback, or
-nowhere. A refusal answers 0, which libcurl turns into CURLE_WRITE_ERROR.
-*/
+/**
+ * @brief libcurl's write callback: hands a piece of the body to the sink.
+ *
+ * @param[in]     _data   the piece.
+ * @param[in]     _size   the size of an item.
+ * @param[in]     _count  how many items.
+ * @param[in,out] _sink   the dj_curl_sink, as CURLOPT_WRITEDATA passed it.
+ * @return the bytes taken: all of them, or 0 when the sink refuses, which
+ *         libcurl turns into CURLE_WRITE_ERROR.
+ *
+ * A sink without a body callback takes the piece and drops it.
+ */
 static
 size_t
 d_internal_curl_on_body(
@@ -486,14 +510,20 @@ d_internal_curl_on_body(
                        total)) ? total : 0;
 }
 
-/*
-d_internal_curl_split
-  Splits one header line into a field's name and value: the name is
-everything before the first colon, as sent; the value is everything after,
-without its line ending or surrounding blanks. False for a line without a
-colon - the blank line ending a block - and for a status line, which begins
-"HTTP/" as no field name can, since "/" is not a token character.
-*/
+/**
+ * @brief Splits a header line into a field's name and value.
+ *
+ * @param[in]  _line    the line, with its ending.
+ * @param[in]  _length  its length.
+ * @param[out] _name    everything before the first colon, as sent.
+ * @param[out] _value   everything after it, without the line ending or the
+ *                      blanks around it.
+ * @return true for a field; false for a line without a colon, as the blank line
+ *         ending a block, and for a status line.
+ *
+ * A status line begins "HTTP/", as no field name can: "/" is not a token
+ * character.
+ */
 static
 bool
 d_internal_curl_split(
@@ -532,13 +562,19 @@ d_internal_curl_split(
     return true;
 }
 
-/*
-d_internal_curl_on_header
-  libcurl's header callback: one call per line, fields parsed by
-d_internal_curl_split and handed to the sink's header callback. Lines that
-are not fields pass without a call. A refusal answers 0, which libcurl turns
-into CURLE_WRITE_ERROR.
-*/
+/**
+ * @brief libcurl's header callback: hands each field to the sink.
+ *
+ * @param[in]     _line   one line.
+ * @param[in]     _size   the size of an item.
+ * @param[in]     _count  how many items.
+ * @param[in,out] _sink   the dj_curl_sink, as CURLOPT_HEADERDATA passed it.
+ * @return the bytes taken: all of them, or 0 when the sink refuses, which
+ *         libcurl turns into CURLE_WRITE_ERROR.
+ *
+ * Lines that are not fields pass without a call; the rest are parsed by
+ * d_internal_curl_split().
+ */
 static
 size_t
 d_internal_curl_on_header(
@@ -569,12 +605,16 @@ d_internal_curl_on_header(
                          value)) ? total : 0;
 }
 
-/*
-d_internal_curl_append
-  Appends one field to a list as "Name: value", the form libcurl takes.
-libcurl copies the line, so it is freed at once. NULL if an allocation
-fails, the list then untouched for the caller to free.
-*/
+/**
+ * @brief Appends a field to a list as "Name: value", the form libcurl takes.
+ *
+ * @param[in] _list   the list; NULL starts one.
+ * @param[in] _field  the field.
+ * @return the list's new head; NULL if an allocation fails, the list then
+ *         untouched for the caller to free.
+ *
+ * libcurl copies the line, so the line built here is freed at once.
+ */
 static
 struct curl_slist*
 d_internal_curl_append(
@@ -623,12 +663,14 @@ d_internal_curl_append(
     return next;
 }
 
-/*
-d_internal_curl_fields
-  Builds libcurl's list of a request's header fields. NULL both for a request
-without fields and after a failed allocation, so *_out_status tells the two
-apart.
-*/
+/**
+ * @brief Builds libcurl's list of a request's header fields.
+ *
+ * @param[in]  _request     the request.
+ * @param[out] _out_status  D_CURL_OK, or D_CURL_ERROR_OUT_OF_MEMORY.
+ * @return the list, which the caller frees; NULL for a request without fields
+ *         and after a failed allocation, which `_out_status` tells apart.
+ */
 static
 struct curl_slist*
 d_internal_curl_fields(
@@ -662,11 +704,17 @@ d_internal_curl_fields(
     return list;
 }
 
-/*
-d_internal_curl_then_long
-  Sets a long option unless an earlier setting failed, so that a chain of
-settings reports its first failure.
-*/
+/**
+ * @brief Sets a long option unless an earlier setting failed.
+ *
+ * @param[in] _easy    the easy handle.
+ * @param[in] _prior   the chain's result so far.
+ * @param[in] _option  the option.
+ * @param[in] _value   its value.
+ * @return `_prior` if it failed; libcurl's answer otherwise.
+ *
+ * So a chain of settings reports its first failure.
+ */
 static
 CURLcode
 d_internal_curl_then_long(
@@ -682,11 +730,16 @@ d_internal_curl_then_long(
                                                    _value);
 }
 
-/*
-d_internal_curl_then_text
-  Sets a text option unless an earlier setting failed; libcurl copies the
-text.
-*/
+/**
+ * @brief Sets a text option unless an earlier setting failed; libcurl copies
+ *        the text.
+ *
+ * @param[in] _easy    the easy handle.
+ * @param[in] _prior   the chain's result so far.
+ * @param[in] _option  the option.
+ * @param[in] _text    its value.
+ * @return `_prior` if it failed; libcurl's answer otherwise.
+ */
 static
 CURLcode
 d_internal_curl_then_text(
@@ -702,13 +755,15 @@ d_internal_curl_then_text(
                                                    _text);
 }
 
-/*
-d_internal_curl_http_version
-  libcurl's value for an HTTP version the options ask for, or -1 for one these
-headers predate: HTTP/2 arrived in 7.33, its TLS-only form in 7.47, prior
-knowledge in 7.49, HTTP/3 in 7.66 and HTTP/3 alone in 7.88. DEFAULT never
-reaches here.
-*/
+/**
+ * @brief Gives libcurl's value for an HTTP version the options ask for.
+ *
+ * @param[in] _version  the version; never DEFAULT.
+ * @return the CURL_HTTP_VERSION_* value; -1 for one these headers predate.
+ *
+ * HTTP/2 arrived in 7.33, its TLS-only form in 7.47, prior knowledge in 7.49,
+ * HTTP/3 in 7.66 and HTTP/3 alone in 7.88.
+ */
 static
 long
 d_internal_curl_http_version(
@@ -753,13 +808,13 @@ d_internal_curl_http_version(
     }
 }
 
-/*
-d_internal_curl_version_used
-  The dj_http_version of libcurl's CURLINFO_HTTP_VERSION answer: 1 for
-HTTP/1.0, 2 for HTTP/1.1, 3 for HTTP/2 and 30 for HTTP/3 (libcurl's
-CURL_HTTP_VERSION_* values, which 7.66's headers first name for HTTP/3), and
-0 for none.
-*/
+/**
+ * @brief Gives the dj_http_version of libcurl's CURLINFO_HTTP_VERSION answer.
+ *
+ * @param[in] _version  the answer: 1 for HTTP/1.0, 2 for HTTP/1.1, 3 for
+ *                      HTTP/2, 30 for HTTP/3, 0 for none.
+ * @return the version; D_HTTP_VERSION_UNKNOWN for 0 and anything else.
+ */
 static
 enum dj_http_version
 d_internal_curl_version_used(
@@ -785,12 +840,14 @@ d_internal_curl_version_used(
     }
 }
 
-/*
-d_internal_curl_configure_connection
-  How the connection behaves: no signals, the two timeouts (0 keeps
-libcurl's), verbosity, the proxy when the options name one, and the HTTP
-version when they ask for one.
-*/
+/**
+ * @brief Sets how the connection behaves: no signals, the two timeouts,
+ *        verbosity, the proxy and the HTTP version.
+ *
+ * @param[in] _easy     the easy handle.
+ * @param[in] _options  the options; a 0 timeout keeps libcurl's.
+ * @return CURLE_OK, or the first setting's failure.
+ */
 static
 CURLcode
 d_internal_curl_configure_connection(
@@ -842,11 +899,14 @@ d_internal_curl_configure_connection(
     return code;
 }
 
-/*
-d_internal_curl_configure_policy
-  What the transfer accepts: redirects, TLS verification of the peer and of
-its name, the User-Agent, and the codings to decode.
-*/
+/**
+ * @brief Sets what the transfer accepts: redirects, TLS verification of the
+ *        peer and its name, the User-Agent and the codings to decode.
+ *
+ * @param[in] _easy     the easy handle.
+ * @param[in] _options  the options.
+ * @return CURLE_OK, or the first setting's failure.
+ */
 static
 CURLcode
 d_internal_curl_configure_policy(
@@ -891,13 +951,20 @@ d_internal_curl_configure_policy(
     return code;
 }
 
-/*
-d_internal_curl_configure_request
-  What to send: the URL, the method, the body, and the header fields. HEAD
-goes through CURLOPT_NOBODY, as libcurl asks, so it waits for no body; any
-other named method is sent as given. A body is copied, its size set first so
-that binary bodies survive.
-*/
+/**
+ * @brief Sets what to send: the URL, the method, the body and the header
+ *        fields.
+ *
+ * @param[in] _easy     the easy handle.
+ * @param[in] _request  the request.
+ * @param[in] _fields   its header fields, as libcurl's list; kept by the caller
+ *                      until the transfer ends.
+ * @return CURLE_OK, or the first setting's failure.
+ *
+ * HEAD goes through CURLOPT_NOBODY, as libcurl asks, so it waits for no body;
+ * any other named method is sent as given. A body is copied, its size set first
+ * so that binary bodies survive.
+ */
 static
 CURLcode
 d_internal_curl_configure_request(
@@ -954,11 +1021,15 @@ d_internal_curl_configure_request(
     return code;
 }
 
-/*
-d_internal_curl_configure_sink
-  Where the response goes. Both callbacks are always installed: without a
-write callback libcurl would print the body to stdout.
-*/
+/**
+ * @brief Sets where the response goes: both callbacks, always.
+ *
+ * @param[in] _easy  the easy handle.
+ * @param[in] _sink  the sink; NULL drops the response.
+ * @return CURLE_OK, or the first setting's failure.
+ *
+ * Without a write callback libcurl would print the body to stdout.
+ */
 static
 CURLcode
 d_internal_curl_configure_sink(
@@ -986,12 +1057,17 @@ d_internal_curl_configure_sink(
     return code;
 }
 
-/*
-d_internal_curl_transfer
-  Runs one validated request on a fresh easy handle and fills _result. The
-response code is read even after a failure, since a sink may end a transfer
-whose response had already begun.
-*/
+/**
+ * @brief Runs one validated request on a fresh easy handle.
+ *
+ * @param[in]  _request  the request.
+ * @param[in]  _options  the options.
+ * @param[in]  _sink     where the response goes.
+ * @param[out] _result   the outcome.
+ *
+ * The response code is read even after a failure, since a sink may end a
+ * transfer whose response had already begun.
+ */
 static
 void
 d_internal_curl_transfer(
@@ -1059,11 +1135,12 @@ d_internal_curl_transfer(
     return;
 }
 
-/*
-d_internal_curl_feature_bit
-  libcurl's bit for a feature, 0 for one the headers predate or the enum
-does not list.
-*/
+/**
+ * @brief Gives libcurl's bit for a feature.
+ *
+ * @param[in] _feature  the feature.
+ * @return the bit; 0 for one the headers predate or the enum does not list.
+ */
 static
 int
 d_internal_curl_feature_bit(

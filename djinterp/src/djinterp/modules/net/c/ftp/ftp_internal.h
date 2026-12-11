@@ -88,6 +88,14 @@ enum dj_ftp_internal_telnet_state
 // d_ftp_internal_trim() drops leading blanks and trailing blanks, CR, and LF.
 // What drops only a line's ending, and what finds a line break, is net's
 // codec_line.h.
+/**
+ * @brief Gives a span without its leading blanks, nor its trailing blanks, CR
+ *        and LF.
+ *
+ * @param[in] _text    the bytes.
+ * @param[in] _length  how many.
+ * @return the trimmed span, inside `_text`.
+ */
 struct dj_pack_text
 d_ftp_internal_trim(
     const char* _text,
@@ -99,11 +107,24 @@ d_ftp_internal_trim(
 // d_ftp_internal_is_number() reports whether a span is one or more decimal
 // digits; d_ftp_internal_digits_value() reads digits the caller has already
 // checked, four at most, so the value cannot overflow.
+/**
+ * @brief Whether a span is one or more decimal digits.
+ *
+ * @param[in] _span  the span.
+ * @return true if it is; false otherwise.
+ */
 bool
 d_ftp_internal_is_number(
     struct dj_pack_text _span
 );
 
+/**
+ * @brief Reads digits the caller has checked.
+ *
+ * @param[in] _text   the digits.
+ * @param[in] _count  how many, four at most, so the value cannot overflow.
+ * @return the value.
+ */
 unsigned
 d_ftp_internal_digits_value(
     const char* _text,
@@ -135,16 +156,36 @@ d_ftp_internal_parse_uint(
 // is always kept. d_ftp_internal_room() is the number of bytes such a buffer
 // can still take; d_ftp_internal_rollback() truncates it to an earlier
 // length, undoing a partial write.
+/**
+ * @brief Whether a buffer meets every writer's invariants.
+ *
+ * @param[in] _buffer  the buffer.
+ * @return true if its storage is present and its length inside it, with room
+ *         for the terminator always kept; false otherwise, and for NULL.
+ */
 bool
 d_ftp_internal_buffer_ok(
     const struct dj_ftp_buffer* _buffer
 );
 
+/**
+ * @brief Counts the bytes a valid buffer can still take, its terminator
+ *        reserved.
+ *
+ * @param[in] _buffer  the buffer, one d_ftp_internal_buffer_ok() accepts.
+ * @return the count.
+ */
 size_t
 d_ftp_internal_room(
     const struct dj_ftp_buffer* _buffer
 );
 
+/**
+ * @brief Truncates a buffer back to a mark, undoing a partial write.
+ *
+ * @param[in,out] _out   the buffer.
+ * @param[in]     _mark  the length to go back to.
+ */
 void
 d_ftp_internal_rollback(
     struct dj_ftp_buffer* _out,
@@ -245,6 +286,14 @@ d_ftp_internal_telnet_accept(
 //------------------------------------------------------------------------------
 // days from 1970-01-01 to a proleptic Gregorian date, negative before it, and
 // back again; `_month` is 1 through 12 and `_day` 1 through 31.
+/**
+ * @brief Counts the days from 1970-01-01 to a proleptic Gregorian date.
+ *
+ * @param[in] _year   the year.
+ * @param[in] _month  the month, 1 to 12.
+ * @param[in] _day    the day, 1 to 31.
+ * @return the days, negative before 1970-01-01.
+ */
 int64_t
 d_ftp_internal_days_from_civil(
     int64_t  _year,
@@ -252,6 +301,14 @@ d_ftp_internal_days_from_civil(
     unsigned _day
 );
 
+/**
+ * @brief Gives the proleptic Gregorian date some days from 1970-01-01.
+ *
+ * @param[in]  _days       the days, negative before 1970-01-01.
+ * @param[out] _out_year   the year.
+ * @param[out] _out_month  the month, 1 to 12.
+ * @param[out] _out_day    the day, 1 to 31.
+ */
 void
 d_ftp_internal_civil_from_days(
     int64_t   _days,

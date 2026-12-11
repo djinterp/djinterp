@@ -203,12 +203,28 @@ d_ftp_type_parse(
 //------------------------------------------------------------------------------
 // single-letter STRU and MODE arguments, read case-insensitively. Each
 // returns false, leaving `_out` untouched, for an unknown code.
+/**
+ * @brief Reads a STRU argument, in any case.
+ *
+ * @param[in]  _code  the single-letter code.
+ * @param[out] _out   the structure, written only on success.
+ * @return true if the code is known; false, leaving `_out` untouched,
+ *         otherwise.
+ */
 bool
 d_ftp_structure_from_code(
     char                   _code,
     enum dj_ftp_structure* _out
 );
 
+/**
+ * @brief Reads a MODE argument, in any case.
+ *
+ * @param[in]  _code  the single-letter code.
+ * @param[out] _out   the transfer mode, written only on success.
+ * @return true if the code is known; false, leaving `_out` untouched,
+ *         otherwise.
+ */
 bool
 d_ftp_mode_from_code(
     char                       _code,

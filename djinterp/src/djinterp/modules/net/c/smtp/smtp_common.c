@@ -84,11 +84,16 @@ static const struct dj_internal_smtp_name VERB_NAMES[] =
 //   constant: the non-alphanumeric characters of RFC 5322 atext.
 static const char ATEXT_SPECIALS[] = "!#$%&'*+-/=?^_`{|}~";
 
-/*
-d_internal_smtp_lookup
-  Linear search of a keyword table; the tables are a dozen entries at most.
-Returns the matched entry's value, or `_fallback`.
-*/
+/**
+ * @brief Searches a keyword table, ASCII case ignored.
+ *
+ * @param[in] _table     the table, a dozen entries at most.
+ * @param[in] _count     how many.
+ * @param[in] _text      the keyword.
+ * @param[in] _length    its length.
+ * @param[in] _fallback  the value for no match.
+ * @return the matched entry's value, or `_fallback`.
+ */
 static
 unsigned int
 d_internal_smtp_lookup(
@@ -481,13 +486,21 @@ d_smtp_reply_clear(
     return;
 }
 
-/*
-d_internal_smtp_parse_status
-  Reads "class.subject.detail" at the start of reply text: one digit, then one
-to three, then one to three. The class must equal the reply code's first digit
--- that is how RFC 3463 tells a status code from text that merely begins with a
-number - and the status must end the text or be followed by a space.
-*/
+/**
+ * @brief Reads an enhanced status code, "class.subject.detail", at the start of
+ *        reply text.
+ *
+ * @param[in]  _text    the reply text.
+ * @param[in]  _length  its length.
+ * @param[in]  _class   the reply code's first digit, which the class must
+ *                      equal.
+ * @param[out] _status  the status.
+ * @return true if one was read; false otherwise.
+ *
+ * One digit, then one to three, then one to three, ending the text or followed
+ * by a space. The class must equal the code's first digit: that is how RFC 3463
+ * tells a status code from text that merely begins with a number.
+ */
 static
 bool
 d_internal_smtp_parse_status(
@@ -549,12 +562,16 @@ d_internal_smtp_parse_status(
     return true;
 }
 
-/*
-d_internal_smtp_reply_store
-  Appends one line's text to a reply, separated from the previous line by
-'\n'. What does not fit is dropped and the reply is marked truncated; the NUL
-terminator is always preserved.
-*/
+/**
+ * @brief Appends one line's text to a reply, after a '\n'.
+ *
+ * @param[in,out] _reply   the reply.
+ * @param[in]     _text    the line's text.
+ * @param[in]     _length  its length.
+ *
+ * What does not fit is dropped and the reply marked truncated; the NUL is
+ * always kept.
+ */
 static
 void
 d_internal_smtp_reply_store(
@@ -772,11 +789,17 @@ d_smtp_code_is_permanent(
              (_code <= 599u) );
 }
 
-/*
-d_internal_smtp_reply_head
-  Formats the start of one reply line - code, separator, and the enhanced
-status when there is one - returning its length, or 0 on a formatting error.
-*/
+/**
+ * @brief Formats the start of a reply line: the code, the separator, and any
+ *        enhanced status.
+ *
+ * @param[out] _head       where it goes.
+ * @param[in]  _capacity   the room.
+ * @param[in]  _code       the reply code.
+ * @param[in]  _separator  '-' or ' '.
+ * @param[in]  _status     the enhanced status; NULL for none.
+ * @return its length; 0 on a formatting error.
+ */
 static
 size_t
 d_internal_smtp_reply_head(
@@ -955,11 +978,14 @@ d_smtp_capabilities_clear(
     return;
 }
 
-/*
-d_internal_smtp_decimal
-  Parses a leading decimal number, saturating at SIZE_MAX rather than
-wrapping; 0 when the text does not start with a digit.
-*/
+/**
+ * @brief Parses a leading decimal number, saturating rather than wrapping.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  its length.
+ * @return the value, at most SIZE_MAX; 0 when the text does not start with a
+ *         digit.
+ */
 static
 size_t
 d_internal_smtp_decimal(
@@ -991,11 +1017,14 @@ d_internal_smtp_decimal(
     return value;
 }
 
-/*
-d_internal_smtp_mechanisms
-  Collects the mechanism bits named in a space-separated list; unknown names
-are skipped.
-*/
+/**
+ * @brief Collects the mechanism bits a space-separated list names; unknown
+ *        names are skipped.
+ *
+ * @param[in] _text    the list.
+ * @param[in] _length  its length.
+ * @return the bits.
+ */
 static
 unsigned int
 d_internal_smtp_mechanisms(
@@ -1031,11 +1060,16 @@ d_internal_smtp_mechanisms(
     return mechanisms;
 }
 
-/*
-d_internal_smtp_capability
-  Interprets one EHLO line. The keyword runs to the first space or '=', the
-latter accepting the pre-standard "AUTH=LOGIN PLAIN" some servers still send.
-*/
+/**
+ * @brief Reads one EHLO line into a capability record.
+ *
+ * @param[in,out] _capabilities  the record.
+ * @param[in]     _line          the line's text.
+ * @param[in]     _length        its length.
+ *
+ * The keyword runs to the first space or '=', the latter accepting the
+ * pre-standard "AUTH=LOGIN PLAIN" some servers still send.
+ */
 static
 void
 d_internal_smtp_capability(
@@ -1172,12 +1206,16 @@ d_smtp_auth_from_name(
                D_SMTP_AUTH_NONE);
 }
 
-/*
-d_internal_smtp_utf8_sequence
-  Length of the well-formed UTF-8 sequence at `_text`, or 0 when malformed.
-The second byte's range is narrowed after E0, ED, F0 and F4, which is what
-rules out overlong forms, surrogates, and code points above U+10FFFF.
-*/
+/**
+ * @brief Measures the well-formed UTF-8 sequence at the start of a text.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  its length.
+ * @return the sequence's length; 0 when malformed.
+ *
+ * The second byte's range narrows after E0, ED, F0 and F4, which rules out
+ * overlong forms, surrogates and code points above U+10FFFF.
+ */
 static
 size_t
 d_internal_smtp_utf8_sequence(
@@ -1232,10 +1270,13 @@ d_internal_smtp_utf8_sequence(
     return needed;
 }
 
-/*
-d_internal_smtp_utf8_valid
-  Whole-span UTF-8 well-formedness, one sequence at a time.
-*/
+/**
+ * @brief Whether a whole span is well-formed UTF-8.
+ *
+ * @param[in] _text    the span.
+ * @param[in] _length  its length.
+ * @return true if it is; false otherwise.
+ */
 static
 bool
 d_internal_smtp_utf8_valid(
@@ -1262,11 +1303,14 @@ d_internal_smtp_utf8_valid(
     return true;
 }
 
-/*
-d_internal_smtp_is_atext
-  RFC 5322 atext: letters, digits and the specials; under SMTPUTF8, also the
-bytes of UTF-8 sequences (their well-formedness is checked separately).
-*/
+/**
+ * @brief Whether a character is RFC 5322 atext: a letter, a digit or a special.
+ *
+ * @param[in] _character   the character.
+ * @param[in] _allow_utf8  whether the bytes of UTF-8 sequences count too, under
+ *                         SMTPUTF8; their form is checked apart.
+ * @return true if it is; false otherwise.
+ */
 static
 bool
 d_internal_smtp_is_atext(
@@ -1288,12 +1332,18 @@ d_internal_smtp_is_atext(
                        octet) != NULL) ) );
 }
 
-/*
-d_internal_smtp_quoted_local
-  Length of a quoted-string local-part (RFC 5321 Quoted-string), closing quote
-included, or 0. qtextSMTP is printable ASCII except '"' and '\', and a
-backslash quotes exactly one printable ASCII character.
-*/
+/**
+ * @brief Measures a quoted-string local-part (RFC 5321's Quoted-string), its
+ *        closing quote included.
+ *
+ * @param[in] _text        the text, opening with '"'.
+ * @param[in] _length      its length.
+ * @param[in] _allow_utf8  whether UTF-8 is admitted.
+ * @return the length; 0 when malformed.
+ *
+ * qtextSMTP is printable ASCII but '"' and '\', and a backslash quotes exactly
+ * one printable ASCII character.
+ */
 static
 size_t
 d_internal_smtp_quoted_local(
@@ -1344,11 +1394,15 @@ d_internal_smtp_quoted_local(
     return 0;
 }
 
-/*
-d_internal_smtp_local_part
-  Length of the local-part at the start of an address - a quoted string or a
-dot-string of non-empty atoms - or 0 when it is malformed.
-*/
+/**
+ * @brief Measures the local-part at the start of an address: a quoted string,
+ *        or a dot-string of non-empty atoms.
+ *
+ * @param[in] _text        the address.
+ * @param[in] _length      its length.
+ * @param[in] _allow_utf8  whether UTF-8 is admitted.
+ * @return the length; 0 when malformed.
+ */
 static
 size_t
 d_internal_smtp_local_part(
@@ -1398,10 +1452,14 @@ d_internal_smtp_local_part(
     return (atom == 0) ? 0 : position;
 }
 
-/*
-d_internal_smtp_ipv4_literal
-  Dotted-quad check: four decimal groups of 1 to 3 digits, each at most 255.
-*/
+/**
+ * @brief Whether a text is a dotted quad: four groups of 1 to 3 digits, each at
+ *        most 255.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  its length.
+ * @return true if it is; false otherwise.
+ */
 static
 bool
 d_internal_smtp_ipv4_literal(
@@ -1447,12 +1505,17 @@ d_internal_smtp_ipv4_literal(
     return (position == _length);
 }
 
-/*
-d_internal_smtp_address_literal
-  "[a.b.c.d]" or "[IPv6:...]". The IPv6 form is checked for its alphabet (hex
-digits, ':' and '.') rather than parsed in full; the peer that sent it is the
-authority on its own address.
-*/
+/**
+ * @brief Whether a text is an address literal, "[a.b.c.d]" or "[IPv6:...]".
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  its length.
+ * @return true if it is; false otherwise.
+ *
+ * The IPv6 form is checked for its alphabet, hex digits, ':' and '.', rather
+ * than parsed in full: the peer that sent it is the authority on its own
+ * address.
+ */
 static
 bool
 d_internal_smtp_address_literal(
@@ -1669,12 +1732,17 @@ d_smtp_command_parse(
     return D_SMTP_OK;
 }
 
-/*
-d_internal_smtp_path_end
-  Index of the '>' that closes a path opened just before `_start`, or
-`_length` when there is none. Quoted local-parts may contain '>' and escaped
-quotes, so the scan tracks quoting.
-*/
+/**
+ * @brief Finds the '>' that closes a path.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  its length.
+ * @param[in] _start   the position after the path's '<'.
+ * @return its index; `_length` when there is none.
+ *
+ * A quoted local-part may hold '>' and escaped quotes, so the scan tracks
+ * quoting.
+ */
 static
 size_t
 d_internal_smtp_path_end(
@@ -1710,12 +1778,17 @@ d_internal_smtp_path_end(
     return _length;
 }
 
-/*
-d_internal_smtp_path_route
-  Moves the address's start past a source route ("@a,@b:"), which RFC 5321
-section 4.1.1.3 says to accept and ignore, through its colon. False when a
-route has no colon before the closing bracket.
-*/
+/**
+ * @brief Moves an address's start past a source route ("@a,@b:"), which RFC
+ *        5321, section 4.1.1.3 says to accept and ignore.
+ *
+ * @param[in]     _argument  the path's text.
+ * @param[in]     _close     the position of its '>'.
+ * @param[in,out] _address   where the address starts; moved past the route's
+ *                           colon.
+ * @return true if there was none or it was passed; false for a route without a
+ *         colon before the '>'.
+ */
 static
 bool
 d_internal_smtp_path_route(
@@ -2047,13 +2120,17 @@ d_smtp_data_encoder_init(
     return;
 }
 
-/*
-d_internal_smtp_encode_byte
-  One byte of the transparency procedure. CR, LF and CRLF all become CRLF: a
-CR is emitted as CRLF at once, and the LF that may follow it is absorbed. A
-dot that begins a line is doubled (RFC 5321 section 4.5.2). The caller
-guarantees two free bytes.
-*/
+/**
+ * @brief Encodes one byte by the transparency procedure (RFC 5321, section
+ *        4.5.2).
+ *
+ * @param[in,out] _encoder    the encoder.
+ * @param[in]     _character  the byte.
+ * @param[in,out] _buffer     the buffer, with two bytes free.
+ *
+ * CR, LF and CRLF all become CRLF: a CR is written as CRLF at once, and the LF
+ * that may follow it absorbed. A dot that begins a line is doubled.
+ */
 static
 void
 d_internal_smtp_encode_byte(

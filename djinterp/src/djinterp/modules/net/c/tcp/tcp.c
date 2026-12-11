@@ -63,10 +63,12 @@ typedef int dj_tcp_native;
     #define D_INTERNAL_TCP_SEND_FLAGS 0
 #endif  // MSG_NOSIGNAL
 
-/*
-d_tcp_os_handle
-  Narrows a dj_tcp_socket to the descriptor it holds.
-*/
+/**
+ * @brief Narrows a dj_tcp_socket to the descriptor it holds.
+ *
+ * @param[in] _socket  the socket.
+ * @return the descriptor.
+ */
 static
 dj_tcp_native
 d_tcp_os_handle(
@@ -76,12 +78,15 @@ d_tcp_os_handle(
     return (dj_tcp_native)_socket;
 }
 
-/*
-d_tcp_os_map
-  Maps an errno value onto dj_net_error, as tcp.hpp did. EWOULDBLOCK is tested
-ahead of the switch: it equals EAGAIN on most systems, and a duplicate case
-label would not compile.
-*/
+/**
+ * @brief Maps an errno value onto dj_net_error, as tcp.hpp did.
+ *
+ * @param[in] _code  the errno value.
+ * @return the error; D_NET_ERROR_UNKNOWN for one not mapped.
+ *
+ * EWOULDBLOCK is tested ahead of the switch: it equals EAGAIN on most systems,
+ * and a duplicate case label would not compile.
+ */
 static
 enum dj_net_error
 d_tcp_os_map(
@@ -171,10 +176,13 @@ d_tcp_os_in_progress(void)
     return (errno == EINPROGRESS);
 }
 
-/*
-d_tcp_os_resolver_system
-  Whether a getaddrinfo failure is EAI_SYSTEM, whose cause is left in errno.
-*/
+/**
+ * @brief Whether a getaddrinfo failure is EAI_SYSTEM, whose cause is left in
+ *        errno.
+ *
+ * @param[in] _code  the failure.
+ * @return true if it is; false otherwise.
+ */
 static
 bool
 d_tcp_os_resolver_system(
@@ -195,10 +203,11 @@ d_tcp_os_startup(void)
     return true;
 }
 
-/*
-d_tcp_os_cloexec
-  Marks a descriptor close-on-exec; a failure leaves it as it was.
-*/
+/**
+ * @brief Marks a descriptor close-on-exec; a failure leaves it as it was.
+ *
+ * @param[in] _handle  the descriptor.
+ */
 static
 void
 d_tcp_os_cloexec(
@@ -220,11 +229,13 @@ d_tcp_os_cloexec(
     return;
 }
 
-/*
-d_tcp_os_no_sigpipe
-  Sets SO_NOSIGPIPE where the system has it, as macOS and the BSDs do.
-Elsewhere each send passes MSG_NOSIGNAL instead.
-*/
+/**
+ * @brief Sets SO_NOSIGPIPE where the system has it, as macOS and the BSDs do.
+ *
+ * @param[in] _handle  the descriptor.
+ *
+ * Elsewhere each send passes MSG_NOSIGNAL instead.
+ */
 static
 void
 d_tcp_os_no_sigpipe(
@@ -246,11 +257,12 @@ d_tcp_os_no_sigpipe(
     return;
 }
 
-/*
-d_tcp_os_prepare
-  Readies a new socket: close-on-exec, and without SIGPIPE where the socket
-itself can say so.
-*/
+/**
+ * @brief Readies a new socket: close-on-exec, and without SIGPIPE where the
+ *        socket can say so.
+ *
+ * @param[in] _handle  the descriptor.
+ */
 static
 void
 d_tcp_os_prepare(
@@ -263,10 +275,12 @@ d_tcp_os_prepare(
     return;
 }
 
-/*
-d_tcp_os_open
-  A new, prepared stream socket of an address family.
-*/
+/**
+ * @brief Opens a new, prepared stream socket.
+ *
+ * @param[in] _family  the address family.
+ * @return the socket; D_TCP_SOCKET_INVALID on failure, the cause in errno.
+ */
 static
 dj_tcp_socket
 d_tcp_os_open(
@@ -288,11 +302,12 @@ d_tcp_os_open(
     return (dj_tcp_socket)handle;
 }
 
-/*
-d_tcp_os_accept
-  Accepts one waiting connection from a listening socket, prepared as a new
-socket is.
-*/
+/**
+ * @brief Accepts one waiting connection, prepared as a new socket is.
+ *
+ * @param[in] _listening  the listening socket.
+ * @return the new socket; D_TCP_SOCKET_INVALID on failure, the cause in errno.
+ */
 static
 dj_tcp_socket
 d_tcp_os_accept(
@@ -417,10 +432,13 @@ d_tcp_os_send(
     }
 }
 
-/*
-d_tcp_os_set_blocking
-  Switches a socket between blocking and non-blocking mode.
-*/
+/**
+ * @brief Switches a socket between blocking and non-blocking.
+ *
+ * @param[in] _socket    the socket.
+ * @param[in] _blocking  whether it blocks.
+ * @return true if switched; false otherwise.
+ */
 static
 bool
 d_tcp_os_set_blocking(
@@ -445,10 +463,17 @@ d_tcp_os_set_blocking(
                               : (flags | O_NONBLOCK)) == 0);
 }
 
-/*
-d_tcp_os_poll
-  poll, which BSD sockets and Winsock share but for its name.
-*/
+/**
+ * @brief Waits on sockets: poll, which BSD sockets and Winsock share but for
+ *        its name.
+ *
+ * @param[in,out] _watched     the sockets and what each waits for; their
+ *                             answers are set.
+ * @param[in]     _count       how many.
+ * @param[in]     _timeout_ms  the most to wait; -1 for no limit.
+ * @return how many are ready; 0 on a timeout; -1 on failure, the cause in
+ *         errno.
+ */
 static
 int
 d_tcp_os_poll(
@@ -462,11 +487,14 @@ d_tcp_os_poll(
                 _timeout_ms);
 }
 
-/*
-d_tcp_os_wake_open
-  Gives a listener its wake pipe, both ends close-on-exec. d_tcp_listener_close
-writes to it, so an accept blocked in poll wakes.
-*/
+/**
+ * @brief Gives a listener its wake pipe, both ends close-on-exec.
+ *
+ * @param[in,out] _listener  the listener.
+ * @return true if made; false otherwise.
+ *
+ * d_tcp_listener_close() writes to it, so an accept blocked in poll wakes.
+ */
 static
 bool
 d_tcp_os_wake_open(
@@ -490,10 +518,11 @@ d_tcp_os_wake_open(
     return true;
 }
 
-/*
-d_tcp_os_wake_signal
-  Writes the wake pipe's one byte.
-*/
+/**
+ * @brief Writes the wake pipe's one byte.
+ *
+ * @param[in,out] _listener  the listener.
+ */
 static
 void
 d_tcp_os_wake_signal(
@@ -712,12 +741,16 @@ d_tcp_os_unix_address(
     return D_NET_OK;
 }
 
-/*
-d_tcp_os_endpoint_other
-  Records an address that is neither IPv4 nor IPv6: a named unix-domain
-socket's path. An unnamed one, as a unix-domain client usually is, has no
-endpoint.
-*/
+/**
+ * @brief Records an address that is neither IPv4 nor IPv6: a named unix-domain
+ *        socket's path.
+ *
+ * @param[in]  _address  the address.
+ * @param[in]  _length   its length.
+ * @param[out] _out      the endpoint.
+ * @return true if recorded; false for an unnamed socket, as a unix-domain
+ *         client usually is, and any other family.
+ */
 static
 bool
 d_tcp_os_endpoint_other(
@@ -751,10 +784,11 @@ d_tcp_os_endpoint_other(
                                      path) == D_NET_OK);
 }
 
-/*
-d_tcp_os_remove_path
-  Removes the file at a unix-domain endpoint's path, if there is one.
-*/
+/**
+ * @brief Removes the file at a unix-domain endpoint's path, if there is one.
+ *
+ * @param[in] _endpoint  the endpoint.
+ */
 static
 void
 d_tcp_os_remove_path(
@@ -766,10 +800,12 @@ d_tcp_os_remove_path(
     return;
 }
 
-/*
-d_tcp_os_shutdown_how
-  The shutdown() direction for a mode, or -1 for no mode.
-*/
+/**
+ * @brief Gives the shutdown() direction for a mode.
+ *
+ * @param[in] _mode  the mode.
+ * @return SHUT_RD, SHUT_WR or SHUT_RDWR; -1 for no mode.
+ */
 static
 int
 d_tcp_os_shutdown_how(
@@ -789,11 +825,14 @@ d_tcp_os_shutdown_how(
     }
 }
 
-/*
-d_tcp_os_listening
-  A listening socket is non-blocking, so a connection that leaves between
-the wait and the accept fails the accept rather than stalling it.
-*/
+/**
+ * @brief Makes a listening socket non-blocking.
+ *
+ * @param[in] _socket  the socket.
+ *
+ * So a connection that leaves between the wait and the accept fails the accept
+ * rather than stalling it.
+ */
 static
 void
 d_tcp_os_listening(
@@ -806,10 +845,13 @@ d_tcp_os_listening(
     return;
 }
 
-/*
-d_tcp_os_set_timeout
-  SO_RCVTIMEO and SO_SNDTIMEO, a struct timeval apiece; zero lifts both.
-*/
+/**
+ * @brief Sets SO_RCVTIMEO and SO_SNDTIMEO, a struct timeval apiece.
+ *
+ * @param[in] _socket      the socket.
+ * @param[in] _timeout_ms  the timeout; 0 lifts both.
+ * @return true if both were set; false otherwise.
+ */
 static
 bool
 d_tcp_os_set_timeout(
@@ -873,10 +915,13 @@ d_tcp_os_expired(
 #if ( (D_ENV_TCP_CAN_COUNT) &&                                                 \
       (defined(FIONREAD)) )
 
-/*
-d_tcp_os_count
-  FIONREAD counts what recv could return now, taking none of it.
-*/
+/**
+ * @brief Counts what recv could return now, taking none of it, by FIONREAD.
+ *
+ * @param[in]  _socket     the socket.
+ * @param[out] _out_count  the count.
+ * @return true if counted; false otherwise.
+ */
 static
 bool
 d_tcp_os_count(
@@ -902,10 +947,13 @@ d_tcp_os_count(
 
 #else
 
-/*
-d_tcp_os_count
-  Without FIONREAD there is no counting.
-*/
+/**
+ * @brief Counts what recv could return now: without FIONREAD, no count.
+ *
+ * @param[in]  _socket     the socket.
+ * @param[out] _out_count  not written.
+ * @return false, always.
+ */
 static
 bool
 d_tcp_os_count(
@@ -921,11 +969,14 @@ d_tcp_os_count(
 
 #endif  // D_ENV_TCP_CAN_COUNT
 
-/*
-d_tcp_os_host_name
-  gethostname into storage whose last byte the caller has zeroed and does
-not offer, so a name the call truncates is still terminated.
-*/
+/**
+ * @brief Gets this host's name by gethostname.
+ *
+ * @param[out] _name  the storage, whose last byte the caller has zeroed and
+ *                    does not offer, so a truncated name is still terminated.
+ * @param[in]  _size  the room offered.
+ * @return true if got; false otherwise.
+ */
 static
 bool
 d_tcp_os_host_name(
@@ -949,10 +1000,12 @@ typedef SOCKET dj_tcp_native;
 static INIT_ONCE d_tcp_winsock_once    = INIT_ONCE_STATIC_INIT;
 static bool      d_tcp_winsock_started = false;
 
-/*
-d_tcp_os_handle
-  Narrows a dj_tcp_socket to the SOCKET it holds.
-*/
+/**
+ * @brief Narrows a dj_tcp_socket to the SOCKET it holds.
+ *
+ * @param[in] _socket  the socket.
+ * @return the SOCKET.
+ */
 static
 dj_tcp_native
 d_tcp_os_handle(
@@ -962,11 +1015,13 @@ d_tcp_os_handle(
     return (dj_tcp_native)_socket;
 }
 
-/*
-d_tcp_os_map
-  Maps a Winsock error onto dj_net_error, following the BSD layer's mapping
-code for code.
-*/
+/**
+ * @brief Maps a Winsock error onto dj_net_error, code for code as the BSD layer
+ *        maps errno.
+ *
+ * @param[in] _code  the Winsock error.
+ * @return the error; D_NET_ERROR_UNKNOWN for one not mapped.
+ */
 static
 enum dj_net_error
 d_tcp_os_map(
@@ -1052,10 +1107,13 @@ d_tcp_os_in_progress(void)
     return (WSAGetLastError() == WSAEWOULDBLOCK);
 }
 
-/*
-d_tcp_os_resolver_system
-  Winsock reports resolver failures directly; none defers to another code.
-*/
+/**
+ * @brief Whether a resolver failure defers to another code: under Winsock,
+ *        never.
+ *
+ * @param[in] _code  the failure.
+ * @return false, always: Winsock reports resolver failures directly.
+ */
 static
 bool
 d_tcp_os_resolver_system(
@@ -1067,11 +1125,14 @@ d_tcp_os_resolver_system(
     return false;
 }
 
-/*
-d_tcp_winsock_start
-  The one-time initializer: starts Winsock 2.2, WINSOCK_VERSION, and
-records whether it did.
-*/
+/**
+ * @brief Starts Winsock 2.2, once: the initializer InitOnceExecuteOnce runs.
+ *
+ * @param[in,out] _once       the once-only record.
+ * @param[in]     _parameter  unused.
+ * @param[out]    _context    unused.
+ * @return TRUE, always; whether Winsock started is recorded apart.
+ */
 static
 BOOL CALLBACK
 d_tcp_winsock_start(
@@ -1107,11 +1168,12 @@ d_tcp_os_startup(void)
     return d_tcp_winsock_started;
 }
 
-/*
-d_tcp_os_cloexec
-  Keeps a socket from being inherited by child processes, Winsock's
-close-on-exec.
-*/
+/**
+ * @brief Keeps a socket from being inherited by child processes, Winsock's
+ *        close-on-exec.
+ *
+ * @param[in] _handle  the SOCKET.
+ */
 static
 void
 d_tcp_os_cloexec(
@@ -1125,10 +1187,11 @@ d_tcp_os_cloexec(
     return;
 }
 
-/*
-d_tcp_os_no_sigpipe
-  Nothing to do: Winsock never raises SIGPIPE.
-*/
+/**
+ * @brief Does nothing: Winsock never raises SIGPIPE.
+ *
+ * @param[in] _handle  the SOCKET, unused.
+ */
 static
 void
 d_tcp_os_no_sigpipe(
@@ -1140,10 +1203,11 @@ d_tcp_os_no_sigpipe(
     return;
 }
 
-/*
-d_tcp_os_prepare
-  Readies a new socket: not inherited by child processes.
-*/
+/**
+ * @brief Readies a new socket: not inherited by child processes.
+ *
+ * @param[in] _handle  the SOCKET.
+ */
 static
 void
 d_tcp_os_prepare(
@@ -1156,10 +1220,13 @@ d_tcp_os_prepare(
     return;
 }
 
-/*
-d_tcp_os_open
-  A new, prepared stream socket of an address family.
-*/
+/**
+ * @brief Opens a new, prepared stream socket.
+ *
+ * @param[in] _family  the address family.
+ * @return the socket; D_TCP_SOCKET_INVALID on failure, the cause in
+ *         WSAGetLastError().
+ */
 static
 dj_tcp_socket
 d_tcp_os_open(
@@ -1181,11 +1248,13 @@ d_tcp_os_open(
     return (dj_tcp_socket)handle;
 }
 
-/*
-d_tcp_os_accept
-  Accepts one waiting connection from a listening socket, prepared as a new
-socket is.
-*/
+/**
+ * @brief Accepts one waiting connection, prepared as a new socket is.
+ *
+ * @param[in] _listening  the listening socket.
+ * @return the new socket; D_TCP_SOCKET_INVALID on failure, the cause in
+ *         WSAGetLastError().
+ */
 static
 dj_tcp_socket
 d_tcp_os_accept(
@@ -1298,10 +1367,13 @@ d_tcp_os_send(
                                 D_NET_OK);
 }
 
-/*
-d_tcp_os_set_blocking
-  Switches a socket between blocking and non-blocking mode.
-*/
+/**
+ * @brief Switches a socket between blocking and non-blocking.
+ *
+ * @param[in] _socket    the socket.
+ * @param[in] _blocking  whether it blocks.
+ * @return true if switched; false otherwise.
+ */
 static
 bool
 d_tcp_os_set_blocking(
@@ -1319,10 +1391,15 @@ d_tcp_os_set_blocking(
                         &mode) == 0);
 }
 
-/*
-d_tcp_os_poll
-  WSAPoll, Winsock's poll.
-*/
+/**
+ * @brief Waits on sockets: WSAPoll, Winsock's poll.
+ *
+ * @param[in,out] _watched     the sockets and what each waits for; their
+ *                             answers are set.
+ * @param[in]     _count       how many.
+ * @param[in]     _timeout_ms  the most to wait; -1 for no limit.
+ * @return how many are ready; 0 on a timeout; SOCKET_ERROR on failure.
+ */
 static
 int
 d_tcp_os_poll(
@@ -1336,11 +1413,14 @@ d_tcp_os_poll(
                    _timeout_ms);
 }
 
-/*
-d_tcp_os_wake_open
-  Winsock needs no wake pipe: closesocket cancels an accept blocked on the
-socket, so the pipe's ends stay invalid.
-*/
+/**
+ * @brief Gives a listener no wake pipe: Winsock needs none.
+ *
+ * @param[in,out] _listener  the listener; its pipe's ends stay invalid.
+ * @return true, always.
+ *
+ * closesocket cancels an accept blocked on the socket.
+ */
 static
 bool
 d_tcp_os_wake_open(
@@ -1352,10 +1432,11 @@ d_tcp_os_wake_open(
     return true;
 }
 
-/*
-d_tcp_os_wake_signal
-  Nothing to write; see d_tcp_os_wake_open.
-*/
+/**
+ * @brief Does nothing: there is no wake pipe to write under Winsock.
+ *
+ * @param[in,out] _listener  the listener, unused.
+ */
 static
 void
 d_tcp_os_wake_signal(
@@ -1509,10 +1590,15 @@ d_tcp_os_unix_address(
     return D_NET_ERROR_UNSUPPORTED;
 }
 
-/*
-d_tcp_os_endpoint_other
-  Only IPv4 and IPv6 addresses have endpoints under Winsock.
-*/
+/**
+ * @brief Records no endpoint: only IPv4 and IPv6 addresses have them under
+ *        Winsock.
+ *
+ * @param[in]  _address  the address, unused.
+ * @param[in]  _length   its length, unused.
+ * @param[out] _out      not written.
+ * @return false, always.
+ */
 static
 bool
 d_tcp_os_endpoint_other(
@@ -1528,10 +1614,11 @@ d_tcp_os_endpoint_other(
     return false;
 }
 
-/*
-d_tcp_os_remove_path
-  No unix-domain path is ever created under Winsock.
-*/
+/**
+ * @brief Does nothing: no unix-domain path is created under Winsock.
+ *
+ * @param[in] _endpoint  the endpoint, unused.
+ */
 static
 void
 d_tcp_os_remove_path(
@@ -1543,10 +1630,12 @@ d_tcp_os_remove_path(
     return;
 }
 
-/*
-d_tcp_os_shutdown_how
-  The shutdown() direction for a mode, or -1 for no mode.
-*/
+/**
+ * @brief Gives the shutdown() direction for a mode.
+ *
+ * @param[in] _mode  the mode.
+ * @return SD_RECEIVE, SD_SEND or SD_BOTH; -1 for no mode.
+ */
 static
 int
 d_tcp_os_shutdown_how(
@@ -1566,11 +1655,14 @@ d_tcp_os_shutdown_how(
     }
 }
 
-/*
-d_tcp_os_listening
-  A Winsock listener stays blocking: closesocket wakes an accept blocked on
-it, and that is how an unlimited wait ends.
-*/
+/**
+ * @brief Leaves a listening socket blocking.
+ *
+ * @param[in] _socket  the socket, unused.
+ *
+ * closesocket wakes an accept blocked on it, and that is how an unlimited wait
+ * ends.
+ */
 static
 void
 d_tcp_os_listening(
@@ -1582,11 +1674,13 @@ d_tcp_os_listening(
     return;
 }
 
-/*
-d_tcp_os_set_timeout
-  SO_RCVTIMEO and SO_SNDTIMEO, a DWORD of milliseconds apiece; zero lifts
-both.
-*/
+/**
+ * @brief Sets SO_RCVTIMEO and SO_SNDTIMEO, a DWORD of milliseconds apiece.
+ *
+ * @param[in] _socket      the socket.
+ * @param[in] _timeout_ms  the timeout; 0 lifts both.
+ * @return true if both were set; false otherwise.
+ */
 static
 bool
 d_tcp_os_set_timeout(
@@ -1632,10 +1726,13 @@ d_tcp_os_expired(
     return _error;
 }
 
-/*
-d_tcp_os_count
-  ioctlsocket with FIONREAD counts what recv could return now.
-*/
+/**
+ * @brief Counts what recv could return now, by ioctlsocket with FIONREAD.
+ *
+ * @param[in]  _socket     the socket.
+ * @param[out] _out_count  the count.
+ * @return true if counted; false otherwise.
+ */
 static
 bool
 d_tcp_os_count(
@@ -1660,10 +1757,15 @@ d_tcp_os_count(
     return true;
 }
 
-/*
-d_tcp_os_host_name
-  Winsock's gethostname, which takes its size as an int.
-*/
+/**
+ * @brief Gets this host's name by Winsock's gethostname, which takes its size
+ *        as an int.
+ *
+ * @param[out] _name  the storage, whose last byte the caller has zeroed and
+ *                    does not offer.
+ * @param[in]  _size  the room offered.
+ * @return true if got; false otherwise.
+ */
 static
 bool
 d_tcp_os_host_name(
@@ -1679,15 +1781,16 @@ d_tcp_os_host_name(
 
 #if (D_INTERNAL_TCP_BACKEND != D_ENV_TCP_BACKEND_NONE)
 
-/*
-d_tcp_resolver_error
-  Maps a getaddrinfo failure onto dj_net_error (net's decision 50): a name
-that does not resolve, or has no address, is HOST_NOT_FOUND; a temporary
-failure a timeout; a resolver that failed for good an unreachable host; a
-family the platform does not have UNSUPPORTED; bad flags the caller's
-INVALID_ARGUMENT; and anything else UNKNOWN. EAI_NODATA is its own case only
-where the platform keeps it apart from EAI_NONAME.
-*/
+/**
+ * @brief Maps a getaddrinfo failure onto dj_net_error (net's decision 50).
+ *
+ * @param[in] _code  the failure.
+ * @return HOST_NOT_FOUND for a name that does not resolve or has no address;
+ *         TIMED_OUT for a temporary failure; HOST_UNREACHABLE for a resolver
+ *         that failed for good; UNSUPPORTED for a family the platform lacks;
+ *         INVALID_ARGUMENT for bad flags; OUT_OF_MEMORY for memory; the
+ *         system's error behind EAI_SYSTEM; UNKNOWN for the rest.
+ */
 static
 enum dj_net_error
 d_tcp_resolver_error(
@@ -1723,11 +1826,17 @@ d_tcp_resolver_error(
     }
 }
 
-/*
-d_tcp_set_option
-  Sets an int socket option to 0 or 1. A failure is ignored, as tcp.hpp
-ignored it: the options only tune a working socket.
-*/
+/**
+ * @brief Sets an int socket option to 0 or 1.
+ *
+ * @param[in] _socket  the socket.
+ * @param[in] _level   the option's level.
+ * @param[in] _name    the option.
+ * @param[in] _on      whether 1.
+ *
+ * A failure is ignored, as tcp.hpp ignored it: the options only tune a working
+ * socket.
+ */
 static
 void
 d_tcp_set_option(
@@ -1749,10 +1858,11 @@ d_tcp_set_option(
     return;
 }
 
-/*
-d_tcp_set_no_delay
-  Sets TCP_NODELAY where the platform has it.
-*/
+/**
+ * @brief Sets TCP_NODELAY where the platform has it.
+ *
+ * @param[in] _socket  the socket.
+ */
 static
 void
 d_tcp_set_no_delay(
@@ -1771,10 +1881,11 @@ d_tcp_set_no_delay(
     return;
 }
 
-/*
-d_tcp_set_reuse_port
-  Sets SO_REUSEPORT where the platform has it.
-*/
+/**
+ * @brief Sets SO_REUSEPORT where the platform has it.
+ *
+ * @param[in] _socket  the socket.
+ */
 static
 void
 d_tcp_set_reuse_port(
@@ -1793,10 +1904,16 @@ d_tcp_set_reuse_port(
     return;
 }
 
-/*
-d_tcp_endpoint_numeric
-  Records an IP address as numeric text, a port, and a protocol.
-*/
+/**
+ * @brief Records an IP address as numeric text, a port and a protocol.
+ *
+ * @param[in]  _family    AF_INET or AF_INET6.
+ * @param[in]  _address   the in_addr or in6_addr.
+ * @param[in]  _port      the port.
+ * @param[in]  _protocol  the protocol.
+ * @param[out] _out       the endpoint.
+ * @return true if recorded; false otherwise.
+ */
 static
 bool
 d_tcp_endpoint_numeric(
@@ -1828,12 +1945,18 @@ d_tcp_endpoint_numeric(
                                _protocol) == D_NET_OK);
 }
 
-/*
-d_tcp_endpoint_from
-  Records an address as an endpoint: IPv4 and IPv6 here, marked UDP for a
-datagram socket and TCP otherwise, and anything else by the platform layer.
-An address it cannot express leaves _out empty.
-*/
+/**
+ * @brief Records an address as an endpoint.
+ *
+ * @param[in]  _address   the address.
+ * @param[in]  _length    its length.
+ * @param[in]  _protocol  D_NET_PROTOCOL_UDP for a datagram socket, TCP
+ *                        otherwise.
+ * @param[out] _out       the endpoint; empty for an address it cannot express.
+ * @return true if recorded; false otherwise.
+ *
+ * IPv4 and IPv6 here, anything else by the platform layer.
+ */
 static
 bool
 d_tcp_endpoint_from(
@@ -1878,11 +2001,14 @@ d_tcp_endpoint_from(
                                    _out);
 }
 
-/*
-d_tcp_record_endpoints
-  Records both ends of a connection's socket, leaving empty any the system
-cannot name; a unix-domain client is usually unnamed.
-*/
+/**
+ * @brief Records both ends of a connection's socket, leaving empty any the
+ *        system cannot name.
+ *
+ * @param[in,out] _connection  the connection.
+ *
+ * A unix-domain client is usually unnamed.
+ */
 static
 void
 d_tcp_record_endpoints(
@@ -1948,10 +2074,13 @@ d_tcp_take(
     return D_NET_OK;
 }
 
-/*
-d_tcp_pending_error
-  A finished connect's outcome: the socket's pending error, SO_ERROR.
-*/
+/**
+ * @brief Gives a finished connect's outcome: the socket's pending error,
+ *        SO_ERROR.
+ *
+ * @param[in] _socket  the socket.
+ * @return D_NET_OK, or the error.
+ */
 static
 enum dj_net_error
 d_tcp_pending_error(
@@ -2974,11 +3103,14 @@ d_tcp_listen_protocol(
     }
 }
 
-/*
-d_tcp_record_listener
-  Records a TCP listener's bound address, which reveals an ephemeral port. A
-unix-domain listener recorded its path when it bound.
-*/
+/**
+ * @brief Records a TCP listener's bound address, which reveals an ephemeral
+ *        port.
+ *
+ * @param[in,out] _listener  the listener.
+ *
+ * A unix-domain listener recorded its path when it bound.
+ */
 static
 void
 d_tcp_record_listener(
@@ -3666,10 +3798,12 @@ d_tcp_write_operation(
                                   _size);
 }
 
-/*
-d_tcp_is_open_operation
-  The table's is_open, as d_tcp_read_operation.
-*/
+/**
+ * @brief Answers the table's is_open.
+ *
+ * @param[in] _connection  the connection, a dj_tcp_connection's base.
+ * @return whether it is open.
+ */
 static
 bool
 d_tcp_is_open_operation(
@@ -3680,10 +3814,11 @@ d_tcp_is_open_operation(
                (const struct dj_tcp_connection*)_connection);
 }
 
-/*
-d_tcp_close_operation
-  The table's close, as d_tcp_read_operation.
-*/
+/**
+ * @brief Answers the table's close.
+ *
+ * @param[in,out] _connection  the connection, a dj_tcp_connection's base.
+ */
 static
 void
 d_tcp_close_operation(
@@ -3715,10 +3850,13 @@ d_tcp_shutdown_operation(
                                      _mode);
 }
 
-/*
-d_tcp_remote_operation
-  The table's remote_endpoint, as d_tcp_read_operation.
-*/
+/**
+ * @brief Answers the table's remote_endpoint.
+ *
+ * @param[in]  _connection  the connection, a dj_tcp_connection's base.
+ * @param[out] _out         the endpoint.
+ * @return true if one was recorded; false otherwise.
+ */
 static
 bool
 d_tcp_remote_operation(
@@ -3731,10 +3869,13 @@ d_tcp_remote_operation(
                _out);
 }
 
-/*
-d_tcp_local_operation
-  The table's local_endpoint, as d_tcp_read_operation.
-*/
+/**
+ * @brief Answers the table's local_endpoint.
+ *
+ * @param[in]  _connection  the connection, a dj_tcp_connection's base.
+ * @param[out] _out         the endpoint.
+ * @return true if one was recorded; false otherwise.
+ */
 static
 bool
 d_tcp_local_operation(
@@ -3747,10 +3888,13 @@ d_tcp_local_operation(
                _out);
 }
 
-/*
-d_tcp_available_operation
-  The table's available, as d_tcp_read_operation.
-*/
+/**
+ * @brief Answers the table's available.
+ *
+ * @param[in]  _connection  the connection, a dj_tcp_connection's base.
+ * @param[out] _out_count   the count.
+ * @return true if counted; false otherwise.
+ */
 static
 bool
 d_tcp_available_operation(
@@ -3805,11 +3949,13 @@ d_tcp_connection_init(
     return;
 }
 
-/*
-d_tcp_copy_endpoint
-  Copies a recorded endpoint out, if there is one; an empty host was never
-recorded.
-*/
+/**
+ * @brief Copies a recorded endpoint out, if there is one.
+ *
+ * @param[in]  _recorded  the endpoint; an empty host was never recorded.
+ * @param[out] _out       the copy, written only on success.
+ * @return true if copied; false otherwise.
+ */
 static
 bool
 d_tcp_copy_endpoint(

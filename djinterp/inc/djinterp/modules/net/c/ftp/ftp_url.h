@@ -110,11 +110,24 @@ struct dj_ftp_url
 //------------------------------------------------------------------------------
 // the port a scheme implies (990 for ftps, 21 otherwise, 0 for none), and the
 // control-connection security it asks for.
+/**
+ * @brief Gives the port a scheme implies.
+ *
+ * @param[in] _scheme  the scheme.
+ * @return 990 for ftps, 21 for ftp and ftpes, 0 for a value outside the enum.
+ */
 uint16_t
 d_ftp_scheme_default_port(
     enum dj_ftp_scheme _scheme
 );
 
+/**
+ * @brief Gives the control connection's security a scheme asks for.
+ *
+ * @param[in] _scheme  the scheme.
+ * @return implicit TLS for ftps, explicit for ftpes, none otherwise; options
+ *         may still ask for explicit TLS.
+ */
 enum dj_ftp_security
 d_ftp_scheme_security(
     enum dj_ftp_scheme _scheme

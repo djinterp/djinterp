@@ -231,11 +231,28 @@ struct dj_smtp_server_handler
 // defaults - neither fails, NULL is ignored. A configuration starts as
 // "localhost" with the D_SMTP_SERVER_* limits, PLAIN and LOGIN, no context,
 // no requirements, and SMTP; a handler starts with every callback NULL.
+/**
+ * @brief Fills a server's configuration with the defaults.
+ *
+ * @note The defaults: "localhost", the D_SMTP_SERVER_* limits, PLAIN and LOGIN,
+ *       no TLS context, nothing required, AUTH in the clear refused, and SMTP's
+ *       dialect.
+ *
+ * @param[out] _config  the configuration; NULL is ignored.
+ */
 void
 d_smtp_server_config_init(
     struct dj_smtp_server_config* _config
 );
 
+/**
+ * @brief Empties a handler: no context and every callback NULL.
+ *
+ * @note With it, every sender and recipient is accepted, a message accepted and
+ *       discarded, and AUTH not offered.
+ *
+ * @param[out] _handler  the handler; NULL is ignored.
+ */
 void
 d_smtp_server_handler_init(
     struct dj_smtp_server_handler* _handler

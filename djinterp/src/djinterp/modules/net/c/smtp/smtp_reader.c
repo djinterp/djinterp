@@ -58,11 +58,13 @@ struct dj_internal_smtp_line
     bool   overflow;
 };
 
-/*
-d_internal_smtp_keep
-  Stores a piece of a line, keeping room for the NUL; what does not fit is
-counted as overflow and dropped.
-*/
+/**
+ * @brief Stores a piece of a line, keeping room for the NUL.
+ *
+ * @param[in,out] _line   the line.
+ * @param[in]     _piece  the piece; what does not fit is counted as overflow
+ *                        and dropped.
+ */
 static
 void
 d_internal_smtp_keep(
@@ -89,12 +91,13 @@ d_internal_smtp_keep(
     return;
 }
 
-/*
-d_internal_smtp_give_up
-  Ends a read cut short by the connection: the part of the line held, all
-but a CR that may have been the first half of its CR LF, goes into the line,
-and the reader is left empty.
-*/
+/**
+ * @brief Ends a read the connection cut short.
+ *
+ * @param[in,out] _reader  the reader, left empty.
+ * @param[in,out] _line    the line, which takes what was held of it, all but a
+ *                         CR that may have begun its CR LF.
+ */
 static
 void
 d_internal_smtp_give_up(

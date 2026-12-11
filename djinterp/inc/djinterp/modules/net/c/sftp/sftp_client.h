@@ -206,6 +206,11 @@ struct dj_sftp_client
 // opened and closes it, frees the client's memory, and leaves it closed and
 // reusable, its diagnostics kept; a caller's connection it leaves open, to
 // its owner. Closing twice, or a client never opened, is harmless.
+/**
+ * @brief Prepares a closed client; it must come first.
+ *
+ * @param[out] _client  the client; NULL is ignored.
+ */
 void
 d_sftp_client_init(
     struct dj_sftp_client* _client

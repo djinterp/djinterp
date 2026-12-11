@@ -25,11 +25,15 @@
 #include "./net_url_internal.h"  // shared helpers
 
 
-/*
-d_net_url_find
-  The offset of the first character of a set at or after _start, or the
-text's length. A NUL in the text is never taken for the set's terminator.
-*/
+/**
+ * @brief Finds the first character of a set at or after an offset.
+ *
+ * @param[in] _text   the text.
+ * @param[in] _start  where to start.
+ * @param[in] _set    the set, NUL-terminated; a NUL in the text is never taken
+ *                    for its terminator.
+ * @return the offset; the text's length if none is there.
+ */
 static
 size_t
 d_net_url_find(
@@ -111,10 +115,14 @@ d_net_url_scan(
     return D_NET_URL_OK;
 }
 
-/*
-d_net_url_take_octet
-  One dec-octet of an IPv4 address: 0 to 255, without a leading zero.
-*/
+/**
+ * @brief Reads one dec-octet of an IPv4 address: 0 to 255, without a leading
+ *        zero.
+ *
+ * @param[in]     _text  the text.
+ * @param[in,out] _pos   where to read; moved past the octet.
+ * @return true if one was read; false otherwise.
+ */
 static
 bool
 d_net_url_take_octet(
@@ -142,11 +150,13 @@ d_net_url_take_octet(
                (_text.data[start] != '0') ) );
 }
 
-/*
-d_net_url_is_ipv4
-  IPv4address: four dec-octets separated by dots. A host that fails this
-is a registered name, which digits and dots can also form.
-*/
+/**
+ * @brief Whether a host is an IPv4address: four dec-octets separated by dots.
+ *
+ * @param[in] _text  the host.
+ * @return true if it is; false otherwise, as for a registered name, which
+ *         digits and dots can also form.
+ */
 static
 bool
 d_net_url_is_ipv4(
@@ -182,11 +192,16 @@ d_net_url_is_ipv4(
     return (pos == _text.length);
 }
 
-/*
-d_net_url_ipv6_step
-  After a group of an IPv6 address: consumes its ':' or "::". Reports
-false for a malformed separator, sets *_done at the end of the text.
-*/
+/**
+ * @brief Reads the separator after a group of an IPv6 address: ':' or "::".
+ *
+ * @param[in]     _text        the address.
+ * @param[in,out] _pos         where to read; moved past the separator.
+ * @param[in,out] _compressed  whether a "::" was read, here or before.
+ * @param[out]    _done        set at the end of the text.
+ * @return true if read; false for a malformed separator, a second "::"
+ *         included.
+ */
 static
 bool
 d_net_url_ipv6_step(
@@ -235,12 +250,14 @@ d_net_url_ipv6_step(
     return another;
 }
 
-/*
-d_net_url_is_ipv6
-  IPv6address (RFC 3986, 3.2.2): up to eight groups of one to four hex
-digits, one "::" standing for one or more zero groups, and an IPv4 address
-allowed in place of the last two groups.
-*/
+/**
+ * @brief Whether a text is an IPv6address (RFC 3986, 3.2.2).
+ *
+ * @param[in] _text  the text.
+ * @return true for up to eight groups of one to four hex digits, one "::"
+ *         standing for one or more zero groups, and an IPv4 address in place of
+ *         the last two; false otherwise.
+ */
 static
 bool
 d_net_url_is_ipv6(
@@ -304,10 +321,13 @@ d_net_url_is_ipv6(
                         : (groups == 8u);
 }
 
-/*
-d_net_url_is_future
-  IPvFuture = "v" 1*HEXDIG "." 1*( unreserved / sub-delims / ":" )
-*/
+/**
+ * @brief Whether a bracketed host's text is IPvFuture: "v" 1*HEXDIG "." 1*(
+ *        unreserved / sub-delims / ":" ).
+ *
+ * @param[in] _inner  the text inside the brackets.
+ * @return true if it is; false otherwise.
+ */
 static
 bool
 d_net_url_is_future(
@@ -341,11 +361,14 @@ d_net_url_is_future(
                            &unused) == D_NET_URL_OK);
 }
 
-/*
-d_net_url_literal_kind
-  What a bracketed host holds: IPvFuture, IPv6 with an optional RFC 6874
-zone ("%25" and one or more characters), or nothing valid.
-*/
+/**
+ * @brief Gives what a bracketed host holds.
+ *
+ * @param[in] _inner  the text inside the brackets.
+ * @return D_NET_URL_HOST_IPVFUTURE, or D_NET_URL_HOST_IPV6 with or without an
+ *         RFC 6874 zone ("%25" and one or more characters); D_NET_URL_HOST_NONE
+ *         for nothing valid.
+ */
 static
 enum dj_net_url_host
 d_net_url_literal_kind(

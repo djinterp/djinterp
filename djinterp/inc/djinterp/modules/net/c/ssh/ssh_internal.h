@@ -107,24 +107,50 @@ struct dj_ssh_internal_scan
 //   The loads and stores are big-endian; d_ssh_internal_name_list_valid
 // reports whether `_length` bytes form an RFC 4251 name-list. ASCII case
 // folding is net's (net_common.h).
+/**
+ * @brief Reads a big-endian uint32.
+ *
+ * @param[in] _bytes  the four bytes.
+ * @return the value.
+ */
 D_NODISCARD
 uint32_t
 d_ssh_internal_load32(
     const unsigned char* _bytes
 );
 
+/**
+ * @brief Writes a big-endian uint32.
+ *
+ * @param[out] _bytes  where the four bytes go.
+ * @param[in]  _value  the value.
+ */
 void
 d_ssh_internal_store32(
     unsigned char* _bytes,
     uint32_t       _value
 );
 
+/**
+ * @brief Writes a big-endian uint64.
+ *
+ * @param[out] _bytes  where the eight bytes go.
+ * @param[in]  _value  the value.
+ */
 void
 d_ssh_internal_store64(
     unsigned char* _bytes,
     uint64_t       _value
 );
 
+/**
+ * @brief Whether bytes form an RFC 4251 name-list.
+ *
+ * @param[in] _list    the bytes.
+ * @param[in] _length  how many.
+ * @return true if they are empty, or non-empty names of printable US-ASCII
+ *         separated by single commas; false otherwise.
+ */
 D_NODISCARD
 bool
 d_ssh_internal_name_list_valid(
@@ -137,6 +163,13 @@ d_ssh_internal_name_list_valid(
 // status - defined in ssh_common.c.
 //   Whether a status leaves a session unusable; only these move a session
 // to D_SSH_STATE_FAILED.
+/**
+ * @brief Whether a status leaves a session unusable.
+ *
+ * @param[in] _status  the status.
+ * @return true if it does: only these move a session to D_SSH_STATE_FAILED;
+ *         false otherwise.
+ */
 D_NODISCARD
 bool
 d_ssh_internal_is_fatal(
@@ -151,6 +184,13 @@ d_ssh_internal_is_fatal(
 // under. A scan reads any number of files for one host and, when `_key` is
 // set, that key: init, then file for each file, then verdict, then free,
 // which is also safe after a failed init.
+/**
+ * @brief Whether a host can stand in a known_hosts file.
+ *
+ * @param[in] _host  the host.
+ * @return true for 1 to 255 printable characters, not starting with '@', none
+ *         of them whitespace or one of ",*?![]|#"; false otherwise.
+ */
 D_NODISCARD
 bool
 d_ssh_internal_host_valid(
@@ -211,6 +251,14 @@ d_ssh_internal_scan_file(
     const char*                  _path
 );
 
+/**
+ * @brief Gives a scan's verdict on its host.
+ *
+ * @param[in] _scan  the scan.
+ * @return D_SSH_HOST_REVOKED if a revocation named it, else D_SSH_HOST_KNOWN on
+ *         a match, else D_SSH_HOST_CHANGED if another key was recorded, else
+ *         D_SSH_HOST_UNKNOWN.
+ */
 D_NODISCARD
 enum dj_ssh_host_match
 d_ssh_internal_scan_verdict(
@@ -234,6 +282,14 @@ d_ssh_internal_scan_free(
 // else the engine's description, copied. d_ssh_internal_fail ends the
 // session with `_status`. d_ssh_internal_settle applies an engine result:
 // a fatal one fails the session, any other failure is described.
+/**
+ * @brief Records why a session's last call failed.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _detail   the reason, when this module decided; NULL takes the
+ *                          engine's description, copied so it outlives the
+ *                          engine.
+ */
 void
 d_ssh_internal_note(
     struct dj_ssh_session* _session,

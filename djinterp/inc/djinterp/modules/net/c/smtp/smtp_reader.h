@@ -100,6 +100,13 @@ struct dj_smtp_reader
 //------------------------------------------------------------------------------
 // d_smtp_reader_init - binds a reader to `_connection`, which it borrows,
 // emptied and with no cause; a NULL reader is ignored
+/**
+ * @brief Binds a reader to a connection, emptied and with no cause.
+ *
+ * @param[out] _reader      the reader; NULL is ignored.
+ * @param[in]  _connection  the connection, borrowed; over NULL the reader reads
+ *                          nothing.
+ */
 void
 d_smtp_reader_init(
     struct dj_smtp_reader*    _reader,
@@ -136,11 +143,22 @@ d_smtp_reader_line(
 
 // buffered-byte control - O(1), never fail. `pending` counts bytes read but
 // not consumed; `discard` drops them, which a STARTTLS upgrade requires.
+/**
+ * @brief Counts the bytes read but not consumed.
+ *
+ * @param[in] _reader  the reader.
+ * @return the count; 0 for NULL.
+ */
 size_t
 d_smtp_reader_pending(
     const struct dj_smtp_reader* _reader
 );
 
+/**
+ * @brief Drops the bytes read but not consumed, as a STARTTLS upgrade requires.
+ *
+ * @param[in,out] _reader  the reader; NULL is ignored.
+ */
 void
 d_smtp_reader_discard(
     struct dj_smtp_reader* _reader

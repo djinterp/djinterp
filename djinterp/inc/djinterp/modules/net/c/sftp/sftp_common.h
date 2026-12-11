@@ -409,21 +409,48 @@ struct dj_sftp_packet
 // closed, reset or aborted is D_SFTP_ERROR_CONNECTION_LOST, a want of memory
 // is D_SFTP_ERROR_OUT_OF_MEMORY, and any other failure, an unknown value
 // among them, is D_SFTP_ERROR_TRANSPORT; D_NET_OK is D_SFTP_OK.
+/**
+ * @brief Describes an error in a short English phrase.
+ *
+ * @param[in] _error  the error.
+ * @return the phrase, static; never NULL.
+ */
 const char*
 d_sftp_error_string(
     enum dj_sftp_error _error
 );
 
+/**
+ * @brief Maps an SFTP status code to its error.
+ *
+ * @param[in] _code  the status code.
+ * @return D_SFTP_OK for OK, the same number for codes 1 to 8, and
+ *         D_SFTP_ERROR_FAILURE for any code a later draft added.
+ */
 enum dj_sftp_error
 d_sftp_error_from_status(
     uint32_t _code
 );
 
+/**
+ * @brief Maps an error to the dj_net_error net.h's rules give it.
+ *
+ * @param[in] _error  the error.
+ * @return the error; D_NET_ERROR_UNKNOWN for a value outside the enum.
+ */
 enum dj_net_error
 d_sftp_error_to_net(
     enum dj_sftp_error _error
 );
 
+/**
+ * @brief Gives the error a connection's dj_net_error is here.
+ *
+ * @param[in] _error  the connection's error.
+ * @return D_SFTP_OK for D_NET_OK, D_SFTP_ERROR_CONNECTION_LOST for a connection
+ *         that ended, D_SFTP_ERROR_OUT_OF_MEMORY for memory, and
+ *         D_SFTP_ERROR_TRANSPORT for the rest and a value outside the enum.
+ */
 enum dj_sftp_error
 d_sftp_error_from_net(
     enum dj_net_error _error
@@ -437,6 +464,11 @@ d_sftp_error_from_net(
 // 4.1    Encoding
 //------------------------------------------------------------------------------
 // d_sftp_attributes_init() empties a record: no flags, every field zero.
+/**
+ * @brief Empties an attribute record: no flags, every field zero.
+ *
+ * @param[out] _attributes  the record.
+ */
 void
 d_sftp_attributes_init(
     struct dj_sftp_attributes* _attributes
@@ -476,16 +508,37 @@ d_sftp_write_attributes(
 //------------------------------------------------------------------------------
 // each reports whether a record's permissions name that file type; a record
 // without D_SFTP_ATTR_PERMISSIONS names none.
+/**
+ * @brief Whether a record's permissions name a directory.
+ *
+ * @param[in] _record  the record.
+ * @return true if they do; false otherwise, and for a record without
+ *         D_SFTP_ATTR_PERMISSIONS.
+ */
 bool
 d_sftp_attributes_is_directory(
     const struct dj_sftp_attributes* _record
 );
 
+/**
+ * @brief Whether a record's permissions name a regular file.
+ *
+ * @param[in] _record  the record.
+ * @return true if they do; false otherwise, and for a record without
+ *         D_SFTP_ATTR_PERMISSIONS.
+ */
 bool
 d_sftp_attributes_is_regular(
     const struct dj_sftp_attributes* _record
 );
 
+/**
+ * @brief Whether a record's permissions name a symbolic link.
+ *
+ * @param[in] _record  the record.
+ * @return true if they do; false otherwise, and for a record without
+ *         D_SFTP_ATTR_PERMISSIONS.
+ */
 bool
 d_sftp_attributes_is_symlink(
     const struct dj_sftp_attributes* _record

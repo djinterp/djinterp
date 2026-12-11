@@ -193,6 +193,11 @@ struct dj_tcp_listener
 //------------------------------------------------------------------------------
 // d_tcp_available - whether a socket backend is compiled in and, under
 // Winsock, started; false for the stubs
+/**
+ * @brief Whether a socket backend is compiled in and, under Winsock, started.
+ *
+ * @return true if so, starting Winsock on first use; false for the stubs.
+ */
 bool
 d_tcp_available(void);
 
@@ -218,11 +223,27 @@ d_tcp_error_from_native(
 // socket preparation - close-on-exec (not inherited, under Winsock), and
 // no SIGPIPE where the socket itself can say so (SO_NOSIGPIPE); each does
 // nothing for D_TCP_SOCKET_INVALID, where it does not apply, and in the stubs
+/**
+ * @brief Marks a socket made elsewhere close-on-exec, or not inherited under
+ *        Winsock.
+ *
+ * @note It does nothing in the stubs.
+ *
+ * @param[in] _socket  the socket; D_TCP_SOCKET_INVALID is ignored.
+ */
 void
 d_tcp_socket_cloexec(
     dj_tcp_socket _socket
 );
 
+/**
+ * @brief Keeps a socket made elsewhere from raising SIGPIPE, where it can say
+ *        so itself (SO_NOSIGPIPE).
+ *
+ * @note It does nothing where SO_NOSIGPIPE does not apply, and in the stubs.
+ *
+ * @param[in] _socket  the socket; D_TCP_SOCKET_INVALID is ignored.
+ */
 void
 d_tcp_socket_no_sigpipe(
     dj_tcp_socket _socket
@@ -264,6 +285,15 @@ d_tcp_host_name(
 // ignored. reuse_address does nothing under Winsock: Windows rebinds an
 // address its last listener left in TIME_WAIT without it, and Winsock's
 // SO_REUSEADDR would let a second listener take a port another holds.
+/**
+ * @brief Fills TCP options with the defaults.
+ *
+ * @note The defaults: no connect or I/O timeout, cfg_tcp.h's backlog, Nagle
+ *       left on, SO_REUSEADDR on and SO_REUSEPORT off. reuse_address does
+ *       nothing under Winsock.
+ *
+ * @param[out] _options  the options; NULL is ignored.
+ */
 void
 d_tcp_options_init(
     struct dj_tcp_options* _options
@@ -280,6 +310,12 @@ d_tcp_options_init(
 //------------------------------------------------------------------------------
 // d_tcp_connection_init - a closed connection: no socket, no endpoints, its
 // net.h view ready; a NULL argument is ignored
+/**
+ * @brief Makes a closed connection: no socket, no endpoints, its net.h view
+ *        ready.
+ *
+ * @param[out] _connection  the connection; NULL is ignored.
+ */
 void
 d_tcp_connection_init(
     struct dj_tcp_connection* _connection
@@ -377,23 +413,50 @@ d_tcp_connection_write(
 //------------------------------------------------------------------------------
 // queries - O(1), no system call; the endpoints were recorded at opening,
 // and a query reports false, leaving _out alone, when one is unknown
+/**
+ * @brief Whether a connection holds a socket.
+ *
+ * @param[in] _connection  the connection.
+ * @return true if it does; false otherwise, and for NULL.
+ */
 bool
 d_tcp_connection_is_open(
     const struct dj_tcp_connection* _connection
 );
 
+/**
+ * @brief Gives the peer a connection recorded at opening.
+ *
+ * @param[in]  _connection  the connection.
+ * @param[out] _out         the endpoint, written only on success.
+ * @return true if one was recorded; false, leaving `_out` alone, otherwise.
+ */
 bool
 d_tcp_connection_remote_endpoint(
     const struct dj_tcp_connection* _connection,
     struct dj_net_endpoint*         _out
 );
 
+/**
+ * @brief Gives the local end a connection recorded at opening.
+ *
+ * @param[in]  _connection  the connection.
+ * @param[out] _out         the endpoint, written only on success.
+ * @return true if one was recorded; false, leaving `_out` alone, otherwise.
+ */
 bool
 d_tcp_connection_local_endpoint(
     const struct dj_tcp_connection* _connection,
     struct dj_net_endpoint*         _out
 );
 
+/**
+ * @brief Gives a connection's socket.
+ *
+ * @param[in] _connection  the connection.
+ * @return the socket, still the connection's; D_TCP_SOCKET_INVALID for none and
+ *         for NULL.
+ */
 dj_tcp_socket
 d_tcp_connection_native(
     const struct dj_tcp_connection* _connection
@@ -484,6 +547,11 @@ d_tcp_connection_release(
 // 6.1    Opening
 //------------------------------------------------------------------------------
 // d_tcp_listener_init - a closed listener; a NULL argument is ignored
+/**
+ * @brief Makes a closed listener: no socket, no wake pipe, nothing recorded.
+ *
+ * @param[out] _listener  the listener; NULL is ignored.
+ */
 void
 d_tcp_listener_init(
     struct dj_tcp_listener* _listener
@@ -566,17 +634,37 @@ d_tcp_accept_wait(
 //------------------------------------------------------------------------------
 // queries - O(1), no system call; the local endpoint was recorded when the
 // listener bound
+/**
+ * @brief Whether a listener holds a socket.
+ *
+ * @param[in] _listener  the listener.
+ * @return true if it does; false otherwise, and for NULL.
+ */
 bool
 d_tcp_listener_is_open(
     const struct dj_tcp_listener* _listener
 );
 
+/**
+ * @brief Gives the address a listener recorded when it bound.
+ *
+ * @param[in]  _listener  the listener.
+ * @param[out] _out       the endpoint, written only on success.
+ * @return true if one was recorded; false, leaving `_out` alone, otherwise.
+ */
 bool
 d_tcp_listener_local_endpoint(
     const struct dj_tcp_listener* _listener,
     struct dj_net_endpoint*       _out
 );
 
+/**
+ * @brief Gives a listener's socket.
+ *
+ * @param[in] _listener  the listener.
+ * @return the socket, still the listener's; D_TCP_SOCKET_INVALID for none and
+ *         for NULL.
+ */
 dj_tcp_socket
 d_tcp_listener_native(
     const struct dj_tcp_listener* _listener

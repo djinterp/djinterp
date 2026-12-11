@@ -174,6 +174,11 @@ struct dj_http1_response
 // init - cfg_http.h's limits, and nothing scanned; reset - nothing
 // scanned, limits kept, to parse a head that begins elsewhere, or the same
 // bytes after they have moved
+/**
+ * @brief Sets a parser to cfg_http.h's limits, with nothing scanned.
+ *
+ * @param[out] _parser  the parser.
+ */
 void
 d_http1_parser_init(
     struct dj_http1_parser* _parser
@@ -262,6 +267,17 @@ d_http1_parse_response(
 // d_http1_fields_index - the index of the first field at or after _from
 // whose name matches, ASCII case ignored, or count if none does; call again
 // from the index after a match to find the next
+/**
+ * @brief Finds the first field at or after an index whose name matches, ASCII
+ *        case ignored.
+ *
+ * @param[in] _fields  the fields.
+ * @param[in] _name    the name.
+ * @param[in] _from    the index to start at; the one after a match finds the
+ *                     next.
+ * @return the field's index; the fields' count if none matches, and 0 for NULL
+ *         fields.
+ */
 size_t
 d_http1_fields_index(
     const struct dj_http1_fields* _fields,

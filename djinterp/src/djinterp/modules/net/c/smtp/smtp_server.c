@@ -258,12 +258,16 @@ d_internal_smtp_refuse(
                                    _verdict->text);
 }
 
-/*
-d_internal_smtp_decide
-  Turns a callback's answer into a verdict: 0 accepts, a 4yz or 5yz code
-refuses with the matching status, and anything else is the callback's own
-fault, answered as a local error.
-*/
+/**
+ * @brief Turns a callback's answer into a verdict.
+ *
+ * @param[in] _code       the answer: 0 accepts; a 4yz or 5yz code refuses.
+ * @param[in] _permanent  the enhanced status for a 5yz refusal.
+ * @param[in] _transient  the enhanced status for a 4yz refusal.
+ * @param[in] _text       the reply's text.
+ * @return the verdict; for any other code, the callback's own fault, answered
+ *         as a local error.
+ */
 static
 struct dj_internal_smtp_verdict
 d_internal_smtp_decide(
@@ -353,11 +357,14 @@ d_internal_smtp_reset(
     return;
 }
 
-/*
-d_internal_smtp_auth_offer
-  The mechanisms AUTH may use now: a verifier is needed, and a protected
-channel unless the configuration explicitly waives it.
-*/
+/**
+ * @brief Gives the mechanisms AUTH may use now.
+ *
+ * @param[in] _session  the session.
+ * @return the configured mechanisms when a verifier is set and the channel is
+ *         protected, or its protection explicitly waived; D_SMTP_AUTH_NONE
+ *         otherwise.
+ */
 static
 unsigned int
 d_internal_smtp_auth_offer(
@@ -375,11 +382,13 @@ d_internal_smtp_auth_offer(
            (unsigned int)(D_SMTP_AUTH_PLAIN | D_SMTP_AUTH_LOGIN);
 }
 
-/*
-d_internal_smtp_can_starttls
-  STARTTLS needs a plaintext session and a server context to make TLS with,
-which d_smtp_server_session has checked.
-*/
+/**
+ * @brief Whether STARTTLS may be offered: a plaintext session with a server
+ *        context.
+ *
+ * @param[in] _session  the session.
+ * @return true if it may; false otherwise.
+ */
 static
 bool
 d_internal_smtp_can_starttls(
@@ -1091,11 +1100,14 @@ d_internal_smtp_on_auth(
                                         rest);
 }
 
-/*
-d_internal_smtp_size_declared
-  SIZE's value (RFC 1870): one or more decimal digits, read into `_declared`.
-False for anything else, or for a size past SIZE_MAX.
-*/
+/**
+ * @brief Reads SIZE's value (RFC 1870): one or more decimal digits.
+ *
+ * @param[in]  _value     the value.
+ * @param[in]  _size      its length.
+ * @param[out] _declared  the size.
+ * @return true if read; false for anything else, and for a size past SIZE_MAX.
+ */
 static
 bool
 d_internal_smtp_size_declared(
@@ -1123,11 +1135,15 @@ d_internal_smtp_size_declared(
     return (_size > 0);
 }
 
-/*
-d_internal_smtp_body_declared
-  BODY's value (RFC 6152): 8BITMIME, which the session records, or 7BIT.
-False for any other body type.
-*/
+/**
+ * @brief Reads BODY's value (RFC 6152): 8BITMIME, which the session records, or
+ *        7BIT.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _value    the value.
+ * @param[in]     _size     its length.
+ * @return true for either; false for any other body type.
+ */
 static
 bool
 d_internal_smtp_body_declared(
@@ -1147,12 +1163,16 @@ d_internal_smtp_body_declared(
                                    "7BIT")) );
 }
 
-/*
-d_internal_smtp_mail_parameter
-  One MAIL parameter. Every parameter belongs to an extension, so none is
-valid after HELO; SIZE is checked against the limit here, before any data
-is sent (RFC 1870).
-*/
+/**
+ * @brief Judges one MAIL parameter.
+ *
+ * @param[in,out] _session    the session.
+ * @param[in]     _parameter  the parameter.
+ * @return the verdict: code 0 to accept it.
+ *
+ * Every parameter belongs to an extension, so none is valid after HELO; SIZE is
+ * checked against the limit here, before any data is sent (RFC 1870).
+ */
 static
 struct dj_internal_smtp_verdict
 d_internal_smtp_mail_parameter(
@@ -1223,13 +1243,14 @@ d_internal_smtp_mail_parameter(
     return accepted;
 }
 
-/*
-d_internal_smtp_mail_sender
-  MAIL's parameters, each in turn until one is refused; the sender, where the
-null reverse-path is legal and anything else must be a mailbox; and then the
-handler's decision on the sender, which is copied into the session for it.
-A verdict with code 0 accepts the lot.
-*/
+/**
+ * @brief Judges MAIL: its parameters, its sender, then the handler's decision.
+ *
+ * @param[in,out] _session  the session, which keeps the sender.
+ * @param[in]     _path     the reverse-path; null is legal, anything else a
+ *                          mailbox.
+ * @return the verdict: code 0 accepts the lot.
+ */
 static
 struct dj_internal_smtp_verdict
 d_internal_smtp_mail_sender(
@@ -1367,11 +1388,14 @@ d_internal_smtp_on_mail(
                                    "Sender OK");
 }
 
-/*
-d_internal_smtp_recipient_valid
-  A mailbox, or the bare "postmaster" every server must accept (RFC 5321
-section 4.5.1).
-*/
+/**
+ * @brief Whether a recipient is a mailbox, or the bare "postmaster" every
+ *        server must accept (RFC 5321, section 4.5.1).
+ *
+ * @param[in] _session  the session.
+ * @param[in] _path     the forward-path.
+ * @return true if it is; false otherwise.
+ */
 static
 bool
 d_internal_smtp_recipient_valid(
@@ -1505,11 +1529,16 @@ d_internal_smtp_on_rcpt(
                                          &path);
 }
 
-/*
-d_internal_smtp_reserve
-  Grows the message buffer by doubling, never past what the size limit can
-use, so a session holds memory in proportion to what it actually received.
-*/
+/**
+ * @brief Grows the message buffer by doubling, never past what the size limit
+ *        can use.
+ *
+ * @param[in,out] _session   the session.
+ * @param[in]     _capacity  the room needed.
+ * @return true if there is room; false when memory runs out.
+ *
+ * So a session holds memory in proportion to what it received.
+ */
 static
 bool
 d_internal_smtp_reserve(
@@ -1552,11 +1581,17 @@ d_internal_smtp_reserve(
     return true;
 }
 
-/*
-d_internal_smtp_store
-  Appends one data line and its CRLF. Line endings are thereby normalized:
-a line that arrived with a bare LF is stored with CRLF like any other.
-*/
+/**
+ * @brief Appends one data line and its CRLF.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _payload  the line, unstuffed.
+ * @param[in]     _length   its length.
+ * @param[in,out] _intake   what the data so far amounts to.
+ *
+ * Line endings are normalized: a line that arrived with a bare LF is stored
+ * with CRLF like any other.
+ */
 static
 void
 d_internal_smtp_store(
@@ -1672,10 +1707,13 @@ d_internal_smtp_receive(
     }
 }
 
-/*
-d_internal_smtp_judge
-  The verdict on received data: limits first, then the handler.
-*/
+/**
+ * @brief Gives the verdict on received data: limits first, then the handler.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _intake   what the data amounted to.
+ * @return the verdict.
+ */
 static
 struct dj_internal_smtp_verdict
 d_internal_smtp_judge(
@@ -2183,11 +2221,13 @@ d_smtp_server_handler_init(
     return;
 }
 
-/*
-d_internal_smtp_config_ok
-  A configuration a session can run on: a valid domain, limits above zero,
-and, when there is a context, a server's.
-*/
+/**
+ * @brief Whether a session can run on a configuration.
+ *
+ * @param[in] _config  the configuration.
+ * @return true for a valid domain, limits above zero and, when there is a
+ *         context, a server's; false otherwise.
+ */
 static
 bool
 d_internal_smtp_config_ok(

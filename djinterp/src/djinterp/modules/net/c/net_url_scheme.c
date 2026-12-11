@@ -57,10 +57,12 @@ static const struct dj_net_url_scheme_entry SCHEMES[] =
     { "ldaps",  636u, true,  false }
 };
 
-/*
-d_net_url_scheme_entry_of
-  The registered entry for a scheme, compared without case, or NULL.
-*/
+/**
+ * @brief Finds a scheme's registered entry, compared without case.
+ *
+ * @param[in] _scheme  the scheme.
+ * @return the entry, static; NULL for an unregistered scheme.
+ */
 static
 const struct dj_net_url_scheme_entry*
 d_net_url_scheme_entry_of(

@@ -463,6 +463,13 @@ enum dj_http_error
 //------------------------------------------------------------------------------
 // d_http_method_name - a method's name, or NULL for D_HTTP_METHOD_OTHER,
 // whose name only the caller has
+/**
+ * @brief Gives a method's name.
+ *
+ * @param[in] _method  the method.
+ * @return the name, static; NULL for D_HTTP_METHOD_OTHER, whose name only the
+ *         caller has, and for a value outside the enum.
+ */
 const char*
 d_http_method_name(
     enum dj_http_method _method
@@ -487,11 +494,25 @@ d_http_method_parse(
 //------------------------------------------------------------------------------
 // safe and idempotent (RFC 9110, 9.2.1 and 9.2.2); D_HTTP_METHOD_OTHER is
 // neither, since nothing is known of it
+/**
+ * @brief Whether a method is safe (RFC 9110, 9.2.1).
+ *
+ * @param[in] _method  the method.
+ * @return true for GET, HEAD, OPTIONS and TRACE; false otherwise,
+ *         D_HTTP_METHOD_OTHER included.
+ */
 bool
 d_http_method_is_safe(
     enum dj_http_method _method
 );
 
+/**
+ * @brief Whether a method is idempotent (RFC 9110, 9.2.2).
+ *
+ * @param[in] _method  the method.
+ * @return true for the safe methods, PUT and DELETE; false otherwise,
+ *         D_HTTP_METHOD_OTHER included.
+ */
 bool
 d_http_method_is_idempotent(
     enum dj_http_method _method
@@ -506,6 +527,13 @@ d_http_method_is_idempotent(
 //------------------------------------------------------------------------------
 // d_http_version_name - "HTTP/1.0", "HTTP/1.1", "HTTP/2", or "HTTP/3"; NULL
 // for D_HTTP_VERSION_UNKNOWN
+/**
+ * @brief Gives a version's name, as "HTTP/1.1".
+ *
+ * @param[in] _version  the version.
+ * @return the name, static; NULL for D_HTTP_VERSION_UNKNOWN and a value outside
+ *         the enum.
+ */
 const char*
 d_http_version_name(
     enum dj_http_version _version
@@ -536,6 +564,12 @@ d_http_version_parse(
 // 5.1    Validity and parsing
 //------------------------------------------------------------------------------
 // d_http_status_is_valid - whether a number is a status code, 100 to 599
+/**
+ * @brief Whether a number is a status code.
+ *
+ * @param[in] _status  the number.
+ * @return true from 100 to 599; false otherwise.
+ */
 bool
 d_http_status_is_valid(
     unsigned int _status
@@ -560,11 +594,24 @@ d_http_status_parse(
 // class - by the first digit, D_HTTP_STATUS_CLASS_NONE for a number that is
 // no status code; reason - the registered phrase, or "" for a code with
 // none registered, and never NULL
+/**
+ * @brief Gives a status code's class, by its first digit.
+ *
+ * @param[in] _status  the code.
+ * @return the class; D_HTTP_STATUS_CLASS_NONE for a number that is no status
+ *         code.
+ */
 enum dj_http_status_class
 d_http_status_class_of(
     unsigned int _status
 );
 
+/**
+ * @brief Gives a status code's registered reason phrase.
+ *
+ * @param[in] _status  the code.
+ * @return the phrase, static; "" for a code with none registered; never NULL.
+ */
 const char*
 d_http_status_reason(
     unsigned int _status
@@ -576,11 +623,24 @@ d_http_status_reason(
 // content (RFC 9110, 6.4.1), and for a number that is no status code;
 // is_redirect - 301, 302, 303, 307, and 308, the codes a client may follow
 // on its own (RFC 9110, 15.4)
+/**
+ * @brief Whether a response with a status can carry content (RFC 9110, 6.4.1).
+ *
+ * @param[in] _status  the code.
+ * @return false for 1xx, 204, 304 and a number that is no status code; true
+ *         otherwise.
+ */
 bool
 d_http_status_allows_content(
     unsigned int _status
 );
 
+/**
+ * @brief Whether a client may follow a status on its own (RFC 9110, 15.4).
+ *
+ * @param[in] _status  the code.
+ * @return true for 301, 302, 303, 307 and 308; false otherwise.
+ */
 bool
 d_http_status_is_redirect(
     unsigned int _status
@@ -598,16 +658,39 @@ d_http_status_is_redirect(
 // interior spaces and tabs, with no whitespace at either end and never CR,
 // LF, or NUL (RFC 9110, 5.5), and an empty value is one; trim_whitespace -
 // the text without the SP and HTAB at its ends, the OWS around a value
+/**
+ * @brief Whether a text is a token (RFC 9110, 5.6.2), as field names, methods
+ *        and parameter names are.
+ *
+ * @param[in] _text  the text.
+ * @return true for one or more tchar; false otherwise, and for a NULL text with
+ *         a length.
+ */
 bool
 d_http_is_token(
     struct dj_pack_text _text
 );
 
+/**
+ * @brief Whether a text is a field value (RFC 9110, 5.5).
+ *
+ * @param[in] _text  the text.
+ * @return true for visible ASCII, obs-text and interior spaces and tabs, with
+ *         no whitespace at either end, an empty value included; false
+ *         otherwise, and for any CR, LF or NUL.
+ */
 bool
 d_http_is_field_value(
     struct dj_pack_text _text
 );
 
+/**
+ * @brief Narrows a text past the spaces and tabs at its ends, the OWS around a
+ *        value.
+ *
+ * @param[in] _text  the text; its bytes are not touched.
+ * @return the narrowed view of the same bytes.
+ */
 struct dj_pack_text
 d_http_trim_whitespace(
     struct dj_pack_text _text
@@ -617,6 +700,14 @@ d_http_trim_whitespace(
 //------------------------------------------------------------------------------
 // d_http_field_name_equal - whether two field names are the same, ASCII
 // case ignored (RFC 9110, 5.1)
+/**
+ * @brief Whether two field names are the same, ASCII case ignored (RFC 9110,
+ *        5.1).
+ *
+ * @param[in] _name   one name.
+ * @param[in] _other  the other.
+ * @return true if they are equal; false otherwise.
+ */
 bool
 d_http_field_name_equal(
     struct dj_pack_text _name,
@@ -631,6 +722,12 @@ d_http_field_name_equal(
 // 7.1    Names
 //------------------------------------------------------------------------------
 // d_http_error_name - a short phrase for each error, for messages
+/**
+ * @brief Gives a short phrase for an error, for messages.
+ *
+ * @param[in] _error  the error.
+ * @return the phrase, static; never NULL.
+ */
 const char*
 d_http_error_name(
     enum dj_http_error _error
@@ -640,6 +737,12 @@ d_http_error_name(
 //------------------------------------------------------------------------------
 // d_http_error_to_net - the dj_net_error an error maps to, by the rules
 // net.h gives with it
+/**
+ * @brief Maps an error to the dj_net_error net.h's rules give it.
+ *
+ * @param[in] _error  the error.
+ * @return the error; D_NET_ERROR_UNKNOWN for a value outside the enum.
+ */
 enum dj_net_error
 d_http_error_to_net(
     enum dj_http_error _error

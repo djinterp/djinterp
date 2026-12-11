@@ -310,36 +310,77 @@ d_ssh_destroy(
 // d_ssh_connect has received a key; D_SSH_HOST_KEY_INSECURE_ACCEPT_ANY
 // leaves the verdict D_SSH_HOST_UNKNOWN because it consults no file.
 // d_ssh_detail describes the last failure or refusal, or is NULL.
+/**
+ * @brief Gives a session's state.
+ *
+ * @param[in] _session  the session.
+ * @return the state; D_SSH_STATE_CLOSED for NULL.
+ */
 D_NODISCARD
 enum dj_ssh_state
 d_ssh_get_state(
     const struct dj_ssh_session* _session
 );
 
+/**
+ * @brief Whether a session is authenticated, and so can open channels.
+ *
+ * @param[in] _session  the session.
+ * @return true if it is; false otherwise, and for NULL.
+ */
 D_NODISCARD
 bool
 d_ssh_is_authenticated(
     const struct dj_ssh_session* _session
 );
 
+/**
+ * @brief Gives the type of the host key a session received.
+ *
+ * @param[in] _session  the session.
+ * @return the type, as "ssh-ed25519", in the session's storage; NULL until
+ *         d_ssh_connect() has received a key, and for NULL.
+ */
 D_NODISCARD
 const char*
 d_ssh_host_key_type(
     const struct dj_ssh_session* _session
 );
 
+/**
+ * @brief Gives the fingerprint of the host key a session received.
+ *
+ * @param[in] _session  the session.
+ * @return the fingerprint, in the session's storage; NULL until d_ssh_connect()
+ *         has received a key, and for NULL.
+ */
 D_NODISCARD
 const char*
 d_ssh_host_key_fingerprint(
     const struct dj_ssh_session* _session
 );
 
+/**
+ * @brief Gives the verdict of a session's last host-key verification.
+ *
+ * @param[in] _session  the session.
+ * @return the verdict; D_SSH_HOST_UNKNOWN until a key was received, under
+ *         D_SSH_HOST_KEY_INSECURE_ACCEPT_ANY, which consults no file, and for
+ *         NULL.
+ */
 D_NODISCARD
 enum dj_ssh_host_match
 d_ssh_host_key_match(
     const struct dj_ssh_session* _session
 );
 
+/**
+ * @brief Gives why a session's last call failed.
+ *
+ * @param[in] _session  the session.
+ * @return the text, static or the session's own copy of the engine's; NULL for
+ *         NULL.
+ */
 D_NODISCARD
 const char*
 d_ssh_detail(
@@ -351,12 +392,25 @@ d_ssh_detail(
 // names
 //   Each returns a static, human-readable name, or "unknown" for a value
 // outside its enum.
+/**
+ * @brief Names a session state, for people.
+ *
+ * @param[in] _state  the state.
+ * @return the name, static; "unknown" for a value outside the enum.
+ */
 D_NODISCARD
 const char*
 d_ssh_state_string(
     enum dj_ssh_state _state
 );
 
+/**
+ * @brief Names a host-key policy, as OpenSSH's StrictHostKeyChecking values are
+ *        where one matches.
+ *
+ * @param[in] _policy  the policy.
+ * @return the name, static; "unknown" for a value outside the enum.
+ */
 D_NODISCARD
 const char*
 d_ssh_host_key_policy_string(

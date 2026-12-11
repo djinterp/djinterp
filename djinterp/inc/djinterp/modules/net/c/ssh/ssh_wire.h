@@ -144,6 +144,15 @@ d_ssh_reader_init(
 // `_negative` set from the top bit; one with a superfluous leading 0x00 or
 // 0xFF byte is malformed, and zero is the empty view. A name-list is refused
 // if it holds an empty name or a byte outside printable US-ASCII.
+/**
+ * @brief Reads a byte at the cursor.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[out]    _value   the byte.
+ * @return true if read; false, the value zeroed and the reader marked failed,
+ *         when the reader had already failed, an argument is NULL, or the
+ *         buffer ends first.
+ */
 D_NODISCARD
 bool
 d_ssh_read_byte(
@@ -151,6 +160,15 @@ d_ssh_read_byte(
     uint8_t*              _value
 );
 
+/**
+ * @brief Reads a boolean at the cursor: any nonzero byte is true.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[out]    _value   the boolean.
+ * @return true if read; false, the value zeroed and the reader marked failed,
+ *         when the reader had already failed, an argument is NULL, or the
+ *         buffer ends first.
+ */
 D_NODISCARD
 bool
 d_ssh_read_boolean(
@@ -158,6 +176,15 @@ d_ssh_read_boolean(
     bool*                 _value
 );
 
+/**
+ * @brief Reads a big-endian uint32 at the cursor.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[out]    _value   the value.
+ * @return true if read; false, the value zeroed and the reader marked failed,
+ *         when the reader had already failed, an argument is NULL, or the
+ *         buffer ends first.
+ */
 D_NODISCARD
 bool
 d_ssh_read_uint32(
@@ -165,6 +192,15 @@ d_ssh_read_uint32(
     uint32_t*             _value
 );
 
+/**
+ * @brief Reads a big-endian uint64 at the cursor.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[out]    _value   the value.
+ * @return true if read; false, the value zeroed and the reader marked failed,
+ *         when the reader had already failed, an argument is NULL, or the
+ *         buffer ends first.
+ */
 D_NODISCARD
 bool
 d_ssh_read_uint64(
@@ -172,6 +208,17 @@ d_ssh_read_uint64(
     uint64_t*             _value
 );
 
+/**
+ * @brief Reads a string at the cursor, as a view into the buffer.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[out]    _data    the string's bytes, not a copy; NULL-free views stay
+ *                         valid while the buffer does.
+ * @param[out]    _size    how many.
+ * @return true if read; false, the value zeroed and the reader marked failed,
+ *         when the reader had already failed, an argument is NULL, or the
+ *         buffer ends first, its length past what remains included.
+ */
 D_NODISCARD
 bool
 d_ssh_read_string(
@@ -180,6 +227,18 @@ d_ssh_read_string(
     size_t*               _size
 );
 
+/**
+ * @brief Reads an mpint at the cursor: its two's-complement bytes as sent.
+ *
+ * @param[in,out] _reader    the reader.
+ * @param[out]    _bytes     the bytes, a view into the buffer; empty for zero.
+ * @param[out]    _size      how many.
+ * @param[out]    _negative  whether the top bit was set.
+ * @return true if read; false, the value zeroed and the reader marked failed,
+ *         when the reader had already failed, an argument is NULL, or the
+ *         buffer ends first, or the value has a superfluous leading 0x00 or
+ *         0xFF byte.
+ */
 D_NODISCARD
 bool
 d_ssh_read_mpint(
@@ -189,6 +248,17 @@ d_ssh_read_mpint(
     bool*                 _negative
 );
 
+/**
+ * @brief Reads a name-list at the cursor, as a view into the buffer.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[out]    _list    the list, not NUL-terminated.
+ * @param[out]    _length  its length.
+ * @return true if read; false, the value zeroed and the reader marked failed,
+ *         when the reader had already failed, an argument is NULL, or the
+ *         buffer ends first, or the list holds an empty name or a byte outside
+ *         printable US-ASCII.
+ */
 D_NODISCARD
 bool
 d_ssh_read_name_list(
@@ -200,12 +270,24 @@ d_ssh_read_name_list(
 // reader queries
 //   d_ssh_reader_remaining is the number of unread bytes (0 once failed);
 // d_ssh_reader_done is true when nothing failed and every byte was read.
+/**
+ * @brief Counts a reader's unread bytes.
+ *
+ * @param[in] _reader  the reader.
+ * @return the count; 0 once it has failed, and for NULL.
+ */
 D_NODISCARD
 size_t
 d_ssh_reader_remaining(
     const struct dj_ssh_reader* _reader
 );
 
+/**
+ * @brief Whether a reader read every byte and nothing failed.
+ *
+ * @param[in] _reader  the reader.
+ * @return true if so; false otherwise, trailing bytes included, and for NULL.
+ */
 D_NODISCARD
 bool
 d_ssh_reader_done(
@@ -242,6 +324,15 @@ d_ssh_writer_free(
 // 0x00 byte when the top bit is set. d_ssh_write_name_list takes a
 // NUL-terminated list and refuses what d_ssh_read_name_list refuses.
 // d_ssh_write_raw appends bytes with no length prefix.
+/**
+ * @brief Appends a byte.
+ *
+ * @param[in,out] _writer  the writer.
+ * @param[in]     _value   the byte.
+ * @return true if appended; false, nothing appended and the writer marked
+ *         failed, when the writer had already failed, an argument is invalid,
+ *         or memory runs out.
+ */
 D_NODISCARD
 bool
 d_ssh_write_byte(
@@ -249,6 +340,15 @@ d_ssh_write_byte(
     uint8_t               _value
 );
 
+/**
+ * @brief Appends a boolean, 1 for true.
+ *
+ * @param[in,out] _writer  the writer.
+ * @param[in]     _value   the boolean.
+ * @return true if appended; false, nothing appended and the writer marked
+ *         failed, when the writer had already failed, an argument is invalid,
+ *         or memory runs out.
+ */
 D_NODISCARD
 bool
 d_ssh_write_boolean(
@@ -256,6 +356,15 @@ d_ssh_write_boolean(
     bool                  _value
 );
 
+/**
+ * @brief Appends a big-endian uint32.
+ *
+ * @param[in,out] _writer  the writer.
+ * @param[in]     _value   the value.
+ * @return true if appended; false, nothing appended and the writer marked
+ *         failed, when the writer had already failed, an argument is invalid,
+ *         or memory runs out.
+ */
 D_NODISCARD
 bool
 d_ssh_write_uint32(
@@ -263,6 +372,15 @@ d_ssh_write_uint32(
     uint32_t              _value
 );
 
+/**
+ * @brief Appends a big-endian uint64.
+ *
+ * @param[in,out] _writer  the writer.
+ * @param[in]     _value   the value.
+ * @return true if appended; false, nothing appended and the writer marked
+ *         failed, when the writer had already failed, an argument is invalid,
+ *         or memory runs out.
+ */
 D_NODISCARD
 bool
 d_ssh_write_uint64(
@@ -270,6 +388,16 @@ d_ssh_write_uint64(
     uint64_t              _value
 );
 
+/**
+ * @brief Appends a string: its length, then its bytes.
+ *
+ * @param[in,out] _writer  the writer.
+ * @param[in]     _data    the bytes.
+ * @param[in]     _size    how many.
+ * @return true if appended; false, nothing appended and the writer marked
+ *         failed, when the writer had already failed, an argument is invalid,
+ *         or memory runs out.
+ */
 D_NODISCARD
 bool
 d_ssh_write_string(
@@ -278,6 +406,15 @@ d_ssh_write_string(
     size_t                _size
 );
 
+/**
+ * @brief Appends a NUL-terminated text as a string.
+ *
+ * @param[in,out] _writer  the writer.
+ * @param[in]     _text    the text.
+ * @return true if appended; false, nothing appended and the writer marked
+ *         failed, when the writer had already failed, an argument is invalid,
+ *         or memory runs out.
+ */
 D_NODISCARD
 bool
 d_ssh_write_cstring(
@@ -285,6 +422,18 @@ d_ssh_write_cstring(
     const char*           _text
 );
 
+/**
+ * @brief Appends a non-negative magnitude as an mpint.
+ *
+ * @param[in,out] _writer     the writer.
+ * @param[in]     _magnitude  the magnitude, big-endian; its leading zeros are
+ *                            stripped, and a 0x00 byte prepended when the top
+ *                            bit is set.
+ * @param[in]     _size       its size.
+ * @return true if appended; false, nothing appended and the writer marked
+ *         failed, when the writer had already failed, an argument is invalid,
+ *         or memory runs out.
+ */
 D_NODISCARD
 bool
 d_ssh_write_mpint(
@@ -293,6 +442,16 @@ d_ssh_write_mpint(
     size_t                _size
 );
 
+/**
+ * @brief Appends a NUL-terminated name-list.
+ *
+ * @param[in,out] _writer  the writer.
+ * @param[in]     _list    the list.
+ * @return true if appended; false, nothing appended and the writer marked
+ *         failed, when the writer had already failed, an argument is invalid,
+ *         or memory runs out, or the list holds what d_ssh_read_name_list()
+ *         refuses.
+ */
 D_NODISCARD
 bool
 d_ssh_write_name_list(
@@ -300,6 +459,16 @@ d_ssh_write_name_list(
     const char*           _list
 );
 
+/**
+ * @brief Appends bytes with no length prefix.
+ *
+ * @param[in,out] _writer  the writer.
+ * @param[in]     _data    the bytes, already encoded.
+ * @param[in]     _size    how many.
+ * @return true if appended; false, nothing appended and the writer marked
+ *         failed, when the writer had already failed, an argument is invalid,
+ *         or memory runs out.
+ */
 D_NODISCARD
 bool
 d_ssh_write_raw(

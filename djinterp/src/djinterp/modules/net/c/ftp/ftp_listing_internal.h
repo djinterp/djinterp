@@ -57,18 +57,41 @@ D_EXTERN_C_BEGIN
 // position at or after `_position` that is not a space or tab, token_end()
 // the first that is, and span_at() the part of `_line` from `_start` to
 // `_end`, both clamped to the line.
+/**
+ * @brief Finds the first position at or after another that is not a space or a
+ *        tab.
+ *
+ * @param[in] _line      the line.
+ * @param[in] _position  where to start.
+ * @return the position, at most the line's length.
+ */
 size_t
 d_ftp_internal_skip_blanks(
     struct dj_pack_text _line,
     size_t              _position
 );
 
+/**
+ * @brief Finds the first space or tab at or after a position.
+ *
+ * @param[in] _line      the line.
+ * @param[in] _position  where to start.
+ * @return the position; the line's length if there is none.
+ */
 size_t
 d_ftp_internal_token_end(
     struct dj_pack_text _line,
     size_t              _position
 );
 
+/**
+ * @brief Gives the part of a line between two positions, both clamped to it.
+ *
+ * @param[in] _line   the line.
+ * @param[in] _start  the first position.
+ * @param[in] _end    the position after the last.
+ * @return the span, inside the line.
+ */
 struct dj_pack_text
 d_ftp_internal_span_at(
     struct dj_pack_text _line,
@@ -80,6 +103,15 @@ d_ftp_internal_span_at(
 //------------------------------------------------------------------------------
 // d_ftp_internal_read_clock() reads "HH:MM" into `_time`'s hour and minute,
 // as both the Unix and the DOS dialects write a time of day.
+/**
+ * @brief Reads "H:MM" or "HH:MM" into a time's hour and minute, as both the
+ *        Unix and DOS dialects write them.
+ *
+ * @param[in]     _token  the token.
+ * @param[in,out] _time   the time; only its hour and minute are written, and
+ *                        only on success.
+ * @return true if read; false otherwise.
+ */
 bool
 d_ftp_internal_read_clock(
     struct dj_pack_text _token,
@@ -98,6 +130,15 @@ d_ftp_internal_read_clock(
 //------------------------------------------------------------------------------
 // d_ftp_internal_unix_mode() reads a permission field, "drwxr-xr-x" and
 // kin, into an entry type and mode bits; `_now` places year-less dates.
+/**
+ * @brief Reads an "ls -l" permission field into an entry type and mode bits.
+ *
+ * @param[in]  _field     the field, as "drwxr-sr-x", with an optional eleventh
+ *                        '+', '.' or '@'.
+ * @param[out] _out_type  the entry type.
+ * @param[out] _out_mode  the mode bits.
+ * @return true if read; false for a field of another shape.
+ */
 bool
 d_ftp_internal_unix_mode(
     struct dj_pack_text     _field,
@@ -125,6 +166,12 @@ d_ftp_internal_parse_unix(
 // 2.2    DOS
 //------------------------------------------------------------------------------
 // d_ftp_internal_is_dos_date() recognizes "MM-DD-YY" and "MM-DD-YYYY".
+/**
+ * @brief Whether a token is a DOS listing's date, "MM-DD-YY" or "MM-DD-YYYY".
+ *
+ * @param[in] _token  the token.
+ * @return true if it is; false otherwise.
+ */
 bool
 d_ftp_internal_is_dos_date(
     struct dj_pack_text _token
@@ -148,6 +195,15 @@ d_ftp_internal_parse_dos(
 //------------------------------------------------------------------------------
 // d_ftp_internal_mlsx_split() divides a line into its facts and its name at
 // the first space after a ';', reporting whether the line had facts.
+/**
+ * @brief Splits an MLSx line into its facts and its name (RFC 3659, 7.2).
+ *
+ * @param[in]  _line       the line; an MLST line's extra leading space is
+ *                         skipped.
+ * @param[out] _out_facts  the facts, to the first space, ending in ';'.
+ * @param[out] _out_name   the name after it.
+ * @return true if the line had facts; false otherwise.
+ */
 bool
 d_ftp_internal_mlsx_split(
     struct dj_pack_text  _line,

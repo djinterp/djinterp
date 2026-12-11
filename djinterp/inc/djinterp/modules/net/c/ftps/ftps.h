@@ -124,6 +124,17 @@ struct dj_ftps_client
 // verify_peer and verify_host ask, against the system trust store. Set trust
 // anchors or pins on it before d_tls_context_init(). NULL arguments are
 // ignored.
+/**
+ * @brief Fills a TLS kernel configuration for an FTPS client.
+ *
+ * @note Set trust anchors or pins on `_config` before d_tls_context_init().
+ *       NULL arguments are ignored.
+ *
+ * @param[in]  _options  the FTP options, whose verify_peer and verify_host it
+ *                       follows.
+ * @param[out] _config   the configuration: a client's, verifying against the
+ *                       system trust store.
+ */
 void
 d_ftps_client_tls_config(
     const struct dj_ftp_options* _options,
@@ -153,6 +164,14 @@ d_ftps_client_init(
 // d_ftps_client_tls_status() gives the kernel's status for the last call on
 // the client's `ftp` that reported D_FTP_ERROR_TLS, and D_TLS_OK before any;
 // D_TLS_ERROR_INVALID_ARGUMENT for a NULL client.
+/**
+ * @brief Gives the TLS kernel's status for the client's last call that reported
+ *        D_FTP_ERROR_TLS.
+ *
+ * @param[in] _client  the client.
+ * @return the status; D_TLS_OK before any such call;
+ *         D_TLS_ERROR_INVALID_ARGUMENT for a NULL client.
+ */
 enum dj_tls_error
 d_ftps_client_tls_status(
     const struct dj_ftps_client* _client

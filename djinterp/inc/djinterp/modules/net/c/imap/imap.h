@@ -277,16 +277,36 @@ enum dj_imap_backend
 // Availability describes the environment imap.c was compiled in, which is C,
 // so VMime never reads as available here; C++ code tests
 // D_ENV_IMAP_VMIME_AVAILABLE directly. The default is D_ENV_IMAP_BACKEND.
+/**
+ * @brief Gives a backend's name, as env_imap.h's D_ENV_IMAP_BACKEND_NAME spells
+ *        it.
+ *
+ * @param[in] _backend  the backend.
+ * @return the name, static; "unknown" for a value outside the enum.
+ */
 const char*
 d_imap_backend_name(
     enum dj_imap_backend _backend
 );
 
+/**
+ * @brief Whether a backend was available where imap.c was compiled.
+ *
+ * @param[in] _backend  the backend.
+ * @return true if it was; false otherwise, for a value outside the enum, and
+ *         for VMime, which C never has: C++ code tests
+ *         D_ENV_IMAP_VMIME_AVAILABLE.
+ */
 bool
 d_imap_backend_is_available(
     enum dj_imap_backend _backend
 );
 
+/**
+ * @brief Gives the default backend, env_imap.h's D_ENV_IMAP_BACKEND.
+ *
+ * @return the backend.
+ */
 enum dj_imap_backend
 d_imap_backend_default(void);
 
@@ -351,26 +371,58 @@ enum dj_imap_error
 // An unknown value reads "unknown" and belongs to neither class.
 // d_imap_error_to_net gives the dj_net_error an error maps to, by the rules
 // net.h gives with it; an unknown value is D_NET_ERROR_UNKNOWN.
+/**
+ * @brief Gives an error's name, its enumerator's suffix in lower case
+ *        ("invalid_argument").
+ *
+ * @param[in] _error  the error.
+ * @return the name, static; "unknown" for a value outside the enum.
+ */
 const char*
 d_imap_error_name(
     enum dj_imap_error _error
 );
 
+/**
+ * @brief Gives an error's message, a short sentence for people.
+ *
+ * @param[in] _error  the error.
+ * @return the message, static; "unknown" for a value outside the enum.
+ */
 const char*
 d_imap_error_message(
     enum dj_imap_error _error
 );
 
+/**
+ * @brief Whether an error relays what the server said.
+ *
+ * @param[in] _error  the error.
+ * @return true for NO, BAD and BYE; false otherwise, PROTOCOL included, which
+ *         the client diagnosed.
+ */
 bool
 d_imap_error_is_server(
     enum dj_imap_error _error
 );
 
+/**
+ * @brief Whether an error is one of the transport's.
+ *
+ * @param[in] _error  the error.
+ * @return true from D_IMAP_ERROR_RESOLVE to the group's end; false otherwise.
+ */
 bool
 d_imap_error_is_transport(
     enum dj_imap_error _error
 );
 
+/**
+ * @brief Maps an error to the dj_net_error net.h's rules give it.
+ *
+ * @param[in] _error  the error.
+ * @return the error; D_NET_ERROR_UNKNOWN for a value outside the enum.
+ */
 enum dj_net_error
 d_imap_error_to_net(
     enum dj_imap_error _error
@@ -528,21 +580,49 @@ enum dj_imap_command
 // _from_name matches case-insensitively and yields D_IMAP_COMMAND_UNKNOWN for
 // anything else. _is_valid_in applies RFC 9051 section 3, with ENABLE
 // confined to the authenticated state.
+/**
+ * @brief Gives a state's name, a lower-case description.
+ *
+ * @param[in] _state  the state.
+ * @return the name, static; "unknown" for a value outside the enum.
+ */
 const char*
 d_imap_state_name(
     enum dj_imap_state _state
 );
 
+/**
+ * @brief Gives a command's keyword, in upper case.
+ *
+ * @param[in] _command  the command.
+ * @return the keyword, static; "" for D_IMAP_COMMAND_UNKNOWN and any value
+ *         without one.
+ */
 const char*
 d_imap_command_name(
     enum dj_imap_command _command
 );
 
+/**
+ * @brief Finds the command a keyword names, in any case.
+ *
+ * @param[in] _name  the keyword.
+ * @return the command; D_IMAP_COMMAND_UNKNOWN for anything else, the empty name
+ *         included.
+ */
 enum dj_imap_command
 d_imap_command_from_name(
     struct dj_pack_text _name
 );
 
+/**
+ * @brief Whether a command may be sent in a state (RFC 9051, section 3).
+ *
+ * @param[in] _command  the command.
+ * @param[in] _state    the state.
+ * @return true if it may; false otherwise. ENABLE is valid only in the
+ *         authenticated state proper (RFC 5161).
+ */
 bool
 d_imap_command_is_valid_in(
     enum dj_imap_command _command,
@@ -620,11 +700,26 @@ d_imap_tagger_next(
 
 // tag views - none allocate or fail. A tag compares case-sensitively, since
 // the server echoes it octet for octet; a NULL tag matches nothing.
+/**
+ * @brief Gives a view of a tag's characters, without its NUL.
+ *
+ * @param[in] _tag  the tag.
+ * @return the view; empty for a NULL tag, or one whose length is past its
+ *         capacity.
+ */
 struct dj_pack_text
 d_imap_tag_text(
     const struct dj_imap_tag* _tag
 );
 
+/**
+ * @brief Whether a text is a tag, octet for octet, as the server echoes it.
+ *
+ * @param[in] _tag        the tag.
+ * @param[in] _candidate  the text.
+ * @return true if they match; false otherwise, for a NULL tag, and for an empty
+ *         one.
+ */
 bool
 d_imap_tag_matches(
     const struct dj_imap_tag* _tag,
@@ -722,16 +817,36 @@ enum dj_imap_auth_mechanism
 // mechanism name is its SASL name ("SCRAM-SHA-256"), empty for an unknown
 // value; the LOGIN command's is "login-command", a description rather than a
 // wire name.
+/**
+ * @brief Gives a security mode's name, a lower-case description.
+ *
+ * @param[in] _security  the mode.
+ * @return the name, static; "unknown" for a value outside the enum.
+ */
 const char*
 d_imap_security_name(
     enum dj_imap_security _security
 );
 
+/**
+ * @brief Gives the port a security mode implies.
+ *
+ * @param[in] _security  the mode.
+ * @return 993 for implicit TLS; 143 for the others, which begin in plaintext; 0
+ *         for a value outside the enum.
+ */
 uint16_t
 d_imap_security_default_port(
     enum dj_imap_security _security
 );
 
+/**
+ * @brief Gives a mechanism's SASL name, as "SCRAM-SHA-256".
+ *
+ * @param[in] _mechanism  the mechanism.
+ * @return the name, static; "login-command" for the LOGIN command, a
+ *         description rather than a SASL name; "" for a value outside the enum.
+ */
 const char*
 d_imap_auth_name(
     enum dj_imap_auth_mechanism _mechanism
@@ -844,17 +959,38 @@ struct dj_imap_capabilities
 //------------------------------------------------------------------------------
 // capability queries - none allocate or fail. A name is the wire spelling
 // ("LITERAL+", "THREAD=REFERENCES"), and empty for an unknown value.
+/**
+ * @brief Gives a capability's wire spelling, as "LITERAL+".
+ *
+ * @param[in] _capability  the capability.
+ * @return the spelling, static; "" for a value outside the enum.
+ */
 const char*
 d_imap_capability_name(
     enum dj_imap_capability _capability
 );
 
+/**
+ * @brief Whether a capability set holds a capability.
+ *
+ * @param[in] _caps  the set.
+ * @param[in] _cap   the capability.
+ * @return true if it does; false otherwise, and for a value outside the enum.
+ */
 bool
 d_imap_capabilities_has(
     struct dj_imap_capabilities _caps,
     enum dj_imap_capability     _cap
 );
 
+/**
+ * @brief Whether a capability set offers a mechanism by AUTH=.
+ *
+ * @param[in] _caps       the set.
+ * @param[in] _mechanism  the mechanism.
+ * @return true if it does; false otherwise, and for the LOGIN command, which
+ *         has no AUTH= entry: its availability is the absence of LOGINDISABLED.
+ */
 bool
 d_imap_capabilities_has_auth(
     struct dj_imap_capabilities _caps,
@@ -1175,16 +1311,34 @@ struct dj_imap_status_data
 // attribute names - none allocate or fail. A flag or mailbox attribute name
 // carries its backslash or dollar ("\Seen", "$Junk"); a STATUS item name is
 // its keyword. An unknown value's name is empty.
+/**
+ * @brief Gives a flag's name, with its backslash or dollar ("\Seen", "$Junk").
+ *
+ * @param[in] _flag  the flag.
+ * @return the name, static; "" for a value outside the enum.
+ */
 const char*
 d_imap_flag_name(
     enum dj_imap_flag _flag
 );
 
+/**
+ * @brief Gives a mailbox attribute's name, with its backslash.
+ *
+ * @param[in] _attribute  the attribute.
+ * @return the name, static; "" for a value outside the enum.
+ */
 const char*
 d_imap_mailbox_attribute_name(
     enum dj_imap_mailbox_attribute _attribute
 );
 
+/**
+ * @brief Gives a STATUS item's keyword.
+ *
+ * @param[in] _item  the item.
+ * @return the keyword, static; "" for a value outside the enum.
+ */
 const char*
 d_imap_status_item_name(
     enum dj_imap_status_item _item
@@ -1192,18 +1346,42 @@ d_imap_status_item_name(
 
 // attribute lookups - case-insensitive, and none allocate. Each returns
 // `false` for a name outside its vocabulary or a NULL out-pointer.
+/**
+ * @brief Finds the flag a name spells, in any case.
+ *
+ * @param[in]  _name  the name.
+ * @param[out] _flag  the flag, written only on success.
+ * @return true if found; false for a name outside the vocabulary or a NULL
+ *         `_flag`.
+ */
 bool
 d_imap_flag_from_name(
     struct dj_pack_text _name,
     enum dj_imap_flag*  _flag
 );
 
+/**
+ * @brief Finds the mailbox attribute a name spells, in any case.
+ *
+ * @param[in]  _name       the name.
+ * @param[out] _attribute  the attribute, written only on success.
+ * @return true if found; false for a name outside the vocabulary or a NULL
+ *         `_attribute`.
+ */
 bool
 d_imap_mailbox_attribute_from_name(
     struct dj_pack_text             _name,
     enum dj_imap_mailbox_attribute* _attribute
 );
 
+/**
+ * @brief Finds the STATUS item a keyword spells, in any case.
+ *
+ * @param[in]  _name  the keyword.
+ * @param[out] _item  the item, written only on success.
+ * @return true if found; false for a keyword outside the vocabulary or a NULL
+ *         `_item`.
+ */
 bool
 d_imap_status_item_from_name(
     struct dj_pack_text       _name,
@@ -1528,6 +1706,12 @@ d_imap_mailbox_write(
 
 // INBOX is the one mailbox name that compares case-insensitively; none
 // allocate or fail
+/**
+ * @brief Whether a mailbox name is INBOX, the one name compared in any case.
+ *
+ * @param[in] _name  the name.
+ * @return true if it is; false otherwise.
+ */
 bool
 d_imap_mailbox_is_inbox(
     struct dj_pack_text _name
@@ -1605,6 +1789,16 @@ d_imap_seqset_parse(
 
 // membership - none allocate or fail. "*" resolves to `_largest`, the
 // highest number in use; 0 and a NULL `_ranges` are in no set.
+/**
+ * @brief Whether a number is in a sequence set.
+ *
+ * @param[in] _ranges   the set's ranges; "4:2" is read as "2:4".
+ * @param[in] _count    how many.
+ * @param[in] _value    the number.
+ * @param[in] _largest  the highest number in use, which "*" stands for.
+ * @return true if a range holds it; false otherwise, for 0, and for NULL
+ *         `_ranges`.
+ */
 bool
 d_imap_seqset_contains(
     const struct dj_imap_seq_range* _ranges,
@@ -1834,26 +2028,59 @@ enum dj_imap_code
 // (codes), but for an empty name, which is NONE for both. A condition maps
 // to the error a command meeting it should report: NO, BAD, and BYE to their
 // own codes, anything else to D_IMAP_OK.
+/**
+ * @brief Gives a condition's wire spelling, as "BYE".
+ *
+ * @param[in] _condition  the condition.
+ * @return the spelling, static; "" for NONE and a value outside the enum.
+ */
 const char*
 d_imap_condition_name(
     enum dj_imap_condition _condition
 );
 
+/**
+ * @brief Finds the condition a word spells, in any case.
+ *
+ * @param[in] _name  the word.
+ * @return the condition; D_IMAP_CONDITION_NONE for an empty or unknown word.
+ */
 enum dj_imap_condition
 d_imap_condition_from_name(
     struct dj_pack_text _name
 );
 
+/**
+ * @brief Gives a response code's wire spelling, as "READ-ONLY".
+ *
+ * @param[in] _code  the code.
+ * @return the spelling, static; "" for NONE, OTHER and a value outside the
+ *         enum.
+ */
 const char*
 d_imap_code_name(
     enum dj_imap_code _code
 );
 
+/**
+ * @brief Finds the response code a word spells, in any case.
+ *
+ * @param[in] _name  the word.
+ * @return the code; D_IMAP_CODE_NONE for an empty word, which is no code, and
+ *         D_IMAP_CODE_OTHER for a code the vocabulary does not name.
+ */
 enum dj_imap_code
 d_imap_code_from_name(
     struct dj_pack_text _name
 );
 
+/**
+ * @brief Gives the error a command meeting a condition reports.
+ *
+ * @param[in] _condition  the condition.
+ * @return D_IMAP_ERROR_NO, _BAD or _BYE for those three; D_IMAP_OK for OK,
+ *         PREAUTH, NONE and a value outside the enum.
+ */
 enum dj_imap_error
 d_imap_error_from_condition(
     enum dj_imap_condition _condition
@@ -2036,6 +2263,12 @@ d_imap_lexer_next(
 );
 
 // the unread input - none allocate or fail; empty for a NULL lexer
+/**
+ * @brief Gives the input a lexer has not read.
+ *
+ * @param[in] _lexer  the lexer.
+ * @return a view of the unread input; empty for a NULL lexer.
+ */
 struct dj_pack_text
 d_imap_lexer_rest(
     const struct dj_imap_lexer* _lexer

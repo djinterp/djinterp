@@ -216,7 +216,12 @@ d_net_url_parse_authority(
     size_t*             _error_at
 );
 
-// d_net_url_is_absolute - whether a parsed reference has a scheme
+/**
+ * @brief Whether a parsed reference has a scheme.
+ *
+ * @param[in] _url  the reference.
+ * @return true if it has one; false otherwise, and for NULL.
+ */
 bool
 d_net_url_is_absolute(
     const struct dj_net_url* _url
@@ -365,21 +370,47 @@ d_net_url_decode(
 // others, and whether it runs over TLS from its first byte (https, wss,
 // ftps, smtps, imaps, pop3s, ldaps); each error's name; and the dj_net_error
 // an error maps to, by the rules net.h gives with it
+/**
+ * @brief Gives the port a registered scheme implies, the scheme read in any
+ *        case.
+ *
+ * @param[in] _scheme  the scheme.
+ * @return the port; 0 for an unregistered scheme.
+ */
 dj_net_port
 d_net_url_default_port(
     struct dj_pack_text _scheme
 );
 
+/**
+ * @brief Whether a scheme runs over TLS from its first byte, read in any case.
+ *
+ * @param[in] _scheme  the scheme.
+ * @return true for https, wss, ftps, smtps, imaps, pop3s and ldaps; false
+ *         otherwise.
+ */
 bool
 d_net_url_scheme_is_tls(
     struct dj_pack_text _scheme
 );
 
+/**
+ * @brief Gives a short phrase for an error, for messages.
+ *
+ * @param[in] _error  the error.
+ * @return the phrase, static; never NULL.
+ */
 const char*
 d_net_url_error_name(
     enum dj_net_url_error _error
 );
 
+/**
+ * @brief Maps an error to the dj_net_error net.h's rules give it.
+ *
+ * @param[in] _error  the error.
+ * @return the error; D_NET_ERROR_UNKNOWN for a value outside the enum.
+ */
 enum dj_net_error
 d_net_url_error_to_net(
     enum dj_net_url_error _error

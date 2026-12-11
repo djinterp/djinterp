@@ -20,11 +20,15 @@
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, SIZE_MAX
 
 
-/*
-d_net_set_count
-  Stores a count through an optional pointer. The algorithms report progress
-this way at every step, so the value is current however they return.
-*/
+/**
+ * @brief Stores a count through an optional pointer.
+ *
+ * @param[out] _out_count  where; NULL is ignored.
+ * @param[in]  _count      the count.
+ *
+ * The algorithms report progress this way at every step, so the value is
+ * current however they return.
+ */
 static
 void
 d_net_set_count(
@@ -41,11 +45,13 @@ d_net_set_count(
     return;
 }
 
-/*
-d_net_clear_text
-  Leaves an empty string in a text buffer that has room for one: what an
-all-or-nothing writer produces when its text does not fit.
-*/
+/**
+ * @brief Leaves an empty string in a text buffer with room for one, as an
+ *        all-or-nothing writer does when its text does not fit.
+ *
+ * @param[out] _buffer    the buffer; NULL is ignored.
+ * @param[in]  _capacity  its size; 0 is ignored.
+ */
 static
 void
 d_net_clear_text(
@@ -63,10 +69,12 @@ d_net_clear_text(
     return;
 }
 
-/*
-d_net_decimal_length
-  Counts the decimal digits of a value by dividing by ten until one remains.
-*/
+/**
+ * @brief Counts a value's decimal digits.
+ *
+ * @param[in] _value  the value.
+ * @return the count, at least 1.
+ */
 static
 size_t
 d_net_decimal_length(
@@ -86,10 +94,12 @@ d_net_decimal_length(
     return length;
 }
 
-/*
-d_net_text_is_valid
-  A span is well-formed when it has data or claims to have none.
-*/
+/**
+ * @brief Whether a span is well-formed: it has data, or claims none.
+ *
+ * @param[in] _text  the span.
+ * @return true if it is; false otherwise.
+ */
 static
 bool
 d_net_text_is_valid(
@@ -100,11 +110,16 @@ d_net_text_is_valid(
              (_text.length == 0u) );
 }
 
-/*
-d_net_text_contains
-  Searches a span for a character. An empty span is never searched, since
-its data may be NULL, which memchr does not accept even for zero bytes.
-*/
+/**
+ * @brief Whether a span holds a character.
+ *
+ * @param[in] _text       the span.
+ * @param[in] _character  the character.
+ * @return true if it does; false otherwise, and for an empty span.
+ *
+ * An empty span is never searched, since its data may be NULL, which memchr
+ * does not accept even for zero bytes.
+ */
 static
 bool
 d_net_text_contains(
@@ -123,11 +138,15 @@ d_net_text_contains(
                    _text.length) != NULL);
 }
 
-/*
-d_net_text_slice
-  Returns the part of a span from _begin up to, not including, _end. Every
-caller has already established _begin <= _end <= _text.length.
-*/
+/**
+ * @brief Gives the part of a span from one offset up to another.
+ *
+ * @param[in] _text   the span.
+ * @param[in] _begin  the first offset.
+ * @param[in] _end    the offset after the last; every caller has made _begin <=
+ *                    _end <= _text.length.
+ * @return the slice, inside the span.
+ */
 static
 struct dj_pack_text
 d_net_text_slice(
@@ -141,12 +160,17 @@ d_net_text_slice(
     return slice;
 }
 
-/*
-d_net_split_bracketed
-  Splits "[host]:port". The host ends at the first ']', and the port's colon
-must follow it directly, so brackets never nest. The caller has checked that
-the text opens with '['.
-*/
+/**
+ * @brief Splits "[host]:port".
+ *
+ * @param[in]  _text  the text, which the caller has seen opens with '['.
+ * @param[out] _host  the host, without its brackets.
+ * @param[out] _port  the port's text, empty when there is none.
+ * @return true if it has that form; false otherwise.
+ *
+ * The host ends at the first ']', and the port's colon must follow it directly,
+ * so brackets never nest.
+ */
 static
 bool
 d_net_split_bracketed(
@@ -184,12 +208,18 @@ d_net_split_bracketed(
     return true;
 }
 
-/*
-d_net_split_plain
-  Splits "host:port" at its last colon, found by scanning back from the end.
-Any colon left in the host would make it an unbracketed IPv6 literal, whose
-port could not be told from its last group, so that is refused.
-*/
+/**
+ * @brief Splits "host:port" at its last colon.
+ *
+ * @param[in]  _text  the text.
+ * @param[out] _host  the host.
+ * @param[out] _port  the port's text, empty when there is none.
+ * @return true if it has that form; false otherwise, and for a host that keeps
+ *         a colon.
+ *
+ * A colon left in the host would make it an unbracketed IPv6 literal, whose
+ * port could not be told from its last group.
+ */
 static
 bool
 d_net_split_plain(
@@ -224,11 +254,14 @@ d_net_split_plain(
                                  ':'));
 }
 
-/*
-d_net_split
-  Splits either endpoint form, choosing by the first character. The caller
-has checked that the text is not empty.
-*/
+/**
+ * @brief Splits either endpoint form, choosing by the first character.
+ *
+ * @param[in]  _text  the text, which the caller has seen is not empty.
+ * @param[out] _host  the host.
+ * @param[out] _port  the port's text.
+ * @return true if it splits; false otherwise.
+ */
 static
 bool
 d_net_split(
@@ -250,11 +283,15 @@ d_net_split(
                              _port);
 }
 
-/*
-d_net_protocol_is_valid
-  Compares against each enumerator, so a value cast in from an integer is
-caught whatever the enum's underlying type.
-*/
+/**
+ * @brief Whether a value is one of the protocols the enum lists.
+ *
+ * @param[in] _protocol  the value.
+ * @return true if it is; false otherwise.
+ *
+ * Compared against each enumerator, so a value cast in from an integer is
+ * caught whatever the enum's underlying type.
+ */
 static
 bool
 d_net_protocol_is_valid(
@@ -266,12 +303,18 @@ d_net_protocol_is_valid(
              (_protocol == D_NET_PROTOCOL_UNIX) );
 }
 
-/*
-d_net_connection_query
-  The common body of the two endpoint queries: _out is emptied first and
-again after a backend that answers false, so that it is empty whenever the
-address is unknown, however the backend left it.
-*/
+/**
+ * @brief Asks a connection's backend for one of its endpoints.
+ *
+ * @param[in]  _connection  the connection.
+ * @param[in]  _query       the backend's query.
+ * @param[out] _out         the endpoint; emptied whenever the address is
+ *                          unknown.
+ * @return true if the backend knows it; false otherwise.
+ *
+ * The common body of the two endpoint queries: `_out` is emptied first and
+ * again after a backend that answers false, however the backend left it.
+ */
 static
 bool
 d_net_connection_query(
@@ -728,14 +771,20 @@ d_net_endpoint_parse(
                               _protocol);
 }
 
-/*
-d_net_endpoint_write_text
-  Writes an endpoint's text into a buffer the caller has measured it into:
-the host, bracketed when it is an IPv6 literal, then a colon and the port
-unless the endpoint is a path. The port's digits and terminator are known to
-fit, and they are all d_net_port_format writes, so it is handed the most a
-port can need rather than the room left.
-*/
+/**
+ * @brief Writes an endpoint's text into a buffer the caller has measured it
+ *        into.
+ *
+ * @param[in]  _host     the host.
+ * @param[in]  _port     the port.
+ * @param[in]  _local    whether the endpoint is a path, which has no port.
+ * @param[in]  _bracket  whether the host is an IPv6 literal, to bracket.
+ * @param[out] _buffer   the buffer.
+ *
+ * The port's digits and terminator are known to fit, and they are all
+ * d_net_port_format() writes, so it is handed the most a port can need rather
+ * than the room left.
+ */
 static
 void
 d_net_endpoint_write_text(

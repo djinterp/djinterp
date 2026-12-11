@@ -212,14 +212,24 @@ enum dj_smtp_error
     D_SMTP_ERROR_INSECURE           // credentials would cross in the clear
 };
 
-// d_smtp_error_string - a short label for an error; O(1), never NULL.
-// d_smtp_error_to_net - the dj_net_error an error maps to, by the rules
-// net.h gives with it; D_NET_ERROR_UNKNOWN for a value outside the enum
+/**
+ * @brief Gives a short label for an error.
+ *
+ * @param[in] _error  the error.
+ * @return the label, static; "unknown error" for a value outside the enum;
+ *         never NULL.
+ */
 const char*
 d_smtp_error_string(
     enum dj_smtp_error _error
 );
 
+/**
+ * @brief Maps an error to the dj_net_error net.h's rules give it.
+ *
+ * @param[in] _error  the error.
+ * @return the error; D_NET_ERROR_UNKNOWN for a value outside the enum.
+ */
 enum dj_net_error
 d_smtp_error_to_net(
     enum dj_smtp_error _error
@@ -314,8 +324,14 @@ struct dj_smtp_buffer
     size_t length;    // bytes in use, excluding the NUL
 };
 
-// d_smtp_buffer_init - points a buffer at `_capacity` bytes of `_data` and
-// empties it; a NULL buffer is ignored and NULL data gives a 0-byte buffer
+/**
+ * @brief Points a buffer at its storage and empties it.
+ *
+ * @param[out] _buffer    the buffer; NULL is ignored.
+ * @param[in]  _data      the storage, borrowed; NULL gives a 0-byte buffer, on
+ *                        which every append fails.
+ * @param[in]  _capacity  its size, in bytes.
+ */
 void
 d_smtp_buffer_init(
     struct dj_smtp_buffer* _buffer,
@@ -435,8 +451,15 @@ d_smtp_reply_feed(
     size_t                _length
 );
 
-// d_smtp_reply_line - line `_index` of the stored text (not NUL-terminated)
-// and its length; NULL past the last line kept. O(text), never fails.
+/**
+ * @brief Gives one line of a reply's stored text.
+ *
+ * @param[in]  _reply   the reply.
+ * @param[in]  _index   the line, from 0.
+ * @param[out] _length  the line's length; may be NULL.
+ * @return the line, not NUL-terminated, inside the reply's storage; NULL past
+ *         the last line kept.
+ */
 const char*
 d_smtp_reply_line(
     const struct dj_smtp_reply* _reply,
@@ -447,21 +470,45 @@ d_smtp_reply_line(
 // 3.3    Reply codes
 //------------------------------------------------------------------------------
 // classification by first digit - all O(1), none fail
+/**
+ * @brief Whether a reply code is positive completion, 2yz.
+ *
+ * @param[in] _code  the code.
+ * @return true if it is; false otherwise.
+ */
 bool
 d_smtp_code_is_positive(
     unsigned int _code
 );
 
+/**
+ * @brief Whether a reply code is positive intermediate, 3yz.
+ *
+ * @param[in] _code  the code.
+ * @return true if it is; false otherwise.
+ */
 bool
 d_smtp_code_is_intermediate(
     unsigned int _code
 );
 
+/**
+ * @brief Whether a reply code is transient negative completion, 4yz.
+ *
+ * @param[in] _code  the code.
+ * @return true if it is; false otherwise.
+ */
 bool
 d_smtp_code_is_transient(
     unsigned int _code
 );
 
+/**
+ * @brief Whether a reply code is permanent negative completion, 5yz.
+ *
+ * @param[in] _code  the code.
+ * @return true if it is; false otherwise.
+ */
 bool
 d_smtp_code_is_permanent(
     unsigned int _code
@@ -567,11 +614,25 @@ d_smtp_capabilities_parse(
 
 // name lookups for SASL mechanisms - O(1), none fail; an unknown mechanism
 // has no name (NULL) and an unknown name maps to D_SMTP_AUTH_NONE
+/**
+ * @brief Gives a SASL mechanism's name.
+ *
+ * @param[in] _mechanism  the mechanism.
+ * @return the name, static; NULL for a mechanism the table does not hold.
+ */
 const char*
 d_smtp_auth_name(
     enum dj_smtp_auth _mechanism
 );
 
+/**
+ * @brief Finds the SASL mechanism a name gives, in any case.
+ *
+ * @param[in] _name    the name; it need not end in NUL.
+ * @param[in] _length  its length.
+ * @return the mechanism; D_SMTP_AUTH_NONE for a name no mechanism has, and for
+ *         NULL.
+ */
 enum dj_smtp_auth
 d_smtp_auth_from_name(
     const char* _name,
@@ -595,6 +656,16 @@ d_smtp_auth_from_name(
 // `_allow_utf8` admits UTF-8 in local-parts and domain labels (RFC 6531).
 // Whether free text may join a command line - no CR, LF or NUL - is
 // codec_line.h's d_net_line_is_clean.
+/**
+ * @brief Whether a text is a Mailbox (RFC 5321, section 4.1.2): a dot-string or
+ *        quoted local-part, "@", and a domain or address literal.
+ *
+ * @param[in] _address     the text; it need not end in NUL.
+ * @param[in] _length      its length, within the path's limit.
+ * @param[in] _allow_utf8  whether UTF-8 is admitted in the local-part and the
+ *                         domain's labels (RFC 6531).
+ * @return true if it is; false otherwise, and for NULL.
+ */
 bool
 d_smtp_address_is_valid(
     const char* _address,
@@ -602,6 +673,15 @@ d_smtp_address_is_valid(
     bool        _allow_utf8
 );
 
+/**
+ * @brief Whether a text is a domain name or address literal, as EHLO takes.
+ *
+ * @param[in] _domain      the text; it need not end in NUL.
+ * @param[in] _length      its length.
+ * @param[in] _allow_utf8  whether bytes from 0x80 count as letters, the whole
+ *                         name being valid UTF-8.
+ * @return true if it is; false otherwise, and for NULL.
+ */
 bool
 d_smtp_domain_is_valid(
     const char* _domain,
@@ -707,8 +787,15 @@ d_smtp_path_parse(
     struct dj_smtp_path* _path
 );
 
-// d_smtp_parameter_next - reads the parameter at *_cursor and advances past
-// it; false once [*_cursor, _end) holds no further parameter. Never fails.
+/**
+ * @brief Reads the parameter at a cursor and advances past it.
+ *
+ * @param[in,out] _cursor     where to read; left after the word read.
+ * @param[in]     _end        the end of the parameters.
+ * @param[out]    _parameter  the keyword and any value, views into the text.
+ * @return true if a parameter was read; false once none is left. It never
+ *         fails.
+ */
 bool
 d_smtp_parameter_next(
     const char**              _cursor,
@@ -778,15 +865,29 @@ struct dj_smtp_data_encoder
     bool after_cr;    // the last byte was a CR already sent as CRLF
 };
 
-// d_smtp_data_encoder_init - resets an encoder to the start of a message
+/**
+ * @brief Resets an encoder to the start of a message.
+ *
+ * @param[out] _encoder  the encoder.
+ */
 void
 d_smtp_data_encoder_init(
     struct dj_smtp_data_encoder* _encoder
 );
 
-// d_smtp_data_encode - encodes as much of the input as fits in the buffer
-// (every input byte needs at most two output bytes) and returns how many
-// input bytes it consumed; 0 for a NULL argument
+/**
+ * @brief Encodes as much of a message as fits in a buffer, dots stuffed and
+ *        lines ended in CRLF.
+ *
+ * @param[in,out] _encoder  the encoder, whose state carries line starts across
+ *                          calls.
+ * @param[in]     _input    the message's bytes.
+ * @param[in]     _length   how many.
+ * @param[in,out] _buffer   the buffer; each input byte needs at most two output
+ *                          bytes.
+ * @return how many input bytes it consumed; what is left is for the next call;
+ *         0 for a NULL argument.
+ */
 size_t
 d_smtp_data_encode(
     struct dj_smtp_data_encoder* _encoder,
@@ -809,9 +910,19 @@ d_smtp_data_finish(
     struct dj_smtp_buffer*       _buffer
 );
 
-// d_smtp_data_unstuff - for a server reading DATA: true when the line is the
-// end-of-data marker; otherwise the line's payload, a leading transparency
-// dot removed. Every pointer is required.
+/**
+ * @brief Reads a line of DATA, for a server.
+ *
+ * @note Every pointer is required.
+ *
+ * @param[in]  _line            the line, without its CRLF.
+ * @param[in]  _length          its length.
+ * @param[out] _payload         the payload, a leading transparency dot removed;
+ *                              a view into the line.
+ * @param[out] _payload_length  its length.
+ * @return true if the line is the end-of-data marker; false otherwise, with the
+ *         payload given.
+ */
 bool
 d_smtp_data_unstuff(
     const char*  _line,

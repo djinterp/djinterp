@@ -226,16 +226,36 @@ struct dj_ftp_reply_parser
 // pure functions of a reply code. A code is valid when its first digit is 1
 // through 6 and its second 0 through 5; the parser is more lenient and
 // accepts any second digit, as servers occasionally send one.
+/**
+ * @brief Whether a reply code is valid.
+ *
+ * @param[in] _code  the code.
+ * @return true if its first digit is 1 to 6 and its second 0 to 5; false
+ *         otherwise.
+ */
 bool
 d_ftp_reply_is_valid(
     unsigned _code
 );
 
+/**
+ * @brief Gives a reply code's class, its first digit.
+ *
+ * @param[in] _code  the code.
+ * @return the class; D_FTP_REPLY_CLASS_INVALID for a code outside 100 to 699.
+ */
 enum dj_ftp_reply_class
 d_ftp_reply_class_of(
     unsigned _code
 );
 
+/**
+ * @brief Gives a reply code's category, its second digit.
+ *
+ * @param[in] _code  the code.
+ * @return the category; D_FTP_REPLY_CATEGORY_INVALID for a digit past 5 or an
+ *         invalid code.
+ */
 enum dj_ftp_reply_category
 d_ftp_reply_category_of(
     unsigned _code

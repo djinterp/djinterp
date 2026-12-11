@@ -325,11 +325,24 @@ struct dj_smtp_client
 // initialization - neither fails; NULL is ignored. Options default to
 // SMTP over TCP, STARTTLS and the D_SMTP_CLIENT_*_TIMEOUT_MS limits,
 // without a context.
+/**
+ * @brief Fills a client's options with the defaults.
+ *
+ * @note The defaults: SMTP over TCP, STARTTLS, no TLS context, the
+ *       D_SMTP_CLIENT_*_TIMEOUT_MS limits, and AUTH in the clear refused.
+ *
+ * @param[out] _options  the options; NULL is ignored.
+ */
 void
 d_smtp_client_options_init(
     struct dj_smtp_client_options* _options
 );
 
+/**
+ * @brief Makes a closed client, in SMTP's dialect.
+ *
+ * @param[out] _client  the client; NULL is ignored.
+ */
 void
 d_smtp_client_init(
     struct dj_smtp_client* _client
@@ -686,6 +699,14 @@ d_smtp_client_close(
 // d_smtp_client_tls_session - the TLS session this client made, which tells
 // what was negotiated and, after D_SMTP_ERROR_TLS, why it failed; NULL
 // before one was made, after close, or for NULL
+/**
+ * @brief Gives the TLS session a client made.
+ *
+ * @param[in] _client  the client.
+ * @return the session, borrowed: it tells what was negotiated and, after
+ *         D_SMTP_ERROR_TLS, why it failed; NULL before one was made, after
+ *         close, and for NULL.
+ */
 const struct dj_tls_session*
 d_smtp_client_tls_session(
     const struct dj_smtp_client* _client

@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/modules/net/c/lmtp/lmtp_server.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -87,6 +87,16 @@ D_EXTERN_C_BEGIN
 // "localhost", its limits, PLAIN and LOGIN, no context, and nothing
 // required. NULL is ignored. The handler is the kernel's, made with
 // d_smtp_server_handler_init(), `deliver` among its callbacks.
+/**
+ * @brief Fills a server's configuration with the kernel's defaults, in LMTP's
+ *        dialect.
+ *
+ * @note The defaults: "localhost", the kernel's limits, PLAIN and LOGIN, no
+ *       context, and nothing required. The handler is the kernel's, made with
+ *       d_smtp_server_handler_init(), `deliver` among its callbacks.
+ *
+ * @param[out] _config  the configuration; NULL is ignored.
+ */
 void
 d_lmtp_server_config_init(
     struct dj_smtp_server_config* _config

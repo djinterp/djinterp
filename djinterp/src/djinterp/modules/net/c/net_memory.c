@@ -27,11 +27,13 @@
 // 1.  RINGS
 //==============================================================================
 
-/*
-d_net_ring_take
-  Copies _count bytes, at most the ring's size, from its head, wrapping as
-needed.
-*/
+/**
+ * @brief Copies bytes from a ring's head, wrapping as needed.
+ *
+ * @param[in,out] _ring   the ring.
+ * @param[out]    _out    where they go.
+ * @param[in]     _count  how many, at most the ring's fill.
+ */
 static
 void
 d_net_ring_take(
@@ -57,11 +59,13 @@ d_net_ring_take(
     return;
 }
 
-/*
-d_net_ring_put
-  Copies _count bytes, at most the ring's free space, to its tail, wrapping
-as needed.
-*/
+/**
+ * @brief Copies bytes to a ring's tail, wrapping as needed.
+ *
+ * @param[in,out] _ring   the ring.
+ * @param[in]     _data   the bytes.
+ * @param[in]     _count  how many, at most the ring's free space.
+ */
 static
 void
 d_net_ring_put(
@@ -87,10 +91,13 @@ d_net_ring_put(
     return;
 }
 
-/*
-d_net_limit
-  The smaller of a count and a chunk limit, 0 meaning no limit.
-*/
+/**
+ * @brief Gives the smaller of a count and a chunk limit.
+ *
+ * @param[in] _count  the count.
+ * @param[in] _chunk  the limit; 0 is none.
+ * @return the smaller.
+ */
 static
 size_t
 d_net_limit(
@@ -229,10 +236,12 @@ d_net_pipe_write(
                                 D_NET_OK);
 }
 
-/*
-d_net_pipe_is_open
-  Open until closed; a half-closed end is still open.
-*/
+/**
+ * @brief Whether a pipe's end is open: until closed, half-closed still open.
+ *
+ * @param[in] _connection  the end.
+ * @return true if it is; false otherwise.
+ */
 static
 bool
 d_net_pipe_is_open(
@@ -242,11 +251,13 @@ d_net_pipe_is_open(
     return ((const struct dj_net_pipe_end*)_connection)->open;
 }
 
-/*
-d_net_pipe_shut
-  Shuts one or both directions down: the outbound ring's writer is done, the
-end no longer reads.
-*/
+/**
+ * @brief Shuts one or both of a pipe end's directions.
+ *
+ * @param[in,out] _end      the end.
+ * @param[in]     _reading  whether it no longer reads.
+ * @param[in]     _writing  whether its outbound ring's writer is done.
+ */
 static
 void
 d_net_pipe_shut(
@@ -326,11 +337,13 @@ d_net_pipe_shutdown(
     return D_NET_OK;
 }
 
-/*
-d_net_pipe_available
-  What a read would return now: the inbound ring's fill, or nothing once the
-reading side is shut.
-*/
+/**
+ * @brief Gives what a read from a pipe's end would return now.
+ *
+ * @param[in]  _connection  the end.
+ * @param[out] _out_count   the inbound ring's fill; 0 once reading is shut.
+ * @return true if known; false for a NULL argument.
+ */
 static
 bool
 d_net_pipe_available(
@@ -371,10 +384,12 @@ static const struct dj_net_connection_vtable PIPE_OPERATIONS =
     d_net_pipe_available
 };
 
-/*
-d_net_pipe_side_ok
-  A pipe has ends A and B and nothing else.
-*/
+/**
+ * @brief Whether a value is one of a pipe's ends, A or B.
+ *
+ * @param[in] _side  the value.
+ * @return true if it is; false otherwise.
+ */
 static
 bool
 d_net_pipe_side_ok(
@@ -590,10 +605,12 @@ d_net_memory_write(
                                 D_NET_OK);
 }
 
-/*
-d_net_memory_is_open
-  Open until closed.
-*/
+/**
+ * @brief Whether a memory stream is open: until closed.
+ *
+ * @param[in] _connection  the stream.
+ * @return true if it is; false otherwise.
+ */
 static
 bool
 d_net_memory_is_open(
@@ -621,10 +638,14 @@ d_net_memory_close(
     return;
 }
 
-/*
-d_net_memory_available
-  The input not yet read.
-*/
+/**
+ * @brief Gives what a read from a memory stream would return now: the input not
+ *        yet read.
+ *
+ * @param[in]  _connection  the stream.
+ * @param[out] _out_count   the count.
+ * @return true if known; false for a closed stream.
+ */
 static
 bool
 d_net_memory_available(

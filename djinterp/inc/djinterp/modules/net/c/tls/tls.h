@@ -372,21 +372,48 @@ enum dj_tls_error
 // enum. The two predicates classify a value by range; OK is neither.
 // d_tls_error_to_net gives the dj_net_error an error maps to, by the rules
 // net.h gives with it; D_NET_ERROR_UNKNOWN for a value outside the enum.
+/**
+ * @brief Gives an error's enumerator name without its prefix, as "VERIFY".
+ *
+ * @param[in] _error  the error.
+ * @return the name, static; NULL for a value outside the enum.
+ */
 const char*
 d_tls_error_name(
     enum dj_tls_error _error
 );
 
+/**
+ * @brief Whether a failure is formal: the TLS protocol's, not the transport's
+ *        or the caller's.
+ *
+ * @param[in] _error  the error.
+ * @return true above D_TLS_OK and below the mechanical floor; false otherwise,
+ *         OK included.
+ */
 bool
 d_tls_error_is_formal(
     enum dj_tls_error _error
 );
 
+/**
+ * @brief Whether a failure is mechanical: the transport's, the caller's or the
+ *        backend's.
+ *
+ * @param[in] _error  the error.
+ * @return true from D_TLS_ERROR_MECHANICAL_FLOOR on; false otherwise.
+ */
 bool
 d_tls_error_is_mechanical(
     enum dj_tls_error _error
 );
 
+/**
+ * @brief Maps an error to the dj_net_error net.h's rules give it.
+ *
+ * @param[in] _error  the error.
+ * @return the error; D_NET_ERROR_UNKNOWN for a value outside the enum.
+ */
 enum dj_net_error
 d_tls_error_to_net(
     enum dj_tls_error _error
@@ -536,41 +563,94 @@ enum dj_tls_alert
 // complaints are VERIFY; failures to agree on parameters are
 // HANDSHAKE; internal_error is BACKEND; the rest, unknown values
 // included, are PROTOCOL. D_TLS_ALERT_NONE maps to OK.
+/**
+ * @brief Gives a version's conventional log spelling, as "TLSv1.3".
+ *
+ * @param[in] _version  the version.
+ * @return the spelling, static; NULL for NONE and an unknown value.
+ */
 const char*
 d_tls_version_name(
     enum dj_tls_version _version
 );
 
+/**
+ * @brief Whether a version is one the kernel can name, SSL 3.0 through TLS 1.3.
+ *
+ * @param[in] _version  the version.
+ * @return true if it is; false otherwise.
+ */
 bool
 d_tls_version_is_known(
     enum dj_tls_version _version
 );
 
+/**
+ * @brief Whether a version is retired: SSL 3.0 (RFC 7568), TLS 1.0 and 1.1 (RFC
+ *        8996).
+ *
+ * @param[in] _version  the version.
+ * @return true if it is; false otherwise.
+ */
 bool
 d_tls_version_is_deprecated(
     enum dj_tls_version _version
 );
 
+/**
+ * @brief Reads a version as configuration files spell it, in any case:
+ *        "TLSv1.2", "TLS1.2", "tls 1.2", "TLS_1_2", "1.2", "SSLv3".
+ *
+ * @param[in] _name  the spelling.
+ * @return the version; D_TLS_VERSION_NONE for anything else.
+ */
 enum dj_tls_version
 d_tls_version_from_name(
     struct dj_pack_text _name
 );
 
+/**
+ * @brief Names a role.
+ *
+ * @param[in] _role  the role.
+ * @return "client" or "server", static; NULL for a value outside the enum.
+ */
 const char*
 d_tls_role_name(
     enum dj_tls_role _role
 );
 
+/**
+ * @brief Names a backend, as env_tls.h's D_ENV_TLS_BACKEND_NAME does.
+ *
+ * @param[in] _backend  the backend.
+ * @return the name, static; NULL for a value outside the enum.
+ */
 const char*
 d_tls_backend_name(
     enum dj_tls_backend _backend
 );
 
+/**
+ * @brief Gives an alert's RFC name, as "close_notify".
+ *
+ * @param[in] _alert  the alert's number.
+ * @return the name, static; NULL for an unassigned value and D_TLS_ALERT_NONE.
+ */
 const char*
 d_tls_alert_name(
     int32_t _alert
 );
 
+/**
+ * @brief Gives what an alert means for a session.
+ *
+ * @param[in] _alert  the alert's number.
+ * @return D_TLS_OK for D_TLS_ALERT_NONE; CLOSED for close_notify; VERIFY for
+ *         complaints about a certificate; HANDSHAKE for failures to agree on
+ *         parameters; BACKEND for internal_error; PROTOCOL for the rest,
+ *         unknown values included.
+ */
 enum dj_tls_error
 d_tls_alert_error(
     int32_t _alert
@@ -635,11 +715,26 @@ enum dj_tls_verify_flag
 // "optional", or "required". d_tls_verify_flag_name gives a short phrase for
 // a single flag ("hostname mismatch"), or NULL for zero, several bits, or an
 // unassigned bit.
+/**
+ * @brief Names a verification mode.
+ *
+ * @param[in] _mode  the mode.
+ * @return "none", "optional" or "required", static; NULL for a value outside
+ *         the enum.
+ */
 const char*
 d_tls_verify_mode_name(
     enum dj_tls_verify_mode _mode
 );
 
+/**
+ * @brief Gives a short phrase for one verification flag, as "hostname
+ *        mismatch".
+ *
+ * @param[in] _flag  the flag, one bit.
+ * @return the phrase, static; NULL for zero, several bits, or an unassigned
+ *         bit.
+ */
 const char*
 d_tls_verify_flag_name(
     uint32_t _flag
@@ -721,11 +816,29 @@ struct dj_tls_peer_name
 // trailing dot. Underscores, invalid in host names proper, are accepted
 // because deployed names use them. d_tls_host_is_ip is true when the text is
 // an IPv4 or IPv6 address literal as d_tls_ip_parse reads it.
+/**
+ * @brief Whether a text is a valid reference host name.
+ *
+ * @note Underscores, invalid in host names proper, are accepted because
+ *       deployed names use them.
+ *
+ * @param[in] _host  the text.
+ * @return true for 1 to 253 characters in dot-separated labels of 1 to 63
+ *         letters, digits, hyphens and underscores, none beginning or ending
+ *         with a hyphen, and at most one trailing dot; false otherwise.
+ */
 bool
 d_tls_hostname_is_valid(
     struct dj_pack_text _host
 );
 
+/**
+ * @brief Whether a text is an IPv4 or IPv6 address literal, as d_tls_ip_parse()
+ *        reads it.
+ *
+ * @param[in] _host  the text.
+ * @return true if it is; false otherwise.
+ */
 bool
 d_tls_host_is_ip(
     struct dj_pack_text _host
@@ -784,18 +897,46 @@ d_tls_sni_from_host(
 // reference address literal. d_tls_identity_match is true if any of _count
 // presented names matches _host, choosing IP or DNS matching by what _host
 // is; _names may be NULL when _count is 0.
+/**
+ * @brief Whether a presented DNS name, possibly a wildcard, matches a reference
+ *        host (RFC 9525, section 6.3).
+ *
+ * @param[in] _pattern  the presented name.
+ * @param[in] _host     the reference host, a host name, never an address.
+ * @return true if they are equal, case ignored, or the pattern is "*." over a
+ *         suffix of two or more labels equal to all after the host's first
+ *         label; false otherwise, and for a malformed input on either side.
+ */
 bool
 d_tls_hostname_match(
     struct dj_pack_text _pattern,
     struct dj_pack_text _host
 );
 
+/**
+ * @brief Whether a presented iPAddress matches a reference address literal,
+ *        octet for octet.
+ *
+ * @param[in] _presented  the presented address, 4 or 16 octets.
+ * @param[in] _host       the reference address literal.
+ * @return true if they match, the lengths agreeing; false otherwise, and for a
+ *         malformed input on either side.
+ */
 bool
 d_tls_ip_match(
     struct dj_pack_bytes _presented,
     struct dj_pack_text  _host
 );
 
+/**
+ * @brief Whether any presented name matches a reference host, by IP or DNS
+ *        matching as the host is.
+ *
+ * @param[in] _names  the presented names; NULL when `_count` is 0.
+ * @param[in] _count  how many.
+ * @param[in] _host   the reference host.
+ * @return true if one matches; false otherwise.
+ */
 bool
 d_tls_identity_match(
     const struct dj_tls_peer_name* _names,
@@ -824,11 +965,27 @@ d_tls_identity_match(
 //   d_tls_alpn_is_valid is true for a non-empty list of well-formed entries
 // that exactly fills its span, at most D_TLS_ALPN_LIST_MAX octets.
 // d_tls_alpn_contains is true if a valid list holds _protocol exactly.
+/**
+ * @brief Whether an ALPN list in its wire encoding is valid (RFC 7301, section
+ *        3.1).
+ *
+ * @param[in] _list  the list: each name as one length octet and 1 to 255
+ *                   octets.
+ * @return true for a non-empty list of well-formed entries that exactly fills
+ *         its span, at most D_TLS_ALPN_LIST_MAX octets; false otherwise.
+ */
 bool
 d_tls_alpn_is_valid(
     struct dj_pack_bytes _list
 );
 
+/**
+ * @brief Whether a valid ALPN list holds a protocol name exactly.
+ *
+ * @param[in] _list      the list, in its wire encoding.
+ * @param[in] _protocol  the name, compared case-sensitively.
+ * @return true if it does; false otherwise, and for an invalid list.
+ */
 bool
 d_tls_alpn_contains(
     struct dj_pack_bytes _list,
@@ -1036,6 +1193,14 @@ d_tls_pem_decode(
 //------------------------------------------------------------------------------
 // d_tls_fingerprint_equal compares two fingerprints in constant time, so a
 // pin check leaks nothing through timing.
+/**
+ * @brief Compares two fingerprints in constant time, so a pin check leaks
+ *        nothing through timing.
+ *
+ * @param[in] _a  one fingerprint.
+ * @param[in] _b  the other.
+ * @return true if they are equal; false otherwise.
+ */
 bool
 d_tls_fingerprint_equal(
     const uint8_t _a[D_TLS_FINGERPRINT_LENGTH],
@@ -1099,11 +1264,33 @@ d_tls_fingerprint_parse(
 // in *_out_count when that is non-NULL; the array is empty on platforms with
 // an OS store. The conventional overrides are the environment variables
 // SSL_CERT_FILE and SSL_CERT_DIR, which an engine consults first.
+/**
+ * @brief Gives the CA bundle files env_ssl.h lists for this platform, most
+ *        likely first.
+ *
+ * @note They are candidates: the kernel opens nothing, and an engine uses the
+ *       first that exists, after SSL_CERT_FILE.
+ *
+ * @param[out] _out_count  their count, the terminating NULL excluded; may be
+ *                         NULL.
+ * @return a static, NULL-terminated array; empty on platforms with an OS store.
+ */
 const char* const*
 d_tls_ca_file_candidates(
     size_t* _out_count
 );
 
+/**
+ * @brief Gives the certificate directories env_ssl.h lists for this platform,
+ *        most likely first.
+ *
+ * @note They are candidates: the kernel opens nothing, and an engine uses the
+ *       first that exists, after SSL_CERT_DIR.
+ *
+ * @param[out] _out_count  their count, the terminating NULL excluded; may be
+ *                         NULL.
+ * @return a static, NULL-terminated array; empty on platforms with an OS store.
+ */
 const char* const*
 d_tls_ca_dir_candidates(
     size_t* _out_count
@@ -1235,6 +1422,17 @@ struct dj_tls_plan
 // everything else; a NULL _config is ignored. The defaults are: versions
 // D_TLS_VERSION_FLOOR through NONE (newest); for a client, verify REQUIRED
 // with verify_hostname; for a server, verify NONE; use_system_trust true.
+/**
+ * @brief Fills a configuration with a role's defaults, clearing everything
+ *        else.
+ *
+ * @note The defaults: versions D_TLS_VERSION_FLOOR through the newest; for a
+ *       client, verification REQUIRED with verify_hostname; for a server, none;
+ *       use_system_trust true.
+ *
+ * @param[out] _config  the configuration; NULL is ignored.
+ * @param[in]  _role    the role.
+ */
 void
 d_tls_config_init(
     struct dj_tls_config* _config,
@@ -1968,26 +2166,60 @@ d_tls_session_own_transport(
 // d_tls_session_info copies what the session negotiated and learned into
 // *_out, and returns false (leaving *_out alone) for NULL arguments or a
 // destroyed session.
+/**
+ * @brief Gives where a session is.
+ *
+ * @param[in] _session  the session.
+ * @return the state; D_TLS_STATE_FAILED for a NULL or destroyed session.
+ */
 enum dj_tls_state
 d_tls_session_state(
     const struct dj_tls_session* _session
 );
 
+/**
+ * @brief Gives what a session waits on.
+ *
+ * @param[in] _session  the session.
+ * @return what it waits on; D_TLS_WANT_NOTHING for a NULL or destroyed session.
+ */
 enum dj_tls_want
 d_tls_session_wants(
     const struct dj_tls_session* _session
 );
 
+/**
+ * @brief Gives a failed session's sticky failure.
+ *
+ * @param[in] _session  the session.
+ * @return the failure of a FAILED session; D_TLS_OK otherwise.
+ */
 enum dj_tls_error
 d_tls_session_failure(
     const struct dj_tls_session* _session
 );
 
+/**
+ * @brief Gives what the transport's last call returned.
+ *
+ * @param[in] _session  the session.
+ * @return the call's dj_net_error, behind a TRANSPORT failure; D_NET_OK when it
+ *         succeeded or there was none.
+ */
 enum dj_net_error
 d_tls_session_transport_error(
     const struct dj_tls_session* _session
 );
 
+/**
+ * @brief Copies what a session negotiated and learned.
+ *
+ * @param[in]  _session  the session.
+ * @param[out] _out      the copy, which stays stable while the session moves
+ *                       on.
+ * @return true if copied; false, leaving `_out` alone, for NULL arguments or a
+ *         destroyed session.
+ */
 bool
 d_tls_session_info(
     const struct dj_tls_session* _session,

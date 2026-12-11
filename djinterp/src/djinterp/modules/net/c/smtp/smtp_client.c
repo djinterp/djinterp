@@ -667,13 +667,16 @@ d_smtp_client_hello(
     return result;
 }
 
-/*
-d_internal_smtp_tls_usable
-  Whether `_tls` and `_server_name` can make a client's TLS session: a
-context made, and made for a client, and a name the kernel can use - one
-there must be when the context checks names. The name is checked here, so
-that a bad one is refused before anything is sent.
-*/
+/**
+ * @brief Whether a context and name can make a client's TLS session.
+ *
+ * @param[in] _tls          the context: made, and for a client.
+ * @param[in] _server_name  the name the kernel checks, required when the
+ *                          context checks names.
+ * @return true if they can; false otherwise.
+ *
+ * The name is checked here, so a bad one is refused before anything is sent.
+ */
 static
 bool
 d_internal_smtp_tls_usable(
@@ -705,12 +708,15 @@ d_internal_smtp_tls_usable(
              (d_tls_hostname_is_valid(name)) );
 }
 
-/*
-d_internal_smtp_injected
-  Whether plaintext arrived after the go-ahead: bytes the reader already
-holds, or bytes waiting in a connection that can count them. Either would be
-read as though TLS had protected it.
-*/
+/**
+ * @brief Whether plaintext arrived after the STARTTLS go-ahead.
+ *
+ * @param[in] _client  the client.
+ * @return true if the reader holds bytes, or the connection can count bytes
+ *         waiting; false otherwise.
+ *
+ * Either would be read as though TLS had protected it.
+ */
 static
 bool
 d_internal_smtp_injected(
@@ -1286,11 +1292,16 @@ d_internal_smtp_auth_xoauth2(
     return d_internal_smtp_auth_result(result);
 }
 
-/*
-d_internal_smtp_choose
-  The mechanism to use: the most preferred one that is acceptable and
-offered. XOAUTH2 ranks first but is acceptable only on request.
-*/
+/**
+ * @brief Chooses the SASL mechanism to use: the most preferred that is
+ *        acceptable and offered.
+ *
+ * @param[in] _capabilities  what the server offered.
+ * @param[in] _requested     the mechanisms asked for, as bits.
+ * @return the mechanism; D_SMTP_AUTH_NONE if none fits.
+ *
+ * XOAUTH2 ranks first but is acceptable only on request.
+ */
 static
 unsigned int
 d_internal_smtp_choose(
@@ -1704,10 +1715,12 @@ d_internal_smtp_check_lines(
     return D_SMTP_OK;
 }
 
-/*
-d_internal_smtp_entry
-  One entry of a report's or a caller's replies, set from the reply.
-*/
+/**
+ * @brief Sets one entry of a report's or a caller's replies from a reply.
+ *
+ * @param[out] _entry  the entry.
+ * @param[in]  _reply  the reply.
+ */
 static
 void
 d_internal_smtp_entry(
@@ -1721,12 +1734,15 @@ d_internal_smtp_entry(
     return;
 }
 
-/*
-d_internal_smtp_final
-  Keeps one final reply, the session's last: in order, in the next entry;
-by marks, in the next awaited entry - or, in SMTP, which has one reply for
-all, in every awaited entry.
-*/
+/**
+ * @brief Keeps the session's last final reply in the entries it belongs to.
+ *
+ * @param[in]     _client  the client.
+ * @param[in,out] _finals  the entries.
+ *
+ * In order, in the next entry; by marks, in the next awaited entry; or, in
+ * SMTP, which has one reply for all, in every awaited entry.
+ */
 static
 void
 d_internal_smtp_final(
@@ -1796,12 +1812,13 @@ d_internal_smtp_final(
     return;
 }
 
-/*
-d_internal_smtp_unawaited
-  A report's entries still awaited when the replies stop: none came, and
-the code is 0, which RFC 2033 section 5 has a client take as a temporary
-failure.
-*/
+/**
+ * @brief Closes a report's entries still awaited when the replies stop: code 0.
+ *
+ * @param[in,out] _finals  the entries.
+ *
+ * RFC 2033, section 5 has a client take code 0 as a temporary failure.
+ */
 static
 void
 d_internal_smtp_unawaited(
@@ -2022,11 +2039,14 @@ d_smtp_client_data_replies(
     return result;
 }
 
-/*
-d_internal_smtp_record
-  Stores one RCPT outcome in the caller's report, if there is one, and
-marks the recipient's delivery: awaited when accepted, 0 when refused.
-*/
+/**
+ * @brief Stores one RCPT outcome in a report and marks the recipient's
+ *        delivery.
+ *
+ * @param[in,out] _report  the caller's report; NULL keeps none.
+ * @param[in]     _index   the recipient.
+ * @param[in]     _reply   RCPT's reply: awaited when accepted, 0 when refused.
+ */
 static
 void
 d_internal_smtp_record(
@@ -2845,12 +2865,13 @@ d_smtp_client_identity(
                                          _buffer);
 }
 
-/*
-d_internal_smtp_name_for
-  The name to check the server's certificate against: the one given, or
-else the host connected to - never a unix-domain socket's path, which is
-no name.
-*/
+/**
+ * @brief Gives the name to check the server's certificate against.
+ *
+ * @param[in] _options  the options.
+ * @return the name given, else the host connected to; never a unix-domain
+ *         socket's path, which is no name.
+ */
 static
 const char*
 d_internal_smtp_name_for(
@@ -2862,12 +2883,14 @@ d_internal_smtp_name_for(
                                  : _options->host;
 }
 
-/*
-d_internal_smtp_tls_fits
-  Whether the options' context suits their mode: a mode that requires TLS
-needs a usable client context, STARTTLS_OPTIONAL one if any is given, and a
-plaintext session none at all.
-*/
+/**
+ * @brief Whether the options' context suits their security mode.
+ *
+ * @param[in] _options  the options.
+ * @return true if it does: a mode that requires TLS needs a usable client
+ *         context, STARTTLS_OPTIONAL one if any is given, and plaintext none;
+ *         false otherwise.
+ */
 static
 bool
 d_internal_smtp_tls_fits(
@@ -2890,12 +2913,14 @@ d_internal_smtp_tls_fits(
                                       d_internal_smtp_name_for(_options));
 }
 
-/*
-d_internal_smtp_port
-  The port by security mode, unless one was given: implicit TLS on 465,
-STARTTLS submission on 587, plaintext relay on 25. An LMTP session's was
-given, as connect checks.
-*/
+/**
+ * @brief Gives the port to connect to.
+ *
+ * @param[in] _options  the options.
+ * @return the port given; else 465 for implicit TLS, 587 for STARTTLS
+ *         submission, 25 for plaintext relay. An LMTP session's is always
+ *         given.
+ */
 static
 unsigned int
 d_internal_smtp_port(
@@ -2917,14 +2942,15 @@ d_internal_smtp_port(
            : D_SMTP_PORT_SUBMISSION;
 }
 
-/*
-d_internal_smtp_connect_error
-  What a failure to open the connection is. One tcp.h could not find the
-host for - by its name (HOST_NOT_FOUND) or by any route (HOST_UNREACHABLE)
--- or whose address is malformed or not this host's is RESOLVE; one the host
-refused, or that failed on the way, is CONNECT. A timeout, a lack of memory,
-and a bad argument are their namesakes.
-*/
+/**
+ * @brief Gives what a failure to open the connection is.
+ *
+ * @param[in] _error  tcp.h's error.
+ * @return D_SMTP_ERROR_RESOLVE for a host not found, by name or by any route,
+ *         or an address malformed or not this host's; D_SMTP_ERROR_CONNECT for
+ *         a refusal or a failure on the way; a timeout, a lack of memory and a
+ *         bad argument as their namesakes.
+ */
 static
 enum dj_smtp_error
 d_internal_smtp_connect_error(

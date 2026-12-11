@@ -54,8 +54,13 @@ TABLE OF CONTENTS
 
 // 1.1    RFC 3986 classes
 //------------------------------------------------------------------------------
-// d_net_url_is_unreserved
-//   function: unreserved = ALPHA / DIGIT / "-" / "." / "_" / "~"
+/**
+ * @brief Whether a character is unreserved: ALPHA / DIGIT / "-" / "." / "_" /
+ *        "~".
+ *
+ * @param[in] _c  the character.
+ * @return true if it is; false otherwise.
+ */
 static
 inline
 bool
@@ -71,9 +76,13 @@ d_net_url_is_unreserved(
              (_c == '~') );
 }
 
-// d_net_url_is_sub_delim
-//   function: sub-delims = "!" / "$" / "&" / "'" / "(" / ")" / "*" / "+" / ","
-// / ";" / "="
+/**
+ * @brief Whether a character is a sub-delim: "!" / "$" / "&" / "'" / "(" / ")"
+ *        / "*" / "+" / "," / ";" / "=".
+ *
+ * @param[in] _c  the character.
+ * @return true if it is; false otherwise.
+ */
 static
 inline
 bool
@@ -100,9 +109,13 @@ d_net_url_is_sub_delim(
     }
 }
 
-// d_net_url_is_pchar
-//   function: pchar, without its pct-encoded alternative: unreserved /
-// sub-delims / ":" / "@"
+/**
+ * @brief Whether a character is a pchar, but for its pct-encoded alternative:
+ *        unreserved / sub-delims / ":" / "@".
+ *
+ * @param[in] _c  the character.
+ * @return true if it is; false otherwise.
+ */
 static
 inline
 bool
@@ -123,8 +136,13 @@ d_net_url_is_pchar(
 // escapes in the component, whose two hex digits the scanner checks.
 typedef bool (*dj_net_url_allows)(char _c);
 
-// d_net_url_allows_userinfo
-//   function: userinfo = *( unreserved / pct-encoded / sub-delims / ":" )
+/**
+ * @brief Whether userinfo may hold a character unencoded: unreserved /
+ *        sub-delims / ":".
+ *
+ * @param[in] _c  the character.
+ * @return true if it is; false otherwise.
+ */
 static
 inline
 bool
@@ -138,8 +156,13 @@ d_net_url_allows_userinfo(
              (_c == '%') );
 }
 
-// d_net_url_allows_name
-//   function: reg-name = *( unreserved / pct-encoded / sub-delims )
+/**
+ * @brief Whether a reg-name may hold a character unencoded: unreserved /
+ *        sub-delims.
+ *
+ * @param[in] _c  the character.
+ * @return true if it is; false otherwise.
+ */
 static
 inline
 bool
@@ -152,8 +175,12 @@ d_net_url_allows_name(
              (_c == '%') );
 }
 
-// d_net_url_allows_path
-//   function: a path's characters: pchar and "/".
+/**
+ * @brief Whether a path may hold a character unencoded: pchar and "/".
+ *
+ * @param[in] _c  the character.
+ * @return true if it is; false otherwise.
+ */
 static
 inline
 bool
@@ -166,8 +193,13 @@ d_net_url_allows_path(
              (_c == '%') );
 }
 
-// d_net_url_allows_query
-//   function: query = fragment = *( pchar / "/" / "?" )
+/**
+ * @brief Whether a query or fragment may hold a character unencoded: pchar /
+ *        "/" / "?".
+ *
+ * @param[in] _c  the character.
+ * @return true if it is; false otherwise.
+ */
 static
 inline
 bool
@@ -179,8 +211,13 @@ d_net_url_allows_query(
              (_c == '?') );
 }
 
-// d_net_url_allows_zone
-//   function: ZoneID = 1*( unreserved / pct-encoded ), RFC 6874.
+/**
+ * @brief Whether a ZoneID (RFC 6874) may hold a character unencoded:
+ *        unreserved.
+ *
+ * @param[in] _c  the character.
+ * @return true if it is; false otherwise.
+ */
 static
 inline
 bool
@@ -192,8 +229,13 @@ d_net_url_allows_zone(
              (_c == '%') );
 }
 
-// d_net_url_allows_future
-//   function: IPvFuture's tail: unreserved / sub-delims / ":", with no escapes.
+/**
+ * @brief Whether IPvFuture's tail may hold a character: unreserved / sub-delims
+ *        / ":", with no escapes.
+ *
+ * @param[in] _c  the character.
+ * @return true if it is; false otherwise.
+ */
 static
 inline
 bool
@@ -214,8 +256,14 @@ d_net_url_allows_future(
 
 // 2.1    Views
 //------------------------------------------------------------------------------
-// d_net_url_view
-//   function: the part of a text between two offsets.
+/**
+ * @brief Gives the part of a text between two offsets.
+ *
+ * @param[in] _text   the text.
+ * @param[in] _start  the first offset.
+ * @param[in] _end    the offset after the last.
+ * @return the part, inside the text.
+ */
 static
 inline
 struct dj_pack_text
@@ -231,8 +279,15 @@ d_net_url_view(
     return part;
 }
 
-// d_net_url_find_char
-//   function: the offset of a character in [_start, _end), or _end.
+/**
+ * @brief Finds a character in a range of a text.
+ *
+ * @param[in] _text   the text.
+ * @param[in] _start  the range's first offset.
+ * @param[in] _end    the offset after its last.
+ * @param[in] _c      the character.
+ * @return its offset; `_end` if it is not there.
+ */
 static
 inline
 size_t
@@ -275,9 +330,13 @@ struct dj_net_url_writer
     size_t length;
 };
 
-// d_net_url_put
-//   function: appends a piece, if it and everything before it fit with the
-// terminator.
+/**
+ * @brief Appends a piece, if it and everything before it fit with the
+ *        terminator.
+ *
+ * @param[in,out] _writer  the writer, whose length counts the piece either way.
+ * @param[in]     _piece   the piece.
+ */
 static
 inline
 void
@@ -301,8 +360,12 @@ d_net_url_put(
     return;
 }
 
-// d_net_url_put_char
-//   function: appends one character.
+/**
+ * @brief Appends one character.
+ *
+ * @param[in,out] _writer  the writer.
+ * @param[in]     _c       the character.
+ */
 static
 inline
 void
@@ -320,8 +383,12 @@ d_net_url_put_char(
     return;
 }
 
-// d_net_url_put_escape
-//   function: appends a byte as "%XX", uppercase.
+/**
+ * @brief Appends a byte as "%XX", in capitals.
+ *
+ * @param[in,out] _writer  the writer.
+ * @param[in]     _byte    the byte.
+ */
 static
 inline
 void
@@ -375,9 +442,14 @@ d_net_url_finish(
 
 // 3.2    Component writers
 //------------------------------------------------------------------------------
-// d_net_url_put_bracket
-//   function: appends a bracket when the host is an IP literal, which RFC
-// 3986 writes bracketed and dj_net_url holds without.
+/**
+ * @brief Appends a bracket when a host is an IP literal, which RFC 3986 writes
+ *        bracketed and dj_net_url holds without.
+ *
+ * @param[in,out] _writer   the writer.
+ * @param[in]     _url      the reference whose host it is.
+ * @param[in]     _bracket  '[' or ']'.
+ */
 static
 inline
 void
@@ -398,9 +470,13 @@ d_net_url_put_bracket(
     return;
 }
 
-// d_net_url_put_authority
-//   function: "//", userinfo and '@', the host, and ':' and the port text, each
-// as written.
+/**
+ * @brief Appends an authority: "//", userinfo and '@', the host, and ':' and
+ *        the port's text, each as written.
+ *
+ * @param[in,out] _writer  the writer.
+ * @param[in]     _url     the reference.
+ */
 static
 inline
 void
@@ -444,8 +520,13 @@ d_net_url_put_authority(
     return;
 }
 
-// d_net_url_put_tail
-//   function: '?' and the query, '#' and the fragment, each when present.
+/**
+ * @brief Appends '?' and a query, then '#' and a fragment, each when present.
+ *
+ * @param[in,out] _writer    the writer.
+ * @param[in]     _query     the reference whose query is written.
+ * @param[in]     _fragment  the reference whose fragment is written.
+ */
 static
 inline
 void
@@ -486,6 +567,12 @@ d_net_url_put_tail(
 //------------------------------------------------------------------------------
 // d_net_url_internal_is_web_scheme - whether a scheme's empty path is "/"
 // (RFC 3986, 6.2.3; RFC 9110, 4.2): http, https, ws, and wss
+/**
+ * @brief Whether a scheme's empty path is "/" (RFC 3986, 6.2.3; RFC 9110, 4.2).
+ *
+ * @param[in] _scheme  the scheme.
+ * @return true for http, https, ws and wss; false otherwise.
+ */
 bool
 d_net_url_internal_is_web_scheme(
     struct dj_pack_text _scheme
