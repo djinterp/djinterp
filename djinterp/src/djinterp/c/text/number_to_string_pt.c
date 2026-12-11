@@ -10,10 +10,9 @@
 * path:      /src/djinterp/c/text/number_to_string_pt.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/number_to_string_pt.h"  // corresponding header
-
 // std
 #include <string.h>  // memcpy
 // djinterp

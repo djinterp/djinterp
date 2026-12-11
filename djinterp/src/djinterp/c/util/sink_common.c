@@ -12,7 +12,6 @@
 *                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/util/sink_common.h"  // corresponding header
-
 // std
 #include <string.h>  // memcpy, memcmp, strlen
 

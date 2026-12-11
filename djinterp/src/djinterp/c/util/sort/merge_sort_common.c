@@ -7,10 +7,9 @@
 * path:      /src/djinterp/c/util/sort/merge_sort_common.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.10
-*                                                            revised: 2026.09.20
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/sort/merge_sort_common.h"  // corresponding header
-
 // std
 #include <string.h>  // memcpy
 // djinterp
