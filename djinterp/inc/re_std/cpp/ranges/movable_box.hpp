@@ -170,8 +170,10 @@ public:
         movable_box const& _other
     )
     {
+        // self-assignment leaves the box as it is
         if (this != &_other)
         {
+            // copy the value in, or empty the box
             if (_other.m_value.has_value())
             {
                 m_value.emplace(*_other.m_value);
@@ -198,8 +200,10 @@ public:
         movable_box&& _other
     ) RE_STD_NOEXCEPT_IF(is_nothrow_move_constructible<T>::value)
     {
+        // self-assignment leaves the box as it is
         if (this != &_other)
         {
+            // move the value in, or empty the box
             if (_other.m_value.has_value())
             {
                 m_value.emplace(static_cast<T&&>(*_other.m_value));
@@ -256,6 +260,7 @@ public:
     )
     {
         m_value.emplace(static_cast<A1&&>(_a1));
+
         return *m_value;
     }
 
@@ -267,6 +272,7 @@ public:
     T& emplace()
     {
         m_value.emplace();
+
         return *m_value;
     }
 
@@ -276,6 +282,8 @@ public:
     void reset() RE_STD_NOEXCEPT
     {
         m_value.reset();
+
+        return;
     }
 
 private:
@@ -312,6 +320,8 @@ private:
     )
     {
         m_default_init_impl<T>();
+
+        return;
     }
 
     optional<T> m_value;

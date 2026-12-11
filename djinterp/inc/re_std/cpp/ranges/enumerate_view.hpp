@@ -198,7 +198,8 @@ public:
          */
         reference operator*() const
         {
-            return reference(m_index, *m_it);
+            return reference(m_index,
+                             *m_it);
         }
 
         /**
@@ -210,6 +211,7 @@ public:
         {
             ++m_it;
             ++m_index;
+
             return *this;
         }
 
@@ -224,6 +226,7 @@ public:
         {
             iterator t = *this;
             ++(*this);
+
             return t;
         }
 
@@ -355,7 +358,8 @@ public:
      */
     iterator begin()
     {
-        return iterator(ranges::begin(m_base), 0);
+        return iterator(ranges::begin(m_base),
+                        0);
     }
 
     /**

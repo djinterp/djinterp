@@ -11,12 +11,12 @@
 *   - C++11+; CRTP + view_interface + nested iterator + sentinel.
 *   - Two forms: repeat_view<T, ptrdiff_t> (bounded) and
 *     repeat_view<T, unreachable_sentinel_t> (unbounded).
-*   - R26: T is now stored inside internal::movable_box<T>. The
+*   - T is stored inside internal::movable_box<T>. The
 *     view's default ctor is well-formed for ANY T — non-default-
 *     constructible T leaves the box empty (dereferencing iterators
 *     on such a view is UB until the value ctor populates the box).
 *     The C++23 spec achieves the same with its exposition-only
-*     movable-box; re_std's is the version shipped in R22.
+*     movable-box; re_std's is internal::movable_box.
 *   - Specialises enable_borrowed_range to true on both forms —
 *     the iterators carry their position by value (and a pointer to
 *     the shared T inside the view); they remain valid past the
@@ -141,7 +141,6 @@ public:
         RE_STD_CONSTEXPR
         iterator()
             : m_value(RE_STD_NULLPTR),
-
               m_pos(0)
         {}
 
@@ -157,7 +156,6 @@ public:
             Bound    _p
         )
             : m_value(_v),
-
               m_pos(_p)
         {}
 
@@ -181,6 +179,7 @@ public:
         iterator& operator++()
         {
             ++m_pos;
+
             return *this;
         }
 
@@ -196,6 +195,7 @@ public:
         {
             iterator tmp = *this;
             ++m_pos;
+
             return tmp;
         }
 
@@ -208,6 +208,7 @@ public:
         iterator& operator--()
         {
             --m_pos;
+
             return *this;
         }
 
@@ -223,6 +224,7 @@ public:
         {
             iterator tmp = *this;
             --m_pos;
+
             return tmp;
         }
 
@@ -239,6 +241,7 @@ public:
         )
         {
             m_pos += _n;
+
             return *this;
         }
 
@@ -255,6 +258,7 @@ public:
         )
         {
             m_pos -= _n;
+
             return *this;
         }
 
@@ -269,7 +273,8 @@ public:
             difference_type _n
         ) const
         {
-            return iterator(m_value, m_pos + _n);
+            return iterator(m_value,
+                            m_pos + _n);
         }
 
         /**
@@ -299,7 +304,8 @@ public:
             difference_type _n
         ) const
         {
-            return iterator(m_value, m_pos - _n);
+            return iterator(m_value,
+                            m_pos - _n);
         }
 
         /**
@@ -424,7 +430,6 @@ public:
     RE_STD_CONSTEXPR
     repeat_view()
         : m_value(),
-
           m_bound(0)
     {}
 
@@ -440,7 +445,6 @@ public:
         Bound _bound
     )
         : m_value(static_cast<T&&>(_value)),
-
           m_bound(_bound)
     {}
 
@@ -452,7 +456,8 @@ public:
     RE_STD_CONSTEXPR
     iterator begin() const
     {
-        return iterator(&(*m_value), Bound(0));
+        return iterator(&(*m_value),
+                        Bound(0));
     }
 
     /**
@@ -463,7 +468,8 @@ public:
     RE_STD_CONSTEXPR
     iterator end() const
     {
-        return iterator(&(*m_value), m_bound);
+        return iterator(&(*m_value),
+                        m_bound);
     }
 
     /**
@@ -531,7 +537,6 @@ public:
         RE_STD_CONSTEXPR
         iterator()
             : m_value(RE_STD_NULLPTR),
-
               m_pos(0)
         {}
 
@@ -547,7 +552,6 @@ public:
             std::ptrdiff_t _p
         )
             : m_value(_v),
-
               m_pos(_p)
         {}
 
@@ -571,6 +575,7 @@ public:
         iterator& operator++()
         {
             ++m_pos;
+
             return *this;
         }
 
@@ -586,6 +591,7 @@ public:
         {
             iterator tmp = *this;
             ++m_pos;
+
             return tmp;
         }
 
@@ -598,6 +604,7 @@ public:
         iterator& operator--()
         {
             --m_pos;
+
             return *this;
         }
 
@@ -614,6 +621,7 @@ public:
         )
         {
             m_pos += _n;
+
             return *this;
         }
 
@@ -630,6 +638,7 @@ public:
         )
         {
             m_pos -= _n;
+
             return *this;
         }
 
@@ -644,7 +653,8 @@ public:
             difference_type _n
         ) const
         {
-            return iterator(m_value, m_pos + _n);
+            return iterator(m_value,
+                            m_pos + _n);
         }
 
         /**
@@ -658,7 +668,8 @@ public:
             difference_type _n
         ) const
         {
-            return iterator(m_value, m_pos - _n);
+            return iterator(m_value,
+                            m_pos - _n);
         }
 
         /**
@@ -749,7 +760,8 @@ public:
     RE_STD_CONSTEXPR
     iterator begin() const
     {
-        return iterator(&(*m_value), 0);
+        return iterator(&(*m_value),
+                        0);
     }
 
     /**

@@ -131,7 +131,8 @@ public:
         //   type: re_std::get<Index> of the underlying reference, worked out,
         // not named: of a pair<const K, V>&, the first member is const K& and
         // the second V&.
-        typedef decltype(re_std::get<Index>(*declval<base_iterator&>())) reference;
+        typedef decltype(re_std::get<Index>(*declval<base_iterator&>()))
+            reference;
 
         // value_type
         //   type: the type of an element.
@@ -198,6 +199,7 @@ public:
         iterator& operator++()
         {
             ++m_it;
+
             return *this;
         }
 
@@ -212,6 +214,7 @@ public:
         {
             iterator t = *this;
             ++(*this);
+
             return t;
         }
 
@@ -362,11 +365,23 @@ private:
 // keys_view_of
 //   struct: the elements_view of the first members: what views::keys gives.
 // Like values_view_of, a spelling of elements_view, not a type of its own.
-template<typename View> struct keys_view_of   { typedef elements_view<View, 0> type; };
+template<typename View>
+struct keys_view_of
+{
+    // type
+    //   type: elements_view<View, 0>, the view of the first members.
+    typedef elements_view<View, 0> type;
+};
 
 // values_view_of
 //   struct: the elements_view of the second members: what views::values gives.
-template<typename View> struct values_view_of { typedef elements_view<View, 1> type; };
+template<typename View>
+struct values_view_of
+{
+    // type
+    //   type: elements_view<View, 1>, the view of the second members.
+    typedef elements_view<View, 1> type;
+};
 
 }  // ranges
 }

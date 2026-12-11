@@ -6,8 +6,8 @@
 * splits an underlying view V at occurrences of a delimiter value T,
 * yielding inner views over the segments between delimiters.
 *
-*   DESIGN — INPUT-RANGE-FRIENDLY (vs split_view R16):
-*   The shipped split_view (Phase R16) is forward-iterator-strength
+*   DESIGN — INPUT-RANGE-FRIENDLY (vs split_view):
+*   re_std's split_view is forward-iterator-strength
 * only — it pre-scans to locate each chunk's end and yields a
 * subrange<iterator_t<V>>. That design requires the underlying
 * iterator type to support multi-pass traversal.
@@ -24,10 +24,10 @@
 *
 *   This is the trade-off the C++20 lazy_split was designed around.
 * Use lazy_split_view when you don't need to materialise chunks
-* (just pipe each through algorithms in turn); use split_view (R16)
+* (just pipe each through algorithms in turn); use split_view
 * when you do need backed-by-subrange chunks.
 *
-*   SCOPE — single-element delimiter only (matches split_view R16).
+*   SCOPE — single-element delimiter only (as split_view).
 *   The C++23 sub-range-pattern form is deferred.
 *
 *   PORTABILITY:
@@ -166,7 +166,6 @@ public:
         RE_STD_CONSTEXPR
         outer_iterator()
             : m_current(),
-
               m_base_end(),
               m_trailing(false),
               m_parent(RE_STD_NULLPTR)
@@ -187,7 +186,6 @@ public:
             sentinel_t<View>       _end
         )
             : m_current(_begin),
-
               m_base_end(_end),
               m_trailing(false),
               m_parent(_parent)
@@ -240,12 +238,13 @@ public:
                 // chunk. Mark trailing so we compare equal to the
                 // sentinel.
                 m_trailing = true;
+
                 return *this;
             }
 
             // scan forward to the delimiter.
-            while (m_current != m_base_end
-                   && !(*m_current == m_parent->m_delim))
+            while ( (m_current != m_base_end) &&
+                    (!(*m_current == m_parent->m_delim)) )
             {
                 ++m_current;
             }
@@ -280,6 +279,7 @@ public:
         {
             outer_iterator tmp = *this;
             ++(*this);
+
             return tmp;
         }
 
@@ -294,9 +294,11 @@ public:
             outer_iterator const& _rhs
         ) const
         {
-            return (m_trailing && _rhs.m_trailing)
-                || (!m_trailing && !_rhs.m_trailing
-                    && m_current == _rhs.m_current);
+            return ( ( (m_trailing) &&
+                       (_rhs.m_trailing) ) ||
+                     ( (!m_trailing) &&
+                       (!_rhs.m_trailing) &&
+                       (m_current == _rhs.m_current) ) );
         }
 
         /**
@@ -465,8 +467,8 @@ public:
          */
         bool at_end() const
         {
-            return (m_outer->m_current == m_outer->m_base_end)
-                || (*(m_outer->m_current) == m_outer->m_parent->m_delim);
+            return ( (m_outer->m_current == m_outer->m_base_end) ||
+                     (*(m_outer->m_current) == m_outer->m_parent->m_delim) );
         }
 
         /**
@@ -488,6 +490,7 @@ public:
         inner_iterator& operator++()
         {
             ++(m_outer->m_current);
+
             return *this;
         }
 
@@ -502,6 +505,7 @@ public:
         {
             inner_iterator tmp = *this;
             ++(*this);
+
             return tmp;
         }
 
@@ -677,7 +681,6 @@ public:
     RE_STD_CONSTEXPR
     lazy_split_view()
         : m_base(),
-
           m_delim()
     {}
 
@@ -694,7 +697,6 @@ public:
         Delim _delim
     )
         : m_base(static_cast<View&&>(_base)),
-
           m_delim(static_cast<Delim&&>(_delim))
     {}
 
@@ -801,6 +803,7 @@ struct lazy_split_closure : range_adaptor_closure<lazy_split_closure<Delim> >
     ) const
     {
         typedef typename internal::all_dispatch<R>::type view_type;
+
         return lazy_split_view<view_type, Delim>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
             m_delim
@@ -839,6 +842,7 @@ namespace views
     {
         typedef typename internal::all_dispatch<R>::type view_type;
         typedef typename decay<Delim>::type delim_type;
+
         return lazy_split_view<view_type, delim_type>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
             static_cast<Delim&&>(_delim)

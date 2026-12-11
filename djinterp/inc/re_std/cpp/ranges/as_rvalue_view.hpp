@@ -105,8 +105,8 @@ private:
 
     // rvalue_ref_t
     //   alias: the rvalue-reference projection of the underlying
-    // iterator's reference type, routed through re_std::iter_move
-    // (Phase R22). This both honours user customisations of
+    // iterator's reference type, routed through re_std::iter_move.
+    // This both honours user customisations of
     // iter_move via ADL on the iterator type and gives us a single
     // point of truth for the rvalue projection (the same one used
     // by ranges-aware algorithms).
@@ -204,6 +204,7 @@ public:
         iterator& operator++()
         {
             ++m_it;
+
             return *this;
         }
 
@@ -219,6 +220,7 @@ public:
         {
             iterator tmp = *this;
             ++m_it;
+
             return tmp;
         }
 
@@ -231,6 +233,7 @@ public:
         iterator& operator--()
         {
             --m_it;
+
             return *this;
         }
 
@@ -246,6 +249,7 @@ public:
         {
             iterator tmp = *this;
             --m_it;
+
             return tmp;
         }
 
@@ -263,6 +267,7 @@ public:
         )
         {
             m_it += _n;
+
             return *this;
         }
 
@@ -279,6 +284,7 @@ public:
         )
         {
             m_it -= _n;
+
             return *this;
         }
 
@@ -676,6 +682,7 @@ namespace views
         ) const
         {
             typedef typename internal::all_dispatch<R>::type view_type;
+
             return as_rvalue_view<view_type>(
                 internal::all_dispatch<R>::call(static_cast<R&&>(_r))
             );

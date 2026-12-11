@@ -12,8 +12,8 @@
 *               same_as<range_reference_t<R>, range_const_reference_t<R>>.
 *
 *   PORTABILITY:
-*   - C++11+; depends on input_range (Phase R2), range_reference_t
-*     (Phase R1), range_const_reference_t (Phase R23).
+*   - C++11+; depends on input_range, range_reference_t and
+*     range_const_reference_t.
 *
 * HOW TO USE
 * ----------
@@ -68,11 +68,11 @@ template<typename R>
 struct constant_range<
     R,
     typename enable_if<
-        input_range<R>::value
-        && is_same<
+        ( (input_range<R>::value) &&
+          (is_same<
                range_reference_t<R>,
                range_const_reference_t<R>
-           >::value,
+           >::value) ),
         void
     >::type
 > : true_type

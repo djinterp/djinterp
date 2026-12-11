@@ -184,7 +184,6 @@ public:
         RE_STD_CONSTEXPR
         iterator()
             : m_it(),
-
               m_parent(RE_STD_NULLPTR)
         {}
 
@@ -202,7 +201,6 @@ public:
             iterator_t<View>   _it
         )
             : m_it(_it),
-
               m_parent(_parent)
         {}
 
@@ -238,10 +236,13 @@ public:
         {
             sentinel_t<View> e = re_std::end(m_parent->m_base);
             ++m_it;
-            while (m_it != e && !(*(m_parent->m_pred))(*m_it))
+            // skip the elements the predicate rejects
+            while ( (m_it != e) &&
+                    (!(*(m_parent->m_pred))(*m_it)) )
             {
                 ++m_it;
             }
+
             return *this;
         }
 
@@ -256,6 +257,7 @@ public:
         {
             iterator tmp = *this;
             ++(*this);
+
             return tmp;
         }
 
@@ -270,9 +272,12 @@ public:
          */
         iterator& operator--()
         {
-            do {
+            // step back until the predicate accepts
+            do
+            {
                 --m_it;
             } while (!(*(m_parent->m_pred))(*m_it));
+
             return *this;
         }
 
@@ -287,6 +292,7 @@ public:
         {
             iterator tmp = *this;
             --(*this);
+
             return tmp;
         }
 
@@ -436,7 +442,6 @@ public:
     RE_STD_CONSTEXPR
     filter_view()
         : m_base(),
-
           m_pred(),
           m_cache_init(false),
           m_cache()
@@ -455,7 +460,6 @@ public:
         Pred _pred
     )
         : m_base(static_cast<View&&>(_base)),
-
           m_pred(static_cast<Pred&&>(_pred)),
           m_cache_init(false),
           m_cache()
@@ -494,7 +498,9 @@ public:
     iterator begin() const
     {
         m_find_first();
-        return iterator(this, m_cache);
+
+        return iterator(this,
+                        m_cache);
     }
 
     /**
@@ -514,6 +520,7 @@ private:
      */
     void m_find_first() const
     {
+        // the position is already cached
         if (m_cache_init)
         {
             return;
@@ -521,12 +528,16 @@ private:
 
         iterator_t<View> it = re_std::begin(m_base);
         sentinel_t<View> e  = re_std::end(m_base);
-        while (it != e && !(*m_pred)(*it))
+        // skip the elements the predicate rejects
+        while ( (it != e) &&
+                (!(*m_pred)(*it)) )
         {
             ++it;
         }
         m_cache      = it;
         m_cache_init = true;
+
+        return;
     }
 
     View                        m_base;
@@ -583,6 +594,7 @@ struct filter_closure : range_adaptor_closure<filter_closure<Pred> >
     ) const
     {
         typedef typename internal::all_dispatch<R>::type view_type;
+
         return filter_view<view_type, Pred>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
             m_pred
@@ -622,6 +634,7 @@ namespace views
     {
         typedef typename internal::all_dispatch<R>::type view_type;
         typedef typename decay<Pred>::type pred_type;
+
         return filter_view<view_type, pred_type>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
             static_cast<Pred&&>(_pred)

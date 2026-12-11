@@ -134,6 +134,7 @@ public:
         non_propagating_cache const& _other
     ) RE_STD_NOEXCEPT
     {
+        // self-assignment keeps nothing either way
         if (this != &_other)
         {
             m_value.reset();
@@ -153,6 +154,7 @@ public:
     ) RE_STD_NOEXCEPT
     {
         m_value.reset();
+        // self-assignment keeps nothing either way
         if (this != &_other)
         {
             _other.m_value.reset();
@@ -207,6 +209,7 @@ public:
     )
     {
         m_value.emplace(static_cast<A1&&>(_a1));
+
         return *m_value;
     }
 
@@ -224,7 +227,9 @@ public:
         A2&& _a2
     )
     {
-        m_value.emplace(static_cast<A1&&>(_a1), static_cast<A2&&>(_a2));
+        m_value.emplace(static_cast<A1&&>(_a1),
+                        static_cast<A2&&>(_a2));
+
         return *m_value;
     }
 
@@ -236,6 +241,7 @@ public:
     T& emplace_deref()
     {
         m_value.emplace();
+
         return *m_value;
     }
 
@@ -245,6 +251,8 @@ public:
     void reset() RE_STD_NOEXCEPT
     {
         m_value.reset();
+
+        return;
     }
 
 private:

@@ -155,7 +155,6 @@ public:
         RE_STD_CONSTEXPR
         iterator()
             : m_start(),
-
               m_chunk_end(),
               m_base_begin(),
               m_parent(RE_STD_NULLPTR)
@@ -177,7 +176,6 @@ public:
             iterator_t<View>     _base_begin
         )
             : m_start(_start),
-
               m_chunk_end(),
               m_base_begin(_base_begin),
               m_parent(_parent)
@@ -204,7 +202,8 @@ public:
         RE_STD_CONSTEXPR
         reference operator*() const
         {
-            return reference(m_start, m_chunk_end);
+            return reference(m_start,
+                             m_chunk_end);
         }
 
         /**
@@ -216,6 +215,7 @@ public:
         {
             m_start = m_chunk_end;
             m_find_chunk_end();
+
             return *this;
         }
 
@@ -230,6 +230,7 @@ public:
         {
             iterator tmp = *this;
             ++(*this);
+
             return tmp;
         }
 
@@ -259,7 +260,9 @@ public:
             {
                 iterator_t<View> prev = m_start;
                 --prev;
-                if (!(*(m_parent->m_pred))(*prev, *m_start))
+                // a pair the predicate rejects: the previous chunk starts here
+                if (!(*(m_parent->m_pred))(*prev,
+                                           *m_start))
                 {
                     // boundary between prev and m_start — m_start
                     // is the chunk start.
@@ -270,6 +273,7 @@ public:
             }
 
             m_chunk_end = new_chunk_end;
+
             return *this;
         }
 
@@ -284,6 +288,7 @@ public:
         {
             iterator tmp = *this;
             --(*this);
+
             return tmp;
         }
 
@@ -324,20 +329,26 @@ public:
         void m_find_chunk_end()
         {
             sentinel_t<View> base_end = re_std::end(m_parent->m_base);
+            // at the underlying end there is no chunk to scan
             if (m_start == base_end)
             {
                 m_chunk_end = m_start;
+
                 return;
             }
 
             iterator_t<View> prev = m_start;
             iterator_t<View> cur  = m_start;
             ++cur;
+            // walk on while adjacent pairs stay in one chunk
             while (cur != base_end)
             {
-                if (!(*(m_parent->m_pred))(*prev, *cur))
+                // the first pair the predicate rejects ends the chunk
+                if (!(*(m_parent->m_pred))(*prev,
+                                           *cur))
                 {
                     m_chunk_end = cur;
+
                     return;
                 }
 
@@ -346,6 +357,8 @@ public:
             }
             // reached base_end
             m_chunk_end = cur;
+
+            return;
         }
 
         iterator_t<View> m_start;
@@ -468,7 +481,6 @@ public:
     RE_STD_CONSTEXPR
     chunk_by_view()
         : m_base(),
-
           m_pred()
     {}
 
@@ -486,7 +498,6 @@ public:
         Pred _pred
     )
         : m_base(static_cast<View&&>(_base)),
-
           m_pred(static_cast<Pred&&>(_pred))
     {}
 
@@ -519,7 +530,9 @@ public:
      */
     iterator begin() const
     {
-        return iterator(this, re_std::begin(m_base), re_std::begin(m_base));
+        return iterator(this,
+                        re_std::begin(m_base),
+                        re_std::begin(m_base));
     }
 
     /**
@@ -586,6 +599,7 @@ struct chunk_by_closure : range_adaptor_closure<chunk_by_closure<Pred> >
     ) const
     {
         typedef typename internal::all_dispatch<R>::type view_type;
+
         return chunk_by_view<view_type, Pred>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
             m_pred
@@ -625,6 +639,7 @@ namespace views
     {
         typedef typename internal::all_dispatch<R>::type view_type;
         typedef typename decay<Pred>::type pred_type;
+
         return chunk_by_view<view_type, pred_type>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
             static_cast<Pred&&>(_pred)

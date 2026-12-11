@@ -218,6 +218,7 @@ public:
         {
             ++m_begin;
         }
+        // a negative count moves back
         for (; _n < 0; ++_n)
         {
             --m_begin;
@@ -240,6 +241,7 @@ public:
     {
         subrange result(*this);
         result.advance(_n);
+
         return result;
     }
 
@@ -257,6 +259,7 @@ public:
     {
         subrange result(*this);
         result.advance(-_n);
+
         return result;
     }
 
@@ -403,10 +406,15 @@ public:
         difference_type _n
     )
     {
-        for (; _n > 0 && m_size > 0; --_n, --m_size)
+        // forward, no further than the end
+        for (;
+             ( (_n > 0) &&
+               (m_size > 0) );
+             --_n, --m_size)
         {
             ++m_begin;
         }
+        // a negative count moves back, the size growing
         for (; _n < 0; ++_n, ++m_size)
         {
             --m_begin;
@@ -429,6 +437,7 @@ public:
     {
         subrange result(*this);
         result.advance(_n);
+
         return result;
     }
 
@@ -446,6 +455,7 @@ public:
     {
         subrange result(*this);
         result.advance(-_n);
+
         return result;
     }
 

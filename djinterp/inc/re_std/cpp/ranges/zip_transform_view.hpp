@@ -211,6 +211,7 @@ public:
         iterator& operator++()
         {
             ops::advance(m_its);
+
             return *this;
         }
 
@@ -225,6 +226,7 @@ public:
         {
             iterator t = *this;
             ++(*this);
+
             return t;
         }
 
@@ -274,7 +276,8 @@ public:
             const sentinel& _s
         )
         {
-            return ops::any_at_end(_it.m_its, _s.ends());
+            return ops::any_at_end(_it.m_its,
+                                   _s.ends());
         }
 
         /**
@@ -290,7 +293,8 @@ public:
             const iterator& _it
         )
         {
-            return ops::any_at_end(_it.m_its, _s.ends());
+            return ops::any_at_end(_it.m_its,
+                                   _s.ends());
         }
 
         /**
@@ -306,7 +310,8 @@ public:
             const sentinel& _s
         )
         {
-            return !ops::any_at_end(_it.m_its, _s.ends());
+            return !ops::any_at_end(_it.m_its,
+                                    _s.ends());
         }
 
         /**
@@ -322,7 +327,8 @@ public:
             const iterator& _it
         )
         {
-            return !ops::any_at_end(_it.m_its, _s.ends());
+            return !ops::any_at_end(_it.m_its,
+                                    _s.ends());
         }
 
     private:
@@ -336,10 +342,12 @@ public:
         auto m_call(
             index_sequence<I...>
         ) const
-            -> decltype(re_std::invoke(re_std::declval<Func const&>(),
-                                        *re_std::get<I>(re_std::declval<iterator_tuple const&>())...))
+            -> decltype(re_std::invoke(
+                re_std::declval<Func const&>(),
+                *re_std::get<I>(re_std::declval<iterator_tuple const&>())...))
         {
-            return re_std::invoke(*m_func, *re_std::get<I>(m_its)...);
+            return re_std::invoke(*m_func,
+                                  *re_std::get<I>(m_its)...);
         }
 
         const Func*    m_func;
@@ -376,7 +384,8 @@ public:
      */
     iterator begin()
     {
-        return iterator(m_func, m_make_begin(indices()));
+        return iterator(m_func,
+                        m_make_begin(indices()));
     }
 
     /**

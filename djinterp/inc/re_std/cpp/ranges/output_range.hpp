@@ -10,14 +10,13 @@
 * *it = t", re_std checks the assignment expression directly.
 *
 *   The two-parameter form is awkward in the trait-struct style
-* compared to the one-parameter range concepts shipped in Phase R2,
+* compared to the one-parameter range concepts,
 * but mechanically identical: a void_t-based partial specialisation
 * switches on when both conditions are met. The output_range_v
 * variable template is C++14+ as usual.
 *
 *   PORTABILITY:
-*   - C++11+; depends on range<R> (Phase R2) and iterator_t<R>
-*     (Phase R1).
+*   - C++11+; depends on range<R> and iterator_t<R>.
 *   - The writability check uses void_t<decltype(*it = t)>. Mirrors
 *     the indirectly_writable C++20 specification in its simplest
 *     form (the spec also requires *it++ = t etc., but the basic
@@ -117,11 +116,11 @@ template<typename R, typename T>
 struct output_range<
     R, T,
     typename enable_if<
-        range<R>::value
-        && internal::output_assignable<
+        ( (range<R>::value) &&
+          (internal::output_assignable<
                iterator_t<R>,
                T
-           >::value,
+           >::value) ),
         void
     >::type
 > : true_type

@@ -196,6 +196,7 @@ public:
     {
         auto it = m_derived().end();
         --it;
+
         return *it;
     }
 
@@ -211,6 +212,7 @@ public:
     {
         auto it = m_derived().end();
         --it;
+
         return *it;
     }
 

@@ -10,12 +10,12 @@
 *
 *   PORTABILITY:
 *   - C++11+; CRTP + view_interface + custom iterator + sentinel.
-*   - R28: iterator_category derived from underlying. Bidi+
+*   - iterator_category derived from underlying. Bidi+
 *     underlyings yield a bidi slide iterator with O(1) operator--.
 *     The exhausted-state has special handling: a - from exhausted
 *     re-enters the last valid window (whose positions are still
 *     cached from when ++ set the flag).
-*   - R29: RA underlyings yield an RA slide iterator with O(1)
+*   - RA underlyings yield an RA slide iterator with O(1)
 *     operator+=. Sliding by N shifts both window endpoints; if the
 *     new m_window_end would exceed m_base_end the iterator
 *     transitions to exhausted (and shifts both endpoints partially
@@ -165,7 +165,6 @@ public:
         RE_STD_CONSTEXPR
         iterator()
             : m_start(),
-
               m_window_end(),
               m_base_end(),
               m_exhausted(true)
@@ -188,18 +187,20 @@ public:
             difference_type  _n
         )
             : m_start(_begin),
-
               m_window_end(_begin),
               m_base_end(_base_end),
               m_exhausted(false)
         {
-            difference_type _advanced = 0;
-            while (_advanced < _n && m_window_end != m_base_end)
+            difference_type advanced = 0;
+            // stretch the window to its size, stopping at the end
+            while ( (advanced < _n) &&
+                    (m_window_end != m_base_end) )
             {
                 ++m_window_end;
-                ++_advanced;
+                ++advanced;
             }
-            if (_advanced < _n)
+            // the range is too short for one window
+            if (advanced < _n)
             {
                 m_exhausted = true;
             }
@@ -236,7 +237,8 @@ public:
         RE_STD_CONSTEXPR
         reference operator*() const
         {
-            return reference(m_start, m_window_end);
+            return reference(m_start,
+                             m_window_end);
         }
 
         /**
@@ -247,11 +249,13 @@ public:
          */
         iterator& operator++()
         {
+            // already past the last window: nothing to move
             if (m_exhausted)
             {
                 return *this;
             }
 
+            // the window's end reached the underlying end: no next window
             if (m_window_end == m_base_end)
             {
                 m_exhausted = true;
@@ -276,6 +280,7 @@ public:
         {
             iterator tmp = *this;
             ++(*this);
+
             return tmp;
         }
 
@@ -291,6 +296,7 @@ public:
          */
         iterator& operator--()
         {
+            // from past the last window: back onto it
             if (m_exhausted)
             {
                 // the last valid window's (m_start, m_window_end)
@@ -317,10 +323,11 @@ public:
         {
             iterator tmp = *this;
             --(*this);
+
             return tmp;
         }
 
-        // R29 — random-access ops.
+        // random-access ops.
         //   For RA underlyings, sliding by N is O(1): both
         // m_start and m_window_end shift by N. If the new
         // m_window_end would exceed m_base_end the iterator becomes
@@ -340,11 +347,13 @@ public:
             difference_type _n
         )
         {
+            // a zero step moves nothing
             if (_n == 0)
             {
                 return *this;
             }
 
+            // from past the last window: count that step first
             if (m_exhausted)
             {
                 // currently past the last valid window. Operating on
@@ -364,10 +373,12 @@ public:
                 }
             }
 
+            // forward: no further than the last window
             if (_n > 0)
             {
-                difference_type _available = m_base_end - m_window_end;
-                if (_n <= _available)
+                const difference_type available = m_base_end - m_window_end;
+                // the whole shift fits
+                if (_n <= available)
                 {
                     m_start += _n;
                     m_window_end += _n;
@@ -375,7 +386,7 @@ public:
                 else
                 {
                     // past last valid window — exhaust.
-                    m_start += _available;
+                    m_start += available;
                     m_window_end = m_base_end;
                     m_exhausted = true;
                 }
@@ -416,6 +427,7 @@ public:
         {
             iterator tmp = *this;
             tmp += _n;
+
             return tmp;
         }
 
@@ -448,6 +460,7 @@ public:
         {
             iterator tmp = *this;
             tmp -= _n;
+
             return tmp;
         }
 
@@ -466,6 +479,7 @@ public:
         {
             const difference_type lhs_offset = m_exhausted ? 1 : 0;
             const difference_type rhs_offset = _rhs.m_exhausted ? 1 : 0;
+
             return (m_start - _rhs.m_start) + lhs_offset - rhs_offset;
         }
 
@@ -552,9 +566,11 @@ public:
         {
             // two iterators are equal when both are exhausted, OR
             // both point at the same start and neither is exhausted.
-            return (m_exhausted && _rhs.m_exhausted)
-                || (!m_exhausted && !_rhs.m_exhausted
-                    && m_start == _rhs.m_start);
+            return ( ( (m_exhausted) &&
+                       (_rhs.m_exhausted) ) ||
+                     ( (!m_exhausted) &&
+                       (!_rhs.m_exhausted) &&
+                       (m_start == _rhs.m_start) ) );
         }
 
         /**
@@ -663,7 +679,6 @@ public:
     RE_STD_CONSTEXPR
     slide_view()
         : m_base(),
-
           m_n(1)
     {}
 
@@ -680,7 +695,6 @@ public:
         difference_type _n
     )
         : m_base(static_cast<View&&>(_base)),
-
           m_n(_n)
     {}
 
@@ -713,7 +727,9 @@ public:
      */
     iterator begin()
     {
-        return iterator(re_std::begin(m_base), re_std::end(m_base), m_n);
+        return iterator(re_std::begin(m_base),
+                        re_std::end(m_base),
+                        m_n);
     }
 
     /**
@@ -742,6 +758,7 @@ public:
         typedef decltype(re_std::size(m_base)) size_type;
         size_type s = re_std::size(m_base);
         size_type n = static_cast<size_type>(m_n);
+
         return (s >= n) ? (s - n + 1) : static_cast<size_type>(0);
     }
 
@@ -801,6 +818,7 @@ struct slide_closure : range_adaptor_closure<slide_closure<N> >
         typedef typename iterator_traits<
                               iterator_t<typename remove_reference<R>::type>
                           >::difference_type             diff_type;
+
         return slide_view<view_type>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
             static_cast<diff_type>(m_count)
@@ -838,6 +856,7 @@ namespace views
     )
     {
         typedef typename internal::all_dispatch<R>::type view_type;
+
         return slide_view<view_type>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
             _n

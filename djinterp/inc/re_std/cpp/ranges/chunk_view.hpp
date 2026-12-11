@@ -10,10 +10,10 @@
 *
 *   PORTABILITY:
 *   - C++11+; CRTP + view_interface + custom iterator + sentinel.
-*   - R28: iterator_category derived from underlying. Bidi+
+*   - iterator_category derived from underlying. Bidi+
 *     underlyings yield a bidi chunk iterator; operator-- retreats
 *     m_n positions and sets m_chunk_end = previous m_start.
-*   - R29: RA underlyings yield an RA chunk iterator with O(1)
+*   - RA underlyings yield an RA chunk iterator with O(1)
 *     advance: operator+= n is m_start += n*m_n (clamped). The
 *     chunk_end is recomputed to span the new chunk (may be shorter
 *     than m_n for the last chunk).
@@ -164,7 +164,6 @@ public:
         RE_STD_CONSTEXPR
         iterator()
             : m_start(),
-
               m_chunk_end(),
               m_base_end(),
               m_n(1)
@@ -184,7 +183,6 @@ public:
             difference_type  _n
         )
             : m_start(_start),
-
               m_chunk_end(),
               m_base_end(_base_end),
               m_n(_n)
@@ -212,7 +210,8 @@ public:
         RE_STD_CONSTEXPR
         reference operator*() const
         {
-            return reference(m_start, m_chunk_end);
+            return reference(m_start,
+                             m_chunk_end);
         }
 
         /**
@@ -225,6 +224,7 @@ public:
         {
             m_start = m_chunk_end;
             m_compute_chunk_end();
+
             return *this;
         }
 
@@ -239,6 +239,7 @@ public:
         {
             iterator tmp = *this;
             ++(*this);
+
             return tmp;
         }
 
@@ -254,10 +255,12 @@ public:
         iterator& operator--()
         {
             m_chunk_end = m_start;
-            for (difference_type _k = m_n; _k > 0; --_k)
+            // step back a whole chunk
+            for (difference_type k = m_n; k > 0; --k)
             {
                 --m_start;
             }
+
             return *this;
         }
 
@@ -272,10 +275,11 @@ public:
         {
             iterator tmp = *this;
             --(*this);
+
             return tmp;
         }
 
-        // R29 — random-access ops.
+        // random-access ops.
         //   For RA underlyings, advancing K chunks is O(1) via
         // m_start += K*m_n with clamping at m_base_end. The
         // chunk_end is recomputed to span the new chunk (may be
@@ -295,13 +299,15 @@ public:
             difference_type _n
         )
         {
-            difference_type _shift = _n * m_n;
-            if (_shift >= 0)
+            const difference_type shift = _n * m_n;
+            // forward: no further than the underlying end
+            if (shift >= 0)
             {
-                difference_type _available = m_base_end - m_start;
-                if (_shift <= _available)
+                const difference_type available = m_base_end - m_start;
+                // the whole shift fits before the end
+                if (shift <= available)
                 {
-                    m_start += _shift;
+                    m_start += shift;
                 }
                 else
                 {
@@ -312,11 +318,12 @@ public:
             {
                 // backward — assume the caller doesn't retreat past
                 // the chunk_view's begin.
-                m_start += _shift;
+                m_start += shift;
             }
 
             // recompute chunk_end for the new start.
             m_compute_chunk_end();
+
             return *this;
         }
 
@@ -347,6 +354,7 @@ public:
         {
             iterator tmp = *this;
             tmp += _n;
+
             return tmp;
         }
 
@@ -379,6 +387,7 @@ public:
         {
             iterator tmp = *this;
             tmp -= _n;
+
             return tmp;
         }
 
@@ -505,12 +514,16 @@ public:
         void m_compute_chunk_end()
         {
             m_chunk_end = m_start;
-            for (difference_type _k = m_n;
-                 _k > 0 && m_chunk_end != m_base_end;
-                 --_k)
+            // step to the chunk size, or to the end if it comes first
+            for (difference_type k = m_n;
+                 ( (k > 0) &&
+                   (m_chunk_end != m_base_end) );
+                 --k)
             {
                 ++m_chunk_end;
             }
+
+            return;
         }
 
         iterator_t<View> m_start;
@@ -631,7 +644,6 @@ public:
     RE_STD_CONSTEXPR
     chunk_view()
         : m_base(),
-
           m_n(1)
     {}
 
@@ -650,7 +662,6 @@ public:
         difference_type _n
     )
         : m_base(static_cast<View&&>(_base)),
-
           m_n(_n)
     {}
 
@@ -683,7 +694,9 @@ public:
      */
     iterator begin()
     {
-        return iterator(re_std::begin(m_base), re_std::end(m_base), m_n);
+        return iterator(re_std::begin(m_base),
+                        re_std::end(m_base),
+                        m_n);
     }
 
     /**
@@ -712,6 +725,7 @@ public:
         typedef decltype(re_std::size(m_base)) size_type;
         size_type s = re_std::size(m_base);
         size_type n = static_cast<size_type>(m_n);
+
         return (s + n - 1) / n;
     }
 
@@ -771,6 +785,7 @@ struct chunk_closure : range_adaptor_closure<chunk_closure<N> >
         typedef typename iterator_traits<
                               iterator_t<typename remove_reference<R>::type>
                           >::difference_type             diff_type;
+
         return chunk_view<view_type>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
             static_cast<diff_type>(m_count)
@@ -808,6 +823,7 @@ namespace views
     )
     {
         typedef typename internal::all_dispatch<R>::type view_type;
+
         return chunk_view<view_type>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
             _n

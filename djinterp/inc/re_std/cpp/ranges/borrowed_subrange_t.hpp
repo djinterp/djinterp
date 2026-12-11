@@ -69,12 +69,12 @@ namespace re_std
 template<typename Range>
 using borrowed_subrange_t =
     typename conditional<
-        is_reference<Range>::value
-            || enable_borrowed_range<
-                   typename remove_cv<
-                       typename remove_reference<Range>::type
-                   >::type
-               >::value,
+        ( (is_reference<Range>::value) ||
+          (enable_borrowed_range<
+               typename remove_cv<
+                   typename remove_reference<Range>::type
+               >::type
+           >::value) ),
         subrange<iterator_t<typename remove_reference<Range>::type> >,
         dangling
     >::type;

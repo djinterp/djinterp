@@ -9,13 +9,13 @@
 *
 *   PORTABILITY:
 *   - C++11+; CRTP + view_interface + custom iterator + sentinel.
-*   - R28: iterator_category derived from the underlying. Forward
+*   - iterator_category derived from the underlying. Forward
 *     underlyings yield a forward stride iterator. Bidirectional
 *     underlyings yield a bidirectional iterator — the m_missing
 *     field tracks the short-of-step overshoot on the final ++ so a
 *     subsequent - lands on the last stride boundary that ++
 *     yielded.
-*   - R29: random-access underlyings now yield a random-access
+*   - random-access underlyings yield a random-access
 *     stride iterator with O(1) operator+= / -= / +(n) / -(n) / [n]
 *     and proper ordering. The += / -= operations compute the
 *     "ideal" position as (real + missing) and recompute missing
@@ -115,8 +115,8 @@ public:
     {
     private:
         // bidi_clamp
-        //   trait: passthrough — R29 lifted the previous bidi
-        // clamp so RA underlyings yield an RA stride iterator.
+        //   trait: passthrough, so RA underlyings yield an RA stride
+        // iterator.
         // Retained as a single seam should a future re_std version
         // need to clamp again (e.g. for spec compliance on a
         // contiguous-only underlying).
@@ -137,7 +137,7 @@ public:
                               typename iterator_traits<
                                             iterator_t<View>
                                         >::iterator_category
-                          >::type                               iterator_category;
+                          >::type iterator_category;
 
         // value_type
         //   type: the type of an element.
@@ -169,7 +169,6 @@ public:
         RE_STD_CONSTEXPR
         iterator()
             : m_it(),
-
               m_end(),
               m_step(1),
               m_missing(0)
@@ -189,7 +188,6 @@ public:
             difference_type  _step
         )
             : m_it(_it),
-
               m_end(_end),
               m_step(_step),
               m_missing(0)
@@ -227,14 +225,17 @@ public:
          */
         iterator& operator++()
         {
-            difference_type _n = m_step;
-            while (_n > 0 && m_it != m_end)
+            difference_type left = m_step;
+            // advance one step, stopping at the end
+            while ( (left > 0) &&
+                    (m_it != m_end) )
             {
                 ++m_it;
-                --_n;
+                --left;
             }
             // 0 normally; positive iff we hit end short
-            m_missing = _n;
+            m_missing = left;
+
             return *this;
         }
 
@@ -249,6 +250,7 @@ public:
         {
             iterator tmp = *this;
             ++(*this);
+
             return tmp;
         }
 
@@ -262,13 +264,15 @@ public:
          */
         iterator& operator--()
         {
-            difference_type _retreat = m_step - m_missing;
-            while (_retreat > 0)
+            difference_type retreat = m_step - m_missing;
+            // step back, the shortfall left out
+            while (retreat > 0)
             {
                 --m_it;
-                --_retreat;
+                --retreat;
             }
             m_missing = 0;
+
             return *this;
         }
 
@@ -283,10 +287,11 @@ public:
         {
             iterator tmp = *this;
             --(*this);
+
             return tmp;
         }
 
-        // R29 — random-access ops.
+        // random-access ops.
         //   Compile only when iterator_t<View> supports operator+=,
         // operator-, operator<, etc. SFINAE-lazy via template
         // instantiation — these member templates instantiate only
@@ -307,26 +312,28 @@ public:
             difference_type _n
         )
         {
-            difference_type _shift = _n * m_step - m_missing;
-            if (_shift >= 0)
+            const difference_type shift = _n * m_step - m_missing;
+            // forward: no further than the end
+            if (shift >= 0)
             {
-                difference_type _available = m_end - m_it;
-                if (_shift <= _available)
+                const difference_type available = m_end - m_it;
+                // the whole shift fits
+                if (shift <= available)
                 {
-                    m_it += _shift;
+                    m_it += shift;
                     m_missing = 0;
                 }
                 else
                 {
                     // overshoot: land at end, record new missing.
                     m_it = m_end;
-                    m_missing = _shift - _available;
+                    m_missing = shift - available;
                 }
             }
             else
             {
-                // backward motion. _shift is negative.
-                m_it += _shift;
+                // backward motion. shift is negative.
+                m_it += shift;
                 m_missing = 0;
             }
 
@@ -360,6 +367,7 @@ public:
         {
             iterator tmp = *this;
             tmp += _n;
+
             return tmp;
         }
 
@@ -392,6 +400,7 @@ public:
         {
             iterator tmp = *this;
             tmp -= _n;
+
             return tmp;
         }
 
@@ -645,7 +654,6 @@ public:
     RE_STD_CONSTEXPR
     stride_view()
         : m_base(),
-
           m_step(1)
     {}
 
@@ -664,7 +672,6 @@ public:
         difference_type _step
     )
         : m_base(static_cast<View&&>(_base)),
-
           m_step(_step)
     {}
 
@@ -698,7 +705,9 @@ public:
     RE_STD_CONSTEXPR_CPP14
     iterator begin()
     {
-        return iterator(re_std::begin(m_base), re_std::end(m_base), m_step);
+        return iterator(re_std::begin(m_base),
+                        re_std::end(m_base),
+                        m_step);
     }
 
     /**
@@ -727,6 +736,7 @@ public:
         typedef decltype(re_std::size(m_base)) size_type;
         size_type s    = re_std::size(m_base);
         size_type step = static_cast<size_type>(m_step);
+
         // ceiling division
         return (s + step - 1) / step;
     }
@@ -786,6 +796,7 @@ struct stride_closure : range_adaptor_closure<stride_closure<N> >
         typedef typename iterator_traits<
                               iterator_t<typename remove_reference<R>::type>
                           >::difference_type             diff_type;
+
         return stride_view<view_type>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
             static_cast<diff_type>(m_step)
@@ -823,6 +834,7 @@ namespace views
     )
     {
         typedef typename internal::all_dispatch<R>::type view_type;
+
         return stride_view<view_type>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
             _n

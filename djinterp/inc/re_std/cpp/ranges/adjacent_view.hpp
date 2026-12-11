@@ -228,9 +228,17 @@ public:
             // store. If the range runs out first the window can never be
             // formed and the iterator is born equal to the sentinel.
             base_iterator it = _first;
+            // fill the window one position at a time
             for (size_t i = 0; i < Count; ++i)
             {
-                if (it == _last) { m_valid = false; break; }
+                // the range ran out before the window filled
+                if (it == _last)
+                {
+                    m_valid = false;
+
+                    break;
+                }
+
                 m_its[i] = it;
                 ++it;
             }
@@ -275,7 +283,12 @@ public:
          */
         iterator& operator++()
         {
-            for (size_t i = 0; i < Count; ++i) { ++m_its[i]; }
+            // move every position of the window on by one
+            for (size_t i = 0; i < Count; ++i)
+            {
+                ++m_its[i];
+            }
+
             return *this;
         }
 
@@ -290,6 +303,7 @@ public:
         {
             iterator t = *this;
             ++(*this);
+
             return t;
         }
 
@@ -339,7 +353,8 @@ public:
             const sentinel& _s
         )
         {
-            return !_a.m_valid || _a.m_its[Count - 1] == _s.base();
+            return ( (!_a.m_valid) ||
+                     (_a.m_its[Count - 1] == _s.base()) );
         }
 
         /**
@@ -356,7 +371,8 @@ public:
             const iterator& _a
         )
         {
-            return !_a.m_valid || _a.m_its[Count - 1] == _s.base();
+            return ( (!_a.m_valid) ||
+                     (_a.m_its[Count - 1] == _s.base()) );
         }
 
         /**
@@ -436,7 +452,8 @@ public:
      */
     iterator begin()
     {
-        return iterator(ranges::begin(m_base), ranges::end(m_base));
+        return iterator(ranges::begin(m_base),
+                        ranges::end(m_base));
     }
 
     /**
@@ -540,6 +557,7 @@ public:
         iterator& operator++()
         {
             ++m_it;
+
             return *this;
         }
 
@@ -554,6 +572,7 @@ public:
         {
             iterator t = *this;
             ++(*this);
+
             return t;
         }
 
@@ -666,7 +685,9 @@ public:
         ) const
         {
             typename adjacent_type::window_type w = *m_it;
-            return re_std::invoke(*m_func, re_std::get<I>(w)...);
+
+            return re_std::invoke(*m_func,
+                                  re_std::get<I>(w)...);
         }
 
         const Func*                      m_func;
@@ -703,7 +724,8 @@ public:
      */
     iterator begin()
     {
-        return iterator(m_func, m_adjacent.begin());
+        return iterator(m_func,
+                        m_adjacent.begin());
     }
 
     /**

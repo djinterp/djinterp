@@ -23,7 +23,7 @@
 *   - constructible_from is approximated with is_constructible.
 *
 *   PORTABILITY:
-*   - C++11+; depends on range<R> (Phase R2), view<R> (Phase R2),
+*   - C++11+; depends on range<R>, view<R>,
 *     std::initializer_list (always available C++11+).
 *   - viewable_range_v variable template on C++14+.
 *

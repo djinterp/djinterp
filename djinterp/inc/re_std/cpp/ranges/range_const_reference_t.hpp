@@ -8,8 +8,7 @@
 * iter_const_reference_t<iterator_t<R>>.
 *
 *   PORTABILITY:
-*   - C++11+; depends on iterator_t (Phase R1) and
-*     iter_const_reference_t (Phase R22).
+*   - C++11+; depends on iterator_t and iter_const_reference_t.
 *
 * HOW TO USE
 * ----------

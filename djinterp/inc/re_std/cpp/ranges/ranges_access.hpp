@@ -34,7 +34,7 @@
 *   PORTABILITY:
 *   - C++11+; uses trailing-return-types throughout.
 *   - C++17+ uses inline-constexpr CPO instances; C++11/14 use
-*     static-constexpr instances (same pattern as iter_move in R22).
+*     static-constexpr instances (the same pattern as iter_move).
 *
 * HOW TO USE
 * ----------
@@ -210,7 +210,8 @@ namespace begin_fn
             R&& _r
         ) const -> decltype(impl(static_cast<R&&>(_r), internal::priority<3>()))
         {
-            return impl(static_cast<R&&>(_r), internal::priority<3>());
+            return impl(static_cast<R&&>(_r),
+                        internal::priority<3>());
         }
     };
 }
@@ -302,7 +303,8 @@ namespace end_fn
             R&& _r
         ) const -> decltype(impl(static_cast<R&&>(_r), internal::priority<3>()))
         {
-            return impl(static_cast<R&&>(_r), internal::priority<3>());
+            return impl(static_cast<R&&>(_r),
+                        internal::priority<3>());
         }
     };
 }
@@ -409,7 +411,8 @@ namespace size_fn
             R&& _r
         ) const -> decltype(impl(static_cast<R&&>(_r), internal::priority<3>()))
         {
-            return impl(static_cast<R&&>(_r), internal::priority<3>());
+            return impl(static_cast<R&&>(_r),
+                        internal::priority<3>());
         }
     };
 }
@@ -444,12 +447,13 @@ namespace ssize_fn
             R&& _r
         ) const
             -> typename make_signed<
-                            typename decay<decltype(ranges::size(_r))>::type
-                        >::type
+                   typename decay<decltype(ranges::size(_r))>::type
+               >::type
         {
             typedef typename make_signed<
-                                  typename decay<decltype(ranges::size(_r))>::type
-                              >::type signed_size_t;
+                typename decay<decltype(ranges::size(_r))>::type
+            >::type signed_size_t;
+
             return static_cast<signed_size_t>(ranges::size(_r));
         }
     };
@@ -537,7 +541,8 @@ namespace empty_fn
             R&& _r
         ) const -> decltype(impl(static_cast<R&&>(_r), internal::priority<3>()))
         {
-            return impl(static_cast<R&&>(_r), internal::priority<3>());
+            return impl(static_cast<R&&>(_r),
+                        internal::priority<3>());
         }
     };
 }
@@ -626,7 +631,8 @@ namespace data_fn
             R&& _r
         ) const -> decltype(impl(static_cast<R&&>(_r), internal::priority<3>()))
         {
-            return impl(static_cast<R&&>(_r), internal::priority<3>());
+            return impl(static_cast<R&&>(_r),
+                        internal::priority<3>());
         }
     };
 }
@@ -667,6 +673,7 @@ namespace cbegin_fn
             typedef basic_const_iterator<
                         typename decay<decltype(ranges::begin(_r))>::type
                     > result_t;
+
             return result_t(ranges::begin(_r));
         }
     };
@@ -683,7 +690,7 @@ namespace cend_fn
     // for common ranges (begin and end share a type), wrap end in
     // basic_const_iterator. For non-common, return the underlying
     // sentinel unchanged — basic_const_iterator's cross-comparison
-    // (R22) handles the asymmetric compare.
+    // handles the asymmetric compare.
 
     /**
      * @brief Gives the range's end as a basic_const_iterator, where its begin
@@ -712,6 +719,7 @@ namespace cend_fn
         typedef basic_const_iterator<
                     typename decay<decltype(ranges::end(_r))>::type
                 > result_t;
+
         return result_t(ranges::end(_r));
     }
 
@@ -757,7 +765,8 @@ namespace cend_fn
             R&& _r
         ) const -> decltype(impl(static_cast<R&&>(_r), internal::priority<2>()))
         {
-            return impl(static_cast<R&&>(_r), internal::priority<2>());
+            return impl(static_cast<R&&>(_r),
+                        internal::priority<2>());
         }
     };
 }
@@ -829,6 +838,7 @@ namespace rbegin_fn
         typedef reverse_iterator<
                     typename decay<decltype(ranges::end(_r))>::type
                 > rev_t;
+
         return rev_t(ranges::end(_r));
     }
 
@@ -850,7 +860,8 @@ namespace rbegin_fn
             R&& _r
         ) const -> decltype(impl(static_cast<R&&>(_r), internal::priority<3>()))
         {
-            return impl(static_cast<R&&>(_r), internal::priority<3>());
+            return impl(static_cast<R&&>(_r),
+                        internal::priority<3>());
         }
     };
 }
@@ -917,6 +928,7 @@ namespace rend_fn
         typedef reverse_iterator<
                     typename decay<decltype(ranges::begin(_r))>::type
                 > rev_t;
+
         return rev_t(ranges::begin(_r));
     }
 
@@ -937,7 +949,8 @@ namespace rend_fn
             R&& _r
         ) const -> decltype(impl(static_cast<R&&>(_r), internal::priority<3>()))
         {
-            return impl(static_cast<R&&>(_r), internal::priority<3>());
+            return impl(static_cast<R&&>(_r),
+                        internal::priority<3>());
         }
     };
 }
@@ -978,6 +991,7 @@ namespace crbegin_fn
             typedef basic_const_iterator<
                         typename decay<decltype(ranges::rbegin(_r))>::type
                     > result_t;
+
             return result_t(ranges::rbegin(_r));
         }
     };
@@ -1014,6 +1028,7 @@ namespace crend_fn
             typedef basic_const_iterator<
                         typename decay<decltype(ranges::rend(_r))>::type
                     > result_t;
+
             return result_t(ranges::rend(_r));
         }
     };
@@ -1052,12 +1067,13 @@ namespace cdata_fn
                >::type
         {
             typedef typename add_pointer<
-                                  typename add_const<
-                                      typename remove_pointer<
-                                          typename decay<decltype(ranges::data(_r))>::type
-                                      >::type
-                                  >::type
-                              >::type result_t;
+                typename add_const<
+                    typename remove_pointer<
+                        typename decay<decltype(ranges::data(_r))>::type
+                    >::type
+                >::type
+            >::type result_t;
+
             return static_cast<result_t>(ranges::data(_r));
         }
     };

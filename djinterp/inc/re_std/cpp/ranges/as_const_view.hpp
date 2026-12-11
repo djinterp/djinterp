@@ -6,10 +6,9 @@
 * presents an underlying view V with each element exposed as a
 * const reference.
 *
-*   This R22 rewrite delegates to re_std::basic_const_iterator
-* (shipped as part of the R22 internal-utilities batch); the R19
-* original used a hand-rolled iterator with direct static_cast and
-* duplicated the full iterator surface. The new implementation is
+*   The view delegates to re_std::basic_const_iterator; an earlier
+* version used a hand-rolled iterator with a direct static_cast
+* and duplicated the full iterator surface. The implementation is
 * a thin wrapper — begin returns basic_const_iterator<iterator_t<V>>;
 * end returns the underlying sentinel directly (the
 * basic_const_iterator template has cross-type == / != with
@@ -247,6 +246,7 @@ namespace views
         ) const
         {
             typedef typename internal::all_dispatch<R>::type view_type;
+
             return as_const_view<view_type>(
                 internal::all_dispatch<R>::call(static_cast<R&&>(_r))
             );

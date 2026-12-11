@@ -155,6 +155,7 @@ public:
     iterator_t<View> begin() const
     {
         m_find_first_false();
+
         return m_cache;
     }
 
@@ -176,6 +177,7 @@ private:
      */
     void m_find_first_false() const
     {
+        // the position is already cached
         if (m_cache_init)
         {
             return;
@@ -183,12 +185,16 @@ private:
 
         iterator_t<View> it = re_std::begin(m_base);
         sentinel_t<View> e  = re_std::end(m_base);
-        while (it != e && (*m_pred)(*it))
+        // skip the leading elements the predicate accepts
+        while ( (it != e) &&
+                ((*m_pred)(*it)) )
         {
             ++it;
         }
         m_cache      = it;
         m_cache_init = true;
+
+        return;
     }
 
     View                        m_base;
@@ -244,6 +250,7 @@ struct drop_while_closure : range_adaptor_closure<drop_while_closure<Pred> >
     ) const
     {
         typedef typename internal::all_dispatch<R>::type view_type;
+
         return drop_while_view<view_type, Pred>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
             m_pred
@@ -282,6 +289,7 @@ namespace views
     {
         typedef typename internal::all_dispatch<R>::type view_type;
         typedef typename decay<Pred>::type pred_type;
+
         return drop_while_view<view_type, pred_type>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
             static_cast<Pred&&>(_pred)

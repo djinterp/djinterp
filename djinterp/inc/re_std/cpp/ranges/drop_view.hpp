@@ -150,12 +150,15 @@ public:
      */
     iterator_t<View> begin()
     {
+        // the first call works out the position; later ones reuse it
         if (!m_cache_init)
         {
             iterator_t<View> it = re_std::begin(m_base);
             sentinel_t<View> e  = re_std::end(m_base);
             difference_type   n  = m_count;
-            while (n > 0 && it != e)
+            // drop up to the count, stopping at the end
+            while ( (n > 0) &&
+                    (it != e) )
             {
                 ++it;
                 --n;
@@ -192,6 +195,7 @@ public:
         typedef decltype(re_std::size(m_base)) size_type;
         size_type s = re_std::size(m_base);
         size_type n = static_cast<size_type>(m_count);
+
         return (s > n) ? (s - n) : static_cast<size_type>(0);
     }
 
@@ -257,6 +261,7 @@ struct drop_closure : range_adaptor_closure<drop_closure<N> >
         typedef typename iterator_traits<
                               iterator_t<typename remove_reference<R>::type>
                           >::difference_type             diff_type;
+
         return drop_view<view_type>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
             static_cast<diff_type>(m_count)
@@ -293,6 +298,7 @@ namespace views
     )
     {
         typedef typename internal::all_dispatch<R>::type view_type;
+
         return drop_view<view_type>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
             _n

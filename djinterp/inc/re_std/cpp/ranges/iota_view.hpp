@@ -172,6 +172,7 @@ public:
         iterator& operator++()
         {
             ++m_value;
+
             return *this;
         }
 
@@ -187,6 +188,7 @@ public:
         {
             iterator tmp = *this;
             ++m_value;
+
             return tmp;
         }
 
@@ -199,6 +201,7 @@ public:
         iterator& operator--()
         {
             --m_value;
+
             return *this;
         }
 
@@ -214,6 +217,7 @@ public:
         {
             iterator tmp = *this;
             --m_value;
+
             return tmp;
         }
 
@@ -230,6 +234,7 @@ public:
         )
         {
             m_value = static_cast<W>(m_value + static_cast<W>(_n));
+
             return *this;
         }
 
@@ -246,6 +251,7 @@ public:
         )
         {
             m_value = static_cast<W>(m_value - static_cast<W>(_n));
+
             return *this;
         }
 
@@ -416,7 +422,6 @@ public:
     RE_STD_CONSTEXPR
     iota_view()
         : m_start(),
-
           m_bound()
     {}
 
@@ -433,7 +438,6 @@ public:
         Bound _bound
     )
         : m_start(_start),
-
           m_bound(_bound)
     {}
 
@@ -574,6 +578,7 @@ public:
         iterator& operator++()
         {
             ++m_value;
+
             return *this;
         }
 
@@ -589,6 +594,7 @@ public:
         {
             iterator tmp = *this;
             ++m_value;
+
             return tmp;
         }
 
@@ -601,6 +607,7 @@ public:
         iterator& operator--()
         {
             --m_value;
+
             return *this;
         }
 
@@ -616,6 +623,7 @@ public:
         {
             iterator tmp = *this;
             --m_value;
+
             return tmp;
         }
 
@@ -632,6 +640,7 @@ public:
         )
         {
             m_value = static_cast<W>(m_value + static_cast<W>(_n));
+
             return *this;
         }
 
@@ -648,6 +657,7 @@ public:
         )
         {
             m_value = static_cast<W>(m_value - static_cast<W>(_n));
+
             return *this;
         }
 
@@ -901,7 +911,8 @@ namespace views
         W _bound
     )
     {
-        return iota_view<W, W>(_start, _bound);
+        return iota_view<W, W>(_start,
+                               _bound);
     }
 
     /**

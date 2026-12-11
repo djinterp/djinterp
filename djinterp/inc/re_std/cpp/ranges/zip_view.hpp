@@ -102,8 +102,9 @@ namespace internal
         )
         {
             //   ANY, not all - see the header note.
-            return (re_std::get<Index>(_its) == re_std::get<Index>(_sents))
-                || zip_ops<Index + 1, Count>::any_at_end(_its, _sents);
+            return ( (re_std::get<Index>(_its) == re_std::get<Index>(_sents)) ||
+                     (zip_ops<Index + 1, Count>::any_at_end(_its,
+                                                            _sents)) );
         }
 
         /**
@@ -119,6 +120,8 @@ namespace internal
         {
             ++re_std::get<Index>(_its);
             zip_ops<Index + 1, Count>::advance(_its);
+
+            return;
         }
     };
 
@@ -296,6 +299,7 @@ public:
         iterator& operator++()
         {
             ops::advance(m_its);
+
             return *this;
         }
 
@@ -310,6 +314,7 @@ public:
         {
             iterator t = *this;
             ++(*this);
+
             return t;
         }
 
@@ -365,7 +370,8 @@ public:
             const sentinel& _s
         )
         {
-            return ops::any_at_end(_it.m_its, _s.ends());
+            return ops::any_at_end(_it.m_its,
+                                   _s.ends());
         }
 
         /**
@@ -381,7 +387,8 @@ public:
             const iterator& _it
         )
         {
-            return ops::any_at_end(_it.m_its, _s.ends());
+            return ops::any_at_end(_it.m_its,
+                                   _s.ends());
         }
 
         /**
@@ -397,7 +404,8 @@ public:
             const sentinel& _s
         )
         {
-            return !ops::any_at_end(_it.m_its, _s.ends());
+            return !ops::any_at_end(_it.m_its,
+                                    _s.ends());
         }
 
         /**
@@ -413,7 +421,8 @@ public:
             const iterator& _it
         )
         {
-            return !ops::any_at_end(_it.m_its, _s.ends());
+            return !ops::any_at_end(_it.m_its,
+                                    _s.ends());
         }
 
     private:
@@ -428,7 +437,8 @@ public:
             index_sequence<I...>
         ) const
         {
-            return tuple<range_reference_t<Views>...>(*re_std::get<I>(m_its)...);
+            return tuple<range_reference_t<Views>...>(
+                *re_std::get<I>(m_its)...);
         }
 
         iterator_tuple m_its;

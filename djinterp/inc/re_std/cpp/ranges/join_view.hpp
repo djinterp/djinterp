@@ -10,14 +10,13 @@
 *   PORTABILITY:
 *   - C++11+; CRTP + view_interface + custom iterator.
 *   - The iterator carries (outer_iter, inner_iter) plus a back-pointer
-*     to the parent join_view. For prvalue inner ranges (R25
-*     upgrade), the view holds a mutable non_propagating_cache used
+*     to the parent join_view. For prvalue inner ranges, the
+*     view holds a mutable non_propagating_cache used
 *     to materialise the current inner range so iterators into it
 *     remain valid for the duration of inner iteration.
 *
 *   SCOPE LIMITATIONS RELATIVE TO C++20:
-*   - The R25 upgrade lifts the original prvalue-inner restriction.
-*     Both lvalue-reference AND prvalue inner ranges are now
+*   - Both lvalue-reference and prvalue inner ranges are
 *     supported. Tag-dispatched m_current_inner switches between direct-
 *     access (reference) and cache-materialisation (prvalue) paths.
 *   - Iterator category is clamped at most to forward_iterator_tag.
@@ -108,7 +107,7 @@ private:
     // removed.
     typedef typename remove_reference<
                           range_reference_t<View>
-                      >::type                              inner_range;
+                      >::type inner_range;
 
     // outer_reference
     //   type: what dereferencing the outer iterator gives: an inner range.
@@ -122,11 +121,11 @@ private:
     // for prvalue inners (which need to be materialised into the
     // mutable m_inner_cache below).
     typedef typename conditional<
-                          is_lvalue_reference<outer_reference>::value
-                          || is_rvalue_reference<outer_reference>::value,
+                          ( (is_lvalue_reference<outer_reference>::value) ||
+                            (is_rvalue_reference<outer_reference>::value) ),
                           true_type,
                           false_type
-                      >::type                              is_ref_inner_t;
+                      >::type is_ref_inner_t;
 
 public:
     // base_view
@@ -162,7 +161,7 @@ public:
                               typename iterator_traits<
                                             iterator_t<View>
                                         >::iterator_category
-                          >::type                               iterator_category;
+                          >::type iterator_category;
 
         // value_type
         //   type: the type of an element.
@@ -194,7 +193,6 @@ public:
         RE_STD_CONSTEXPR
         iterator()
             : m_outer(),
-
               m_inner(),
               m_parent(RE_STD_NULLPTR)
         {}
@@ -213,7 +211,6 @@ public:
             join_view const* _parent
         )
             : m_outer(re_std::begin(_parent->m_base)),
-
               m_inner(),
               m_parent(_parent)
         {
@@ -245,6 +242,7 @@ public:
         {
             inner_range& inner = m_current_inner(is_ref_inner_t());
             ++m_inner;
+            // the inner range is spent: move to the next non-empty one
             if (m_inner == re_std::end(inner))
             {
                 ++m_outer;
@@ -265,6 +263,7 @@ public:
         {
             iterator tmp = *this;
             ++(*this);
+
             return tmp;
         }
 
@@ -289,19 +288,23 @@ public:
             if (m_outer == outer_end)
             {
                 m_back_up_to_non_empty();
+
                 return *this;
             }
 
             // case (b): at begin of current inner.
             inner_range& inner = m_current_inner(is_ref_inner_t());
+            // at an inner range's start: back to the previous non-empty one
             if (m_inner == re_std::begin(inner))
             {
                 m_back_up_to_non_empty();
+
                 return *this;
             }
 
             // case (c): general retreat within current inner.
             --m_inner;
+
             return *this;
         }
 
@@ -316,6 +319,7 @@ public:
         {
             iterator tmp = *this;
             --(*this);
+
             return tmp;
         }
 
@@ -356,10 +360,10 @@ public:
             iterator const& _rhs
         ) const
         {
-            return (m_outer == _rhs.m_outer)
-                && ( (m_parent == RE_STD_NULLPTR)
-                  || (m_outer == re_std::end(m_parent->m_base))
-                  || (m_inner == _rhs.m_inner) );
+            return ( (m_outer == _rhs.m_outer) &&
+                     ( (m_parent == RE_STD_NULLPTR) ||
+                       (m_outer == re_std::end(m_parent->m_base)) ||
+                       (m_inner == _rhs.m_inner) ) );
         }
 
         /**
@@ -395,11 +399,13 @@ public:
                 inner_range& inner = m_current_inner(is_ref_inner_t());
                 iterator_t<inner_range> inner_begin = re_std::begin(inner);
                 iterator_t<inner_range> inner_end   = re_std::end(inner);
+                // a non-empty inner range: stand at its last element
                 if (inner_begin != inner_end)
                 {
                     // non-empty — position at last element.
                     m_inner = inner_end;
                     --m_inner;
+
                     return;
                 }
 
@@ -407,6 +413,8 @@ public:
                 // caller is responsible for not letting us run off
                 // the front of the outer range.
             }
+
+            return;
         }
 
         /**
@@ -418,6 +426,8 @@ public:
         ) const
         {
             // no-op
+
+            return;
         }
 
         /**
@@ -432,6 +442,8 @@ public:
         ) const
         {
             m_parent->m_inner_cache.emplace_deref(*m_outer);
+
+            return;
         }
 
         /**
@@ -472,11 +484,13 @@ public:
         void m_satisfy()
         {
             sentinel_t<View> outer_end = re_std::end(m_parent->m_base);
+            // walk the outer range to the first non-empty inner range
             while (m_outer != outer_end)
             {
                 m_materialize_inner(is_ref_inner_t());
                 inner_range& inner = m_current_inner(is_ref_inner_t());
                 m_inner = re_std::begin(inner);
+                // this inner range has an element: stop here
                 if (m_inner != re_std::end(inner))
                 {
                     return;
@@ -484,6 +498,8 @@ public:
 
                 ++m_outer;
             }
+
+            return;
         }
 
         iterator_t<View>        m_outer;
@@ -712,6 +728,7 @@ namespace views
         ) const
         {
             typedef typename internal::all_dispatch<R>::type view_type;
+
             return join_view<view_type>(
                 internal::all_dispatch<R>::call(static_cast<R&&>(_r))
             );

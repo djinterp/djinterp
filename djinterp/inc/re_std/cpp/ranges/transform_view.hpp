@@ -154,7 +154,6 @@ public:
         RE_STD_CONSTEXPR
         iterator()
             : m_it(),
-
               m_parent(RE_STD_NULLPTR)
         {}
 
@@ -171,7 +170,6 @@ public:
             iterator_t<View>      _it
         )
             : m_it(_it),
-
               m_parent(_parent)
         {}
 
@@ -206,6 +204,7 @@ public:
         iterator& operator++()
         {
             ++m_it;
+
             return *this;
         }
 
@@ -221,6 +220,7 @@ public:
         {
             iterator tmp = *this;
             ++m_it;
+
             return tmp;
         }
 
@@ -234,6 +234,7 @@ public:
         iterator& operator--()
         {
             --m_it;
+
             return *this;
         }
 
@@ -249,6 +250,7 @@ public:
         {
             iterator tmp = *this;
             --m_it;
+
             return tmp;
         }
 
@@ -267,6 +269,7 @@ public:
         )
         {
             m_it += _n;
+
             return *this;
         }
 
@@ -283,6 +286,7 @@ public:
         )
         {
             m_it -= _n;
+
             return *this;
         }
 
@@ -297,7 +301,8 @@ public:
             difference_type _n
         ) const
         {
-            return iterator(m_parent, m_it + _n);
+            return iterator(m_parent,
+                            m_it + _n);
         }
 
         /**
@@ -311,7 +316,8 @@ public:
             difference_type _n
         ) const
         {
-            return iterator(m_parent, m_it - _n);
+            return iterator(m_parent,
+                            m_it - _n);
         }
 
         /**
@@ -547,7 +553,6 @@ public:
     RE_STD_CONSTEXPR
     transform_view()
         : m_base(),
-
           m_fn()
     {}
 
@@ -565,7 +570,6 @@ public:
         Fn   _fn
     )
         : m_base(static_cast<View&&>(_base)),
-
           m_fn(static_cast<Fn&&>(_fn))
     {}
 
@@ -588,7 +592,8 @@ public:
     RE_STD_CONSTEXPR_CPP14
     iterator begin()
     {
-        return iterator(this, re_std::begin(m_base));
+        return iterator(this,
+                        re_std::begin(m_base));
     }
 
     /**
@@ -666,6 +671,7 @@ struct transform_closure : range_adaptor_closure<transform_closure<Fn> >
     ) const
     {
         typedef typename internal::all_dispatch<R>::type view_type;
+
         return transform_view<view_type, Fn>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
             m_fn
@@ -703,6 +709,7 @@ namespace views
     {
         typedef typename internal::all_dispatch<R>::type view_type;
         typedef typename decay<Fn>::type fn_type;
+
         return transform_view<view_type, fn_type>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
             static_cast<Fn&&>(_fn)

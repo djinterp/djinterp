@@ -114,7 +114,6 @@ public:
         RE_STD_CONSTEXPR
         sentinel()
             : m_end(),
-
               m_parent(RE_STD_NULLPTR)
         {}
 
@@ -131,7 +130,6 @@ public:
             take_while_view const* _p
         )
             : m_end(_e),
-
               m_parent(_p)
         {}
 
@@ -163,8 +161,8 @@ public:
             sentinel const&         _s
         )
         {
-            return ( (_it == _s.m_end)
-                  || !((*(_s.m_parent->m_pred))(*_it)) );
+            return ( (_it == _s.m_end) ||
+                     (!((*(_s.m_parent->m_pred))(*_it))) );
         }
 
         /**
@@ -229,7 +227,6 @@ public:
     RE_STD_CONSTEXPR
     take_while_view()
         : m_base(),
-
           m_pred()
     {}
 
@@ -246,7 +243,6 @@ public:
         Pred _pred
     )
         : m_base(static_cast<View&&>(_base)),
-
           m_pred(static_cast<Pred&&>(_pred))
     {}
 
@@ -304,7 +300,8 @@ public:
     RE_STD_CONSTEXPR_CPP14
     sentinel end()
     {
-        return sentinel(re_std::end(m_base), this);
+        return sentinel(re_std::end(m_base),
+                        this);
     }
 
     /**
@@ -316,7 +313,8 @@ public:
     RE_STD_CONSTEXPR
     sentinel end() const
     {
-        return sentinel(re_std::end(m_base), this);
+        return sentinel(re_std::end(m_base),
+                        this);
     }
 
 private:
@@ -371,6 +369,7 @@ struct take_while_closure : range_adaptor_closure<take_while_closure<Pred> >
     ) const
     {
         typedef typename internal::all_dispatch<R>::type view_type;
+
         return take_while_view<view_type, Pred>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
             m_pred
@@ -409,6 +408,7 @@ namespace views
     {
         typedef typename internal::all_dispatch<R>::type view_type;
         typedef typename decay<Pred>::type pred_type;
+
         return take_while_view<view_type, pred_type>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
             static_cast<Pred&&>(_pred)

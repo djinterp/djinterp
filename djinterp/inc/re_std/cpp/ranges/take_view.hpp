@@ -147,7 +147,6 @@ public:
         RE_STD_CONSTEXPR
         iterator()
             : m_it(),
-
               m_remaining(0)
         {}
 
@@ -165,7 +164,6 @@ public:
             difference_type  _remaining
         )
             : m_it(_it),
-
               m_remaining(_remaining)
         {}
 
@@ -213,6 +211,7 @@ public:
         {
             ++m_it;
             --m_remaining;
+
             return *this;
         }
 
@@ -229,6 +228,7 @@ public:
             iterator tmp = *this;
             ++m_it;
             --m_remaining;
+
             return tmp;
         }
 
@@ -319,8 +319,8 @@ public:
             sentinel const& _s
         )
         {
-            return ( (_it.count() <= 0)
-                  || (_it.base() == _s.m_end) );
+            return ( (_it.count() <= 0) ||
+                     (_it.base() == _s.m_end) );
         }
 
         /**
@@ -382,7 +382,6 @@ public:
     RE_STD_CONSTEXPR
     take_view()
         : m_base(),
-
           m_count(0)
     {}
 
@@ -398,7 +397,6 @@ public:
         difference_type _n
     )
         : m_base(static_cast<View&&>(_base)),
-
           m_count(_n)
     {}
 
@@ -423,7 +421,8 @@ public:
     RE_STD_CONSTEXPR_CPP14
     iterator begin()
     {
-        return iterator(re_std::begin(m_base), m_count);
+        return iterator(re_std::begin(m_base),
+                        m_count);
     }
 
     /**
@@ -495,6 +494,7 @@ struct take_closure : range_adaptor_closure<take_closure<N> >
         typedef typename iterator_traits<
                               iterator_t<typename remove_reference<R>::type>
                           >::difference_type             diff_type;
+
         return take_view<view_type>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
             static_cast<diff_type>(m_count)
@@ -531,6 +531,7 @@ namespace views
     )
     {
         typedef typename internal::all_dispatch<R>::type view_type;
+
         return take_view<view_type>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
             _n

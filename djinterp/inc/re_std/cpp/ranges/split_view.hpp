@@ -153,7 +153,6 @@ public:
         RE_STD_CONSTEXPR
         iterator()
             : m_chunk_start(),
-
               m_chunk_end(),
               m_base_begin(),
               m_at_end(true),
@@ -176,7 +175,6 @@ public:
             iterator_t<View>  _base_begin
         )
             : m_chunk_start(_begin),
-
               m_chunk_end(),
               m_base_begin(_base_begin),
               m_at_end(false),
@@ -215,7 +213,8 @@ public:
         RE_STD_CONSTEXPR
         reference operator*() const
         {
-            return reference(m_chunk_start, m_chunk_end);
+            return reference(m_chunk_start,
+                             m_chunk_end);
         }
 
         /**
@@ -227,6 +226,7 @@ public:
         iterator& operator++()
         {
             iterator_t<View> base_end = re_std::end(m_parent->m_base);
+            // no delimiter after this chunk: it is the last
             if (m_chunk_end == base_end)
             {
                 m_at_end = true;
@@ -253,6 +253,7 @@ public:
         {
             iterator tmp = *this;
             ++(*this);
+
             return tmp;
         }
 
@@ -271,9 +272,11 @@ public:
          */
         iterator& operator--()
         {
+            // from past the last chunk: back onto it
             if (m_at_end)
             {
                 m_at_end = false;
+
                 return *this;
             }
 
@@ -286,10 +289,12 @@ public:
             // chunk's start: either at base_begin, or just past
             // a second delimiter.
             iterator_t<View> walker = new_chunk_end;
+            // walk back to the delimiter before the chunk, or to the start
             while (walker != m_base_begin)
             {
                 iterator_t<View> prev = walker;
                 --prev;
+                // just past a delimiter: the chunk starts here
                 if (*prev == m_parent->m_delim)
                 {
                     // walker is just past the delimiter — chunk start.
@@ -301,6 +306,7 @@ public:
 
             m_chunk_start = walker;
             m_chunk_end = new_chunk_end;
+
             return *this;
         }
 
@@ -315,6 +321,7 @@ public:
         {
             iterator tmp = *this;
             --(*this);
+
             return tmp;
         }
 
@@ -329,9 +336,11 @@ public:
             iterator const& _rhs
         ) const
         {
-            return (m_at_end && _rhs.m_at_end)
-                || (!m_at_end && !_rhs.m_at_end
-                    && m_chunk_start == _rhs.m_chunk_start);
+            return ( ( (m_at_end) &&
+                       (_rhs.m_at_end) ) ||
+                     ( (!m_at_end) &&
+                       (!_rhs.m_at_end) &&
+                       (m_chunk_start == _rhs.m_chunk_start) ) );
         }
 
         /**
@@ -357,11 +366,14 @@ public:
         {
             iterator_t<View> base_end = re_std::end(m_parent->m_base);
             m_chunk_end = m_chunk_start;
-            while (m_chunk_end != base_end
-                   && !(*m_chunk_end == m_parent->m_delim))
+            // scan to the next delimiter or the underlying end
+            while ( (m_chunk_end != base_end) &&
+                    (!(*m_chunk_end == m_parent->m_delim)) )
             {
                 ++m_chunk_end;
             }
+
+            return;
         }
 
         iterator_t<View> m_chunk_start;
@@ -456,7 +468,6 @@ public:
     RE_STD_CONSTEXPR
     split_view()
         : m_base(),
-
           m_delim()
     {}
 
@@ -473,7 +484,6 @@ public:
         Delim _delim
     )
         : m_base(static_cast<View&&>(_base)),
-
           m_delim(static_cast<Delim&&>(_delim))
     {}
 
@@ -506,7 +516,9 @@ public:
      */
     iterator begin() const
     {
-        return iterator(this, re_std::begin(m_base), re_std::begin(m_base));
+        return iterator(this,
+                        re_std::begin(m_base),
+                        re_std::begin(m_base));
     }
 
     /**
@@ -572,6 +584,7 @@ struct split_closure : range_adaptor_closure<split_closure<Delim> >
     ) const
     {
         typedef typename internal::all_dispatch<R>::type view_type;
+
         return split_view<view_type, Delim>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
             m_delim
@@ -609,6 +622,7 @@ namespace views
     {
         typedef typename internal::all_dispatch<R>::type view_type;
         typedef typename decay<Delim>::type delim_type;
+
         return split_view<view_type, delim_type>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
             static_cast<Delim&&>(_delim)

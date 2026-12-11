@@ -142,7 +142,8 @@ struct unreachable_sentinel_t
 // unreachable_sentinel
 //   constant: inline constexpr instance. Matches the C++20
 // std::unreachable_sentinel convenience variable.
-inline RE_STD_CONSTEXPR unreachable_sentinel_t unreachable_sentinel = unreachable_sentinel_t();
+inline RE_STD_CONSTEXPR
+unreachable_sentinel_t unreachable_sentinel = unreachable_sentinel_t();
 
 #else
 
@@ -153,7 +154,8 @@ inline RE_STD_CONSTEXPR unreachable_sentinel_t unreachable_sentinel = unreachabl
 // translation units. Address-taking yields a different pointer per
 // TU; equality semantics (the only meaningful operation) are
 // unaffected.
-static RE_STD_CONSTEXPR unreachable_sentinel_t unreachable_sentinel = unreachable_sentinel_t();
+static RE_STD_CONSTEXPR
+unreachable_sentinel_t unreachable_sentinel = unreachable_sentinel_t();
 
 #endif
 

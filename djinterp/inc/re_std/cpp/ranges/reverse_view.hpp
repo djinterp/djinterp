@@ -248,6 +248,7 @@ namespace views
         ) const
         {
             typedef typename internal::all_dispatch<R>::type view_type;
+
             return reverse_view<view_type>(
                 internal::all_dispatch<R>::call(static_cast<R&&>(_r))
             );

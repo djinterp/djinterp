@@ -70,7 +70,7 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 #include "../type_traits/type_traits.hpp"  // true_type, false_type, decay
-#include "../utility/declval.hpp"         // declval
+#include "../utility/declval.hpp"          // declval
 
 
 namespace re_std
@@ -237,8 +237,8 @@ template<typename LHS,
          typename RHS>
 RE_STD_CONSTEXPR
 typename enable_if<
-    is_range_adaptor_closure<RHS>::value
-        && !is_range_adaptor_closure<LHS>::value,
+    ( (is_range_adaptor_closure<RHS>::value) &&
+      (!is_range_adaptor_closure<LHS>::value) ),
     decltype(declval<RHS>()(declval<LHS>()))
 >::type
 operator|(
@@ -260,8 +260,8 @@ template<typename LHS,
          typename RHS>
 RE_STD_CONSTEXPR
 typename enable_if<
-    is_range_adaptor_closure<LHS>::value
-        && is_range_adaptor_closure<RHS>::value,
+    ( (is_range_adaptor_closure<LHS>::value) &&
+      (is_range_adaptor_closure<RHS>::value) ),
     pipe_composition<typename decay<LHS>::type,
                      typename decay<RHS>::type>
 >::type
