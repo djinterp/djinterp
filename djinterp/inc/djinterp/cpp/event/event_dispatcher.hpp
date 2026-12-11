@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/cpp/event/event_dispatcher.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.11
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
 /*
@@ -238,6 +238,9 @@ private:
     using queue_type = std::vector<internal::DErasedEvent>;
 
 public:
+    /**
+     * @brief Constructs an empty queue.
+     */
     DEventQueue()
     {}
 
@@ -402,6 +405,9 @@ private:
 class DEventDispatcher
 {
 public:
+    /**
+     * @brief Constructs a dispatcher with an empty registry and an empty queue.
+     */
     DEventDispatcher()
     {}
 
@@ -669,6 +675,11 @@ public:
         return m_registry;
     }
 
+    /**
+     * @brief Returns a const reference to the underlying DEventRegistry.
+     *
+     * @return the registry.
+     */
     const DEventRegistry& registry() const
     {
         return m_registry;
@@ -684,6 +695,11 @@ public:
         return m_queue;
     }
 
+    /**
+     * @brief Returns a const reference to the underlying DEventQueue.
+     *
+     * @return the queue.
+     */
     const DEventQueue& events() const
     {
         return m_queue;
@@ -699,6 +715,11 @@ public:
         return m_registry.table();
     }
 
+    /**
+     * @brief Returns a const reference to the underlying DEventTable.
+     *
+     * @return the table.
+     */
     const DEventTable& table() const
     {
         return m_registry.table();

@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/cpp/event/event_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.11
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
 /*
@@ -233,7 +233,9 @@ private:
     using table_type = std::unordered_map<std::size_t, entry_list>;
 
 public:
-    // an empty table; ids count from 1, 0 being the null id
+    /**
+     * @brief Constructs an empty table; ids count from 1, 0 being the null id.
+     */
     DEventTable()
         : m_next_id(1),
           m_total_count(0),

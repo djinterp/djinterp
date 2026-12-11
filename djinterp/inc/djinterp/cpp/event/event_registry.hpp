@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/cpp/event/event_registry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.11
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
 /*
@@ -153,6 +153,11 @@ public:
     using payload_type =
         typename event_traits<clean_t<Event>>::payload_type;
 
+    /**
+     * @brief Constructs a step over a snapshot of an event's handler word.
+     *
+     * @param[in] _word  the word's erased handlers, in order, moved in.
+     */
     explicit
     DFusedStep(
         std::vector<std::function<verdict(void*)>> _word
@@ -252,6 +257,9 @@ private:
 class DEventRegistry
 {
 public:
+    /**
+     * @brief Constructs a registry over an empty table.
+     */
     DEventRegistry()
     {}
 
@@ -576,6 +584,11 @@ public:
         return m_table;
     }
 
+    /**
+     * @brief Returns a const reference to the underlying DEventTable.
+     *
+     * @return the table.
+     */
     const DEventTable& table() const
     {
         return m_table;

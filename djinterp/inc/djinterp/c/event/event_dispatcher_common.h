@@ -60,7 +60,7 @@
 * path:      /inc/djinterp/c/event/event_dispatcher_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
 /*
@@ -162,10 +162,10 @@ D_EXTERN_C_BEGIN
 struct dj_event_slot
 {
     dj_event_key key;
-    size_t      offset;   // byte offset into the queue arena
-    size_t      size;     // payload size in bytes; 0 for an empty payload
-    uint32_t    arity;
-    uint32_t    flags;    // reserved; must be 0
+    size_t       offset;   // byte offset into the queue arena
+    size_t       size;     // payload size in bytes; 0 for an empty payload
+    uint32_t     arity;
+    uint32_t     flags;    // reserved; must be 0
 };
 
 
@@ -186,16 +186,16 @@ struct dj_event_slot
 // `head` is the next slot to process, `tail` the next to fill.
 struct dj_event_queue
 {
-    unsigned char*       bytes;        // payload arena
+    unsigned char*        bytes;        // payload arena
     struct dj_event_slot* slots;        // slot ring
-    size_t               bytes_size;   // arena capacity, in bytes
-    size_t               bytes_head;   // first live byte
-    size_t               bytes_used;   // live bytes
-    size_t               capacity;     // slot capacity
-    size_t               head;         // next slot to process
-    size_t               count;        // pending occurrences
-    uint32_t             flags;        // D_EVENT_QUEUE_FLAG_*
-    uint32_t             reserved;     // must be 0
+    size_t                bytes_size;   // arena capacity, in bytes
+    size_t                bytes_head;   // first live byte
+    size_t                bytes_used;   // live bytes
+    size_t                capacity;     // slot capacity
+    size_t                head;         // next slot to process
+    size_t                count;        // pending occurrences
+    uint32_t              flags;        // D_EVENT_QUEUE_FLAG_*
+    uint32_t              reserved;     // must be 0
 };
 
 /**

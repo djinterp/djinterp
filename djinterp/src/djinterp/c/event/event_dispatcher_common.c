@@ -18,7 +18,7 @@
 * path:      /src/djinterp/c/event/event_dispatcher_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/event/event_dispatcher_common.h"  // corresponding header
 // std
@@ -473,7 +473,7 @@ d_event_queue_process(
 )
 {
     struct dj_run_result run = { 0 };
-    size_t              processed = 0u;
+    size_t               processed = 0u;
 
     run.occurrences      = 0u;
     run.handlers_invoked = 0u;

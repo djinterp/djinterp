@@ -60,7 +60,7 @@
 * path:      /inc/djinterp/c/event/event_table_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
 /*
@@ -162,10 +162,10 @@ struct dj_event_entry
     dj_event_key         key;            // kappa(e) - which word this letter
                                         // belongs to
     struct dj_event_step step;           // the handler itself
-    fn_free             state_free;     // may be NULL (borrowed state)
-    uint32_t            next;           // index-linked chain, not a pointer
-    uint8_t             enabled;        // the mask m
-    uint8_t             reserved[3];    // must be 0
+    fn_free              state_free;     // may be NULL (borrowed state)
+    uint32_t             next;           // index-linked chain, not a pointer
+    uint8_t              enabled;        // the mask m
+    uint8_t              reserved[3];    // must be 0
 };
 
 
@@ -189,17 +189,17 @@ struct dj_event_entry
 struct dj_event_table
 {
     struct dj_event_entry* entries;       // the flat entry arena
-    uint32_t*             bucket_head;   // first entry index per bucket
-    uint32_t*             bucket_tail;   // last entry index per bucket
-    size_t                capacity;      // arena capacity, in entries
-    size_t                bucket_count;  // length of the bucket arrays
-    size_t                count;         // live entries
-    size_t                enabled_count; // live entries with the mask on
+    uint32_t*              bucket_head;   // first entry index per bucket
+    uint32_t*              bucket_tail;   // last entry index per bucket
+    size_t                 capacity;      // arena capacity, in entries
+    size_t                 bucket_count;  // length of the bucket arrays
+    size_t                 count;         // live entries
+    size_t                 enabled_count; // live entries with the mask on
     dj_handler_id          next_id;       // id counter; first bind yields 1
-    uint32_t              free_head;     // free-list head index
-    uint32_t              used;          // arena high-water mark
-    uint32_t              flags;         // D_EVENT_TABLE_FLAG_*
-    uint32_t              reserved;      // must be 0
+    uint32_t               free_head;     // free-list head index
+    uint32_t               used;          // arena high-water mark
+    uint32_t               flags;         // D_EVENT_TABLE_FLAG_*
+    uint32_t               reserved;      // must be 0
 };
 
 #if (D_INTERNAL_EVENT_TABLE_STATS == 1)

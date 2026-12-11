@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/c/event/event_registry_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
 /*
@@ -445,11 +445,11 @@ d_event_registry_run(
 struct dj_event_word
 {
     struct dj_event_step* steps;
-    size_t               count;
-    size_t               capacity;
+    size_t                count;
+    size_t                capacity;
     dj_event_key          key;
-    uint32_t             flags;
-    uint32_t             reserved;   // must be 0
+    uint32_t              flags;
+    uint32_t              reserved;   // must be 0
 };
 
 /**

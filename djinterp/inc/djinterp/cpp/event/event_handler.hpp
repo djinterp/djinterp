@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/event/event_handler.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.11
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
 /*
@@ -143,7 +143,12 @@ struct DHandlerId
 {
     re_std::uint64_t value;
 
-    // comparison: two ids are equal when their values are
+    /**
+     * @brief Whether two ids are equal: their values are.
+     *
+     * @param[in] _other  the id to compare with.
+     * @return true when the values are equal.
+     */
     bool operator==(
         const DHandlerId& _other
     ) const
@@ -151,6 +156,12 @@ struct DHandlerId
         return (value == _other.value);
     }
 
+    /**
+     * @brief Whether two ids differ.
+     *
+     * @param[in] _other  the id to compare with.
+     * @return true when the values differ.
+     */
     bool operator!=(
         const DHandlerId& _other
     ) const
@@ -158,14 +169,21 @@ struct DHandlerId
         return (value != _other.value);
     }
 
-    // is_valid: whether this id refers to a real handler, its value
-    // non-zero
+    /**
+     * @brief Whether this id refers to a real handler: its value is non-zero.
+     *
+     * @return true when the value is non-zero.
+     */
     bool is_valid() const
     {
         return (value != 0);
     }
 
-    // null: the invalid id, the sentinel
+    /**
+     * @brief The invalid id, the sentinel: its value is 0.
+     *
+     * @return the null id.
+     */
     static
     DHandlerId null()
     {
@@ -442,7 +460,11 @@ public:
 // removing skip - the algebraic reason masking a handler is well-defined.
 struct skip_t
 {
-    // the call: pass, whatever the payload
+    /**
+     * @brief The call: passes, whatever the payload.
+     *
+     * @return verdict::pass.
+     */
     template<typename... Args>
     verdict operator()(
         Args&&...
@@ -483,7 +505,13 @@ NS_INTERNAL
         H1 first;
         H2 second;
 
-        // the call: first, then second unless first consumed
+        /**
+         * @brief The call: runs first, then second unless first consumed.
+         *
+         * @param[in] _args  the payload's values, passed as lvalues to both
+         *                   stages.
+         * @return consume where first consumed; otherwise second's verdict.
+         */
         template<typename... Args>
         verdict operator()(
             Args&&... _args

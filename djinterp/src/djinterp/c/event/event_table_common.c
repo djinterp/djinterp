@@ -14,7 +14,7 @@
 * path:      /src/djinterp/c/event/event_table_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/event/event_table_common.h"  // corresponding header
 // std
@@ -367,7 +367,7 @@ d_internal_event_table_next_in_order(
     dj_handler_id                _bound
 )
 {
-    uint32_t     best    = D_EVENT_INDEX_NONE;
+    uint32_t      best    = D_EVENT_INDEX_NONE;
     dj_handler_id best_id = D_HANDLER_ID_NULL;
 
     // monotone arena: the next qualifying slot is the answer
@@ -1386,10 +1386,10 @@ d_event_table_for_each(
         return 0u;
     }
 
-    const bool         monotone = d_internal_event_table_monotone(_table);
+    const bool          monotone = d_internal_event_table_monotone(_table);
     const dj_handler_id bound    = _table->next_id - 1u;
     dj_handler_id       last     = D_HANDLER_ID_NULL;
-    uint32_t           cursor   = 0u;
+    uint32_t            cursor   = 0u;
 
     // visit in bind order until the entries or the visitor run out
     for (;;)
@@ -1509,11 +1509,11 @@ d_event_table_merge(
         return D_EVENT_OK;
     }
 
-    const bool         monotone = d_internal_event_table_monotone(_other);
+    const bool          monotone = d_internal_event_table_monotone(_other);
     const dj_handler_id bound    = _other->next_id - 1u;
     dj_handler_id       last     = D_HANDLER_ID_NULL;
-    uint32_t           cursor   = 0u;
-    int                status   = D_EVENT_OK;
+    uint32_t            cursor   = 0u;
+    int                 status   = D_EVENT_OK;
 
     // append each letter, borrowing its state and carrying its mask
     for (;;)
