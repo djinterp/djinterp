@@ -849,9 +849,10 @@ d_compress_resolve_level(
  * report wants to print. Resolution needs a wider question, because two of the
  * codec families share one knob block:
  *
- * deflate / zlib / gzip one encoder, three framings, one set of DEFLATE knobs -
- * windowBits selects the framing and is not a separate tuning surface xz
- * carries the lzma block
+ *     deflate / zlib / gzip   one encoder, three framings, one set of
+ *                             DEFLATE knobs - windowBits selects the
+ *                             framing and is not a separate tuning surface
+ *     xz                      carries the lzma block
  *
  * Asking only the declared owner is what makes `resolve` leave DEFLATE knobs
  * UNSET when the target is gzip, so the encoder is handed INT32_MIN as its

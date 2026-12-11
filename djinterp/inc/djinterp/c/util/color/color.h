@@ -167,16 +167,14 @@ d_color_rgb_rotate_hue(
 
 /**
  * @brief CIEDE2000's hue-angle difference, h2' - h1' taken the short way round
- *        the
+ *        the circle, in degrees.
  *
  * @param[in] _h1    the first color's hue angle h1', in [0, 360).
  * @param[in] _h2    the second color's hue angle h2', in [0, 360).
  * @param[in] _c1c2  the product of the two adjusted chromas, C1'C2'.
  * @return the difference, in [-180, 180].
  *
- * circle, in degrees. 0 when either color is achromatic (C1'C2' = 0), whose
- *
- * hue is undefined.
+ * 0 when either color is achromatic (C1'C2' = 0), whose hue is undefined.
  */
 D_COLOR_FN
 float
@@ -202,18 +200,14 @@ d_internal_color_de_hue_delta(
 
 /**
  * @brief CIEDE2000's mean hue angle, taken on the short arc between the two.
- *        When
  *
  * @param[in] _h1    the first color's hue angle h1', in [0, 360).
  * @param[in] _h2    the second color's hue angle h2', in [0, 360).
  * @param[in] _c1c2  the product of the two adjusted chromas, C1'C2'.
  * @return the mean hue angle, in degrees.
  *
- * either color is achromatic it is the sum of the two angles, which is the
- *
- * other color's hue (or 0 when both are achromatic), as the formula
- *
- * specifies.
+ * When either color is achromatic it is the sum of the two angles, which is the
+ * other color's hue (or 0 when both are achromatic), as the formula specifies.
  */
 D_COLOR_FN
 float
@@ -259,17 +253,14 @@ d_internal_color_de_hue_weight(
 
 /**
  * @brief CIEDE2000's rotation term R_T = -sin(2 * dtheta) * R_C, which corrects
+ *        the interaction of chroma and hue differences in the blue region.
  *
  * @param[in] _h_mean        the mean hue angle, in degrees.
  * @param[in] _c_prime_mean  the mean adjusted chroma, (C1' + C2') / 2.
  * @return R_T.
  *
- * the interaction of chroma and hue differences in the blue region.
- *
  * R_C = 2 * sqrt(C'^7 / (C'^7 + 25^7)) is computed from the mean of the
- *
  * ADJUSTED chromas, C1' and C2'; the mean of the unadjusted chromas belongs
- *
  * only to G. Runtime-only.
  */
 D_COLOR_FN_RT
@@ -290,23 +281,17 @@ d_internal_color_de_rotation(
 
 /**
  * @brief CIEDE2000 perceptual color difference between two L*a*b* colors, with
- *        the
+ *        the parametric factors k_L = k_C = k_H = 1.
  *
  * @param[in] _lab1  first color.
  * @param[in] _lab2  second color.
  * @return the Delta E 2000 value (0 = identical; larger = more different).
  *
- * parametric factors k_L = k_C = k_H = 1. Symmetric in its arguments. The
- *
- * implementation follows Sharma, Wu and Dalal, "The CIEDE2000
- *
- * Color-Difference Formula: Implementation Notes, Supplementary Test Data,
- *
- * and Mathematical Observations", Color Research and Application 30(1),
- *
- * 2005, and reproduces that paper's 34 test pairs to four decimal places.
- *
- * Runtime-only (uses sqrt, atan2, sin, cos and exp).
+ * Symmetric in its arguments. The implementation follows Sharma, Wu and Dalal,
+ * "The CIEDE2000 Color-Difference Formula: Implementation Notes, Supplementary
+ * Test Data, and Mathematical Observations", Color Research and Application
+ * 30(1), 2005, and reproduces that paper's 34 test pairs to four decimal
+ * places. Runtime-only (uses sqrt, atan2, sin, cos and exp).
  */
 D_COLOR_FN_RT
 float
@@ -372,12 +357,13 @@ d_color_delta_e(
 
 /**
  * @brief CIEDE2000 difference between two linear RGB colors (converts to L*a*b*
+ *        first).
  *
  * @param[in] _rgb1  first color.
  * @param[in] _rgb2  second color.
  * @return the Delta E 2000 value.
  *
- * first). Runtime-only.
+ * Runtime-only.
  */
 D_COLOR_FN_RT
 float

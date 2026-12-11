@@ -388,9 +388,6 @@ d_internal_codec_from_any(
  *
  * @param[in] _codec  the codec.
  * @return _codec.
- *
- * the enumerator arm of D_CODEC - the identity, present so both arms of the
- * _Generic are function calls and the macro has one shape.
  */
 D_INLINE
 enum dj_codec_id

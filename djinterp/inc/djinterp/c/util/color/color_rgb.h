@@ -491,12 +491,12 @@ d_color_rgba_premultiply(
 }
 
 /**
- * @brief Converts premultiplied alpha back to straight alpha. Returns fully
+ * @brief Converts premultiplied alpha back to straight alpha.
  *
  * @param[in] _premul  premultiplied-alpha color.
  * @return a straight-alpha dj_color_rgba.
  *
- * transparent black when alpha is (near) zero.
+ * Returns fully transparent black when alpha is (near) zero.
  */
 D_COLOR_FN
 struct dj_color_rgba
@@ -520,13 +520,11 @@ d_color_rgba_unpremultiply(
 
 /**
  * @brief Porter-Duff "over" composite of premultiplied source onto
- *        premultiplied
+ *        premultiplied destination.
  *
  * @param[in] _src  source color (premultiplied).
  * @param[in] _dst  destination color (premultiplied).
  * @return the composited dj_color_rgba_premul.
- *
- * destination.
  */
 D_COLOR_FN
 struct dj_color_rgba_premul
@@ -611,12 +609,12 @@ d_color_rgb_to_u8(
 }
 
 /**
- * @brief Decodes an 8-bit sRGB RGBA color to linear straight-alpha RGBA. Color
+ * @brief Decodes an 8-bit sRGB RGBA color to linear straight-alpha RGBA.
  *
  * @param[in] _u8  8-bit sRGB RGBA color.
  * @return a linear straight-alpha dj_color_rgba.
  *
- * channels are gamma-decoded; alpha is linear.
+ * Color channels are gamma-decoded; alpha is linear.
  */
 D_COLOR_FN_RT
 struct dj_color_rgba
@@ -877,12 +875,10 @@ d_color_rgba_from_hex_string(
 
 /**
  * @brief Parses a "#RRGGBB" string directly to a packed hex value, returning 0
- *        on
+ *        on failure.
  *
  * @param[in] _str  NUL-terminated candidate string.
  * @return the packed color, or 0 if the string is invalid.
- *
- * failure.
  */
 D_COLOR_FN_RT
 dj_color_rgb_hex
@@ -1047,11 +1043,10 @@ d_color_rgba_lerp(
 
 /**
  * @brief Approximates the linear RGB of a blackbody radiator at a given color
+ *        temperature (Tanner Helland approximation).
  *
  * @param[in] _kelvin  color temperature in kelvin (roughly 1000-40000).
  * @return the approximate linear dj_color_rgb.
- *
- * temperature (Tanner Helland approximation).
  */
 D_COLOR_FN_RT
 struct dj_color_rgb

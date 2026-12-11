@@ -34,7 +34,7 @@
 * path:      /inc/djinterp/c/util/color/color_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -262,15 +262,13 @@ d_color_clamp_range(
 
 /**
  * @brief Truncated floating-point remainder (_x mod _y), constexpr-friendly so
- *        that
+ *        that hue arithmetic remains usable in constant expressions.
  *
  * @param[in] _x  dividend.
  * @param[in] _y  divisor (assumed non-zero).
  * @return the remainder of _x / _y with the sign of _x.
  *
- * hue arithmetic remains usable in constant expressions. Matches fmodf for
- *
- * the finite, in-range operands used by the color kernels.
+ * Matches fmodf for the finite, in-range operands used by the color kernels.
  */
 D_LONG_LONG_DIAG_PUSH
 D_COLOR_FN
