@@ -35,7 +35,8 @@
 *     net::curl::DScopedGlobal g;  // once, before the first transfer
 *     net::DResponse r = net::curl::perform(req);
 *   or perform_stream, which hands the body to a sink as it arrives. A failure
-* is a net::DTransportError, never an exception of its own.
+* is a net::DTransportError, never an exception of its own. Link curl.cpp, where
+* a sink's exception is carried past libcurl and thrown again.
 *
 * OPTIONS
 * -------
@@ -96,15 +97,10 @@ TABLE OF CONTENTS
 #include "../../../../env/cpp/env_cpp98.h"  // D_ENV_CPP98_HAS_EXCEPTION
 #include "../http/http.hpp"  // DRequest, DResponse, DTransportError
 #include "../../c/curl/curl.h"              // the C binding
-#if (D_ENV_CPP98_HAS_EXCEPTION == 1)
+#if ( (D_ENV_CPP98_HAS_EXCEPTION == 1) && \
+      (D_ENV_LANG_IS_CPP11_OR_HIGHER) )
     // std
-    #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-        #include <exception>  // std::exception_ptr, std::rethrow_exception
-    #else
-        #include <exception>  // std::exception
-        #include <new>        // std::bad_alloc
-        #include <stdexcept>  // std::runtime_error
-    #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+    #include <exception>  // std::exception_ptr
 #endif  // D_ENV_CPP98_HAS_EXCEPTION
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
@@ -502,25 +498,20 @@ NS_INTERNAL
             : m_error()
         {}
 
-        // keep - holds the exception being handled; call in a handler
-        void keep() D_NOEXCEPT
-        {
-            m_error = std::current_exception();
+        /**
+         * @brief Holds the exception being handled, the very one.
+         *
+         * @note Call it only in a handler; curl.cpp defines it.
+         */
+        void keep() D_NOEXCEPT;
 
-            return;
-        }
-
-        // rethrow - throws it again, if there is one
-        void rethrow() const
-        {
-            // only a kept exception is thrown
-            if (m_error)
-            {
-                std::rethrow_exception(m_error);
-            }
-
-            return;
-        }
+        /**
+         * @brief Throws the kept exception again, if there is one.
+         *
+         * @note With none kept it returns. curl.cpp defines it, as the
+         *       guides keep throws out of headers.
+         */
+        void rethrow() const;
 
     private:
         std::exception_ptr m_error;
@@ -541,53 +532,24 @@ NS_INTERNAL
               m_what()
         {}
 
-        // keep - classifies the exception being handled; call in a handler
-        void keep() D_NOEXCEPT
-        {
-            try
-            {
-                throw;
-            }
-            catch (const std::bad_alloc&)
-            {
-                m_kind = out_of_memory;
-            }
-            catch (const std::exception& _error)
-            {
-                m_kind = standard;
-                m_what = _error.what();
-            }
-            catch (...)
-            {
-                m_kind = other;
-            }
+        /**
+         * @brief Keeps the nearest standard kind of the exception being
+         *        handled.
+         *
+         * @note Call it only in a handler; curl.cpp defines it.
+         */
+        void keep() D_NOEXCEPT;
 
-            return;
-        }
-
-        // rethrow - throws the nearest standard kind, if one was kept
-        void rethrow() const
-        {
-            switch (m_kind)
-            {
-                case out_of_memory:
-                    throw std::bad_alloc();
-
-                case standard:
-                    throw std::runtime_error(m_what);
-
-                case other:
-                    throw std::runtime_error("djinterp::net::curl: a sink "
-                                             "threw an exception that is "
-                                             "not a std::exception");
-
-                case none:
-                default:
-                    break;
-            }
-
-            return;
-        }
+        /**
+         * @brief Throws the nearest standard kind of what was kept, if
+         *        anything was.
+         *
+         * @note It throws std::bad_alloc, or a std::runtime_error with
+         *       the kept what(), or one saying the exception was not a
+         *       std::exception; with nothing kept it returns. curl.cpp
+         *       defines it, as the guides keep throws out of headers.
+         */
+        void rethrow() const;
 
     private:
         // DKind
