@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/cpp/util/document/templates/document_renderer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -85,6 +85,7 @@ TABLE OF CONTENTS
 
 // std
 #include <cstddef>  // std::size_t
+#include <limits>   // std::numeric_limits
 #include <string>   // std::string, std::to_string
 #include <vector>   // std::vector
 // djinterp
@@ -963,7 +964,8 @@ private:
      *
      * @param[in] _s  the string.
      * @return the number, or 0 where it starts with no digit, as an absent or
-     *         non-numeric hint does.
+     *         non-numeric hint does; a number too large for size_type gives
+     *         its maximum, as C's d_doc_parse_size does.
      */
     D_NODISCARD
     static
@@ -978,8 +980,16 @@ private:
                 (_s[_i] >= '0')  &&
                 (_s[_i] <= '9') )
         {
-            _v = (_v * size_type(10)) +
-                 static_cast<size_type>(_s[_i] - '0');
+            const size_type _d = static_cast<size_type>(_s[_i] - '0');
+
+            // saturate rather than wrap
+            if (_v > (((std::numeric_limits<size_type>::max)() - _d) /
+                      size_type(10)))
+            {
+                return (std::numeric_limits<size_type>::max)();
+            }
+
+            _v = (_v * size_type(10)) + _d;
             ++_i;
         }
 

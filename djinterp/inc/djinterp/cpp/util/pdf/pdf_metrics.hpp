@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/cpp/util/pdf/pdf_metrics.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -506,6 +506,9 @@ text_width(
 /**
  * @brief Counts the leading bytes of a string whose summed width does not pass
  *        a width.
+ * @note The advances are summed as integers and scaled once, as text_width
+ *       sums them, so a string text_width says fits fits here byte by byte
+ *       too; C's d_pdf_fit_char_count sums the same way, and the two agree.
  *
  * @param[in] _font       the font.
  * @param[in] _size       the size, in points.
@@ -523,23 +526,23 @@ fit_char_count(
 ) D_NOEXCEPT
 {
     const short* table = internal::width_table_for(_font);
-    DPdfUnit     acc   = 0.0;
+    long         total = 0;
 
     // accumulate until the next glyph would overflow the budget
     for (std::size_t i = 0; i < _text.size(); ++i)
     {
-        unsigned char c = static_cast<unsigned char>(_text[i]);
-        int           w = (table)
-                              ? static_cast<int>(table[c])
-                              : internal::courier_width(c);
-        DPdfUnit      adv = static_cast<DPdfUnit>(w) * _size / 1000.0;
+        unsigned char c    = static_cast<unsigned char>(_text[i]);
+        long          next = total + ((table)
+                                          ? static_cast<long>(table[c])
+                                          : static_cast<long>(
+                                                internal::courier_width(c)));
 
-        if ((acc + adv) > _max_width)
+        if ((static_cast<DPdfUnit>(next) * _size / 1000.0) > _max_width)
         {
             return i;
         }
 
-        acc += adv;
+        total = next;
     }
 
     return _text.size();

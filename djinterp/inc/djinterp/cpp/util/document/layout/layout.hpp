@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/cpp/util/document/layout/layout.hpp
 * link(s):   ch-recursion.tex, ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -467,7 +467,10 @@ forget(
  *
  * @note A tagger that returns an empty bag re-enters the annotated world after
  *       a rewrite; a richer one seeds parameters from the structure. A cata
- *       over the bare term building make_leaf_node and apply_node.
+ *       over the bare term building make_leaf_node and apply_node. A bare
+ *       term's type does not give its OpId and Atom, so a caller names them,
+ *       as annotate<OpId, Atom>(_term, _tag), and they are named to evaluate
+ *       in turn.
  *
  * @tparam    OpId    the operator id's type.
  * @tparam    Atom    the leaf atom's type.
@@ -486,7 +489,7 @@ annotate(
     Tagger                     _tag
 )
 {
-    return evaluate<DLayoutDoc<OpId, Atom> >(
+    return evaluate<DLayoutDoc<OpId, Atom>, OpId, Atom>(
         _term,
         // on_leaf - tag the atom, wrap as a leaf node
         [_tag](const Atom& _atom) -> DLayoutDoc<OpId, Atom>

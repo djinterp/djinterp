@@ -147,7 +147,6 @@ inc/djinterp/config/cpp/functional/cfg_functional.h	H	1
 inc/djinterp/config/cpp/functional/functional_config.h	H	1
 inc/djinterp/config/cpp/text/cfg_text.h	H	1
 inc/djinterp/config/cpp/text/text_config.h	H	1
-inc/djinterp/config/cpp/util/output/cfg_output_packaging.h	H	1
 inc/djinterp/config/cpp/util/sort/cfg_sort.h	H	1
 inc/djinterp/config/env/cfg_env.h	H	1
 inc/djinterp/config/env/cfg_env_arch.h	H	1

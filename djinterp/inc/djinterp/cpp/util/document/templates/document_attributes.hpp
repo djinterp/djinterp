@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/cpp/util/document/templates/document_attributes.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -323,11 +323,13 @@ attr_or(
 
 /**
  * @brief Reads a key as a boolean: true for "true", "1", "yes" or "on", by the
- *        first character, t, 1, y or o, in either case; false otherwise.
+ *        first character, t, 1 or y, in either case, or by the first two for
+ *        "on", so "off" is false; false otherwise.
+ * @note C's d_doc_attributes_flag reads a flag the same way.
  *
  * @param[in] _attrs     the bag.
  * @param[in] _key       the key.
- * @param[in] _fallback  what an absent key gives.
+ * @param[in] _fallback  what an absent or empty key gives.
  * @return the flag.
  */
 D_NODISCARD
@@ -355,13 +357,20 @@ attr_flag(
 
     const char _c = (*_p)[0];
 
+    // "on" is read by its first two letters, so "off" is false
+    if ( (_c == 'o') ||
+         (_c == 'O') )
+    {
+        return ( (_p->size() > std::size_t(1)) &&
+                 ( ((*_p)[1] == 'n') ||
+                   ((*_p)[1] == 'N') ) );
+    }
+
     return ( (_c == 't') ||
              (_c == 'T') ||
              (_c == '1') ||
              (_c == 'y') ||
-             (_c == 'Y') ||
-             (_c == 'o') ||
-             (_c == 'O') );
+             (_c == 'Y') );
 }
 
 /**

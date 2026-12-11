@@ -12,10 +12,10 @@
 * bytes'. Inputs are single-byte (Latin-1 / WinAnsi) text, matching the
 * /Encoding the foundation emits; multi-byte encodings are out of scope.
 *   Advances are integer and exact; only the point-size scaling is real-valued.
-* The sum is taken in integer and scaled once, where the C++ side scales each
-* glyph and sums reals - so the two can differ in the last bits on long strings.
-* Doing it the accurate way here and recording the difference is better than
-* reproducing a rounding artefact for a bit-identical answer.
+* The sum is taken in integer and scaled once. The C++ side's fitting once
+* scaled each glyph and summed reals, so the two could cut a long word one byte
+* apart; it now sums as this does, and the canvases' parity suite holds the two
+* tiers to one file.
 *
 *   The tables were extracted mechanically, not retyped. 2,560 tabulated
 * advances across ten faces is a transcription surface with no natural detector:
