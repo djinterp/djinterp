@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/modules/test/cpp/sync/test_deadlock_tests_watchdog.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 // std
@@ -227,6 +227,27 @@ bool tests_dwatchdog_description_in_event()
     const dt::DDeadlockReport& rep = wd.report();
     D_HD_CHECK(rep.event_count() == 1u);
     D_HD_CHECK(rep.events[0].description == "queue drain stalled");
+
+    return true;
+}
+
+bool tests_dwatchdog_long_description()
+{
+    // a description past the C's room survives whole, and the one in force
+    // is the one set before the arming
+    const std::string     whole(300, 'w');
+    dt::DDeadlockWatchdog wd;
+    wd.set_timeout(hd_fire_timeout());
+    wd.set_description(whole);
+
+    wd.arm();
+    wd.set_description(std::string("too late"));
+    hd_await_fire();
+    wd.disarm();
+
+    const dt::DDeadlockReport& rep = wd.report();
+    D_HD_CHECK(rep.event_count() == 1u);
+    D_HD_CHECK(rep.events[0].description == whole);
 
     return true;
 }

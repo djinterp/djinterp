@@ -38,7 +38,7 @@
 * path:      /tests/djinterp/modules/test/cpp/sync/test_invariant_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_TEST_INVARIANT_TESTS_
@@ -171,6 +171,10 @@ bool tests_imonitor_detail_provider();
 bool tests_imonitor_detail_provider_throws();
 
 bool tests_imonitor_max_violations_recorded();
+
+bool tests_imonitor_long_detail();
+
+bool tests_imonitor_detail_only_when_kept();
 
 bool tests_imonitor_start_stop_running();
 
@@ -330,6 +334,13 @@ dt::DModuleSpec invariant_spec()
                       "the recorded-violation cap bounds stored violations but "
                       "not the count.",
                       &tests_imonitor_max_violations_recorded },
+                    { "tests_imonitor_long_detail",
+                      "a detail of any length is recorded whole.",
+                      &tests_imonitor_long_detail },
+                    { "tests_imonitor_detail_only_when_kept",
+                      "the detail provider is asked only for a violation "
+                      "recorded in full.",
+                      &tests_imonitor_detail_only_when_kept },
                     { "tests_imonitor_start_stop_running",
                       "start and stop drive the running flag.",
                       &tests_imonitor_start_stop_running },

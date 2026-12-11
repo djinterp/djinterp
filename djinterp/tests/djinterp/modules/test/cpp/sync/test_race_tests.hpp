@@ -63,7 +63,7 @@
 * path:      /tests/djinterp/modules/test/cpp/sync/test_race_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_TEST_RACE_TESTS_
@@ -202,6 +202,8 @@ bool tests_rprobe_run_throwing_operation();
 
 bool tests_rprobe_run_throwing_invariant();
 
+bool tests_rprobe_run_throwing_setup();
+
 // II.  ATOMICITY OBSERVER              (test_race_tests_atomicity.cpp)
 bool tests_ratomicity_report_defaults();
 
@@ -225,6 +227,8 @@ bool tests_ratomicity_run_counts_partition();
 
 bool tests_ratomicity_run_reader_invoked();
 
+bool tests_ratomicity_run_throwing_reader();
+
 // III. LINEARIZATION LOG               (test_race_tests_linearization.cpp)
 bool tests_rlog_event_defaults();
 
@@ -245,6 +249,10 @@ bool tests_rlog_clear();
 bool tests_rlog_ordering_preserved();
 
 bool tests_rlog_concurrent_append_mt();
+
+bool tests_rlog_snapshot_times_stable();
+
+bool tests_rlog_strings_keep_nul();
 
 // IV.  CONSISTENCY CHECK               (test_race_tests_consistency.cpp)
 bool tests_rconsistency_report_defaults();
@@ -344,6 +352,10 @@ dt::DModuleSpec race_spec()
                       "an invariant that throws is treated as a failed "
                       "invariant.",
                       &tests_rprobe_run_throwing_invariant },
+                    { "tests_rprobe_run_throwing_setup",
+                      "a setup that throws ends the probe, and run() throws "
+                      "it.",
+                      &tests_rprobe_run_throwing_setup },
                 }
             },
             dt::DBlockSpec{
@@ -389,6 +401,9 @@ dt::DModuleSpec race_spec()
                       "the reader is invoked once per observation "
                       "per observer.",
                       &tests_ratomicity_run_reader_invoked },
+                    { "tests_ratomicity_run_throwing_reader",
+                      "a reader that throws counts as a forbidden state.",
+                      &tests_ratomicity_run_throwing_reader },
                 }
             },
             dt::DBlockSpec{
@@ -427,6 +442,12 @@ dt::DModuleSpec race_spec()
                     { "tests_rlog_concurrent_append_mt",
                       "concurrent appends from many threads lose no events.",
                       &tests_rlog_concurrent_append_mt },
+                    { "tests_rlog_snapshot_times_stable",
+                      "two snapshots give each event the same times.",
+                      &tests_rlog_snapshot_times_stable },
+                    { "tests_rlog_strings_keep_nul",
+                      "a string with a NUL among its bytes comes back whole.",
+                      &tests_rlog_strings_keep_nul },
                 }
             },
             dt::DBlockSpec{

@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/c/util/pdf/pdf_stream_tests_writer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #include "./pdf_stream_tests.h"  // the suite's entry points, DTest's C face
@@ -742,7 +742,9 @@ d_tests_pdf_writer_table(void)
                          (backend.destroy)        &&
                          (backend.save_to)        &&
                          (backend.draw_path)      &&
-                         (backend.draw_image) );
+                         (backend.draw_image)     &&
+                         (backend.set_compression) &&
+                         (backend.set_compression_level) );
     D_TESTS_PDF_W_CHECK(context.options.compression ==
                         (int32_t)D_PDF_COMPRESSION_BY_DEFAULT);
     D_TESTS_PDF_W_CHECK(d_pdf_builtin_level(&context) ==
@@ -778,6 +780,124 @@ d_tests_pdf_writer_table(void)
 
     d_pdf_builtin_dispose(&context);
     d_pdf_builtin_dispose(NULL);
+
+    return;
+}
+
+/*
+d_tests_pdf_writer_compression
+  Tests the facade's compression calls over the built-in's slots.
+  Tests the following:
+  - d_pdf_document_set_compression keeps a compression, with no open
+    document, and the level stays; one it does not know is raw
+  - d_pdf_document_set_compression_level takes 0 to 9, keeping the
+    compression, and refuses others, changing nothing
+  - a table that does not reach the slots, or leaves them null, is
+    unsupported; no table is no backend; no facade does nothing
+*/
+static
+void
+d_tests_pdf_writer_compression(void)
+{
+    struct dj_pdf_backend  backend;
+    struct dj_pdf_builtin  context;
+    struct dj_pdf_document doc;
+    size_t                 full = 0u;
+
+    d_tests_pdf_w_open("compression",
+                       "the facade's compression calls reach the built-in's "
+                       "slots, as the C++ document's do");
+
+    D_TESTS_PDF_W_CHECK(d_pdf_builtin_init(&backend,
+                                           &context,
+                                           NULL));
+    D_TESTS_PDF_W_CHECK(d_pdf_document_init(&doc,
+                                            &backend));
+
+    // the compression, kept; the level stays
+    D_TESTS_PDF_W_CHECK(d_pdf_builtin_set_compression(
+                            &context,
+                            (int32_t)D_PDF_COMPRESSION_BY_DEFAULT,
+                            4));
+    D_TESTS_PDF_W_CHECK(d_pdf_document_set_compression(
+                            &doc,
+                            (int32_t)D_PDF_COMPRESSION_FLATE));
+    D_TESTS_PDF_W_CHECK(d_pdf_document_last_status(&doc) ==
+                        (int32_t)D_PDF_DOC_OK);
+    D_TESTS_PDF_W_CHECK(context.options.compression ==
+                        (int32_t)D_PDF_COMPRESSION_FLATE);
+    D_TESTS_PDF_W_CHECK(context.options.level == 4);
+    D_TESTS_PDF_W_CHECK(!doc.is_open);
+
+    // one it does not know: raw
+    D_TESTS_PDF_W_CHECK(d_pdf_document_set_compression(&doc,
+                                                       7));
+    D_TESTS_PDF_W_CHECK(context.options.compression ==
+                        (int32_t)D_PDF_COMPRESSION_NONE);
+    D_TESTS_PDF_W_CHECK(d_pdf_document_set_compression(&doc,
+                                                       -1));
+    D_TESTS_PDF_W_CHECK(context.options.compression ==
+                        (int32_t)D_PDF_COMPRESSION_NONE);
+
+    // the level: 0 to 9, the compression kept; others refused
+    D_TESTS_PDF_W_CHECK(d_pdf_document_set_compression(
+                            &doc,
+                            (int32_t)D_PDF_COMPRESSION_FLATE));
+    D_TESTS_PDF_W_CHECK(d_pdf_document_set_compression_level(&doc,
+                                                             9));
+    D_TESTS_PDF_W_CHECK(context.options.level == 9);
+    D_TESTS_PDF_W_CHECK(context.options.compression ==
+                        (int32_t)D_PDF_COMPRESSION_FLATE);
+    D_TESTS_PDF_W_CHECK(d_pdf_document_set_compression_level(&doc,
+                                                             0));
+    D_TESTS_PDF_W_CHECK(context.options.level == 0);
+    D_TESTS_PDF_W_CHECK(!d_pdf_document_set_compression_level(&doc,
+                                                              10));
+    D_TESTS_PDF_W_CHECK(d_pdf_document_last_status(&doc) ==
+                        (int32_t)D_PDF_DOC_BACKEND_FAILED);
+    D_TESTS_PDF_W_CHECK(!d_pdf_document_set_compression_level(&doc,
+                                                              -1));
+    D_TESTS_PDF_W_CHECK(context.options.level == 0);
+
+    // an older table, which does not reach the slots
+    full         = backend.size;
+    backend.size = offsetof(struct dj_pdf_backend,
+                            set_compression);
+    D_TESTS_PDF_W_CHECK(!d_pdf_document_set_compression(
+                             &doc,
+                             (int32_t)D_PDF_COMPRESSION_BY_DEFAULT));
+    D_TESTS_PDF_W_CHECK(d_pdf_document_last_status(&doc) ==
+                        (int32_t)D_PDF_DOC_UNSUPPORTED);
+    D_TESTS_PDF_W_CHECK(context.options.compression ==
+                        (int32_t)D_PDF_COMPRESSION_FLATE);
+    backend.size = offsetof(struct dj_pdf_backend,
+                            set_compression_level);
+    D_TESTS_PDF_W_CHECK(!d_pdf_document_set_compression_level(&doc,
+                                                              3));
+    D_TESTS_PDF_W_CHECK(d_pdf_document_last_status(&doc) ==
+                        (int32_t)D_PDF_DOC_UNSUPPORTED);
+    backend.size = full;
+
+    // a newer table that leaves them null
+    backend.set_compression = NULL;
+    D_TESTS_PDF_W_CHECK(!d_pdf_document_set_compression(
+                             &doc,
+                             (int32_t)D_PDF_COMPRESSION_NONE));
+    D_TESTS_PDF_W_CHECK(d_pdf_document_last_status(&doc) ==
+                        (int32_t)D_PDF_DOC_UNSUPPORTED);
+
+    // no table, no facade
+    doc.backend = NULL;
+    D_TESTS_PDF_W_CHECK(!d_pdf_document_set_compression_level(&doc,
+                                                              3));
+    D_TESTS_PDF_W_CHECK(d_pdf_document_last_status(&doc) ==
+                        (int32_t)D_PDF_DOC_NO_BACKEND);
+    D_TESTS_PDF_W_CHECK(!d_pdf_document_set_compression(NULL,
+                                                        0));
+    D_TESTS_PDF_W_CHECK(!d_pdf_document_set_compression_level(NULL,
+                                                              0));
+
+    d_pdf_builtin_dispose(&context);
 
     return;
 }
@@ -1399,6 +1519,7 @@ d_tests_pdf_writer_block(
                              "pdf_builtin_writer.h");
 
     d_tests_pdf_writer_table();
+    d_tests_pdf_writer_compression();
     d_tests_pdf_writer_raw();
 
     if (d_codec_can_compress(D_CODEC_ID_ZLIB))

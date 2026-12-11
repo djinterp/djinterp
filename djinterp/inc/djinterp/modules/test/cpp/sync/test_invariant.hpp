@@ -21,6 +21,15 @@
 *
 *   It needs C++11.
 *
+*   THE C BENEATH. The monitor is the C's (c/sync/test_invariant.h): its
+* polling thread, its counts and the failures it keeps. The C++ adds what C
+* cannot say: std::function predicates and details, details of any length,
+* reports of std::vector and std::chrono, and exceptions where the C returns
+* false. A detail is asked for only for a failure there is room to keep, as
+* the C does. The guards stay C++: they are templates on any value with
+* operator<, wider than the C's 64-bit guards. Code that uses the monitor
+* links djinterp_c_test_sync.
+*
 * HOW TO USE
 * ----------
 *   Give a DInvariantMonitor a predicate and a poll interval, run the code under
@@ -40,7 +49,7 @@
 * path:      /inc/djinterp/modules/test/cpp/sync/test_invariant.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -74,19 +83,23 @@ TABLE OF CONTENTS
 #include <cstddef>  // std::size_t
 #include <string>   // std::string
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-    #include <atomic>      // std::atomic, std::memory_order_acquire
-    #include <chrono>      // std::chrono::milliseconds
-    #include <functional>  // std::function
-    #include <mutex>       // std::mutex, std::lock_guard
-    #include <thread>      // std::thread, std::this_thread::sleep_for
-    #include <vector>      // std::vector
+    #include <atomic>        // std::atomic, std::memory_order_acquire
+    #include <chrono>        // std::chrono::milliseconds
+    #include <cstdlib>       // std::free
+    #include <functional>    // std::function
+    #include <mutex>         // std::mutex, std::lock_guard
+    #include <system_error>  // std::system_error
+    #include <utility>       // std::move
+    #include <vector>        // std::vector
 #endif
 // djinterp
-#include "../../../../cpp/djinterp.hpp"      // framework root
-#include "../../../../cpp/sync/atomic.hpp"  // DAtomicSize
-#include "../test_common.hpp"               // DTestTypeId
-#include "../test_object.hpp"               // DBasicTest
-#include "./test_thread.hpp"                // DTestThread
+#include "../../../../cpp/djinterp.hpp"       // framework root
+#include "../../../../cpp/sync/atomic.hpp"   // DAtomicSize
+#include "../../../../c/util/timer/timer.h"  // d_clock_ns
+#include "../../c/sync/test_invariant.h"     // the C monitor
+#include "../test_common.hpp"                // DTestTypeId
+#include "../test_object.hpp"                // DBasicTest
+#include "./test_thread.hpp"                 // DTestThread
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
 
@@ -232,17 +245,11 @@ public:
     /**
      * @brief Makes a monitor with no predicate, polling each millisecond and
      *        recording 64 violations at most.
+     *
+     * @throw std::system_error when the C's mutex or gate could not be had.
      */
     DInvariantMonitor()
-        : m_predicate(),
-          m_detail(),
-          m_poll_interval(std::chrono::milliseconds(1)),
-          m_max_violations_recorded(64),
-          m_thread(),
-          m_stop_flag(false),
-          m_running(false),
-          m_report(),
-          m_report_mutex()
+        : DInvariantMonitor(predicate_fn())
     {}
 
     /**
@@ -250,21 +257,37 @@ public:
      *        recording 64 violations at most.
      *
      * @param[in] _predicate  the predicate, moved in.
+     * @throw std::system_error when the C's mutex or gate could not be had.
      */
     explicit
     DInvariantMonitor(
         predicate_fn _predicate
     )
-        : m_predicate(static_cast<predicate_fn&&>(_predicate)),
+        : m_predicate(std::move(_predicate)),
           m_detail(),
           m_poll_interval(std::chrono::milliseconds(1)),
           m_max_violations_recorded(64),
-          m_thread(),
-          m_stop_flag(false),
-          m_running(false),
-          m_report(),
-          m_report_mutex()
-    {}
+          m_monitor(),
+          m_details(),
+          m_details_mutex(),
+          m_details_lost(false),
+          m_offset_ns(m_clock_offset())
+    {
+        // its mutex or its gate could not be made
+        if (!d_test_invariant_monitor_init(&m_monitor,
+                                           &DInvariantMonitor::m_check_c,
+                                           this))
+        {
+            throw std::system_error(
+                std::make_error_code(
+                    std::errc::resource_unavailable_try_again));
+        }
+
+        m_monitor.detail       = &DInvariantMonitor::m_detail_c;
+        m_monitor.max_recorded = m_max_violations_recorded;
+
+        return;
+    }
 
     DInvariantMonitor(
         const DInvariantMonitor&
@@ -274,15 +297,12 @@ public:
     ) = delete;
 
     /**
-     * @brief Stops the monitor, when it is running.
+     * @brief Stops the monitor, when it is running, and gives back what the
+     *        C holds.
      */
     ~DInvariantMonitor()
     {
-        // still running
-        if (m_running.load(std::memory_order_acquire))
-        {
-            stop();
-        }
+        d_test_invariant_monitor_destroy(&m_monitor);
     }
 
     /**
@@ -296,14 +316,14 @@ public:
         predicate_fn _predicate
     )
     {
-        m_predicate = static_cast<predicate_fn&&>(_predicate);
+        m_predicate = std::move(_predicate);
 
         return;
     }
 
     /**
-     * @brief Sets what, at a violation, gives a line of detail that reads
-     *        well for the report.
+     * @brief Sets what, at a violation recorded in full, gives a line of
+     *        detail that reads well for the report; of any length.
      *
      * @warning Allocates.
      *
@@ -313,15 +333,15 @@ public:
         detail_fn _detail
     )
     {
-        m_detail = static_cast<detail_fn&&>(_detail);
+        m_detail = std::move(_detail);
 
         return;
     }
 
     /**
-     * @brief Sets the pace the predicate is evaluated at: a shorter interval
-     *        catches more passing violations but contends more with the
-     *        system under test.
+     * @brief Sets the pace the predicate is evaluated at, from the next
+     *        start: a shorter interval catches more passing violations but
+     *        contends more with the system under test.
      *
      * @tparam    Rep        the duration's representation.
      * @tparam    Period     its period.
@@ -340,7 +360,9 @@ public:
 
     /**
      * @brief Caps how many violations are recorded in full; the count of
-     *        violations itself has no cap.
+     *        violations itself has no cap. It takes effect at once while
+     *        none is recorded and the monitor is stopped, else at the next
+     *        start.
      *
      * @param[in] _max  the cap.
      */
@@ -350,64 +372,69 @@ public:
     {
         m_max_violations_recorded = _max;
 
+        // the C's room is not made yet: the cap may change now
+        if ( (!running()) &&
+             (d_test_invariant_monitor_report(&m_monitor)->violations ==
+                  NULL) )
+        {
+            m_monitor.max_recorded = _max;
+        }
+
         return;
     }
 
     /**
-     * @brief Makes the monitoring thread, with a fresh report. It does
+     * @brief Starts the C's monitoring thread, with a fresh report. It does
      *        nothing when already running, or with no predicate.
+     *
+     * @warning Allocates.
+     *
+     * @throw std::system_error when the thread could not be had.
      */
     void start()
     {
+        const long long interval = static_cast<long long>(
+            std::chrono::duration_cast<std::chrono::nanoseconds>(
+                m_poll_interval).count());
+
         // already running, or nothing to poll
-        if ( (m_running.load(std::memory_order_acquire)) ||
+        if ( (running()) ||
              (!m_predicate) )
         {
             return;
         }
 
         // the report starts again
+        (void)d_test_invariant_monitor_reset(&m_monitor);
         {
-            std::lock_guard<std::mutex> lock(m_report_mutex);
+            std::lock_guard<std::mutex> lock(m_details_mutex);
 
-            m_report = DInvariantReport();
+            m_details.clear();
+            m_details_lost.store(false);
         }
 
-        m_stop_flag.store(false,
-                          std::memory_order_release);
-        m_running.store(true,
-                        std::memory_order_release);
+        m_monitor.poll_interval_ns = (interval > 0)
+                                         ? static_cast<uint64_t>(interval)
+                                         : 0u;
+        m_monitor.max_recorded     = m_max_violations_recorded;
 
-        m_thread = std::thread([this]()
+        // the thread could not be had
+        if (!d_test_invariant_monitor_start(&m_monitor))
         {
-            this->m_monitor_loop();
-        });
+            throw std::system_error(
+                std::make_error_code(
+                    std::errc::resource_unavailable_try_again));
+        }
 
         return;
     }
 
     /**
-     * @brief Tells the monitoring thread to stop, and joins it.
+     * @brief Stops the monitoring thread at once, and joins it.
      */
     void stop()
     {
-        // not running
-        if (!m_running.load(std::memory_order_acquire))
-        {
-            return;
-        }
-
-        m_stop_flag.store(true,
-                          std::memory_order_release);
-
-        // the thread is there to join
-        if (m_thread.joinable())
-        {
-            m_thread.join();
-        }
-
-        m_running.store(false,
-                        std::memory_order_release);
+        d_test_invariant_monitor_stop(&m_monitor);
 
         return;
     }
@@ -419,7 +446,7 @@ public:
      */
     bool running() const D_NOEXCEPT
     {
-        return m_running.load(std::memory_order_acquire);
+        return d_test_invariant_monitor_running(&m_monitor);
     }
 
     /**
@@ -433,26 +460,13 @@ public:
      */
     bool check_now()
     {
-        bool ok = false;
-
         // nothing to evaluate
         if (!m_predicate)
         {
             return true;
         }
 
-        try
-        {
-            ok = m_predicate();
-        }
-        catch (...)
-        {
-            ok = false;
-        }
-
-        m_record_check(ok);
-
-        return ok;
+        return d_test_invariant_monitor_check_now(&m_monitor);
     }
 
     /**
@@ -461,12 +475,47 @@ public:
      * @warning Allocates.
      *
      * @return the report.
+     * @throw std::bad_alloc when memory could not be had.
      */
     DInvariantReport report() const
     {
-        std::lock_guard<std::mutex> lock(m_report_mutex);
+        struct dj_test_invariant_report found = { 0u, 0u, NULL, 0u };
+        DInvariantReport                out{};
 
-        return m_report;
+        // the counts, at least; the failures kept, when they could be copied
+        (void)d_test_invariant_monitor_snapshot(&m_monitor,
+                                                &found);
+
+        // each failure kept, with its whole detail where there is one
+        try
+        {
+            std::lock_guard<std::mutex> lock(m_details_mutex);
+            const bool                  whole = !m_details_lost.load();
+
+            out.checks_performed = found.checks_performed;
+            out.violation_count  = found.violation_count;
+            out.violations.reserve(found.recorded);
+
+            for (std::size_t i = 0; i < found.recorded; ++i)
+            {
+                out.violations.emplace_back(
+                    m_time(found.violations[i].observed_ns),
+                    ( (whole) &&
+                      (i < m_details.size()) )
+                        ? m_details[i]
+                        : std::string(found.violations[i].detail));
+            }
+        }
+        catch (...)
+        {
+            d_test_invariant_report_free(&found);
+
+            throw;
+        }
+
+        d_test_invariant_report_free(&found);
+
+        return out;
     }
 
     /**
@@ -476,9 +525,7 @@ public:
      */
     std::size_t violation_count() const
     {
-        std::lock_guard<std::mutex> lock(m_report_mutex);
-
-        return m_report.violation_count;
+        return d_test_invariant_monitor_violation_count(&m_monitor);
     }
 
     /**
@@ -493,82 +540,135 @@ public:
 
 private:
     /**
-     * @brief Polls the predicate until told to stop.
+     * @brief The C's predicate: the C++ one; one that throws does not hold.
      *
-     * @warning Allocates.
+     * @param[in] _context  the monitor.
+     * @return whether it holds.
      */
-    void m_monitor_loop()
+    static bool m_check_c(
+        void* _context
+    )
     {
-        // until the stop
-        while (!m_stop_flag.load(std::memory_order_acquire))
+        DInvariantMonitor* const self =
+            static_cast<DInvariantMonitor*>(_context);
+
+        // nothing may leave through the C's frames
+        try
         {
-            check_now();
-
-            std::this_thread::sleep_for(m_poll_interval);
+            return self->m_predicate ? self->m_predicate()
+                                     : true;
         }
-
-        return;
+        catch (...)
+        {
+            return false;
+        }
     }
 
     /**
-     * @brief Counts a check in the report, under its lock, and records a
-     *        violation in full while there is room.
+     * @brief The C's detail, asked for under its mutex for each failure it
+     *        keeps, in order: the C++ provider's line, kept whole for the
+     *        report and cut into the C's note; empty with no provider, or
+     *        when it throws.
      *
-     * @warning Allocates.
-     *
-     * @param[in] _ok  whether the predicate held.
+     * @param[in]  _context   the monitor.
+     * @param[out] _out       the C's note.
+     * @param[in]  _capacity  its room.
+     * @return the note's length.
      */
-    void m_record_check(
-        bool _ok
+    static size_t m_detail_c(
+        void*  _context,
+        char*  _out,
+        size_t _capacity
     )
     {
-        std::lock_guard<std::mutex> lock(m_report_mutex);
+        DInvariantMonitor* const self =
+            static_cast<DInvariantMonitor*>(_context);
+        std::string              detail{};
+        std::size_t              length = 0;
 
-        ++m_report.checks_performed;
-
-        // it held
-        if (_ok)
+        // the provider says what it was, if it can
+        try
         {
-            return;
-        }
-
-        ++m_report.violation_count;
-
-        // there is room to record it in full
-        if (m_report.violations.size() < m_max_violations_recorded)
-        {
-            std::string detail{};
-
-            // the provider says what it was, if it can
-            if (m_detail)
+            if (self->m_detail)
             {
-                try
-                {
-                    detail = m_detail();
-                }
-                catch (...)
-                {
-                    // swallowed: the violation is recorded without detail
-                }
+                detail = self->m_detail();
             }
-
-            m_report.violations.emplace_back(
-                clock_type::now(),
-                static_cast<std::string&&>(detail));
+        }
+        catch (...)
+        {
+            detail.clear();
         }
 
-        return;
+        // the C's note: what fits
+        if (_capacity != 0)
+        {
+            length = (detail.size() < (_capacity - 1)) ? detail.size()
+                                                       : (_capacity - 1);
+            detail.copy(_out,
+                        length);
+            _out[length] = '\0';
+        }
+
+        // kept whole; without memory, the report falls back on the notes
+        try
+        {
+            std::lock_guard<std::mutex> lock(self->m_details_mutex);
+
+            self->m_details.push_back(std::move(detail));
+        }
+        catch (...)
+        {
+            self->m_details_lost.store(true);
+        }
+
+        return length;
     }
 
-    predicate_fn       m_predicate;                // what is polled
-    detail_fn          m_detail;                   // what says why it failed
-    duration_type      m_poll_interval;            // the pace
-    std::size_t        m_max_violations_recorded;  // the cap on records
-    std::thread        m_thread;                   // the monitoring thread
-    std::atomic<bool>  m_stop_flag;                // raised to stop it
-    std::atomic<bool>  m_running;                  // whether it runs
-    DInvariantReport   m_report;                   // what it gathered
-    mutable std::mutex m_report_mutex;             // guards the report
+    /**
+     * @brief Gives how far the steady clock is ahead of d_clock_ns, taken
+     *        once, so every time of a monitor maps the same way.
+     *
+     * @return the nanoseconds; negative when behind.
+     */
+    static long long m_clock_offset()
+    {
+        const long long steady = static_cast<long long>(
+            std::chrono::duration_cast<std::chrono::nanoseconds>(
+                clock_type::now().time_since_epoch()).count());
+
+        return steady - static_cast<long long>(d_clock_ns());
+    }
+
+    /**
+     * @brief Gives a time of d_clock_ns on the steady clock.
+     *
+     * @param[in] _ns  the time.
+     * @return the time point.
+     */
+    time_point m_time(
+        uint64_t _ns
+    ) const
+    {
+        return time_point(
+            std::chrono::duration_cast<clock_type::duration>(
+                std::chrono::nanoseconds(static_cast<long long>(_ns) +
+                                         m_offset_ns)));
+    }
+
+    // what is polled, and what says why it failed
+    predicate_fn                             m_predicate;
+    detail_fn                                m_detail;
+    // the pace, and the cap on violations recorded in full
+    duration_type                            m_poll_interval;
+    std::size_t                              m_max_violations_recorded;
+    // the C beneath
+    mutable struct dj_test_invariant_monitor m_monitor;
+    // each detail kept, whole; what guards them; whether memory ran out
+    std::vector<std::string>                 m_details;
+    mutable std::mutex                       m_details_mutex;
+    std::atomic<bool>                        m_details_lost;
+    // how far the steady clock is ahead of d_clock_ns
+    long long                                m_offset_ns;
 };
 
 

@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/test/cpp/sync/test_race_tests_probe.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 // std
@@ -389,6 +389,53 @@ bool tests_rprobe_run_throwing_invariant()
     D_HR_CHECK(rep.runs_performed == 2u);
     D_HR_CHECK(rep.runs_with_race_evidence == 2u);
     D_HR_CHECK(!rep.success());
+
+    return true;
+}
+
+bool tests_rprobe_run_throwing_setup()
+{
+    // a setup that throws ends the probe: run() throws it, no setup or
+    // operation runs after, and the runs before it stand
+    std::atomic<int> setup_calls(0);
+    std::atomic<int> op_calls(0);
+    bool             thrown = false;
+
+    dt::DRaceProbe probe;
+    probe.set_thread_count(2);
+    probe.set_iterations_per_thread(2);
+    probe.set_runs(4);
+    probe.set_setup(
+        dt::DRaceProbe::setup_fn(
+            [&setup_calls]()
+            {
+                // the second run's setup throws
+                if (setup_calls.fetch_add(1, std::memory_order_acq_rel) == 1)
+                {
+                    throw std::runtime_error("setup threw");
+                }
+            }));
+    probe.set_operation(
+        dt::DRaceProbe::operation_fn(
+            [&op_calls](std::size_t, std::size_t)
+            {
+                op_calls.fetch_add(1, std::memory_order_acq_rel);
+            }));
+    probe.set_invariant(dt::DRaceProbe::invariant_fn([]() { return true; }));
+
+    try
+    {
+        (void)probe.run();
+    }
+    catch (const std::runtime_error& _e)
+    {
+        thrown = (std::string(_e.what()) == "setup threw");
+    }
+
+    D_HR_CHECK(thrown);
+    D_HR_CHECK(setup_calls.load(std::memory_order_acquire) == 2);
+    // only the first run's operations: 2 threads, 2 iterations
+    D_HR_CHECK(op_calls.load(std::memory_order_acquire) == 4);
 
     return true;
 }

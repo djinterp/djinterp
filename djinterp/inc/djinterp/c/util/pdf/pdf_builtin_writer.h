@@ -28,9 +28,12 @@
 * chosen for each row, then Flate. The knobs, D_CFG_PDF_COMPRESS and
 * D_CFG_PDF_COMPRESS_LEVEL (config/c/util/pdf/cfg_pdf.h, which the C++ writer's
 * knob header includes), are the defaults; struct dj_pdf_builtin_options says
-* otherwise for one backend, at init or through d_pdf_builtin_set_compression. A
-* build without zlib writes every stream raw, and d_pdf_builtin_compressing says
-* so.
+* otherwise for one backend, at init or through d_pdf_builtin_set_compression,
+* and the table's set_compression and set_compression_level slots, which the
+* facade's d_pdf_document_set_compression and _level call, change it as the
+* C++ writer's do: a compression it does not know is raw, and a level outside
+* 0 to 9 is refused. A build without zlib writes every stream raw, and
+* d_pdf_builtin_compressing says so.
 *
 *   The document is written whole. save, save_to and d_pdf_builtin_write each
 * build the file in memory, as the C++ writer does, and then write it: to a path
@@ -49,7 +52,8 @@
 *   struct dj_pdf_builtin_options, from d_pdf_builtin_options_init: the
 * compression, D_PDF_COMPRESSION_BY_DEFAULT, D_PDF_COMPRESSION_FLATE or
 * D_PDF_COMPRESSION_NONE, and the zlib level, 0 for the build's.
-* d_pdf_builtin_set_compression changes both later.
+* d_pdf_builtin_set_compression changes both later; through the facade,
+* d_pdf_document_set_compression and _level change one each.
 *
 * CONFIGURATION
 * -------------
@@ -60,7 +64,7 @@
 * path:      /inc/djinterp/c/util/pdf/pdf_builtin_writer.h
 * link(s):   ch-pdf.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*

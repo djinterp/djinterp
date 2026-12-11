@@ -28,6 +28,16 @@
 *
 *   It needs C++11.
 *
+*   THE C BENEATH. Each part runs on the C's (c/sync/test_race.h): its probe,
+* its observers, its log and its check. The C++ adds what C cannot say:
+* std::function for each step, observers templated on their snapshot, logs of
+* std::string with std::chrono times, and exceptions. An exception from a
+* step stays on the C++ side: from an operation it is evidence of a race,
+* from a look or an invariant a state not allowed, and from a probe's setup
+* it ends the probe and leaves run(). The log's strings go to the C with
+* their lengths, so they come back whole, a NUL among them too. Code that
+* uses them links djinterp_c_test_sync.
+*
 * HOW TO USE
 * ----------
 *   Probe a suspected race with a DRaceProbe, record operations in a
@@ -46,7 +56,7 @@
 * path:      /inc/djinterp/modules/test/cpp/sync/test_race.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -78,20 +88,24 @@ TABLE OF CONTENTS
 #include <cstddef>  // std::size_t
 #include <string>   // std::string
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-    #include <atomic>      // std::memory_order_relaxed
-    #include <chrono>      // std::chrono::duration
-    #include <functional>  // std::function
-    #include <mutex>       // std::mutex, std::lock_guard
-    #include <vector>      // std::vector
+    #include <atomic>        // std::atomic
+    #include <chrono>        // std::chrono::duration
+    #include <cstdlib>       // std::free
+    #include <exception>     // std::exception_ptr
+    #include <functional>    // std::function
+    #include <memory>        // std::unique_ptr
+    #include <mutex>         // std::mutex, std::lock_guard
+    #include <new>           // std::bad_alloc
+    #include <system_error>  // std::system_error
+    #include <vector>        // std::vector
 #endif
 // djinterp
-#include "../../../../cpp/djinterp.hpp"      // framework root
-#include "../../../../cpp/sync/atomic.hpp"  // DAtomicSize
-#include "../test_common.hpp"               // DTestTypeId
-#include "../test_object.hpp"               // DBasicTest
-#include "./test_thread.hpp"                // DTestThread
-#include "./test_concurrent.hpp"            // DConcurrentRunner
-#include "../../c/sync/test_race.h"          // the reports' counts
+#include "../../../../cpp/djinterp.hpp"       // framework root
+#include "../../../../c/util/timer/timer.h"  // d_clock_ns
+#include "../test_common.hpp"                // DTestTypeId
+#include "../test_object.hpp"                // DBasicTest
+#include "./test_thread.hpp"                 // DTestThread
+#include "../../c/sync/test_race.h"          // the C probe, observers, log
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
 
@@ -101,8 +115,41 @@ NS_TEST
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-// the foundation's counter this module counts with, named in this namespace
-using djinterp::DAtomicSize;
+NS_INTERNAL
+
+    /**
+     * @brief Gives a duration in whole nanoseconds for the C: a negative
+     *        one is zero, which the C waits for ever on, as the C++ did.
+     *
+     * @param[in] _duration  the duration.
+     * @return the nanoseconds.
+     */
+    D_INLINE
+    uint64_t
+    race_ns(
+        DTestThread::duration_type _duration
+    )
+    {
+        const long long count = static_cast<long long>(
+            std::chrono::duration_cast<std::chrono::nanoseconds>(
+                _duration).count());
+
+        return (count > 0) ? static_cast<uint64_t>(count)
+                           : 0u;
+    }
+
+    /**
+     * @brief Throws what std::mutex throws when the system cannot give one.
+     */
+    [[noreturn]] D_INLINE
+    void
+    race_no_resource()
+    {
+        throw std::system_error(
+            std::make_error_code(std::errc::resource_unavailable_try_again));
+    }
+
+NS_END  // internal
 
 
 //==============================================================================
@@ -349,16 +396,22 @@ public:
     }
 
     /**
-     * @brief Makes the runs, checking the invariant after each.
+     * @brief Makes the runs on the C's probe, checking the invariant after
+     *        each.
      *
      * @warning Allocates.
      *
      * @return the report; empty when there is no thread, iteration, run,
      *         operation or invariant.
+     * @throw what the setup threw; the probe stops there.
      */
     DRaceProbeReport run()
     {
-        DRaceProbeReport report{};
+        DRaceProbeReport                  report{};
+        struct dj_test_race_probe_options options =
+            D_TEST_RACE_PROBE_OPTIONS_INIT;
+        std::unique_ptr<DProbeState>      state;
+        std::exception_ptr                failure;
 
         // nothing to run
         if ( (m_thread_count == 0) ||
@@ -370,70 +423,155 @@ public:
             return report;
         }
 
-        // each run
-        for (size_type r = 0; r < m_runs; ++r)
-        {
-            ++report.runs_performed;
-            report.total_thread_iterations += m_thread_count * m_iterations;
+        state.reset(new DProbeState(m_setup,
+                                    m_operation,
+                                    m_invariant));
+        options.thread_count    = m_thread_count;
+        options.iterations      = m_iterations;
+        options.runs            = m_runs;
+        options.setup           = m_setup ? &DRaceProbe::m_setup_c
+                                          : NULL;
+        options.operation       = &DRaceProbe::m_operation_c;
+        options.invariant       = &DRaceProbe::m_invariant_c;
+        options.context         = state.get();
+        options.join_timeout_ns = internal::race_ns(m_join_timeout);
 
-            // a thread that threw, or a broken invariant, is evidence
-            if ( (!m_run_once()) ||
-                 (!m_invariant_holds()) )
-            {
-                ++report.runs_with_race_evidence;
-                report.any_evidence = true;
-            }
+        (void)d_test_race_probe_run(&options,
+                                    &report);
+        failure = state->failure;
+
+        // a thread the timeout left behind may still use the state
+        if ( (options.join_timeout_ns != 0u) &&
+             (report.any_evidence) )
+        {
+            (void)state.release();
+        }
+
+        // the setup threw
+        if (failure)
+        {
+            std::rethrow_exception(failure);
         }
 
         return report;
     }
 
 private:
-    /**
-     * @brief Makes one run: the setup, then the operation on every thread.
-     *
-     * @warning Allocates.
-     *
-     * @return whether every thread finished without throwing.
-     */
-    bool m_run_once()
+    // DProbeState
+    //   struct: what the C's steps call, and what the setup threw.
+    struct DProbeState
     {
-        const size_type    iterations = m_iterations;
-        const operation_fn op         = m_operation;
-        DConcurrentRunner  runner(m_thread_count);
+        DProbeState(
+            const setup_fn&     _setup,
+            const operation_fn& _operation,
+            const invariant_fn& _invariant
+        )
+            : setup(_setup),
+              operation(_operation),
+              invariant(_invariant),
+              failure(),
+              stopped(false)
+        {}
 
-        // the setup, when there is one
-        if (m_setup)
+        setup_fn           setup;      // before each run
+        operation_fn       operation;  // each iteration
+        invariant_fn       invariant;  // after each run
+        std::exception_ptr failure;    // what the setup threw
+        std::atomic<bool>  stopped;    // the setup threw: the rest is idle
+    };
+
+    /**
+     * @brief The C's setup: the C++ setup, unless one threw before; what it
+     *        throws is kept, and stops the probe.
+     *
+     * @param[in] _context  the probe's state.
+     */
+    static void m_setup_c(
+        void* _context
+    )
+    {
+        DProbeState* const state = static_cast<DProbeState*>(_context);
+
+        // a setup threw: nothing more runs
+        if (state->stopped.load())
         {
-            m_setup();
+            return;
         }
 
-        runner.set_join_timeout(m_join_timeout);
-
-        runner.set_worker([iterations, op](size_type _tid)
+        // nothing may leave through the C's frames
+        try
         {
-            // each iteration
-            for (size_type i = 0; i < iterations; ++i)
-            {
-                op(_tid,
-                   i);
-            }
-        });
+            state->setup();
+        }
+        catch (...)
+        {
+            state->failure = std::current_exception();
+            state->stopped.store(true);
+        }
 
-        return runner.run().success();
+        return;
     }
 
     /**
-     * @brief Checks the invariant on the calling thread, where nothing
-     *        contends by now.
+     * @brief The C's operation: the C++ operation; one that throws fails,
+     *        which is evidence.
      *
-     * @return whether it holds; an invariant that throws does not.
+     * @param[in] _id         the thread's index.
+     * @param[in] _iteration  the iteration.
+     * @param[in] _context    the probe's state.
+     * @return `false` when the operation threw.
      */
-    bool m_invariant_holds() const
+    static bool m_operation_c(
+        size_t _id,
+        size_t _iteration,
+        void*  _context
+    )
     {
+        DProbeState* const state = static_cast<DProbeState*>(_context);
+
+        // a setup threw: nothing more runs
+        if (state->stopped.load(std::memory_order_relaxed))
+        {
+            return true;
+        }
+
+        // nothing may leave through the C's frames
         try
         {
-            return m_invariant();
+            state->operation(_id,
+                             _iteration);
+        }
+        catch (...)
+        {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * @brief The C's invariant, on the calling thread, where nothing contends
+     *        by now: the C++ invariant; one that throws does not hold.
+     *
+     * @param[in] _context  the probe's state.
+     * @return whether it holds.
+     */
+    static bool m_invariant_c(
+        void* _context
+    )
+    {
+        DProbeState* const state = static_cast<DProbeState*>(_context);
+
+        // a setup threw: nothing more runs
+        if (state->stopped.load())
+        {
+            return true;
+        }
+
+        // nothing may leave through the C's frames
+        try
+        {
+            return state->invariant();
         }
         catch (...)
         {
@@ -639,8 +777,9 @@ public:
     }
 
     /**
-     * @brief Launches the observers, each taking and sorting its snapshots,
-     *        and reports. It runs beside a writer the caller sets going.
+     * @brief Launches the C's observers, each taking and sorting its
+     *        snapshots, and reports. It runs beside a writer the caller sets
+     *        going.
      *
      * @warning Allocates.
      *
@@ -649,7 +788,11 @@ public:
      */
     DAtomicityObserverReport run_observers()
     {
-        DAtomicityObserverReport report{};
+        DAtomicityObserverReport        report{};
+        struct dj_test_observer_options options =
+            D_TEST_OBSERVER_OPTIONS_INIT;
+        std::unique_ptr<DObserverState> state;
+        bool                            ran = false;
 
         // nothing to run
         if ( (m_observer_count == 0) ||
@@ -660,58 +803,71 @@ public:
             return report;
         }
 
-        DAtomicSize       total(0);
-        DAtomicSize       allowed(0);
-        DAtomicSize       forbidden(0);
-        const size_type   observations = m_observations;
-        const reader_fn   reader       = m_reader;
-        const allowed_fn  is_allowed   = m_allowed;
-        DConcurrentRunner runner(m_observer_count);
+        state.reset(new DObserverState(m_reader,
+                                       m_allowed));
+        options.observer_count  = m_observer_count;
+        options.observations    = m_observations;
+        options.look            = &DAtomicityObserver::m_look_c;
+        options.context         = state.get();
+        options.join_timeout_ns = internal::race_ns(m_join_timeout);
 
-        runner.set_join_timeout(m_join_timeout);
+        ran = d_test_observer_run(&options,
+                                  &report);
 
-        runner.set_worker([observations,
-                           reader,
-                           is_allowed,
-                           &total,
-                           &allowed,
-                           &forbidden](size_type /*tid*/)
+        // an observer the timeout left behind may still look
+        if ( (!ran) &&
+             (options.join_timeout_ns != 0u) )
         {
-            // each snapshot, sorted
-            for (size_type i = 0; i < observations; ++i)
-            {
-                const snapshot_type snap = reader();
-
-                total.fetch_add(1,
-                                std::memory_order_relaxed);
-
-                // a state that may be seen
-                if (is_allowed(snap))
-                {
-                    allowed.fetch_add(1,
-                                      std::memory_order_relaxed);
-                }
-                else
-                {
-                    forbidden.fetch_add(1,
-                                        std::memory_order_relaxed);
-                }
-            }
-        });
-
-        runner.run();
-
-        report.total_observations =
-            total.load(std::memory_order_relaxed);
-        report.allowed_state_observations =
-            allowed.load(std::memory_order_relaxed);
-        report.forbidden_state_observations =
-            forbidden.load(std::memory_order_relaxed);
+            (void)state.release();
+        }
 
         return report;
     }
 
 private:
+    // DObserverState
+    //   struct: what the C's looks call.
+    struct DObserverState
+    {
+        DObserverState(
+            const reader_fn&  _reader,
+            const allowed_fn& _allowed
+        )
+            : reader(_reader),
+              allowed(_allowed)
+        {}
+
+        reader_fn  reader;   // takes a snapshot
+        allowed_fn allowed;  // sorts it
+    };
+
+    /**
+     * @brief The C's look: a snapshot taken and sorted; a reader or a
+     *        predicate that throws saw a state not allowed.
+     *
+     * @param[in] _context  the observer's state.
+     * @return whether the state may be seen.
+     */
+    static bool m_look_c(
+        void* _context
+    )
+    {
+        const DObserverState* const state =
+            static_cast<const DObserverState*>(_context);
+
+        // nothing may leave through the C's frames
+        try
+        {
+            const snapshot_type snap = state->reader();
+
+            return state->allowed(snap);
+        }
+        catch (...)
+        {
+            return false;
+        }
+    }
+
     size_type                  m_observer_count;  // how many observers
     size_type                  m_observations;    // the snapshots each
     reader_fn                  m_reader;          // takes a snapshot
@@ -789,11 +945,32 @@ public:
 
     /**
      * @brief Makes an empty log.
+     *
+     * @throw std::system_error when the C's mutex could not be had.
      */
     DLinearizationLog()
-        : m_events(),
-          m_mutex()
-    {}
+        : m_mutex(),
+          m_log(),
+          m_offset_ns(m_clock_offset())
+    {
+        // its mutex could not be made
+        if (!d_test_lin_log_init(&m_log))
+        {
+            internal::race_no_resource();
+        }
+
+        return;
+    }
+
+    /**
+     * @brief Gives back what the C holds; no thread may be adding to it.
+     */
+    ~DLinearizationLog()
+    {
+        d_test_lin_log_destroy(&m_log);
+
+        return;
+    }
 
     DLinearizationLog(
         const DLinearizationLog&
@@ -811,6 +988,7 @@ public:
      * @param[in] _op_name    its name.
      * @param[in] _args       its arguments; none by default.
      * @return the handle for end_event.
+     * @throw std::bad_alloc when memory could not be had.
      */
     DEventHandle begin_event(
         size_type   _thread_id,
@@ -818,46 +996,56 @@ public:
         std::string _args = std::string()
     )
     {
-        DLinearizationEvent event{};
-        DEventHandle        handle{};
-
-        event.thread_id  = _thread_id;
-        event.op_name    = static_cast<std::string&&>(_op_name);
-        event.args       = static_cast<std::string&&>(_args);
-        event.invoked_at = clock_type::now();
-
         std::lock_guard<std::mutex> lock(m_mutex);
+        DEventHandle                handle{};
 
-        m_events.push_back(static_cast<DLinearizationEvent&&>(event));
+        handle.index = d_test_lin_log_begin_n(&m_log,
+                                              _thread_id,
+                                              _op_name.data(),
+                                              _op_name.size(),
+                                              _args.data(),
+                                              _args.size());
 
-        handle.index = m_events.size() - 1;
+        // memory could not be had
+        if (handle.index == D_TEST_LIN_NO_EVENT)
+        {
+            throw std::bad_alloc();
+        }
 
         return handle;
     }
 
     /**
      * @brief Records the end and the result of an operation that
-     *        begin_event opened.
+     *        begin_event opened; a handle not the log's does nothing.
      *
      * @warning Allocates.
      *
      * @param[in] _handle  its handle.
      * @param[in] _result  its result; none by default.
+     * @throw std::bad_alloc when the result could not be kept; the end is
+     *        recorded anyway.
      */
     void end_event(
         DEventHandle _handle,
         std::string  _result = std::string()
     )
     {
-        const time_point            now = clock_type::now();
         std::lock_guard<std::mutex> lock(m_mutex);
 
-        // the handle is the log's
-        if (_handle.index < m_events.size())
+        // no event of the log's
+        if (_handle.index == D_TEST_LIN_NO_EVENT)
         {
-            m_events[_handle.index].completed_at = now;
-            m_events[_handle.index].result =
-                static_cast<std::string&&>(_result);
+            return;
+        }
+
+        // the result could not be kept
+        if (!d_test_lin_log_end_n(&m_log,
+                                  _handle.index,
+                                  _result.data(),
+                                  _result.size()))
+        {
+            throw std::bad_alloc();
         }
 
         return;
@@ -871,6 +1059,7 @@ public:
      * @param[in] _thread_id  the thread that ran it.
      * @param[in] _op_name    its name.
      * @param[in] _result     its result; none by default.
+     * @throw std::bad_alloc when memory could not be had.
      */
     void record_event(
         size_type   _thread_id,
@@ -878,34 +1067,73 @@ public:
         std::string _result = std::string()
     )
     {
-        DLinearizationEvent event{};
-
-        event.thread_id    = _thread_id;
-        event.op_name      = static_cast<std::string&&>(_op_name);
-        event.result       = static_cast<std::string&&>(_result);
-        event.invoked_at   = clock_type::now();
-        event.completed_at = event.invoked_at;
-
         std::lock_guard<std::mutex> lock(m_mutex);
+        const uint64_t              now = d_clock_ns();
 
-        m_events.push_back(static_cast<DLinearizationEvent&&>(event));
+        // memory could not be had
+        if (!d_test_lin_log_record_n(&m_log,
+                                     _thread_id,
+                                     _op_name.data(),
+                                     _op_name.size(),
+                                     "",
+                                     0u,
+                                     _result.data(),
+                                     _result.size(),
+                                     now,
+                                     now))
+        {
+            throw std::bad_alloc();
+        }
 
         return;
     }
 
     /**
      * @brief Gives a copy of the events, in the order they began; safe from
-     *        any thread.
+     *        any thread. An event not yet ended has no result, and ended at
+     *        the clock's epoch.
      *
      * @warning Allocates.
      *
      * @return the events.
+     * @throw std::bad_alloc when memory could not be had.
      */
     std::vector<DLinearizationEvent> snapshot() const
     {
-        std::lock_guard<std::mutex> lock(m_mutex);
+        std::lock_guard<std::mutex>      lock(m_mutex);
+        std::vector<DLinearizationEvent> out{};
+        size_type                        n      = 0;
+        struct dj_test_lin_event* const  events =
+            d_test_lin_log_snapshot(&m_log,
+                                    &n);
 
-        return m_events;
+        // events there, but not copied out
+        if ( (events == NULL) &&
+             (d_test_lin_log_size(&m_log) != 0u) )
+        {
+            throw std::bad_alloc();
+        }
+
+        // each event, in C++; the C's array goes back either way
+        try
+        {
+            out.reserve(n);
+
+            for (size_type i = 0; i < n; ++i)
+            {
+                out.push_back(m_event(events[i]));
+            }
+        }
+        catch (...)
+        {
+            std::free(events);
+
+            throw;
+        }
+
+        std::free(events);
+
+        return out;
     }
 
     /**
@@ -917,7 +1145,7 @@ public:
     {
         std::lock_guard<std::mutex> lock(m_mutex);
 
-        return m_events.size();
+        return d_test_lin_log_size(&m_log);
     }
 
     /**
@@ -927,14 +1155,100 @@ public:
     {
         std::lock_guard<std::mutex> lock(m_mutex);
 
-        m_events.clear();
+        d_test_lin_log_clear(&m_log);
 
         return;
     }
 
 private:
-    std::vector<DLinearizationEvent> m_events;  // the events, in order
-    mutable std::mutex               m_mutex;   // guards them
+    friend class DConsistencyCheck;
+
+    /**
+     * @brief Gives how far the steady clock is ahead of d_clock_ns, taken
+     *        once, so every time of a log maps the same way.
+     *
+     * @return the nanoseconds; negative when behind.
+     */
+    static long long m_clock_offset()
+    {
+        const long long steady = static_cast<long long>(
+            std::chrono::duration_cast<std::chrono::nanoseconds>(
+                clock_type::now().time_since_epoch()).count());
+
+        return steady - static_cast<long long>(d_clock_ns());
+    }
+
+    /**
+     * @brief Gives a time of d_clock_ns on the steady clock.
+     *
+     * @param[in] _ns  the time.
+     * @return the time point.
+     */
+    time_point m_time(
+        uint64_t _ns
+    ) const
+    {
+        return time_point(
+            std::chrono::duration_cast<clock_type::duration>(
+                std::chrono::nanoseconds(static_cast<long long>(_ns) +
+                                         m_offset_ns)));
+    }
+
+    /**
+     * @brief Gives a C string of the log's as a std::string, every byte of
+     *        it, a 0 among them too.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _text    the bytes, or `NULL` for none.
+     * @param[in] _length  how many.
+     * @return the string.
+     */
+    static std::string m_text(
+        const char* _text,
+        std::size_t _length
+    )
+    {
+        return (_text != NULL) ? std::string(_text,
+                                             _length)
+                               : std::string();
+    }
+
+    /**
+     * @brief Gives a C event as a C++ one.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _event  the C event.
+     * @return the event.
+     */
+    DLinearizationEvent m_event(
+        const struct dj_test_lin_event& _event
+    ) const
+    {
+        DLinearizationEvent event{};
+
+        event.thread_id  = _event.thread_id;
+        event.op_name    = m_text(_event.op_name,
+                                  _event.op_name_length);
+        event.args       = m_text(_event.args,
+                                  _event.args_length);
+        event.result     = m_text(_event.result,
+                                  _event.result_length);
+        event.invoked_at = m_time(_event.invoked_ns);
+
+        // ended: its time; not yet: the epoch, as a fresh event's
+        if (_event.completed_ns != 0u)
+        {
+            event.completed_at = m_time(_event.completed_ns);
+        }
+
+        return event;
+    }
+
+    mutable std::mutex             m_mutex;      // each C call runs in it
+    mutable struct dj_test_lin_log m_log;        // the C beneath
+    long long                      m_offset_ns;  // steady less d_clock_ns
 };
 
 
@@ -1004,12 +1318,13 @@ public:
     using size_type = std::size_t;
 
     /**
-     * @brief Checks `_log`.
+     * @brief Checks `_log`, with the C's check.
      *
      * @warning Allocates.
      *
      * @param[in] _log  the log.
      * @return the report.
+     * @throw std::bad_alloc when the events could not be copied out.
      *
      * The order of each thread is checked by comparing each event with the
      * last event of its thread before it: a plain O(N*T) scan, fine for
@@ -1019,60 +1334,17 @@ public:
         const DLinearizationLog& _log
     ) const
     {
-        DConsistencyCheckReport                report{};
-        const std::vector<DLinearizationEvent> events = _log.snapshot();
+        std::lock_guard<std::mutex> lock(_log.m_mutex);
+        DConsistencyCheckReport     report{};
 
-        report.events_examined = events.size();
-
-        // each event, checked
-        for (size_type i = 0; i < events.size(); ++i)
+        // the events could not be copied out
+        if (!d_test_consistency_check(&_log.m_log,
+                                      &report))
         {
-            // it ended before it began
-            if (events[i].completed_at < events[i].invoked_at)
-            {
-                ++report.interval_violations;
-                report.consistent = false;
-            }
-
-            // it began before its thread's last one ended
-            if (m_breaks_order(events,
-                               i))
-            {
-                ++report.ordering_violations;
-                report.consistent = false;
-            }
+            throw std::bad_alloc();
         }
 
         return report;
-    }
-
-private:
-    /**
-     * @brief Says whether event `_i` began before the last event of its
-     *        thread before it ended.
-     *
-     * @param[in] _events  the events, in order.
-     * @param[in] _i       the event's place.
-     * @return `true` when it did; `false` when its thread has no event
-     *         before it.
-     */
-    static
-    bool m_breaks_order(
-        const std::vector<DLinearizationEvent>& _events,
-        size_type                               _i
-    )
-    {
-        // back from the event, to its thread's last one
-        for (size_type j = _i; j > 0; --j)
-        {
-            // the thread's last one before it
-            if (_events[j - 1].thread_id == _events[_i].thread_id)
-            {
-                return (_events[_i].invoked_at < _events[j - 1].completed_at);
-            }
-        }
-
-        return false;
     }
 };
 

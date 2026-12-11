@@ -11,13 +11,15 @@
 * path:      /tests/djinterp/modules/test/cpp/sync/test_race_tests_atomicity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 // std
 #include <atomic>  // std::atomic, std::memory_order_relaxed
 #include <string>  // std::string
 // djinterp
+#include <stdexcept>  // std::runtime_error
+
 #include "test_race_tests.hpp"  // corresponding header
 
 
@@ -218,6 +220,38 @@ bool tests_ratomicity_run_reader_invoked()
     // one reader call per observation per observer
     D_HR_CHECK(reads.load(std::memory_order_relaxed) == 60);
     D_HR_CHECK(rep.total_observations == 60u);
+
+    return true;
+}
+
+bool tests_ratomicity_run_throwing_reader()
+{
+    // a reader that throws saw a state not allowed: every other look here
+    std::atomic<long> reads(0);
+
+    dt::DAtomicityObserver<long> obs;
+    obs.set_observer_count(2);
+    obs.set_observation_count(20);
+    obs.set_reader(
+        [&reads]() -> long
+        {
+            const long n = reads.fetch_add(1, std::memory_order_relaxed);
+
+            if ((n % 2) == 1)
+            {
+                throw std::runtime_error("reader threw");
+            }
+
+            return n;
+        });
+    obs.set_allowed([](const long&) { return true; });
+
+    const dt::DAtomicityObserverReport rep = obs.run_observers();
+
+    D_HR_CHECK(rep.total_observations == 40u);
+    D_HR_CHECK(rep.allowed_state_observations == 20u);
+    D_HR_CHECK(rep.forbidden_state_observations == 20u);
+    D_HR_CHECK(!rep.success());
 
     return true;
 }

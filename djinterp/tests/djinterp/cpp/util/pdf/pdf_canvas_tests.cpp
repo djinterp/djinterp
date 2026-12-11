@@ -29,6 +29,7 @@ d_tests_pdf_canvas_cpp_all(
 
     d_tests_pdf_canvas_parity_block(_suite);
     d_tests_pdf_canvas_document_block(_suite);
+    d_tests_pdf_canvas_template_block(_suite);
 
     return;
 }

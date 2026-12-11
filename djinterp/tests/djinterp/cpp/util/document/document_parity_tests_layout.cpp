@@ -3,8 +3,9 @@
 *
 *   The layout language and the report dialect in C against the C++ they
 * port. Texts made at random from a fixed seed - keywords known and not,
-* quoted strings closed and left open, attributes with and without values,
-* braces that match and do not, and valid reports cut and spliced - parse
+* names with digits and UTF-8, strings in either quote with escapes, closed
+* and left open, stray bytes, attributes with and without values, braces
+* that match and do not, and valid reports cut and spliced - parse
 * under the report's grammar and under a second one to one tree, or to one
 * error, status, offset and message alike. Reports made at random give one
 * tree from every surface of both tiers: the functions, the cursor, the spec
@@ -995,7 +996,10 @@ static const char* const d_tests_doc_l_tokens[] =
     "section", "content", "table", "cover", "toc", "clearpage", "group",
     "part", "meta", "text", "foo", "Section", "x_y", "\"Intro\"", "\"\"",
     "\"a b\"", "\"line\nbreak\"", "title=\"T\"", "style = \"lead\"", "k=",
-    "k=v", "{", "}", "{ }", "=", "9", "\"", " ", "\n", "\t", " ", " "
+    "k=v", "{", "}", "{ }", "=", "9", "\"", " ", "\n", "\t", " ", " ",
+    "h1", "x9_y", "\xc3\xa9t\xc3\xa9", "'single'", "\"a\\\"b\"",
+    "'it\\'s'", "\"back\\\\slash\"", "\"trail\\", "@", "\f", "\v", "\r",
+    "'", "k='v'", "title='T'", "content'n'"
 };
 
 /*
@@ -1140,7 +1144,7 @@ d_tests_doc_l_parse_group
 static void
 d_tests_doc_l_parse_group(void)
 {
-    static const char splices[] = "{}\"= a_\n9";
+    static const char splices[] = "{}\"= a_\n9'\\@";
     DTestsDocLRandom  random;
     const auto        report = djinterp::report_grammar();
     const auto        custom = d_tests_doc_l_cpp_grammar();
@@ -1897,9 +1901,23 @@ d_tests_doc_l_edges_group(void)
         "cover title= x", D_LAYOUT_PARSE_FAILURE, 13u,
         "expected a quoted attribute value"));
     D_TESTS_DOC_L_CHECK(d_tests_doc_l_parse_one(
-        "section \"open", D_LAYOUT_PARSE_OK, 0u, "B0{}(B4{}(),)"));
+        "section \"open", D_LAYOUT_PARSE_END_OF_INPUT, 8u,
+        "unterminated string"));
     D_TESTS_DOC_L_CHECK(d_tests_doc_l_parse_one(
-        "section \"A\" title=\"B\" { table \"t\" }", D_LAYOUT_PARSE_OK, 0u,
+        "cover title='x", D_LAYOUT_PARSE_END_OF_INPUT, 12u,
+        "unterminated string"));
+    D_TESTS_DOC_L_CHECK(d_tests_doc_l_parse_one(
+        "h1", D_LAYOUT_PARSE_FAILURE, 0u, "unknown construct 'h1'"));
+    D_TESTS_DOC_L_CHECK(d_tests_doc_l_parse_one(
+        "toc 9", D_LAYOUT_PARSE_FAILURE, 4u, "expected a construct keyword"));
+    D_TESTS_DOC_L_CHECK(d_tests_doc_l_parse_one(
+        " \xc3\xa9t\xc3\xa9", D_LAYOUT_PARSE_FAILURE, 1u,
+        "unknown construct '\xc3\xa9t\xc3\xa9'"));
+    D_TESTS_DOC_L_CHECK(d_tests_doc_l_parse_one(
+        "content 'a\\'b\\\\c\"d'", D_LAYOUT_PARSE_OK, 0u,
+        "B0{}(L0[a'b\\c\"d|]{},)"));
+    D_TESTS_DOC_L_CHECK(d_tests_doc_l_parse_one(
+        "section 'A' title=\"B\" {\f table \"t\"\v}", D_LAYOUT_PARSE_OK, 0u,
         "B0{}(B4{title=A;}(L0[t|]{},),)"));
 
     {

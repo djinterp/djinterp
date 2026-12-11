@@ -4,9 +4,9 @@
 #
 #   Test leaf for the PDF canvas's suite, in DTest's C face: the runner in
 # this directory, the suite's translation units globbed from the tests tree,
-# the C canvas, its document renderer and the C PDF and document units under
-# them, the units their string output needs, and DTest's C face, from
-# djinterp_c_test.
+# the C canvas, its document renderer, the PDF template and its options, and
+# the C PDF, document, template and placeholder units under them, the units
+# their string output needs, and DTest's C face, from djinterp_c_test.
 #
 # author(s): Samuel 'teer' Neal-Blim                            date: 2026.12.09
 # =============================================================================
@@ -20,6 +20,10 @@ djinterp_add_test_executable(pdf_canvas_tests
         ${_sections}
         "${DJINTERP_SRC_ROOT}/djinterp/c/util/pdf/pdf_canvas.c"
         "${DJINTERP_SRC_ROOT}/djinterp/c/util/pdf/pdf_canvas_document_renderer.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/c/util/pdf/pdf_template.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/c/util/pdf/pdf_options.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/c/util/document/document_template.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/c/text/text_placeholder.c"
         "${DJINTERP_SRC_ROOT}/djinterp/c/util/document/document_attributes.c"
         "${DJINTERP_SRC_ROOT}/djinterp/c/util/document/document_renderer.c"
         "${DJINTERP_SRC_ROOT}/djinterp/c/util/pdf/pdf_metrics.c"

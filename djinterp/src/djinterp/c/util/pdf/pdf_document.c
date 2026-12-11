@@ -15,7 +15,7 @@
 * path:      /src/djinterp/c/util/pdf/pdf_document.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_document.h"  // corresponding header
 // std
@@ -661,6 +661,100 @@ d_pdf_document_set_metadata(
                                                      _doc->backend->context,
                                                      _key,
                                                      _value)));
+}
+
+/**
+ * @brief Calls one of the compression slots, which need no open document:
+ *        the table checked, then the slot, which an older table may not
+ *        reach and a newer one may leave null.
+ *
+ * @param[in,out] _doc    the facade.
+ * @param[in]     _slot   set_compression or set_compression_level; NULL when
+ *                        the table does not reach it.
+ * @param[in]     _value  the compression or the level.
+ * @return 1 on success, else 0 with last_status saying why.
+ */
+static
+int32_t
+d_internal_pdf_compression(
+    struct dj_pdf_document* _doc,
+    int32_t                 (*_slot)(void*, int32_t),
+    int32_t                 _value
+)
+{
+    // no slot: an older table, or a null one
+    if (!_slot)
+    {
+        return d_internal_pdf_result(_doc,
+                                     (int32_t)D_PDF_DOC_UNSUPPORTED);
+    }
+
+    return d_internal_pdf_result(
+               _doc,
+               d_internal_pdf_ran(_slot(_doc->backend->context,
+                                        _value)));
+}
+
+/*
+d_pdf_document_set_compression
+  The appended set_compression slot, where the table reaches it.
+*/
+int32_t
+d_pdf_document_set_compression(
+    struct dj_pdf_document* _doc,
+    int32_t                 _compression
+)
+{
+    // no document
+    if (!_doc)
+    {
+        return 0;
+    }
+
+    if (!d_pdf_backend_is_valid(_doc->backend))
+    {
+        return d_internal_pdf_result(_doc,
+                                     (int32_t)D_PDF_DOC_NO_BACKEND);
+    }
+
+    return d_internal_pdf_compression(
+               _doc,
+               (D_INTERNAL_PDF_HAS_SLOT(_doc->backend,
+                                        set_compression))
+                   ? _doc->backend->set_compression
+                   : NULL,
+               _compression);
+}
+
+/*
+d_pdf_document_set_compression_level
+  The appended set_compression_level slot, where the table reaches it.
+*/
+int32_t
+d_pdf_document_set_compression_level(
+    struct dj_pdf_document* _doc,
+    int32_t                 _level
+)
+{
+    // no document
+    if (!_doc)
+    {
+        return 0;
+    }
+
+    if (!d_pdf_backend_is_valid(_doc->backend))
+    {
+        return d_internal_pdf_result(_doc,
+                                     (int32_t)D_PDF_DOC_NO_BACKEND);
+    }
+
+    return d_internal_pdf_compression(
+               _doc,
+               (D_INTERNAL_PDF_HAS_SLOT(_doc->backend,
+                                        set_compression_level))
+                   ? _doc->backend->set_compression_level
+                   : NULL,
+               _level);
 }
 
 /*
