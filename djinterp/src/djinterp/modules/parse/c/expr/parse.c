@@ -26,7 +26,7 @@
 * path:      /src/djinterp/modules/parse/c/expr/parse.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/expr/parse.h"  // corresponding header
 // std
@@ -34,10 +34,7 @@
 #include <string.h>  // memcpy, memset, strlen
 // djinterp
 #include "../../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_add, d_ckd_mul
-#include "./expr_internal.h"                           // d_internal_expr_decide,
-
-
-                                                       // the frame kinds
+#include "./expr_internal.h"  // d_internal_expr_decide, the frame kinds
 
 
 //==============================================================================
@@ -2145,8 +2142,10 @@ d_internal_expr_force_close(
                : f->items;
 
     // the holes and the tail it never reached
-    for (uint32_t i = 0u; ( (i < missing) &&
-                            (!_p->stopped) ); ++i)
+    for (uint32_t i = 0u;
+         ( (i < missing) &&
+           (!_p->stopped) );
+         ++i)
     {
         (void)d_internal_expr_hole(_p,
                                    _at);
@@ -3028,8 +3027,10 @@ d_internal_expr_juxtapose(
                                 &count);
 
     // the token must begin an operand, and not as a word operator
-    for (uint32_t i = 0u; ( (i < count) &&
-                            (!begins) ); ++i)
+    for (uint32_t i = 0u;
+         ( (i < count) &&
+           (!begins) );
+         ++i)
     {
         const struct dj_parse_expr_op* op =
             (roles[i].kind == D_PARSE_EXPR_ROLE_OP)
@@ -4128,8 +4129,10 @@ d_parse_expr_locate(
     uint32_t     column = 1u;
     const size_t end    = (_offset < _length) ? _offset : _length;
 
-    for (size_t i = 0u; ( (_text) &&
-                          (i < end) ); ++i)
+    for (size_t i = 0u;
+         ( (_text) &&
+           (i < end) );
+         ++i)
     {
         const unsigned char c = (unsigned char)_text[i];
 

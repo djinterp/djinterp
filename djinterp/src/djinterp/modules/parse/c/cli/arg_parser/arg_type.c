@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_type.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_type.h"  // corresponding header
 // std
@@ -1732,8 +1732,10 @@ d_arg_sum_values(
     int status = D_ARG_OK;
 
     // otherwise the values themselves, one after another
-    for (size_t index = 0u; ( (index < _count) &&
-                              (status == D_ARG_OK) ); ++index)
+    for (size_t index = 0u;
+         ( (index < _count) &&
+           (status == D_ARG_OK) );
+         ++index)
     {
         status = d_arg_buffer_append_text(_out,
                                           _values[index]);

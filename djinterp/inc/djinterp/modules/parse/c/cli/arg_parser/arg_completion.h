@@ -1,9 +1,9 @@
 /*******************************************************************************
-* djinterp [c/parse]                                            arg_completion.h
+* djinterp [c][parse.cli]                                       arg_completion.h
 *
 * Shell completion: scripts that teach bash, zsh, fish and PowerShell a
 * program's subcommands and options.
-*   d_arg_completion_script writes a script, generated from the command tree
+*   d_arg_completion_script writes a script, built from the command tree
 * as it is defined, that completes subcommand names and aliases, option
 * names, and the values of options and positionals: the values a validator
 * lists (an is_member's set, a transformer's keys - see
@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/modules/parse/c/cli/arg_parser/arg_completion.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*

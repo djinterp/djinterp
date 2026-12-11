@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/modules/parse/c/machine.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -85,8 +85,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../c/djinterp.h"    // framework root
 #include "../config/c/cfg_parse.h"  // D_INTERNAL_PARSE_* knobs
-#include "./diagnostic.h"           // the channel a halted run reports
-                                    // through, and dj_parse_span
+#include "./diagnostic.h"           // the channel a halted run reports through,
+                                    // and dj_parse_span
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint16_t, uint32_t,
                                                    // uint8_t

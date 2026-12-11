@@ -18,7 +18,7 @@
 * path:      /src/djinterp/modules/parse/c/json/json_tree.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/json/json_tree.h"  // corresponding header
 // std
@@ -28,7 +28,7 @@
 #endif
 // djinterp
 #include "../../../../../../inc/djinterp/modules/parse/c/storage.h"  // d_parse_grow
-#include "./json_internal.h"                                          // reports
+#include "./json_internal.h"                                         // reports
 
 
 //==============================================================================
@@ -835,7 +835,8 @@ d_parse_json_tree_member(
     }
 
     // walk the members in order, first to last
-    for (uint32_t i = object->first; i != D_PARSE_JSON_NO_NODE;
+    for (uint32_t i = object->first;
+         i != D_PARSE_JSON_NO_NODE;
          i = _tree->nodes[i].next)
     {
         // the first member of this name wins

@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/modules/parse/c/charset.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -330,6 +330,19 @@ d_parse_charset_parse(
     const char*              _spec
 );
 
+/**
+ * @brief Renders a set in class notation, brackets included, with each run
+ *        of three or more values folded into a range.
+ *
+ * @note A set holding more than half the values renders negated, as `[^...]`.
+ *
+ * @param[in]  _set   the set; NULL renders as the empty set.
+ * @param[out] _out   the buffer, cut short and terminated where the rendering
+ *                    does not fit; may be NULL when _size is 0.
+ * @param[in]  _size  the buffer's size in bytes.
+ * @return the rendering's length without the terminator, as snprintf counts
+ *         it; at least _size where the buffer was too small.
+ */
 size_t
 d_parse_charset_render(
     const struct dj_parse_charset* _set,

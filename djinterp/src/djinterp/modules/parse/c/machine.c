@@ -7,13 +7,13 @@
 * path:      /src/djinterp/modules/parse/c/machine.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parse/c/machine.h"  // corresponding header
 // std
 #include <string.h>  // memset
 // djinterp
-#include "../../../../../inc/djinterp/c/dckdint.h"                 // d_ckd_mul
+#include "../../../../../inc/djinterp/c/dckdint.h"                // d_ckd_mul
 #include "../../../../../inc/djinterp/modules/parse/c/storage.h"  // d_parse_grow
 #if (D_INTERNAL_PARSE_OP_SET_HEAP == 1)
 #include <stdlib.h>  // malloc, free

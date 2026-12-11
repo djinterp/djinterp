@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/modules/parse/c/json/json.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -101,10 +101,10 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../../c/djinterp.h"                                  // framework root
-#include "../../config/c/cfg_parse.h"                                // D_CFG_PARSE_JSON_DEPTH_MAX
-#include "../diagnostic.h"                                           // dj_parse_span, the sink
-#include "../source/source_reader.h"                                 // dj_source
+#include "../../../../c/djinterp.h"    // framework root
+#include "../../config/c/cfg_parse.h"  // D_CFG_PARSE_JSON_DEPTH_MAX
+#include "../diagnostic.h"             // dj_parse_span, the sink
+#include "../source/source_reader.h"   // dj_source
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint16_t,
                                                       // uint32_t, int32_t

@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/parse/c/expr/scan.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/expr/scan.h"  // corresponding header
 
@@ -177,8 +177,10 @@ d_internal_scan_mixfix(
     const struct dj_parse_expr_mixfix* m = &_op->mixfix;
 
     // each part's spelling
-    for (uint32_t k = 0u; ( (k < m->parts) &&
-                            (k < D_PARSE_EXPR_MAX_PARTS) ); ++k)
+    for (uint32_t k = 0u;
+         ( (k < m->parts) &&
+           (k < D_PARSE_EXPR_MAX_PARTS) );
+         ++k)
     {
         d_internal_scan_weigh(_best,
                               m->part_spelling[k],

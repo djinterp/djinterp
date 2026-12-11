@@ -1,8 +1,8 @@
 /*******************************************************************************
-* djinterp [c/parse]                                                 lex_token.c
+* djinterp [c][parse.lex]                                            lex_token.c
 *
 * Definitions for the non-inline declarations in lex_token.h.
-*   Every table here is generated from the three list files, so a kind that
+*   Every table here is expanded from the three list files, so a kind that
 * exists in the enumeration necessarily has a row, and a row necessarily has a
 * kind.  The static assertion below is the one place the arrangement could
 * fail silently: it fails to build instead if the shared list ever grows past
@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/parse/c/lex/lex_token.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_token.h"  // corresponding header
 // std

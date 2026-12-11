@@ -10,7 +10,7 @@
 * path:      /src/djinterp/modules/parse/c/syntax/syntax_group.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_group.h"  // corresponding header
 // std
@@ -20,7 +20,7 @@
 // djinterp
 #include "../../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_mul
 // re_std
-#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"              // uint32_t
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 
 
 //==============================================================================

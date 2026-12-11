@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/modules/parse/c/cli/arg_parser/arg_config.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -100,7 +100,7 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>                          // size_t
 // djinterp
-#include "../../../../../c/djinterp.h"     // framework root
+#include "../../../../../c/djinterp.h"       // framework root
 #include "../../../../../c/util/sink_common.h"  // dj_pack_text, dj_pack_sink
 #include "./arg_common.h"                    // dj_arg_buffer, lists, statuses
 #include "./arg_command.h"                   // dj_arg_command

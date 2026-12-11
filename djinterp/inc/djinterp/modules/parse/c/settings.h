@@ -51,7 +51,7 @@
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 *            /docs/djinterp/c/option/knob_and_option.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -69,10 +69,10 @@ TABLE OF CONTENTS
 #define DJINTERP_C_PARSE_SETTINGS_H 1
 
 // djinterp
-#include "../../../c/djinterp.h"                         // framework root
-#include "../config/c/cfg_parse.h"                       // D_INTERNAL_PARSE_SETTINGS
-#include "../../../c/option/option_env.h"                // dj_option_env
-#include "../../../c/option/option_env_registry.h"       // dj_option_env_registry
+#include "../../../c/djinterp.h"                    // framework root
+#include "../config/c/cfg_parse.h"                  // D_INTERNAL_PARSE_SETTINGS
+#include "../../../c/option/option_env.h"           // dj_option_env
+#include "../../../c/option/option_env_registry.h"  // dj_option_env_registry
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 

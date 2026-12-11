@@ -16,7 +16,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_formatter_command.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_formatter.h"  // corresponding header
 // std
@@ -1126,8 +1126,10 @@ d_arg_internal_help_aliases(
                  : D_ARG_OK;
 
         // each character, a line break followed by the indent
-        for (size_t at = 0u; ( (status == D_ARG_OK) &&
-                               (alias[at] != '\0') ); ++at)
+        for (size_t at = 0u;
+             ( (status == D_ARG_OK) &&
+               (alias[at] != '\0') );
+             ++at)
         {
             status = d_arg_buffer_append_char(_out,
                                               alias[at]);

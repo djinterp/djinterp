@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/modules/parse/c/expr/scan.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -59,10 +59,10 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h"                         // framework root
-#include "../../config/c/cfg_parse.h"                       // D_INTERNAL_PARSE_EXPR_SCAN
-#include "./parse.h"                                        // dj_parse_expr_source
-#include "./signature.h"                                    // dj_parse_expr_signature
+#include "../../../../c/djinterp.h"    // framework root
+#include "../../config/c/cfg_parse.h"  // D_INTERNAL_PARSE_EXPR_SCAN
+#include "./parse.h"                   // dj_parse_expr_source
+#include "./signature.h"               // dj_parse_expr_signature
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 

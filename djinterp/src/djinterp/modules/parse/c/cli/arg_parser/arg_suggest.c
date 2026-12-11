@@ -23,7 +23,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_suggest.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "./arg_internal.h"  // corresponding header
 // std
@@ -247,8 +247,10 @@ d_arg_internal_edit_distance(
     }
 
     // each later row, until one has nothing within the limit
-    for (size_t i = 1u; ( (least <= band.reach) &&
-                          (i <= _a.length) ); ++i)
+    for (size_t i = 1u;
+         ( (least <= band.reach) &&
+           (i <= _a.length) );
+         ++i)
     {
         least = d_arg_internal_suggest_row(&band,
                                            _a,

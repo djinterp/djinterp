@@ -16,7 +16,7 @@
 * path:      /src/djinterp/modules/parse/c/lex/lex_literal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_literal.h"  // corresponding header
 // std
@@ -27,15 +27,13 @@
 #include <stdlib.h>   // malloc, free, strtod
 #include <string.h>   // memset, memcmp, strcmp
 // djinterp
-#include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_unicode.h"      // UTF-8
+#include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_unicode.h"  // UTF-8
 #include "../../../../../../inc/djinterp/modules/parse/c/source/source_reader.h"  // decoding
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t,
                                                              // uint16_t,
-
-
-                                                     // uint64_t, UINT64_MAX,
-                                                     // ...
+                                                             // uint64_t,
+                                                             // UINT64_MAX, ...
 
 
 //==============================================================================
@@ -578,8 +576,10 @@ d_internal_floating_suffix(
         bool         match = (width == _length);
 
         // a suffix is all lower case or all upper case, `x` staying lower
-        for (size_t at = 0u; ( (match) &&
-                               (at < width) ); ++at)
+        for (size_t at = 0u;
+             ( (match) &&
+               (at < width) );
+             ++at)
         {
             const char want = entry->text[at];
 

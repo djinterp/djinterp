@@ -1,12 +1,12 @@
 /*******************************************************************************
-* djinterp [c/parse]                                               lex_dialect.h
+* djinterp [c][parse.lex]                                          lex_dialect.h
 *
 * The description of a language that the scanner is driven by.
 *   A dialect is data.  It names the standard level to scan at, a feature
 * mask, and three tables - keywords, operators, literal prefixes - and the
 * scanner in lex_scan.h consults nothing else about the language.  This is
 * what keeps C and C++ from duplicating a scanner: there is one engine and two
-* descriptors, and the descriptors are generated from the list files in this
+* descriptors, and the descriptors are built from the list files in this
 * directory rather than written out.
 *   Every table row carries the standard that introduced it, compared
 * against the dialect's own level, so one table serves every level of a
@@ -18,11 +18,28 @@
 * engine where a branch is taken on a language-shaped fact.  A second branch
 * would be the point at which to introduce a hook instead.
 *
+* HOW TO USE
+* ----------
+*   Take a descriptor from a language's header (lex_c.h, lex_cpp.h) and give
+* it to d_lex_create. Ask one with d_lex_dialect_has, d_lex_dialect_keyword,
+* d_lex_dialect_operator and d_lex_dialect_prefix; check one assembled by
+* hand with d_lex_dialect_validate before scanning with it.
+*
+* OPTIONS
+* -------
+*   None: a descriptor is data, and its D_LEX_FEATURE_ bits are facts about
+* the language rather than choices; a caller's choices are lex_scan.h's
+* D_LEX_OPT_ flags.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_ knob changes this header.
+*
 *
 * path:      /inc/djinterp/modules/parse/c/lex/lex_dialect.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -45,8 +62,8 @@ TABLE OF CONTENTS
     2.  Lookup
 */
 
-#ifndef DJINTERP_C_PARSE_LEX_LEX_DIALECT_H
-#define DJINTERP_C_PARSE_LEX_LEX_DIALECT_H 1
+#ifndef DJINTERP_C_PARSE_LEX_DIALECT_H
+#define DJINTERP_C_PARSE_LEX_DIALECT_H 1
 
 // std
 #include <stdbool.h>  // bool
@@ -316,10 +333,17 @@ d_lex_dialect_prefix(
     size_t                       _length
 );
 
+/**
+ * @brief Whether a dialect carries a feature.
+ *
+ * @param[in] _dialect  the dialect; NULL carries none.
+ * @param[in] _feature  one or more D_LEX_FEATURE_* bits.
+ * @return `true` if the dialect has any of the bits, `false` otherwise.
+ */
 bool
 d_lex_dialect_has(
     const struct dj_lex_dialect* _dialect,
     unsigned                     _feature
 );
 
-#endif  // DJINTERP_C_PARSE_LEX_LEX_DIALECT_H
+#endif  // DJINTERP_C_PARSE_LEX_DIALECT_H

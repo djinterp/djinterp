@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_command_option.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // corresponding header
 // std
@@ -505,8 +505,10 @@ d_arg_internal_command_interferes(
         const struct dj_arg_string_list* const shorts =
             &listed.items[index]->short_names;
 
-        for (size_t at = 0u; ( (status == D_ARG_OK) &&
-                               (at < shorts->count) ); ++at)
+        for (size_t at = 0u;
+             ( (status == D_ARG_OK) &&
+               (at < shorts->count) );
+             ++at)
         {
             const char* const other = shorts->items[at];
 

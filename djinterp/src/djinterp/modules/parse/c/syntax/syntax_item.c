@@ -25,7 +25,7 @@
 * path:      /src/djinterp/modules/parse/c/syntax/syntax_item.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_item.h"  // corresponding header
 // std
@@ -34,14 +34,14 @@
 #include <stdlib.h>   // malloc, free
 #include <string.h>   // memcmp, memset
 // djinterp
-#include "../../../../../../inc/djinterp/c/dckdint.h"                 // d_ckd_mul
+#include "../../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_mul
 #include "../../../../../../inc/djinterp/modules/parse/c/storage.h"  // d_parse_grow
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t,
                                                              // uint16_t,
+                                                             // uint8_t,
+                                                             // UINT32_MAX
 
-
-                                                     // uint8_t, UINT32_MAX
 
 // the recognizer grows its arrays and has no fixed-storage mode, so it is
 // compiled only where parse may allocate; the naming functions always are
@@ -2997,9 +2997,7 @@ d_internal_param_layout(
          (_owner != D_SYNTAX_NONE)                       &&
          (_b->out->items[_owner].kind == D_SYNTAX_ITEM_FN_DECL) )
     {
-        for (uint32_t k = _first_item;
-             k < (uint32_t)_b->out->count;
-             ++k)
+        for (uint32_t k = _first_item; k < (uint32_t)_b->out->count; ++k)
         {
             _b->out->items[k].flags |= D_SYNTAX_ITEM_FLAG_DETACHED;
         }
@@ -3008,9 +3006,7 @@ d_internal_param_layout(
     // a first parameter on the `(` line: the rest align with it
     if ((lead->flags & D_TOKEN_FLAG_LINE_START) == 0u)
     {
-        for (uint32_t k = _first_item;
-             k < (uint32_t)_b->out->count;
-             ++k)
+        for (uint32_t k = _first_item; k < (uint32_t)_b->out->count; ++k)
         {
             struct dj_syntax_item* const param = &_b->out->items[k];
             const struct dj_token* const start = &_b->tokens[param->first];
@@ -3370,8 +3366,10 @@ d_internal_pp_rebase(
 )
 {
     // each depth, counted past the file's include guard
-    for (uint32_t at = 0u; ( (_b->pp) &&
-                             (at < _b->count) ); ++at)
+    for (uint32_t at = 0u;
+         ( (_b->pp) &&
+           (at < _b->count) );
+         ++at)
     {
         _b->pp[at] = (_b->pp[at] > _b->file_pp)
                    ? (uint8_t)(_b->pp[at] - _b->file_pp)
@@ -3441,8 +3439,10 @@ d_internal_walk_all(
                               D_INTERNAL_MODE_FILE);
 
     // walk each scope a group opens, while the walk holds
-    for (uint32_t at = 0u; ( (ok) &&
-                             (at < _b->count) ); ++at)
+    for (uint32_t at = 0u;
+         ( (ok) &&
+           (at < _b->count) );
+         ++at)
     {
         // a matched opener that opens a scope
         if ( (_b->mode[at] != D_INTERNAL_MODE_NONE)    &&

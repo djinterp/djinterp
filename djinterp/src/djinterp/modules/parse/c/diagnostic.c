@@ -7,7 +7,7 @@
 * path:      /src/djinterp/modules/parse/c/diagnostic.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parse/c/diagnostic.h"  // corresponding header
 // std
@@ -150,8 +150,10 @@ d_internal_parse_diag_lookup(
 )
 {
     // the first fact of the name, if any
-    for (uint32_t i = 0u; ( (_facts) &&
-                            (i < _count) ); ++i)
+    for (uint32_t i = 0u;
+         ( (_facts) &&
+           (i < _count) );
+         ++i)
     {
         const char* const name = (_facts[i].name) ? _facts[i].name : "";
 

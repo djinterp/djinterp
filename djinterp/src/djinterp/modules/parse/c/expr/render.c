@@ -19,7 +19,7 @@
 * path:      /src/djinterp/modules/parse/c/expr/render.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/expr/render.h"  // corresponding header
 
@@ -1195,8 +1195,10 @@ d_internal_render_rows(
     const struct dj_parse_expr_mixfix* m = NULL;
 
     // the list operator whose rows these are
-    for (uint32_t i = 0u; ( (i < _r->sig->op_count) &&
-                            (!m) ); ++i)
+    for (uint32_t i = 0u;
+         ( (i < _r->sig->op_count) &&
+           (!m) );
+         ++i)
     {
         const struct dj_parse_expr_op* op = &_r->sig->ops[i];
 
