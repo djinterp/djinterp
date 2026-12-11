@@ -22,7 +22,7 @@
 * path:      /inc/re_std/cpp/memory/make_unique.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_MAKE_UNIQUE_HPP
@@ -36,12 +36,12 @@
     // std
     #include <cstddef>  // size_t
 
-    #include "re_std/cpp/memory/unique_ptr.hpp"
-    #include "re_std/cpp/type_traits/enable_if.hpp"
-    #include "re_std/cpp/type_traits/is_array.hpp"
-    #include "re_std/cpp/type_traits/is_unbounded_array.hpp"
-    #include "re_std/cpp/type_traits/remove_extent.hpp"
-    #include "re_std/cpp/utility/forward.hpp"
+    #include "./unique_ptr.hpp"
+    #include "../type_traits/enable_if.hpp"
+    #include "../type_traits/is_array.hpp"
+    #include "../type_traits/is_unbounded_array.hpp"
+    #include "../type_traits/remove_extent.hpp"
+    #include "../utility/forward.hpp"
 
 
 namespace re_std

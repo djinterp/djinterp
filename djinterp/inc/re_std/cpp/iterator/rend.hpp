@@ -8,7 +8,7 @@
 * path:      /inc/re_std/cpp/iterator/rend.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_REND_HPP
@@ -23,7 +23,7 @@
     #include <cstddef>
     #include <initializer_list>
 
-    #include "re_std/cpp/iterator/reverse_iterator.hpp"
+    #include "./reverse_iterator.hpp"
 
 
 namespace re_std

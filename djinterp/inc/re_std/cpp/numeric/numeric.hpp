@@ -44,19 +44,19 @@
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
-#include "re_std/cpp/numeric/accumulate.hpp"
-#include "re_std/cpp/numeric/inner_product.hpp"
-#include "re_std/cpp/numeric/partial_sum.hpp"
-#include "re_std/cpp/numeric/adjacent_difference.hpp"
-#include "re_std/cpp/numeric/iota.hpp"
-#include "re_std/cpp/numeric/gcd.hpp"
-#include "re_std/cpp/numeric/lcm.hpp"
-#include "re_std/cpp/numeric/midpoint.hpp"
-#include "re_std/cpp/numeric/reduce.hpp"
-#include "re_std/cpp/numeric/transform_reduce.hpp"
-#include "re_std/cpp/numeric/inclusive_scan.hpp"
-#include "re_std/cpp/numeric/exclusive_scan.hpp"
-#include "re_std/cpp/numeric/transform_inclusive_scan.hpp"
-#include "re_std/cpp/numeric/transform_exclusive_scan.hpp"
+#include "./accumulate.hpp"
+#include "./inner_product.hpp"
+#include "./partial_sum.hpp"
+#include "./adjacent_difference.hpp"
+#include "./iota.hpp"
+#include "./gcd.hpp"
+#include "./lcm.hpp"
+#include "./midpoint.hpp"
+#include "./reduce.hpp"
+#include "./transform_reduce.hpp"
+#include "./inclusive_scan.hpp"
+#include "./exclusive_scan.hpp"
+#include "./transform_inclusive_scan.hpp"
+#include "./transform_exclusive_scan.hpp"
 
 #endif  // RE_STD_NUMERIC_HPP

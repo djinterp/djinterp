@@ -37,7 +37,7 @@
 * path:      /inc/re_std/cpp/iterator/move_iterator.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_MOVE_ITERATOR_HPP
@@ -48,8 +48,8 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "re_std/cpp/iterator/iterator_traits.hpp"
-    #include "re_std/cpp/utility/move.hpp"
+    #include "./iterator_traits.hpp"
+    #include "../utility/move.hpp"
 
 
 namespace re_std

@@ -15,7 +15,7 @@
 * path:      /inc/re_std/cpp/memory/static_pointer_cast.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_STATIC_POINTER_CAST_HPP
@@ -26,8 +26,8 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "re_std/cpp/memory/shared_ptr.hpp"
-    #include "re_std/cpp/utility/move.hpp"
+    #include "./shared_ptr.hpp"
+    #include "../utility/move.hpp"
 
 
 namespace re_std

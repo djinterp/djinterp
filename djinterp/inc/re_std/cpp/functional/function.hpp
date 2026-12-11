@@ -48,7 +48,7 @@
 * path:      /inc/re_std/cpp/functional/function.hpp
 * link(s):   TBA
 * author(s): re_std                                          created: 2026.07.25
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_FUNCTION_HPP
@@ -60,10 +60,10 @@
 #if (RE_STD_LANG_HAS_VARIADIC_TEMPLATES &&  \
      RE_STD_LANG_HAS_RVALUE_REFERENCES)
 
-#include "re_std/cpp/type_traits/type_traits.hpp"
-#include "re_std/cpp/utility/forward.hpp"
-#include "re_std/cpp/functional/invoke.hpp"
-#include "re_std/cpp/functional/bad_function_call.hpp"
+#include "../type_traits/type_traits.hpp"
+#include "../utility/forward.hpp"
+#include "./invoke.hpp"
+#include "./bad_function_call.hpp"
 
 // std
 #include <cstddef>   // std::nullptr_t
@@ -598,7 +598,7 @@ operator!=(std::nullptr_t, const function<Ret(Args...)>& _f) noexcept
     #include <typeinfo>  // std::type_info, for target_type
 #endif
 // re_std
-#include "re_std/cpp/functional/bad_function_call.hpp"
+#include "./bad_function_call.hpp"
 
 namespace re_std
 {

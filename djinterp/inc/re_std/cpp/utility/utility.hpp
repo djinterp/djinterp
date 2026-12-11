@@ -40,20 +40,20 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 // ---- foundational ----
-#include "re_std/cpp/utility/swap.hpp"
-#include "re_std/cpp/utility/move.hpp"
-#include "re_std/cpp/utility/forward.hpp"
-#include "re_std/cpp/utility/declval.hpp"
-#include "re_std/cpp/utility/pair.hpp"
-#include "re_std/cpp/utility/make_pair.hpp"
+#include "./swap.hpp"
+#include "./move.hpp"
+#include "./forward.hpp"
+#include "./declval.hpp"
+#include "./pair.hpp"
+#include "./make_pair.hpp"
 // ---- tail (Phase 9, 2026-05-09) ----
-#include "re_std/cpp/utility/exchange.hpp"
-#include "re_std/cpp/utility/as_const.hpp"
-#include "re_std/cpp/utility/to_underlying.hpp"
-#include "re_std/cpp/utility/integer_sequence.hpp"
-#include "re_std/cpp/utility/intcmp.hpp"
-#include "re_std/cpp/utility/unreachable.hpp"
-#include "re_std/cpp/utility/forward_like.hpp"
-#include "re_std/cpp/utility/in_place_type.hpp"
+#include "./exchange.hpp"
+#include "./as_const.hpp"
+#include "./to_underlying.hpp"
+#include "./integer_sequence.hpp"
+#include "./intcmp.hpp"
+#include "./unreachable.hpp"
+#include "./forward_like.hpp"
+#include "./in_place_type.hpp"
 
 #endif  // RE_STD_UTILITY_HPP

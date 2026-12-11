@@ -18,7 +18,7 @@
 * path:      /inc/re_std/cpp/numeric/partial_sum.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.09
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_NUMERIC_PARTIAL_SUM_HPP
@@ -26,10 +26,10 @@
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
-#include "re_std/cpp/iterator/iterator_traits.hpp"
+#include "../iterator/iterator_traits.hpp"
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-    #include "re_std/cpp/utility/move.hpp"
+    #include "../utility/move.hpp"
 #endif
 
 

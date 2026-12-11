@@ -43,7 +43,7 @@
 * path:      /inc/re_std/cpp/memory/sp_control_block.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_SP_CONTROL_BLOCK_HPP
@@ -67,9 +67,9 @@
         #include <new>
     #endif
 
-    #include "re_std/cpp/memory/allocator_traits.hpp"
-    #include "re_std/cpp/utility/forward.hpp"
-    #include "re_std/cpp/utility/move.hpp"
+    #include "./allocator_traits.hpp"
+    #include "../utility/forward.hpp"
+    #include "../utility/move.hpp"
 
 
 // =============================================================================

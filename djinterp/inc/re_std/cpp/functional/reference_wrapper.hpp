@@ -21,7 +21,7 @@
 * path:      /inc/re_std/cpp/functional/reference_wrapper.hpp
 * link(s):   TBA
 * author(s): re_std                                          created: 2026.05.07
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_REFERENCE_WRAPPER_HPP
@@ -34,14 +34,14 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "re_std/cpp/type_traits/type_traits.hpp"
+#include "../type_traits/type_traits.hpp"
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
 
-#include "re_std/cpp/utility/forward.hpp"
-#include "re_std/cpp/functional/is_reference_wrapper.hpp"
+#include "../utility/forward.hpp"
+#include "./is_reference_wrapper.hpp"
                                     // is_reference_wrapper (+ the fwd decl)
-#include "re_std/cpp/functional/invoke.hpp"            // re_std::invoke - operator() needs it
+#include "./invoke.hpp"            // re_std::invoke - operator() needs it
                                     // DECLARED, not merely defined later
 
 namespace re_std

@@ -25,7 +25,7 @@
 * path:      /inc/re_std/cpp/typeindex/type_index.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.06.05
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_TYPEINDEX_TYPE_INDEX_HPP
@@ -42,7 +42,7 @@
 #include <typeinfo>  // std::type_info
 
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
-#include "re_std/cpp/compare/strong_ordering.hpp"           // strong_ordering (C++20 op<=>)
+#include "../compare/strong_ordering.hpp"           // strong_ordering (C++20 op<=>)
 #endif
 
 

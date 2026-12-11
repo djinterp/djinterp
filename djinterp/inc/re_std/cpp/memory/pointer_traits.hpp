@@ -36,7 +36,7 @@
 * path:      /inc/re_std/cpp/memory/pointer_traits.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.01
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_POINTER_TRAITS_HPP
@@ -46,11 +46,11 @@
 #include <cstddef>  // ptrdiff_t
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
-#include "re_std/cpp/memory/addressof.hpp"
+#include "./addressof.hpp"
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "re_std/cpp/type_traits/void_t.hpp"
+    #include "../type_traits/void_t.hpp"
 
 
 namespace re_std

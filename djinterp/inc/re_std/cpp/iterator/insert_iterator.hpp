@@ -21,7 +21,7 @@
 * path:      /inc/re_std/cpp/iterator/insert_iterator.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_INSERT_ITERATOR_HPP
@@ -35,8 +35,8 @@
     // std
     #include <cstddef>
 
-    #include "re_std/cpp/iterator/output_iterator_tag.hpp"
-    #include "re_std/cpp/utility/move.hpp"
+    #include "./output_iterator_tag.hpp"
+    #include "../utility/move.hpp"
 
 
 namespace re_std

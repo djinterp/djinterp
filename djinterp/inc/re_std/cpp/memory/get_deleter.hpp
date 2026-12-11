@@ -22,7 +22,7 @@
 * path:      /inc/re_std/cpp/memory/get_deleter.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_GET_DELETER_HPP
@@ -36,7 +36,7 @@
     // std
     #include <typeinfo>
 
-    #include "re_std/cpp/memory/shared_ptr.hpp"
+    #include "./shared_ptr.hpp"
 
 
 namespace re_std

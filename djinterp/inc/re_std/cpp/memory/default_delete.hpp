@@ -38,8 +38,8 @@
 #include "../../config.hpp"  // RE_STD_* configuration
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-    #include "re_std/cpp/type_traits/enable_if.hpp"
-    #include "re_std/cpp/type_traits/is_convertible.hpp"
+    #include "../type_traits/enable_if.hpp"
+    #include "../type_traits/is_convertible.hpp"
 #endif
 
 

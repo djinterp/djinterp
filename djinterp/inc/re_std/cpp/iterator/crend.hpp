@@ -8,7 +8,7 @@
 * path:      /inc/re_std/cpp/iterator/crend.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_CREND_HPP
@@ -19,7 +19,7 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "re_std/cpp/iterator/rend.hpp"
+    #include "./rend.hpp"
 
 
 namespace re_std

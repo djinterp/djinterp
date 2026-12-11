@@ -18,7 +18,7 @@
 * path:      /inc/re_std/cpp/memory/make_shared_for_overwrite.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_MAKE_SHARED_FOR_OVERWRITE_HPP
@@ -33,14 +33,14 @@
     #include <cstddef>
     #include <new>
 
-    #include "re_std/cpp/memory/shared_ptr.hpp"
-    #include "re_std/cpp/memory/sp_control_block.hpp"
-    #include "re_std/cpp/memory/make_shared.hpp"                        // for array_extent
-    #include "re_std/cpp/type_traits/enable_if.hpp"
-    #include "re_std/cpp/type_traits/is_array.hpp"
-    #include "re_std/cpp/type_traits/is_bounded_array.hpp"
-    #include "re_std/cpp/type_traits/is_unbounded_array.hpp"
-    #include "re_std/cpp/type_traits/remove_extent.hpp"
+    #include "./shared_ptr.hpp"
+    #include "./sp_control_block.hpp"
+    #include "./make_shared.hpp"                        // for array_extent
+    #include "../type_traits/enable_if.hpp"
+    #include "../type_traits/is_array.hpp"
+    #include "../type_traits/is_bounded_array.hpp"
+    #include "../type_traits/is_unbounded_array.hpp"
+    #include "../type_traits/remove_extent.hpp"
 
 
 namespace re_std

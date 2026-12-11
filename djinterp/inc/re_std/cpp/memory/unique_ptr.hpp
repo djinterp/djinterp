@@ -53,7 +53,7 @@
 * path:      /inc/re_std/cpp/memory/unique_ptr.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_UNIQUE_PTR_HPP
@@ -67,18 +67,18 @@
     // std
     #include <cstddef>  // size_t, ptrdiff_t, nullptr_t
 
-    #include "re_std/cpp/memory/default_delete.hpp"
-    #include "re_std/cpp/type_traits/integral_constant.hpp"
-    #include "re_std/cpp/type_traits/enable_if.hpp"
-    #include "re_std/cpp/type_traits/is_array.hpp"
-    #include "re_std/cpp/type_traits/is_convertible.hpp"
-    #include "re_std/cpp/type_traits/is_reference.hpp"
-    #include "re_std/cpp/type_traits/is_same.hpp"
-    #include "re_std/cpp/type_traits/remove_reference.hpp"
-    #include "re_std/cpp/type_traits/add_lvalue_reference.hpp"
-    #include "re_std/cpp/type_traits/void_t.hpp"
-    #include "re_std/cpp/utility/move.hpp"
-    #include "re_std/cpp/utility/forward.hpp"
+    #include "./default_delete.hpp"
+    #include "../type_traits/integral_constant.hpp"
+    #include "../type_traits/enable_if.hpp"
+    #include "../type_traits/is_array.hpp"
+    #include "../type_traits/is_convertible.hpp"
+    #include "../type_traits/is_reference.hpp"
+    #include "../type_traits/is_same.hpp"
+    #include "../type_traits/remove_reference.hpp"
+    #include "../type_traits/add_lvalue_reference.hpp"
+    #include "../type_traits/void_t.hpp"
+    #include "../utility/move.hpp"
+    #include "../utility/forward.hpp"
 
 
 namespace re_std

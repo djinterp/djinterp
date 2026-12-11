@@ -18,7 +18,7 @@
 * path:      /inc/re_std/cpp/memory/uninitialized_value_construct.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_UNINITIALIZED_VALUE_CONSTRUCT_HPP
@@ -37,9 +37,9 @@
     // std
     #include <new>
 
-    #include "re_std/cpp/memory/addressof.hpp"
-    #include "re_std/cpp/memory/destroy_at.hpp"
-    #include "re_std/cpp/memory/iter_value.hpp"
+    #include "./addressof.hpp"
+    #include "./destroy_at.hpp"
+    #include "./iter_value.hpp"
 
 
 namespace re_std

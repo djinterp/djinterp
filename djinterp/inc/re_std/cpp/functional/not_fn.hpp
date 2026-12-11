@@ -15,7 +15,7 @@
 * path:      /inc/re_std/cpp/functional/not_fn.hpp
 * link(s):   TBA
 * author(s): re_std                                          created: 2026.05.07
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_NOT_FN_HPP
@@ -27,9 +27,9 @@
 #if (RE_STD_LANG_HAS_VARIADIC_TEMPLATES &&  \
      RE_STD_LANG_HAS_RVALUE_REFERENCES)
 
-#include "re_std/cpp/type_traits/type_traits.hpp"
-#include "re_std/cpp/utility/forward.hpp"
-#include "re_std/cpp/functional/invoke.hpp"
+#include "../type_traits/type_traits.hpp"
+#include "../utility/forward.hpp"
+#include "./invoke.hpp"
 
 namespace re_std
 {

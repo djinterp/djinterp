@@ -14,7 +14,7 @@
 * path:      /inc/re_std/cpp/functional/is_bind_expression.hpp
 * link(s):   TBA
 * author(s): re_std                                          created: 2026.05.07
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_IS_BIND_EXPRESSION_HPP
@@ -27,7 +27,7 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "re_std/cpp/type_traits/type_traits.hpp"
+#include "../type_traits/type_traits.hpp"
 
 
 namespace re_std

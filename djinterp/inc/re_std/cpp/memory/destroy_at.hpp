@@ -16,7 +16,7 @@
 * path:      /inc/re_std/cpp/memory/destroy_at.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.01
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_DESTROY_AT_HPP
@@ -27,9 +27,9 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "re_std/cpp/memory/addressof.hpp"
-    #include "re_std/cpp/type_traits/is_array.hpp"
-    #include "re_std/cpp/type_traits/enable_if.hpp"
+    #include "./addressof.hpp"
+    #include "../type_traits/is_array.hpp"
+    #include "../type_traits/enable_if.hpp"
 
 
 namespace re_std

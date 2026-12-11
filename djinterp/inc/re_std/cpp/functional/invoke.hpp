@@ -29,7 +29,7 @@
 * path:      /inc/re_std/cpp/functional/invoke.hpp
 * link(s):   TBA
 * author(s): re_std                                          created: 2026.05.07
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_INVOKE_HPP
@@ -41,15 +41,15 @@
 #if (RE_STD_LANG_HAS_VARIADIC_TEMPLATES &&  \
      RE_STD_LANG_HAS_RVALUE_REFERENCES)
 
-#include "re_std/cpp/type_traits/type_traits.hpp"
-#include "re_std/cpp/utility/forward.hpp"
+#include "../type_traits/type_traits.hpp"
+#include "../utility/forward.hpp"
 // reference_wrapper.hpp includes this header at its tail. Including it
 // here closes the cycle, but it is safe because of the include guards:
 // whichever header the user opens first defines its types before the
 // other one's body is parsed. We need the full definition of
 // `is_reference_wrapper` (a forward declaration is not enough for the
 // `::value` access in bullets 2 and 5).
-#include "re_std/cpp/functional/is_reference_wrapper.hpp"
+#include "./is_reference_wrapper.hpp"
 
 namespace re_std
 {

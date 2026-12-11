@@ -24,7 +24,7 @@
 * path:      /inc/re_std/cpp/memory/construct_at.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.01
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_CONSTRUCT_AT_HPP
@@ -41,7 +41,7 @@
     #else
 
         #include <new>
-        #include "re_std/cpp/utility/forward.hpp"
+        #include "../utility/forward.hpp"
 
 namespace re_std
 {

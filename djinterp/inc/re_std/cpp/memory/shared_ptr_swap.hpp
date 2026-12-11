@@ -9,7 +9,7 @@
 * path:      /inc/re_std/cpp/memory/shared_ptr_swap.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_SHARED_PTR_SWAP_HPP
@@ -20,7 +20,7 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "re_std/cpp/memory/shared_ptr.hpp"
+    #include "./shared_ptr.hpp"
 
 
 namespace re_std

@@ -14,7 +14,7 @@
 * path:      /inc/re_std/cpp/span/as_bytes.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.06.04
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_SPAN_AS_BYTES_HPP
@@ -28,8 +28,8 @@
 // std
 #include <cstddef>  // size_t, byte
 
-#include "re_std/cpp/span/dynamic_extent.hpp"
-#include "re_std/cpp/span/span.hpp"
+#include "./dynamic_extent.hpp"
+#include "./span.hpp"
 
 
 namespace re_std

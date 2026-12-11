@@ -54,7 +54,7 @@
 * path:      /inc/re_std/cpp/memory/allocator_traits.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.01
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_ALLOCATOR_TRAITS_HPP
@@ -66,18 +66,18 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     #include <cstddef>  // size_t
-    #include "re_std/cpp/memory/pointer_traits.hpp"
-    #include "re_std/cpp/memory/destroy_at.hpp"
-    #include "re_std/cpp/type_traits/integral_constant.hpp"
-    #include "re_std/cpp/type_traits/void_t.hpp"
-    #include "re_std/cpp/type_traits/enable_if.hpp"
-    #include "re_std/cpp/type_traits/is_empty.hpp"
-    #include "re_std/cpp/type_traits/make_unsigned.hpp"
-    #include "re_std/cpp/utility/declval.hpp"
-    #include "re_std/cpp/utility/forward.hpp"
+    #include "./pointer_traits.hpp"
+    #include "./destroy_at.hpp"
+    #include "../type_traits/integral_constant.hpp"
+    #include "../type_traits/void_t.hpp"
+    #include "../type_traits/enable_if.hpp"
+    #include "../type_traits/is_empty.hpp"
+    #include "../type_traits/make_unsigned.hpp"
+    #include "../utility/declval.hpp"
+    #include "../utility/forward.hpp"
 
     #if RE_STD_LANG_IS_CPP20_OR_HIGHER
-        #include "re_std/cpp/memory/construct_at.hpp"
+        #include "./construct_at.hpp"
     #elif RE_STD_HAS_HEADER_NEW
         // std
         #include <new>  // placement new

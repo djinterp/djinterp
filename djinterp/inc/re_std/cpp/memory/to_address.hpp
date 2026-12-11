@@ -27,7 +27,7 @@
 * path:      /inc/re_std/cpp/memory/to_address.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_TO_ADDRESS_HPP
@@ -38,8 +38,8 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "re_std/cpp/memory/pointer_traits.hpp"
-    #include "re_std/cpp/type_traits/is_function.hpp"
+    #include "./pointer_traits.hpp"
+    #include "../type_traits/is_function.hpp"
 
 
 namespace re_std

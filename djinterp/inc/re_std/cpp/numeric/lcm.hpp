@@ -16,7 +16,7 @@
 * path:      /inc/re_std/cpp/numeric/lcm.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.09
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_NUMERIC_LCM_HPP
@@ -30,7 +30,7 @@
     // std
     #include <type_traits>
 
-    #include "re_std/cpp/numeric/gcd.hpp"
+    #include "./gcd.hpp"
 
 
 namespace re_std

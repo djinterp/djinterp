@@ -10,7 +10,7 @@
 * path:      /inc/re_std/cpp/iterator/forward_iterator_tag.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_FORWARD_ITERATOR_TAG_HPP
@@ -18,7 +18,7 @@
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
-#include "re_std/cpp/iterator/input_iterator_tag.hpp"
+#include "./input_iterator_tag.hpp"
 
 
 namespace re_std

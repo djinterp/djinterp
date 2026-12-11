@@ -60,16 +60,16 @@
 #include <iterator>      // for std::*_iterator_tag (translation source)
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
-#include "re_std/cpp/iterator/input_iterator_tag.hpp"
-#include "re_std/cpp/iterator/output_iterator_tag.hpp"
-#include "re_std/cpp/iterator/forward_iterator_tag.hpp"
-#include "re_std/cpp/iterator/bidirectional_iterator_tag.hpp"
-#include "re_std/cpp/iterator/random_access_iterator_tag.hpp"
+#include "./input_iterator_tag.hpp"
+#include "./output_iterator_tag.hpp"
+#include "./forward_iterator_tag.hpp"
+#include "./bidirectional_iterator_tag.hpp"
+#include "./random_access_iterator_tag.hpp"
 #include "../type_traits/enable_if.hpp"   // enable_if (translation)
 #include "../type_traits/is_base_of.hpp"  // is_base_of (translation)
 
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
-    #include "re_std/cpp/iterator/contiguous_iterator_tag.hpp"
+    #include "./contiguous_iterator_tag.hpp"
 #endif
 
 

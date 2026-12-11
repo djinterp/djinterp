@@ -31,7 +31,7 @@
 * path:      /inc/re_std/cpp/memory/shared_ptr.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_SHARED_PTR_HPP
@@ -50,14 +50,14 @@
         #include <typeinfo>
     #endif
 
-    #include "re_std/cpp/memory/sp_control_block.hpp"
-    #include "re_std/cpp/memory/allocator_traits.hpp"
-    #include "re_std/cpp/memory/default_delete.hpp"
-    #include "re_std/cpp/memory/unique_ptr.hpp"
-    #include "re_std/cpp/type_traits/enable_if.hpp"
-    #include "re_std/cpp/type_traits/is_array.hpp"
-    #include "re_std/cpp/type_traits/is_convertible.hpp"
-    #include "re_std/cpp/utility/move.hpp"
+    #include "./sp_control_block.hpp"
+    #include "./allocator_traits.hpp"
+    #include "./default_delete.hpp"
+    #include "./unique_ptr.hpp"
+    #include "../type_traits/enable_if.hpp"
+    #include "../type_traits/is_array.hpp"
+    #include "../type_traits/is_convertible.hpp"
+    #include "../utility/move.hpp"
 
 
 namespace re_std

@@ -20,7 +20,7 @@
 * path:      /inc/re_std/cpp/numeric/accumulate.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.09
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_NUMERIC_ACCUMULATE_HPP
@@ -30,7 +30,7 @@
 #include "../../config.hpp"  // RE_STD_* configuration
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-    #include "re_std/cpp/utility/move.hpp"
+    #include "../utility/move.hpp"
 #endif
 
 

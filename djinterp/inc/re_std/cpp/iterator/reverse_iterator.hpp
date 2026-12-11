@@ -45,7 +45,7 @@
 * path:      /inc/re_std/cpp/iterator/reverse_iterator.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_REVERSE_ITERATOR_HPP
@@ -53,7 +53,7 @@
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
-#include "re_std/cpp/iterator/iterator_traits.hpp"
+#include "./iterator_traits.hpp"
 
 
 namespace re_std

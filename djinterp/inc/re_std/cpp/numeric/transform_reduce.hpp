@@ -21,7 +21,7 @@
 * path:      /inc/re_std/cpp/numeric/transform_reduce.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.09
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_NUMERIC_TRANSFORM_REDUCE_HPP
@@ -32,7 +32,7 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "re_std/cpp/utility/move.hpp"
+    #include "../utility/move.hpp"
 
 
 namespace re_std

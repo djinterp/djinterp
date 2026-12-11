@@ -16,7 +16,7 @@
 * path:      /inc/re_std/cpp/memory/weak_ptr.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_WEAK_PTR_HPP
@@ -27,10 +27,10 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "re_std/cpp/memory/shared_ptr.hpp"
-    #include "re_std/cpp/memory/bad_weak_ptr.hpp"
-    #include "re_std/cpp/type_traits/enable_if.hpp"
-    #include "re_std/cpp/type_traits/is_convertible.hpp"
+    #include "./shared_ptr.hpp"
+    #include "./bad_weak_ptr.hpp"
+    #include "../type_traits/enable_if.hpp"
+    #include "../type_traits/is_convertible.hpp"
 
 
 namespace re_std
