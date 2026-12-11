@@ -21,7 +21,7 @@
 * path:      /inc/re_std/cpp/cstddef/nullptr_t.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_CSTDDEF_NULLPTR_T_HPP
@@ -36,7 +36,7 @@
 // std
 //   permitted: fundamental types only.
 // std
-#include <cstddef>
+#include <cstddef>  // nullptr_t
 
 namespace re_std
 {

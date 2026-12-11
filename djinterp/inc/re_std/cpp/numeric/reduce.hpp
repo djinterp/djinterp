@@ -35,8 +35,8 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "../iterator/iterator_traits.hpp"
-    #include "../utility/move.hpp"
+    #include "../iterator/iterator_traits.hpp"  // iterator_traits
+    #include "../utility/move.hpp"              // move
 
 
 namespace re_std

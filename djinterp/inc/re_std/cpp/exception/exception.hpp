@@ -27,7 +27,7 @@
 #if RE_STD_HAS_EXCEPTIONS
 
     // std
-    #include <exception>
+    #include <exception>  // exception
 
 
 namespace re_std

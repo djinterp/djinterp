@@ -16,7 +16,7 @@
 * path:      /inc/re_std/cpp/type_traits/remove_extent.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -32,7 +32,7 @@ TABLE OF CONTENTS
 #define RE_STD_TYPE_TRAITS_REMOVE_EXTENT_HPP 1
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 

@@ -35,7 +35,7 @@
 * path:      /inc/re_std/cpp/compare/common_comparison_category.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.17
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -59,12 +59,12 @@ TABLE OF CONTENTS
       RE_STD_LANG_HAS_VARIADIC_TEMPLATES )
 
 // re_std
-#include "./partial_ordering.hpp"
-#include "./weak_ordering.hpp"
-#include "./strong_ordering.hpp"
-#include "../type_traits/integral_constant.hpp"
-#include "../type_traits/conditional.hpp"
-#include "../type_traits/is_same.hpp"
+#include "./partial_ordering.hpp"                // partial_ordering, internal
+#include "./weak_ordering.hpp"                   // weak_ordering, internal
+#include "./strong_ordering.hpp"                 // strong_ordering, internal
+#include "../type_traits/integral_constant.hpp"  // integral_constant
+#include "../type_traits/conditional.hpp"        // conditional
+#include "../type_traits/is_same.hpp"            // is_same
 
 namespace re_std
 {

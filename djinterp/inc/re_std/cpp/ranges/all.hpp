@@ -25,7 +25,7 @@
 * path:      /inc/re_std/cpp/ranges/all.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -47,11 +47,12 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "./view.hpp"
-#include "./ref_view.hpp"
-#include "./owning_view.hpp"
-#include "./range_adaptor_closure.hpp"
+#include "../type_traits/type_traits.hpp"  // remove_reference,
+                                           // is_lvalue_reference, decay
+#include "./view.hpp"                      // view
+#include "./ref_view.hpp"                  // ref_view
+#include "./owning_view.hpp"               // owning_view
+#include "./range_adaptor_closure.hpp"     // range_adaptor_closure
 
 
 namespace re_std

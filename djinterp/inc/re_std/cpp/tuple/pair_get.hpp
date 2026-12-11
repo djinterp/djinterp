@@ -31,7 +31,7 @@
 * path:      /inc/re_std/cpp/tuple/pair_get.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.17
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -56,11 +56,11 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 // re_std
-#include "../utility/pair.hpp"
-#include "../type_traits/enable_if.hpp"
-#include "../type_traits/is_same.hpp"
+#include "../utility/pair.hpp"           // pair
+#include "../type_traits/enable_if.hpp"  // enable_if
+#include "../type_traits/is_same.hpp"    // is_same
 
 namespace re_std
 {

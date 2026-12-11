@@ -35,7 +35,7 @@ TABLE OF CONTENTS
       RE_STD_LANG_HAS_RVALUE_REFERENCES )
 
 // re_std
-#include "./tuple.hpp"
+#include "./tuple.hpp"  // tuple, swap
 
 namespace re_std
 {

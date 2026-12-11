@@ -17,7 +17,7 @@
 * path:      /inc/re_std/cpp/ranges/enable_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -43,8 +43,8 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "../type_traits/type_traits.hpp"
-#include "./view_base.hpp"
+#include "../type_traits/type_traits.hpp"  // integral_constant, remove_cv
+#include "./view_base.hpp"                 // view_base
 
 
 namespace re_std

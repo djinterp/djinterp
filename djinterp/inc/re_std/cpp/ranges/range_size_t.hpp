@@ -15,7 +15,7 @@
 * path:      /inc/re_std/cpp/ranges/range_size_t.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -34,8 +34,8 @@ TABLE OF CONTENTS
 #if ( RE_STD_LANG_HAS_ALIAS_TEMPLATES && \
       RE_STD_LANG_IS_CPP11_OR_HIGHER )
 
-#include "../utility/declval.hpp"
-#include "../iterator/size.hpp"
+#include "../utility/declval.hpp"  // declval
+#include "../iterator/size.hpp"    // size
 
 namespace re_std
 {

@@ -22,7 +22,7 @@
 * path:      /inc/re_std/cpp/type_traits/is_fundamental.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -39,14 +39,14 @@ TABLE OF CONTENTS
 
 // std
 //
-#include <cstddef>
+#include <cstddef>  // nullptr_t
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
-#include "./integral_constant.hpp"
-#include "./is_arithmetic.hpp"
-#include "./is_void.hpp"
-#include "./is_same.hpp"
-#include "./remove_cv.hpp"
+#include "../../config.hpp"         // RE_STD_* configuration
+#include "./integral_constant.hpp"  // integral_constant
+#include "./is_arithmetic.hpp"      // is_arithmetic
+#include "./is_void.hpp"            // is_void
+#include "./is_same.hpp"            // is_same
+#include "./remove_cv.hpp"          // remove_cv
 
 
 namespace re_std

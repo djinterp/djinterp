@@ -31,13 +31,14 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./basic_string_view.hpp"
-#include "./string_view_typedefs.hpp"
+#include "./basic_string_view.hpp"     // basic_string_view
+#include "./string_view_typedefs.hpp"  // string_view, wstring_view,
+                                       // u16string_view, u32string_view
 
 
 // std (fundamental types only)
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 
 namespace re_std
 {

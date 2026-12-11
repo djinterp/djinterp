@@ -12,7 +12,7 @@
 * path:      /inc/re_std/cpp/initializer_list/end.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.05
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_INITIALIZER_LIST_END_HPP
@@ -24,7 +24,7 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "initializer_list.hpp"
+#include "initializer_list.hpp"  // initializer_list
 
 
 namespace re_std

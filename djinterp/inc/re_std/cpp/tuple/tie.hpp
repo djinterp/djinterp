@@ -23,7 +23,7 @@
 * path:      /inc/re_std/cpp/tuple/tie.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -43,7 +43,7 @@ TABLE OF CONTENTS
       RE_STD_LANG_HAS_RVALUE_REFERENCES )
 
 // re_std
-#include "./tuple.hpp"
+#include "./tuple.hpp"  // tuple
 
 namespace re_std
 {

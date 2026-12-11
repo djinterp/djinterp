@@ -20,7 +20,7 @@
 * path:      /inc/re_std/cpp/concepts/constructible_from.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_CONCEPTS_CONSTRUCTIBLE_FROM_HPP
@@ -32,8 +32,8 @@
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
 // re_std
-#include "../type_traits/type_traits.hpp"
-#include "destructible.hpp"
+#include "../type_traits/type_traits.hpp"  // is_constructible
+#include "destructible.hpp"                // destructible
 
 
 namespace re_std

@@ -35,10 +35,10 @@
 
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../compare/compare"
-#include "./optional.hpp"
-#include "./nullopt.hpp"
+#include "../type_traits/type_traits.hpp"  // type_traits
+#include "../compare/compare"              // compare
+#include "./optional.hpp"                  // optional
+#include "./nullopt.hpp"                   // nullopt_t
 
 
 namespace re_std

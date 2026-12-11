@@ -43,8 +43,8 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "./shared_ptr.hpp"
-    #include "./weak_ptr.hpp"
+    #include "./shared_ptr.hpp"  // shared_ptr
+    #include "./weak_ptr.hpp"    // weak_ptr
 
 
 namespace re_std

@@ -21,7 +21,7 @@
 * path:      /inc/re_std/cpp/utility/to_underlying.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.05.02
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_TO_UNDERLYING_HPP
@@ -32,7 +32,8 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/underlying_type.hpp"
+#include "../type_traits/underlying_type.hpp"  // underlying_type,
+                                               // RE_STD_HAS_UNDERLYING_TYPE
 
 #if RE_STD_HAS_UNDERLYING_TYPE
 

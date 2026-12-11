@@ -59,10 +59,10 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./duration.hpp"
-#include "./duration_typedefs.hpp"
-#include "../ratio/ratio.hpp"
-#include "../ratio/ratio_typedefs.hpp"
+#include "./duration.hpp"               // duration, rep
+#include "./duration_typedefs.hpp"      // hours, minutes, seconds, milliseconds
+#include "../ratio/ratio.hpp"           // ratio
+#include "../ratio/ratio_typedefs.hpp"  // milli, micro, nano
 
 
 namespace re_std

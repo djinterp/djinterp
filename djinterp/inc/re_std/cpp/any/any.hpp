@@ -99,17 +99,17 @@ RE_STD_LONG_LONG_DIAG_PUSH
 
 #if RE_STD_HAS_HEADER_NEW
     // std
-    #include <new>
+    #include <new>  // placement new
 #endif
 
 #if RE_STD_HAS_HEADER_UTILITY
     // std
-    #include <utility>
+    #include <utility>  // swap
 #endif
 
 #if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
     // std
-    #include <initializer_list>
+    #include <initializer_list>  // initializer_list
 #endif
 
 // re_std - re_std's own traits, never std's: the names below are declared

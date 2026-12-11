@@ -52,8 +52,8 @@
 #define RE_STD_ITERATOR_REVERSE_ITERATOR_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
-#include "./iterator_traits.hpp"
+#include "../../config.hpp"       // RE_STD_* configuration
+#include "./iterator_traits.hpp"  // iterator_traits
 
 
 namespace re_std

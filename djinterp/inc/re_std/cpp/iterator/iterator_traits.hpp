@@ -56,20 +56,20 @@
 #define RE_STD_ITERATOR_TRAITS_HPP 1
 
 // std
-#include <cstddef>
+#include <cstddef>       // ptrdiff_t
 #include <iterator>      // for std::*_iterator_tag (translation source)
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
-#include "./input_iterator_tag.hpp"
-#include "./output_iterator_tag.hpp"
-#include "./forward_iterator_tag.hpp"
-#include "./bidirectional_iterator_tag.hpp"
-#include "./random_access_iterator_tag.hpp"
-#include "../type_traits/enable_if.hpp"   // enable_if (translation)
-#include "../type_traits/is_base_of.hpp"  // is_base_of (translation)
+#include "../../config.hpp"                  // RE_STD_* configuration
+#include "./input_iterator_tag.hpp"          // input_iterator_tag
+#include "./output_iterator_tag.hpp"         // output_iterator_tag
+#include "./forward_iterator_tag.hpp"        // forward_iterator_tag
+#include "./bidirectional_iterator_tag.hpp"  // bidirectional_iterator_tag
+#include "./random_access_iterator_tag.hpp"  // random_access_iterator_tag
+#include "../type_traits/enable_if.hpp"      // enable_if (translation)
+#include "../type_traits/is_base_of.hpp"     // is_base_of (translation)
 
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
-    #include "./contiguous_iterator_tag.hpp"
+    #include "./contiguous_iterator_tag.hpp"  // contiguous_iterator_tag
 #endif
 
 

@@ -27,7 +27,7 @@
 * path:      /inc/re_std/cpp/chrono/duration_cast.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_CHRONO_DURATION_CAST_HPP
@@ -39,12 +39,12 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./duration.hpp"
-#include "./duration_cast_impl.hpp"
-#include "../ratio/ratio_divide.hpp"
-#include "../type_traits/common_type.hpp"
-#include "../type_traits/enable_if.hpp"
-#include "../cstdint/cstdint.hpp"
+#include "./duration.hpp"                  // duration, period, rep
+#include "./duration_cast_impl.hpp"        // duration_cast_helper
+#include "../ratio/ratio_divide.hpp"       // ratio_divide
+#include "../type_traits/common_type.hpp"  // common_type
+#include "../type_traits/enable_if.hpp"    // enable_if
+#include "../cstdint/cstdint.hpp"          // intmax_t
 
 
 namespace re_std

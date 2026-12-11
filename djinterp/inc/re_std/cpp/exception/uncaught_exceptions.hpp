@@ -27,7 +27,7 @@
 * path:      /inc/re_std/cpp/exception/uncaught_exceptions.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.06.04
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_EXCEPTION_UNCAUGHT_EXCEPTIONS_HPP
@@ -39,7 +39,7 @@
 #if RE_STD_HAS_EXCEPTIONS
 
     // std
-    #include <exception>
+    #include <exception>  // exception
 
 
 namespace re_std

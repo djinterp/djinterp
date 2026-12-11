@@ -47,9 +47,9 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include <cstddef>
-#include "./variant.hpp"
-#include "./variant_npos.hpp"
+#include <cstddef>             // size_t
+#include "./variant.hpp"       // variant
+#include "./variant_npos.hpp"  // variant_npos
 
 
 namespace re_std

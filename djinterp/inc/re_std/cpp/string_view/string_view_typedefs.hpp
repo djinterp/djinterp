@@ -27,7 +27,7 @@
 #include "../../config.hpp"  // RE_STD_* configuration
 
 // re_std
-#include "./basic_string_view.hpp"
+#include "./basic_string_view.hpp"  // basic_string_view
 
 
 namespace re_std

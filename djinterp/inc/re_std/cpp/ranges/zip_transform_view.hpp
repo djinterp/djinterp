@@ -28,7 +28,7 @@
 * path:      /inc/re_std/cpp/ranges/zip_transform_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_RANGES_ZIP_TRANSFORM_VIEW_HPP
@@ -39,12 +39,12 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../utility/utility.hpp"
-#include "../tuple/tuple.hpp"
-#include "../functional/invoke.hpp"
-#include "./view_interface.hpp"
-#include "./zip_view.hpp"
+#include "../type_traits/type_traits.hpp"  // remove_cv, remove_reference
+#include "../utility/utility.hpp"  // index_sequence, operator
+#include "../tuple/tuple.hpp"  // tuple
+#include "../functional/invoke.hpp"  // invoke
+#include "./view_interface.hpp"  // view_interface
+#include "./zip_view.hpp"  // _IterTuple, _SentTuple, zip_ops, _Ops
 
 
 namespace re_std

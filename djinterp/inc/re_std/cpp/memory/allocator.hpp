@@ -63,7 +63,7 @@
 #include <cstddef>  // size_t, ptrdiff_t
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
-#include "./addressof.hpp"
+#include "./addressof.hpp"   // addressof
 
 #if RE_STD_HAS_HEADER_NEW
     // std
@@ -77,8 +77,8 @@
 #endif
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-    #include "../type_traits/integral_constant.hpp"
-    #include "../utility/forward.hpp"
+    #include "../type_traits/integral_constant.hpp"  // integral_constant
+    #include "../utility/forward.hpp"                // forward
 #endif
 
 namespace re_std

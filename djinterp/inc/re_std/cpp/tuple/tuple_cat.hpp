@@ -47,16 +47,16 @@ TABLE OF CONTENTS
       RE_STD_LANG_HAS_RVALUE_REFERENCES )
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 // re_std
-#include "./tuple.hpp"
-#include "../utility/integer_sequence.hpp"
-#include "../utility/make_integer_sequence.hpp"
-#include "./tuple_size.hpp"
-#include "./tuple_element.hpp"
-#include "./tuple_get.hpp"
-#include "../type_traits/decay.hpp"
-#include "../type_traits/remove_reference.hpp"
+#include "./tuple.hpp"                           // tuple
+#include "../utility/integer_sequence.hpp"       // index_sequence
+#include "../utility/make_integer_sequence.hpp"  // make_index_sequence
+#include "./tuple_size.hpp"                      // tuple_size
+#include "./tuple_element.hpp"                   // tuple_element
+#include "./tuple_get.hpp"                       // get
+#include "../type_traits/decay.hpp"              // decay
+#include "../type_traits/remove_reference.hpp"   // remove_reference
 
 namespace re_std
 {

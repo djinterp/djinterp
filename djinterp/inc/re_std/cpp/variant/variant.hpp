@@ -62,22 +62,22 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <initializer_list>
-#include <new>
-#include <utility>          // std::declval, std::move/forward equivalents
+#include <cstddef>           // size_t
+#include <initializer_list>  // initializer_list
+#include <new>               // placement new
+#include <utility>           // std::declval, std::move/forward equivalents
 
-#include "./bad_variant_access.hpp"
-#include "./variant_npos.hpp"
+#include "./bad_variant_access.hpp"  // bad_variant_access
+#include "./variant_npos.hpp"        // variant_npos
 
-#include "../optional/in_place.hpp"
-#include "../utility/in_place_type.hpp"    // in_place_type_t
-#include "../utility/in_place_index.hpp"   // in_place_index_t
-#include "../type_traits/enable_if.hpp"
-#include "../type_traits/is_same.hpp"
-#include "../type_traits/is_constructible.hpp"
-#include "../type_traits/is_nothrow_move_constructible.hpp"
-#include "../type_traits/decay.hpp"
+#include "../optional/in_place.hpp"             // in_place
+#include "../utility/in_place_type.hpp"         // in_place_type_t
+#include "../utility/in_place_index.hpp"        // in_place_index_t
+#include "../type_traits/enable_if.hpp"         // enable_if
+#include "../type_traits/is_same.hpp"           // is_same
+#include "../type_traits/is_constructible.hpp"  // is_constructible
+#include "../type_traits/is_nothrow_move_constructible.hpp"  // is_nothrow_move_constructible
+#include "../type_traits/decay.hpp"             // decay, U
 
 
 namespace re_std

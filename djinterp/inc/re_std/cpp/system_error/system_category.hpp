@@ -11,7 +11,7 @@
 * path:      /inc/re_std/cpp/system_error/system_category.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.05
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_SYSTEM_ERROR_SYSTEM_CATEGORY_HPP
@@ -23,7 +23,7 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <system_error>
+#include <system_error>  // system_category
 
 
 namespace re_std

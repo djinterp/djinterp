@@ -40,8 +40,8 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-#include "./expected.hpp"
-#include "./unexpected.hpp"
+#include "./expected.hpp"    // expected
+#include "./unexpected.hpp"  // unexpected
 
 
 namespace re_std

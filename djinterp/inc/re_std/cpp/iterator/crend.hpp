@@ -19,7 +19,7 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "./rend.hpp"
+    #include "./rend.hpp"  // rend
 
 
 namespace re_std

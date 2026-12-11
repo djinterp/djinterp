@@ -33,7 +33,7 @@
 * path:      /inc/re_std/cpp/chrono/is_clock.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_CHRONO_IS_CLOCK_HPP
@@ -45,9 +45,9 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "../type_traits/true_type.hpp"
-#include "../type_traits/false_type.hpp"
-#include "../type_traits/void_t.hpp"
+#include "../type_traits/true_type.hpp"   // true_type
+#include "../type_traits/false_type.hpp"  // false_type
+#include "../type_traits/void_t.hpp"      // void_t
 
 
 namespace re_std

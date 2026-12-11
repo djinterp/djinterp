@@ -20,7 +20,7 @@
 * path:      /inc/re_std/cpp/type_traits/is_convertible.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.27
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -42,12 +42,12 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./integral_constant.hpp"
-#include "./true_type.hpp"
-#include "./false_type.hpp"
-#include "./is_void.hpp"
-#include "./void_t.hpp"
-#include "../utility/declval.hpp"
+#include "./integral_constant.hpp"  // integral_constant
+#include "./true_type.hpp"          // true_type
+#include "./false_type.hpp"         // false_type
+#include "./is_void.hpp"            // is_void
+#include "./void_t.hpp"             // void_t
+#include "../utility/declval.hpp"   // declval
 
 
 namespace re_std

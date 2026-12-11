@@ -20,7 +20,7 @@
 * path:      /inc/re_std/cpp/memory/align.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_ALIGN_HPP
@@ -29,7 +29,7 @@
 // std
 #include <cstddef>                 // size_t
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
+#include "../../config.hpp"        // RE_STD_* configuration
 #include "../cstdint/cstdint.hpp"  // uintptr_t, and INTPTR_MAX when it exists
 
 

@@ -42,10 +42,10 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 // re_std
-#include "./array.hpp"
-#include "../tuple/tuple_element.hpp"
+#include "./array.hpp"                 // array
+#include "../tuple/tuple_element.hpp"  // tuple_element
 
 
 namespace re_std

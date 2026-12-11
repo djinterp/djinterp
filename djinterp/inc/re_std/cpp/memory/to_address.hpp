@@ -38,8 +38,8 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "./pointer_traits.hpp"
-    #include "../type_traits/is_function.hpp"
+    #include "./pointer_traits.hpp"            // pointer_traits
+    #include "../type_traits/is_function.hpp"  // is_function
 
 
 namespace re_std

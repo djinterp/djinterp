@@ -37,7 +37,7 @@
 * path:      /inc/re_std/cpp/compare/partial_ordering.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.17
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -56,7 +56,7 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./literal_zero_helper.hpp"
+#include "./literal_zero_helper.hpp"  // literal_zero_helper
 
 
 namespace re_std

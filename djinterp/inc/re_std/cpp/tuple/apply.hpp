@@ -32,7 +32,7 @@
 * path:      /inc/re_std/cpp/tuple/apply.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -52,16 +52,16 @@ TABLE OF CONTENTS
       RE_STD_LANG_HAS_RVALUE_REFERENCES )
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 // re_std
-#include "./tuple.hpp"
-#include "./tuple_size.hpp"
-#include "./tuple_get.hpp"
-#include "../type_traits/remove_reference.hpp"
-#include "../utility/forward.hpp"
-#include "../utility/integer_sequence.hpp"
-#include "../utility/make_integer_sequence.hpp"
-#include "../functional/invoke.hpp"
+#include "./tuple.hpp"                           // tuple
+#include "./tuple_size.hpp"                      // tuple_size
+#include "./tuple_get.hpp"                       // get
+#include "../type_traits/remove_reference.hpp"   // remove_reference
+#include "../utility/forward.hpp"                // forward
+#include "../utility/integer_sequence.hpp"       // index_sequence
+#include "../utility/make_integer_sequence.hpp"  // make_index_sequence
+#include "../functional/invoke.hpp"              // invoke
 
 namespace re_std
 {

@@ -13,7 +13,7 @@
 * path:      /inc/re_std/cpp/any/bad_any_cast.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.10
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -38,10 +38,10 @@ TABLE OF CONTENTS
 
 #if RE_STD_HAS_RTTI
     // std
-    #include <typeinfo>
+    #include <typeinfo>  // bad_cast
 #elif RE_STD_HAS_EXCEPTIONS
     // std
-    #include <exception>
+    #include <exception>  // exception
 #endif
 
 namespace re_std

@@ -42,9 +42,9 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include <cstddef>
-#include "./variant.hpp"
-#include "./bad_variant_access.hpp"
+#include <cstddef>                   // size_t
+#include "./variant.hpp"             // variant, va_type_at, T, index_of
+#include "./bad_variant_access.hpp"  // bad_variant_access
 
 
 namespace re_std

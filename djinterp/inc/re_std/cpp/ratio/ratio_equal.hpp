@@ -43,10 +43,10 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./ratio.hpp"
-#include "../type_traits/integral_constant.hpp"
-#include "../type_traits/true_type.hpp"
-#include "../type_traits/false_type.hpp"
+#include "./ratio.hpp"                           // ratio
+#include "../type_traits/integral_constant.hpp"  // integral_constant
+#include "../type_traits/true_type.hpp"          // true_type
+#include "../type_traits/false_type.hpp"         // false_type
 
 
 namespace re_std

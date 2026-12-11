@@ -46,11 +46,11 @@
 #include <cstddef>  // ptrdiff_t
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
-#include "./addressof.hpp"
+#include "./addressof.hpp"   // addressof
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "../type_traits/void_t.hpp"
+    #include "../type_traits/void_t.hpp"  // void_t
 
 
 namespace re_std

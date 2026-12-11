@@ -12,7 +12,7 @@
 * path:      /inc/re_std/cpp/stdexception/out_of_range.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.06.04
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_STDEXCEPTION_OUT_OF_RANGE_HPP
@@ -20,12 +20,12 @@
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
-#include "logic_error.hpp"
+#include "logic_error.hpp"   // logic_error
 
 #if RE_STD_HAS_EXCEPTIONS
 
     // std
-    #include <stdexcept>
+    #include <stdexcept>  // out_of_range, logic_error
 
 
 namespace re_std

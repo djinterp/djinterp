@@ -71,7 +71,7 @@
 * path:      /inc/re_std/cpp/type_traits/invoke_result.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.29
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_TYPE_TRAITS_INVOKE_RESULT_HPP
@@ -83,23 +83,23 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./true_type.hpp"
-#include "./false_type.hpp"
-#include "./integral_constant.hpp"
-#include "./enable_if.hpp"
-#include "./void_t.hpp"
-#include "./is_same.hpp"
-#include "./is_base_of.hpp"
+#include "./true_type.hpp"          // true_type
+#include "./false_type.hpp"         // false_type
+#include "./integral_constant.hpp"  // integral_constant
+#include "./enable_if.hpp"          // enable_if
+#include "./void_t.hpp"             // void_t
+#include "./is_same.hpp"            // is_same
+#include "./is_base_of.hpp"         // is_base_of
 // forms 1b / 3b: reference_wrapper is neither the object nor a pointer.
 // is_reference_wrapper lives in its own header precisely so traits like
 // this one can dispatch on it without pulling in reference_wrapper's
 // definition - see functional/is_reference_wrapper.hpp.
-#include "../functional/is_reference_wrapper.hpp"
-#include "./is_member_pointer.hpp"
-#include "./is_member_function_pointer.hpp"
-#include "./is_member_object_pointer.hpp"
-#include "./decay.hpp"
-#include "../utility/declval.hpp"
+#include "../functional/is_reference_wrapper.hpp"  // is_reference_wrapper
+#include "./is_member_pointer.hpp"                 // is_member_pointer
+#include "./is_member_function_pointer.hpp"        // is_member_function_pointer
+#include "./is_member_object_pointer.hpp"          // is_member_object_pointer
+#include "./decay.hpp"                             // decay
+#include "../utility/declval.hpp"                  // declval
 
 namespace re_std
 {

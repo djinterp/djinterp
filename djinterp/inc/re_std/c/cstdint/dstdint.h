@@ -61,7 +61,7 @@
 * path:      /inc/re_std/c/cstdint/dstdint.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -144,11 +144,11 @@ TABLE OF CONTENTS
 
 // re_std
 #include "../../config.h"  // RE_STD_CFG_ISO_STRICT, RE_STD_HAS_HEADER_STDINT,
-                        // RE_STD_HAS_HEADER_INTTYPES, RE_STD_HAS_LONG_LONG,
-                        // RE_STD_LANG_*, RE_STD_COMPILER_*,
-                        // RE_STD_POINTER_BITS,
-                        // RE_STD_INTERNAL_CFG_IS_LITERAL,
-                        // RE_STD_INTERNAL_HEADER_INTTYPES_STATED
+                           // RE_STD_HAS_HEADER_INTTYPES, RE_STD_HAS_LONG_LONG,
+                           // RE_STD_LANG_*, RE_STD_COMPILER_*,
+                           // RE_STD_POINTER_BITS,
+                           // RE_STD_INTERNAL_CFG_IS_LITERAL,
+                           // RE_STD_INTERNAL_HEADER_INTTYPES_STATED
 
 
 //==============================================================================

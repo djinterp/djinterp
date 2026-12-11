@@ -28,7 +28,7 @@
       RE_STD_HAS_EXCEPTIONS )
 
     // std
-    #include <exception>
+    #include <exception>  // exception_ptr, current_exception, rethrow_exception
 
 namespace re_std
 {

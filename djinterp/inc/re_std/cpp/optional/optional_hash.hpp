@@ -31,9 +31,9 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../functional/hash.hpp"
-#include "./optional.hpp"
+#include "../type_traits/type_traits.hpp"  // remove_const
+#include "../functional/hash.hpp"          // hash
+#include "./optional.hpp"                  // optional
 
 
 namespace re_std

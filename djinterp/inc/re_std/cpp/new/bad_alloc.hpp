@@ -20,7 +20,7 @@
 * path:      /inc/re_std/cpp/new/bad_alloc.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.20
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -34,7 +34,7 @@ TABLE OF CONTENTS
 #define RE_STD_NEW_BAD_ALLOC_HPP 1
 
 // std
-#include <new>
+#include <new>  // bad_alloc
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 

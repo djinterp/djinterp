@@ -56,11 +56,14 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../utility/utility.hpp"
-#include "../memory/addressof.hpp"
-#include "./in_place.hpp"
-#include "./nullopt.hpp"
+#include "../type_traits/type_traits.hpp"  // is_trivially_destructible,
+                                           // is_trivially_copyable,
+                                           // is_nothrow_move_constructible,
+                                           // is_nothrow_move_assignable
+#include "../utility/utility.hpp"          // operator
+#include "../memory/addressof.hpp"         // addressof
+#include "./in_place.hpp"                  // in_place_t
+#include "./nullopt.hpp"                   // nullopt
 
 
 namespace re_std

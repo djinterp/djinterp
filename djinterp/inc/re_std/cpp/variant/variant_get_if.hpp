@@ -37,8 +37,8 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include <cstddef>
-#include "./variant.hpp"
+#include <cstddef>        // size_t
+#include "./variant.hpp"  // variant, va_type_at, T, index_of
 
 
 namespace re_std

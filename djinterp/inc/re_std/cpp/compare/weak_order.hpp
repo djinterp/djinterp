@@ -24,7 +24,7 @@
 * path:      /inc/re_std/cpp/compare/weak_order.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.17
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_COMPARE_WEAK_ORDER_HPP
@@ -36,7 +36,7 @@
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
 // re_std
-#include "./weak_ordering.hpp"
+#include "./weak_ordering.hpp"  // weak_ordering
 
 
 namespace re_std

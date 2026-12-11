@@ -26,7 +26,7 @@
 * path:      /inc/re_std/cpp/utility/make_integer_sequence.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.05.02
-*                                                            revised: 2026.10.03
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_MAKE_INTEGER_SEQUENCE_HPP
@@ -38,8 +38,8 @@
 #if RE_STD_LANG_HAS_VARIADIC_TEMPLATES \
     && RE_STD_LANG_HAS_ALIAS_TEMPLATES
 
-#include <cstddef>  // std::size_t
-#include "integer_sequence.hpp"
+#include <cstddef>               // std::size_t
+#include "integer_sequence.hpp"  // integer_sequence
 
 // =============================================================================
 // INTRINSIC DETECTION

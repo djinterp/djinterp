@@ -27,7 +27,7 @@
 * path:      /inc/re_std/cpp/ranges/contiguous_range.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -47,10 +47,10 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../iterator/iterator_traits.hpp"
-#include "./range.hpp"
-#include "./iterator_t.hpp"
+#include "../type_traits/type_traits.hpp"   // false_type, is_base_of
+#include "../iterator/iterator_traits.hpp"  // iterator_traits
+#include "./range.hpp"                      // range
+#include "./iterator_t.hpp"                 // iterator_t
 
 
 namespace re_std

@@ -13,7 +13,7 @@
 * path:      /inc/re_std/cpp/iterator/empty.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_EMPTY_HPP
@@ -25,8 +25,8 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // std
-    #include <cstddef>
-    #include <initializer_list>
+    #include <cstddef>           // size_t
+    #include <initializer_list>  // initializer_list
 
 
 namespace re_std

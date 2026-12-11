@@ -46,9 +46,9 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 // re_std
-#include "../type_traits/integral_constant.hpp"
+#include "../type_traits/integral_constant.hpp"  // integral_constant
 
 
 namespace re_std

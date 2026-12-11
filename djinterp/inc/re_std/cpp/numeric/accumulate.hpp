@@ -30,7 +30,7 @@
 #include "../../config.hpp"  // RE_STD_* configuration
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-    #include "../utility/move.hpp"
+    #include "../utility/move.hpp"  // move
 #endif
 
 

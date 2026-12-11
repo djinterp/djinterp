@@ -28,7 +28,7 @@
 * path:      /inc/re_std/cpp/type_traits/is_swappable.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.29
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_TYPE_TRAITS_IS_SWAPPABLE_HPP
@@ -40,8 +40,8 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./is_swappable_with.hpp"
-#include "./add_lvalue_reference.hpp"
+#include "./is_swappable_with.hpp"     // is_swappable_with
+#include "./add_lvalue_reference.hpp"  // add_lvalue_reference
 
 
 namespace re_std

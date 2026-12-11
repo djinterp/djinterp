@@ -40,20 +40,20 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 // ---- foundational ----
-#include "./swap.hpp"
-#include "./move.hpp"
-#include "./forward.hpp"
-#include "./declval.hpp"
-#include "./pair.hpp"
-#include "./make_pair.hpp"
+#include "./swap.hpp"       // swap
+#include "./move.hpp"       // move
+#include "./forward.hpp"    // forward
+#include "./declval.hpp"    // declval
+#include "./pair.hpp"       // pair
+#include "./make_pair.hpp"  // make_pair
 // ---- tail (Phase 9, 2026-05-09) ----
-#include "./exchange.hpp"
-#include "./as_const.hpp"
-#include "./to_underlying.hpp"
-#include "./integer_sequence.hpp"
-#include "./intcmp.hpp"
-#include "./unreachable.hpp"
-#include "./forward_like.hpp"
-#include "./in_place_type.hpp"
+#include "./exchange.hpp"          // exchange
+#include "./as_const.hpp"          // as_const
+#include "./to_underlying.hpp"     // to_underlying
+#include "./integer_sequence.hpp"  // integer_sequence
+#include "./intcmp.hpp"            // intcmp
+#include "./unreachable.hpp"       // unreachable
+#include "./forward_like.hpp"      // forward_like
+#include "./in_place_type.hpp"     // in_place_type
 
 #endif  // RE_STD_UTILITY_HPP

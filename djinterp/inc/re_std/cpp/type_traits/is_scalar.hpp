@@ -24,7 +24,7 @@
 * path:      /inc/re_std/cpp/type_traits/is_scalar.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -40,15 +40,15 @@ TABLE OF CONTENTS
 #define RE_STD_TYPE_TRAITS_IS_SCALAR_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
-#include "./integral_constant.hpp"
-#include "./is_arithmetic.hpp"
-#include "./is_enum.hpp"
-#include "./is_pointer.hpp"
-#include "./is_member_pointer.hpp"
+#include "../../config.hpp"         // RE_STD_* configuration
+#include "./integral_constant.hpp"  // integral_constant
+#include "./is_arithmetic.hpp"      // is_arithmetic
+#include "./is_enum.hpp"            // is_enum
+#include "./is_pointer.hpp"         // is_pointer
+#include "./is_member_pointer.hpp"  // is_member_pointer
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-    #include "./is_null_pointer.hpp"
+    #include "./is_null_pointer.hpp"  // is_null_pointer
 #endif
 
 

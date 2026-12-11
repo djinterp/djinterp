@@ -14,7 +14,7 @@
 * path:      /inc/re_std/cpp/type_traits/is_nothrow_destructible.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -35,12 +35,12 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./integral_constant.hpp"
-#include "./true_type.hpp"
-#include "./false_type.hpp"
-#include "./is_destructible.hpp"
-#include "./is_reference.hpp"
-#include "./remove_all_extents.hpp"
+#include "./integral_constant.hpp"   // integral_constant
+#include "./true_type.hpp"           // true_type
+#include "./false_type.hpp"          // false_type
+#include "./is_destructible.hpp"     // is_destructible
+#include "./is_reference.hpp"        // is_reference
+#include "./remove_all_extents.hpp"  // remove_all_extents
 
 #ifndef RE_STD_HAS_IS_NOTHROW_DESTRUCTIBLE
     #if defined(__has_builtin)

@@ -17,8 +17,8 @@
 #define RE_STD_ITERATOR_FORWARD_ITERATOR_TAG_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
-#include "./input_iterator_tag.hpp"
+#include "../../config.hpp"          // RE_STD_* configuration
+#include "./input_iterator_tag.hpp"  // input_iterator_tag
 
 
 namespace re_std

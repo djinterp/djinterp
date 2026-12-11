@@ -22,7 +22,7 @@
 * path:      /inc/re_std/cpp/chrono/time_point_common_type.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_CHRONO_TIME_POINT_COMMON_TYPE_HPP
@@ -34,9 +34,9 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./time_point.hpp"
-#include "./duration_common_type.hpp"
-#include "../type_traits/common_type.hpp"
+#include "./time_point.hpp"                // time_point
+#include "./duration_common_type.hpp"      // common_type
+#include "../type_traits/common_type.hpp"  // common_type
 
 
 namespace re_std

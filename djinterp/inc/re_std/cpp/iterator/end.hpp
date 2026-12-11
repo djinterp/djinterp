@@ -8,7 +8,7 @@
 * path:      /inc/re_std/cpp/iterator/end.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_END_HPP
@@ -21,7 +21,7 @@
 
     // std
     #include <cstddef>                      // size_t
-    // re_std
+                                            // re_std
     #include "../initializer_list/end.hpp"  // end(initializer_list<E>)
 
 

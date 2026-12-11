@@ -22,7 +22,7 @@
 * path:      /inc/re_std/cpp/expected/bad_expected_access.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.19
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -52,7 +52,7 @@ TABLE OF CONTENTS
 
 #if RE_STD_HAS_EXCEPTIONS
     // std
-    #include <exception>
+    #include <exception>  // exception
 #endif
 
 

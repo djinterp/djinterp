@@ -28,7 +28,7 @@
 * path:      /inc/re_std/cpp/chrono/treat_as_floating_point.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_CHRONO_TREAT_AS_FLOATING_POINT_HPP
@@ -40,7 +40,7 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "../type_traits/is_floating_point.hpp"
+#include "../type_traits/is_floating_point.hpp"  // is_floating_point
 
 
 namespace re_std

@@ -15,7 +15,7 @@
 * path:      /inc/re_std/cpp/limits/numeric_limits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.05
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_LIMITS_NUMERIC_LIMITS_HPP
@@ -24,8 +24,8 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 // re_std
-#include "float_round_style.hpp"
-#include "float_denorm_style.hpp"
+#include "float_round_style.hpp"   // float_round_style
+#include "float_denorm_style.hpp"  // float_denorm_style
 
 
 // ---- value sources -------------------------------------------------------
@@ -36,7 +36,7 @@
     #define RE_STD_CHAR_BIT __CHAR_BIT__
 #else
     // std
-    #include <climits>
+    #include <climits>  // CHAR_BIT
     #define RE_STD_CHAR_BIT CHAR_BIT
 #endif
 
@@ -118,7 +118,7 @@
     #endif
 #else
     // std
-    #include <cfloat>
+    #include <cfloat>  // FLT_MANT_DIG, FLT_MAX, FLT_EPSILON, DBL_MANT_DIG
     #define RE_STD_FLT_MANT_DIG  FLT_MANT_DIG
     #define RE_STD_FLT_DIG  FLT_DIG
     #define RE_STD_FLT_MIN_EXP  FLT_MIN_EXP

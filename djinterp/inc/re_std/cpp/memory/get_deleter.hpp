@@ -34,9 +34,9 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER && RE_STD_HAS_RTTI
 
     // std
-    #include <typeinfo>
+    #include <typeinfo>  // typeid
 
-    #include "./shared_ptr.hpp"
+    #include "./shared_ptr.hpp"  // shared_ptr
 
 
 namespace re_std

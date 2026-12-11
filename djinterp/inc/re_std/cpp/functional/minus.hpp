@@ -18,7 +18,7 @@
 #include "../../config.hpp"  // RE_STD_* configuration
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
-    #include "../utility/forward.hpp"
+    #include "../utility/forward.hpp"  // forward
 #endif
 
 

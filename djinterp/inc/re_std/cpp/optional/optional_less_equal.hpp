@@ -30,9 +30,9 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "./optional.hpp"
-#include "./nullopt.hpp"
+#include "../type_traits/type_traits.hpp"  // type_traits
+#include "./optional.hpp"                  // optional
+#include "./nullopt.hpp"                   // nullopt_t
 
 
 namespace re_std

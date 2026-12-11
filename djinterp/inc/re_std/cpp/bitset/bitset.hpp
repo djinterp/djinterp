@@ -78,15 +78,15 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 #if !RE_STD_HAS_EXCEPTIONS
     #include <cstdlib>  // std::abort, a bad character without exceptions
 #endif
 
 // re_std
-#include "../type_traits/integral_constant.hpp"
-#include "../stdexception/out_of_range.hpp"
-#include "../stdexception/invalid_argument.hpp"
+#include "../type_traits/integral_constant.hpp"  // integral_constant
+#include "../stdexception/out_of_range.hpp"      // out_of_range
+#include "../stdexception/invalid_argument.hpp"  // invalid_argument
 
 
 // RE_STD_INTERNAL_BITSET_THROW

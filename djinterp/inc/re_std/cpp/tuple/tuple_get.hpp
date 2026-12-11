@@ -48,13 +48,13 @@ TABLE OF CONTENTS
       RE_STD_LANG_HAS_RVALUE_REFERENCES )
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 // re_std
-#include "./tuple.hpp"
-#include "./tuple_element.hpp"
-#include "../type_traits/integral_constant.hpp"
-#include "../type_traits/is_same.hpp"
-#include "../type_traits/enable_if.hpp"
+#include "./tuple.hpp"                           // tuple
+#include "./tuple_element.hpp"                   // tuple_element
+#include "../type_traits/integral_constant.hpp"  // integral_constant
+#include "../type_traits/is_same.hpp"            // is_same
+#include "../type_traits/enable_if.hpp"          // enable_if
 
 namespace re_std
 {

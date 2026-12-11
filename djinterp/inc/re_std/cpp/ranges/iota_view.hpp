@@ -38,7 +38,7 @@
 * path:      /inc/re_std/cpp/ranges/iota_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_RANGES_IOTA_VIEW_HPP
@@ -52,10 +52,10 @@
 // std
 #include <cstddef>  // ptrdiff_t
 
-#include "../iterator/iterator_traits.hpp"
-#include "./view_interface.hpp"
-#include "./enable_borrowed_range.hpp"
-#include "./unreachable_sentinel_t.hpp"
+#include "../iterator/iterator_traits.hpp"  // iterator_traits
+#include "./view_interface.hpp"             // view_interface
+#include "./enable_borrowed_range.hpp"      // enable_borrowed_range
+#include "./unreachable_sentinel_t.hpp"     // unreachable_sentinel_t
 
 
 namespace re_std

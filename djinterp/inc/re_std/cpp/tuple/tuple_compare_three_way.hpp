@@ -63,13 +63,13 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 // re_std
-#include "./tuple.hpp"
-#include "./tuple_get.hpp"
-#include "../compare/strong_ordering.hpp"
-#include "../compare/common_comparison_category.hpp"
-#include "../utility/declval.hpp"
+#include "./tuple.hpp"                     // tuple
+#include "./tuple_get.hpp"                 // get
+#include "../compare/strong_ordering.hpp"  // strong_ordering, internal
+#include "../compare/common_comparison_category.hpp"  // common_comparison_category
+#include "../utility/declval.hpp"          // declval
 
 
 namespace re_std

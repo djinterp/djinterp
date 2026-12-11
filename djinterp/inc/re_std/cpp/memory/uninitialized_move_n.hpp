@@ -23,13 +23,13 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER && RE_STD_HAS_HEADER_NEW
 
     // std
-    #include <new>
+    #include <new>  // placement new
 
-    #include "./addressof.hpp"
-    #include "./destroy_at.hpp"
-    #include "./iter_value.hpp"
-    #include "../utility/move.hpp"
-    #include "../utility/pair.hpp"
+    #include "./addressof.hpp"      // addressof
+    #include "./destroy_at.hpp"     // destroy_at
+    #include "./iter_value.hpp"     // iter_value
+    #include "../utility/move.hpp"  // move
+    #include "../utility/pair.hpp"  // pair
 
 
 namespace re_std

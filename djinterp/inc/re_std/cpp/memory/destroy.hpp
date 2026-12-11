@@ -34,8 +34,8 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "./addressof.hpp"
-    #include "./destroy_at.hpp"
+    #include "./addressof.hpp"   // addressof
+    #include "./destroy_at.hpp"  // destroy_at
 
 
 namespace re_std

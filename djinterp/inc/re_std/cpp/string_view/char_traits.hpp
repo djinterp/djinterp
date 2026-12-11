@@ -31,7 +31,7 @@
 * path:      /inc/re_std/cpp/string_view/char_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.04
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -56,7 +56,7 @@ TABLE OF CONTENTS
 
 // std
 // std (fundamental types only)
-#include <cstddef>
+#include <cstddef>  // size_t
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
@@ -404,7 +404,7 @@ struct char_traits<char>
 }  // re_std
 
 // std (fundamental types — wchar_t int_type / WEOF)
-#include <cwchar>
+#include <cwchar>  // wint_t, WEOF
 
 namespace re_std
 {
@@ -444,7 +444,7 @@ struct char_traits<wchar_t>
 // re_std (uint_least16_t / uint_least32_t), at global scope: the header
 // opens namespace re_std itself
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-    #include "../cstdint/cstdint.hpp"
+    #include "../cstdint/cstdint.hpp"  // uint_least16_t, uint_least32_t
 #endif
 
 // opened outside the C++11 gate below: the brace closing it is outside it

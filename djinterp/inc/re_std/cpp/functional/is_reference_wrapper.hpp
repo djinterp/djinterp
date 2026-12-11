@@ -34,7 +34,7 @@
 #define RE_STD_FUNCTIONAL_IS_REFERENCE_WRAPPER_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
+#include "../../config.hpp"               // RE_STD_* configuration
 #include "../type_traits/false_type.hpp"  // false_type
 #include "../type_traits/remove_cv.hpp"   // remove_cv
 #include "../type_traits/true_type.hpp"   // true_type

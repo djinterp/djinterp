@@ -24,8 +24,8 @@
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
 
-#include "../type_traits/type_traits.hpp"
-#include "./unwrap_reference.hpp"
+#include "../type_traits/type_traits.hpp"  // decay
+#include "./unwrap_reference.hpp"          // unwrap_reference
 
 
 namespace re_std

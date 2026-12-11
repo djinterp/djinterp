@@ -52,7 +52,7 @@
 * path:      /inc/re_std/cpp/type_traits/common_reference.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_TYPE_TRAITS_COMMON_REFERENCE_HPP
@@ -65,16 +65,16 @@
     && RE_STD_LANG_HAS_ALIAS_TEMPLATES
 
 // re_std
-#include "./common_type.hpp"
-#include "./basic_common_reference.hpp"
-#include "./decay.hpp"
-#include "./remove_reference.hpp"
-#include "./remove_cv.hpp"
-#include "./is_reference.hpp"
-#include "./is_convertible.hpp"
-#include "./void_t.hpp"
-#include "./enable_if.hpp"
-#include "../utility/declval.hpp"
+#include "./common_type.hpp"             // common_type
+#include "./basic_common_reference.hpp"  // basic_common_reference
+#include "./decay.hpp"                   // U
+#include "./remove_reference.hpp"        // remove_reference
+#include "./remove_cv.hpp"               // remove_cv
+#include "./is_reference.hpp"            // is_reference
+#include "./is_convertible.hpp"          // is_convertible
+#include "./void_t.hpp"                  // void_t
+#include "./enable_if.hpp"               // enable_if
+#include "../utility/declval.hpp"        // declval
 
 namespace re_std
 {

@@ -22,7 +22,7 @@
 * path:      /inc/re_std/cpp/ranges/ref_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -42,13 +42,13 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../iterator/begin.hpp"
-#include "../iterator/end.hpp"
-#include "../iterator/size.hpp"
-#include "../iterator/empty.hpp"
-#include "../iterator/data.hpp"
-#include "./view_interface.hpp"
-#include "./enable_borrowed_range.hpp"
+#include "../iterator/begin.hpp"        // begin
+#include "../iterator/end.hpp"          // end
+#include "../iterator/size.hpp"         // size
+#include "../iterator/empty.hpp"        // empty
+#include "../iterator/data.hpp"         // data
+#include "./view_interface.hpp"         // view_interface
+#include "./enable_borrowed_range.hpp"  // enable_borrowed_range
 
 
 namespace re_std

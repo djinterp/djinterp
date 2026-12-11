@@ -21,7 +21,7 @@
 * path:      /inc/re_std/cpp/cstddef/size_t.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_CSTDDEF_SIZE_T_HPP
@@ -29,7 +29,7 @@
 
 // std
 //   permitted: fundamental types only.
-#include <cstddef>
+#include <cstddef>  // size_t
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 

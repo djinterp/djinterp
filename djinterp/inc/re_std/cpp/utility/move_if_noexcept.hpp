@@ -24,7 +24,7 @@
 * path:      /inc/re_std/cpp/utility/move_if_noexcept.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_MOVE_IF_NOEXCEPT_HPP
@@ -37,8 +37,8 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "../type_traits/type_traits.hpp"   // is_nothrow_move_constructible,
-                                            // is_copy_constructible, conditional
+#include "../type_traits/type_traits.hpp"  // is_nothrow_move_constructible,
+                                           // is_copy_constructible, conditional
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
 

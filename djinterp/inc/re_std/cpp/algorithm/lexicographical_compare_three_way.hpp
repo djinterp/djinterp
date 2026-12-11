@@ -30,7 +30,7 @@
 * path:      /inc/re_std/cpp/algorithm/lexicographical_compare_three_way.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_ALGORITHM_LEXICOGRAPHICAL_COMPARE_THREE_WAY_HPP
@@ -41,9 +41,9 @@
 
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../compare/compare"
-#include "../compare/compare_three_way.hpp"
+#include "../type_traits/type_traits.hpp"    // is_convertible
+#include "../compare/compare"                // compare
+#include "../compare/compare_three_way.hpp"  // compare_three_way
 
 
 namespace re_std

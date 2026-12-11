@@ -21,8 +21,8 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "./shared_ptr.hpp"
-    #include "../utility/move.hpp"
+    #include "./shared_ptr.hpp"     // shared_ptr
+    #include "../utility/move.hpp"  // move
 
 
 namespace re_std

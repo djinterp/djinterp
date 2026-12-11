@@ -65,11 +65,11 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstring>
+#include <cstring>  // memcpy
 
 // re_std
-#include "../type_traits/enable_if.hpp"
-#include "../type_traits/remove_cv.hpp"
+#include "../type_traits/enable_if.hpp"  // enable_if
+#include "../type_traits/remove_cv.hpp"  // remove_cv
 
 
 namespace re_std

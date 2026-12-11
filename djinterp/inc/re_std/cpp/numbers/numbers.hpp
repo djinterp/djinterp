@@ -59,7 +59,7 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_HAS_VARIABLE_TEMPLATES
 
 // re_std
-#include "../type_traits/is_floating_point.hpp"
+#include "../type_traits/is_floating_point.hpp"  // is_floating_point
 
 
 namespace re_std

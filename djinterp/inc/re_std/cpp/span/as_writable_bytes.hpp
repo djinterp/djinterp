@@ -28,8 +28,8 @@
 #include <cstddef>  // size_t, byte
 
 #include "../type_traits/type_traits.hpp"           // enable_if, is_const
-#include "./dynamic_extent.hpp"
-#include "./span.hpp"
+#include "./dynamic_extent.hpp"                     // dynamic_extent
+#include "./span.hpp"                               // span
 
 
 namespace re_std

@@ -24,7 +24,7 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <system_error>
+#include <system_error>  // system_error
 
 
 namespace re_std

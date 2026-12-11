@@ -88,11 +88,11 @@ III.  DEDUCTION GUIDE (C++17+)
 #include "../../config.hpp"  // RE_STD_* configuration
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t, ptrdiff_t
 // re_std
-#include "../iterator/reverse_iterator.hpp"
-#include "../type_traits/is_same.hpp"
-#include "../type_traits/enable_if.hpp"
+#include "../iterator/reverse_iterator.hpp"  // reverse_iterator, operator
+#include "../type_traits/is_same.hpp"        // is_same
+#include "../type_traits/enable_if.hpp"      // enable_if
 
 
 // ===========================================================================
@@ -104,10 +104,10 @@ III.  DEDUCTION GUIDE (C++17+)
 
 #if RE_STD_HAS_EXCEPTIONS
     // std
-    #include <stdexcept>
+    #include <stdexcept>  // out_of_range
 #elif RE_STD_HAS_EXCEPTIONS
     // std
-    #include <exception>
+    #include <exception>  // exception
 #endif
 
 // ===========================================================================

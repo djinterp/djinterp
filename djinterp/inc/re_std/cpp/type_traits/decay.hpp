@@ -22,7 +22,7 @@
 * path:      /inc/re_std/cpp/type_traits/decay.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -38,14 +38,14 @@ TABLE OF CONTENTS
 #define RE_STD_TYPE_TRAITS_DECAY_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
-#include "./conditional.hpp"
-#include "./is_array.hpp"
-#include "./is_function.hpp"
-#include "./remove_cv.hpp"
-#include "./remove_extent.hpp"
-#include "./remove_reference.hpp"
-#include "./add_pointer.hpp"
+#include "../../config.hpp"        // RE_STD_* configuration
+#include "./conditional.hpp"       // conditional
+#include "./is_array.hpp"          // is_array
+#include "./is_function.hpp"       // is_function
+#include "./remove_cv.hpp"         // remove_cv
+#include "./remove_extent.hpp"     // remove_extent
+#include "./remove_reference.hpp"  // remove_reference
+#include "./add_pointer.hpp"       // add_pointer
 
 
 namespace re_std

@@ -23,7 +23,7 @@
 * path:      /inc/re_std/cpp/algorithm/shift_right.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -41,9 +41,9 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 // re_std
-#include "../iterator/iterator_traits.hpp"
+#include "../iterator/iterator_traits.hpp"  // iterator_traits
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
-    #include "../utility/move.hpp"
+    #include "../utility/move.hpp"  // move
 #endif
 
 

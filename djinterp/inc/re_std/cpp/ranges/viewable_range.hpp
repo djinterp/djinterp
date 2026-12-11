@@ -31,7 +31,7 @@
 * path:      /inc/re_std/cpp/ranges/viewable_range.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -52,11 +52,12 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <initializer_list>
+#include <initializer_list>  // initializer_list
 
-#include "../type_traits/type_traits.hpp"
-#include "./range.hpp"
-#include "./view.hpp"
+#include "../type_traits/type_traits.hpp"  // false_type, U, true_type,
+                                           // remove_cv
+#include "./range.hpp"                     // range
+#include "./view.hpp"                      // view
 
 
 namespace re_std

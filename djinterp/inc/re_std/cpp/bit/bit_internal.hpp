@@ -49,11 +49,11 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "../type_traits/enable_if.hpp"
-#include "../type_traits/true_type.hpp"
-#include "../type_traits/false_type.hpp"
-#include "../type_traits/remove_cv.hpp"
-#include "../limits/numeric_limits.hpp"
+#include "../type_traits/enable_if.hpp"   // enable_if
+#include "../type_traits/true_type.hpp"   // true_type
+#include "../type_traits/false_type.hpp"  // false_type
+#include "../type_traits/remove_cv.hpp"   // remove_cv
+#include "../limits/numeric_limits.hpp"   // numeric_limits, digits
 
 
 namespace re_std

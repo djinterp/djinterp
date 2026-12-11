@@ -40,7 +40,7 @@
 * path:      /inc/re_std/cpp/iterator/common_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_COMMON_ITERATOR_HPP
@@ -51,10 +51,10 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../utility/utility.hpp"
-#include "../memory/addressof.hpp"
-#include "./iterator_traits.hpp"
+#include "../type_traits/type_traits.hpp"  // type_traits
+#include "../utility/utility.hpp"          // operator
+#include "../memory/addressof.hpp"         // addressof
+#include "./iterator_traits.hpp"           // iterator_traits
 
 
 namespace re_std

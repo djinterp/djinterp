@@ -33,52 +33,52 @@
 
 // re_std
 // arithmetic operations -------------------------------------------------
-#include "./plus.hpp"
-#include "./minus.hpp"
-#include "./multiplies.hpp"
-#include "./divides.hpp"
-#include "./modulus.hpp"
-#include "./negate.hpp"
+#include "./plus.hpp"        // plus
+#include "./minus.hpp"       // minus
+#include "./multiplies.hpp"  // multiplies
+#include "./divides.hpp"     // divides
+#include "./modulus.hpp"     // modulus
+#include "./negate.hpp"      // negate
 // comparisons -----------------------------------------------------------
-#include "./equal_to.hpp"
-#include "./not_equal_to.hpp"
-#include "./greater.hpp"
-#include "./less.hpp"
-#include "./greater_equal.hpp"
-#include "./less_equal.hpp"
+#include "./equal_to.hpp"       // equal_to
+#include "./not_equal_to.hpp"   // not_equal_to
+#include "./greater.hpp"        // greater
+#include "./less.hpp"           // less
+#include "./greater_equal.hpp"  // greater_equal
+#include "./less_equal.hpp"     // less_equal
 // logical ---------------------------------------------------------------
-#include "./logical_and.hpp"
-#include "./logical_or.hpp"
-#include "./logical_not.hpp"
+#include "./logical_and.hpp"  // logical_and
+#include "./logical_or.hpp"   // logical_or
+#include "./logical_not.hpp"  // logical_not
 // bitwise ---------------------------------------------------------------
-#include "./bit_and.hpp"
-#include "./bit_or.hpp"
-#include "./bit_xor.hpp"
-#include "./bit_not.hpp"
+#include "./bit_and.hpp"  // bit_and
+#include "./bit_or.hpp"   // bit_or
+#include "./bit_xor.hpp"  // bit_xor
+#include "./bit_not.hpp"  // bit_not
 // identity --------------------------------------------------------------
-#include "./identity.hpp"
+#include "./identity.hpp"  // identity
 // reference wrappers ----------------------------------------------------
-#include "./reference_wrapper.hpp"
-#include "./ref.hpp"
-#include "./cref.hpp"
-#include "./unwrap_reference.hpp"
-#include "./unwrap_ref_decay.hpp"
+#include "./reference_wrapper.hpp"  // reference_wrapper
+#include "./ref.hpp"                // ref
+#include "./cref.hpp"               // cref
+#include "./unwrap_reference.hpp"   // unwrap_reference
+#include "./unwrap_ref_decay.hpp"   // unwrap_ref_decay
 // invocation ------------------------------------------------------------
-#include "./invoke.hpp"
-#include "./invoke_r.hpp"
-#include "./mem_fn.hpp"
-#include "./not_fn.hpp"
+#include "./invoke.hpp"    // invoke
+#include "./invoke_r.hpp"  // invoke_r
+#include "./mem_fn.hpp"    // mem_fn
+#include "./not_fn.hpp"    // not_fn
 // bind support traits (primary templates only - bind itself deferred) -
-#include "./is_bind_expression.hpp"
-#include "./is_placeholder.hpp"
+#include "./is_bind_expression.hpp"  // is_bind_expression
+#include "./is_placeholder.hpp"      // is_placeholder
 // exception types -------------------------------------------------------
-#include "./bad_function_call.hpp"
+#include "./bad_function_call.hpp"  // bad_function_call
 // callable wrappers -----------------------------------------------------
 // (function throws bad_function_call above; include order is otherwise
 //  immaterial thanks to the include guards.)
-#include "./function.hpp"
+#include "./function.hpp"  // function
 // hashing ---------------------------------------------------------------
-#include "./hash.hpp"
+#include "./hash.hpp"  // hash
 
 #endif  // floor, for now
 

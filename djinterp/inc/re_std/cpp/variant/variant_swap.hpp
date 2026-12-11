@@ -19,7 +19,7 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "./variant.hpp"
+#include "./variant.hpp"  // variant
 
 
 namespace re_std

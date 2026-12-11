@@ -33,11 +33,13 @@
 // std
 #include <cstddef>  // size_t, ptrdiff_t
 
-#include "../type_traits/type_traits.hpp"            // enable_if, is_convertible, remove_cv
-#include "../array/array.hpp"                        // array (for the array constructors)
-#include "../iterator/reverse_iterator.hpp"          // reverse_iterator (for rbegin/rend)
+#include "../type_traits/type_traits.hpp"  // enable_if, is_convertible,
+                                           // remove_cv
+#include "../array/array.hpp"              // array (for the array constructors)
+#include "../iterator/reverse_iterator.hpp"  // reverse_iterator,
+                                             // for rbegin and rend
 
-#include "./dynamic_extent.hpp"
+#include "./dynamic_extent.hpp"  // dynamic_extent
 
 
 // reverse-iterator factories are constexpr only where the underlying

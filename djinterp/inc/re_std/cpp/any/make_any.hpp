@@ -15,7 +15,7 @@
 * path:      /inc/re_std/cpp/any/make_any.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.10
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -30,13 +30,13 @@ TABLE OF CONTENTS
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
-#include "./any.hpp"
+#include "./any.hpp"         // any, emplace
 
 // gate: requires variadic templates
 #if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
 
 // std
-#include <initializer_list>
+#include <initializer_list>  // initializer_list
 
 
 namespace re_std

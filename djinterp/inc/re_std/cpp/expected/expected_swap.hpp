@@ -31,8 +31,8 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-#include "./expected.hpp"
-#include "./unexpected.hpp"
+#include "./expected.hpp"    // expected, swap
+#include "./unexpected.hpp"  // unexpected, swap
 
 
 namespace re_std

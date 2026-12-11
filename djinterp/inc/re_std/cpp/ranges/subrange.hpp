@@ -23,7 +23,7 @@
 * path:      /inc/re_std/cpp/ranges/subrange.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -45,10 +45,10 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../iterator/iterator_traits.hpp"
-#include "./subrange_kind.hpp"
-#include "./view_interface.hpp"
-#include "./enable_borrowed_range.hpp"
+#include "../iterator/iterator_traits.hpp"  // iterator_traits
+#include "./subrange_kind.hpp"              // subrange_kind
+#include "./view_interface.hpp"             // view_interface
+#include "./enable_borrowed_range.hpp"      // enable_borrowed_range
 
 
 namespace re_std

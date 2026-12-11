@@ -32,10 +32,10 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // std
-    #include <cstddef>
+    #include <cstddef>  // size_t
 
-    #include "./output_iterator_tag.hpp"
-    #include "../utility/move.hpp"
+    #include "./output_iterator_tag.hpp"  // output_iterator_tag
+    #include "../utility/move.hpp"        // move
 
 
 namespace re_std

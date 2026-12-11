@@ -13,7 +13,7 @@
 * path:      /inc/re_std/cpp/exception/bad_exception.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.06.04
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_EXCEPTION_BAD_EXCEPTION_HPP
@@ -21,12 +21,12 @@
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
-#include "exception.hpp"
+#include "exception.hpp"     // exception
 
 #if RE_STD_HAS_EXCEPTIONS
 
     // std
-    #include <exception>
+    #include <exception>  // exception
 
 
 namespace re_std

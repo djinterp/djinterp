@@ -26,7 +26,7 @@
 * path:      /inc/re_std/cpp/cstdlib/random.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_CSTDLIB_RANDOM_HPP
@@ -38,7 +38,7 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstdlib>
+#include <cstdlib>  // abort
 
 
 namespace re_std

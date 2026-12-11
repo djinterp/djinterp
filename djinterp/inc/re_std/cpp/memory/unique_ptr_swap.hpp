@@ -31,7 +31,7 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "./unique_ptr.hpp"
+    #include "./unique_ptr.hpp"  // unique_ptr
 
 
 namespace re_std

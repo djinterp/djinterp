@@ -56,9 +56,9 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "../type_traits/void_t.hpp"
-#include "../type_traits/remove_reference.hpp"
-#include "../utility/declval.hpp"
+#include "../type_traits/void_t.hpp"            // void_t
+#include "../type_traits/remove_reference.hpp"  // remove_reference
+#include "../utility/declval.hpp"               // declval
 
 
 namespace re_std

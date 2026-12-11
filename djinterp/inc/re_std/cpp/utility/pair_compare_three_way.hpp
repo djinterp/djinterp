@@ -31,7 +31,7 @@
 * path:      /inc/re_std/cpp/utility/pair_compare_three_way.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.17
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -50,10 +50,10 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
 // re_std
-#include "./pair.hpp"
-#include "./declval.hpp"
-#include "../compare/strong_ordering.hpp"
-#include "../compare/common_comparison_category.hpp"
+#include "./pair.hpp"                      // pair, operator
+#include "./declval.hpp"                   // declval
+#include "../compare/strong_ordering.hpp"  // strong_ordering
+#include "../compare/common_comparison_category.hpp"  // common_comparison_category
 
 
 namespace re_std

@@ -32,7 +32,7 @@
 * path:      /inc/re_std/cpp/ranges/filter_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_RANGES_FILTER_VIEW_HPP
@@ -43,14 +43,14 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../iterator/iterator_traits.hpp"
-#include "./view_interface.hpp"
-#include "./iterator_t.hpp"
-#include "./sentinel_t.hpp"
-#include "./movable_box.hpp"
-#include "./all.hpp"
-#include "./range_adaptor_closure.hpp"
+#include "../type_traits/type_traits.hpp"   // conditional, is_base_of, decay
+#include "../iterator/iterator_traits.hpp"  // iterator_traits
+#include "./view_interface.hpp"             // view_interface
+#include "./iterator_t.hpp"                 // iterator_t
+#include "./sentinel_t.hpp"                 // sentinel_t
+#include "./movable_box.hpp"                // movable_box
+#include "./all.hpp"                        // all_dispatch
+#include "./range_adaptor_closure.hpp"      // range_adaptor_closure
 
 
 namespace re_std

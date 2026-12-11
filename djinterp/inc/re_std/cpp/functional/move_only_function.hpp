@@ -37,7 +37,7 @@ copies it - a requirement that rejects perfectly good callables.
 * path:      /inc/re_std/cpp/functional/move_only_function.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_MOVE_ONLY_FUNCTION_HPP
@@ -48,10 +48,11 @@ copies it - a requirement that rejects perfectly good callables.
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../utility/utility.hpp"
-#include "./invoke.hpp"
-#include "./func_storage.hpp"
+#include "../type_traits/type_traits.hpp"  // enable_if, is_same, decay
+#include "../utility/utility.hpp"          // operator
+#include "./invoke.hpp"                    // invoke
+#include "./func_storage.hpp"              // func_buffer, func_ops,
+                                           // func_manager, func_ops_holder
 
 
 namespace re_std

@@ -16,7 +16,7 @@
 * path:      /inc/re_std/cpp/system_error/hash.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.05
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_SYSTEM_ERROR_HASH_HPP
@@ -29,11 +29,11 @@
 
 // std
 #include <cstddef>                  // size_t
-#include <system_error>
+#include <system_error>             // error_code, error_condition
 // re_std
 #include "../functional/hash.hpp"   // re_std::hash primary template
-#include "error_code.hpp"
-#include "error_condition.hpp"
+#include "error_code.hpp"           // error_code
+#include "error_condition.hpp"      // error_condition
 
 
 namespace re_std

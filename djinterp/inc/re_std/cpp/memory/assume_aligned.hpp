@@ -23,7 +23,7 @@
 * path:      /inc/re_std/cpp/memory/assume_aligned.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_ASSUME_ALIGNED_HPP
@@ -35,7 +35,7 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // std
-    #include <cstddef>
+    #include <cstddef>  // size_t
 
     // re_std
     #include "../cstdint/cstdint.hpp"  // uintptr_t

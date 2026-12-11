@@ -12,7 +12,7 @@
 * path:      /inc/re_std/cpp/system_error/is_error_code_enum.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.05
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_SYSTEM_ERROR_IS_ERROR_CODE_ENUM_HPP
@@ -24,7 +24,7 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <system_error>
+#include <system_error>  // error_code
 
 
 namespace re_std

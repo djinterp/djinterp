@@ -60,10 +60,11 @@
 #if (RE_STD_LANG_HAS_VARIADIC_TEMPLATES &&  \
      RE_STD_LANG_HAS_RVALUE_REFERENCES)
 
-#include "../type_traits/type_traits.hpp"
-#include "../utility/forward.hpp"
-#include "./invoke.hpp"
-#include "./bad_function_call.hpp"
+#include "../type_traits/type_traits.hpp"  // true_type, false_type,
+                                           // integral_constant, is_same
+#include "../utility/forward.hpp"          // forward
+#include "./invoke.hpp"                    // invoke
+#include "./bad_function_call.hpp"         // bad_function_call
 
 // std
 #include <cstddef>   // std::nullptr_t
@@ -75,7 +76,7 @@
 
 #if RE_STD_HAS_RTTI
     // std
-    #include <typeinfo>
+    #include <typeinfo>  // type_info, typeid
 #endif
 
 namespace re_std
@@ -598,7 +599,7 @@ operator!=(std::nullptr_t, const function<Ret(Args...)>& _f) noexcept
     #include <typeinfo>  // std::type_info, for target_type
 #endif
 // re_std
-#include "./bad_function_call.hpp"
+#include "./bad_function_call.hpp"  // bad_function_call
 
 namespace re_std
 {

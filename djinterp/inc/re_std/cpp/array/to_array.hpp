@@ -38,7 +38,7 @@
 * path:      /inc/re_std/cpp/array/to_array.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.19
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -63,12 +63,12 @@ TABLE OF CONTENTS
       RE_STD_LANG_HAS_RVALUE_REFERENCES )
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 
-#include "./array.hpp"
-#include "../type_traits/remove_cv.hpp"
-#include "../type_traits/is_array.hpp"
-#include "../utility/integer_sequence.hpp"
+#include "./array.hpp"                            // array
+#include "../type_traits/remove_cv.hpp"           // remove_cv
+#include "../type_traits/is_array.hpp"            // is_array
+#include "../utility/integer_sequence.hpp"        // index_sequence
 #include "../utility/make_integer_sequence.hpp"   // make_index_sequence
 
 namespace re_std

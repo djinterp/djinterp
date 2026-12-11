@@ -30,7 +30,7 @@
 //   <initializer_list> is one of the few standard headers re_std is permitted
 // to include directly (the type is compiler-provided and unimplementable).
 // std
-#include <initializer_list>
+#include <initializer_list>  // initializer_list
 
 namespace re_std
 {

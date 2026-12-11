@@ -33,7 +33,7 @@
 * path:      /inc/re_std/cpp/utility/pair.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.04.30
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_PAIR_HPP
@@ -41,16 +41,16 @@
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
-#include "swap.hpp"
+#include "swap.hpp"          // swap
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
-    #include "move.hpp"
-    #include "forward.hpp"
-    #include "../type_traits/is_nothrow_move_assignable.hpp"
+    #include "move.hpp"     // move
+    #include "forward.hpp"  // forward
+    #include "../type_traits/is_nothrow_move_assignable.hpp"  // is_nothrow_move_assignable
 #endif
 
 #if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
-    #include "../type_traits/is_nothrow_move_constructible.hpp"
+    #include "../type_traits/is_nothrow_move_constructible.hpp"  // is_nothrow_move_constructible
 #endif
 
 

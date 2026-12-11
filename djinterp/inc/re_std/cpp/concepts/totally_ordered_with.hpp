@@ -19,7 +19,7 @@
 * path:      /inc/re_std/cpp/concepts/totally_ordered_with.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_CONCEPTS_TOTALLY_ORDERED_WITH_HPP
@@ -31,9 +31,9 @@
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
 // re_std
-#include "../type_traits/type_traits.hpp"
-#include "totally_ordered.hpp"
-#include "equality_comparable_with.hpp"
+#include "../type_traits/type_traits.hpp"  // common_reference, remove_reference
+#include "totally_ordered.hpp"             // totally_ordered
+#include "equality_comparable_with.hpp"    // equality_comparable_with
 
 
 namespace re_std

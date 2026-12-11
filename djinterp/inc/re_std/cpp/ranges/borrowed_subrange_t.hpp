@@ -14,7 +14,7 @@
 * path:      /inc/re_std/cpp/ranges/borrowed_subrange_t.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -33,11 +33,12 @@ TABLE OF CONTENTS
 #if ( RE_STD_LANG_HAS_ALIAS_TEMPLATES && \
       RE_STD_LANG_IS_CPP11_OR_HIGHER )
 
-#include "../type_traits/type_traits.hpp"
-#include "./iterator_t.hpp"
-#include "./dangling.hpp"
-#include "./subrange.hpp"
-#include "./enable_borrowed_range.hpp"
+#include "../type_traits/type_traits.hpp"  // conditional, is_reference,
+                                           // remove_cv, remove_reference
+#include "./iterator_t.hpp"                // iterator_t
+#include "./dangling.hpp"                  // dangling
+#include "./subrange.hpp"                  // subrange, enable_borrowed_range
+#include "./enable_borrowed_range.hpp"     // enable_borrowed_range
 
 namespace re_std
 {

@@ -20,7 +20,7 @@
 * path:      /inc/re_std/cpp/utility/exchange.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.05.02
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_EXCHANGE_HPP
@@ -31,8 +31,8 @@
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
 
-#include "move.hpp"
-#include "forward.hpp"
+#include "move.hpp"     // move
+#include "forward.hpp"  // forward
 
 
 namespace re_std

@@ -30,7 +30,7 @@
 * path:      /inc/re_std/cpp/cstdlib/string_conversion.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_CSTDLIB_STRING_CONVERSION_HPP
@@ -42,7 +42,7 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstdlib>
+#include <cstdlib>  // strtod, strtol, strtoul
 
 
 namespace re_std

@@ -47,11 +47,11 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 // re_std
-#include "../type_traits/add_const.hpp"
-#include "../type_traits/add_volatile.hpp"
-#include "../type_traits/add_cv.hpp"
+#include "../type_traits/add_const.hpp"     // add_const
+#include "../type_traits/add_volatile.hpp"  // add_volatile
+#include "../type_traits/add_cv.hpp"        // add_cv
 
 
 namespace re_std

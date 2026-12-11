@@ -14,7 +14,7 @@
 * path:      /inc/re_std/cpp/type_traits/is_trivially_destructible.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -35,8 +35,8 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./integral_constant.hpp"
-#include "./false_type.hpp"
+#include "./integral_constant.hpp"  // integral_constant
+#include "./false_type.hpp"         // false_type
 
 #ifndef RE_STD_HAS_IS_TRIVIALLY_DESTRUCTIBLE
     #if defined(__has_builtin)

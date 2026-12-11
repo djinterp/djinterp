@@ -31,7 +31,7 @@
 * path:      /inc/re_std/cpp/ios/stream_types.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_IOS_STREAM_TYPES_HPP
@@ -47,9 +47,9 @@
 // std
 //   mbstate_t is a C library type; <cwchar> is the portable spelling and is
 // available in C++98.
-#include <cwchar>
+#include <cwchar>  // mbstate_t
 // re_std
-#include "../type_traits/type_traits.hpp"
+#include "../type_traits/type_traits.hpp"  // enable_if, is_integral
 
 namespace re_std
 {

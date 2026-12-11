@@ -43,9 +43,9 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include <cstddef>
-#include "./unique_ptr.hpp"
-#include "../functional/hash.hpp"
+#include <cstddef>                 // size_t
+#include "./unique_ptr.hpp"        // unique_ptr
+#include "../functional/hash.hpp"  // hash
 
 
 namespace re_std

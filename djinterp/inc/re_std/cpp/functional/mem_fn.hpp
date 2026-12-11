@@ -28,8 +28,8 @@
 #if (RE_STD_LANG_HAS_VARIADIC_TEMPLATES &&  \
      RE_STD_LANG_HAS_RVALUE_REFERENCES)
 
-#include "../utility/forward.hpp"
-#include "./invoke.hpp"
+#include "../utility/forward.hpp"  // forward
+#include "./invoke.hpp"            // invoke
 
 namespace re_std
 {

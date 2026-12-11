@@ -19,7 +19,7 @@
 * path:      /inc/re_std/cpp/utility/as_const.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.05.02
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_AS_CONST_HPP
@@ -30,7 +30,7 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/add_const.hpp"
+#include "../type_traits/add_const.hpp"  // add_const
 
 
 namespace re_std

@@ -31,7 +31,7 @@
 * path:      /inc/re_std/cpp/utility/swap.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.04.30
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_SWAP_HPP
@@ -43,12 +43,12 @@
 #include "../../config.hpp"  // RE_STD_* configuration
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
-    #include "move.hpp"
+    #include "move.hpp"  // move
 #endif
 
 #if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
-    #include "../type_traits/is_nothrow_move_constructible.hpp"
-    #include "../type_traits/is_nothrow_move_assignable.hpp"
+    #include "../type_traits/is_nothrow_move_constructible.hpp"  // is_nothrow_move_constructible
+    #include "../type_traits/is_nothrow_move_assignable.hpp"  // is_nothrow_move_assignable
 #endif
 
 

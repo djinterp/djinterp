@@ -33,7 +33,7 @@
 * path:      /inc/re_std/cpp/chrono/duration_common_type.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_CHRONO_DURATION_COMMON_TYPE_HPP
@@ -45,10 +45,10 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./duration.hpp"
-#include "../ratio/ratio.hpp"
-#include "../type_traits/common_type.hpp"
-#include "../cstdint/cstdint.hpp"
+#include "./duration.hpp"                  // duration
+#include "../ratio/ratio.hpp"              // ratio, ratio_gcd, ratio_abs
+#include "../type_traits/common_type.hpp"  // common_type
+#include "../cstdint/cstdint.hpp"          // intmax_t
 
 
 namespace re_std

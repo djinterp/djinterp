@@ -35,7 +35,7 @@
 * path:      /inc/re_std/cpp/chrono/round.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_CHRONO_ROUND_HPP
@@ -47,13 +47,13 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./duration.hpp"
-#include "./duration_arithmetic.hpp"
-#include "./duration_compare.hpp"
-#include "./floor.hpp"
-#include "./time_point.hpp"
-#include "./treat_as_floating_point.hpp"
-#include "../type_traits/enable_if.hpp"
+#include "./duration.hpp"                 // duration, rep
+#include "./duration_arithmetic.hpp"      // duration_arithmetic
+#include "./duration_compare.hpp"         // duration_compare
+#include "./floor.hpp"                    // floor
+#include "./time_point.hpp"               // time_point, duration, rep
+#include "./treat_as_floating_point.hpp"  // treat_as_floating_point
+#include "../type_traits/enable_if.hpp"   // enable_if
 
 
 namespace re_std

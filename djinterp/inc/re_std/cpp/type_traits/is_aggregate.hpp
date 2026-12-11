@@ -22,7 +22,7 @@
 * path:      /inc/re_std/cpp/type_traits/is_aggregate.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -40,10 +40,10 @@ TABLE OF CONTENTS
 #define RE_STD_TYPE_TRAITS_IS_AGGREGATE_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
-#include "./integral_constant.hpp"
-#include "./true_type.hpp"
-#include "./false_type.hpp"
+#include "../../config.hpp"         // RE_STD_* configuration
+#include "./integral_constant.hpp"  // integral_constant
+#include "./true_type.hpp"          // true_type
+#include "./false_type.hpp"         // false_type
 
 
 //==============================================================================

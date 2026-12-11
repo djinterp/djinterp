@@ -35,7 +35,7 @@
 *                                     is_pointer_interconvertible_base_of.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.12
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_TYPE_TRAITS_IS_POINTER_INTERCONVERTIBLE_BASE_OF_HPP
@@ -48,7 +48,7 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./type_traits.hpp"    // integral_constant, is_class, is_same, remove_cv
+#include "./type_traits.hpp"  // integral_constant, is_class, is_same, remove_cv
 
 
 // =============================================================================

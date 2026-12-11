@@ -29,7 +29,7 @@
 * path:      /inc/re_std/cpp/type_traits/is_nothrow_swappable_with.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.29
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_TYPE_TRAITS_IS_NOTHROW_SWAPPABLE_WITH_HPP
@@ -41,12 +41,12 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./true_type.hpp"
-#include "./false_type.hpp"
-#include "./integral_constant.hpp"
-#include "./is_swappable_with.hpp"
-#include "../utility/declval.hpp"
-#include "../utility/swap.hpp"
+#include "./true_type.hpp"          // true_type
+#include "./false_type.hpp"         // false_type
+#include "./integral_constant.hpp"  // integral_constant
+#include "./is_swappable_with.hpp"  // is_swappable_with
+#include "../utility/declval.hpp"   // declval
+#include "../utility/swap.hpp"      // swap
 
 
 namespace re_std

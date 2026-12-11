@@ -33,7 +33,7 @@
 * path:      /inc/re_std/cpp/functional/function_ref.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_FUNCTION_REF_HPP
@@ -44,10 +44,10 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../utility/utility.hpp"
-#include "../memory/addressof.hpp"
-#include "./invoke.hpp"
+#include "../type_traits/type_traits.hpp"  // enable_if, is_same, decay
+#include "../utility/utility.hpp"          // operator
+#include "../memory/addressof.hpp"         // addressof
+#include "./invoke.hpp"                    // invoke
 
 
 namespace re_std

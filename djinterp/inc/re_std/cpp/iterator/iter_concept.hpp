@@ -28,7 +28,7 @@
 * path:      /inc/re_std/cpp/iterator/iter_concept.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_ITER_CONCEPT_HPP
@@ -39,8 +39,8 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "./iterator_traits.hpp"
+#include "../type_traits/type_traits.hpp"  // false_type, true_type
+#include "./iterator_traits.hpp"           // iterator_traits
 
 
 namespace re_std

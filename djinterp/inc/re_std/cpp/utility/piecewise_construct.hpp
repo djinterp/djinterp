@@ -28,7 +28,7 @@
 * path:      /inc/re_std/cpp/utility/piecewise_construct.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_PIECEWISE_CONSTRUCT_HPP
@@ -41,7 +41,7 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "../type_traits/type_traits.hpp"
+#include "../type_traits/type_traits.hpp"  // type_traits
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 

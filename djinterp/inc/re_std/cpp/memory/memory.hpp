@@ -66,48 +66,48 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./addressof.hpp"
-#include "./pointer_traits.hpp"
-#include "./construct_at.hpp"
-#include "./destroy_at.hpp"
-#include "./destroy.hpp"
-#include "./default_delete.hpp"
-#include "./allocator_arg.hpp"
-#include "./uses_allocator.hpp"
-#include "./bad_weak_ptr.hpp"
-#include "./allocator.hpp"
-#include "./allocator_traits.hpp"
-#include "./unique_ptr.hpp"
-#include "./unique_ptr_swap.hpp"
-#include "./make_unique.hpp"
-#include "./shared_ptr.hpp"
-#include "./weak_ptr.hpp"
-#include "./enable_shared_from_this.hpp"
-#include "./make_shared.hpp"
-#include "./allocate_shared.hpp"
-#include "./static_pointer_cast.hpp"
-#include "./dynamic_pointer_cast.hpp"
-#include "./const_pointer_cast.hpp"
-#include "./reinterpret_pointer_cast.hpp"
-#include "./owner_less.hpp"
-#include "./get_deleter.hpp"
-#include "./shared_ptr_swap.hpp"
-#include "./weak_ptr_swap.hpp"
-#include "./uninitialized_copy.hpp"
-#include "./uninitialized_copy_n.hpp"
-#include "./uninitialized_fill.hpp"
-#include "./uninitialized_fill_n.hpp"
-#include "./uninitialized_default_construct.hpp"
-#include "./uninitialized_default_construct_n.hpp"
-#include "./uninitialized_value_construct.hpp"
-#include "./uninitialized_value_construct_n.hpp"
-#include "./uninitialized_move.hpp"
-#include "./uninitialized_move_n.hpp"
-#include "./make_shared_for_overwrite.hpp"
-#include "./allocate_shared_for_overwrite.hpp"
-#include "./align.hpp"
-#include "./to_address.hpp"
-#include "./assume_aligned.hpp"
+#include "./addressof.hpp"                      // addressof
+#include "./pointer_traits.hpp"                 // pointer_traits
+#include "./construct_at.hpp"                   // construct_at
+#include "./destroy_at.hpp"                     // destroy_at
+#include "./destroy.hpp"                        // destroy
+#include "./default_delete.hpp"                 // default_delete
+#include "./allocator_arg.hpp"                  // allocator_arg
+#include "./uses_allocator.hpp"                 // uses_allocator
+#include "./bad_weak_ptr.hpp"                   // bad_weak_ptr
+#include "./allocator.hpp"                      // allocator
+#include "./allocator_traits.hpp"               // allocator_traits
+#include "./unique_ptr.hpp"                     // unique_ptr
+#include "./unique_ptr_swap.hpp"                // unique_ptr_swap
+#include "./make_unique.hpp"                    // make_unique
+#include "./shared_ptr.hpp"                     // shared_ptr
+#include "./weak_ptr.hpp"                       // weak_ptr
+#include "./enable_shared_from_this.hpp"        // enable_shared_from_this
+#include "./make_shared.hpp"                    // make_shared
+#include "./allocate_shared.hpp"                // allocate_shared
+#include "./static_pointer_cast.hpp"            // static_pointer_cast
+#include "./dynamic_pointer_cast.hpp"           // dynamic_pointer_cast
+#include "./const_pointer_cast.hpp"             // const_pointer_cast
+#include "./reinterpret_pointer_cast.hpp"       // reinterpret_pointer_cast
+#include "./owner_less.hpp"                     // owner_less
+#include "./get_deleter.hpp"                    // get_deleter
+#include "./shared_ptr_swap.hpp"                // shared_ptr_swap
+#include "./weak_ptr_swap.hpp"                  // weak_ptr_swap
+#include "./uninitialized_copy.hpp"             // uninitialized_copy
+#include "./uninitialized_copy_n.hpp"           // uninitialized_copy_n
+#include "./uninitialized_fill.hpp"             // uninitialized_fill
+#include "./uninitialized_fill_n.hpp"           // uninitialized_fill_n
+#include "./uninitialized_default_construct.hpp"  // uninitialized_default_construct
+#include "./uninitialized_default_construct_n.hpp"  // uninitialized_default_construct_n
+#include "./uninitialized_value_construct.hpp"  // uninitialized_value_construct
+#include "./uninitialized_value_construct_n.hpp"  // uninitialized_value_construct_n
+#include "./uninitialized_move.hpp"             // uninitialized_move
+#include "./uninitialized_move_n.hpp"           // uninitialized_move_n
+#include "./make_shared_for_overwrite.hpp"      // make_shared_for_overwrite
+#include "./allocate_shared_for_overwrite.hpp"  // allocate_shared_for_overwrite
+#include "./align.hpp"                          // align
+#include "./to_address.hpp"                     // to_address
+#include "./assume_aligned.hpp"                 // assume_aligned
 
 #endif  // floor, for now
 

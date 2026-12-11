@@ -34,7 +34,7 @@
 * path:      /inc/re_std/cpp/ranges/repeat_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_RANGES_REPEAT_VIEW_HPP
@@ -48,13 +48,13 @@
 // std
 #include <cstddef>  // ptrdiff_t
 
-#include "../type_traits/type_traits.hpp"
-#include "../iterator/iterator_traits.hpp"
-#include "./view_interface.hpp"
-#include "./unreachable_sentinel_t.hpp"
-#include "./enable_borrowed_range.hpp"
-#include "./movable_box.hpp"
-#include "./range_adaptor_closure.hpp"
+#include "../type_traits/type_traits.hpp"   // decay
+#include "../iterator/iterator_traits.hpp"  // iterator_traits
+#include "./view_interface.hpp"             // view_interface
+#include "./unreachable_sentinel_t.hpp"     // unreachable_sentinel_t
+#include "./enable_borrowed_range.hpp"      // enable_borrowed_range
+#include "./movable_box.hpp"                // movable_box
+#include "./range_adaptor_closure.hpp"      // range_adaptor_closure
 
 
 namespace re_std

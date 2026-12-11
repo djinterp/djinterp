@@ -37,7 +37,7 @@
 *                                  is_pointer_interconvertible_with_class.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.12
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_TYPE_TRAITS_IS_POINTER_INTERCONVERTIBLE_WITH_CLASS_HPP
@@ -50,7 +50,7 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./type_traits.hpp"
+#include "./type_traits.hpp"  // RE_STD_HAS_IS_POINTER_INTERCONVERTIBLE_WITH_CLASS
 
 
 // =============================================================================

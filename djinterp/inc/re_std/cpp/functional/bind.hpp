@@ -36,7 +36,7 @@
 * path:      /inc/re_std/cpp/functional/bind.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_BIND_HPP
@@ -47,13 +47,13 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../utility/utility.hpp"
-#include "../tuple/tuple.hpp"
-#include "../tuple/forward_as_tuple.hpp"
-#include "./invoke.hpp"
-#include "./placeholders.hpp"
-#include "./is_bind_expression.hpp"
+#include "../type_traits/type_traits.hpp"  // true_type, decay
+#include "../utility/utility.hpp"          // index_sequence, operator
+#include "../tuple/tuple.hpp"              // tuple
+#include "../tuple/forward_as_tuple.hpp"   // forward_as_tuple
+#include "./invoke.hpp"                    // invoke
+#include "./placeholders.hpp"              // bind_kind
+#include "./is_bind_expression.hpp"        // is_bind_expression
 
 
 namespace re_std

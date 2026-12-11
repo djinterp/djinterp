@@ -51,7 +51,7 @@
 * path:      /inc/re_std/cpp/string_view/basic_string_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.04
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -70,19 +70,19 @@ TABLE OF CONTENTS
 #include "../../config.hpp"  // RE_STD_* configuration
 
 // re_std
-#include "./char_traits.hpp"
-#include "../iterator/reverse_iterator.hpp"
+#include "./char_traits.hpp"  // char_traits, length, copy, compare
+#include "../iterator/reverse_iterator.hpp"  // reverse_iterator, operator
 
 // std
-#include <cstddef>
-#include <string>
+#include <cstddef>  // size_t, ptrdiff_t
+#include <string>   // char_traits, basic_string
 
 #if defined(RE_STD_HAS_EXCEPTIONS) && RE_STD_HAS_EXCEPTIONS
     // std
-    #include <stdexcept>
+    #include <stdexcept>  // out_of_range
 #else
     // std
-    #include <cstdlib>
+    #include <cstdlib>  // abort
 #endif
 
 

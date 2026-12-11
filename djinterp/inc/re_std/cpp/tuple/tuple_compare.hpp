@@ -45,9 +45,9 @@ TABLE OF CONTENTS
       RE_STD_LANG_HAS_RVALUE_REFERENCES )
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 // re_std
-#include "./tuple.hpp"
+#include "./tuple.hpp"          // tuple
 #include "./tuple_get.hpp"      // re_std::get<I>(tuple)
 
 namespace re_std

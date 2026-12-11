@@ -15,7 +15,7 @@
 * path:      /inc/re_std/cpp/functional/bad_function_call.hpp
 * link(s):   TBA
 * author(s): re_std                                          created: 2026.05.07
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_BAD_FUNCTION_CALL_HPP
@@ -26,7 +26,7 @@
 
 #if RE_STD_HAS_EXCEPTIONS
     // std
-    #include <exception>
+    #include <exception>  // exception
 #endif
 
 

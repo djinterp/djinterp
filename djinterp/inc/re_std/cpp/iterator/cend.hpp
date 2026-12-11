@@ -19,7 +19,7 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "./end.hpp"
+    #include "./end.hpp"  // end
 
 
 namespace re_std

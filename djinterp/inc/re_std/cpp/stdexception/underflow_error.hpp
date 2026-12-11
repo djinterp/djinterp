@@ -12,20 +12,20 @@
 * path:      /inc/re_std/cpp/stdexception/underflow_error.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.06.04
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_STDEXCEPTION_UNDERFLOW_ERROR_HPP
 #define RE_STD_STDEXCEPTION_UNDERFLOW_ERROR_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
-#include "runtime_error.hpp"
+#include "../../config.hpp"   // RE_STD_* configuration
+#include "runtime_error.hpp"  // runtime_error
 
 #if RE_STD_HAS_EXCEPTIONS
 
     // std
-    #include <stdexcept>
+    #include <stdexcept>  // underflow_error, runtime_error
 
 
 namespace re_std

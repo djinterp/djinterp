@@ -26,7 +26,7 @@
 * path:      /inc/re_std/cpp/chrono/abs.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_CHRONO_ABS_HPP
@@ -38,10 +38,10 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./duration.hpp"
-#include "./duration_compare.hpp"
-#include "../limits/numeric_limits.hpp"
-#include "../type_traits/enable_if.hpp"
+#include "./duration.hpp"                // duration
+#include "./duration_compare.hpp"        // duration_compare
+#include "../limits/numeric_limits.hpp"  // numeric_limits, is_signed
+#include "../type_traits/enable_if.hpp"  // enable_if
 
 
 namespace re_std

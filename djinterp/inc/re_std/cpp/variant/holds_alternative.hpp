@@ -14,7 +14,7 @@
 * path:      /inc/re_std/cpp/variant/holds_alternative.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.20
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -32,9 +32,9 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include <cstddef>
-#include "./variant.hpp"
-#include "../type_traits/is_same.hpp"
+#include <cstddef>                     // size_t
+#include "./variant.hpp"               // variant, T, index_of
+#include "../type_traits/is_same.hpp"  // is_same
 
 
 namespace re_std

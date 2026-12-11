@@ -27,7 +27,7 @@
 * path:      /inc/re_std/cpp/ranges/enumerate_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_RANGES_ENUMERATE_VIEW_HPP
@@ -38,14 +38,14 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../tuple/tuple.hpp"
-#include "./view_interface.hpp"
-#include "../iterator/input_iterator_tag.hpp"
-#include "./ranges_access.hpp"
-#include "./iterator_t.hpp"
-#include "./range_reference_t.hpp"
-#include "./sentinel_t.hpp"
+#include "../type_traits/type_traits.hpp"      // remove_reference
+#include "../tuple/tuple.hpp"                  // tuple
+#include "./view_interface.hpp"                // view_interface
+#include "../iterator/input_iterator_tag.hpp"  // input_iterator_tag
+#include "./ranges_access.hpp"                 // begin, end
+#include "./iterator_t.hpp"                    // iterator_t
+#include "./range_reference_t.hpp"             // range_reference_t
+#include "./sentinel_t.hpp"                    // sentinel_t
 
 
 namespace re_std

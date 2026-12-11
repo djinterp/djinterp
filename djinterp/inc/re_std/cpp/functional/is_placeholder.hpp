@@ -25,7 +25,7 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "../type_traits/type_traits.hpp"
+#include "../type_traits/type_traits.hpp"  // integral_constant
 
 
 namespace re_std

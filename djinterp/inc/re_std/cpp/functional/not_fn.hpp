@@ -27,9 +27,9 @@
 #if (RE_STD_LANG_HAS_VARIADIC_TEMPLATES &&  \
      RE_STD_LANG_HAS_RVALUE_REFERENCES)
 
-#include "../type_traits/type_traits.hpp"
-#include "../utility/forward.hpp"
-#include "./invoke.hpp"
+#include "../type_traits/type_traits.hpp"  // decay
+#include "../utility/forward.hpp"          // forward
+#include "./invoke.hpp"                    // invoke
 
 namespace re_std
 {

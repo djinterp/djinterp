@@ -37,7 +37,7 @@
 * path:      /inc/re_std/cpp/variant/variant_visit.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_VARIANT_VARIANT_VISIT_HPP
@@ -48,13 +48,13 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../utility/utility.hpp"
-#include "../functional/invoke.hpp"
-#include "./variant.hpp"
-#include "./variant_get.hpp"
-#include "./variant_size.hpp"
-#include "./bad_variant_access.hpp"
+#include "../type_traits/type_traits.hpp"  // apply, remove_reference
+#include "../utility/utility.hpp"          // operator
+#include "../functional/invoke.hpp"        // invoke
+#include "./variant.hpp"                   // variant
+#include "./variant_get.hpp"               // get
+#include "./variant_size.hpp"              // variant_size
+#include "./bad_variant_access.hpp"        // bad_variant_access
 
 
 namespace re_std

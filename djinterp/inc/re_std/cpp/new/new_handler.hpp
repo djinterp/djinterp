@@ -46,7 +46,7 @@ TABLE OF CONTENTS
 #define RE_STD_NEW_HANDLER_HPP 1
 
 // std
-#include <new>
+#include <new>  // placement new
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 

@@ -36,7 +36,7 @@
 * path:      /inc/re_std/cpp/type_traits/result_of.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.29
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_TYPE_TRAITS_RESULT_OF_HPP
@@ -48,7 +48,7 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./invoke_result.hpp"
+#include "./invoke_result.hpp"  // invoke_result
 
 
 namespace re_std

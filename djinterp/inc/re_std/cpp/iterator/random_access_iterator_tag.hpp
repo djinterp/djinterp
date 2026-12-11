@@ -19,8 +19,8 @@
 #define RE_STD_ITERATOR_RANDOM_ACCESS_ITERATOR_TAG_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
-#include "./bidirectional_iterator_tag.hpp"
+#include "../../config.hpp"                  // RE_STD_* configuration
+#include "./bidirectional_iterator_tag.hpp"  // bidirectional_iterator_tag
 
 
 namespace re_std

@@ -42,7 +42,7 @@
 * path:      /inc/re_std/cpp/numeric/midpoint_floating.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_NUMERIC_MIDPOINT_FLOATING_HPP
@@ -55,7 +55,7 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "../limits/limits"             // numeric_limits
+#include "../limits/limits"                 // numeric_limits
 #include "../type_traits/type_traits.hpp"   // enable_if, is_floating_point
 
 

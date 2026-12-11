@@ -16,7 +16,7 @@
 * path:      /inc/re_std/cpp/utility/move.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.04.30
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_MOVE_HPP
@@ -27,7 +27,7 @@
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
 
-#include "../type_traits/remove_reference.hpp"
+#include "../type_traits/remove_reference.hpp"  // remove_reference
 
 
 namespace re_std

@@ -26,7 +26,7 @@
 * path:      /inc/re_std/cpp/chrono/duration_compare_three_way.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_CHRONO_DURATION_COMPARE_THREE_WAY_HPP
@@ -41,12 +41,12 @@
 // std
 //   required for the ordering types the builtin <=> yields.
 // std
-#include <compare>
+#include <compare>  // strong_ordering
 
 // re_std
-#include "./duration.hpp"
-#include "./duration_common_type.hpp"
-#include "../type_traits/common_type.hpp"
+#include "./duration.hpp"                  // duration
+#include "./duration_common_type.hpp"      // common_type
+#include "../type_traits/common_type.hpp"  // common_type
 
 namespace re_std
 {

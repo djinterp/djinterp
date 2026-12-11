@@ -22,7 +22,7 @@
 * path:      /inc/re_std/cpp/concepts/swappable_with.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_CONCEPTS_SWAPPABLE_WITH_HPP
@@ -34,9 +34,9 @@
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
 // re_std
-#include "../type_traits/type_traits.hpp"
-#include "common_reference_with.hpp"
-#include "ranges_swap.hpp"
+#include "../type_traits/type_traits.hpp"  // type_traits
+#include "common_reference_with.hpp"       // common_reference_with
+#include "ranges_swap.hpp"                 // swap
 
 
 namespace re_std

@@ -45,8 +45,8 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "../cstdint/cstdint.hpp"
-#include "./ratio.hpp"
+#include "../cstdint/cstdint.hpp"  // intmax_t
+#include "./ratio.hpp"             // ratio, ratio_gcd, ratio_abs
 
 
 namespace re_std

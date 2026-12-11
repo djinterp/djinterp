@@ -21,7 +21,7 @@
 * path:      /inc/re_std/cpp/concepts/move_constructible.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_CONCEPTS_MOVE_CONSTRUCTIBLE_HPP
@@ -33,9 +33,9 @@
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
 // re_std
-#include "../type_traits/type_traits.hpp"
-#include "constructible_from.hpp"
-#include "convertible_to.hpp"
+#include "../type_traits/type_traits.hpp"  // type_traits
+#include "constructible_from.hpp"          // constructible_from
+#include "convertible_to.hpp"              // convertible_to
 
 
 namespace re_std

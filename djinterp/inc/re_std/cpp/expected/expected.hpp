@@ -83,26 +83,26 @@ III.  THE C++98 TIER  — both classes below C++11
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <initializer_list>
-#include <new>              // placement new
-#include <utility>          // std::declval (used in trailing return types)
+#include <initializer_list>  // initializer_list
+#include <new>               // placement new
+#include <utility>           // std::declval (used in trailing return types)
 
-#include "./unexpect.hpp"
-#include "./bad_expected_access.hpp"
-#include "./unexpected.hpp"
+#include "./unexpect.hpp"             // unexpect, unexpect_t
+#include "./bad_expected_access.hpp"  // bad_expected_access
+#include "./unexpected.hpp"           // unexpected, error_type, swap
 
-#include "../optional/in_place.hpp"
+#include "../optional/in_place.hpp"  // in_place, in_place_t
 
-#include "../type_traits/enable_if.hpp"
-#include "../type_traits/is_same.hpp"
-#include "../type_traits/is_void.hpp"
-#include "../type_traits/is_constructible.hpp"
-#include "../type_traits/is_convertible.hpp"
-#include "../type_traits/is_nothrow_move_constructible.hpp"
-#include "../type_traits/is_nothrow_copy_constructible.hpp"
-#include "../type_traits/is_default_constructible.hpp"
-#include "../type_traits/decay.hpp"
-#include "../type_traits/remove_cv.hpp"
+#include "../type_traits/enable_if.hpp"         // enable_if
+#include "../type_traits/is_same.hpp"           // is_same
+#include "../type_traits/is_void.hpp"           // is_void
+#include "../type_traits/is_constructible.hpp"  // is_constructible
+#include "../type_traits/is_convertible.hpp"    // is_convertible
+#include "../type_traits/is_nothrow_move_constructible.hpp"  // is_nothrow_move_constructible
+#include "../type_traits/is_nothrow_copy_constructible.hpp"  // is_nothrow_copy_constructible
+#include "../type_traits/is_default_constructible.hpp"  // is_default_constructible
+#include "../type_traits/decay.hpp"             // decay, U
+#include "../type_traits/remove_cv.hpp"         // remove_cv
 
 
 // ===========================================================================
@@ -1254,11 +1254,11 @@ private:
 #include <cstdlib>    // std::abort, where exceptions are off
 #include <new>        // placement new
 // re_std
-#include "./unexpect.hpp"
-#include "./bad_expected_access.hpp"
-#include "./unexpected.hpp"
-#include "../type_traits/alignment_of.hpp"
-#include "../type_traits/conditional.hpp"
+#include "./unexpect.hpp"                   // unexpect, unexpect_t
+#include "./bad_expected_access.hpp"        // bad_expected_access
+#include "./unexpected.hpp"                 // unexpected, error_type, swap
+#include "../type_traits/alignment_of.hpp"  // alignment_of
+#include "../type_traits/conditional.hpp"   // conditional
 
 
 namespace re_std

@@ -32,7 +32,7 @@
 * path:      /inc/re_std/cpp/algorithm/is_permutation.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.24
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -54,7 +54,7 @@ TABLE OF CONTENTS
 #define RE_STD_ALGORITHM_IS_PERMUTATION_HPP 1
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 

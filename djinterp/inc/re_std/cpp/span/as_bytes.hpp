@@ -28,8 +28,8 @@
 // std
 #include <cstddef>  // size_t, byte
 
-#include "./dynamic_extent.hpp"
-#include "./span.hpp"
+#include "./dynamic_extent.hpp"  // dynamic_extent
+#include "./span.hpp"            // span
 
 
 namespace re_std

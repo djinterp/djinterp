@@ -38,7 +38,7 @@
 * path:      /inc/re_std/cpp/cstdlib/process_control.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_CSTDLIB_PROCESS_CONTROL_HPP
@@ -50,7 +50,7 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstdlib>
+#include <cstdlib>  // abort, exit
 
 
 // RE_STD_HAS_QUICK_EXIT

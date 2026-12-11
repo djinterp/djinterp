@@ -27,7 +27,7 @@
 * path:      /inc/re_std/cpp/numeric/midpoint.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.09
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_NUMERIC_MIDPOINT_HPP
@@ -39,8 +39,8 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // std
-    #include <cstddef>
-    #include <type_traits>
+    #include <cstddef>      // size_t
+    #include <type_traits>  // enable_if, is_same
 
 
 namespace re_std

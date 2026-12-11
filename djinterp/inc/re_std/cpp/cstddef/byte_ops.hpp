@@ -32,7 +32,7 @@
 * path:      /inc/re_std/cpp/cstddef/byte_ops.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -53,10 +53,10 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./byte.hpp"
-#include "./to_integer.hpp"
-#include "../type_traits/enable_if.hpp"
-#include "../type_traits/is_integral.hpp"
+#include "./byte.hpp"                      // byte
+#include "./to_integer.hpp"                // to_integer
+#include "../type_traits/enable_if.hpp"    // enable_if
+#include "../type_traits/is_integral.hpp"  // is_integral
 
 
 namespace re_std

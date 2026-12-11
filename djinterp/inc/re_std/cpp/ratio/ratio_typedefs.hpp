@@ -55,10 +55,10 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <climits>
+#include <climits>  // CHAR_BIT
 
 // re_std
-#include "./ratio.hpp"
+#include "./ratio.hpp"             // ratio
 #include "../cstdint/cstdint.hpp"  // INTMAX_MAX
 
 

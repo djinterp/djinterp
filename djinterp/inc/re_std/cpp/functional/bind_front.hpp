@@ -23,7 +23,7 @@
 * path:      /inc/re_std/cpp/functional/bind_front.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_BIND_FRONT_HPP
@@ -34,12 +34,12 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../utility/utility.hpp"
-#include "../utility/make_integer_sequence.hpp"
-#include "../tuple/tuple.hpp"
-#include "../tuple/tuple_get.hpp"
-#include "./invoke.hpp"
+#include "../type_traits/type_traits.hpp"        // decay
+#include "../utility/utility.hpp"                // index_sequence, operator
+#include "../utility/make_integer_sequence.hpp"  // make_index_sequence
+#include "../tuple/tuple.hpp"                    // tuple
+#include "../tuple/tuple_get.hpp"                // get
+#include "./invoke.hpp"                          // invoke
 
 
 namespace re_std

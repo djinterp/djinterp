@@ -36,7 +36,7 @@
 * path:      /inc/re_std/cpp/chrono/time_point.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_CHRONO_TIME_POINT_HPP
@@ -48,9 +48,9 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./duration.hpp"
-#include "../type_traits/enable_if.hpp"
-#include "../type_traits/is_convertible.hpp"
+#include "./duration.hpp"                     // duration, rep, period
+#include "../type_traits/enable_if.hpp"       // enable_if
+#include "../type_traits/is_convertible.hpp"  // is_convertible
 
 
 namespace re_std

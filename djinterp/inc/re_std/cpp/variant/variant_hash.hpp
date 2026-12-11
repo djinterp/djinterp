@@ -40,10 +40,10 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../functional/hash.hpp"
-#include "./variant.hpp"
-#include "./variant_get.hpp"
+#include "../type_traits/type_traits.hpp"  // apply, remove_cv, remove_reference
+#include "../functional/hash.hpp"          // hash
+#include "./variant.hpp"                   // variant
+#include "./variant_get.hpp"               // get
 
 
 namespace re_std

@@ -32,11 +32,11 @@
 #include "../../config.hpp"  // RE_STD_* configuration
 
 // re_std
-#include "./basic_string_view.hpp"
+#include "./basic_string_view.hpp"  // basic_string_view
 
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
     // std
-    #include <compare>
+    #include <compare>  // strong_ordering
 #endif
 
 

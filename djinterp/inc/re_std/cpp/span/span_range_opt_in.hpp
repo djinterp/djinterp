@@ -54,12 +54,12 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include <cstddef>
-#include "./span.hpp"
-#include "./dynamic_extent.hpp"
-#include "../ranges/enable_borrowed_range.hpp"
-#include "../ranges/enable_view.hpp"
-#include "../type_traits/true_type.hpp"
+#include <cstddef>                              // size_t
+#include "./span.hpp"                           // span
+#include "./dynamic_extent.hpp"                 // dynamic_extent
+#include "../ranges/enable_borrowed_range.hpp"  // enable_borrowed_range
+#include "../ranges/enable_view.hpp"            // enable_view
+#include "../type_traits/true_type.hpp"         // true_type
 
 
 namespace re_std

@@ -14,21 +14,21 @@
 * path:      /inc/re_std/cpp/exception/rethrow_if_nested.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.06.04
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_EXCEPTION_RETHROW_IF_NESTED_HPP
 #define RE_STD_EXCEPTION_RETHROW_IF_NESTED_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
-#include "nested_exception.hpp"
+#include "../../config.hpp"      // RE_STD_* configuration
+#include "nested_exception.hpp"  // nested_exception
 
 #if ( RE_STD_LANG_IS_CPP11_OR_HIGHER && \
       RE_STD_HAS_EXCEPTIONS )
 
     // std
-    #include <exception>
+    #include <exception>  // exception
 
 namespace re_std
 {

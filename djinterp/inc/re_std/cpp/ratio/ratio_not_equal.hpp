@@ -32,9 +32,9 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./ratio.hpp"
-#include "./ratio_equal.hpp"
-#include "../type_traits/integral_constant.hpp"
+#include "./ratio.hpp"                           // ratio
+#include "./ratio_equal.hpp"                     // ratio_equal
+#include "../type_traits/integral_constant.hpp"  // integral_constant
 
 
 namespace re_std

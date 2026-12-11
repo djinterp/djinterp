@@ -25,11 +25,11 @@
 #define RE_STD_NUMERIC_PARTIAL_SUM_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
-#include "../iterator/iterator_traits.hpp"
+#include "../../config.hpp"                 // RE_STD_* configuration
+#include "../iterator/iterator_traits.hpp"  // iterator_traits
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-    #include "../utility/move.hpp"
+    #include "../utility/move.hpp"  // move
 #endif
 
 

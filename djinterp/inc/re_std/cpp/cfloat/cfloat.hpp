@@ -60,7 +60,7 @@ TABLE OF CONTENTS
 
 // std
 //   the macros themselves - the whole payload of the header.
-#include <cfloat>
+#include <cfloat>  // FLT_MAX
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 

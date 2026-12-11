@@ -28,7 +28,7 @@
 * path:      /inc/re_std/cpp/chrono/time_point_cast.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_CHRONO_TIME_POINT_CAST_HPP
@@ -40,9 +40,9 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./time_point.hpp"
-#include "./duration_cast.hpp"
-#include "../type_traits/enable_if.hpp"
+#include "./time_point.hpp"              // time_point
+#include "./duration_cast.hpp"           // duration_cast
+#include "../type_traits/enable_if.hpp"  // enable_if
 
 
 namespace re_std

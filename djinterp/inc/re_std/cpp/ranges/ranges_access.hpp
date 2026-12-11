@@ -79,10 +79,11 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>  // std::size_t, std::ptrdiff_t
 
-#include "../type_traits/type_traits.hpp"
-#include "../iterator/iterator_traits.hpp"
-#include "../iterator/reverse_iterator.hpp"
-#include "../iterator/basic_const_iterator.hpp"
+#include "../type_traits/type_traits.hpp"        // make_signed, decay,
+                                                 // enable_if, is_same
+#include "../iterator/iterator_traits.hpp"       // iterator_traits
+#include "../iterator/reverse_iterator.hpp"      // reverse_iterator, operator
+#include "../iterator/basic_const_iterator.hpp"  // basic_const_iterator
 
 
 namespace re_std

@@ -29,7 +29,7 @@
 * path:      /inc/re_std/cpp/utility/make_pair.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.04.30
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_MAKE_PAIR_HPP
@@ -37,13 +37,14 @@
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
-#include "pair.hpp"
+#include "pair.hpp"          // pair
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
-    #include "forward.hpp"
-    #include "../type_traits/decay.hpp"
-    // decay + reference_wrapper unwrap, per [pairs.spec]/p7
-    #include "../functional/unwrap_ref_decay.hpp"
+    #include "forward.hpp"  // forward
+    #include "../type_traits/decay.hpp"  // decay
+                                         // decay + reference_wrapper unwrap,
+                                         // per [pairs.spec]/p7
+    #include "../functional/unwrap_ref_decay.hpp"  // unwrap_ref_decay
 #endif
 
 

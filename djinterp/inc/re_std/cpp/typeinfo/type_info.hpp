@@ -29,7 +29,7 @@
 * path:      /inc/re_std/cpp/typeinfo/type_info.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.04
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_TYPEINFO_TYPE_INFO_HPP
@@ -43,7 +43,7 @@
 
 // std (runtime-provided RTTI types)
 // std
-#include <typeinfo>
+#include <typeinfo>  // type_info
 
 namespace re_std
 {

@@ -28,7 +28,7 @@
 * path:      /inc/re_std/cpp/ranges/single_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -49,10 +49,10 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 
-#include "../type_traits/type_traits.hpp"
-#include "./view_interface.hpp"
+#include "../type_traits/type_traits.hpp"  // decay
+#include "./view_interface.hpp"            // view_interface
 
 
 namespace re_std

@@ -41,15 +41,16 @@
 #if (RE_STD_LANG_HAS_VARIADIC_TEMPLATES &&  \
      RE_STD_LANG_HAS_RVALUE_REFERENCES)
 
-#include "../type_traits/type_traits.hpp"
-#include "../utility/forward.hpp"
+#include "../type_traits/type_traits.hpp"  // enable_if, is_function,
+                                           // is_base_of, decay
+#include "../utility/forward.hpp"          // forward
 // reference_wrapper.hpp includes this header at its tail. Including it
 // here closes the cycle, but it is safe because of the include guards:
 // whichever header the user opens first defines its types before the
 // other one's body is parsed. We need the full definition of
 // `is_reference_wrapper` (a forward declaration is not enough for the
 // `::value` access in bullets 2 and 5).
-#include "./is_reference_wrapper.hpp"
+#include "./is_reference_wrapper.hpp"  // is_reference_wrapper
 
 namespace re_std
 {

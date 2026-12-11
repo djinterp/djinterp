@@ -38,7 +38,7 @@
 * path:      /inc/re_std/cpp/variant/visit.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.20
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -57,12 +57,12 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
+#include <cstddef>          // size_t
 #include <utility>          // std::declval
 
-#include "./variant.hpp"
-#include "./variant_get.hpp"
-#include "./bad_variant_access.hpp"
+#include "./variant.hpp"             // variant, va_type_at
+#include "./variant_get.hpp"         // get
+#include "./bad_variant_access.hpp"  // bad_variant_access
 
 
 namespace re_std

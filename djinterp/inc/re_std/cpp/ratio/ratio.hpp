@@ -64,7 +64,7 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <climits>
+#include <climits>  // CHAR_BIT
 
 // re_std
 #include "../cstdint/cstdint.hpp"  // intmax_t, INTMAX_MIN, INTMAX_MAX

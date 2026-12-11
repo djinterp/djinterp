@@ -58,9 +58,9 @@
 #define RE_STD_CSTDINT_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
-#include "../../c/cstdint/dstdint.h"    // the typedefs and their limit macros, at every
-                          // level
+#include "../../config.hpp"           // RE_STD_* configuration
+#include "../../c/cstdint/dstdint.h"  // the typedefs and their limit macros,
+                                      // at every level
 //   dstdint.h, not <cstdint>: <cstdint> is a C++11 header, and dstdint.h is
 // re_std's own answer at every level (decision 4.7; the owner's ruling of
 // 2026.10.01) - the platform's <stdint.h> where there is one, so the types

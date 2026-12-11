@@ -36,9 +36,9 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../memory/uses_allocator.hpp"
-#include "./tuple.hpp"
+#include "../type_traits/type_traits.hpp"  // true_type
+#include "../memory/uses_allocator.hpp"    // uses_allocator
+#include "./tuple.hpp"                     // tuple
 
 
 namespace re_std

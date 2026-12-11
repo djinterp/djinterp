@@ -55,21 +55,21 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // std
-    #include <cstddef>
+    #include <cstddef>  // size_t
 
     #if RE_STD_HAS_RTTI
         // std
-        #include <typeinfo>
+        #include <typeinfo>  // type_info, typeid
     #endif
 
     #if RE_STD_HAS_HEADER_NEW
         // std
-        #include <new>
+        #include <new>  // placement new
     #endif
 
-    #include "./allocator_traits.hpp"
-    #include "../utility/forward.hpp"
-    #include "../utility/move.hpp"
+    #include "./allocator_traits.hpp"  // allocator_traits, rebind_alloc
+    #include "../utility/forward.hpp"  // forward
+    #include "../utility/move.hpp"     // move
 
 
 // =============================================================================

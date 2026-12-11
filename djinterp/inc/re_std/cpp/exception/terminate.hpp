@@ -18,7 +18,7 @@
 * path:      /inc/re_std/cpp/exception/terminate.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.06.04
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_EXCEPTION_TERMINATE_HPP
@@ -30,7 +30,7 @@
 #if RE_STD_HAS_EXCEPTIONS
 
     // std
-    #include <exception>
+    #include <exception>  // terminate
 
 
 namespace re_std
@@ -93,7 +93,7 @@ namespace internal
 #else // freestanding: reimplement the facility over a local handler slot
 
     // std
-    #include <cstdlib> // abort
+    #include <cstdlib>  // abort
 
 namespace re_std
 {

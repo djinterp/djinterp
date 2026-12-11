@@ -41,7 +41,7 @@
 * path:      /inc/re_std/cpp/chrono/duration_typedefs.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_CHRONO_DURATION_TYPEDEFS_HPP
@@ -53,10 +53,10 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./duration.hpp"
-#include "../ratio/ratio.hpp"
-#include "../ratio/ratio_typedefs.hpp"
-#include "../cstdint/cstdint.hpp"
+#include "./duration.hpp"               // duration
+#include "../ratio/ratio.hpp"           // ratio
+#include "../ratio/ratio_typedefs.hpp"  // nano, micro, milli
+#include "../cstdint/cstdint.hpp"       // int_least64_t, int_least32_t
 
 
 namespace re_std

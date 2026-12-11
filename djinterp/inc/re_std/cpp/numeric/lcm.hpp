@@ -28,9 +28,9 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // std
-    #include <type_traits>
+    #include <type_traits>  // is_same
 
-    #include "./gcd.hpp"
+    #include "./gcd.hpp"  // _R, _UR
 
 
 namespace re_std

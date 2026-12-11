@@ -15,7 +15,7 @@
 * path:      /inc/re_std/cpp/expected/unexpected_compare.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.19
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -33,7 +33,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-#include "./unexpected.hpp"
+#include "./unexpected.hpp"  // unexpected
 
 
 namespace re_std

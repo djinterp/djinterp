@@ -40,8 +40,8 @@
         // body rather than emitting a hard error.
     #else
 
-        #include <new>
-        #include "../utility/forward.hpp"
+        #include <new>                     // placement new
+        #include "../utility/forward.hpp"  // forward
 
 namespace re_std
 {

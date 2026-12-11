@@ -41,10 +41,10 @@
 
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../compare/compare"
-#include "./variant.hpp"
-#include "./variant_get.hpp"
+#include "../type_traits/type_traits.hpp"  // apply
+#include "../compare/compare"              // compare
+#include "./variant.hpp"                   // variant
+#include "./variant_get.hpp"               // get
 
 
 namespace re_std

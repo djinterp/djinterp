@@ -51,7 +51,7 @@
 * path:      /inc/re_std/cpp/streambuf/basic_streambuf.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_STREAMBUF_BASIC_STREAMBUF_HPP
@@ -64,10 +64,11 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "../type_traits/type_traits.hpp"
-#include "../ios/ios_base.hpp"
-#include "../ios/stream_types.hpp"
-#include "../string_view/char_traits.hpp"
+#include "../type_traits/type_traits.hpp"  // type_traits
+#include "../ios/ios_base.hpp"             // ios_base, seekdir, openmode
+#include "../ios/stream_types.hpp"         // streamsize
+#include "../string_view/char_traits.hpp"  // char_traits, eq_int_type,
+                                           // to_int_type, eq
 
 
 namespace re_std

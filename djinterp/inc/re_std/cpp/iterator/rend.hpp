@@ -20,10 +20,10 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // std
-    #include <cstddef>
-    #include <initializer_list>
+    #include <cstddef>           // size_t
+    #include <initializer_list>  // initializer_list
 
-    #include "./reverse_iterator.hpp"
+    #include "./reverse_iterator.hpp"  // reverse_iterator
 
 
 namespace re_std

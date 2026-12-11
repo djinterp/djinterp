@@ -57,8 +57,8 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "../type_traits/type_traits.hpp"
-#include "./stream_types.hpp"
+#include "../type_traits/type_traits.hpp"  // type_traits
+#include "./stream_types.hpp"              // streamsize
 
 
 namespace re_std

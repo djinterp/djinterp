@@ -27,7 +27,7 @@
 * path:      /inc/re_std/cpp/bit/byteswap.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -48,11 +48,11 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./bit_internal.hpp"
-#include "../type_traits/is_integral.hpp"
-#include "../type_traits/make_unsigned.hpp"
-#include "../type_traits/enable_if.hpp"
-#include "../type_traits/remove_cv.hpp"
+#include "./bit_internal.hpp"                // bit_internal
+#include "../type_traits/is_integral.hpp"    // is_integral
+#include "../type_traits/make_unsigned.hpp"  // make_unsigned
+#include "../type_traits/enable_if.hpp"      // enable_if
+#include "../type_traits/remove_cv.hpp"      // remove_cv
 
 
 namespace re_std

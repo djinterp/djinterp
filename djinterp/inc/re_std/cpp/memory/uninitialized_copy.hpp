@@ -40,11 +40,11 @@
 #if RE_STD_HAS_HEADER_NEW
 
     // std
-    #include <new>
+    #include <new>  // placement new
 
-    #include "./addressof.hpp"
-    #include "./destroy_at.hpp"
-    #include "../iterator/iterator_traits.hpp"
+    #include "./addressof.hpp"                  // addressof
+    #include "./destroy_at.hpp"                 // destroy_at
+    #include "../iterator/iterator_traits.hpp"  // iterator_traits
 
 
 namespace re_std

@@ -20,7 +20,7 @@
 * path:      /inc/re_std/cpp/type_traits/is_compound.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -36,9 +36,9 @@ TABLE OF CONTENTS
 #define RE_STD_TYPE_TRAITS_IS_COMPOUND_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
-#include "./integral_constant.hpp"
-#include "./is_fundamental.hpp"
+#include "../../config.hpp"         // RE_STD_* configuration
+#include "./integral_constant.hpp"  // integral_constant
+#include "./is_fundamental.hpp"     // is_fundamental
 
 
 namespace re_std

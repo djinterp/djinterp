@@ -31,9 +31,9 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "../type_traits/integral_constant.hpp"
-    #include "../type_traits/is_convertible.hpp"
-    #include "../type_traits/void_t.hpp"
+    #include "../type_traits/integral_constant.hpp"  // integral_constant
+    #include "../type_traits/is_convertible.hpp"     // is_convertible
+    #include "../type_traits/void_t.hpp"             // void_t
 
 
 namespace re_std

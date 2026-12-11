@@ -20,7 +20,7 @@
 * path:      /inc/re_std/cpp/algorithm/sort_heap.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_ALGORITHM_SORT_HEAP_HPP
@@ -29,9 +29,9 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 // re_std
-#include "./iter_swap.hpp"
-#include "../iterator/iterator_traits.hpp"
-#include "../functional/less.hpp"
+#include "./iter_swap.hpp"                  // iter_swap
+#include "../iterator/iterator_traits.hpp"  // iterator_traits
+#include "../functional/less.hpp"           // less
 
 
 //==============================================================================

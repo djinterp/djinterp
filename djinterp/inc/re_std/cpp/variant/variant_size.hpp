@@ -33,10 +33,10 @@ TABLE OF CONTENTS
 #define RE_STD_VARIANT_SIZE_HPP 1
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
-#include "../type_traits/integral_constant.hpp"
+#include "../../config.hpp"                      // RE_STD_* configuration
+#include "../type_traits/integral_constant.hpp"  // integral_constant
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 

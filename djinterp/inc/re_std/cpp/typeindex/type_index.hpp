@@ -42,7 +42,7 @@
 #include <typeinfo>  // std::type_info
 
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
-#include "../compare/strong_ordering.hpp"           // strong_ordering (C++20 op<=>)
+#include "../compare/strong_ordering.hpp"  // strong_ordering (C++20 op<=>)
 #endif
 
 

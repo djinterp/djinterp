@@ -37,8 +37,8 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./ratio.hpp"
-#include "./ratio_add.hpp"
+#include "./ratio.hpp"      // ratio
+#include "./ratio_add.hpp"  // ratio_add
 
 
 namespace re_std

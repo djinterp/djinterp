@@ -34,15 +34,16 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "../type_traits/type_traits.hpp"
+#include "../type_traits/type_traits.hpp"  // type_traits
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
 
-#include "../utility/forward.hpp"
-#include "./is_reference_wrapper.hpp"
-                                    // is_reference_wrapper (+ the fwd decl)
-#include "./invoke.hpp"            // re_std::invoke - operator() needs it
-                                    // DECLARED, not merely defined later
+#include "../utility/forward.hpp"      // forward
+#include "./is_reference_wrapper.hpp"  // is_reference_wrapper
+                                       // is_reference_wrapper (+ the fwd decl)
+#include "./invoke.hpp"                // re_std::invoke - operator() needs it
+                                       // DECLARED, not merely defined later
+
 
 namespace re_std
 {

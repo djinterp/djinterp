@@ -62,7 +62,7 @@ TABLE OF CONTENTS
 // std
 //   the macros themselves. This is the whole payload of the header; there
 // is no namespaced part to add.
-#include <climits>
+#include <climits>  // LLONG_MAX, LLONG_MIN, ULLONG_MAX
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 

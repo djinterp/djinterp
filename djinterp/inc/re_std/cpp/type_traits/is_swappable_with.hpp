@@ -30,7 +30,7 @@
 * path:      /inc/re_std/cpp/type_traits/is_swappable_with.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.29
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_TYPE_TRAITS_IS_SWAPPABLE_WITH_HPP
@@ -42,11 +42,11 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./true_type.hpp"
-#include "./false_type.hpp"
-#include "./void_t.hpp"
-#include "../utility/declval.hpp"
-#include "../utility/swap.hpp"
+#include "./true_type.hpp"         // true_type
+#include "./false_type.hpp"        // false_type
+#include "./void_t.hpp"            // void_t
+#include "../utility/declval.hpp"  // declval
+#include "../utility/swap.hpp"     // swap
 
 
 namespace re_std

@@ -50,11 +50,11 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
 // std
-#include <compare>
-#include <cstddef>
-#include <utility>
+#include <compare>  // strong_ordering
+#include <cstddef>  // size_t
+#include <utility>  // declval
 
-#include "./array.hpp"
+#include "./array.hpp"  // array
 
 
 namespace re_std

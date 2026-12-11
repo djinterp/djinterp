@@ -21,7 +21,7 @@
 * path:      /inc/re_std/cpp/tuple/pair_tuple_size.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.17
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -41,11 +41,11 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 // re_std
-#include "../utility/pair.hpp"
-#include "tuple_size.hpp"
-#include "../type_traits/integral_constant.hpp"
+#include "../utility/pair.hpp"                   // pair
+#include "tuple_size.hpp"                        // tuple_size
+#include "../type_traits/integral_constant.hpp"  // integral_constant
 
 
 namespace re_std

@@ -65,19 +65,19 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include <cstddef>  // size_t
-    #include "./pointer_traits.hpp"
-    #include "./destroy_at.hpp"
-    #include "../type_traits/integral_constant.hpp"
-    #include "../type_traits/void_t.hpp"
-    #include "../type_traits/enable_if.hpp"
-    #include "../type_traits/is_empty.hpp"
-    #include "../type_traits/make_unsigned.hpp"
-    #include "../utility/declval.hpp"
-    #include "../utility/forward.hpp"
+    #include <cstddef>                               // size_t
+    #include "./pointer_traits.hpp"                  // pointer_traits
+    #include "./destroy_at.hpp"                      // destroy_at
+    #include "../type_traits/integral_constant.hpp"  // integral_constant
+    #include "../type_traits/void_t.hpp"             // void_t
+    #include "../type_traits/enable_if.hpp"          // enable_if
+    #include "../type_traits/is_empty.hpp"           // is_empty
+    #include "../type_traits/make_unsigned.hpp"      // make_unsigned
+    #include "../utility/declval.hpp"                // declval
+    #include "../utility/forward.hpp"                // forward
 
     #if RE_STD_LANG_IS_CPP20_OR_HIGHER
-        #include "./construct_at.hpp"
+        #include "./construct_at.hpp"  // construct_at
     #elif RE_STD_HAS_HEADER_NEW
         // std
         #include <new>  // placement new

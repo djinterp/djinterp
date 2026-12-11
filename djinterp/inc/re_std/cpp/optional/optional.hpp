@@ -55,11 +55,12 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../utility/utility.hpp"
-#include "./optional_base.hpp"
-#include "./nullopt.hpp"
-#include "./bad_optional_access.hpp"
+#include "../type_traits/type_traits.hpp"  // remove_cv, remove_reference,
+                                           // is_same, is_constructible
+#include "../utility/utility.hpp"     // operator, is_nothrow_move_constructible
+#include "./optional_base.hpp"        // optional_base
+#include "./nullopt.hpp"              // nullopt_t
+#include "./bad_optional_access.hpp"  // bad_optional_access
 
 
 namespace re_std

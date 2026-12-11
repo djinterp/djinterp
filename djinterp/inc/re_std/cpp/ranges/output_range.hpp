@@ -27,7 +27,7 @@
 * path:      /inc/re_std/cpp/ranges/output_range.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -47,9 +47,10 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "./range.hpp"
-#include "./iterator_t.hpp"
+#include "../type_traits/type_traits.hpp"  // false_type, void_t, true_type,
+                                           // enable_if
+#include "./range.hpp"                     // range
+#include "./iterator_t.hpp"                // iterator_t
 
 
 namespace re_std

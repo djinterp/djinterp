@@ -35,7 +35,7 @@
 * path:      /inc/re_std/cpp/algorithm/sample.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -57,9 +57,9 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 // re_std
-#include "../iterator/iterator_traits.hpp"
-#include "../iterator/input_iterator_tag.hpp"
-#include "../iterator/forward_iterator_tag.hpp"
+#include "../iterator/iterator_traits.hpp"       // iterator_traits
+#include "../iterator/input_iterator_tag.hpp"    // input_iterator_tag
+#include "../iterator/forward_iterator_tag.hpp"  // forward_iterator_tag
 
 
 namespace re_std

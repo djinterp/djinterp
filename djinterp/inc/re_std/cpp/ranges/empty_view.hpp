@@ -25,7 +25,7 @@
 * path:      /inc/re_std/cpp/ranges/empty_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -50,8 +50,8 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>  // size_t
 
-#include "./view_interface.hpp"
-#include "./enable_borrowed_range.hpp"
+#include "./view_interface.hpp"         // view_interface
+#include "./enable_borrowed_range.hpp"  // enable_borrowed_range
 
 
 namespace re_std

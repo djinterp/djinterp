@@ -29,7 +29,7 @@
 * path:      /inc/re_std/cpp/cstddef/max_align_t.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_CSTDDEF_MAX_ALIGN_T_HPP
@@ -44,7 +44,7 @@
 // std
 //   permitted: fundamental types only.
 // std
-#include <cstddef>
+#include <cstddef>  // max_align_t
 
 // RE_STD_HAS_STD_MAX_ALIGN_T
 //   constant: 1 if std::max_align_t is declared by <cstddef>.

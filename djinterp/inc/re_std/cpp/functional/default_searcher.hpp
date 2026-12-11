@@ -27,7 +27,7 @@
 * path:      /inc/re_std/cpp/functional/default_searcher.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_DEFAULT_SEARCHER_HPP
@@ -40,9 +40,9 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "../type_traits/type_traits.hpp"
-#include "../utility/pair.hpp"
-#include "./equal_to.hpp"
+#include "../type_traits/type_traits.hpp"  // type_traits
+#include "../utility/pair.hpp"             // pair, operator
+#include "./equal_to.hpp"                  // equal_to
 
 
 namespace re_std

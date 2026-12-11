@@ -36,11 +36,11 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 
 // re_std
-#include "./bitset.hpp"
-#include "../functional/hash.hpp"
+#include "./bitset.hpp"            // bitset
+#include "../functional/hash.hpp"  // hash
 
 
 namespace re_std

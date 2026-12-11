@@ -53,9 +53,9 @@ TABLE OF CONTENTS
 #include "../../config.hpp"  // RE_STD_* configuration
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 // re_std
-#include "./array.hpp"
+#include "./array.hpp"  // array, _storage, ptr
 
 
 namespace re_std

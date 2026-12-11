@@ -33,7 +33,7 @@ TABLE OF CONTENTS
 #define RE_STD_VARIANT_ALTERNATIVE_HPP 1
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 

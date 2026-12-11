@@ -38,7 +38,7 @@
 * path:      /inc/re_std/cpp/algorithm/nth_element.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_ALGORITHM_NTH_ELEMENT_HPP
@@ -47,11 +47,11 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 // re_std
-#include "./iter_swap.hpp"
-#include "../iterator/iterator_traits.hpp"
-#include "../functional/less.hpp"
+#include "./iter_swap.hpp"                  // iter_swap
+#include "../iterator/iterator_traits.hpp"  // iterator_traits
+#include "../functional/less.hpp"           // less
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
-    #include "../utility/move.hpp"
+    #include "../utility/move.hpp"  // move
 #endif
 
 

@@ -13,7 +13,7 @@
 * path:      /inc/re_std/cpp/type_traits/is_copy_constructible.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -34,10 +34,10 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
 
 // re_std
-#include "./integral_constant.hpp"
-#include "./is_constructible.hpp"
-#include "./add_const.hpp"
-#include "./add_lvalue_reference.hpp"
+#include "./integral_constant.hpp"     // integral_constant
+#include "./is_constructible.hpp"      // is_constructible
+#include "./add_const.hpp"             // add_const
+#include "./add_lvalue_reference.hpp"  // add_lvalue_reference
 
 
 namespace re_std

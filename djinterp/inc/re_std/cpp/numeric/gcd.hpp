@@ -25,7 +25,7 @@
 * path:      /inc/re_std/cpp/numeric/gcd.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.09
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_NUMERIC_GCD_HPP
@@ -37,7 +37,7 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // std
-    #include <type_traits>
+    #include <type_traits>  // is_same
 
 
 namespace re_std

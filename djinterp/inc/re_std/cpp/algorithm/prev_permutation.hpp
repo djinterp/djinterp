@@ -22,7 +22,7 @@
 * path:      /inc/re_std/cpp/algorithm/prev_permutation.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.24
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -42,8 +42,8 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 // re_std
-#include "./iter_swap.hpp"
-#include "./reverse.hpp"
+#include "./iter_swap.hpp"  // iter_swap
+#include "./reverse.hpp"    // reverse
 
 
 //==============================================================================

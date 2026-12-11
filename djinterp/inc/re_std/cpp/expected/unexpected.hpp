@@ -28,7 +28,7 @@
 * path:      /inc/re_std/cpp/expected/unexpected.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.19
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_EXPECTED_UNEXPECTED_HPP
@@ -42,16 +42,16 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <initializer_list>
+#include <initializer_list>  // initializer_list
 // std (std::swap, for the two-step swap idiom below)
 // std
-#include <utility>
+#include <utility>  // swap
 
-#include "../optional/in_place.hpp"
-#include "../type_traits/enable_if.hpp"
-#include "../type_traits/is_constructible.hpp"
-#include "../type_traits/is_same.hpp"
-#include "../type_traits/decay.hpp"
+#include "../optional/in_place.hpp"             // in_place_t
+#include "../type_traits/enable_if.hpp"         // enable_if
+#include "../type_traits/is_constructible.hpp"  // is_constructible
+#include "../type_traits/is_same.hpp"           // is_same
+#include "../type_traits/decay.hpp"             // decay, U
 
 
 namespace re_std

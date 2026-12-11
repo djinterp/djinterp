@@ -36,12 +36,12 @@
     // std
     #include <cstddef>  // size_t
 
-    #include "./unique_ptr.hpp"
-    #include "../type_traits/enable_if.hpp"
-    #include "../type_traits/is_array.hpp"
-    #include "../type_traits/is_unbounded_array.hpp"
-    #include "../type_traits/remove_extent.hpp"
-    #include "../utility/forward.hpp"
+    #include "./unique_ptr.hpp"                       // unique_ptr
+    #include "../type_traits/enable_if.hpp"           // enable_if
+    #include "../type_traits/is_array.hpp"            // is_array
+    #include "../type_traits/is_unbounded_array.hpp"  // is_unbounded_array
+    #include "../type_traits/remove_extent.hpp"       // remove_extent
+    #include "../utility/forward.hpp"                 // forward
 
 
 namespace re_std

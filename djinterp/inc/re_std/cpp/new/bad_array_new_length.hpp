@@ -22,7 +22,7 @@
 * path:      /inc/re_std/cpp/new/bad_array_new_length.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.20
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -37,7 +37,7 @@ TABLE OF CONTENTS
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
-#include "./bad_alloc.hpp"
+#include "./bad_alloc.hpp"   // bad_alloc
 
 
 namespace re_std

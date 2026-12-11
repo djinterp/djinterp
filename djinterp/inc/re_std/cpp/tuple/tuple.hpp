@@ -64,21 +64,21 @@
       RE_STD_LANG_HAS_RVALUE_REFERENCES )
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 // re_std
-#include "../type_traits/integral_constant.hpp"
-#include "../type_traits/conditional.hpp"
-#include "../type_traits/enable_if.hpp"
-#include "../type_traits/is_same.hpp"
-#include "../type_traits/is_constructible.hpp"
-#include "../type_traits/is_assignable.hpp"
-#include "../type_traits/is_convertible.hpp"
-#include "../type_traits/is_nothrow_constructible.hpp"
-#include "../type_traits/is_nothrow_assignable.hpp"
-#include "../type_traits/is_empty.hpp"
-#include "../type_traits/is_final.hpp"
-#include "../type_traits/decay.hpp"
-#include "../type_traits/remove_reference.hpp"
+#include "../type_traits/integral_constant.hpp"      // integral_constant
+#include "../type_traits/conditional.hpp"            // conditional
+#include "../type_traits/enable_if.hpp"              // enable_if
+#include "../type_traits/is_same.hpp"                // is_same
+#include "../type_traits/is_constructible.hpp"       // is_constructible
+#include "../type_traits/is_assignable.hpp"          // is_assignable
+#include "../type_traits/is_convertible.hpp"         // is_convertible
+#include "../type_traits/is_nothrow_constructible.hpp"  // is_nothrow_constructible
+#include "../type_traits/is_nothrow_assignable.hpp"  // is_nothrow_assignable
+#include "../type_traits/is_empty.hpp"               // is_empty
+#include "../type_traits/is_final.hpp"               // is_final
+#include "../type_traits/decay.hpp"                  // U
+#include "../type_traits/remove_reference.hpp"       // remove_reference
 
 
 //==============================================================================

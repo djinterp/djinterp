@@ -43,21 +43,22 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // std
-    #include <cstddef>
+    #include <cstddef>  // nullptr_t, ptrdiff_t, size_t
 
     #if RE_STD_HAS_RTTI
         // std
-        #include <typeinfo>
+        #include <typeinfo>  // type_info
     #endif
 
-    #include "./sp_control_block.hpp"
-    #include "./allocator_traits.hpp"
-    #include "./default_delete.hpp"
-    #include "./unique_ptr.hpp"
-    #include "../type_traits/enable_if.hpp"
-    #include "../type_traits/is_array.hpp"
-    #include "../type_traits/is_convertible.hpp"
-    #include "../utility/move.hpp"
+    #include "./sp_control_block.hpp"  // sp_control_block_base, sp_cb_pointer,
+                                       // sp_cb_pointer_alloc
+    #include "./allocator_traits.hpp"  // allocator_traits, rebind_alloc
+    #include "./default_delete.hpp"  // default_delete
+    #include "./unique_ptr.hpp"  // unique_ptr
+    #include "../type_traits/enable_if.hpp"  // enable_if
+    #include "../type_traits/is_array.hpp"  // is_array
+    #include "../type_traits/is_convertible.hpp"  // is_convertible
+    #include "../utility/move.hpp"  // move
 
 
 namespace re_std

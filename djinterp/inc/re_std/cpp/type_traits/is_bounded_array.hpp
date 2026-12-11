@@ -13,7 +13,7 @@
 * path:      /inc/re_std/cpp/type_traits/is_bounded_array.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.27
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -29,12 +29,12 @@ TABLE OF CONTENTS
 #define RE_STD_TYPE_TRAITS_IS_BOUNDED_ARRAY_HPP 1
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
-#include "./integral_constant.hpp"
-#include "./true_type.hpp"
-#include "./false_type.hpp"
+#include "../../config.hpp"         // RE_STD_* configuration
+#include "./integral_constant.hpp"  // integral_constant
+#include "./true_type.hpp"          // true_type
+#include "./false_type.hpp"         // false_type
 
 
 namespace re_std

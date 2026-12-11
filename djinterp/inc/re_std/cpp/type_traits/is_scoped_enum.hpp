@@ -23,7 +23,7 @@
 * path:      /inc/re_std/cpp/type_traits/is_scoped_enum.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -47,12 +47,12 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./integral_constant.hpp"
-#include "./true_type.hpp"
-#include "./false_type.hpp"
-#include "./is_enum.hpp"
-#include "./is_convertible.hpp"
-#include "./underlying_type.hpp"
+#include "./integral_constant.hpp"  // integral_constant
+#include "./true_type.hpp"          // true_type
+#include "./false_type.hpp"         // false_type
+#include "./is_enum.hpp"            // is_enum
+#include "./is_convertible.hpp"     // is_convertible
+#include "./underlying_type.hpp"    // underlying_type
 
 
 //==============================================================================

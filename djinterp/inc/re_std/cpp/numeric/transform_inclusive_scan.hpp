@@ -26,7 +26,7 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "../utility/move.hpp"
+    #include "../utility/move.hpp"  // move
 
 
 namespace re_std

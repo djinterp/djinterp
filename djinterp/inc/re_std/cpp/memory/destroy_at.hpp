@@ -27,9 +27,9 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "./addressof.hpp"
-    #include "../type_traits/is_array.hpp"
-    #include "../type_traits/enable_if.hpp"
+    #include "./addressof.hpp"               // addressof
+    #include "../type_traits/is_array.hpp"   // is_array
+    #include "../type_traits/enable_if.hpp"  // enable_if
 
 
 namespace re_std

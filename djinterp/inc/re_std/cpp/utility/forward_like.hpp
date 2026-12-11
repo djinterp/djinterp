@@ -26,7 +26,7 @@
 * path:      /inc/re_std/cpp/utility/forward_like.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.05.02
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_FORWARD_LIKE_HPP
@@ -37,10 +37,10 @@
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
 
-#include "../type_traits/conditional.hpp"
-#include "../type_traits/is_const.hpp"
-#include "../type_traits/is_lvalue_reference.hpp"
-#include "../type_traits/remove_reference.hpp"
+#include "../type_traits/conditional.hpp"          // conditional
+#include "../type_traits/is_const.hpp"             // is_const
+#include "../type_traits/is_lvalue_reference.hpp"  // is_lvalue_reference
+#include "../type_traits/remove_reference.hpp"     // remove_reference
 
 
 namespace re_std

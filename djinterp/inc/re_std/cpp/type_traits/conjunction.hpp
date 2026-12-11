@@ -21,7 +21,7 @@
 * path:      /inc/re_std/cpp/type_traits/conjunction.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -37,9 +37,9 @@ TABLE OF CONTENTS
 #define RE_STD_TYPE_TRAITS_CONJUNCTION_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
-#include "./conditional.hpp"
-#include "./true_type.hpp"
+#include "../../config.hpp"   // RE_STD_* configuration
+#include "./conditional.hpp"  // conditional
+#include "./true_type.hpp"    // true_type
 
 // gate: variadic + alias templates
 #if ( RE_STD_LANG_HAS_ALIAS_TEMPLATES &&                               \

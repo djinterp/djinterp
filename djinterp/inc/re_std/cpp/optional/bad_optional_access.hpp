@@ -30,7 +30,7 @@
 * path:      /inc/re_std/cpp/optional/bad_optional_access.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_OPTIONAL_BAD_OPTIONAL_ACCESS_HPP
@@ -43,11 +43,11 @@
 
 #if RE_STD_HAS_EXCEPTIONS
     // std
-    #include <exception>
+    #include <exception>  // exception
 #else
     // std (std::abort - the only honest action with exceptions off)
     // std
-    #include <cstdlib>
+    #include <cstdlib>  // abort
 #endif
 
 namespace re_std

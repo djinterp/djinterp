@@ -25,8 +25,9 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "./optional.hpp"
+#include "../type_traits/type_traits.hpp"  // enable_if, is_move_constructible,
+                                           // is_swappable
+#include "./optional.hpp"                  // optional
 
 
 namespace re_std

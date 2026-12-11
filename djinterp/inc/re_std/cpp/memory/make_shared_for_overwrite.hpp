@@ -30,17 +30,19 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // std
-    #include <cstddef>
-    #include <new>
+    #include <cstddef>  // size_t
+    #include <new>      // placement new
 
-    #include "./shared_ptr.hpp"
-    #include "./sp_control_block.hpp"
+    #include "./shared_ptr.hpp"                         // shared_ptr, cb_t
+    #include "./sp_control_block.hpp"                   // sp_cb_inplace,
+                                                        // sp_for_overwrite_t,
+                                                        // sp_cb_inplace_array
     #include "./make_shared.hpp"                        // for array_extent
-    #include "../type_traits/enable_if.hpp"
-    #include "../type_traits/is_array.hpp"
-    #include "../type_traits/is_bounded_array.hpp"
-    #include "../type_traits/is_unbounded_array.hpp"
-    #include "../type_traits/remove_extent.hpp"
+    #include "../type_traits/enable_if.hpp"             // enable_if
+    #include "../type_traits/is_array.hpp"              // is_array
+    #include "../type_traits/is_bounded_array.hpp"      // is_bounded_array
+    #include "../type_traits/is_unbounded_array.hpp"    // is_unbounded_array
+    #include "../type_traits/remove_extent.hpp"         // remove_extent
 
 
 namespace re_std

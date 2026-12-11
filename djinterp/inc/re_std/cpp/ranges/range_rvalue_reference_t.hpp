@@ -15,7 +15,7 @@
 * path:      /inc/re_std/cpp/ranges/range_rvalue_reference_t.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_RANGES_RANGE_RVALUE_REFERENCE_T_HPP
@@ -26,8 +26,8 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../iterator/iter_move.hpp"
-#include "./iterator_t.hpp"
+#include "../iterator/iter_move.hpp"  // iter_rvalue_reference
+#include "./iterator_t.hpp"           // iterator_t
 
 
 namespace re_std

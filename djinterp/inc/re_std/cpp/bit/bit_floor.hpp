@@ -36,7 +36,7 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./bit_internal.hpp"
+#include "./bit_internal.hpp"  // bit_enable, bit_width_rec
 
 
 namespace re_std

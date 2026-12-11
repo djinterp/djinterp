@@ -36,7 +36,7 @@
 * path:      /inc/re_std/cpp/ranges/non_propagating_cache.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -54,8 +54,8 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../optional/optional.hpp"
-#include "../type_traits/type_traits.hpp"
+#include "../optional/optional.hpp"        // optional
+#include "../type_traits/type_traits.hpp"  // type_traits
 
 
 namespace re_std

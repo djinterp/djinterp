@@ -31,11 +31,11 @@
 #define RE_STD_ITERATOR_ADVANCE_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
-#include "./iterator_traits.hpp"
-#include "./input_iterator_tag.hpp"
-#include "./bidirectional_iterator_tag.hpp"
-#include "./random_access_iterator_tag.hpp"
+#include "../../config.hpp"                  // RE_STD_* configuration
+#include "./iterator_traits.hpp"             // iterator_traits
+#include "./input_iterator_tag.hpp"          // input_iterator_tag
+#include "./bidirectional_iterator_tag.hpp"  // bidirectional_iterator_tag
+#include "./random_access_iterator_tag.hpp"  // random_access_iterator_tag
 
 
 namespace re_std
