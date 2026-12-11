@@ -103,7 +103,10 @@ d_internal_desc_gen_says(
     int    held = 0;
 
     // each sentence's constant, then their count
-    for (i = 0u; (held == 0) && (i <= _keys->count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i <= _keys->count) );
+         ++i)
     {
         struct dj_desc_gen_text name = { NULL, 0u, 0u, 0u };
 
@@ -148,18 +151,18 @@ d_internal_desc_gen_module_h(
     const struct dj_desc_gen_array*           _keys
 )
 {
-    struct dj_desc_gen_text out   = { NULL, 0u, 0u, 0u };
-    struct dj_desc_gen_text path  = { NULL, 0u, 0u, 0u };
-    struct dj_desc_gen_text what  = { NULL, 0u, 0u, 0u };
-    struct dj_desc_gen_text from  = { NULL, 0u, 0u, 0u };
-    const char* const       base  = strrchr(_mod->c,
-                                            '/') + 1;
-    const char*             guard = NULL;
-    const char*             paragraphs[2];
-    int                     held  = d_desc_gen_format(_gen,
-                                                      &path,
-                                                      "%s.h",
-                                                      _mod->c);
+    struct dj_desc_gen_text out           = { NULL, 0u, 0u, 0u };
+    struct dj_desc_gen_text path          = { NULL, 0u, 0u, 0u };
+    struct dj_desc_gen_text what          = { NULL, 0u, 0u, 0u };
+    struct dj_desc_gen_text from          = { NULL, 0u, 0u, 0u };
+    const char* const       base          = strrchr(_mod->c,
+                                                    '/') + 1;
+    const char*             guard         = NULL;
+    const char*             paragraphs[2] = { NULL };
+    int                     held          = d_desc_gen_format(_gen,
+                                                              &path,
+                                                              "%s.h",
+                                                              _mod->c);
 
     guard = (held == 0) ? d_desc_gen_ident(_gen,
                                            path.data + 15,
@@ -246,7 +249,6 @@ d_internal_desc_gen_module_h(
                                              &out)
                        : -1;
 }
-
 
 //==============================================================================
 // 2.  ITS PACK
@@ -394,9 +396,9 @@ d_internal_desc_gen_pack_lines(
     struct dj_desc_gen_array* _out
 )
 {
-    char                     path[D_DESC_GEN_PATH];
+    char                     path[D_DESC_GEN_PATH];  // filled before it is read
     struct dj_desc_gen_text  name   = { NULL, 0u, 0u, 0u };
-    struct dj_desc_gen_array source;
+    struct dj_desc_gen_array source;  // filled before it is read
     size_t                   i      = 0u;
     int                      held   = d_desc_gen_format(_gen,
                                                         &name,
@@ -416,7 +418,10 @@ d_internal_desc_gen_pack_lines(
                        : -1;
 
     // each line, or the part it names
-    for (i = 0u; (held == 0) && (i < source.count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < source.count) );
+         ++i)
     {
         const char* const       line  = d_desc_gen_str(&source,
                                                        i);
@@ -487,7 +492,7 @@ d_internal_desc_gen_same_keys(
 )
 {
     struct dj_desc_gen_text  file = { NULL, 0u, 0u, 0u };
-    struct dj_desc_gen_array msgs;
+    struct dj_desc_gen_array msgs;  // filled before it is read
     size_t                   i    = 0u;
     int                      held = d_desc_gen_format(_gen,
                                                       &file,
@@ -502,13 +507,16 @@ d_internal_desc_gen_same_keys(
                        : -1;
 
     // names not the first language's: said
-    for (i = 0u; (held == 0) && (i <= msgs.count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i <= msgs.count) );
+         ++i)
     {
         held = ( (msgs.count == _keys->count) &&
                  ( (i == msgs.count) ||
                    (strcmp(((const struct dj_desc_gen_message*)d_desc_gen_at(
-                               &msgs,
-                               i))->key,
+                                                                   &msgs,
+                                                                   i))->key,
                            d_desc_gen_str(_keys,
                                           i)) == 0) ) )
                    ? 0
@@ -546,10 +554,11 @@ d_internal_desc_gen_tongue(
     int*                                      _has
 )
 {
+    // folder: filled before it is read
     char                     folder[D_DESC_GEN_PATH];
-    char                     stem[D_DESC_GEN_PATH];
+    char                     stem[D_DESC_GEN_PATH];  // filled before it is read
     struct dj_desc_gen_text  file = { NULL, 0u, 0u, 0u };
-    struct dj_desc_gen_array lines;
+    struct dj_desc_gen_array lines;  // filled before it is read
     const char* const        knob = d_desc_gen_upper(_gen,
                                                      _lang->name,
                                                      _lang->tag);
@@ -608,7 +617,10 @@ d_internal_desc_gen_tongue(
                        : -1;
 
     // each line of the pack
-    for (i = 0u; (held == 0) && (i < lines.count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < lines.count) );
+         ++i)
     {
         held = d_desc_gen_line(_gen,
                                _out,
@@ -649,7 +661,7 @@ d_internal_desc_gen_tongues(
     struct dj_desc_gen_text*                  _table
 )
 {
-    struct dj_desc_gen_array order;
+    struct dj_desc_gen_array order;  // filled before it is read
     size_t                   i    = 0u;
     int                      held = 0;
 
@@ -661,7 +673,10 @@ d_internal_desc_gen_tongues(
                             &order);
 
     // each language's pack, where it has one, and its row
-    for (i = 0u; (held == 0) && (i < order.count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < order.count) );
+         ++i)
     {
         const struct dj_desc_gen_lang* const lang =
             d_desc_gen_lang(_data,
@@ -716,16 +731,16 @@ d_internal_desc_gen_module_c(
     const struct dj_desc_gen_array*           _keys
 )
 {
-    struct dj_desc_gen_text  out   = { NULL, 0u, 0u, 0u };
-    struct dj_desc_gen_text  path  = { NULL, 0u, 0u, 0u };
-    struct dj_desc_gen_text  what  = { NULL, 0u, 0u, 0u };
-    struct dj_desc_gen_text  from  = { NULL, 0u, 0u, 0u };
-    struct dj_desc_gen_text  table = { NULL, 0u, 0u, 0u };
-    const char*              paragraphs[2];
-    int                      held  = d_desc_gen_format(_gen,
-                                                       &path,
-                                                       "%s.c",
-                                                       _mod->c);
+    struct dj_desc_gen_text  out           = { NULL, 0u, 0u, 0u };
+    struct dj_desc_gen_text  path          = { NULL, 0u, 0u, 0u };
+    struct dj_desc_gen_text  what          = { NULL, 0u, 0u, 0u };
+    struct dj_desc_gen_text  from          = { NULL, 0u, 0u, 0u };
+    struct dj_desc_gen_text  table         = { NULL, 0u, 0u, 0u };
+    const char*              paragraphs[2] = { NULL };
+    int                      held          = d_desc_gen_format(_gen,
+                                                               &path,
+                                                               "%s.c",
+                                                               _mod->c);
 
     held = (held == 0) ? d_desc_gen_format(_gen,
                                            &what,
@@ -798,15 +813,12 @@ d_internal_desc_gen_module_c(
                        : -1;
 }
 
-/**
- * @brief Makes each module's data: its sentences' names and keys (the .h)
- *        and, for each language that has its pack, the pack it loads
- *        (desc_pack.h), its parts in it; and its C++ grammar header.
- *
- * @param[in,out] _gen   the run; the files kept.
- * @param[in]     _data  the tree's data.
- * @return 0, or -1, said.
- */
+/*
+d_desc_gen_write_module
+  Makes each module's data: its sentences' names and keys (the .h) and, for each
+language that has its pack, the pack it loads (desc_pack.h), its parts in it;
+and its C++ grammar header.
+*/
 int
 d_desc_gen_write_module(
     struct dj_desc_gen*            _gen,
@@ -818,13 +830,15 @@ d_desc_gen_write_module(
 
     // each module
     for (mod = dj_internal_desc_gen_modules;
-         (held == 0) && (mod->domain != NULL);
+         ( (held == 0) &&
+           (mod->domain != NULL) );
          ++mod)
     {
+        // path: filled before it is read
         char                     path[D_DESC_GEN_PATH];
         struct dj_desc_gen_text  rel  = { NULL, 0u, 0u, 0u };
-        struct dj_desc_gen_array msgs;
-        struct dj_desc_gen_array keys;
+        struct dj_desc_gen_array msgs;  // filled before it is read
+        struct dj_desc_gen_array keys;  // filled before it is read
         size_t                   i    = 0u;
 
         d_desc_gen_array_init(&msgs,
@@ -847,7 +861,10 @@ d_desc_gen_write_module(
                            : -1;
 
         // its keys
-        for (i = 0u; (held == 0) && (i < msgs.count); ++i)
+        for (i = 0u;
+             ( (held == 0) &&
+               (i < msgs.count) );
+             ++i)
         {
             held = d_desc_gen_push_str(
                 _gen,
@@ -877,7 +894,6 @@ d_desc_gen_write_module(
 
     return held;
 }
-
 
 //==============================================================================
 // 3.  THE SPECS
@@ -922,9 +938,9 @@ d_internal_desc_gen_specs_h(
     struct dj_desc_gen* _gen
 )
 {
-    struct dj_desc_gen_text out = { NULL, 0u, 0u, 0u };
-    const char*             paragraphs[2];
-    int                     held = 0;
+    struct dj_desc_gen_text out           = { NULL, 0u, 0u, 0u };
+    const char*             paragraphs[2] = { NULL };
+    int                     held          = 0;
 
     paragraphs[0] = "The ABNF specs a session holds a pack to (desc_pack.h): "
                     "the pack's own and its parts', each as the lines of its "
@@ -992,9 +1008,9 @@ d_internal_desc_gen_spec(
     struct dj_desc_gen_text*                _out
 )
 {
-    char                     path[D_DESC_GEN_PATH];
+    char                     path[D_DESC_GEN_PATH];  // filled before it is read
     struct dj_desc_gen_text  rel   = { NULL, 0u, 0u, 0u };
-    struct dj_desc_gen_array raw;
+    struct dj_desc_gen_array raw;  // filled before it is read
     size_t                   last  = 0u;
     size_t                   i     = 0u;
     int                      held  = d_desc_gen_format(_gen,
@@ -1015,7 +1031,10 @@ d_internal_desc_gen_spec(
                        : -1;
 
     // the last line kept: past the last that is not blank and not a comment
-    for (i = 0u; (held == 0) && (i < raw.count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < raw.count) );
+         ++i)
     {
         const char* const line = d_desc_gen_str(&raw,
                                                 i);
@@ -1039,7 +1058,10 @@ d_internal_desc_gen_spec(
                        : -1;
 
     // each line kept but the comments
-    for (i = 0u; (held == 0) && (i < last); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < last) );
+         ++i)
     {
         const char* const line = d_desc_gen_str(&raw,
                                                 i);
@@ -1058,23 +1080,22 @@ d_internal_desc_gen_spec(
                        : -1;
 }
 
-/**
- * @brief Makes desc_specs_data.h and .c: the specs a session reads a pack
- *        by, as lines.
- *
- * @param[in,out] _gen  the run; the files kept.
- * @return 0, or -1, said.
- */
+/*
+d_desc_gen_write_specs
+  Makes desc_specs_data.h and .c: the specs a session reads a pack by, as lines.
+*/
 int
 d_desc_gen_write_specs(
     struct dj_desc_gen* _gen
 )
 {
-    const struct dj_internal_desc_gen_spec* spec = NULL;
-    struct dj_desc_gen_text                 out  = { NULL, 0u, 0u, 0u };
-    const char*                             paragraphs[2];
-    int                                     held = d_internal_desc_gen_specs_h(
-        _gen);
+    const struct dj_internal_desc_gen_spec* spec          = NULL;
+    struct dj_desc_gen_text                 out           = { 0 };
+    const char*                             paragraphs[2] = { NULL };
+    int                                     held          = 0;
+
+    // the header first
+    held = d_internal_desc_gen_specs_h(_gen);
 
     paragraphs[0] = "The ABNF specs a session holds a pack to, as lines.";
     paragraphs[1] = (held == 0)
@@ -1097,7 +1118,8 @@ d_desc_gen_write_specs(
 
     // each spec's lines
     for (spec = dj_internal_desc_gen_specs;
-         (held == 0) && (spec->format != NULL);
+         ( (held == 0) &&
+           (spec->format != NULL) );
          ++spec)
     {
         held = d_internal_desc_gen_spec(_gen,
@@ -1113,7 +1135,8 @@ d_desc_gen_write_specs(
 
     // each spec's row
     for (spec = dj_internal_desc_gen_specs;
-         (held == 0) && (spec->format != NULL);
+         ( (held == 0) &&
+           (spec->format != NULL) );
          ++spec)
     {
         held = d_desc_gen_line(_gen,

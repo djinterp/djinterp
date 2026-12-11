@@ -354,212 +354,1063 @@ struct dj_desc_gen_data
 //==============================================================================
 
 // desc_gen_text.c: the run's memory, its texts, and reading text
-int         d_desc_gen_fail(struct dj_desc_gen* _gen, const char* _format, ...);
-void*       d_desc_gen_alloc(struct dj_desc_gen* _gen, size_t _size);
-void        d_desc_gen_free(struct dj_desc_gen* _gen);
-void        d_desc_gen_array_init(struct dj_desc_gen_array* _array,
-                                  size_t                    _size);
-void*       d_desc_gen_push(struct dj_desc_gen*       _gen,
-                            struct dj_desc_gen_array* _array);
-void*       d_desc_gen_at(const struct dj_desc_gen_array* _array,
-                          size_t                          _index);
-const char* d_desc_gen_str(const struct dj_desc_gen_array* _array,
-                           size_t                          _index);
-int         d_desc_gen_push_str(struct dj_desc_gen*       _gen,
-                                struct dj_desc_gen_array* _array,
-                                const char*               _text);
-char*       d_desc_gen_copy(struct dj_desc_gen* _gen,
-                            const char*         _text,
-                            size_t              _size);
-int         d_desc_gen_put(struct dj_desc_gen*      _gen,
-                           struct dj_desc_gen_text* _text,
-                           const char*              _bytes,
-                           size_t                   _size);
-int         d_desc_gen_vformat(struct dj_desc_gen*      _gen,
-                               struct dj_desc_gen_text* _text,
-                               const char*              _format,
-                               va_list                  _args);
-int         d_desc_gen_format(struct dj_desc_gen*      _gen,
-                              struct dj_desc_gen_text* _text,
-                              const char*              _format,
-                              ...);
-int         d_desc_gen_line(struct dj_desc_gen*      _gen,
-                            struct dj_desc_gen_text* _text,
-                            const char*              _format,
-                            ...);
-size_t      d_desc_gen_space(const char* _text, size_t _size, size_t _at);
-size_t      d_desc_gen_space_before(const char* _text, size_t _at);
-size_t      d_desc_gen_chars(const char* _text, size_t _size);
-size_t      d_desc_gen_char_size(const char* _text, size_t _size, size_t _at);
-const char* d_desc_gen_strip(struct dj_desc_gen* _gen,
-                             const char*         _text,
-                             int                 _left,
-                             int                 _right);
-int         d_desc_gen_split(struct dj_desc_gen*       _gen,
-                             const char*               _text,
-                             struct dj_desc_gen_array* _words);
-const char* d_desc_gen_rel(const struct dj_desc_gen* _gen,
-                           const char*               _path);
-int         d_desc_gen_path(struct dj_desc_gen* _gen,
-                            char*               _out,
-                            const char*         _first,
-                            const char*         _second);
-int         d_desc_gen_read(struct dj_desc_gen* _gen,
-                            const char*         _path,
-                            char**              _text,
-                            size_t*             _size);
-int         d_desc_gen_logical(struct dj_desc_gen*       _gen,
-                               const char*               _path,
-                               struct dj_desc_gen_array* _lines);
-int         d_desc_gen_raw_lines(struct dj_desc_gen*       _gen,
-                                 const char*               _path,
-                                 struct dj_desc_gen_array* _lines);
-int         d_desc_gen_text_lines(struct dj_desc_gen*       _gen,
-                                  const char*               _path,
-                                  struct dj_desc_gen_array* _lines);
-int         d_desc_gen_tokens(struct dj_desc_gen*       _gen,
-                              const char*               _line,
-                              const char*               _where,
-                              struct dj_desc_gen_array* _tokens);
-int         d_desc_gen_digits(struct dj_desc_gen* _gen,
-                              const char*         _text,
-                              size_t              _size,
-                              const char*         _where,
-                              long*               _number);
-int         d_desc_gen_listdir(struct dj_desc_gen*       _gen,
-                               const char*               _folder,
-                               struct dj_desc_gen_array* _names);
+
+/**
+ * @brief Says why the run stops, unless it says so already, as Python's Bad
+ *        did: the first fault is the one told.
+ *
+ * @param[in,out] _gen     the run.
+ * @param[in]     _format  printf's format, and what it takes.
+ * @return -1.
+ */
+int
+d_desc_gen_fail(
+    struct dj_desc_gen* _gen,
+    const char*         _format,
+    ...
+);
+
+/**
+ * @brief Room for _size bytes, zeroed, in the run's memory, which the run
+ *        frees at its end.
+ *
+ * @param[in,out] _gen   the run.
+ * @param[in]     _size  how many bytes.
+ * @return the room, or NULL for no memory, said.
+ */
+void*
+d_desc_gen_alloc(
+    struct dj_desc_gen* _gen,
+    size_t              _size
+);
+
+/**
+ * @brief Frees the run's memory.
+ *
+ * @param[in,out] _gen  the run.
+ */
+void
+d_desc_gen_free(
+    struct dj_desc_gen* _gen
+);
+
+/**
+ * @brief Makes a run empty, of items of _size bytes.
+ *
+ * @param[out] _array  the run.
+ * @param[in]  _size   one item's bytes.
+ */
+void
+d_desc_gen_array_init(
+    struct dj_desc_gen_array* _array,
+    size_t                    _size
+);
+
+/**
+ * @brief A new item at a run's end, zeroed.
+ *
+ * @param[in,out] _gen    the run's memory.
+ * @param[in,out] _array  the run.
+ * @return the item, or NULL for no memory, said.
+ */
+void*
+d_desc_gen_push(
+    struct dj_desc_gen*       _gen,
+    struct dj_desc_gen_array* _array
+);
+
+/**
+ * @brief A run's item.
+ *
+ * @param[in] _array  the run.
+ * @param[in] _index  the item's place, below the run's count.
+ * @return the item.
+ */
+void*
+d_desc_gen_at(
+    const struct dj_desc_gen_array* _array,
+    size_t                          _index
+);
+
+/**
+ * @brief A run of texts' item.
+ *
+ * @param[in] _array  the run, of const char*.
+ * @param[in] _index  the item's place, below the run's count.
+ * @return the text.
+ */
+const char*
+d_desc_gen_str(
+    const struct dj_desc_gen_array* _array,
+    size_t                          _index
+);
+
+/**
+ * @brief Puts a text at the end of a run of texts.
+ *
+ * @param[in,out] _gen    the run's memory.
+ * @param[in,out] _array  the run, of const char*.
+ * @param[in]     _text   the text, which the run points at.
+ * @return 0, or -1 for no memory, said.
+ */
+int
+d_desc_gen_push_str(
+    struct dj_desc_gen*       _gen,
+    struct dj_desc_gen_array* _array,
+    const char*               _text
+);
+
+/**
+ * @brief A copy of _size bytes of a text, ended, in the run's memory.
+ *
+ * @param[in,out] _gen   the run.
+ * @param[in]     _text  the bytes.
+ * @param[in]     _size  how many.
+ * @return the copy, or NULL for no memory, said.
+ */
+char*
+d_desc_gen_copy(
+    struct dj_desc_gen* _gen,
+    const char*         _text,
+    size_t              _size
+);
+
+/**
+ * @brief Puts bytes at a text's end, which stays ended.
+ *
+ * @param[in,out] _gen    the run's memory.
+ * @param[in,out] _text   the text.
+ * @param[in]     _bytes  the bytes.
+ * @param[in]     _size   how many.
+ * @return 0, or -1 for no memory, said.
+ */
+int
+d_desc_gen_put(
+    struct dj_desc_gen*      _gen,
+    struct dj_desc_gen_text* _text,
+    const char*              _bytes,
+    size_t                   _size
+);
+
+/**
+ * @brief Puts what a format makes at a text's end.
+ *
+ * @param[in,out] _gen     the run's memory.
+ * @param[in,out] _text    the text.
+ * @param[in]     _format  printf's format.
+ * @param[in]     _args    what it takes.
+ * @return 0, or -1 for no memory or a format that failed, said.
+ */
+int
+d_desc_gen_vformat(
+    struct dj_desc_gen*      _gen,
+    struct dj_desc_gen_text* _text,
+    const char*              _format,
+    va_list                  _args
+);
+
+/**
+ * @brief Puts what a format makes at a text's end.
+ *
+ * @param[in,out] _gen     the run's memory.
+ * @param[in,out] _text    the text.
+ * @param[in]     _format  printf's format, and what it takes.
+ * @return 0, or -1, said.
+ */
+int
+d_desc_gen_format(
+    struct dj_desc_gen*      _gen,
+    struct dj_desc_gen_text* _text,
+    const char*              _format,
+    ...
+);
+
+/**
+ * @brief Puts a line in a text: a "\n" before it, but before the first, so
+ *        that the lines are joined by "\n" as Python's "\n".join made them.
+ *
+ * @param[in,out] _gen     the run's memory.
+ * @param[in,out] _text    the text.
+ * @param[in]     _format  printf's format, and what it takes.
+ * @return 0, or -1, said.
+ */
+int
+d_desc_gen_line(
+    struct dj_desc_gen*      _gen,
+    struct dj_desc_gen_text* _text,
+    const char*              _format,
+    ...
+);
+
+/**
+ * @brief The bytes of a white space character at a place in a text.
+ *
+ * @param[in] _text  the text.
+ * @param[in] _size  its bytes.
+ * @param[in] _at    the place, below _size.
+ * @return the character's bytes, or 0 where it is not white space.
+ */
+size_t
+d_desc_gen_space(
+    const char* _text,
+    size_t      _size,
+    size_t      _at
+);
+
+/**
+ * @brief The bytes of a white space character that ends where a place
+ *        starts.
+ *
+ * @param[in] _text  the text.
+ * @param[in] _at    the place, above 0.
+ * @return the character's bytes, or 0 where it is not white space.
+ */
+size_t
+d_desc_gen_space_before(
+    const char* _text,
+    size_t      _at
+);
+
+/**
+ * @brief How many characters a UTF-8 text holds: Python's len.
+ *
+ * @param[in] _text  the text.
+ * @param[in] _size  its bytes.
+ * @return the count.
+ */
+size_t
+d_desc_gen_chars(
+    const char* _text,
+    size_t      _size
+);
+
+/**
+ * @brief The bytes of the character at a place in a text.
+ *
+ * @param[in] _text  the text.
+ * @param[in] _size  its bytes.
+ * @param[in] _at    the place, below _size.
+ * @return the bytes.
+ */
+size_t
+d_desc_gen_char_size(
+    const char* _text,
+    size_t      _size,
+    size_t      _at
+);
+
+/**
+ * @brief A text without its white space at either end, or both: Python's
+ *        strip, lstrip and rstrip.
+ *
+ * @param[in,out] _gen    the run's memory.
+ * @param[in]     _text   the text.
+ * @param[in]     _left   1 to strip its start.
+ * @param[in]     _right  1 to strip its end.
+ * @return the text stripped, or NULL for no memory, said.
+ */
+const char*
+d_desc_gen_strip(
+    struct dj_desc_gen* _gen,
+    const char*         _text,
+    int                 _left,
+    int                 _right
+);
+
+/**
+ * @brief A text's words, its runs of other than white space: Python's split
+ *        with no separator.
+ *
+ * @param[in,out] _gen    the run's memory.
+ * @param[in]     _text   the text.
+ * @param[out]    _words  the words, put at its end (const char*).
+ * @return 0, or -1 for no memory, said.
+ */
+int
+d_desc_gen_split(
+    struct dj_desc_gen*       _gen,
+    const char*               _text,
+    struct dj_desc_gen_array* _words
+);
+
+/**
+ * @brief A path under the run's root, as Python's os.path.relpath gave it
+ *        for one: the path past the root and its "/".
+ *
+ * @param[in] _gen   the run.
+ * @param[in] _path  the path.
+ * @return the part under the root, or the path where it is not under it.
+ */
+const char*
+d_desc_gen_rel(
+    const struct dj_desc_gen* _gen,
+    const char*               _path
+);
+
+/**
+ * @brief Joins two parts of a path with "/".
+ *
+ * @param[in,out] _gen     the run, told where the path is too long.
+ * @param[out]    _out     D_DESC_GEN_PATH bytes for the path.
+ * @param[in]     _first   the first part.
+ * @param[in]     _second  the second.
+ * @return 0, or -1 for a path too long, said.
+ */
+int
+d_desc_gen_path(
+    struct dj_desc_gen* _gen,
+    char*               _out,
+    const char*         _first,
+    const char*         _second
+);
+
+/**
+ * @brief Reads a file whole as Python's open(path, encoding="utf-8") reads
+ *        it: UTF-8, each "\r\n" and each "\r" made "\n".
+ *
+ * @param[in,out] _gen   the run.
+ * @param[in]     _path  the file.
+ * @param[out]    _text  its text, ended, in the run's memory.
+ * @param[out]    _size  its bytes.
+ * @return 0, or -1 for a file not read, not UTF-8, or holding a NUL, said.
+ */
+int
+d_desc_gen_read(
+    struct dj_desc_gen* _gen,
+    const char*         _path,
+    char**              _text,
+    size_t*             _size
+);
+
+/**
+ * @brief A data file's logical lines: comments and blank lines gone, and a
+ *        line that starts with white space joined to the one before it, by
+ *        one space, stripped.
+ *
+ * @param[in,out] _gen    the run.
+ * @param[in]     _path   the file.
+ * @param[out]    _lines  the lines (dj_desc_gen_line), put at its end.
+ * @return 0, or -1, said.
+ */
+int
+d_desc_gen_logical(
+    struct dj_desc_gen*       _gen,
+    const char*               _path,
+    struct dj_desc_gen_array* _lines
+);
+
+/**
+ * @brief Reads a file's lines as they are: its text split at each "\n",
+ *        the empty text after a last "\n" kept, as Python's split("\n").
+ *
+ * @param[in,out] _gen    the run.
+ * @param[in]     _path   the file.
+ * @param[out]    _lines  the lines (const char*), put at its end.
+ * @return 0, or -1, said.
+ */
+int
+d_desc_gen_raw_lines(
+    struct dj_desc_gen*       _gen,
+    const char*               _path,
+    struct dj_desc_gen_array* _lines
+);
+
+/**
+ * @brief A .lex or .gram file's lines as they are, blank ones gone, each
+ *        stripped at its end: the engine reads them at run time.
+ *
+ * @param[in,out] _gen    the run.
+ * @param[in]     _path   the file.
+ * @param[out]    _lines  the lines (const char*), put at its end.
+ * @return 0, or -1, said.
+ */
+int
+d_desc_gen_text_lines(
+    struct dj_desc_gen*       _gen,
+    const char*               _path,
+    struct dj_desc_gen_array* _lines
+);
+
+/**
+ * @brief A line's words: runs of other than white space, or "quoted".
+ *
+ * @param[in,out] _gen     the run.
+ * @param[in]     _line    the line.
+ * @param[in]     _where   its place, for a fault.
+ * @param[out]    _tokens  the words (dj_desc_gen_token), put at its end.
+ * @return 0, or -1 for an unended quote, a quote inside a word, or no
+ *         memory, said.
+ */
+int
+d_desc_gen_tokens(
+    struct dj_desc_gen*       _gen,
+    const char*               _line,
+    const char*               _where,
+    struct dj_desc_gen_array* _tokens
+);
+
+/**
+ * @brief Reads a run of digits as Python's \d+ and int read it, where the
+ *        run is ASCII; a character outside ASCII in it is refused, since
+ *        Python's \d takes every script's digits.
+ *
+ * @param[in,out] _gen     the run.
+ * @param[in]     _text    the run's first byte.
+ * @param[in]     _size    its bytes.
+ * @param[in]     _where   its place, for a fault.
+ * @param[out]    _number  its value.
+ * @return 0 for digits; 1 for none, or a character that is not a digit;
+ *         -1 for a character outside ASCII or a number too large, said.
+ */
+int
+d_desc_gen_digits(
+    struct dj_desc_gen* _gen,
+    const char*         _text,
+    size_t              _size,
+    const char*         _where,
+    long*               _number
+);
+
+/**
+ * @brief A folder's entries, "." and ".." left out, in order by name: as
+ *        Python's sorted(os.listdir(folder)).
+ *
+ * @param[in,out] _gen     the run.
+ * @param[in]     _folder  the folder.
+ * @param[out]    _names   the names (const char*), put at its end.
+ * @return 0, or -1 for a folder not read or no memory, said.
+ */
+int
+d_desc_gen_listdir(
+    struct dj_desc_gen*       _gen,
+    const char*               _folder,
+    struct dj_desc_gen_array* _names
+);
 
 // desc_gen_read.c: the data
-int d_desc_gen_read_dims(struct dj_desc_gen*       _gen,
-                         const char*               _path,
-                         struct dj_desc_gen_array* _dims);
-int d_desc_gen_read_language(struct dj_desc_gen*      _gen,
-                             const char*              _folder,
-                             struct dj_desc_gen_data* _data,
-                             struct dj_desc_gen_lang* _lang);
-int d_desc_gen_read_lists(struct dj_desc_gen*       _gen,
-                          const char*               _path,
-                          struct dj_desc_gen_array* _lines);
-int d_desc_gen_read_messages(struct dj_desc_gen*       _gen,
-                             const char*               _path,
-                             struct dj_desc_gen_array* _messages);
-int d_desc_gen_engine_messages(struct dj_desc_gen*       _gen,
-                               struct dj_desc_gen_array* _keys);
-int d_desc_gen_constructions(struct dj_desc_gen*             _gen,
-                             const struct dj_desc_gen_array* _lines,
-                             const char*                     _where,
-                             struct dj_desc_gen_array*       _out);
+
+/**
+ * @brief Reads features.dims: each dimension, its rank and values.
+ *
+ * @param[in,out] _gen   the run.
+ * @param[in]     _path  the file.
+ * @param[out]    _dims  the dimensions (dj_desc_gen_dim), put at its end.
+ * @return 0, or -1, said; a dimension named twice is refused, which
+ *         gen_desc.py read as the last of them.
+ */
+int
+d_desc_gen_read_dims(
+    struct dj_desc_gen*       _gen,
+    const char*               _path,
+    struct dj_desc_gen_array* _dims
+);
+
+/**
+ * @brief Reads a language's language.def: its tag, name, profile,
+ *        features, forms, ordinals, contractions, spaces and hooks.
+ *
+ * @param[in,out] _gen     the run.
+ * @param[in]     _folder  the language's folder.
+ * @param[in]     _data    the dimensions.
+ * @param[out]    _lang    the language.
+ * @return 0, or -1, said.
+ */
+int
+d_desc_gen_read_language(
+    struct dj_desc_gen*      _gen,
+    const char*              _folder,
+    struct dj_desc_gen_data* _data,
+    struct dj_desc_gen_lang* _lang
+);
+
+/**
+ * @brief Reads a lists file (.def): each line a name and its words.
+ *
+ * @param[in,out] _gen    the run.
+ * @param[in]     _path   the file.
+ * @param[out]    _lines  its lines (dj_desc_gen_named), put at its end.
+ * @return 0, or -1, said.
+ */
+int
+d_desc_gen_read_lists(
+    struct dj_desc_gen*       _gen,
+    const char*               _path,
+    struct dj_desc_gen_array* _lines
+);
+
+/**
+ * @brief Reads a messages file (.msg): each line a key and its text, each
+ *        key once, in order.
+ *
+ * @param[in,out] _gen       the run.
+ * @param[in]     _path      the file.
+ * @param[out]    _messages  the messages (dj_desc_gen_message), put at its
+ *                           end.
+ * @return 0, or -1, said.
+ */
+int
+d_desc_gen_read_messages(
+    struct dj_desc_gen*       _gen,
+    const char*               _path,
+    struct dj_desc_gen_array* _messages
+);
+
+/**
+ * @brief The engine's messages' names, in order: each
+ *        "#define D_DESC_MESSAGE_NAME Nu" of desc_language.h, sorted by its N
+ *        and, for the same N, kept in the file's order, its NAME in small
+ *        letters, each _ a -.
+ *
+ * @param[in,out] _gen   the run.
+ * @param[out]    _keys  the names (const char*), put at its end.
+ * @return 0, or -1, said.
+ */
+int
+d_desc_gen_engine_messages(
+    struct dj_desc_gen*       _gen,
+    struct dj_desc_gen_array* _keys
+);
+
+/**
+ * @brief A .gram's constructions: each line that is one, but expect and
+ *        open lines, which go into the pack with the others.
+ *
+ * @param[in,out] _gen    the run.
+ * @param[in]     _lines  the .gram's lines (const char*).
+ * @param[in]     _where  the file, for a fault.
+ * @param[out]    _out    the constructions (dj_desc_gen_gram), put at its
+ *                        end.
+ * @return 0, or -1, said.
+ */
+int
+d_desc_gen_constructions(
+    struct dj_desc_gen*             _gen,
+    const struct dj_desc_gen_array* _lines,
+    const char*                     _where,
+    struct dj_desc_gen_array*       _out
+);
 
 // desc_gen_rules.c: a morphology
-int d_desc_gen_read_rules(struct dj_desc_gen*      _gen,
-                          const char*              _path,
-                          struct dj_desc_gen_lang* _lang);
+
+/**
+ * @brief Reads a language's morphology.rules: its classes, lists, heads
+ *        and rules, into the language.
+ *
+ * @param[in,out] _gen   the run.
+ * @param[in]     _path  the file.
+ * @param[in,out] _lang  the language; its rules.
+ * @return 0, or -1, said.
+ */
+int
+d_desc_gen_read_rules(
+    struct dj_desc_gen*      _gen,
+    const char*              _path,
+    struct dj_desc_gen_lang* _lang
+);
 
 // desc_gen_layout.c: the layout
-int  d_desc_gen_lay_out(struct dj_desc_gen*      _gen,
-                        struct dj_desc_gen_data* _data);
-int  d_desc_gen_report(struct dj_desc_gen*            _gen,
-                       const struct dj_desc_gen_data* _data,
-                       struct dj_desc_gen_text*       _out);
-int  d_desc_gen_selftest(struct dj_desc_gen* _gen);
-const char* d_desc_gen_word_type(unsigned _octets);
-const struct dj_desc_gen_lang* d_desc_gen_lang(
+
+/**
+ * @brief Lays out a tree's languages: each dimension some language has,
+ *        placed, and each language's word.
+ *
+ * @param[in,out] _gen   the run.
+ * @param[in,out] _data  the tree's data; its places and words made.
+ * @return 0, or -1, said.
+ */
+int
+d_desc_gen_lay_out(
+    struct dj_desc_gen*      _gen,
+    struct dj_desc_gen_data* _data
+);
+
+/**
+ * @brief The layout's report: each language's octets, and the bits it
+ *        holds, leaves unused and sees of others'; then each dimension's
+ *        bits and languages. Its lines are joined by "\n", with none after
+ *        the last.
+ *
+ * @param[in,out] _gen   the run's memory.
+ * @param[in]     _data  the tree's data, laid out.
+ * @param[out]    _out   the text the lines are put in.
+ * @return 0, or -1 for no memory, said.
+ */
+int
+d_desc_gen_report(
+    struct dj_desc_gen*            _gen,
     const struct dj_desc_gen_data* _data,
-    size_t                         _index);
-const struct dj_desc_gen_dim* d_desc_gen_dim(
+    struct dj_desc_gen_text*       _out
+);
+
+/**
+ * @brief Lays out the three-language fixture and checks it against the
+ *        layout made by hand: prints each difference, the report, and the
+ *        verdict.
+ *
+ * @param[in,out] _gen  the run.
+ * @return 0 for the hand-made layout, exactly; 1 for differences; -1 for a
+ *         fixture not read, said.
+ */
+int
+d_desc_gen_selftest(
+    struct dj_desc_gen* _gen
+);
+
+/**
+ * @brief The narrowest unsigned type that holds a word of so many octets.
+ *
+ * @param[in] _octets  the octets.
+ * @return the type's name.
+ */
+const char*
+d_desc_gen_word_type(
+    unsigned _octets
+);
+
+/**
+ * @brief A language of a tree's, by its place in tag order.
+ *
+ * @param[in] _data   the tree's data.
+ * @param[in] _index  the place.
+ * @return the language.
+ */
+const struct dj_desc_gen_lang*
+d_desc_gen_lang(
     const struct dj_desc_gen_data* _data,
-    size_t                         _index);
-int d_desc_gen_built(struct dj_desc_gen*            _gen,
-                     const struct dj_desc_gen_data* _data,
-                     const char*                    _first,
-                     struct dj_desc_gen_array*      _order);
+    size_t                         _index
+);
+
+/**
+ * @brief A dimension of a tree's, by its place in the registry.
+ *
+ * @param[in] _data   the tree's data.
+ * @param[in] _index  the place.
+ * @return the dimension.
+ */
+const struct dj_desc_gen_dim*
+d_desc_gen_dim(
+    const struct dj_desc_gen_data* _data,
+    size_t                         _index
+);
+
+/**
+ * @brief The languages in the order gen_desc.py built them in: one first,
+ *        the rest by tag.
+ *
+ * @param[in,out] _gen    the run's memory.
+ * @param[in]     _data   the tree's data.
+ * @param[in]     _first  the tag that goes first.
+ * @param[out]    _order  the languages' places (size_t), put at its end.
+ * @return 0, or -1 for no memory, said.
+ */
+int
+d_desc_gen_built(
+    struct dj_desc_gen*            _gen,
+    const struct dj_desc_gen_data* _data,
+    const char*                    _first,
+    struct dj_desc_gen_array*      _order
+);
 
 // desc_gen_write.c: writing's pieces
-int         d_desc_gen_banner(struct dj_desc_gen*      _gen,
-                              struct dj_desc_gen_text* _out,
-                              const char*              _path,
-                              const char* const*       _paragraphs,
-                              size_t                   _count);
-const char* d_desc_gen_generated(struct dj_desc_gen* _gen,
-                                 const char*         _sources);
-const char* d_desc_gen_c_string(struct dj_desc_gen* _gen,
-                                const char*         _text);
-int         d_desc_gen_c_strings(struct dj_desc_gen*             _gen,
-                                 struct dj_desc_gen_text*        _out,
-                                 const struct dj_desc_gen_array* _items,
-                                 int                             _null);
-const char* d_desc_gen_ident(struct dj_desc_gen* _gen,
-                             const char*         _text,
-                             int                 _case);
-const char* d_desc_gen_upper(struct dj_desc_gen* _gen,
-                             const char*         _text,
-                             const char*         _what);
-const char* d_desc_gen_cpp_name(struct dj_desc_gen* _gen,
-                                const char*         _text);
-const char* d_desc_gen_hexu(struct dj_desc_gen* _gen,
-                            uint64_t            _value);
-int         d_desc_gen_rule_line(struct dj_desc_gen*      _gen,
-                                 struct dj_desc_gen_text* _out,
-                                 const char*              _title);
-int         d_desc_gen_add_file(struct dj_desc_gen*            _gen,
-                                const char*                    _path,
-                                const struct dj_desc_gen_text* _text);
+
+/**
+ * @brief Puts djinterp's banner, as gen_desc.py made it, in a file's text:
+ *        its tag and name, its paragraphs filled, its path, author and
+ *        dates.
+ *
+ * @param[in,out] _gen         the run.
+ * @param[in,out] _out         the file's text.
+ * @param[in]     _path        the file's path under the root.
+ * @param[in]     _paragraphs  the paragraphs.
+ * @param[in]     _count       how many.
+ * @return 0, or -1 for no memory, said.
+ */
+int
+d_desc_gen_banner(
+    struct dj_desc_gen*      _gen,
+    struct dj_desc_gen_text* _out,
+    const char*              _path,
+    const char* const*       _paragraphs,
+    size_t                   _count
+);
+
+/**
+ * @brief The line a made file's banner says it was made by.
+ *
+ * @param[in,out] _gen      the run's memory.
+ * @param[in]     _sources  what it was made from.
+ * @return the text, or NULL for no memory, said.
+ */
+const char*
+d_desc_gen_generated(
+    struct dj_desc_gen* _gen,
+    const char*         _sources
+);
+
+/**
+ * @brief A C string literal of UTF-8 text: ASCII, each other byte (and each
+ *        byte below 32) a hex escape; a hex digit after one starts a new
+ *        literal, which C joins.
+ *
+ * @param[in,out] _gen   the run's memory.
+ * @param[in]     _text  the text.
+ * @return the literal, quotes and all, or NULL for no memory, said.
+ */
+const char*
+d_desc_gen_c_string(
+    struct dj_desc_gen* _gen,
+    const char*         _text
+);
+
+/**
+ * @brief String literals, each followed by a comma, packed into lines of
+ *        79 at most, each indented four spaces.
+ *
+ * @param[in,out] _gen    the run's memory.
+ * @param[in,out] _out    the text the lines are put in.
+ * @param[in]     _items  the texts (const char*).
+ * @param[in]     _null   1 for a NULL after them.
+ * @return 0, or -1 for no memory, said.
+ */
+int
+d_desc_gen_c_strings(
+    struct dj_desc_gen*             _gen,
+    struct dj_desc_gen_text*        _out,
+    const struct dj_desc_gen_array* _items,
+    int                             _null
+);
+
+/**
+ * @brief A name made an identifier: each character but an ASCII letter or
+ *        digit an "_", then in capitals or small letters as asked.
+ *
+ * @param[in,out] _gen   the run's memory.
+ * @param[in]     _text  the name.
+ * @param[in]     _case  1 for capitals, -1 for small letters, 0 as is.
+ * @return the identifier, or NULL for no memory, said.
+ */
+const char*
+d_desc_gen_ident(
+    struct dj_desc_gen* _gen,
+    const char*         _text,
+    int                 _case
+);
+
+/**
+ * @brief A name in capitals, for a constant's: refused where it holds a
+ *        character outside ASCII, which Python's upper made a name C does
+ *        not take.
+ *
+ * @param[in,out] _gen    the run.
+ * @param[in]     _text   the name.
+ * @param[in]     _where  what it names, for a fault.
+ * @return the name, or NULL, said.
+ */
+const char*
+d_desc_gen_upper(
+    struct dj_desc_gen* _gen,
+    const char*         _text,
+    const char*         _where
+);
+
+/**
+ * @brief A C++ identifier for a name: its letters and digits in small
+ *        letters, others "_", a keyword (case, and, new) with an "_" after.
+ *
+ * @param[in,out] _gen   the run's memory.
+ * @param[in]     _text  the name.
+ * @return the identifier, or NULL for no memory, said.
+ */
+const char*
+d_desc_gen_cpp_name(
+    struct dj_desc_gen* _gen,
+    const char*         _text
+);
+
+/**
+ * @brief A feature constant: 32 bits as 0x...u, wider through UINT64_C,
+ *        which only a build with a 64-bit feature word reaches.
+ *
+ * @param[in,out] _gen    the run's memory.
+ * @param[in]     _value  the value.
+ * @return the constant, or NULL for no memory, said.
+ */
+const char*
+d_desc_gen_hexu(
+    struct dj_desc_gen* _gen,
+    uint64_t            _value
+);
+
+/**
+ * @brief Puts a section's heading: its rule, its title, its rule.
+ *
+ * @param[in,out] _gen    the run's memory.
+ * @param[in,out] _out    the text.
+ * @param[in]     _title  the title, "1.  THE DIMENSIONS".
+ * @return 0, or -1 for no memory, said.
+ */
+int
+d_desc_gen_rule_line(
+    struct dj_desc_gen*      _gen,
+    struct dj_desc_gen_text* _out,
+    const char*              _title
+);
+
+/**
+ * @brief Keeps a made file for the run's end.
+ *
+ * @param[in,out] _gen   the run.
+ * @param[in]     _path  its path under the root.
+ * @param[in]     _text  its text.
+ * @return 0, or -1 for no memory, said.
+ */
+int
+d_desc_gen_add_file(
+    struct dj_desc_gen*            _gen,
+    const char*                    _path,
+    const struct dj_desc_gen_text* _text
+);
 
 // desc_gen_c.c, desc_gen_pack.c: writing C
-int d_desc_gen_write_layout_h(struct dj_desc_gen*            _gen,
-                              const struct dj_desc_gen_data* _data);
-int d_desc_gen_write_pack_c(struct dj_desc_gen*            _gen,
-                            const struct dj_desc_gen_data* _data,
-                            const struct dj_desc_gen_lang* _lang);
-int d_desc_gen_write_pack_h(struct dj_desc_gen*            _gen,
-                            const struct dj_desc_gen_lang* _lang);
-int d_desc_gen_write_elicit_c(struct dj_desc_gen*            _gen,
-                              const struct dj_desc_gen_lang* _lang,
-                              const char*                    _path);
-int d_desc_gen_write_rules(struct dj_desc_gen*             _gen,
-                           struct dj_desc_gen_text*        _out,
-                           const char*                     _prefix,
-                           const struct dj_desc_gen_rules* _rules);
+
+/**
+ * @brief Makes desc_layout.h: the feature layout, each dimension's place,
+ *        each language's word, and the engine's.
+ *
+ * @param[in,out] _gen   the run; the file kept.
+ * @param[in]     _data  the tree's data, laid out.
+ * @return 0, or -1, said.
+ */
+int
+d_desc_gen_write_layout_h(
+    struct dj_desc_gen*            _gen,
+    const struct dj_desc_gen_data* _data
+);
+
+/**
+ * @brief Makes a language's pack, desc_<tag>_data.c: its profile, its
+ *        feature layout, its forms and the rules that make them, the tables
+ *        its functions read, its messages, its core lexicon and grammar as
+ *        lines, and the language itself.
+ *
+ * @param[in,out] _gen   the run; the file kept.
+ * @param[in]     _data  the tree's data, laid out.
+ * @param[in]     _lang  the language, read whole.
+ * @return 0, or -1, said.
+ */
+int
+d_desc_gen_write_pack_c(
+    struct dj_desc_gen*            _gen,
+    const struct dj_desc_gen_data* _data,
+    const struct dj_desc_gen_lang* _lang
+);
+
+/**
+ * @brief Makes desc_<tag>_data.h: the tables a language's functions read,
+ *        declared, each lists file's under its name.
+ *
+ * @param[in,out] _gen   the run; the file kept.
+ * @param[in]     _lang  the language, read whole.
+ * @return 0, or -1, said.
+ */
+int
+d_desc_gen_write_pack_h(
+    struct dj_desc_gen*            _gen,
+    const struct dj_desc_gen_lang* _lang
+);
+
+/**
+ * @brief Makes desc_<tag>_elicit_data.c: a language's word-form questions
+ *        (elicit.def) as the lines desc_elicit.c reads, comments and blank
+ *        lines left out, in a unit of their own, so that a program that
+ *        never asks about a word links none of it.
+ *
+ * @param[in,out] _gen   the run; the file kept.
+ * @param[in]     _lang  the language.
+ * @param[in]     _path  its elicit.def.
+ * @return 0, or -1, said.
+ */
+int
+d_desc_gen_write_elicit_c(
+    struct dj_desc_gen*            _gen,
+    const struct dj_desc_gen_lang* _lang,
+    const char*                    _path
+);
+
+/**
+ * @brief A morphology's tables: classes, lists, heads, tests, steps, rules
+ *        and each form's span of them.
+ *
+ * @param[in,out] _gen    the run.
+ * @param[in,out] _out    the text.
+ * @param[in]     _p      the language's prefix.
+ * @param[in]     _rules  the morphology.
+ * @return 0, or -1, said.
+ */
+int
+d_desc_gen_write_rules(
+    struct dj_desc_gen*             _gen,
+    struct dj_desc_gen_text*        _out,
+    const char*                     _p,
+    const struct dj_desc_gen_rules* _rules
+);
 
 // desc_gen_module.c: a module's data, and the specs
-int d_desc_gen_write_module(struct dj_desc_gen*            _gen,
-                            const struct dj_desc_gen_data* _data);
-int d_desc_gen_write_specs(struct dj_desc_gen* _gen);
+
+/**
+ * @brief Makes each module's data: its sentences' names and keys (the .h)
+ *        and, for each language that has its pack, the pack it loads
+ *        (desc_pack.h), its parts in it; and its C++ grammar header.
+ *
+ * @param[in,out] _gen   the run; the files kept.
+ * @param[in]     _data  the tree's data.
+ * @return 0, or -1, said.
+ */
+int
+d_desc_gen_write_module(
+    struct dj_desc_gen*            _gen,
+    const struct dj_desc_gen_data* _data
+);
+
+/**
+ * @brief Makes desc_specs_data.h and .c: the specs a session reads a pack
+ *        by, as lines.
+ *
+ * @param[in,out] _gen  the run; the files kept.
+ * @return 0, or -1, said.
+ */
+int
+d_desc_gen_write_specs(
+    struct dj_desc_gen* _gen
+);
 
 // desc_gen_cpp.c: writing C++
-int d_desc_gen_write_layout_hpp(struct dj_desc_gen*            _gen,
-                                const struct dj_desc_gen_data* _data);
-int d_desc_gen_write_grammar_hpp(struct dj_desc_gen*             _gen,
-                                 const char*                     _path,
-                                 const char*                     _guard,
-                                 const char*                     _what,
-                                 const char*                     _language,
-                                 const char*                     _space,
-                                 const struct dj_desc_gen_array* _grams,
-                                 const char* const*              _includes,
-                                 const char*                     _sources);
 
-int d_desc_gen_module_hpp(struct dj_desc_gen*            _gen,
-                          const struct dj_desc_gen_data* _data,
-                          const char*                    _first,
-                          const char*                    _domain,
-                          const char*                    _hpp,
-                          const char*                    _ns,
-                          const char*                    _what);
-int d_desc_gen_core_hpp(struct dj_desc_gen*            _gen,
-                        const struct dj_desc_gen_lang* _lang);
+/**
+ * @brief Makes desc_layout.hpp: the feature layout as types - a tag for
+ *        each built language, a type for each dimension with its values,
+ *        and the traits that say what a language's word is.
+ *
+ * @param[in,out] _gen   the run; the file kept.
+ * @param[in]     _data  the tree's data, laid out.
+ * @return 0, or -1, said.
+ */
+int
+d_desc_gen_write_layout_hpp(
+    struct dj_desc_gen*            _gen,
+    const struct dj_desc_gen_data* _data
+);
+
+/**
+ * @brief Makes a grammar's constructions as handles: each a construction's
+ *        name and category, typed by its language.
+ *
+ * @param[in,out] _gen       the run; the file kept.
+ * @param[in]     _path      the header's path.
+ * @param[in]     _guard     its guard.
+ * @param[in]     _what      what it holds, for its banner.
+ * @param[in]     _language  the language's C++ name.
+ * @param[in]     _space     its namespace, "en" or "en::stack".
+ * @param[in]     _grams     the constructions (dj_desc_gen_gram).
+ * @param[in]     _includes  its two include lines.
+ * @param[in]     _sources   what it is made from.
+ * @return 0, or -1, said.
+ */
+int
+d_desc_gen_write_grammar_hpp(
+    struct dj_desc_gen*             _gen,
+    const char*                     _path,
+    const char*                     _guard,
+    const char*                     _what,
+    const char*                     _language,
+    const char*                     _space,
+    const struct dj_desc_gen_array* _grams,
+    const char* const*              _includes,
+    const char*                     _sources
+);
+
+/**
+ * @brief Makes a module's constructions as handles, from its first
+ *        language's .gram, each named "domain:name".
+ *
+ * @param[in,out] _gen     the run; the file kept.
+ * @param[in]     _data    the tree's data.
+ * @param[in]     _first   the language it is written in first.
+ * @param[in]     _domain  its domain.
+ * @param[in]     _hpp     the header's path.
+ * @param[in]     _ns      its namespace under the language's.
+ * @param[in]     _what    the module's name.
+ * @return 0, or -1, said.
+ */
+int
+d_desc_gen_module_hpp(
+    struct dj_desc_gen*            _gen,
+    const struct dj_desc_gen_data* _data,
+    const char*                    _first,
+    const char*                    _domain,
+    const char*                    _hpp,
+    const char*                    _ns,
+    const char*                    _what
+);
+
+/**
+ * @brief Makes a language's core constructions as handles
+ *        (desc_<tag>_grammar.hpp), from its core.gram.
+ *
+ * @param[in,out] _gen   the run; the file kept.
+ * @param[in]     _lang  the language, read whole.
+ * @return 0, or -1, said.
+ */
+int
+d_desc_gen_core_hpp(
+    struct dj_desc_gen*            _gen,
+    const struct dj_desc_gen_lang* _lang
+);
 
 // desc_gen_c.c: lines, and the categories (desc_gen_read.c)
-int                d_desc_gen_lines(struct dj_desc_gen*      _gen,
-                                    struct dj_desc_gen_text* _out,
-                                    const char* const*       _lines);
-const char* const* d_desc_gen_categories(void);
+
+/**
+ * @brief Puts lines, a NULL-ended list of them, in a text.
+ *
+ * @param[in,out] _gen    the run's memory.
+ * @param[in,out] _out    the text.
+ * @param[in]     _lines  the lines.
+ * @return 0, or -1 for no memory, said.
+ */
+int
+d_desc_gen_lines(
+    struct dj_desc_gen*      _gen,
+    struct dj_desc_gen_text* _out,
+    const char* const*       _lines
+);
+
+/**
+ * @brief The categories' list, for the other units.
+ *
+ * @return the categories, NULL-ended.
+ */
+const char* const*
+d_desc_gen_categories(
+    void
+);
 
 // desc_gen_main.c: loading a tree
-int d_desc_gen_load(struct dj_desc_gen*      _gen,
-                    const char*              _res,
-                    struct dj_desc_gen_data* _data);
+
+/**
+ * @brief Loads a tree's dimensions (features.dims), and each language its
+ *        folders hold (a folder with a language.def), in tag order.
+ *
+ * @param[in,out] _gen   the run.
+ * @param[in]     _res   the tree's folder.
+ * @param[out]    _data  the dimensions and languages.
+ * @return 0, or -1, said.
+ */
+int
+d_desc_gen_load(
+    struct dj_desc_gen*      _gen,
+    const char*              _res,
+    struct dj_desc_gen_data* _data
+);
 
 
 #endif  // DJINTERP_TOOLS_DESC_GEN_H

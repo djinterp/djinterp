@@ -35,14 +35,10 @@ TABLE OF CONTENTS
 //   constant: where the languages are, under the root.
 #define D_DESC_GEN_RES "res/desc"
 
-/**
- * @brief Puts lines, a NULL-ended list of them, in a text.
- *
- * @param[in,out] _gen    the run's memory.
- * @param[in,out] _out    the text.
- * @param[in]     _lines  the lines.
- * @return 0, or -1 for no memory, said.
- */
+/*
+d_desc_gen_lines
+  Puts lines, a NULL-ended list of them, in a text.
+*/
 int
 d_desc_gen_lines(
     struct dj_desc_gen*      _gen,
@@ -54,7 +50,10 @@ d_desc_gen_lines(
     int    held = 0;
 
     // each line
-    for (i = 0u; (held == 0) && (_lines[i] != NULL); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (_lines[i] != NULL) );
+         ++i)
     {
         held = d_desc_gen_line(_gen,
                                _out,
@@ -109,7 +108,10 @@ d_internal_desc_gen_names(
                                                   0u);
 
     // each language
-    for (i = 0u; (held == 0) && (i < _order->count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < _order->count) );
+         ++i)
     {
         const struct dj_desc_gen_lang* const lang =
             d_desc_gen_lang(_data,
@@ -125,7 +127,6 @@ d_internal_desc_gen_names(
 
     return (held == 0) ? text.data : NULL;
 }
-
 
 //==============================================================================
 // 2.  THE LAYOUT
@@ -167,7 +168,7 @@ d_internal_desc_gen_layout_head(
         NULL
     };
     struct dj_desc_gen_text generated = { NULL, 0u, 0u, 0u };
-    const char*             paragraphs[8];
+    const char*             paragraphs[8] = { NULL };
     const char* const       names     = d_internal_desc_gen_names(_gen,
                                                                   _data,
                                                                   _order);
@@ -289,7 +290,10 @@ d_internal_desc_gen_layout_dims(
                        : -1;
 
     // each dimension's number, then their count
-    for (i = 0u; (held == 0) && (i <= _data->dims.count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i <= _data->dims.count) );
+         ++i)
     {
         struct dj_desc_gen_text name = { NULL, 0u, 0u, 0u };
 
@@ -318,7 +322,10 @@ d_internal_desc_gen_layout_dims(
                        : -1;
 
     // whether a built language has each
-    for (i = 0u; (held == 0) && (i < _data->dims.count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < _data->dims.count) );
+         ++i)
     {
         struct dj_desc_gen_text name = { NULL, 0u, 0u, 0u };
 
@@ -375,7 +382,10 @@ d_internal_desc_gen_layout_dim(
                                                                  0u);
 
     // its languages, or none
-    for (i = 0u; (held == 0) && (i < place->users.count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < place->users.count) );
+         ++i)
     {
         held = d_desc_gen_format(
             _gen,
@@ -389,9 +399,8 @@ d_internal_desc_gen_layout_dim(
     held = (held == 0) ? d_desc_gen_format(_gen,
                                            &name,
                                            "D_DESC_FEATURE_%s",
-                                           d_internal_desc_gen_dim_upper(
-                                               _gen,
-                                               dim))
+                                           d_internal_desc_gen_dim_upper(_gen,
+                                                                         dim))
                        : -1;
     held = (held == 0)
                ? d_desc_gen_line(_gen,
@@ -407,7 +416,10 @@ d_internal_desc_gen_layout_dim(
                : -1;
 
     // each value its width reaches
-    for (i = 0u; (held == 0) && (i < dim->values.count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < dim->values.count) );
+         ++i)
     {
         const struct dj_desc_gen_value* const value =
             (const struct dj_desc_gen_value*)d_desc_gen_at(&dim->values,
@@ -490,7 +502,10 @@ d_internal_desc_gen_layout_word(
                        : -1;
 
     // each constant
-    for (i = 0u; (held == 0) && (i < 5u); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < 5u) );
+         ++i)
     {
         struct dj_desc_gen_text name  = { NULL, 0u, 0u, 0u };
         struct dj_desc_gen_text value = { NULL, 0u, 0u, 0u };
@@ -616,7 +631,10 @@ d_internal_desc_gen_layout_width(
                                                      "#if ");
 
     // each built language's test, joined by || on lines of their own
-    for (i = 0u; (held == 0) && (i < _order->count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < _order->count) );
+         ++i)
     {
         const struct dj_desc_gen_lang* const lang =
             d_desc_gen_lang(_data,
@@ -693,14 +711,11 @@ static const char* const dj_internal_desc_gen_layout_where[] =
     NULL
 };
 
-/**
- * @brief Makes desc_layout.h: the feature layout, each dimension's place,
- *        each language's word, and the engine's.
- *
- * @param[in,out] _gen   the run; the file kept.
- * @param[in]     _data  the tree's data, laid out.
- * @return 0, or -1, said.
- */
+/*
+d_desc_gen_write_layout_h
+  Makes desc_layout.h: the feature layout, each dimension's place, each
+language's word, and the engine's.
+*/
 int
 d_desc_gen_write_layout_h(
     struct dj_desc_gen*            _gen,
@@ -708,7 +723,7 @@ d_desc_gen_write_layout_h(
 )
 {
     struct dj_desc_gen_text  out  = { NULL, 0u, 0u, 0u };
-    struct dj_desc_gen_array order;
+    struct dj_desc_gen_array order;  // filled before it is read
     size_t                   i    = 0u;
     int                      held = 0;
 
@@ -742,7 +757,10 @@ d_desc_gen_write_layout_h(
                        : -1;
 
     // each dimension's place
-    for (i = 0u; (held == 0) && (i < _data->dims.count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < _data->dims.count) );
+         ++i)
     {
         held = d_internal_desc_gen_layout_dim(_gen,
                                               _data,
@@ -765,7 +783,10 @@ d_desc_gen_write_layout_h(
                        : -1;
 
     // each language's word, in build order
-    for (i = 0u; (held == 0) && (i < order.count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < order.count) );
+         ++i)
     {
         held = d_internal_desc_gen_layout_word(
             _gen,

@@ -35,16 +35,22 @@ TABLE OF CONTENTS
 // D_DESC_GEN_ME
 //   constant: the generator, as the files it makes name it.
 #ifndef D_DESC_GEN_ME
-    #define D_DESC_GEN_ME      "desc_gen"
+    #define D_DESC_GEN_ME "desc_gen"
 #endif  // D_DESC_GEN_ME
 
-// D_DESC_GEN_CREATED, D_DESC_GEN_REVISED, D_DESC_GEN_AUTHOR
-//   constants: the banner's dates, and its author.
-#define D_DESC_GEN_CREATED     "2026.11.25"
+// D_DESC_GEN_CREATED
+//   constant: the made files' banners' created date.
+#define D_DESC_GEN_CREATED "2026.11.25"
+
+// D_DESC_GEN_REVISED
+//   constant: the made files' banners' revised date.
 #ifndef D_DESC_GEN_REVISED
     #define D_DESC_GEN_REVISED "2026.12.11"
 #endif  // D_DESC_GEN_REVISED
-#define D_DESC_GEN_AUTHOR      "Samuel 'teer' Neal-Blim"
+
+// D_DESC_GEN_AUTHOR
+//   constant: the made files' banners' author.
+#define D_DESC_GEN_AUTHOR "Samuel 'teer' Neal-Blim"
 
 // D_INTERNAL_DESC_GEN_WIDTH
 //   constant: the width a banner's paragraph is filled to, its "*" aside.
@@ -250,7 +256,9 @@ d_internal_desc_gen_fill_line(
         kind                     = (kind == 2) ? 4 : 5;
     }
 
-    _line->lines = (kind == 0) || (kind == 5 && _line->size == 0u) ? 0u
+    _line->lines = (kind == 0) ||
+                   (kind == 5 &&
+                    _line->size == 0u) ? 0u
                                                                    : 1u;
 
     return held;
@@ -275,7 +283,7 @@ d_internal_desc_gen_fill(
     const struct dj_desc_gen_array* _words
 )
 {
-    struct dj_internal_desc_gen_chunks chunks;
+    struct dj_internal_desc_gen_chunks chunks;  // filled before it is read
     size_t                             lines = 0u;
     int                                held  = 0;
 
@@ -318,18 +326,11 @@ d_internal_desc_gen_fill(
     return held;
 }
 
-/**
- * @brief Puts djinterp's banner, as gen_desc.py made it, in a file's text:
- *        its tag and name, its paragraphs filled, its path, author and
- *        dates.
- *
- * @param[in,out] _gen         the run.
- * @param[in,out] _out         the file's text.
- * @param[in]     _path        the file's path under the root.
- * @param[in]     _paragraphs  the paragraphs.
- * @param[in]     _count       how many.
- * @return 0, or -1 for no memory, said.
- */
+/*
+d_desc_gen_banner
+  Puts djinterp's banner, as gen_desc.py made it, in a file's text: its tag and
+name, its paragraphs filled, its path, author and dates.
+*/
 int
 d_desc_gen_banner(
     struct dj_desc_gen*      _gen,
@@ -369,9 +370,12 @@ d_desc_gen_banner(
                        : -1;
 
     // each paragraph, a "*" line between two
-    for (i = 0u; (held == 0) && (i < _count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < _count) );
+         ++i)
     {
-        struct dj_desc_gen_array words;
+        struct dj_desc_gen_array words;  // filled before it is read
 
         d_desc_gen_array_init(&words,
                               sizeof(const char*));
@@ -410,13 +414,10 @@ d_desc_gen_banner(
     return held;
 }
 
-/**
- * @brief The line a made file's banner says it was made by.
- *
- * @param[in,out] _gen      the run's memory.
- * @param[in]     _sources  what it was made from.
- * @return the text, or NULL for no memory, said.
- */
+/*
+d_desc_gen_generated
+  The line a made file's banner says it was made by.
+*/
 const char*
 d_desc_gen_generated(
     struct dj_desc_gen* _gen,
@@ -433,20 +434,15 @@ d_desc_gen_generated(
                               _sources) == 0) ? text.data : NULL;
 }
 
-
 //==============================================================================
 // 2.  C TEXT
 //==============================================================================
 
-/**
- * @brief A C string literal of UTF-8 text: ASCII, each other byte (and each
- *        byte below 32) a hex escape; a hex digit after one starts a new
- *        literal, which C joins.
- *
- * @param[in,out] _gen   the run's memory.
- * @param[in]     _text  the text.
- * @return the literal, quotes and all, or NULL for no memory, said.
- */
+/*
+d_desc_gen_c_string
+  A C string literal of UTF-8 text: ASCII, each other byte (and each byte below
+32) a hex escape; a hex digit after one starts a new literal, which C joins.
+*/
 const char*
 d_desc_gen_c_string(
     struct dj_desc_gen* _gen,
@@ -462,7 +458,10 @@ d_desc_gen_c_string(
                                                        1u);
 
     // each byte
-    for (; (held == 0) && (*at != '\0'); ++at)
+    for (;
+         ( (held == 0) &&
+           (*at != '\0') );
+         ++at)
     {
         const unsigned char c = *at;
 
@@ -517,16 +516,11 @@ d_desc_gen_c_string(
     return (held == 0) ? out.data : NULL;
 }
 
-/**
- * @brief String literals, each followed by a comma, packed into lines of
- *        79 at most, each indented four spaces.
- *
- * @param[in,out] _gen    the run's memory.
- * @param[in,out] _out    the text the lines are put in.
- * @param[in]     _items  the texts (const char*).
- * @param[in]     _null   1 for a NULL after them.
- * @return 0, or -1 for no memory, said.
- */
+/*
+d_desc_gen_c_strings
+  String literals, each followed by a comma, packed into lines of 79 at most,
+each indented four spaces.
+*/
 int
 d_desc_gen_c_strings(
     struct dj_desc_gen*             _gen,
@@ -544,13 +538,15 @@ d_desc_gen_c_strings(
                                                   4u);
 
     // each literal: on the line, or a new one where it passes 79
-    for (i = 0u; (held == 0) && (i < all); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < all) );
+         ++i)
     {
         const char* const lit = (i < _items->count)
                                     ? d_desc_gen_c_string(_gen,
-                                                          d_desc_gen_str(
-                                                              _items,
-                                                              i))
+                                                          d_desc_gen_str(_items,
+                                                                         i))
                                     : "NULL";
         const size_t      size = (lit != NULL) ? (strlen(lit) + 1u) : 0u;
 
@@ -591,20 +587,15 @@ d_desc_gen_c_strings(
     return held;
 }
 
-
 //==============================================================================
 // 3.  NAMES AND NUMBERS
 //==============================================================================
 
-/**
- * @brief A name made an identifier: each character but an ASCII letter or
- *        digit an "_", then in capitals or small letters as asked.
- *
- * @param[in,out] _gen   the run's memory.
- * @param[in]     _text  the name.
- * @param[in]     _case  1 for capitals, -1 for small letters, 0 as is.
- * @return the identifier, or NULL for no memory, said.
- */
+/*
+d_desc_gen_ident
+  A name made an identifier: each character but an ASCII letter or digit an "_",
+then in capitals or small letters as asked.
+*/
 const char*
 d_desc_gen_ident(
     struct dj_desc_gen* _gen,
@@ -655,16 +646,11 @@ d_desc_gen_ident(
     return (held == 0) ? out.data : NULL;
 }
 
-/**
- * @brief A name in capitals, for a constant's: refused where it holds a
- *        character outside ASCII, which Python's upper made a name C does
- *        not take.
- *
- * @param[in,out] _gen    the run.
- * @param[in]     _text   the name.
- * @param[in]     _where  what it names, for a fault.
- * @return the name, or NULL, said.
- */
+/*
+d_desc_gen_upper
+  A name in capitals, for a constant's: refused where it holds a character
+outside ASCII, which Python's upper made a name C does not take.
+*/
 const char*
 d_desc_gen_upper(
     struct dj_desc_gen* _gen,
@@ -678,7 +664,10 @@ d_desc_gen_upper(
     char*       c   = out;
 
     // each byte
-    for (; (c != NULL) && (*c != '\0'); ++c)
+    for (;
+         ( (c != NULL) &&
+           (*c != '\0') );
+         ++c)
     {
         // outside ASCII: refused
         if ((unsigned char)*c >= 0x80u)
@@ -703,14 +692,11 @@ d_desc_gen_upper(
     return out;
 }
 
-/**
- * @brief A C++ identifier for a name: its letters and digits in small
- *        letters, others "_", a keyword (case, and, new) with an "_" after.
- *
- * @param[in,out] _gen   the run's memory.
- * @param[in]     _text  the name.
- * @return the identifier, or NULL for no memory, said.
- */
+/*
+d_desc_gen_cpp_name
+  A C++ identifier for a name: its letters and digits in small letters, others
+"_", a keyword (case, and, new) with an "_" after.
+*/
 const char*
 d_desc_gen_cpp_name(
     struct dj_desc_gen* _gen,
@@ -742,7 +728,10 @@ d_desc_gen_cpp_name(
     size_t            i    = 0u;
 
     // a keyword: an "_" after it
-    for (i = 0u; (name != NULL) && (keywords[i] != NULL); ++i)
+    for (i = 0u;
+         ( (name != NULL) &&
+           (keywords[i] != NULL) );
+         ++i)
     {
         // this one
         if (strcmp(name,
@@ -760,14 +749,11 @@ d_desc_gen_cpp_name(
     return name;
 }
 
-/**
- * @brief A feature constant: 32 bits as 0x...u, wider through UINT64_C,
- *        which only a build with a 64-bit feature word reaches.
- *
- * @param[in,out] _gen    the run's memory.
- * @param[in]     _value  the value.
- * @return the constant, or NULL for no memory, said.
- */
+/*
+d_desc_gen_hexu
+  A feature constant: 32 bits as 0x...u, wider through UINT64_C, which only a
+build with a 64-bit feature word reaches.
+*/
 const char*
 d_desc_gen_hexu(
     struct dj_desc_gen* _gen,
@@ -784,14 +770,10 @@ d_desc_gen_hexu(
                                                                 : NULL;
 }
 
-/**
- * @brief Puts a section's heading: its rule, its title, its rule.
- *
- * @param[in,out] _gen    the run's memory.
- * @param[in,out] _out    the text.
- * @param[in]     _title  the title, "1.  THE DIMENSIONS".
- * @return 0, or -1 for no memory, said.
- */
+/*
+d_desc_gen_rule_line
+  Puts a section's heading: its rule, its title, its rule.
+*/
 int
 d_desc_gen_rule_line(
     struct dj_desc_gen*      _gen,
@@ -820,19 +802,14 @@ d_desc_gen_rule_line(
                        : -1;
 }
 
-
 //==============================================================================
 // 4.  FILES
 //==============================================================================
 
-/**
- * @brief Keeps a made file for the run's end.
- *
- * @param[in,out] _gen   the run.
- * @param[in]     _path  its path under the root.
- * @param[in]     _text  its text.
- * @return 0, or -1 for no memory, said.
- */
+/*
+d_desc_gen_add_file
+  Keeps a made file for the run's end.
+*/
 int
 d_desc_gen_add_file(
     struct dj_desc_gen*            _gen,

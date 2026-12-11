@@ -76,7 +76,7 @@ d_internal_desc_gen_hpp_head(
         "{",
         NULL
     };
-    const char* paragraphs[8];
+    const char* paragraphs[8] = { NULL };
     int         held = 0;
 
     paragraphs[0] = "desc's feature layout as types: a tag for each built "
@@ -149,7 +149,10 @@ d_internal_desc_gen_hpp_dim(
                             dim->name));
 
     // each value, a comma after all but the last
-    for (k = 0u; (held == 0) && (k < dim->values.count); ++k)
+    for (k = 0u;
+         ( (held == 0) &&
+           (k < dim->values.count) );
+         ++k)
     {
         const struct dj_desc_gen_value* const value =
             (const struct dj_desc_gen_value*)d_desc_gen_at(&dim->values,
@@ -202,7 +205,10 @@ d_internal_desc_gen_hpp_dims(
     int    held = 0;
 
     // each dimension's struct
-    for (d = 0u; (held == 0) && (d < _data->dims.count); ++d)
+    for (d = 0u;
+         ( (held == 0) &&
+           (d < _data->dims.count) );
+         ++d)
     {
         held = d_internal_desc_gen_hpp_dim(_gen,
                                            _data,
@@ -234,7 +240,10 @@ d_internal_desc_gen_hpp_dims(
                : -1;
 
     // dimension_of for each
-    for (d = 0u; (held == 0) && (d < _data->dims.count); ++d)
+    for (d = 0u;
+         ( (held == 0) &&
+           (d < _data->dims.count) );
+         ++d)
     {
         const char* const name = d_desc_gen_cpp_name(_gen,
                                                      d_desc_gen_dim(_data,
@@ -251,7 +260,6 @@ d_internal_desc_gen_hpp_dims(
 
     return held;
 }
-
 
 //==============================================================================
 // 2.  THE LANGUAGES
@@ -286,8 +294,11 @@ d_internal_desc_gen_used(
     int                     held  = (bytes != NULL) ? 0 : -1;
 
     // each value of the language's: its code's bit
-    for (v = 0u; (held == 0) && (_lang->has[_d] != 0u) &&
-                 (v < _dim->values.count); ++v)
+    for (v = 0u;
+         ( (held == 0) &&
+           (_lang->has[_d] != 0u) &&
+           (v < _dim->values.count) );
+         ++v)
     {
         const struct dj_desc_gen_value* const value =
             (const struct dj_desc_gen_value*)d_desc_gen_at(&_dim->values,
@@ -310,7 +321,10 @@ d_internal_desc_gen_used(
     }
 
     // the highest byte set
-    for (k = 0u; (held == 0) && (k < size); ++k)
+    for (k = 0u;
+         ( (held == 0) &&
+           (k < size) );
+         ++k)
     {
         top = (bytes[k] != 0u) ? k : top;
     }
@@ -322,7 +336,10 @@ d_internal_desc_gen_used(
                        : -1;
 
     // the bytes below it, two digits each
-    for (k = top; (held == 0) && (k > 0u); --k)
+    for (k = top;
+         ( (held == 0) &&
+           (k > 0u) );
+         --k)
     {
         held = d_desc_gen_format(_gen,
                                  &out,
@@ -364,7 +381,10 @@ d_internal_desc_gen_trait_tables(
     int    held = 0;
 
     // each dimension's bits, and the codes used of it
-    for (d = 0u; (held == 0) && (d < _data->dims.count); ++d)
+    for (d = 0u;
+         ( (held == 0) &&
+           (d < _data->dims.count) );
+         ++d)
     {
         const struct dj_desc_gen_dim* const dim = d_desc_gen_dim(_data,
                                                                  d);
@@ -494,7 +514,10 @@ d_internal_desc_gen_traits(
                : -1;
 
     // has_dimension for each dimension it has
-    for (d = 0u; (held == 0) && (d < dims); ++d)
+    for (d = 0u;
+         ( (held == 0) &&
+           (d < dims) );
+         ++d)
     {
         held = (lang->has[d] != 0u)
                    ? d_desc_gen_line(_gen,
@@ -513,15 +536,12 @@ d_internal_desc_gen_traits(
     return held;
 }
 
-/**
- * @brief Makes desc_layout.hpp: the feature layout as types - a tag for
- *        each built language, a type for each dimension with its values,
- *        and the traits that say what a language's word is.
- *
- * @param[in,out] _gen   the run; the file kept.
- * @param[in]     _data  the tree's data, laid out.
- * @return 0, or -1, said.
- */
+/*
+d_desc_gen_write_layout_hpp
+  Makes desc_layout.hpp: the feature layout as types - a tag for each built
+language, a type for each dimension with its values, and the traits that say
+what a language's word is.
+*/
 int
 d_desc_gen_write_layout_hpp(
     struct dj_desc_gen*            _gen,
@@ -529,7 +549,7 @@ d_desc_gen_write_layout_hpp(
 )
 {
     struct dj_desc_gen_text  out  = { NULL, 0u, 0u, 0u };
-    struct dj_desc_gen_array order;
+    struct dj_desc_gen_array order;  // filled before it is read
     size_t                   i    = 0u;
     int                      held = d_internal_desc_gen_hpp_head(_gen,
                                                                  &out);
@@ -562,7 +582,10 @@ d_desc_gen_write_layout_hpp(
                        : -1;
 
     // each language's tag
-    for (i = 0u; (held == 0) && (i < order.count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < order.count) );
+         ++i)
     {
         held = d_desc_gen_line(
             _gen,
@@ -592,7 +615,10 @@ d_desc_gen_write_layout_hpp(
                : -1;
 
     // each language's traits
-    for (i = 0u; (held == 0) && (i < order.count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < order.count) );
+         ++i)
     {
         held = d_internal_desc_gen_traits(_gen,
                                           _data,
@@ -615,7 +641,6 @@ d_desc_gen_write_layout_hpp(
                        : -1;
 }
 
-
 //==============================================================================
 // 3.  CONSTRUCTIONS
 //==============================================================================
@@ -635,7 +660,7 @@ d_internal_desc_gen_comment(
     const char*         _line
 )
 {
-    struct dj_desc_gen_array words;
+    struct dj_desc_gen_array words;  // filled before it is read
     struct dj_desc_gen_text  text  = { NULL, 0u, 0u, 0u };
     size_t                   i     = 0u;
     size_t                   bytes = 0u;
@@ -653,7 +678,10 @@ d_internal_desc_gen_comment(
                        : -1;
 
     // the words, joined by one space
-    for (i = 0u; (held == 0) && (i < words.count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < words.count) );
+         ++i)
     {
         held = d_desc_gen_format(_gen,
                                  &text,
@@ -737,21 +765,11 @@ d_internal_desc_gen_namespaces(
                            _space);
 }
 
-/**
- * @brief Makes a grammar's constructions as handles: each a construction's
- *        name and category, typed by its language.
- *
- * @param[in,out] _gen       the run; the file kept.
- * @param[in]     _path      the header's path.
- * @param[in]     _guard     its guard.
- * @param[in]     _what      what it holds, for its banner.
- * @param[in]     _language  the language's C++ name.
- * @param[in]     _space     its namespace, "en" or "en::stack".
- * @param[in]     _grams     the constructions (dj_desc_gen_gram).
- * @param[in]     _includes  its two include lines.
- * @param[in]     _sources   what it is made from.
- * @return 0, or -1, said.
- */
+/*
+d_desc_gen_write_grammar_hpp
+  Makes a grammar's constructions as handles: each a construction's name and
+category, typed by its language.
+*/
 int
 d_desc_gen_write_grammar_hpp(
     struct dj_desc_gen*             _gen,
@@ -767,7 +785,7 @@ d_desc_gen_write_grammar_hpp(
 {
     struct dj_desc_gen_text out   = { NULL, 0u, 0u, 0u };
     struct dj_desc_gen_text what  = { NULL, 0u, 0u, 0u };
-    const char*             paragraphs[8];
+    const char*             paragraphs[8] = { NULL };
     size_t                  i     = 0u;
     int                     held  = d_desc_gen_format(
         _gen,
@@ -812,7 +830,10 @@ d_desc_gen_write_grammar_hpp(
                        : -1;
 
     // each construction: its line, and its handle
-    for (i = 0u; (held == 0) && (i < _grams->count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < _grams->count) );
+         ++i)
     {
         const struct dj_desc_gen_gram* const gram =
             (const struct dj_desc_gen_gram*)d_desc_gen_at(_grams,
@@ -853,14 +874,11 @@ d_desc_gen_write_grammar_hpp(
                        : -1;
 }
 
-/**
- * @brief Makes a language's core constructions as handles
- *        (desc_<tag>_grammar.hpp), from its core.gram.
- *
- * @param[in,out] _gen   the run; the file kept.
- * @param[in]     _lang  the language, read whole.
- * @return 0, or -1, said.
- */
+/*
+d_desc_gen_core_hpp
+  Makes a language's core constructions as handles (desc_<tag>_grammar.hpp),
+from its core.gram.
+*/
 int
 d_desc_gen_core_hpp(
     struct dj_desc_gen*            _gen,
@@ -872,8 +890,8 @@ d_desc_gen_core_hpp(
     struct dj_desc_gen_text  what     = { NULL, 0u, 0u, 0u };
     struct dj_desc_gen_text  from     = { NULL, 0u, 0u, 0u };
     struct dj_desc_gen_text  layout   = { NULL, 0u, 0u, 0u };
-    struct dj_desc_gen_array grams;
-    const char*              includes[2];
+    struct dj_desc_gen_array grams;  // filled before it is read
+    const char*              includes[2] = { NULL };
     const char* const        name     = d_desc_gen_cpp_name(_gen,
                                                             _lang->name);
     int                      held     = (name != NULL) ? 0 : -1;
@@ -949,8 +967,8 @@ d_internal_desc_gen_module_grams(
     struct dj_desc_gen_array* _grams
 )
 {
-    char                     path[D_DESC_GEN_PATH];
-    struct dj_desc_gen_array lines;
+    char                     path[D_DESC_GEN_PATH];  // filled before it is read
+    struct dj_desc_gen_array lines;  // filled before it is read
     size_t                   i    = 0u;
     int                      held = d_desc_gen_path(_gen,
                                                     path,
@@ -970,7 +988,10 @@ d_internal_desc_gen_module_grams(
                        : -1;
 
     // each construction named "domain:name"
-    for (i = 0u; (held == 0) && (i < _grams->count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < _grams->count) );
+         ++i)
     {
         struct dj_desc_gen_gram* const gram =
             (struct dj_desc_gen_gram*)d_desc_gen_at(_grams,
@@ -988,19 +1009,11 @@ d_internal_desc_gen_module_grams(
     return held;
 }
 
-/**
- * @brief Makes a module's constructions as handles, from its first
- *        language's .gram, each named "domain:name".
- *
- * @param[in,out] _gen     the run; the file kept.
- * @param[in]     _data    the tree's data.
- * @param[in]     _first   the language it is written in first.
- * @param[in]     _domain  its domain.
- * @param[in]     _hpp     the header's path.
- * @param[in]     _ns      its namespace under the language's.
- * @param[in]     _what    the module's name.
- * @return 0, or -1, said.
- */
+/*
+d_desc_gen_module_hpp
+  Makes a module's constructions as handles, from its first language's .gram,
+each named "domain:name".
+*/
 int
 d_desc_gen_module_hpp(
     struct dj_desc_gen*            _gen,
@@ -1017,9 +1030,9 @@ d_desc_gen_module_hpp(
     struct dj_desc_gen_text        what   = { NULL, 0u, 0u, 0u };
     struct dj_desc_gen_text        space  = { NULL, 0u, 0u, 0u };
     struct dj_desc_gen_text        layout = { NULL, 0u, 0u, 0u };
-    struct dj_desc_gen_array       grams;
+    struct dj_desc_gen_array       grams;  // filled before it is read
     const struct dj_desc_gen_lang* lang   = NULL;
-    const char*                    includes[2];
+    const char*                    includes[2] = { NULL };
     size_t                         i      = 0u;
     int                            held   = 0;
 

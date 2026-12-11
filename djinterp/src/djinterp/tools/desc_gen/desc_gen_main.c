@@ -66,15 +66,11 @@ TABLE OF CONTENTS
 //   constant: where the languages are, under the root.
 #define D_DESC_GEN_RES "res/desc"
 
-/**
- * @brief Loads a tree's dimensions (features.dims), and each language its
- *        folders hold (a folder with a language.def), in tag order.
- *
- * @param[in,out] _gen   the run.
- * @param[in]     _res   the tree's folder.
- * @param[out]    _data  the dimensions and languages.
- * @return 0, or -1, said.
- */
+/*
+d_desc_gen_load
+  Loads a tree's dimensions (features.dims), and each language its folders hold
+(a folder with a language.def), in tag order.
+*/
 int
 d_desc_gen_load(
     struct dj_desc_gen*      _gen,
@@ -82,9 +78,10 @@ d_desc_gen_load(
     struct dj_desc_gen_data* _data
 )
 {
-    char                     path[D_DESC_GEN_PATH];
+    // folder: filled before it is read
+    char                     path[D_DESC_GEN_PATH];  // filled before it is read
     char                     folder[D_DESC_GEN_PATH];
-    struct dj_desc_gen_array names;
+    struct dj_desc_gen_array names;  // filled before it is read
     size_t                   i    = 0u;
     int                      held = d_desc_gen_path(_gen,
                                                     path,
@@ -107,7 +104,10 @@ d_desc_gen_load(
                        : -1;
 
     // each entry that is a folder with a language.def
-    for (i = 0u; (held == 0) && (i < names.count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < names.count) );
+         ++i)
     {
         struct dj_desc_gen_lang* lang = NULL;
 
@@ -140,7 +140,6 @@ d_desc_gen_load(
 
     return held;
 }
-
 
 //==============================================================================
 // 2.  EVERY FILE
@@ -182,8 +181,8 @@ d_internal_desc_gen_lists(
     struct dj_desc_gen_lang* _lang
 )
 {
-    char                     path[D_DESC_GEN_PATH];
-    struct dj_desc_gen_array names;
+    char                     path[D_DESC_GEN_PATH];  // filled before it is read
+    struct dj_desc_gen_array names;  // filled before it is read
     size_t                   i    = 0u;
     size_t                   k    = 0u;
     int                      held = 0;
@@ -197,7 +196,10 @@ d_internal_desc_gen_lists(
                               &names);
 
     // each .def but language.def and elicit.def
-    for (i = 0u; (held == 0) && (i < names.count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < names.count) );
+         ++i)
     {
         const char* const         name  = d_desc_gen_str(&names,
                                                          i);
@@ -249,15 +251,21 @@ d_internal_desc_gen_lists(
     }
 
     // its number words: numbers.def's last suggest line
-    for (i = 0u; (held == 0) && (i < _lang->lists.count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < _lang->lists.count) );
+         ++i)
     {
         const struct dj_desc_gen_lists* const lists =
             (const struct dj_desc_gen_lists*)d_desc_gen_at(&_lang->lists,
                                                            i);
 
         // each of numbers.def's lines
-        for (k = 0u; (strcmp(lists->stem,
-                             "numbers") == 0) && (k < lists->lines.count); ++k)
+        for (k = 0u;
+             ( (strcmp(lists->stem,
+                       "numbers") == 0) &&
+               (k < lists->lines.count) );
+             ++k)
         {
             struct dj_desc_gen_named* const line =
                 (struct dj_desc_gen_named*)d_desc_gen_at(&lists->lines,
@@ -298,11 +306,14 @@ d_internal_desc_gen_check_messages(
     int                     same    = (_lang->messages.count == _keys->count);
 
     // the same, in order
-    for (i = 0u; (same != 0) && (i < _keys->count); ++i)
+    for (i = 0u;
+         ( (same != 0) &&
+           (i < _keys->count) );
+         ++i)
     {
         same = (strcmp(((const struct dj_desc_gen_message*)d_desc_gen_at(
-                           &_lang->messages,
-                           i))->key,
+                                                               &_lang->messages,
+                                                               i))->key,
                        d_desc_gen_str(_keys,
                                       i)) == 0);
     }
@@ -329,8 +340,8 @@ d_internal_desc_gen_check_messages(
         const int         own  = (i >= _keys->count);
         const char* const name =
             own ? ((const struct dj_desc_gen_message*)d_desc_gen_at(
-                       &_lang->messages,
-                       i - _keys->count))->key
+                &_lang->messages,
+                i - _keys->count))->key
                 : d_desc_gen_str(_keys,
                                  i);
         int               found = 0;
@@ -389,8 +400,8 @@ d_internal_desc_gen_language(
     const struct dj_desc_gen_array* _keys
 )
 {
-    char folder[D_DESC_GEN_PATH];
-    char path[D_DESC_GEN_PATH];
+    char folder[D_DESC_GEN_PATH];  // filled before it is read
+    char path[D_DESC_GEN_PATH];  // filled before it is read
     int  held = d_desc_gen_path(_gen,
                                 folder,
                                 _res,
@@ -475,9 +486,9 @@ d_internal_desc_gen_everything(
     struct dj_desc_gen_data* _data
 )
 {
-    char                     res[D_DESC_GEN_PATH];
-    char                     path[D_DESC_GEN_PATH];
-    struct dj_desc_gen_array keys;
+    char                     res[D_DESC_GEN_PATH];  // filled before it is read
+    char                     path[D_DESC_GEN_PATH];  // filled before it is read
+    struct dj_desc_gen_array keys;  // filled before it is read
     size_t                   t    = 0u;
     int                      held = d_desc_gen_path(_gen,
                                                     res,
@@ -504,7 +515,10 @@ d_internal_desc_gen_everything(
                        : -1;
 
     // each language, in tag order: its pack, tables and constructions
-    for (t = 0u; (held == 0) && (t < _data->langs.count); ++t)
+    for (t = 0u;
+         ( (held == 0) &&
+           (t < _data->langs.count) );
+         ++t)
     {
         held = d_internal_desc_gen_language(
             _gen,
@@ -516,7 +530,10 @@ d_internal_desc_gen_everything(
     }
 
     // each language's questions, where it has an elicit.def
-    for (t = 0u; (held == 0) && (t < _data->langs.count); ++t)
+    for (t = 0u;
+         ( (held == 0) &&
+           (t < _data->langs.count) );
+         ++t)
     {
         const struct dj_desc_gen_lang* const lang = d_desc_gen_lang(_data,
                                                                     t);
@@ -546,7 +563,6 @@ d_internal_desc_gen_everything(
                        : -1;
 }
 
-
 //==============================================================================
 // 3.  WRITING AND CHECKING
 //==============================================================================
@@ -569,7 +585,7 @@ d_internal_desc_gen_same(
     const struct dj_desc_gen_file* _file
 )
 {
-    char   why[D_DESC_GEN_WHY];
+    char   why[D_DESC_GEN_WHY];  // filled before it is read
     char*  text = NULL;
     size_t size = 0u;
     int    same = 0;
@@ -650,12 +666,15 @@ d_internal_desc_gen_files(
     int                 _mode
 )
 {
-    char   path[D_DESC_GEN_PATH];
+    char   path[D_DESC_GEN_PATH];  // filled before it is read
     size_t i      = 0u;
     int    status = 0;
 
     // each made file, in order
-    for (i = 0u; (status >= 0) && (i < _gen->files.count); ++i)
+    for (i = 0u;
+         ( (status >= 0) &&
+           (i < _gen->files.count) );
+         ++i)
     {
         const struct dj_desc_gen_file* const file =
             (const struct dj_desc_gen_file*)d_desc_gen_at(&_gen->files,
@@ -703,7 +722,6 @@ d_internal_desc_gen_files(
 
     return status;
 }
-
 
 /**
  * @brief The size of what --read's kind reads into: a message, a named list
@@ -756,7 +774,7 @@ d_internal_desc_gen_read_lang(
     struct dj_desc_gen_lang* _lang
 )
 {
-    char where[D_DESC_GEN_PATH];
+    char where[D_DESC_GEN_PATH];  // filled before it is read
     int  held = d_desc_gen_path(_gen,
                                 where,
                                 _gen->root,
@@ -815,9 +833,9 @@ d_internal_desc_gen_read_one(
     const char*         _path
 )
 {
-    struct dj_desc_gen_data  data;
-    struct dj_desc_gen_lang  lang;
-    struct dj_desc_gen_array out;
+    struct dj_desc_gen_data  data;  // filled before it is read
+    struct dj_desc_gen_lang  lang;  // filled before it is read
+    struct dj_desc_gen_array out;  // filled before it is read
     size_t                   i    = 0u;
     int                      held = 0;
 
@@ -870,7 +888,10 @@ d_internal_desc_gen_read_one(
                                   &out);
 
         // its logical lines, one a line
-        for (i = 0u; (held == 0) && (i < out.count); ++i)
+        for (i = 0u;
+             ( (held == 0) &&
+               (i < out.count) );
+             ++i)
         {
             printf("%s\n",
                    ((const struct dj_desc_gen_line*)d_desc_gen_at(&out,
@@ -899,7 +920,6 @@ d_internal_desc_gen_read_one(
 
     return (held == 0) ? 0 : 1;
 }
-
 
 //==============================================================================
 // 4.  THE RUN
@@ -1000,14 +1020,12 @@ d_internal_desc_gen_args(
     return 0;
 }
 
-/**
- * @brief desc_gen: makes desc's data into C and C++.
- *
- * @param[in] _argc  the arguments' count.
- * @param[in] _argv  the arguments.
- * @return 0; 1 for a file that differs or a self-test that does; 2 for
- *         data not read or a file not written.
- */
+/*
+main
+  desc_gen: makes desc's data into C and C++, by the arguments. It exits 0;
+1 for a file that differs, a self-test that does, or a file --read refuses;
+2 for data not read or a file not written, said.
+*/
 int
 main(
     int    _argc,
@@ -1015,10 +1033,10 @@ main(
 )
 {
     static struct dj_desc_gen gen;
-    struct dj_desc_gen_data   data;
+    struct dj_desc_gen_data   data;  // filled before it is read
     struct dj_desc_gen_text   report = { NULL, 0u, 0u, 0u };
     const char*               root   = NULL;
-    const char*               read[2];
+    const char*               read[2] = { NULL };
     unsigned                  flags  = 0u;
     int                       status = 0;
 

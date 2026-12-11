@@ -293,7 +293,6 @@ d_internal_desc_gen_split_at(
     return held;
 }
 
-
 //==============================================================================
 // 2.  CONDITIONS AND ACTIONS
 //==============================================================================
@@ -382,7 +381,7 @@ d_internal_desc_gen_keyed(
     struct dj_desc_gen_test*                   _test
 )
 {
-    struct dj_desc_gen_array pieces;
+    struct dj_desc_gen_array pieces;  // filled before it is read
     size_t                   i    = 0u;
     size_t                   k    = 0u;
     int                      held = 0;
@@ -408,7 +407,10 @@ d_internal_desc_gen_keyed(
                                         &pieces);
 
     // ends=P|P...: each pattern; flag=F|F...: each a flag
-    for (i = 0u; (held == 0) && (i < pieces.count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < pieces.count) );
+         ++i)
     {
         const char* const piece = d_desc_gen_str(&pieces,
                                                  i);
@@ -729,7 +731,6 @@ d_internal_desc_gen_step(
                                  form);
 }
 
-
 //==============================================================================
 // 3.  LINES
 //==============================================================================
@@ -785,7 +786,7 @@ d_internal_desc_gen_letters(
     int*                                       _comp
 )
 {
-    struct dj_desc_gen_array words;
+    struct dj_desc_gen_array words;  // filled before it is read
     size_t                   i    = 0u;
     int                      held = 0;
 
@@ -801,7 +802,10 @@ d_internal_desc_gen_letters(
                        : -1;
 
     // each word: letters, or a plain class's
-    for (i = 0u; (held == 0) && (i < words.count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < words.count) );
+         ++i)
     {
         const char* const               word = d_desc_gen_str(&words,
                                                               i);
@@ -812,8 +816,8 @@ d_internal_desc_gen_letters(
                              : -1;
         const struct dj_desc_gen_class* plain =
             (base >= 0) ? (const struct dj_desc_gen_class*)d_desc_gen_at(
-                              &_reading->rules->classes,
-                              (size_t)base)
+                &_reading->rules->classes,
+                (size_t)base)
                         : NULL;
 
         // letters
@@ -899,8 +903,8 @@ d_internal_desc_gen_class_line(
                                        &letters,
                                        &comp);
     slot = (held == 0) ? (struct dj_desc_gen_class*)d_desc_gen_push(
-                             _gen,
-                             &_reading->rules->classes)
+        _gen,
+        &_reading->rules->classes)
                        : NULL;
 
     // kept
@@ -1101,9 +1105,9 @@ d_internal_desc_gen_named_line(
         struct dj_desc_gen_head* const head =
             (key != NULL)
                 ? (struct dj_desc_gen_head*)d_internal_desc_gen_entry(
-                      _gen,
-                      &_reading->rules->heads,
-                      key)
+                                                _gen,
+                                                &_reading->rules->heads,
+                                                key)
                 : NULL;
 
         // kept
@@ -1123,9 +1127,9 @@ d_internal_desc_gen_named_line(
         struct dj_desc_gen_named* const list =
             (key != NULL)
                 ? (struct dj_desc_gen_named*)d_internal_desc_gen_entry(
-                      _gen,
-                      &_reading->rules->lists,
-                      key)
+                                                 _gen,
+                                                 &_reading->rules->lists,
+                                                 key)
                 : NULL;
 
         // no memory: said
@@ -1161,7 +1165,7 @@ d_internal_desc_gen_targets(
     const char*                          _text
 )
 {
-    struct dj_desc_gen_array pieces;
+    struct dj_desc_gen_array pieces;  // filled before it is read
     size_t                   i    = 0u;
     int                      held = 0;
 
@@ -1175,7 +1179,10 @@ d_internal_desc_gen_targets(
                                         &pieces);
 
     // each form named
-    for (i = 0u; (held == 0) && (i < pieces.count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < pieces.count) );
+         ++i)
     {
         const char* const target = d_desc_gen_strip(_gen,
                                                     d_desc_gen_str(&pieces,
@@ -1330,8 +1337,8 @@ d_internal_desc_gen_rule_words(
     struct dj_desc_gen_array*                  _steps
 )
 {
-    struct dj_desc_gen_array words;
-    struct dj_desc_gen_array actions;
+    struct dj_desc_gen_array words;  // filled before it is read
+    struct dj_desc_gen_array actions;  // filled before it is read
     size_t                   i    = 0u;
     int                      held = 0;
 
@@ -1347,7 +1354,10 @@ d_internal_desc_gen_rule_words(
                                &actions) == 0) ) ? 0 : -1;
 
     // each condition
-    for (i = 0u; (held == 0) && (i < words.count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < words.count) );
+         ++i)
     {
         struct dj_desc_gen_test* const test =
             (struct dj_desc_gen_test*)d_desc_gen_push(_gen,
@@ -1355,15 +1365,17 @@ d_internal_desc_gen_rule_words(
 
         held = (test != NULL) ? d_internal_desc_gen_test(_gen,
                                                          _reading,
-                                                         d_desc_gen_str(
-                                                             &words,
-                                                             i),
+                                                         d_desc_gen_str(&words,
+                                                                        i),
                                                          test)
                               : -1;
     }
 
     // each action
-    for (i = 0u; (held == 0) && (i < actions.count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < actions.count) );
+         ++i)
     {
         struct dj_desc_gen_step* const step =
             (struct dj_desc_gen_step*)d_desc_gen_push(_gen,
@@ -1455,7 +1467,10 @@ d_internal_desc_gen_rule_line(
                        : -1;
 
     // a rule for each form
-    for (i = 0u; (held == 0) && (i < _reading->targets.count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < _reading->targets.count) );
+         ++i)
     {
         const struct dj_internal_desc_gen_target* const target =
             (const struct dj_internal_desc_gen_target*)d_desc_gen_at(
@@ -1485,20 +1500,15 @@ d_internal_desc_gen_rule_line(
     return held;
 }
 
-
 //==============================================================================
 // 4.  THE FILE
 //==============================================================================
 
-/**
- * @brief Reads a language's morphology.rules: its classes, lists, heads
- *        and rules, into the language.
- *
- * @param[in,out] _gen   the run.
- * @param[in]     _path  the file.
- * @param[in,out] _lang  the language; its rules.
- * @return 0, or -1, said.
- */
+/*
+d_desc_gen_read_rules
+  Reads a language's morphology.rules: its classes, lists, heads and rules, into
+the language.
+*/
 int
 d_desc_gen_read_rules(
     struct dj_desc_gen*      _gen,
@@ -1506,8 +1516,8 @@ d_desc_gen_read_rules(
     struct dj_desc_gen_lang* _lang
 )
 {
-    struct dj_internal_desc_gen_reading reading;
-    struct dj_desc_gen_array            lines;
+    struct dj_internal_desc_gen_reading reading;  // filled before it is read
+    struct dj_desc_gen_array            lines;  // filled before it is read
     size_t                              i    = 0u;
     int                                 held = 0;
 
@@ -1532,7 +1542,10 @@ d_desc_gen_read_rules(
                               &lines);
 
     // each line, by its first word
-    for (i = 0u; (held == 0) && (i < lines.count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < lines.count) );
+         ++i)
     {
         const struct dj_desc_gen_line* const line =
             (const struct dj_desc_gen_line*)d_desc_gen_at(&lines,

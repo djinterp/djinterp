@@ -43,13 +43,10 @@ TABLE OF CONTENTS
 // (D_CFG_DESC_FEATURE_BITS).
 #define D_DESC_GEN_FEATURE_BITS_MOST 64u
 
-/**
- * @brief A language of a tree's, by its place in tag order.
- *
- * @param[in] _data   the tree's data.
- * @param[in] _index  the place.
- * @return the language.
- */
+/*
+d_desc_gen_lang
+  A language of a tree's, by its place in tag order.
+*/
 const struct dj_desc_gen_lang*
 d_desc_gen_lang(
     const struct dj_desc_gen_data* _data,
@@ -60,13 +57,10 @@ d_desc_gen_lang(
                                                          _index);
 }
 
-/**
- * @brief A dimension of a tree's, by its place in the registry.
- *
- * @param[in] _data   the tree's data.
- * @param[in] _index  the place.
- * @return the dimension.
- */
+/*
+d_desc_gen_dim
+  A dimension of a tree's, by its place in the registry.
+*/
 const struct dj_desc_gen_dim*
 d_desc_gen_dim(
     const struct dj_desc_gen_data* _data,
@@ -77,16 +71,11 @@ d_desc_gen_dim(
                                                         _index);
 }
 
-/**
- * @brief The languages in the order gen_desc.py built them in: one first,
- *        the rest by tag.
- *
- * @param[in,out] _gen    the run's memory.
- * @param[in]     _data   the tree's data.
- * @param[in]     _first  the tag that goes first.
- * @param[out]    _order  the languages' places (size_t), put at its end.
- * @return 0, or -1 for no memory, said.
- */
+/*
+d_desc_gen_built
+  The languages in the order gen_desc.py built them in: one first, the rest by
+tag.
+*/
 int
 d_desc_gen_built(
     struct dj_desc_gen*            _gen,
@@ -131,12 +120,10 @@ d_desc_gen_built(
     return 0;
 }
 
-/**
- * @brief The narrowest unsigned type that holds a word of so many octets.
- *
- * @param[in] _octets  the octets.
- * @return the type's name.
- */
+/*
+d_desc_gen_word_type
+  The narrowest unsigned type that holds a word of so many octets.
+*/
 const char*
 d_desc_gen_word_type(
     unsigned _octets
@@ -246,7 +233,6 @@ d_internal_desc_gen_users(
 
     return 0;
 }
-
 
 //==============================================================================
 // 2.  PLACING THE DIMENSIONS
@@ -503,10 +489,12 @@ d_internal_desc_gen_place_all(
         }
 
         // moved up past each that goes after it
-        for (k = count; (k > 0u) && (d_internal_desc_gen_before(
-                                          _data,
-                                          i,
-                                          order[k - 1u]) != 0); --k)
+        for (k = count;
+             ( (k > 0u) &&
+               (d_internal_desc_gen_before(_data,
+                                           i,
+                                           order[k - 1u]) != 0) );
+             --k)
         {
             order[k] = order[k - 1u];
         }
@@ -526,7 +514,6 @@ d_internal_desc_gen_place_all(
 
     return 0;
 }
-
 
 //==============================================================================
 // 3.  EACH LANGUAGE'S WORD
@@ -629,14 +616,11 @@ d_internal_desc_gen_word(
     return 0;
 }
 
-/**
- * @brief Lays out a tree's languages: each dimension some language has,
- *        placed, and each language's word.
- *
- * @param[in,out] _gen   the run.
- * @param[in,out] _data  the tree's data; its places and words made.
- * @return 0, or -1, said.
- */
+/*
+d_desc_gen_lay_out
+  Lays out a tree's languages: each dimension some language has, placed, and
+each language's word.
+*/
 int
 d_desc_gen_lay_out(
     struct dj_desc_gen*      _gen,
@@ -662,7 +646,10 @@ d_desc_gen_lay_out(
                                 : -1;
 
     // each language's word, in tag order
-    for (t = 0u; (held == 0) && (t < _data->langs.count); ++t)
+    for (t = 0u;
+         ( (held == 0) &&
+           (t < _data->langs.count) );
+         ++t)
     {
         held = d_internal_desc_gen_word(_gen,
                                         _data,
@@ -671,7 +658,6 @@ d_desc_gen_lay_out(
 
     return held;
 }
-
 
 //==============================================================================
 // 4.  THE REPORT
@@ -701,17 +687,12 @@ d_internal_desc_gen_count(
     return count;
 }
 
-/**
- * @brief The layout's report: each language's octets, and the bits it
- *        holds, leaves unused and sees of others'; then each dimension's
- *        bits and languages. Its lines are joined by "\n", with none after
- *        the last.
- *
- * @param[in,out] _gen   the run's memory.
- * @param[in]     _data  the tree's data, laid out.
- * @param[out]    _out   the text the lines are put in.
- * @return 0, or -1 for no memory, said.
- */
+/*
+d_desc_gen_report
+  The layout's report: each language's octets, and the bits it holds, leaves
+unused and sees of others'; then each dimension's bits and languages. Its lines
+are joined by "\n", with none after the last.
+*/
 int
 d_desc_gen_report(
     struct dj_desc_gen*            _gen,
@@ -719,7 +700,7 @@ d_desc_gen_report(
     struct dj_desc_gen_text*       _out
 )
 {
-    struct dj_desc_gen_array order;
+    struct dj_desc_gen_array order;  // filled before it is read
     size_t                   i    = 0u;
     size_t                   u    = 0u;
     int                      held = 0;
@@ -732,7 +713,10 @@ d_desc_gen_report(
                             &order);
 
     // each language, English first
-    for (i = 0u; (held == 0) && (i < order.count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < order.count) );
+         ++i)
     {
         const size_t                         t    = *(const size_t*)
             d_desc_gen_at(&order,
@@ -765,7 +749,10 @@ d_desc_gen_report(
     }
 
     // each placed dimension, in the registry's order
-    for (i = 0u; (held == 0) && (i < _data->dims.count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < _data->dims.count) );
+         ++i)
     {
         const struct dj_desc_gen_place* const place = &_data->places[i];
 
@@ -784,7 +771,10 @@ d_desc_gen_report(
                                place->shift + place->width - 1u);
 
         // its languages' tags
-        for (u = 0u; (held == 0) && (u < place->users.count); ++u)
+        for (u = 0u;
+             ( (held == 0) &&
+               (u < place->users.count) );
+             ++u)
         {
             held = d_desc_gen_format(
                 _gen,
@@ -798,7 +788,6 @@ d_desc_gen_report(
 
     return held;
 }
-
 
 //==============================================================================
 // 5.  THE SELF-TEST
@@ -981,22 +970,18 @@ d_internal_desc_gen_compare_words(
     return 0;
 }
 
-/**
- * @brief Lays out the three-language fixture and checks it against the
- *        layout made by hand: prints each difference, the report, and the
- *        verdict.
- *
- * @param[in,out] _gen  the run.
- * @return 0 for the hand-made layout, exactly; 1 for differences; -1 for a
- *         fixture not read, said.
- */
+/*
+d_desc_gen_selftest
+  Lays out the three-language fixture and checks it against the layout made by
+hand: prints each difference, the report, and the verdict.
+*/
 int
 d_desc_gen_selftest(
     struct dj_desc_gen* _gen
 )
 {
-    char                    res[D_DESC_GEN_PATH];
-    struct dj_desc_gen_data data;
+    char                    res[D_DESC_GEN_PATH];  // filled before it is read
+    struct dj_desc_gen_data data;  // filled before it is read
     struct dj_desc_gen_text report = { NULL, 0u, 0u, 0u };
     unsigned                bad    = 0u;
     int                     held   = d_desc_gen_path(

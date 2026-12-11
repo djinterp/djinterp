@@ -447,7 +447,10 @@ d_internal_desc_gen_join(
                                                   0u);
 
     // each word, a space before all but the first
-    for (i = _first; (held == 0) && (i < _words->count); ++i)
+    for (i = _first;
+         ( (held == 0) &&
+           (i < _words->count) );
+         ++i)
     {
         held = d_desc_gen_format(_gen,
                                  &text,
@@ -479,7 +482,10 @@ d_internal_desc_gen_texts(
     int    held = 0;
 
     // each word's text
-    for (i = 0u; (held == 0) && (i < _tokens->count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < _tokens->count) );
+         ++i)
     {
         const struct dj_desc_gen_token* const token =
             (const struct dj_desc_gen_token*)d_desc_gen_at(_tokens,
@@ -492,7 +498,6 @@ d_internal_desc_gen_texts(
 
     return held;
 }
-
 
 //==============================================================================
 // 2.  THE DIMENSIONS
@@ -610,7 +615,7 @@ d_internal_desc_gen_values(
     struct dj_desc_gen_dim*         _dim
 )
 {
-    struct dj_desc_gen_array fields;
+    struct dj_desc_gen_array fields;  // filled before it is read
     size_t                   i    = 0u;
     size_t                   k    = 0u;
     int                      held = 0;
@@ -622,7 +627,10 @@ d_internal_desc_gen_values(
                             &fields);
 
     // each value
-    for (i = 0u; (held == 0) && (i < fields.count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < fields.count) );
+         ++i)
     {
         struct dj_desc_gen_value value = { 0, NULL, NULL };
         const char*              owner = NULL;
@@ -635,7 +643,10 @@ d_internal_desc_gen_values(
                                          &value);
 
         // a name another dimension's, or this one's, has: said
-        for (k = 0u; (held == 0) && (k <= _dims->count); ++k)
+        for (k = 0u;
+             ( (held == 0) &&
+               (k <= _dims->count) );
+             ++k)
         {
             const struct dj_desc_gen_dim* const d =
                 (k < _dims->count)
@@ -645,12 +656,14 @@ d_internal_desc_gen_values(
             size_t v = 0u;
 
             // each of its values
-            for (v = 0u; (owner == NULL) && (v < d->values.count); ++v)
+            for (v = 0u;
+                 ( (owner == NULL) &&
+                   (v < d->values.count) );
+                 ++v)
             {
                 const struct dj_desc_gen_value* const other =
-                    (const struct dj_desc_gen_value*)d_desc_gen_at(
-                        &d->values,
-                        v);
+                    (const struct dj_desc_gen_value*)d_desc_gen_at(&d->values,
+                                                                   v);
 
                 owner = (strcmp(other->name,
                                 value.name) == 0) ? d->name : NULL;
@@ -669,8 +682,8 @@ d_internal_desc_gen_values(
         }
 
         slot = (held == 0) ? (struct dj_desc_gen_value*)d_desc_gen_push(
-                                 _gen,
-                                 &_dim->values)
+                                                            _gen,
+                                                            &_dim->values)
                            : NULL;
         held = (slot != NULL) ? 0 : -1;
 
@@ -747,7 +760,7 @@ d_internal_desc_gen_dim_line(
     size_t                 at   = 0u;
     size_t                 name = 0u;
     size_t                 end  = 0u;
-    struct dj_desc_gen_dim dim;
+    struct dj_desc_gen_dim dim;  // filled before it is read
     struct dj_desc_gen_dim* slot = NULL;
     int                    held = 1;
 
@@ -835,15 +848,10 @@ d_internal_desc_gen_dim_line(
     return (slot != NULL) ? 0 : -1;
 }
 
-/**
- * @brief Reads features.dims: each dimension, its rank and values.
- *
- * @param[in,out] _gen   the run.
- * @param[in]     _path  the file.
- * @param[out]    _dims  the dimensions (dj_desc_gen_dim), put at its end.
- * @return 0, or -1, said; a dimension named twice is refused, which
- *         gen_desc.py read as the last of them.
- */
+/*
+d_desc_gen_read_dims
+  Reads features.dims: each dimension, its rank and values.
+*/
 int
 d_desc_gen_read_dims(
     struct dj_desc_gen*       _gen,
@@ -851,7 +859,7 @@ d_desc_gen_read_dims(
     struct dj_desc_gen_array* _dims
 )
 {
-    struct dj_desc_gen_array lines;
+    struct dj_desc_gen_array lines;  // filled before it is read
     size_t                   i    = 0u;
     size_t                   k    = 0u;
     int                      held = 0;
@@ -863,7 +871,10 @@ d_desc_gen_read_dims(
                               &lines);
 
     // each line, a dimension
-    for (i = 0u; (held == 0) && (i < lines.count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < lines.count) );
+         ++i)
     {
         const struct dj_desc_gen_line* const line =
             (const struct dj_desc_gen_line*)d_desc_gen_at(&lines,
@@ -879,15 +890,17 @@ d_desc_gen_read_dims(
                                : -1;
 
         // a name the dimensions before it have: refused
-        for (k = 0u; (held == 0) && (k + 1u < _dims->count); ++k)
+        for (k = 0u;
+             ( (held == 0) &&
+               (k + 1u < _dims->count) );
+             ++k)
         {
             const struct dj_desc_gen_dim* const a =
                 (const struct dj_desc_gen_dim*)d_desc_gen_at(_dims,
                                                              k);
             const struct dj_desc_gen_dim* const b =
-                (const struct dj_desc_gen_dim*)d_desc_gen_at(
-                    _dims,
-                    _dims->count - 1u);
+                (const struct dj_desc_gen_dim*)d_desc_gen_at(_dims,
+                                                             _dims->count - 1u);
 
             held = (strcmp(a->name,
                            b->name) == 0)
@@ -901,7 +914,6 @@ d_desc_gen_read_dims(
 
     return held;
 }
-
 
 //==============================================================================
 // 3.  A LANGUAGE
@@ -986,11 +998,10 @@ static const char* const dj_internal_desc_gen_yes[] =
     NULL
 };
 
-/**
- * @brief The categories' list, for the other units.
- *
- * @return the categories, NULL-ended.
- */
+/*
+d_desc_gen_categories
+  The categories' list, for the other units.
+*/
 const char* const*
 d_desc_gen_categories(
     void
@@ -1158,7 +1169,7 @@ d_internal_desc_gen_feature(
     const char* const        values = (equals != NULL) ? (equals + 1)
                                                        : "";
     const char*              at     = values;
-    struct dj_desc_gen_array list;
+    struct dj_desc_gen_array list;  // filled before it is read
     size_t                   d      = 0u;
     int                      held   = 0;
 
@@ -1194,7 +1205,10 @@ d_internal_desc_gen_feature(
         size_t v = 0u;
 
         // the dimension's value of that name
-        for (v = 0u; (value != NULL) && (v < dim->values.count); ++v)
+        for (v = 0u;
+             ( (value != NULL) &&
+               (v < dim->values.count) );
+             ++v)
         {
             const struct dj_desc_gen_value* const known =
                 (const struct dj_desc_gen_value*)d_desc_gen_at(&dim->values,
@@ -1314,7 +1328,7 @@ d_internal_desc_gen_is_run(
     int*                _run
 )
 {
-    struct dj_desc_gen_array words;
+    struct dj_desc_gen_array words;  // filled before it is read
     const char*              joined = NULL;
 
     d_desc_gen_array_init(&words,
@@ -1483,8 +1497,8 @@ d_internal_desc_gen_contraction(
     {
         // the same form
         if (strcmp(((const struct dj_desc_gen_contraction*)d_desc_gen_at(
-                        &_lang->contractions,
-                        k))->form,
+            &_lang->contractions,
+            k))->form,
                    form) == 0)
         {
             return d_desc_gen_fail(_gen,
@@ -1736,7 +1750,10 @@ d_internal_desc_gen_key(
                "features") == 0)
     {
         // each field
-        for (i = 1u; (held == 0) && (i < _texts->count); ++i)
+        for (i = 1u;
+             ( (held == 0) &&
+               (i < _texts->count) );
+             ++i)
         {
             held = d_internal_desc_gen_feature(_gen,
                                                _data,
@@ -1792,7 +1809,7 @@ d_internal_desc_gen_language_line(
     struct dj_desc_gen_lang*        _lang
 )
 {
-    struct dj_desc_gen_array texts;
+    struct dj_desc_gen_array texts;  // filled before it is read
     const char*              key  = NULL;
     int                      held = 0;
 
@@ -1841,7 +1858,10 @@ d_internal_desc_gen_language_line(
                               sizeof(const char*));
 
         // each word
-        for (i = 1u; (held == 1) && (i < texts.count); ++i)
+        for (i = 1u;
+             ( (held == 1) &&
+               (i < texts.count) );
+             ++i)
         {
             held = (d_desc_gen_push_str(_gen,
                                         &_lang->ordinals,
@@ -1949,16 +1969,11 @@ d_internal_desc_gen_lang_init(
              (_lang->has != NULL) ) ? 0 : -1;
 }
 
-/**
- * @brief Reads a language's language.def: its tag, name, profile,
- *        features, forms, ordinals, contractions, spaces and hooks.
- *
- * @param[in,out] _gen     the run.
- * @param[in]     _folder  the language's folder.
- * @param[in]     _data    the dimensions.
- * @param[out]    _lang    the language.
- * @return 0, or -1, said.
- */
+/*
+d_desc_gen_read_language
+  Reads a language's language.def: its tag, name, profile, features, forms,
+ordinals, contractions, spaces and hooks.
+*/
 int
 d_desc_gen_read_language(
     struct dj_desc_gen*      _gen,
@@ -1967,8 +1982,8 @@ d_desc_gen_read_language(
     struct dj_desc_gen_lang* _lang
 )
 {
-    char                     path[D_DESC_GEN_PATH];
-    struct dj_desc_gen_array lines;
+    char                     path[D_DESC_GEN_PATH];  // filled before it is read
+    struct dj_desc_gen_array lines;  // filled before it is read
     const char*              base = strrchr(_folder,
                                             '/');
     size_t                   i    = 0u;
@@ -1989,7 +2004,10 @@ d_desc_gen_read_language(
                        : -1;
 
     // each line
-    for (i = 0u; (held == 0) && (i < lines.count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < lines.count) );
+         ++i)
     {
         const struct dj_desc_gen_line* const line =
             (const struct dj_desc_gen_line*)d_desc_gen_at(&lines,
@@ -1997,7 +2015,7 @@ d_desc_gen_read_language(
         const char* const where  = d_internal_desc_gen_where(_gen,
                                                              path,
                                                              line->number);
-        struct dj_desc_gen_array tokens;
+        struct dj_desc_gen_array tokens;  // filled before it is read
 
         d_desc_gen_array_init(&tokens,
                               sizeof(struct dj_desc_gen_token));
@@ -2035,19 +2053,14 @@ d_desc_gen_read_language(
     return held;
 }
 
-
 //==============================================================================
 // 4.  LISTS AND MESSAGES
 //==============================================================================
 
-/**
- * @brief Reads a lists file (.def): each line a name and its words.
- *
- * @param[in,out] _gen    the run.
- * @param[in]     _path   the file.
- * @param[out]    _lines  its lines (dj_desc_gen_named), put at its end.
- * @return 0, or -1, said.
- */
+/*
+d_desc_gen_read_lists
+  Reads a lists file (.def): each line a name and its words.
+*/
 int
 d_desc_gen_read_lists(
     struct dj_desc_gen*       _gen,
@@ -2055,7 +2068,7 @@ d_desc_gen_read_lists(
     struct dj_desc_gen_array* _lines
 )
 {
-    struct dj_desc_gen_array lines;
+    struct dj_desc_gen_array lines;  // filled before it is read
     size_t                   i    = 0u;
     int                      held = 0;
 
@@ -2066,7 +2079,10 @@ d_desc_gen_read_lists(
                               &lines);
 
     // each line
-    for (i = 0u; (held == 0) && (i < lines.count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < lines.count) );
+         ++i)
     {
         const struct dj_desc_gen_line* const line =
             (const struct dj_desc_gen_line*)d_desc_gen_at(&lines,
@@ -2074,8 +2090,8 @@ d_desc_gen_read_lists(
         const char* const where = d_internal_desc_gen_where(_gen,
                                                             _path,
                                                             line->number);
-        struct dj_desc_gen_array  tokens;
-        struct dj_desc_gen_array  texts;
+        struct dj_desc_gen_array  tokens;  // filled before it is read
+        struct dj_desc_gen_array  texts;  // filled before it is read
         struct dj_desc_gen_named* slot = NULL;
 
         d_desc_gen_array_init(&tokens,
@@ -2090,9 +2106,8 @@ d_desc_gen_read_lists(
                  (d_internal_desc_gen_texts(_gen,
                                             &tokens,
                                             &texts) == 0) ) ? 0 : -1;
-        slot = (held == 0) ? (struct dj_desc_gen_named*)d_desc_gen_push(
-                                 _gen,
-                                 _lines)
+        slot = (held == 0) ? (struct dj_desc_gen_named*)d_desc_gen_push(_gen,
+                                                                        _lines)
                            : NULL;
         held = (slot != NULL) ? 0 : -1;
 
@@ -2107,7 +2122,10 @@ d_desc_gen_read_lists(
                                   sizeof(const char*));
 
             // each word after the name
-            for (k = 1u; (held == 0) && (k < texts.count); ++k)
+            for (k = 1u;
+                 ( (held == 0) &&
+                   (k < texts.count) );
+                 ++k)
             {
                 held = d_desc_gen_push_str(_gen,
                                            &slot->words,
@@ -2142,7 +2160,7 @@ d_internal_desc_gen_message(
     size_t                   at   = 0u;
     size_t                   key  = 0u;
     const char*              text = NULL;
-    struct dj_desc_gen_array tokens;
+    struct dj_desc_gen_array tokens;  // filled before it is read
 
     d_desc_gen_array_init(&tokens,
                           sizeof(struct dj_desc_gen_token));
@@ -2213,16 +2231,11 @@ d_internal_desc_gen_message(
              (text != NULL) ) ? 0 : -1;
 }
 
-/**
- * @brief Reads a messages file (.msg): each line a key and its text, each
- *        key once, in order.
- *
- * @param[in,out] _gen       the run.
- * @param[in]     _path      the file.
- * @param[out]    _messages  the messages (dj_desc_gen_message), put at its
- *                           end.
- * @return 0, or -1, said.
- */
+/*
+d_desc_gen_read_messages
+  Reads a messages file (.msg): each line a key and its text, each key once, in
+order.
+*/
 int
 d_desc_gen_read_messages(
     struct dj_desc_gen*       _gen,
@@ -2230,7 +2243,7 @@ d_desc_gen_read_messages(
     struct dj_desc_gen_array* _messages
 )
 {
-    struct dj_desc_gen_array lines;
+    struct dj_desc_gen_array lines;  // filled before it is read
     size_t                   i    = 0u;
     size_t                   k    = 0u;
     int                      held = 0;
@@ -2242,7 +2255,10 @@ d_desc_gen_read_messages(
                               &lines);
 
     // each line
-    for (i = 0u; (held == 0) && (i < lines.count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < lines.count) );
+         ++i)
     {
         const struct dj_desc_gen_line* const line =
             (const struct dj_desc_gen_line*)d_desc_gen_at(&lines,
@@ -2260,7 +2276,10 @@ d_desc_gen_read_messages(
                                : -1;
 
         // a key twice: said
-        for (k = 0u; (held == 0) && (k < _messages->count); ++k)
+        for (k = 0u;
+             ( (held == 0) &&
+               (k < _messages->count) );
+             ++k)
         {
             const struct dj_desc_gen_message* const other =
                 (const struct dj_desc_gen_message*)d_desc_gen_at(_messages,
@@ -2276,8 +2295,8 @@ d_desc_gen_read_messages(
         }
 
         slot = (held == 0) ? (struct dj_desc_gen_message*)d_desc_gen_push(
-                                 _gen,
-                                 _messages)
+                                                              _gen,
+                                                              _messages)
                            : NULL;
         held = (slot != NULL) ? 0 : -1;
 
@@ -2358,7 +2377,10 @@ d_internal_desc_gen_engine_message(
                           name);
 
     // small letters, each _ a -
-    for (i = 0u; (key != NULL) && (i < name); ++i)
+    for (i = 0u;
+         ( (key != NULL) &&
+           (i < name) );
+         ++i)
     {
         key[i] = (key[i] == '_') ? '-' : (char)(key[i] - 'A' + 'a');
     }
@@ -2368,16 +2390,12 @@ d_internal_desc_gen_engine_message(
     return (key != NULL) ? 0 : -1;
 }
 
-/**
- * @brief The engine's messages' names, in order: each
- *        "#define D_DESC_MESSAGE_NAME Nu" of desc_language.h, sorted by its N
- *        and, for the same N, kept in the file's order, its NAME in small
- *        letters, each _ a -.
- *
- * @param[in,out] _gen   the run.
- * @param[out]    _keys  the names (const char*), put at its end.
- * @return 0, or -1, said.
- */
+/*
+d_desc_gen_engine_messages
+  The engine's messages' names, in order: each "#define D_DESC_MESSAGE_NAME Nu"
+of desc_language.h, sorted by its N and, for the same N, kept in the file's
+order, its NAME in small letters, each _ a -.
+*/
 int
 d_desc_gen_engine_messages(
     struct dj_desc_gen*       _gen,
@@ -2385,8 +2403,8 @@ d_desc_gen_engine_messages(
 )
 {
     static const char        mark[] = "#define D_DESC_MESSAGE_";
-    char                     path[D_DESC_GEN_PATH];
-    struct dj_desc_gen_array found;
+    char                     path[D_DESC_GEN_PATH];  // filled before it is read
+    struct dj_desc_gen_array found;  // filled before it is read
     char*                    text   = NULL;
     size_t                   size   = 0u;
     const char*              at     = NULL;
@@ -2427,16 +2445,19 @@ d_desc_gen_engine_messages(
         {
             struct dj_internal_desc_gen_index* const slot =
                 (struct dj_internal_desc_gen_index*)d_desc_gen_push(_gen,
-                                                                   &found);
+                                                                    &found);
 
             held = (slot != NULL) ? 0 : -1;
 
             // moved up past those of a greater index
-            for (k = found.count - 1u; (held == 0) && (k > 0u); --k)
+            for (k = found.count - 1u;
+                 ( (held == 0) &&
+                   (k > 0u) );
+                 --k)
             {
                 struct dj_internal_desc_gen_index* const before =
                     (struct dj_internal_desc_gen_index*)d_desc_gen_at(&found,
-                                                                     k - 1u);
+                                                                      k - 1u);
 
                 // a greater index before it: moved past
                 if (before->index <= one.index)
@@ -2445,14 +2466,14 @@ d_desc_gen_engine_messages(
                 }
 
                 *(struct dj_internal_desc_gen_index*)d_desc_gen_at(&found,
-                                                                  k) = *before;
+                                                                   k) = *before;
             }
 
             // in its place
             if (held == 0)
             {
                 *(struct dj_internal_desc_gen_index*)d_desc_gen_at(&found,
-                                                                  k) = one;
+                                                                   k) = one;
             }
         }
 
@@ -2460,19 +2481,21 @@ d_desc_gen_engine_messages(
     }
 
     // the names, in that order
-    for (i = 0u; (held == 0) && (i < found.count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < found.count) );
+         ++i)
     {
         held = d_desc_gen_push_str(
-            _gen,
-            _keys,
-            ((const struct dj_internal_desc_gen_index*)d_desc_gen_at(
-                 &found,
-                 i))->key);
+                   _gen,
+                   _keys,
+                   ((const struct dj_internal_desc_gen_index*)d_desc_gen_at(
+                                                                  &found,
+                                                                  i))->key);
     }
 
     return held;
 }
-
 
 //==============================================================================
 // 5.  CONSTRUCTIONS
@@ -2682,17 +2705,11 @@ d_internal_desc_gen_gram_line(
              (_gram->line != NULL) ) ? 0 : -1;
 }
 
-/**
- * @brief A .gram's constructions: each line that is one, but expect and
- *        open lines, which go into the pack with the others.
- *
- * @param[in,out] _gen    the run.
- * @param[in]     _lines  the .gram's lines (const char*).
- * @param[in]     _where  the file, for a fault.
- * @param[out]    _out    the constructions (dj_desc_gen_gram), put at its
- *                        end.
- * @return 0, or -1, said.
- */
+/*
+d_desc_gen_constructions
+  A .gram's constructions: each line that is one, but expect and open lines,
+which go into the pack with the others.
+*/
 int
 d_desc_gen_constructions(
     struct dj_desc_gen*             _gen,
@@ -2705,7 +2722,10 @@ d_desc_gen_constructions(
     int    held = 0;
 
     // each line
-    for (i = 0u; (held >= 0) && (i < _lines->count); ++i)
+    for (i = 0u;
+         ( (held >= 0) &&
+           (i < _lines->count) );
+         ++i)
     {
         const char* const       line = d_desc_gen_str(_lines,
                                                       i);

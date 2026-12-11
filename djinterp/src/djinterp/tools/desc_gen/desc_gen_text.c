@@ -39,14 +39,11 @@ TABLE OF CONTENTS
 // 1.  MEMORY
 //==============================================================================
 
-/**
- * @brief Says why the run stops, unless it says so already, as Python's Bad
- *        did: the first fault is the one told.
- *
- * @param[in,out] _gen     the run.
- * @param[in]     _format  printf's format, and what it takes.
- * @return -1.
- */
+/*
+d_desc_gen_fail
+  Says why the run stops, unless it says so already, as Python's Bad did: the
+first fault is the one told.
+*/
 int
 d_desc_gen_fail(
     struct dj_desc_gen* _gen,
@@ -71,14 +68,11 @@ d_desc_gen_fail(
     return -1;
 }
 
-/**
- * @brief Room for _size bytes, zeroed, in the run's memory, which the run
- *        frees at its end.
- *
- * @param[in,out] _gen   the run.
- * @param[in]     _size  how many bytes.
- * @return the room, or NULL for no memory, said.
- */
+/*
+d_desc_gen_alloc
+  Room for _size bytes, zeroed, in the run's memory, which the run frees at its
+end.
+*/
 void*
 d_desc_gen_alloc(
     struct dj_desc_gen* _gen,
@@ -123,11 +117,10 @@ d_desc_gen_alloc(
     return room;
 }
 
-/**
- * @brief Frees the run's memory.
- *
- * @param[in,out] _gen  the run.
- */
+/*
+d_desc_gen_free
+  Frees the run's memory.
+*/
 void
 d_desc_gen_free(
     struct dj_desc_gen* _gen
@@ -145,12 +138,10 @@ d_desc_gen_free(
     return;
 }
 
-/**
- * @brief Makes a run empty, of items of _size bytes.
- *
- * @param[out] _array  the run.
- * @param[in]  _size   one item's bytes.
- */
+/*
+d_desc_gen_array_init
+  Makes a run empty, of items of _size bytes.
+*/
 void
 d_desc_gen_array_init(
     struct dj_desc_gen_array* _array,
@@ -165,13 +156,10 @@ d_desc_gen_array_init(
     return;
 }
 
-/**
- * @brief A new item at a run's end, zeroed.
- *
- * @param[in,out] _gen    the run's memory.
- * @param[in,out] _array  the run.
- * @return the item, or NULL for no memory, said.
- */
+/*
+d_desc_gen_push
+  A new item at a run's end, zeroed.
+*/
 void*
 d_desc_gen_push(
     struct dj_desc_gen*       _gen,
@@ -211,13 +199,10 @@ d_desc_gen_push(
     return _array->items + ((_array->count - 1u) * _array->size);
 }
 
-/**
- * @brief A run's item.
- *
- * @param[in] _array  the run.
- * @param[in] _index  the item's place, below the run's count.
- * @return the item.
- */
+/*
+d_desc_gen_at
+  A run's item.
+*/
 void*
 d_desc_gen_at(
     const struct dj_desc_gen_array* _array,
@@ -227,13 +212,10 @@ d_desc_gen_at(
     return _array->items + (_index * _array->size);
 }
 
-/**
- * @brief A run of texts' item.
- *
- * @param[in] _array  the run, of const char*.
- * @param[in] _index  the item's place, below the run's count.
- * @return the text.
- */
+/*
+d_desc_gen_str
+  A run of texts' item.
+*/
 const char*
 d_desc_gen_str(
     const struct dj_desc_gen_array* _array,
@@ -244,14 +226,10 @@ d_desc_gen_str(
                                               _index);
 }
 
-/**
- * @brief Puts a text at the end of a run of texts.
- *
- * @param[in,out] _gen    the run's memory.
- * @param[in,out] _array  the run, of const char*.
- * @param[in]     _text   the text, which the run points at.
- * @return 0, or -1 for no memory, said.
- */
+/*
+d_desc_gen_push_str
+  Puts a text at the end of a run of texts.
+*/
 int
 d_desc_gen_push_str(
     struct dj_desc_gen*       _gen,
@@ -273,14 +251,10 @@ d_desc_gen_push_str(
     return 0;
 }
 
-/**
- * @brief A copy of _size bytes of a text, ended, in the run's memory.
- *
- * @param[in,out] _gen   the run.
- * @param[in]     _text  the bytes.
- * @param[in]     _size  how many.
- * @return the copy, or NULL for no memory, said.
- */
+/*
+d_desc_gen_copy
+  A copy of _size bytes of a text, ended, in the run's memory.
+*/
 char*
 d_desc_gen_copy(
     struct dj_desc_gen* _gen,
@@ -303,20 +277,14 @@ d_desc_gen_copy(
     return copy;
 }
 
-
 //==============================================================================
 // 2.  TEXTS
 //==============================================================================
 
-/**
- * @brief Puts bytes at a text's end, which stays ended.
- *
- * @param[in,out] _gen    the run's memory.
- * @param[in,out] _text   the text.
- * @param[in]     _bytes  the bytes.
- * @param[in]     _size   how many.
- * @return 0, or -1 for no memory, said.
- */
+/*
+d_desc_gen_put
+  Puts bytes at a text's end, which stays ended.
+*/
 int
 d_desc_gen_put(
     struct dj_desc_gen*      _gen,
@@ -373,15 +341,10 @@ d_desc_gen_put(
     return 0;
 }
 
-/**
- * @brief Puts what a format makes at a text's end.
- *
- * @param[in,out] _gen     the run's memory.
- * @param[in,out] _text    the text.
- * @param[in]     _format  printf's format.
- * @param[in]     _args    what it takes.
- * @return 0, or -1 for no memory or a format that failed, said.
- */
+/*
+d_desc_gen_vformat
+  Puts what a format makes at a text's end.
+*/
 int
 d_desc_gen_vformat(
     struct dj_desc_gen*      _gen,
@@ -390,7 +353,7 @@ d_desc_gen_vformat(
     va_list                  _args
 )
 {
-    char    small[512];
+    char    small[512];  // filled before it is read
     va_list again;
     int     size = 0;
     int     held = 0;
@@ -443,14 +406,10 @@ d_desc_gen_vformat(
     return held;
 }
 
-/**
- * @brief Puts what a format makes at a text's end.
- *
- * @param[in,out] _gen     the run's memory.
- * @param[in,out] _text    the text.
- * @param[in]     _format  printf's format, and what it takes.
- * @return 0, or -1, said.
- */
+/*
+d_desc_gen_format
+  Puts what a format makes at a text's end.
+*/
 int
 d_desc_gen_format(
     struct dj_desc_gen*      _gen,
@@ -473,15 +432,11 @@ d_desc_gen_format(
     return held;
 }
 
-/**
- * @brief Puts a line in a text: a "\n" before it, but before the first, so
- *        that the lines are joined by "\n" as Python's "\n".join made them.
- *
- * @param[in,out] _gen     the run's memory.
- * @param[in,out] _text    the text.
- * @param[in]     _format  printf's format, and what it takes.
- * @return 0, or -1, said.
- */
+/*
+d_desc_gen_line
+  Puts a line in a text: a "\n" before it, but before the first, so that the
+lines are joined by "\n" as Python's "\n".join made them.
+*/
 int
 d_desc_gen_line(
     struct dj_desc_gen*      _gen,
@@ -518,7 +473,6 @@ d_desc_gen_line(
 
     return held;
 }
-
 
 //==============================================================================
 // 3.  CHARACTERS
@@ -566,7 +520,10 @@ d_internal_desc_gen_code(
     }
 
     // the bytes that follow, six bits each, while the text has them
-    for (i = 1u; (i <= more) && (_at + i < _size); ++i)
+    for (i = 1u;
+         ( (i <= more) &&
+           (_at + i < _size) );
+         ++i)
     {
         code = (code << 6) | (s[_at + i] & 0x3Fu);
     }
@@ -605,14 +562,10 @@ d_internal_desc_gen_is_space(
              (_code == 0x3000u) ) ? 1 : 0;
 }
 
-/**
- * @brief The bytes of a white space character at a place in a text.
- *
- * @param[in] _text  the text.
- * @param[in] _size  its bytes.
- * @param[in] _at    the place, below _size.
- * @return the character's bytes, or 0 where it is not white space.
- */
+/*
+d_desc_gen_space
+  The bytes of a white space character at a place in a text.
+*/
 size_t
 d_desc_gen_space(
     const char* _text,
@@ -629,14 +582,10 @@ d_desc_gen_space(
     return d_internal_desc_gen_is_space(code) ? bytes : 0u;
 }
 
-/**
- * @brief The bytes of a white space character that ends where a place
- *        starts.
- *
- * @param[in] _text  the text.
- * @param[in] _at    the place, above 0.
- * @return the character's bytes, or 0 where it is not white space.
- */
+/*
+d_desc_gen_space_before
+  The bytes of a white space character that ends where a place starts.
+*/
 size_t
 d_desc_gen_space_before(
     const char* _text,
@@ -657,13 +606,10 @@ d_desc_gen_space_before(
                              start) == _at - start) ? (_at - start) : 0u;
 }
 
-/**
- * @brief How many characters a UTF-8 text holds: Python's len.
- *
- * @param[in] _text  the text.
- * @param[in] _size  its bytes.
- * @return the count.
- */
+/*
+d_desc_gen_chars
+  How many characters a UTF-8 text holds: Python's len.
+*/
 size_t
 d_desc_gen_chars(
     const char* _text,
@@ -682,14 +628,10 @@ d_desc_gen_chars(
     return count;
 }
 
-/**
- * @brief The bytes of the character at a place in a text.
- *
- * @param[in] _text  the text.
- * @param[in] _size  its bytes.
- * @param[in] _at    the place, below _size.
- * @return the bytes.
- */
+/*
+d_desc_gen_char_size
+  The bytes of the character at a place in a text.
+*/
 size_t
 d_desc_gen_char_size(
     const char* _text,
@@ -707,16 +649,11 @@ d_desc_gen_char_size(
     return bytes;
 }
 
-/**
- * @brief A text without its white space at either end, or both: Python's
- *        strip, lstrip and rstrip.
- *
- * @param[in,out] _gen    the run's memory.
- * @param[in]     _text   the text.
- * @param[in]     _left   1 to strip its start.
- * @param[in]     _right  1 to strip its end.
- * @return the text stripped, or NULL for no memory, said.
- */
+/*
+d_desc_gen_strip
+  A text without its white space at either end, or both: Python's strip, lstrip
+and rstrip.
+*/
 const char*
 d_desc_gen_strip(
     struct dj_desc_gen* _gen,
@@ -754,15 +691,11 @@ d_desc_gen_strip(
                            end - start);
 }
 
-/**
- * @brief A text's words, its runs of other than white space: Python's split
- *        with no separator.
- *
- * @param[in,out] _gen    the run's memory.
- * @param[in]     _text   the text.
- * @param[out]    _words  the words, put at its end (const char*).
- * @return 0, or -1 for no memory, said.
- */
+/*
+d_desc_gen_split
+  A text's words, its runs of other than white space: Python's split with no
+separator.
+*/
 int
 d_desc_gen_split(
     struct dj_desc_gen*       _gen,
@@ -811,19 +744,15 @@ d_desc_gen_split(
     return held;
 }
 
-
 //==============================================================================
 // 4.  FILES
 //==============================================================================
 
-/**
- * @brief A path under the run's root, as Python's os.path.relpath gave it
- *        for one: the path past the root and its "/".
- *
- * @param[in] _gen   the run.
- * @param[in] _path  the path.
- * @return the part under the root, or the path where it is not under it.
- */
+/*
+d_desc_gen_rel
+  A path under the run's root, as Python's os.path.relpath gave it for one: the
+path past the root and its "/".
+*/
 const char*
 d_desc_gen_rel(
     const struct dj_desc_gen* _gen,
@@ -838,15 +767,10 @@ d_desc_gen_rel(
              (_path[size] == '/') ) ? (_path + size + 1u) : _path;
 }
 
-/**
- * @brief Joins two parts of a path with "/".
- *
- * @param[in,out] _gen     the run, told where the path is too long.
- * @param[out]    _out     D_DESC_GEN_PATH bytes for the path.
- * @param[in]     _first   the first part.
- * @param[in]     _second  the second.
- * @return 0, or -1 for a path too long, said.
- */
+/*
+d_desc_gen_path
+  Joins two parts of a path with "/".
+*/
 int
 d_desc_gen_path(
     struct dj_desc_gen* _gen,
@@ -967,16 +891,11 @@ d_internal_desc_gen_utf8(
     return _size;
 }
 
-/**
- * @brief Reads a file whole as Python's open(path, encoding="utf-8") reads
- *        it: UTF-8, each "\r\n" and each "\r" made "\n".
- *
- * @param[in,out] _gen   the run.
- * @param[in]     _path  the file.
- * @param[out]    _text  its text, ended, in the run's memory.
- * @param[out]    _size  its bytes.
- * @return 0, or -1 for a file not read, not UTF-8, or holding a NUL, said.
- */
+/*
+d_desc_gen_read
+  Reads a file whole as Python's open(path, encoding="utf-8") reads it: UTF-8,
+each "\r\n" and each "\r" made "\n".
+*/
 int
 d_desc_gen_read(
     struct dj_desc_gen* _gen,
@@ -1064,20 +983,15 @@ d_desc_gen_read(
     return (raw.data != NULL) ? 0 : -1;
 }
 
-
 //==============================================================================
 // 5.  LINES AND WORDS
 //==============================================================================
 
-/**
- * @brief Reads a file's lines as they are: its text split at each "\n",
- *        the empty text after a last "\n" kept, as Python's split("\n").
- *
- * @param[in,out] _gen    the run.
- * @param[in]     _path   the file.
- * @param[out]    _lines  the lines (const char*), put at its end.
- * @return 0, or -1, said.
- */
+/*
+d_desc_gen_raw_lines
+  Reads a file's lines as they are: its text split at each "\n", the empty text
+after a last "\n" kept, as Python's split("\n").
+*/
 int
 d_desc_gen_raw_lines(
     struct dj_desc_gen*       _gen,
@@ -1095,7 +1009,10 @@ d_desc_gen_raw_lines(
                                    &size);
 
     // each line, the last after the last break included
-    for (i = 0u; (held == 0) && (i <= size); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i <= size) );
+         ++i)
     {
         // a line's end
         if ( (i == size) ||
@@ -1174,16 +1091,11 @@ d_internal_desc_gen_uncomment(
                             1);
 }
 
-/**
- * @brief A data file's logical lines: comments and blank lines gone, and a
- *        line that starts with white space joined to the one before it, by
- *        one space, stripped.
- *
- * @param[in,out] _gen    the run.
- * @param[in]     _path   the file.
- * @param[out]    _lines  the lines (dj_desc_gen_line), put at its end.
- * @return 0, or -1, said.
- */
+/*
+d_desc_gen_logical
+  A data file's logical lines: comments and blank lines gone, and a line that
+starts with white space joined to the one before it, by one space, stripped.
+*/
 int
 d_desc_gen_logical(
     struct dj_desc_gen*       _gen,
@@ -1191,7 +1103,7 @@ d_desc_gen_logical(
     struct dj_desc_gen_array* _lines
 )
 {
-    struct dj_desc_gen_array raw;
+    struct dj_desc_gen_array raw;  // filled before it is read
     size_t                   i    = 0u;
     int                      held = 0;
 
@@ -1202,12 +1114,15 @@ d_desc_gen_logical(
                                 &raw);
 
     // each line
-    for (i = 0u; (held == 0) && (i < raw.count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < raw.count) );
+         ++i)
     {
         const char* const line = d_desc_gen_str(&raw,
                                                 i);
         const char* const bare = d_internal_desc_gen_uncomment(_gen,
-                                                              line);
+                                                               line);
         const char*       kept = (bare != NULL)
                                      ? d_desc_gen_strip(_gen,
                                                         bare,
@@ -1261,15 +1176,11 @@ d_desc_gen_logical(
     return held;
 }
 
-/**
- * @brief A .lex or .gram file's lines as they are, blank ones gone, each
- *        stripped at its end: the engine reads them at run time.
- *
- * @param[in,out] _gen    the run.
- * @param[in]     _path   the file.
- * @param[out]    _lines  the lines (const char*), put at its end.
- * @return 0, or -1, said.
- */
+/*
+d_desc_gen_text_lines
+  A .lex or .gram file's lines as they are, blank ones gone, each stripped at
+its end: the engine reads them at run time.
+*/
 int
 d_desc_gen_text_lines(
     struct dj_desc_gen*       _gen,
@@ -1277,7 +1188,7 @@ d_desc_gen_text_lines(
     struct dj_desc_gen_array* _lines
 )
 {
-    struct dj_desc_gen_array raw;
+    struct dj_desc_gen_array raw;  // filled before it is read
     size_t                   i    = 0u;
     int                      held = 0;
 
@@ -1288,7 +1199,10 @@ d_desc_gen_text_lines(
                                 &raw);
 
     // each line that is not blank
-    for (i = 0u; (held == 0) && (i < raw.count); ++i)
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < raw.count) );
+         ++i)
     {
         const char* const line = d_desc_gen_str(&raw,
                                                 i);
@@ -1419,16 +1333,10 @@ d_internal_desc_gen_quoted(
                        : -1;
 }
 
-/**
- * @brief A line's words: runs of other than white space, or "quoted".
- *
- * @param[in,out] _gen     the run.
- * @param[in]     _line    the line.
- * @param[in]     _where   its place, for a fault.
- * @param[out]    _tokens  the words (dj_desc_gen_token), put at its end.
- * @return 0, or -1 for an unended quote, a quote inside a word, or no
- *         memory, said.
- */
+/*
+d_desc_gen_tokens
+  A line's words: runs of other than white space, or "quoted".
+*/
 int
 d_desc_gen_tokens(
     struct dj_desc_gen*       _gen,
@@ -1502,19 +1410,12 @@ d_desc_gen_tokens(
     return held;
 }
 
-/**
- * @brief Reads a run of digits as Python's \d+ and int read it, where the
- *        run is ASCII; a character outside ASCII in it is refused, since
- *        Python's \d takes every script's digits.
- *
- * @param[in,out] _gen     the run.
- * @param[in]     _text    the run's first byte.
- * @param[in]     _size    its bytes.
- * @param[in]     _where   its place, for a fault.
- * @param[out]    _number  its value.
- * @return 0 for digits; 1 for none, or a character that is not a digit;
- *         -1 for a character outside ASCII or a number too large, said.
- */
+/*
+d_desc_gen_digits
+  Reads a run of digits as Python's \d+ and int read it, where the run is ASCII;
+a character outside ASCII in it is refused, since Python's \d takes every
+script's digits.
+*/
 int
 d_desc_gen_digits(
     struct dj_desc_gen* _gen,
@@ -1583,15 +1484,11 @@ d_internal_desc_gen_by_name(
                   *(const char* const*)_b);
 }
 
-/**
- * @brief A folder's entries, "." and ".." left out, in order by name: as
- *        Python's sorted(os.listdir(folder)).
- *
- * @param[in,out] _gen     the run.
- * @param[in]     _folder  the folder.
- * @param[out]    _names   the names (const char*), put at its end.
- * @return 0, or -1 for a folder not read or no memory, said.
- */
+/*
+d_desc_gen_listdir
+  A folder's entries, "." and ".." left out, in order by name: as Python's
+sorted(os.listdir(folder)).
+*/
 int
 d_desc_gen_listdir(
     struct dj_desc_gen*       _gen,
