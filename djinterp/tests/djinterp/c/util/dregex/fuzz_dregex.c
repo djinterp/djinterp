@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/c/util/dregex/fuzz_dregex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/dregex.h"  // the engine under test
 // std

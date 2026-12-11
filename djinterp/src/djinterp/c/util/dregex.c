@@ -19,7 +19,7 @@
 * path:      /src/djinterp/c/util/dregex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.11.19
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/util/dregex.h"  // corresponding header
 // std

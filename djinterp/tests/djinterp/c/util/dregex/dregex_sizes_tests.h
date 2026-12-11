@@ -7,7 +7,7 @@
 * path:      /tests/djinterp/c/util/dregex/dregex_sizes_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.11.19
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_UTIL_DREGEX_SIZES_TESTS_H

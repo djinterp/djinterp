@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/c/util/dregex.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.11.19
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
