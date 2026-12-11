@@ -80,6 +80,7 @@ d_internal_in_table(
     {
         const size_t middle = low + ((high - low) / 2u);
 
+        // a binary search of the code point ranges
         if (_table[middle][0] <= _cp)
         {
             low = middle + 1u;
@@ -115,6 +116,7 @@ d_internal_decode(
 
     *_cp = lead;
 
+    // ASCII is one byte
     if (lead < 0x80u)
     {
         return 1u;
@@ -153,6 +155,7 @@ d_internal_decode(
 
     uint32_t cp = lead & (0x3Fu >> need);
 
+    // each continuation byte is 10xxxxxx
     for (size_t at = 1u; at <= need; ++at)
     {
         const unsigned char next  = _text[at];
@@ -212,6 +215,7 @@ d_internal_classify(
     }
     else if (_cp >= 0xA0u)
     {
+        // a wide character takes two columns
         if (d_internal_in_table(d_internal_dline_wide,
                                 wide_count,
                                 _cp))
@@ -249,6 +253,7 @@ d_internal_measure(
     _facts->length = 0u;
     _facts->blank  = true;
 
+    // character by character
     while (at < _length)
     {
         uint32_t     cp   = 0u;
@@ -337,6 +342,7 @@ d_internal_emit_text(
     // every terminator, and whether a carriage return precedes it
     for (size_t at = 0u; at < _length; ++at)
     {
+        // a line end, counted as LF or CR LF
         if (_text[at] == '\n')
         {
             if ( (at > 0u)                &&
@@ -361,6 +367,7 @@ d_internal_emit_text(
         ++finals;
         --end;
 
+        // a line's own CR is no part of it
         if ( (end > 0u)                &&
              (_text[end - 1u] == '\r') )
         {
@@ -370,6 +377,7 @@ d_internal_emit_text(
 
     const char* eol = "none";
 
+    // both kinds: the file's line ends are mixed
     if ( (lf > 0u)   &&
          (crlf > 0u) )
     {
@@ -393,6 +401,7 @@ d_internal_emit_text(
         return D_DSS_NO_INDEX;
     }
 
+    // a byte order mark
     if ( (_length >= 3u) &&
          (memcmp(_text,
                  "\xEF\xBB\xBF",
@@ -413,6 +422,7 @@ d_internal_emit_text(
                       "final-newlines",
                       finals);
 
+    // a generated file
     if (d_ext_source_generated(_text,
                                _length))
     {
@@ -463,6 +473,7 @@ d_internal_include_end(
         ++at;
     }
 
+    // a directive starts with #
     if ( (at >= _size)       ||
          (_bytes[at] != '#') )
     {
@@ -478,6 +489,7 @@ d_internal_include_end(
         ++at;
     }
 
+    // and is include
     if ( ((_size - at) < 7u) ||
          (memcmp(_bytes + at,
                  "include",
@@ -501,6 +513,7 @@ d_internal_include_end(
                      : (_bytes[at] == '<')   ? '>'
                      : '\0';
 
+    // a header name opens with < or "
     if (close == '\0')
     {
         return 0u;

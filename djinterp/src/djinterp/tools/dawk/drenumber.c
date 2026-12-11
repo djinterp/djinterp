@@ -82,6 +82,7 @@ d_internal_views_split(
     const size_t width = strlen(_nl);
     size_t       count = 1u;
 
+    // the line ends, counted, to size the views
     for (size_t at = 0u; at + width <= _length; ++at)
     {
         count += (memcmp(_text + at,
@@ -92,6 +93,7 @@ d_internal_views_split(
     _views->items = malloc(count * sizeof(struct dj_internal_view));
     _views->count = 0u;
 
+    // no room for the views
     if (!_views->items)
     {
         return false;
@@ -99,6 +101,7 @@ d_internal_views_split(
 
     size_t start = 0u;
 
+    // a line closes at each line end
     for (size_t at = 0u; at + width <= _length; ++at)
     {
         if (memcmp(_text + at,
@@ -136,12 +139,14 @@ d_internal_lines_push(
     size_t                    _length
 )
 {
+    // a full list grows first
     if (_lines->count == _lines->capacity)
     {
         const size_t more  = (_lines->capacity) ? _lines->capacity * 2u : 64u;
         char** const items = realloc(_lines->items,
                                      more * sizeof(char*));
 
+        // no room to grow
         if (!items)
         {
             return false;
@@ -205,11 +210,13 @@ d_internal_lines_printf(
                                  args);
     va_end(args);
 
+    // a format that fails formats nothing
     if (needed < 0)
     {
         return false;
     }
 
+    // a short line fits the buffer on the stack
     if ((size_t)needed < sizeof(small))
     {
         return d_internal_lines_push(_lines,
@@ -219,6 +226,7 @@ d_internal_lines_printf(
 
     char* const large = malloc((size_t)needed + 1u);
 
+    // no room for a long one
     if (!large)
     {
         return false;
@@ -252,6 +260,7 @@ d_internal_lines_free(
     struct dj_internal_lines* _lines
 )
 {
+    // each line's own copy
     for (size_t at = 0u; at < _lines->count; ++at)
     {
         free(_lines->items[at]);
@@ -289,6 +298,7 @@ d_internal_lines_views(
         return false;
     }
 
+    // each line, viewed where it stands
     for (size_t at = 0u; at < _lines->count; ++at)
     {
         _views->items[at].text   = _lines->items[at];
@@ -331,6 +341,7 @@ d_internal_blank(
     const struct dj_internal_view* _line
 )
 {
+    // a blank line holds nothing but spaces
     for (size_t at = 0u; at < _line->length; ++at)
     {
         if (!d_internal_space(_line->text[at]))
@@ -359,12 +370,14 @@ d_internal_trimmed(
     size_t start = 0u;
     size_t end   = _line->length;
 
+    // spaces before the text aside
     while ( (start < end)                          &&
             (d_internal_space(_line->text[start])) )
     {
         ++start;
     }
 
+    // and after it
     while ( (end > start)                             &&
             (d_internal_space(_line->text[end - 1u])) )
     {
@@ -400,6 +413,7 @@ d_internal_rule(
     size_t            at    = 0u;
     size_t            count = 0u;
 
+    // the indentation, counted
     while ( (at < n)                     &&
             (d_internal_space(text[at])) )
     {
@@ -408,6 +422,7 @@ d_internal_rule(
 
     *_indent = at;
 
+    // a rule of = or - starts with //; one of / is slashes alone
     if (_fill != '/')
     {
         if ( (at + 2u > n)          ||
@@ -422,6 +437,7 @@ d_internal_rule(
                 (text[at] == ' ') ) ? 1u : 0u;
     }
 
+    // the fill, as far as it runs
     while ( (at < n)            &&
             (text[at] == _fill) )
     {
@@ -429,6 +445,7 @@ d_internal_rule(
         ++count;
     }
 
+    // nothing but spaces may follow it
     while ( (at < n)                     &&
             (d_internal_space(text[at])) )
     {
@@ -476,6 +493,7 @@ d_internal_comment_line(
 {
     size_t at = 0u;
 
+    // indentation aside
     while ( (at < _line->length)                &&
             (d_internal_space(_line->text[at])) )
     {
@@ -499,6 +517,7 @@ d_internal_roman_digit(
     char _c
 )
 {
+    // each Roman digit's value; any other letter is none
     switch (toupper((unsigned char)_c))
     {
         case 'I': return 1u;
@@ -543,6 +562,7 @@ d_internal_roman(
     char                     again[32] = {0};
     size_t                   used      = 0u;
 
+    // digit by digit, a smaller one before a larger subtracted
     for (size_t at = 0u; at < _length; ++at)
     {
         const unsigned digit = d_internal_roman_digit(_text[at]);
@@ -555,6 +575,7 @@ d_internal_roman(
         lower = ( (lower)                             &&
                   (islower((unsigned char)_text[at])) );
 
+        // a letter that is no Roman digit
         if (digit == 0u)
         {
             return 0u;
@@ -563,6 +584,7 @@ d_internal_roman(
         value = (next > digit) ? value - (long)digit : value + (long)digit;
     }
 
+    // a numeral in one case, 1 to 3999
     if ( (_length == 0u) ||
          (_length > 15u) ||
          (value <= 0)    ||
@@ -573,6 +595,7 @@ d_internal_roman(
         return 0u;
     }
 
+    // the value written again, largest symbols first
     for (size_t s = 0u, rest = (size_t)value; s < 13u; ++s)
     {
         while (rest >= values[s])
@@ -586,11 +609,13 @@ d_internal_roman(
         }
     }
 
+    // written again it is not as long, so it was no numeral
     if (used != _length)
     {
         return 0u;
     }
 
+    // nor, letter by letter, the same
     for (size_t at = 0u; at < _length; ++at)
     {
         if (toupper((unsigned char)_text[at]) != again[at])
@@ -715,6 +740,7 @@ d_internal_heading(
 {
     size_t at = 0u;
 
+    // the marker's letters or digits
     while ( (at < _length)                      &&
             (isalnum((unsigned char)_text[at])) )
     {
@@ -725,6 +751,7 @@ d_internal_heading(
                            (isalpha((unsigned char)_text[0])) );
     bool       same    = (at > 0u);
 
+    // a marker all letters, or all digits
     for (size_t k = 0u; ( (same)   &&
                           (k < at) ); ++k)
     {
@@ -732,6 +759,7 @@ d_internal_heading(
                          : (isdigit((unsigned char)_text[k]) != 0);
     }
 
+    // a marker ends at its period
     if ( (!same)            ||
          (at >= _length)    ||
          (_text[at] != '.') )
@@ -743,18 +771,21 @@ d_internal_heading(
     *_second = ( (at < _length)                 &&
                  (!d_internal_space(_text[at])) );
 
+    // a second part runs to the first blank
     while ( (at < _length)                 &&
             (!d_internal_space(_text[at])) )
     {
         ++at;
     }
 
+    // a blank before the name
     if ( (at >= _length)                ||
          (!d_internal_space(_text[at])) )
     {
         return false;
     }
 
+    // blanks before the name aside
     while ( (at < _length)                &&
             (d_internal_space(_text[at])) )
     {
@@ -763,6 +794,7 @@ d_internal_heading(
 
     size_t end = _length;
 
+    // and after it
     while ( (end > at)                          &&
             (d_internal_space(_text[end - 1u])) )
     {
@@ -794,6 +826,7 @@ d_internal_box_text(
     const char* text = _line->text;
     size_t      n    = _line->length;
 
+    // the line's own spaces aside
     while ( (n > 0u)                  &&
             (d_internal_space(*text)) )
     {
@@ -807,6 +840,7 @@ d_internal_box_text(
         --n;
     }
 
+    // a box drawn in slashes: its slashes aside
     if ( (n >= 3u)         &&
          (memcmp(text,
                  "///",
@@ -832,6 +866,7 @@ d_internal_box_text(
         n    -= 2u;
     }
 
+    // then the spaces inside them
     while ( (n > 0u)                  &&
             (d_internal_space(*text)) )
     {
@@ -870,6 +905,7 @@ d_internal_section_add(
         realloc(_doc->sections,
                 (_doc->section_count + 1u) * size);
 
+    // no room for another section
     if (!grown)
     {
         return false;
@@ -909,6 +945,7 @@ d_internal_classify(
                         &length);
     _section->kind = D_INTERNAL_RENUMBER_UNTITLED;
 
+    // a box with no marker is a section left untitled
     if (!d_internal_heading(text,
                             length,
                             &marker,
@@ -919,6 +956,7 @@ d_internal_classify(
         return true;
     }
 
+    // I.b has no form in the guide: the file is left whole
     if (second)
     {
         _doc->why = "a numeral has a second part, which the guide has no "
@@ -927,6 +965,7 @@ d_internal_classify(
         return false;
     }
 
+    // a decimal heading keeps its number
     if (isdigit((unsigned char)text[0]))
     {
         _section->kind  = D_INTERNAL_RENUMBER_DECIMAL;
@@ -963,12 +1002,14 @@ d_internal_sections(
 {
     size_t at = 0u;
 
+    // line by line, for the boxes of section headings
     while (at < _lines->count)
     {
         size_t indent = 0u;
         size_t other  = 0u;
         size_t end    = at + 1u;
 
+        // not a box's opening rule
         if (!d_internal_box_rule(&_lines->items[at],
                                  &indent))
         {
@@ -977,6 +1018,7 @@ d_internal_sections(
             continue;
         }
 
+        // the box's comment lines, to its closing rule
         while ( (end < _lines->count) &&
                 (!d_internal_box_rule(&_lines->items[end],
                                       &other)) &&
@@ -985,6 +1027,7 @@ d_internal_sections(
             ++end;
         }
 
+        // no closing rule, or nothing between the rules: no box
         if ( (end >= _lines->count)         ||
              (end == at + 1u)               ||
              (!d_internal_box_rule(&_lines->items[end],
@@ -995,6 +1038,7 @@ d_internal_sections(
             continue;
         }
 
+        // the guide's box starts in the first column
         if (indent > 0u)
         {
             _doc->why = "a boxed heading is indented, and the guide's box "
@@ -1003,6 +1047,7 @@ d_internal_sections(
             return false;
         }
 
+        // a heading of several lines has no form in the guide
         if (end - at > 2u)
         {
             _doc->why = "a heading takes several lines in its box";
@@ -1018,6 +1063,7 @@ d_internal_sections(
         section.start = at;
         section.end   = end;
 
+        // a heading read and kept, or the file left whole
         if ( (!d_internal_classify(_doc,
                                    &_lines->items[at + 1u],
                                    &section)) ||
@@ -1053,6 +1099,7 @@ d_internal_sub_line(
     const size_t      n    = _line->length;
     size_t            at   = 3u;
 
+    // a subsection line starts with "// "
     if ( (n < 4u)                     ||
          (text[0] != '/')             ||
          (text[1] != '/')             ||
@@ -1061,6 +1108,7 @@ d_internal_sub_line(
         return false;
     }
 
+    // a marker of letters
     if (isalpha((unsigned char)text[at]))
     {
         while ( (at < n)                           &&
@@ -1069,6 +1117,7 @@ d_internal_sub_line(
             ++at;
         }
 
+        // a marker ends at its period
         if ( (at >= n)         ||
              (text[at] != '.') )
         {
@@ -1082,6 +1131,7 @@ d_internal_sub_line(
     {
         size_t dots = 0u;
 
+        // or of digits, with dots between
         while ( (at < n)                                        &&
                 ( (isdigit((unsigned char)text[at]))          ||
                   ( (text[at] == '.')                       &&
@@ -1093,6 +1143,7 @@ d_internal_sub_line(
             ++at;
         }
 
+        // a decimal subsection's marker has a dot, and digits before it
         if ( (dots == 0u) ||
              (at == 3u) )
         {
@@ -1140,6 +1191,7 @@ d_internal_subs(
     struct dj_internal_doc*         _doc
 )
 {
+    // each section's subsections, up to the next section
     for (size_t s = 0u; s < _doc->section_count; ++s)
     {
         const size_t stop = (s + 1u < _doc->section_count)
@@ -1155,6 +1207,7 @@ d_internal_subs(
                    0,
                    sizeof(sub));
 
+            // not a subsection line
             if (!d_internal_sub_line(&_lines->items[k],
                                      &sub))
             {
@@ -1173,6 +1226,7 @@ d_internal_subs(
                 realloc(_doc->subs,
                         (_doc->sub_count + 1u) * size);
 
+            // no room for another subsection
             if (!grown)
             {
                 return false;
@@ -1220,17 +1274,20 @@ d_internal_group_kind(
     bool     lower   = true;
     unsigned last    = 0u;
 
+    // whether every marker is decimal
     for (size_t at = 0u; at < _count; ++at)
     {
         decimal = ( (decimal)                                 &&
                     (isdigit((unsigned char)_markers[at][0])) );
     }
 
+    // decimal already: kept
     if (decimal)
     {
         return D_INTERNAL_GROUP_DECIMAL;
     }
 
+    // else Roman, while each is a numeral and rises
     for (size_t at = 0u; at < _count; ++at)
     {
         const unsigned value = d_internal_roman(_markers[at],
@@ -1241,6 +1298,7 @@ d_internal_group_kind(
         lower = ( (lower)                                   &&
                   (islower((unsigned char)_markers[at][0])) );
 
+        // a marker that is no numeral, or does not rise: letters
         if ( (value == 0u)   ||
              (value <= last) )
         {
@@ -1280,11 +1338,13 @@ d_internal_sub_values(
         size_t count = 0u;
         bool   boxed = false;
 
+        // an untitled section numbers no subsections
         if (_doc->sections[s].kind == D_INTERNAL_RENUMBER_UNTITLED)
         {
             continue;
         }
 
+        // the section's subsection markers
         for (size_t k = 0u; ( (k < _doc->sub_count) &&
                               (count < 256u) ); ++k)
         {
@@ -1297,6 +1357,7 @@ d_internal_sub_values(
             }
         }
 
+        // none, or not Roman: nothing to convert
         if ( (count == 0u) ||
              (d_internal_group_kind(markers,
                                     lengths,
@@ -1306,6 +1367,7 @@ d_internal_sub_values(
             continue;
         }
 
+        // a boxed Roman subsection has no form in the guide
         if (boxed)
         {
             _doc->why = "a Roman subsection stands in a box of rules, which "
@@ -1314,6 +1376,7 @@ d_internal_sub_values(
             return false;
         }
 
+        // each Roman subsection gets its numeral's value
         for (size_t k = 0u; k < _doc->sub_count; ++k)
         {
             if (_doc->subs[k].section == s)
@@ -1397,6 +1460,7 @@ d_internal_toc_find(
 {
     for (size_t at = 1u; at < _lines->count; ++at)
     {
+        // "TABLE OF CONTENTS" just inside a comment's opening
         if ( (d_internal_trimmed(&_lines->items[at],
                                  "TABLE OF CONTENTS")) &&
              (d_internal_trimmed(&_lines->items[at - 1u],
@@ -1404,6 +1468,7 @@ d_internal_toc_find(
         {
             size_t end = at + 2u;
 
+            // the table runs to the comment's close
             while ( (end < _lines->count) &&
                     (!d_internal_trimmed(&_lines->items[end],
                                          "*/")) )
@@ -1594,6 +1659,7 @@ d_internal_toc_children(
     size_t      lengths[256] = {0};
     size_t      found        = 0u;
 
+    // the indented entries under one section's entry
     for (size_t at = 0u; ( (at < _count)  &&
                            (found < 256u) ); ++at)
     {
@@ -1732,6 +1798,7 @@ d_internal_toc_section(
             : d_internal_roman(line->text,
                                length);
 
+    // an entry must name its section, by number and name
     if ( (value != section->value) ||
          (!d_internal_name_agrees(line->text + text,
                                   line->length - text,
@@ -1755,12 +1822,14 @@ d_internal_toc_section(
                                              _count,
                                              &kids);
 
+    // the section's numbered subsections, counted
     for (size_t k = 0u; k < _doc->sub_count; ++k)
     {
         subs += ( (_doc->subs[k].section == _s) &&
                   (_doc->subs[k].value != 0u) ) ? 1u : 0u;
     }
 
+    // a Roman table must list every one
     if ( (kind == D_INTERNAL_GROUP_ROMAN) &&
          (kids != subs) )
     {
@@ -1870,11 +1939,13 @@ d_internal_toc_convert(
         size_t                               l    = 0u;
         size_t                               t    = 0u;
 
+        // blank lines between entries are passed over
         if (d_internal_blank(line))
         {
             continue;
         }
 
+        // an entry for a section starts in the first column
         if ( (line->text[0] != ' ') &&
              (d_internal_toc_entry(line,
                                    0u,
@@ -1891,12 +1962,14 @@ d_internal_toc_convert(
         }
     }
 
+    // the body's numbered sections, counted
     for (size_t s = 0u; s < _doc->section_count; ++s)
     {
         numbered += (_doc->sections[s].kind != D_INTERNAL_RENUMBER_UNTITLED)
                         ? 1u : 0u;
     }
 
+    // the table and the body must name as many
     if ( (ok)                &&
          (count != numbered) )
     {
@@ -1910,6 +1983,7 @@ d_internal_toc_convert(
         ok    = false;
     }
 
+    // the table's three opening lines, as they were
     for (size_t at = _start; ( (ok)               &&
                                (at < _start + 3u) ); ++at)
     {
@@ -1918,17 +1992,20 @@ d_internal_toc_convert(
                                    _lines->items[at].length);
     }
 
+    // each section's entry, written again
     for (size_t e = 0u, s = 0u; ( (ok)        &&
                                   (e < count) ); ++e, ++s)
     {
         const size_t stop  = (e + 1u < count) ? entries[e + 1u] : _end;
         size_t       under = 0u;
 
+        // an untitled section has no entry
         while (_doc->sections[s].kind == D_INTERNAL_RENUMBER_UNTITLED)
         {
             ++s;
         }
 
+        // the lines under the entry
         for (size_t at = entries[e] + 1u; at < stop; ++at)
         {
             if (!d_internal_blank(&_lines->items[at]))
@@ -2103,18 +2180,21 @@ d_internal_write_body(
     while ( (ok)                &&
             (k < _lines->count) )
     {
+        // the next section at or after this line
         while ( (section < _doc->section_count) &&
                 (_doc->sections[section].start < k) )
         {
             ++section;
         }
 
+        // the next subsection likewise
         while ( (sub < _doc->sub_count)    &&
                 (_doc->subs[sub].line < k) )
         {
             ++sub;
         }
 
+        // the converted table takes the old one's place
         if ( (_toc)            &&
              (k == _toc_start) )
         {
@@ -2486,6 +2566,7 @@ d_internal_after_first_comment(
 {
     size_t k = 0u;
 
+    // a file that does not open with a comment has no header
     if ( (_lines->count == 0u)     ||
          (_lines->lengths[0] < 2u) ||
          (memcmp(_lines->items[0],
@@ -2495,6 +2576,7 @@ d_internal_after_first_comment(
         return false;
     }
 
+    // the header comment, to its close
     while ( (k < _lines->count) &&
             (!strstr(_lines->items[k],
                      "*/")) )
@@ -2504,6 +2586,7 @@ d_internal_after_first_comment(
 
     ++k;
 
+    // nothing after the header
     if (k >= _lines->count)
     {
         return false;
@@ -2533,11 +2616,13 @@ d_internal_wants_toc(
     const struct dj_internal_doc* _doc
 )
 {
+    // no sections, no table
     if (_doc->section_count == 0u)
     {
         return false;
     }
 
+    // a table only for sections numbered 1, 2, 3 and on
     for (size_t s = 0u; s < _doc->section_count; ++s)
     {
         const unsigned previous = (s > 0u) ? _doc->sections[s - 1u].value
@@ -2580,6 +2665,7 @@ d_internal_add_toc(
            0,
            sizeof(doc));
 
+    // the written text read again, for the table; or no table
     if ( (!ok) ||
          (!d_internal_after_first_comment(_out,
                                           &at)) ||
@@ -2601,9 +2687,11 @@ d_internal_add_toc(
                               &doc,
                               &toc);
 
+    // the lines again, the table after the header
     for (size_t k = 0u; ( (ok)              &&
                           (k < _out->count) ); ++k)
     {
+        // the table goes where the header ends
         if (k == at)
         {
             for (size_t t = 0u; ( (ok)            &&
@@ -2630,6 +2718,7 @@ d_internal_add_toc(
     free(written.items);
     d_internal_lines_free(&toc);
 
+    // the lines with the table replace those without
     if (ok)
     {
         d_internal_lines_free(_out);
@@ -2667,6 +2756,7 @@ d_internal_join(
     const size_t width = strlen(_nl);
     size_t       total = 0u;
 
+    // the joined length, line ends included
     for (size_t at = 0u; at < _lines->count; ++at)
     {
         total += _lines->lengths[at] + ((at + 1u < _lines->count) ? width : 0u);
@@ -2675,6 +2765,7 @@ d_internal_join(
     char* const text = malloc(total + 1u);
     size_t      used = 0u;
 
+    // no room for the text
     if (!text)
     {
         return NULL;
@@ -2687,6 +2778,7 @@ d_internal_join(
                _lines->lengths[at]);
         used += _lines->lengths[at];
 
+        // a line end after every line but the last
         if (at + 1u < _lines->count)
         {
             memcpy(text + used,
@@ -2730,6 +2822,7 @@ d_internal_convert(
     bool                     ok        = d_internal_doc_read(_lines,
                                                              _doc);
 
+    // a table of contents is converted with the body
     if ( (ok)      &&
          (has_toc) )
     {
@@ -2749,6 +2842,7 @@ d_internal_convert(
                                   toc_end,
                                   _out)) );
 
+    // a header without a table gets one, when the sections allow
     if ( (ok)                         &&
          (!has_toc)                   &&
          (_header)                    &&
@@ -2778,6 +2872,7 @@ d_internal_crlf(
 {
     for (size_t at = 0u; at + 1u < _length; ++at)
     {
+        // a file with CRLF keeps CRLF
         if ( (_text[at] == '\r')      &&
              (_text[at + 1u] == '\n') )
         {
@@ -2839,6 +2934,7 @@ d_renumber_text(
 
         ok = (joined != NULL);
 
+        // only a text that changed is handed back
         if ( (joined)                  &&
              ( (length != _length)   ||
                (memcmp(joined,
@@ -3011,6 +3107,7 @@ d_internal_renumber_file(
     size_t      written   = 0u;
     const char* why       = NULL;
 
+    // a file that cannot be read
     if (!text)
     {
         (void)fprintf(_walk->report,
@@ -3021,6 +3118,7 @@ d_internal_renumber_file(
         return;
     }
 
+    // generated files are left as they are
     if (d_ext_source_generated(text,
                                length))
     {
@@ -3054,6 +3152,7 @@ d_internal_renumber_file(
         FILE* const out = d_file_open_stream(_path,
                                              "wb");
 
+        // a file that cannot be written
         if ( (!out)                   ||
              (fwrite(converted,
                      1u,
@@ -3111,6 +3210,7 @@ d_internal_renumber_directory(
         return;
     }
 
+    // names in order, so the report reads the same each run
     if (count > 1u)
     {
         qsort(names,
@@ -3137,6 +3237,7 @@ d_internal_renumber_directory(
                        _directory,
                        names[at]);
 
+        // a directory is walked in turn
         if (d_fs_kind_of(path) == D_FS_KIND_DIRECTORY)
         {
             d_internal_renumber_directory(_walk,

@@ -296,6 +296,7 @@ d_tests_errors(void)
 
     printf("errors\n");
 
+    // each broken document must be refused
     for (size_t at = 0; at < (sizeof(broken) / sizeof(broken[0])); ++at)
     {
         d_xml_begin(&xml,

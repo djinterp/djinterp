@@ -78,6 +78,7 @@ d_tests_spell(
 {
     size_t used = 0u;
 
+    // the text, each line end in the spelling asked for
     for (size_t at = 0u; ( (_text[at] != '\0')     &&
                            (used + 3u < _out_size) ); ++at)
     {
@@ -117,6 +118,7 @@ d_tests_write(
     FILE* const out         = fopen(g_path,
                                     "wb");
 
+    // a file that cannot be written
     if (!out)
     {
         return false;
@@ -157,6 +159,7 @@ d_tests_holds(
     FILE* const in          = fopen(g_path,
                                     "rb");
 
+    // a file that cannot be read
     if (!in)
     {
         return false;

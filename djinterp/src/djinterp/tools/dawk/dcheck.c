@@ -110,12 +110,14 @@ d_internal_swap_holder(
     const struct dj_node* const node = d_node_at(_tree,
                                                  _node);
 
+    // a missing node, or the root, has no twin to swap with
     if ( (!node)                          ||
          (node->parent == D_DSS_NO_INDEX) )
     {
         return D_DSS_NO_INDEX;
     }
 
+    // the siblings after it
     for (uint32_t at = node->next_sibling;
          at != D_DSS_NO_INDEX;
          at = d_node_at(_tree,
@@ -124,6 +126,7 @@ d_internal_swap_holder(
         const struct dj_node* const other = d_node_at(_tree,
                                                       at);
 
+        // a present twin of the same kind on the same line
         if ( (other->present)            &&
              (other->type == node->type) &&
              (other->line == node->line) &&
@@ -175,6 +178,7 @@ d_internal_swap_runs(
     const size_t b0     = b->start_column - 1u;
     const size_t b1     = b0 + b->width;
 
+    // both runs where the line says, and room for the swap
     if ( (a1 > b0)                   ||
          (b1 > length)               ||
          ((length + 1u) > _out_size) ||
@@ -238,6 +242,7 @@ d_internal_redundant(
     const struct dj_node* const node = d_node_at(_tree,
                                                  _node);
 
+    // a node with a parent and a value
     if ( (!node)                               ||
          (node->parent == D_DSS_NO_INDEX)      ||
          (node->first_child == D_DSS_NO_INDEX) )
@@ -249,6 +254,7 @@ d_internal_redundant(
                                             "name");
     uint32_t       my_name = D_DSS_NO_INDEX;
 
+    // its name attribute
     for (uint32_t at = 0; at < node->attribute_count; ++at)
     {
         const struct dj_node_attribute* const attribute =
@@ -267,6 +273,7 @@ d_internal_redundant(
                     d_node_at(_tree,
                               node->first_child)->text);
 
+    // an earlier sibling
     for (uint32_t sibling = d_node_at(_tree,
                                       node->parent)->first_child;
          ( (sibling != D_DSS_NO_INDEX) &&
@@ -277,6 +284,7 @@ d_internal_redundant(
         const struct dj_node* const other = d_node_at(_tree,
                                                       sibling);
 
+        // one present, of the same kind, with a value
         if ( (!other->present)                      ||
              (other->type != node->type)            ||
              (other->first_child == D_DSS_NO_INDEX) )
@@ -292,6 +300,7 @@ d_internal_redundant(
                 d_node_attribute_at(_tree,
                                     other->first_attribute + at);
 
+            // by the same name
             if ( (attribute)                   &&
                  (attribute->name == name_id)  &&
                  (attribute->value == my_name) )
@@ -300,6 +309,7 @@ d_internal_redundant(
             }
         }
 
+        // and the same value: this one says nothing new
         if ( (same_name) &&
              (strcmp(d_node_text(_tree,
                                  d_node_at(_tree,
@@ -330,11 +340,13 @@ d_internal_meaning_holds_at(
     uint32_t                   _node
 )
 {
+    // every rule
     for (size_t at = 0; at < d_dss_rule_count(_sheet); ++at)
     {
         const struct dj_dss_rule* const rule = d_dss_rule_at(_sheet,
                                                              at);
 
+        // that matches the node
         if (!d_match_rule(_sheet,
                           _tree,
                           _node,
@@ -352,6 +364,7 @@ d_internal_meaning_holds_at(
             const char* const property = d_dss_text(_sheet,
                                                     declaration->property);
 
+            // only content and format say what the node means
             if ( (strcmp(property,
                          "content") != 0) &&
                  (strcmp(property,
@@ -368,6 +381,7 @@ d_internal_meaning_holds_at(
                                                   declaration,
                                                   &evaluated);
 
+            // a meaning that does not hold
             if ( (evaluated) &&
                  (!held) )
             {
@@ -406,6 +420,7 @@ d_internal_meaning_holds(
         return false;
     }
 
+    // and its children's, all the way down
     for (uint32_t child = d_node_at(_tree,
                                     _node)->first_child;
          child != D_DSS_NO_INDEX;
@@ -462,6 +477,7 @@ d_internal_level(
         { "error",  D_CHECK_SEVERITY_ERROR  }
     };
 
+    // the four severities, by word
     for (size_t at = 0; at < 4u; ++at)
     {
         if (strcmp(_word,
@@ -494,12 +510,14 @@ d_internal_claims(
     const struct dj_dss_rule*  _rule
 )
 {
+    // a rule's declarations
     for (uint32_t which = 0; which < _rule->declaration_count; ++which)
     {
         const struct dj_dss_declaration* const declaration =
             d_dss_declaration_at(_sheet,
                                  _rule->first_declaration + which);
 
+        // anything but severity is a claim
         if (strcmp(d_dss_text(_sheet,
                               declaration->property),
                    "severity") != 0)
@@ -569,6 +587,7 @@ d_internal_severity(
     {
         const size_t at = ranked[which_match];
 
+        // found already: the first match to cover it is the strongest
         if (best != SIZE_MAX)
         {
             break;
@@ -592,6 +611,7 @@ d_internal_severity(
                 d_dss_declaration_at(_sheet,
                                      rule->first_declaration + which);
 
+            // only severity declarations
             if (strcmp(d_dss_text(_sheet,
                                   declaration->property),
                        "severity") != 0)
@@ -605,6 +625,7 @@ d_internal_severity(
 
             enum dj_check_severity result = D_CHECK_SEVERITY_ERROR;
 
+            // a level the sheet can name
             if ((!level) ||
                 (!d_internal_level(d_dss_text(_sheet,
                                               level->text),
@@ -616,6 +637,7 @@ d_internal_severity(
             // no list: every property; a list: only the ones it names
             bool covers = (declaration->value_count == 1u);
 
+            // the properties the severity names
             for (uint32_t term = 1; term < declaration->value_count; ++term)
             {
                 const struct dj_dss_value* const named =
@@ -691,6 +713,7 @@ d_internal_insertion(
 
     *_out_whole_line = false;
 
+    // only a node that is missing can be inserted
     if ( (!node)         ||
          (node->present) )
     {
@@ -701,6 +724,7 @@ d_internal_insertion(
     const uint32_t insert_id = d_node_find_id(_tree,
                                               "insert");
 
+    // whether it inserts a whole line
     for (uint32_t at = 0; at < node->attribute_count; ++at)
     {
         const struct dj_node_attribute* const attribute =
@@ -714,6 +738,7 @@ d_internal_insertion(
         }
     }
 
+    // else a piece of a line, never at its start
     if ( (!*_out_whole_line)       &&
          (node->start_column == 0) )
     {
@@ -725,6 +750,7 @@ d_internal_insertion(
     const uint32_t syntax_id = d_node_find_id(_tree,
                                               "syntax");
 
+    // the syntax that brings it in
     for (uint32_t at = 0; at < node->attribute_count; ++at)
     {
         const struct dj_node_attribute* const attribute =
@@ -739,6 +765,7 @@ d_internal_insertion(
         }
     }
 
+    // no syntax, nothing to insert
     if (!syntax)
     {
         return false;
@@ -757,6 +784,7 @@ d_internal_insertion(
     const struct dj_dss_declaration* content = NULL;
     size_t                           owner   = 0;
 
+    // the content of the strongest matching rule
     for (size_t at = 0; at < d_dss_rule_count(_sheet); ++at)
     {
         if ( (!_hit[(at * _node_count) + subject]) ||
@@ -790,6 +818,7 @@ d_internal_insertion(
 
     char derived[D_BANNER_LINE_MAX] = {0};
 
+    // no content, or none derived
     if ((!content) ||
         (!d_property_derive(_sheet,
                             _tree,
@@ -804,6 +833,7 @@ d_internal_insertion(
     // a whole line is built from nothing; a run is spliced into its line
     if (*_out_whole_line)
     {
+        // the line must fit
         if ((strlen(syntax) + strlen(derived) + 1u) > _out_size)
         {
             return false;
@@ -834,6 +864,7 @@ d_internal_insertion(
     const uint32_t replaces_id = d_node_find_id(_tree,
                                                 "replaces");
 
+    // whether it replaces what is there
     for (uint32_t at = 0; at < node->attribute_count; ++at)
     {
         const struct dj_node_attribute* const attribute =
@@ -847,6 +878,7 @@ d_internal_insertion(
         }
     }
 
+    // else nothing but blanks may follow where it goes
     for (size_t at = head; ( (!replaces)         &&
                              (_line[at] != '\0') ); ++at)
     {
@@ -893,6 +925,7 @@ d_internal_refuse(
     const char* _reason
 )
 {
+    // only so many refusals are shown
     if (*_refused < _shown)
     {
         (void)fprintf(stderr,
@@ -946,6 +979,7 @@ d_internal_claim_for(
     _out->run    = node->width;
     _out->expect = (text[0] != '\0') ? text : NULL;
 
+    // content and format substitute; the rest only check
     if ( (strcmp(_property,
                  "content") == 0) ||
          (strcmp(_property,
@@ -1079,6 +1113,7 @@ d_internal_own(
     size_t                        _length
 )
 {
+    // no slot left for another copy
     if (_x->owned_count == (sizeof(_x->owned) / sizeof(_x->owned[0])))
     {
         return NULL;
@@ -1125,6 +1160,7 @@ d_internal_append_line(
     const char*                   _layer
 )
 {
+    // a full buffer grows first
     if ((_x->used + _length + 2u) > _x->capacity)
     {
         size_t grown = (_x->capacity == 0) ? 8192u : _x->capacity;
@@ -1160,6 +1196,7 @@ d_internal_append_line(
         (_x->segment_count > 0) ? &_x->segments[_x->segment_count - 1u]
                                 : NULL;
 
+    // a line that continues the last segment extends it
     if ( (last)                                               &&
          (last->file == _file)                                &&
          (last->layer == _layer)                              &&
@@ -1171,6 +1208,7 @@ d_internal_append_line(
         return true;
     }
 
+    // a full segment list grows first
     if (_x->segment_count == _x->segment_capacity)
     {
         const size_t grown = (_x->segment_capacity == 0)
@@ -1225,6 +1263,7 @@ d_internal_origin(
     *_out_line  = _line;
     *_out_layer = NULL;
 
+    // the segment a combined line came from
     for (size_t at = 0; at < _x->segment_count; ++at)
     {
         const struct dj_internal_segment* const segment = &_x->segments[at];
@@ -1284,6 +1323,7 @@ d_internal_expand(
 
     free(full);
 
+    // a sheet that cannot be found
     if (!real)
     {
         (void)snprintf(_x->error,
@@ -1294,8 +1334,10 @@ d_internal_expand(
         return false;
     }
 
+    // the imports already open
     for (size_t at = 0; at < _x->depth; ++at)
     {
+        // a sheet that imports itself, however far round
         if (strcmp(_x->stack[at],
                    real) == 0)
         {
@@ -1310,6 +1352,7 @@ d_internal_expand(
         }
     }
 
+    // imports nested too deep
     if (_x->depth == D_CHECK_IMPORT_DEPTH_MAX)
     {
         (void)snprintf(_x->error,
@@ -1329,6 +1372,7 @@ d_internal_expand(
     FILE* const handle = fopen(real,
                                "rb");
 
+    // a sheet that cannot be opened
     if ( (!file)   ||
          (!handle) )
     {
@@ -1405,11 +1449,13 @@ d_internal_expand(
     uint32_t     line = 1;
     const char*  at   = source;
 
+    // line by line, imports expanded in place
     while ( (ok)  &&
             (*at) )
     {
         const char* end = at;
 
+        // to the line's end
         while ( (*end)         &&
                 (*end != '\n') )
         {
@@ -1418,6 +1464,7 @@ d_internal_expand(
 
         size_t length = (size_t)(end - at);
 
+        // a CR before it is no part of the line
         if ( (length > 0)              &&
              (at[length - 1u] == '\r') )
         {
@@ -1427,6 +1474,7 @@ d_internal_expand(
         // is this line an @import?
         const struct dj_dss_at_rule* import = NULL;
 
+        // whether this line is an @import
         for (size_t which = 0; which < d_dss_at_rule_count(sheet); ++which)
         {
             const struct dj_dss_at_rule* const candidate =
@@ -1442,6 +1490,7 @@ d_internal_expand(
             }
         }
 
+        // a line that is no import is kept as it is
         if (!import)
         {
             ok = d_internal_append_line(_x,
@@ -1462,6 +1511,7 @@ d_internal_expand(
             const char* const close   = open ? strchr(open + 1,
                                                       '"') : NULL;
 
+            // an import names its path in quotes
             if (!close)
             {
                 (void)snprintf(_x->error,
@@ -1488,6 +1538,7 @@ d_internal_expand(
                 const char* named = strstr(close,
                                            "layer(");
 
+                // layer(name) puts the imported rules in that layer
                 if (named)
                 {
                     const char* const stop = strchr(named,
@@ -1511,6 +1562,7 @@ d_internal_expand(
                     }
                 }
 
+                // the imported sheet, expanded in its turn
                 if (ok)
                 {
                     ok = d_internal_expand(_x,
@@ -1560,6 +1612,7 @@ d_internal_expansion_free(
     free(_x->text);
     free(_x->segments);
 
+    // every copy the expansion made
     for (size_t at = 0; at < _x->owned_count; ++at)
     {
         free(_x->owned[at]);
@@ -1625,6 +1678,7 @@ d_internal_assign_layers(
         const struct dj_dss_at_rule* const rule = d_dss_at_rule_at(_sheet,
                                                                    at);
 
+        // only @layer rules with names
         if ( (strcmp(d_dss_text(_sheet,
                                 rule->name),
                      "layer") != 0) ||
@@ -1636,6 +1690,7 @@ d_internal_assign_layers(
         const char* scan = d_dss_text(_sheet,
                                       rule->prelude);
 
+        // name by name, in order
         while (*scan)
         {
             while ( (*scan == ' ') ||
@@ -1653,6 +1708,7 @@ d_internal_assign_layers(
                 ++scan;
             }
 
+            // no more names
             if (scan == start)
             {
                 break;
@@ -1667,6 +1723,7 @@ d_internal_assign_layers(
         }
     }
 
+    // each rule takes the layer it came from
     for (size_t at = 0; at < d_dss_rule_count(_sheet); ++at)
     {
         const char* file  = NULL;
@@ -1722,6 +1779,7 @@ d_internal_tokens_command(
 {
     const char* const command = _argv[1];
 
+    // --tokens lists a file's tokens
     if ( (strcmp(command,
                  "--tokens") == 0) &&
          (_argc == 3) )
@@ -1731,6 +1789,7 @@ d_internal_tokens_command(
                              stderr);
     }
 
+    // --same-tokens compares two files' tokens
     if ( (strcmp(command,
                  "--same-tokens") == 0) &&
          (_argc == 4) )
@@ -1740,6 +1799,7 @@ d_internal_tokens_command(
                              stderr);
     }
 
+    // --moved-lines checks how lines moved
     if ( (strcmp(command,
                  "--moved-lines") == 0) &&
          (_argc == 4) )
@@ -1749,6 +1809,7 @@ d_internal_tokens_command(
                               stderr);
     }
 
+    // --clang-tokens= checks the lexer against Clang
     if ( (strncmp(command,
                   "--clang-tokens=",
                   15u) == 0) &&
@@ -1759,6 +1820,7 @@ d_internal_tokens_command(
                               stderr);
     }
 
+    // --renumber converts headings under a base
     if ( (strcmp(command,
                  "--renumber") == 0) &&
          (_argc == 4)                 &&
@@ -1770,6 +1832,7 @@ d_internal_tokens_command(
                                stderr);
     }
 
+    // one of them with the wrong arguments
     if ( (strcmp(command,
                  "--tokens") == 0)      ||
          (strcmp(command,
@@ -1817,6 +1880,7 @@ main(
                                                                 _argv)
                                    : -1;
 
+    // a tools command ran: its result is the run's
     if (tokens >= 0)
     {
         return tokens;
@@ -1860,6 +1924,7 @@ main(
     {
         const char* const argument = _argv[at];
 
+        // --settings lists the settings
         if (strcmp(argument,
                    "--settings") == 0)
         {
@@ -1867,6 +1932,7 @@ main(
             continue;
         }
 
+        // the stylesheet and the root, in order
         if (strncmp(argument,
                     "--",
                     2u) != 0)
@@ -1947,6 +2013,7 @@ main(
            0,
            sizeof(expansion));
 
+    // a sheet whose imports cannot be expanded
     if (!d_internal_expand(&expansion,
                            sheet_path,
                            NULL))
@@ -2011,6 +2078,7 @@ main(
         const char* const kind = d_dss_text(sheet,
                                             at_rule->name);
 
+        // only @set and @resolve, with something after them
         if ( ( (strcmp(kind,
                        "set") != 0)     &&
                (strcmp(kind,
@@ -2025,6 +2093,7 @@ main(
         const char* value     = d_dss_text(sheet,
                                            at_rule->prelude);
 
+        // @set name value; @resolve sets the cascade's resolution
         if (strcmp(kind,
                    "set") == 0)
         {
@@ -2050,6 +2119,7 @@ main(
             name   = line;
             value  = space + 1;
 
+            // spaces before the value aside
             while (*value == ' ')
             {
                 ++value;
@@ -2348,6 +2418,7 @@ main(
                                       record,
                                       root_path);
 
+            // a file the extension built nothing for
             if (file_node == D_DSS_NO_INDEX)
             {
                 continue;
@@ -2371,6 +2442,7 @@ main(
         // the file's path as the tree knows it, which is what git prints
         const char* relative = record;
 
+        // the path reported from the root
         if (strncmp(record,
                     root_path,
                     strlen(root_path)) == 0)
@@ -2455,6 +2527,7 @@ main(
         bool* const hit = calloc((rule_count * node_count) + 1u,
                                  sizeof(bool));
 
+        // no room for the matches: the file is not checked
         if (!hit)
         {
             break;
@@ -2558,6 +2631,7 @@ main(
                                             honour,
                                             fallback);
 
+                    // a declaration turned off is not checked
                     if (severity == D_CHECK_SEVERITY_OFF)
                     {
                         continue;
@@ -2572,6 +2646,7 @@ main(
                                                         declaration,
                                                         &evaluated);
 
+                    // one that does not apply here
                     if (!evaluated)
                     {
                         continue;
@@ -2579,6 +2654,7 @@ main(
 
                     ++tally[slot + which].matched;
 
+                    // one that fails is counted
                     if (!held)
                     {
                         ++tally[slot + which].failed;
@@ -2701,6 +2777,7 @@ main(
                                     d_node_at(tree,
                                               node);
 
+                                // a redundant line, the whole of it, is deleted
                                 if ( (gone)                           &&
                                      (gone->line != 0)                &&
                                      (gone->start_column == 1u)       &&
@@ -2746,6 +2823,7 @@ main(
                         struct dj_node* const target = d_node_at(tree,
                                                                  node);
 
+                        // a node with no line has nowhere to be repaired
                         if ( (!target)           ||
                              (target->line == 0) )
                         {
@@ -2767,6 +2845,7 @@ main(
                                             == target->line);
                         }
 
+                        // a line already rewritten this pass waits for the next
                         if (line_touched)
                         {
                             continue;
@@ -3093,6 +3172,7 @@ main(
                     }
                 }
 
+                // a repair ends the pass; the file is read again
                 if (repaired_this_file)
                 {
                     break;

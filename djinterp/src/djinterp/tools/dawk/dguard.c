@@ -44,6 +44,7 @@ d_internal_symbol(
 {
     size_t at = 0;
 
+    // blanks before the symbol aside
     while ( (_text[at] == ' ')  ||
             (_text[at] == '\t') )
     {
@@ -52,6 +53,7 @@ d_internal_symbol(
 
     size_t length = 0;
 
+    // the symbol runs to a blank or a comment
     while ( (_text[at + length] != '\0') &&
             (_text[at + length] != ' ')  &&
             (_text[at + length] != '\t') &&
@@ -94,6 +96,7 @@ d_internal_part(
                                      _guard,
                                      _type);
 
+    // no node made
     if (part == D_DSS_NO_INDEX)
     {
         return;
@@ -108,6 +111,7 @@ d_internal_part(
     node->end_column   = _column ? (_column + node->width - 1u) : 0u;
     node->present      = (_symbol != NULL);
 
+    // the symbol as the node's text, when there is one
     if (_symbol)
     {
         (void)d_node_set_text(_tree,
@@ -146,6 +150,7 @@ d_guard_build(
     FILE* const handle = fopen(_path,
                                "rb");
 
+    // a file that will not open has no guard
     if (!handle)
     {
         return D_DSS_NO_INDEX;
@@ -166,6 +171,7 @@ d_guard_build(
     bool     endif_block        = false;
     uint32_t line               = 0;
 
+    // line by line
     while (fgets(buffer,
                  (int)sizeof(buffer),
                  handle))
@@ -175,6 +181,7 @@ d_guard_build(
         (void)d_edit_trim_end(buffer,
                               strlen(buffer));
 
+        // the first #ifndef opens the guard
         if ( (ifndef_line == 0) &&
              (strncmp(buffer,
                       "#ifndef",
@@ -190,6 +197,7 @@ d_guard_build(
             continue;
         }
 
+        // the #define after it names the guard
         if ( (ifndef_line != 0) &&
              (define_line == 0) &&
              (strncmp(buffer,
@@ -229,6 +237,7 @@ d_guard_build(
 
             endif_block = false;
 
+            // #endif's comment names the guard too
             if (comment)
             {
                 (void)d_internal_symbol(comment + 2,
@@ -312,6 +321,7 @@ d_guard_build(
                                       _file,
                                       "guard");
 
+    // no guard node made
     if (guard == D_DSS_NO_INDEX)
     {
         return D_DSS_NO_INDEX;

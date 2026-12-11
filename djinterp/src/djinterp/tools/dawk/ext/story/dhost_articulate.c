@@ -258,6 +258,7 @@ d_internal_ends_with(
         return false;
     }
 
+    // the suffix, compared without case
     for (size_t at = 0; at < span; ++at)
     {
         const char left  = _text[length - span + at];
@@ -266,6 +267,7 @@ d_internal_ends_with(
                              (left <= 'Z') )
                          ? (char)(left - 'A' + 'a') : left;
 
+        // a character that differs
         if (lower != right)
         {
             return false;
@@ -560,6 +562,7 @@ d_internal_md5(
     // the message, a 1 bit, zeros, and the bit length make whole blocks
     const size_t blocks = ((_length + 8u) / 64u) + 1u;
 
+    // MD5, block by block
     for (size_t block = 0; block < blocks; ++block)
     {
         unsigned char chunk[64] = {0};
@@ -580,12 +583,14 @@ d_internal_md5(
         {
             const unsigned long long bits = (unsigned long long)_length * 8u;
 
+            // the length in bits, little-endian, closes the last block
             for (size_t at = 0; at < 8u; ++at)
             {
                 chunk[56u + at] = (unsigned char)((bits >> (8u * at)) & 0xFFu);
             }
         }
 
+        // the block as sixteen little-endian words
         for (size_t at = 0; at < 16u; ++at)
         {
             words[at] =  (unsigned long)chunk[at * 4u]               |
@@ -605,6 +610,7 @@ d_internal_md5(
             unsigned long f    = 0;
             unsigned      word = 0;
 
+            // F, G, H, then I: each round's function, and the word it reads
             if (round < 16u)
             {
                 f    = (b & c) | (~b & d);
@@ -644,6 +650,7 @@ d_internal_md5(
         state[3] = (state[3] + d) & 0xFFFFFFFFul;
     }
 
+    // the digest, little-endian
     for (size_t at = 0; at < 16u; ++at)
     {
         _out[at] = (unsigned char)((state[at / 4u] >> (8u * (at % 4u))) &
@@ -677,6 +684,7 @@ d_internal_spell(
     static const char digits[]       =
         "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
+    // the digest in hex
     for (size_t at = 0; at < 16u; ++at)
     {
         _lower[at * 2u]      = lower_digits[_digest[at] >> 4];
@@ -699,6 +707,7 @@ d_internal_spell(
             (((at + 2u) < 16u) ? (unsigned long)_digest[at + 2u] : 0ul);
         const size_t        count = ((at + 3u) <= 16u) ? 4u : 2u;
 
+        // each group's base64 digits
         for (size_t digit = 0; digit < count; ++digit)
         {
             _base64[used++] = digits[(group >> (18u - (6u * digit))) & 0x3Fu];
@@ -1564,6 +1573,7 @@ d_internal_new_guid(
     static const char digits[]  = "0123456789abcdef";
     unsigned char     bytes[16] = {0};
 
+    // sixteen random bytes, eight at a time
     for (size_t at = 0; at < 16u; at += 8u)
     {
         const unsigned long long word = d_internal_random(_state);
@@ -1618,6 +1628,7 @@ d_internal_new_word(
     static const char digits[] =
         "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 
+    // random letters and digits
     for (size_t at = 0; at < _count; ++at)
     {
         _out[at] = digits[d_internal_random(_state) % 62u];
@@ -1726,6 +1737,7 @@ d_internal_hex_digest(
         return false;
     }
 
+    // thirty-two hex digits
     for (size_t at = 0; at < 32u; ++at)
     {
         const char    c     = _text[at];
@@ -1737,6 +1749,7 @@ d_internal_hex_digest(
                                 (c <= 'F') ) ? (c - 'A' + 10)
                                                            : -1;
 
+        // a character that is no hex digit
         if (digit < 0)
         {
             return false;
@@ -1764,6 +1777,7 @@ d_internal_base_name(
 {
     const char* last = _path;
 
+    // the name after the last separator
     for (const char* at = _path; *at != '\0'; ++at)
     {
         if ( (*at == '/') ||
@@ -1825,6 +1839,7 @@ d_internal_edit(
             realloc(_edits->list,
                     capacity * sizeof(*grown));
 
+        // no room: the edits are marked failed
         if (!grown)
         {
             _edits->failed = true;
@@ -1925,6 +1940,7 @@ d_internal_compare_edits(
     const struct dj_internal_edit* const a = _a;
     const struct dj_internal_edit* const b = _b;
 
+    // edits in the order of their places, shorter first
     if (a->at != b->at)
     {
         return (a->at < b->at) ? -1 : 1;
@@ -1968,6 +1984,7 @@ d_internal_apply_edits(
 
     size_t size = _length;
 
+    // the size once every edit is made
     for (size_t at = 0; at < _edits->count; ++at)
     {
         size += strlen(_edits->list[at].text);
@@ -1975,6 +1992,7 @@ d_internal_apply_edits(
 
     char* const out = malloc(size + 1u);
 
+    // no room for the result
     if (!out)
     {
         return false;
@@ -2037,6 +2055,7 @@ d_internal_escaped(
 {
     size_t size = 1u;
 
+    // the size once &, <, > and quotes are entities
     for (const char* at = _value; *at != '\0'; ++at)
     {
         size += (*at == '&') ? 5u
@@ -2065,6 +2084,7 @@ d_internal_escaped(
                                  : (*at == '\'') ? "&apos;"
                                                  : NULL;
 
+        // an entity in the character's place
         if (entity)
         {
             memcpy(&out[used],
@@ -2250,6 +2270,7 @@ d_internal_long_attribute(
     const char* raw    = NULL;
     size_t      length = 0;
 
+    // a number of 1 to 20 digits, or the fallback
     if ( (!d_xml_attribute(_token,
                            _name,
                            &raw,
@@ -2301,6 +2322,7 @@ d_internal_guid_attribute(
         return;
     }
 
+    // the GUID's characters
     for (size_t at = 0; at < length; ++at)
     {
         const char c = raw[at];
@@ -2384,6 +2406,7 @@ d_internal_release_map(
     {
         struct dj_internal_layer_map* const layer = &_map->layers[at];
 
+        // each timed object's name
         for (size_t k = 0; k < layer->timed_count; ++k)
         {
             free(layer->timed[k].name);
@@ -2963,6 +2986,7 @@ d_internal_asset_of(
     const char*                          _guid
 )
 {
+    // the asset by its GUID
     for (size_t at = 0; at < _state->asset_count; ++at)
     {
         if (strcmp(_state->assets[at].guid,
@@ -2993,6 +3017,7 @@ d_internal_caption_of(
                           (at < _state->caption_count) );
          ++at)
     {
+        // the caption's display text; empty when it has none
         if (strcmp(_state->captions[at].guid,
                    _guid) == 0)
         {
@@ -3021,6 +3046,7 @@ d_internal_part_of_digest(
 {
     for (size_t at = 0; at < _state->digest_count; ++at)
     {
+        // the part whose audio has this digest
         if (memcmp(_state->digests[at].md5,
                    _md5,
                    16u) == 0)
@@ -3086,6 +3112,7 @@ d_internal_set_digest(
 {
     for (size_t at = 0; at < _state->digest_count; ++at)
     {
+        // a part digested before has its digest replaced
         if (strcmp(_state->digests[at].part,
                    _part) == 0)
         {
@@ -3134,6 +3161,7 @@ d_internal_digest_media(
     struct dj_internal_articulate* _state
 )
 {
+    // every slide's audio, digested
     for (size_t slide = 1u;
          slide <= d_story_slide_count(_state->story);
          ++slide)
@@ -3168,6 +3196,7 @@ d_internal_digest_media(
             unsigned char* bytes  = NULL;
             size_t         length = 0;
 
+            // audio that cannot be read is passed over
             if (!d_zip_read(_state->zip,
                             index,
                             &bytes,

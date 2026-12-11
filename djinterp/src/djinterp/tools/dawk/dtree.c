@@ -76,6 +76,7 @@ d_internal_tree_push(
     char*                    _path
 )
 {
+    // a full pending list grows first
     if (_tree->pending_count == _tree->pending_capacity)
     {
         const size_t grown_capacity = (_tree->pending_capacity == 0)
@@ -137,6 +138,7 @@ d_internal_tree_join(
 
     size_t at = dir_length;
 
+    // a slash between, unless the directory ends with one
     if (!has_slash)
     {
         joined[at] = '/';
@@ -249,6 +251,7 @@ d_internal_tree_next(
 {
     struct dj_internal_tree* const tree = (struct dj_internal_tree*)_user;
 
+    // the pending paths, last pushed first
     while (tree->pending_count > 0)
     {
         --tree->pending_count;
@@ -321,6 +324,7 @@ d_internal_tree_release(
 
     if (tree)
     {
+        // every path still pending
         for (size_t at = 0; at < tree->pending_count; ++at)
         {
             free(tree->pending[at]);

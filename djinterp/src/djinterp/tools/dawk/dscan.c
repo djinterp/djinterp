@@ -48,6 +48,7 @@ d_internal_scan_code(
     enum dj_awk_lex_error _fault
 )
 {
+    // each lexer fault to its diagnostic
     switch (_fault)
     {
         case D_AWK_LEX_STRING: return D_AWK_SCAN_DIAG_STRING;
@@ -83,6 +84,7 @@ d_internal_scan_offset(
     size_t at   = 0u;
     size_t line = 1u;
 
+    // to the line's first byte
     while ( (line < _line) &&
             (at < _length) )
     {
@@ -135,6 +137,7 @@ d_internal_scan_report(
     struct dj_parse_diag_report report = {0};
     struct dj_parse_span        base   = { 0u, 0u, 0u, 1u, 1u };
 
+    // no sink, no report
     if (_diag == NULL)
     {
         return;
@@ -216,6 +219,7 @@ d_internal_scan_stopped(
                                           _end->column);
     _end->code   = d_internal_scan_code(fault);
 
+    // a lexer out of memory is no fault of the text
     if (fault == D_AWK_LEX_MEMORY)
     {
         _end->status = D_AWK_BLOCK_NO_MEMORY;
@@ -288,6 +292,7 @@ d_awk_scan_block(
     }
     else
     {
+        // token by token, counting braces
         while (d_awk_lexer_next(lexer,
                                 &token))
         {

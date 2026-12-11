@@ -259,6 +259,7 @@ d_tests_reading(
                   == 0xCBF43926ul,
                   "the CRC-32 check value");
 
+    // a stored entry's bytes count up
     for (size_t at = 0; at < sizeof(level0); ++at)
     {
         level0[at] = (unsigned char)(at & 0xFFu);

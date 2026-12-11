@@ -100,6 +100,7 @@ d_tests_attribute(
         return NULL;
     }
 
+    // the attribute by its name
     for (uint32_t at = 0; at < node->attribute_count; ++at)
     {
         const struct dj_node_attribute* const attribute =
@@ -166,6 +167,7 @@ d_tests_find(
 {
     size_t seen = 0;
 
+    // the nth node of the type
     for (uint32_t at = 0; at < (uint32_t)d_node_count(_tree); ++at)
     {
         if ( (strcmp(d_node_name(_tree,
@@ -221,6 +223,7 @@ d_tests_matches(
                             "CMakeLists.txt",
                             NULL);
 
+    // every rule against every node
     for (uint32_t node = 0; node < (uint32_t)d_node_count(tree); ++node)
     {
         for (size_t rule = 0; rule < d_dss_rule_count(sheet); ++rule)

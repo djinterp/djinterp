@@ -93,17 +93,20 @@ d_internal_find(
     size_t low  = 0;
     size_t high = _settings->key_count;
 
+    // a binary search of the sorted keys
     while (low < high)
     {
         const size_t middle = low + ((high - low) / 2u);
         const int    order  = strcmp(_settings->keys[middle].key,
                                      _name);
 
+        // found
         if (order == 0)
         {
             return _settings->keys[middle].entry;
         }
 
+        // the key lies above the middle, or below it
         if (order < 0)
         {
             low = middle + 1u;
@@ -135,6 +138,7 @@ d_internal_distance(
     const size_t n = strlen(_a);
     const size_t m = strlen(_b);
 
+    // names too long to compare count as far apart
     if ( (n > 63u) ||
          (m > 63u) )
     {
@@ -143,11 +147,13 @@ d_internal_distance(
 
     size_t row[64] = {0};
 
+    // the edit distance's first row: each prefix from the empty one
     for (size_t j = 0; j <= m; ++j)
     {
         row[j] = j;
     }
 
+    // row by row
     for (size_t i = 1; i <= n; ++i)
     {
         size_t diagonal = row[0];
@@ -161,11 +167,13 @@ d_internal_distance(
 
             size_t best = diagonal + cost;
 
+            // a deletion, if cheaper
             if ((above + 1u) < best)
             {
                 best = above + 1u;
             }
 
+            // an insertion, if cheaper
             if ((row[j - 1u] + 1u) < best)
             {
                 best = row[j - 1u] + 1u;
@@ -203,6 +211,7 @@ d_internal_validate(
     size_t                       _error_size
 )
 {
+    // a value too long to keep
     if (strlen(_value) >= D_SETTINGS_VALUE_MAX)
     {
         (void)snprintf(_error,
@@ -213,11 +222,13 @@ d_internal_validate(
         return false;
     }
 
+    // a boolean takes yes or no in several spellings
     if (_def->kind == D_SETTING_BOOL)
     {
         static const char* const yes[] = { "true", "on", "yes", "1" };
         static const char* const no[]  = { "false", "off", "no", "0" };
 
+        // the spellings of yes
         for (size_t at = 0; at < 4u; ++at)
         {
             if (strcmp(_value,
@@ -251,6 +262,7 @@ d_internal_validate(
         return false;
     }
 
+    // a number must parse whole, within its range
     if (_def->kind == D_SETTING_INT)
     {
         char* end = NULL;
@@ -284,6 +296,7 @@ d_internal_validate(
         return true;
     }
 
+    // a choice must be one of the listed
     for (size_t at = 0; ( (_def->choices)     &&
                           (_def->choices[at]) ); ++at)
     {
@@ -302,6 +315,7 @@ d_internal_validate(
     for (size_t at = 0; ( (_def->unbuilt)     &&
                           (_def->unbuilt[at]) ); ++at)
     {
+        // a choice this build left out says so
         if (strcmp(_value,
                    _def->unbuilt[at]) == 0)
         {
@@ -321,6 +335,7 @@ d_internal_validate(
                                    "'%s' must be one of",
                                    _def->name);
 
+    // the error lists the choices
     for (size_t at = 0; ( (_def->choices)      &&
                           (_def->choices[at])  &&
                           (used < _error_size) ); ++at)
@@ -390,6 +405,7 @@ d_internal_add_key(
     size_t              _entry
 )
 {
+    // a full key list grows first
     if (_settings->key_count == _settings->key_capacity)
     {
         const size_t grown = (_settings->key_capacity == 0)
@@ -430,6 +446,7 @@ d_settings_register(
     size_t                       _count
 )
 {
+    // settings to register into, and definitions if any are counted
     if ( (!_settings)     ||
          ( (!_defs)     &&
            (_count > 0) ) )
@@ -437,10 +454,12 @@ d_settings_register(
         return false;
     }
 
+    // each definition
     for (size_t at = 0; at < _count; ++at)
     {
         const struct dj_setting_def* const def = &_defs[at];
 
+        // a name or alias already taken
         if ( (d_internal_find(_settings,
                               def->name) != _settings->entry_count)
              ||
@@ -452,6 +471,7 @@ d_settings_register(
             return false;
         }
 
+        // a full entry list grows first
         if (_settings->entry_count == _settings->entry_capacity)
         {
             const size_t grown = (_settings->entry_capacity == 0)
@@ -539,11 +559,13 @@ d_settings_set(
     const size_t at = d_internal_find(_settings,
                                       _name);
 
+    // an unknown name suggests the nearest known one
     if (at == _settings->entry_count)
     {
         const char* nearest = NULL;
         size_t      best    = 3u;
 
+        // every known name, by distance
         for (size_t key = 0; key < _settings->key_count; ++key)
         {
             const size_t distance =
@@ -557,6 +579,7 @@ d_settings_set(
             }
         }
 
+        // a near one, when there is one
         if (nearest)
         {
             (void)snprintf(_error,
@@ -581,6 +604,7 @@ d_settings_set(
 
     char canonical[D_SETTINGS_VALUE_MAX] = {0};
 
+    // a value its setting does not accept
     if (!d_internal_validate(entry->def,
                              _value,
                              canonical,
@@ -624,6 +648,7 @@ d_settings_apply(
 
     const char* at = _list;
 
+    // name=value pairs, comma by comma
     while (*at)
     {
         while ( (*at == ',') ||
@@ -632,6 +657,7 @@ d_settings_apply(
             ++at;
         }
 
+        // the list ends
         if (*at == '\0')
         {
             break;
@@ -649,6 +675,7 @@ d_settings_apply(
 
         const size_t length = (size_t)(end - at);
 
+        // a pair too long to hold
         if (length >= sizeof(pair))
         {
             (void)snprintf(_error,
@@ -667,6 +694,7 @@ d_settings_apply(
         char* const equals = strchr(pair,
                                     '=');
 
+        // a pair without its =
         if (!equals)
         {
             (void)snprintf(_error,
@@ -882,6 +910,7 @@ d_settings_take_option(
 {
     const char* const argument = _argv[*_at];
 
+    // only --name options, and not --settings
     if ( (strncmp(argument,
                   "--",
                   2u) != 0)          ||
@@ -895,6 +924,7 @@ d_settings_take_option(
     const char* body  = argument + 2;
     const char* value = "true";
 
+    // --set name=value takes the next argument
     if (strcmp(argument,
                "--set") == 0)
     {
@@ -963,6 +993,7 @@ d_settings_describe(
     FILE*                     _out
 )
 {
+    // each setting, with its kind, its value and where it came from
     for (size_t at = 0; at < d_settings_count(_settings); ++at)
     {
         const struct dj_setting_def* const def = d_settings_def_at(_settings,

@@ -37,6 +37,7 @@ d_internal_is_blank(
     const char* _text
 )
 {
+    // a blank line holds only spaces and line ends
     for (size_t at = 0u; _text[at] != '\0'; ++at)
     {
         if ( (_text[at] != ' ')  &&
@@ -67,6 +68,7 @@ d_internal_attribute(
     const char*                _name
 )
 {
+    // the attribute by its name
     for (uint32_t which = 0u; which < _node->attribute_count; ++which)
     {
         const struct dj_node_attribute* const attribute =
@@ -165,6 +167,7 @@ d_internal_opens_line(
     char   text[D_BANNER_LINE_MAX] = "";
     size_t first                   = 0u;
 
+    // a line that cannot be read opens nothing
     if (!d_edit_read_line(_path,
                           _line,
                           text,
@@ -173,6 +176,7 @@ d_internal_opens_line(
         return false;
     }
 
+    // the indentation, counted
     while (text[first] == ' ')
     {
         ++first;
@@ -207,6 +211,7 @@ d_internal_apply_blanks(
     uint32_t have                    = 0u;
     size_t   done                    = 0u;
 
+    // the line on disk must still open where the finding said
     if (!d_internal_opens_line(_path,
                                line,
                                _edit->column))
@@ -228,6 +233,7 @@ d_internal_apply_blanks(
     // too few: empty lines go in at the line itself
     for (; have < _edit->count; ++have)
     {
+        // an insertion that fails ends the repair where it stands
         if (!d_edit_insert_line(_path,
                                 line,
                                 ""))
@@ -336,6 +342,7 @@ d_internal_apply_comment(
     struct dj_audit_claim claim                     = { 0 };
     const char*           why                       = NULL;
 
+    // the line as it is on disk, to verify against
     if (!d_edit_read_line(_path,
                           _line,
                           before,
@@ -377,6 +384,7 @@ d_internal_apply_comment(
                                  "",
                                  _words);
 
+    // a repaired line that does not fit
     if ( (written < 0)                      ||
          ((size_t)written >= sizeof(after)) )
     {
@@ -399,6 +407,8 @@ d_internal_apply_comment(
     claim.value = after + length;
 
 #ifndef D_AUDIT_DISABLED
+
+    // a repair the audit does not pass is refused
     if (!d_audit_verify(before,
                         after,
                         &claim,
@@ -490,12 +500,14 @@ d_internal_read_region(
     const uint32_t lines = (_edit->close_line - _edit->line) + 1u;
     size_t         used  = 0u;
 
+    // a region that runs backwards, or is too long to hold
     if ( (_edit->close_line < _edit->line) ||
          (lines > D_INTERNAL_REGION_LINES) )
     {
         return false;
     }
 
+    // its lines, joined
     for (uint32_t which = 0u; which < lines; ++which)
     {
         char line[D_BANNER_LINE_MAX] = "";
@@ -511,6 +523,7 @@ d_internal_read_region(
         const size_t length = d_edit_trim_end(line,
                                               strlen(line));
 
+        // the region must fit its buffer
         if ((used + length + 2u) >= sizeof(_out->text))
         {
             return false;
@@ -556,6 +569,7 @@ d_internal_same_run(
     size_t at_a = 0u;
     size_t at_b = 0u;
 
+    // character by character, blanks and line ends aside
     for (;;)
     {
         while ( (_a[at_a] == ' ')  ||
@@ -570,6 +584,7 @@ d_internal_same_run(
             ++at_b;
         }
 
+        // a difference, or the end of both
         if ( (_a[at_a] != _b[at_b]) ||
              (_a[at_a] == '\0') )
         {
@@ -606,6 +621,7 @@ d_internal_put(
     bool                       _words
 )
 {
+    // the text, or spaces for none
     for (size_t at = 0u; at < _length; ++at)
     {
         const char next = _text ? _text[at] : ' ';
@@ -662,6 +678,7 @@ d_internal_put_head(
 {
     size_t brace = 0u;
 
+    // the blanks before the brace
     while ( (brace < _length)     &&
             (_head[brace] == ' ') )
     {
@@ -734,6 +751,7 @@ d_internal_apply_split(
     char                      before[D_BANNER_LINE_MAX] = "";
     struct dj_internal_writer fresh                     = { "", 0u };
 
+    // the line as it is on disk
     if (!d_edit_read_line(_path,
                           _edit->line,
                           before,
@@ -757,6 +775,7 @@ d_internal_apply_split(
 
     size_t kept = _edit->column - 1u;
 
+    // blanks at the split's end aside
     while ( (kept > 0u)                &&
             (before[kept - 1u] == ' ') )
     {
@@ -862,6 +881,7 @@ d_internal_part(
                             _edit->part_line[_which + 1u],
                             _edit->part_column[_which + 1u]);
 
+    // blanks and line ends after the part aside
     while ( (end > start)                &&
             ( (text[end - 1u] == ' ')  ||
               (text[end - 1u] == '\n') ) )
@@ -920,6 +940,7 @@ d_internal_measure(
     _out->widest = 0u;
     _out->named  = true;
 
+    // each part's type and name, measured
     for (uint32_t which = 0u; which < _edit->parts; ++which)
     {
         if (!d_internal_part(_region,
@@ -946,6 +967,7 @@ d_internal_measure(
         _out->named       = ( (_out->named) &&
                               (type > 0u) );
 
+        // blanks after the type aside
         while ( (type > 0u)                               &&
                 (_region->text[start + type - 1u] == ' ') )
         {
@@ -993,6 +1015,7 @@ d_internal_put_part(
 
     const size_t column = _out->used + 1u + _indent + _parts->widest + 1u;
 
+    // each part on a line of its own, indented
     if ( (!d_internal_put(_out,
                           "\n",
                           1u,
@@ -1044,6 +1067,7 @@ d_internal_lay_out(
 {
     struct dj_internal_parts parts = { { 0 }, { 0 }, { 0 }, 0u, true };
 
+    // the parts measured, and the head written as it was
     if ( (!d_internal_measure(_region,
                               _edit,
                               &parts)) ||
@@ -1055,6 +1079,7 @@ d_internal_lay_out(
         return false;
     }
 
+    // then each part, a comma after all but the last
     for (uint32_t which = 0u; which < _edit->parts; ++which)
     {
         if ( (!d_internal_put_part(_region,
@@ -1111,6 +1136,7 @@ d_internal_apply_layout(
     struct dj_internal_region region = { "", { 0 }, 0u, 0u };
     struct dj_internal_writer fresh  = { "", 0u };
 
+    // the head must still open its line, and the region be readable
     if ( (!d_internal_opens_line(_path,
                                  _edit->owner_line,
                                  _edit->indent + 1u))        ||
@@ -1140,6 +1166,7 @@ d_internal_apply_layout(
     // nothing but space between the `(` and the first parameter
     for (size_t at = region.open + 1u; at < first; ++at)
     {
+        // nothing but space between ( and the first parameter
         if ( (region.text[at] != ' ')  &&
              (region.text[at] != '\n') )
         {
@@ -1154,6 +1181,7 @@ d_internal_apply_layout(
         return 0u;
     }
 
+    // the laid-out text must hold the same tokens
     if (!d_internal_same_run(region.text,
                              fresh.text))
     {
@@ -1199,6 +1227,7 @@ d_internal_apply_join(
     struct dj_internal_region region = { "", { 0 }, 0u, 0u };
     struct dj_internal_writer fresh  = { "", 0u };
 
+    // the head must still open its line, and the braces be readable
     if ( (!d_internal_opens_line(_path,
                                  _edit->line,
                                  _edit->column)) ||
@@ -1210,6 +1239,7 @@ d_internal_apply_join(
         return 0u;
     }
 
+    // an empty body, to join onto one line
     for (size_t at = region.open + 1u; at < region.close; ++at)
     {
         if ( (region.text[at] != ' ')  &&
@@ -1231,6 +1261,7 @@ d_internal_apply_join(
         return 0u;
     }
 
+    // the joined text must hold the same tokens
     if (!d_internal_same_run(region.text,
                              fresh.text))
     {
@@ -1269,6 +1300,7 @@ d_internal_put_held(
     struct dj_internal_writer*       _out
 )
 {
+    // each part held where it stood
     for (uint32_t which = 0u; which < _edit->parts; ++which)
     {
         const size_t start = _edit->part_column[which] - 1u;
@@ -1330,6 +1362,7 @@ d_internal_apply_expand(
     struct dj_internal_region region = { "", { 0 }, 0u, 0u };
     struct dj_internal_writer fresh  = { "", 0u };
 
+    // a body on one line, readable, to spread over lines
     if ( (_edit->close_line != _edit->line)                       ||
          (!d_internal_read_region(_path,
                                   _edit,
@@ -1432,6 +1465,7 @@ d_internal_number_of(
             d_node_attribute_at(_tree,
                                 _node->first_attribute + which);
 
+        // a numeric attribute by its name
         if ( (attribute)          &&
              (attribute->numeric) &&
              (strcmp(d_node_name(_tree,
@@ -1464,6 +1498,7 @@ d_internal_is(
     const char*                _carrying
 )
 {
+    // a node of another type
     if (strcmp(d_node_name(_tree,
                            _node->type),
                _type) != 0)
@@ -1471,6 +1506,7 @@ d_internal_is(
         return false;
     }
 
+    // and, when asked, one carrying the attribute
     for (uint32_t which = 0u;
          ( (_carrying)                      &&
            (which < _node->attribute_count) );
@@ -1527,6 +1563,7 @@ d_internal_note_part(
             break;
         }
 
+        // the parameter's name, and where it is
         if (d_internal_is(_tree,
                           child,
                           "identifier",
@@ -1572,6 +1609,7 @@ d_internal_note_parts(
 
         at = part->next_sibling;
 
+        // each parameter, while the record has room
         if ( (d_internal_is(_tree,
                             part,
                             "param",
@@ -1613,6 +1651,7 @@ d_internal_layout_from(
                                                 _node,
                                                 "level");
 
+    // a definition that opens its line at its level's indent
     if ( (!d_internal_is(_tree,
                          _node,
                          "fn-def",
@@ -1635,6 +1674,7 @@ d_internal_layout_from(
         at          = group->next_sibling;
         _out->parts = 0u;
 
+        // its parameter list, when it closes on a line of its own
         if (d_internal_is(_tree,
                           group,
                           "group",
@@ -1645,6 +1685,7 @@ d_internal_layout_from(
                                   _out);
         }
 
+        // two parameters or more are laid out one a line
         if (_out->parts >= 2u)
         {
             _out->kind         = D_REPAIR_LAYOUT;
@@ -1686,6 +1727,7 @@ d_internal_stated(
             d_dss_declaration_at(_sheet,
                                  _rule->first_declaration + which);
 
+        // the rule's repair declaration
         if (strcmp(d_dss_text(_sheet,
                               declaration->property),
                    "repair") == 0)
@@ -1729,6 +1771,7 @@ d_internal_words(
                                           _what->text))
         : NULL;
 
+    // words that are there, and fit
     if ( (!words)                             ||
          (words[0] == '\0')                   ||
          (strlen(words) >= D_REPAIR_TEXT_MAX) )
@@ -1855,6 +1898,7 @@ d_internal_brace_from(
         return false;
     }
 
+    // a body that closes on another line needs no expanding
     if (_out->close_line != _node->line)
     {
         return true;
@@ -1867,6 +1911,7 @@ d_internal_brace_from(
         const struct dj_node* const part = d_node_at(_tree,
                                                      at);
 
+        // every part on the opening line, and no more than the record holds
         if ( (!part)                             ||
              (part->line != _node->line)         ||
              (_out->parts == D_REPAIR_PARAM_MAX) )
@@ -2101,6 +2146,7 @@ d_internal_comment_lines(
     uint32_t                   _column
 )
 {
+    // a comment that opens its line at the column
     if ( (!d_internal_is(_tree,
                          _node,
                          "comment",
@@ -2114,6 +2160,7 @@ d_internal_comment_lines(
                                          _node->text);
     uint32_t          last = _node->line;
 
+    // the lines it spans
     for (size_t at = 0u; ( (text)             &&
                            (text[at] != '\0') ); ++at)
     {
@@ -2154,6 +2201,7 @@ d_internal_comments_above(
         const struct dj_node* const sibling = d_node_at(_tree,
                                                         at);
 
+        // back to the node itself
         if ( (!sibling)         ||
              (sibling == _node) )
         {
@@ -2274,6 +2322,7 @@ d_internal_shift_from(
                              declaration->first_value)
             : NULL;
 
+        // a shift names its column
         if ( (!column)                                             ||
              (column->kind != D_DSS_VALUE_NUMBER)                  ||
              (strcmp(d_dss_text(_sheet,
@@ -2353,6 +2402,7 @@ d_internal_gather_moves(
     {
         const struct dj_repair_edit* const edit = &_plan->edits[at - 1u];
 
+        // a shift, below what earlier ones covered
         if ( (edit->kind != D_REPAIR_SHIFT) ||
              (edit->line <= covered) )
         {
@@ -2405,6 +2455,7 @@ d_internal_apply_shifts(
         malloc(_plan->count * sizeof(*moves));
     size_t                         done  = 0u;
 
+    // no room for the moves
     if (!moves)
     {
         return 0u;
@@ -2428,6 +2479,7 @@ d_internal_apply_shifts(
                      (moves[other].delta == moves[at].delta) );
         }
 
+        // a move held by none is made
         if ( (!held) &&
              (d_edit_shift_lines(_path,
                                  moves[at].first,
@@ -2603,6 +2655,7 @@ d_internal_apply_one(
     size_t*                      _refused
 )
 {
+    // each kind of repair has its own way
     if (_edit->kind == D_REPAIR_BLANKS)
     {
         return d_internal_apply_blanks(_path,
@@ -2689,6 +2742,7 @@ d_repair_plan_apply(
 {
     size_t done = 0u;
 
+    // no repairs, nothing to do
     if (_plan->count == 0u)
     {
         return 0u;
@@ -2704,6 +2758,7 @@ d_repair_plan_apply(
                                                    _path)
                          : 0u;
 
+    // shifts go alone; the rest wait for the next pass
     if (shifted > 0u)
     {
         return shifted;
@@ -2725,6 +2780,7 @@ d_repair_plan_apply(
             skip = (_touched[which] == edit->line);
         }
 
+        // a shift, a repeat of the last, or a line already touched
         if (skip)
         {
             continue;

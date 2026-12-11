@@ -74,6 +74,7 @@ d_section_build_marked(
     FILE* const handle = fopen(_path,
                                "rb");
 
+    // a file that will not open has no sections
     if (!handle)
     {
         return 0;
@@ -83,6 +84,7 @@ d_section_build_marked(
     uint32_t line                      = 0;
     uint32_t count                     = 0;
 
+    // line by line
     while (fgets(buffer,
                  (int)sizeof(buffer),
                  handle))
@@ -111,6 +113,7 @@ d_section_build_marked(
 
         const char fill = buffer[from];
 
+        // a delimiter is drawn in = or -
         if ( (fill != '=') &&
              (fill != '-') )
         {

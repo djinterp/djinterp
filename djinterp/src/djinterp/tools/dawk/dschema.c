@@ -39,6 +39,7 @@ d_schema_find(
     const char*             _name
 )
 {
+    // the property by its name
     for (size_t at = 0u; ( (_schema)             &&
                            (_name)               &&
                            (at < _schema->count) ); ++at)
@@ -67,6 +68,7 @@ d_schema_validate(
     const char**               _out_why
 )
 {
+    // every rule's declarations
     for (size_t at = 0u; ( (_schema)                       &&
                            (_sheet)                        &&
                            (at < d_dss_rule_count(_sheet)) ); ++at)
@@ -74,6 +76,7 @@ d_schema_validate(
         const struct dj_dss_rule* const rule = d_dss_rule_at(_sheet,
                                                              at);
 
+        // each declaration's property, against the schema
         for (uint32_t which = 0u; which < rule->declaration_count; ++which)
         {
             const struct dj_dss_declaration* const declaration =
@@ -93,6 +96,7 @@ d_schema_validate(
                                   declaration,
                                   &why)) ) )
             {
+                // where, what and why, as far as asked
                 if (_out_line)
                 {
                     *_out_line = declaration->line;
@@ -126,12 +130,14 @@ d_schema_bind(
     struct dj_text_intern*  _symbols
 )
 {
+    // a schema and a symbol table, or no binding
     if ( (!_schema)  ||
          (!_symbols) )
     {
         return NULL;
     }
 
+    // every property's name interned first
     for (size_t at = 0u; at < _schema->count; ++at)
     {
         const char* const name = _schema->properties[at].name;
@@ -148,6 +154,7 @@ d_schema_bind(
     struct dj_schema_binding* const binding = calloc(1u,
                                                      sizeof(*binding));
 
+    // no room for the binding
     if (!binding)
     {
         return NULL;
@@ -164,6 +171,7 @@ d_schema_bind(
         return NULL;
     }
 
+    // each property filed under its symbol
     for (size_t at = 0u; at < _schema->count; ++at)
     {
         const char* const name   = _schema->properties[at].name;
@@ -233,6 +241,7 @@ d_schema_evaluate(
         _declaration ? d_schema_lookup(_binding,
                                        _declaration->symbol) : NULL;
 
+    // a property no host evaluates is not evaluated
     if ( (!entry)           ||
          (!entry->evaluate) )
     {

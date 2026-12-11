@@ -275,6 +275,7 @@ d_internal_first_line_width(
 {
     size_t width = 0u;
 
+    // the first line only
     while ( (width < _length)      &&
             (_text[width] != '\n') )
     {
@@ -348,6 +349,7 @@ d_internal_case_of(
     bool upper = false;
     bool lower = false;
 
+    // the case of every letter
     for (size_t at = 0u; at < _length; ++at)
     {
         if ( (_text[at] >= 'A') &&
@@ -442,6 +444,7 @@ d_internal_flag_attributes(
         { D_TOKEN_FLAG_COMMENT_DOC,    "doc"            }
     };
 
+    // each flag the token carries becomes an attribute
     for (size_t at = 0u; at < (sizeof(table) / sizeof(table[0])); ++at)
     {
         if ((_flags & table[at].flag) != 0u)
@@ -468,6 +471,7 @@ d_internal_type_of(
     int _kind
 )
 {
+    // keywords and punctuators by their class; the rest by kind
     if (d_token_is_keyword(_kind))
     {
         return "keyword";
@@ -512,6 +516,7 @@ d_internal_geometry(
     struct dj_node* const node = d_node_at(_tree,
                                            _node);
 
+    // no node, no geometry
     if (!node)
     {
         return;
@@ -590,6 +595,7 @@ d_internal_define_guarded(
     {
         const struct dj_token* const tested = &_build->tokens[at];
 
+        // the #ifndef above tests this very macro: a guard
         if ( ((tested->flags & D_TOKEN_FLAG_MACRO_NAME) != 0u) &&
              (tested->span.length == defined->span.length)                &&
              (memcmp(_build->source->text + tested->span.offset,
@@ -638,6 +644,7 @@ d_internal_define_under_guard(
 {
     const struct dj_token* const defined = &_build->tokens[_macro];
 
+    // each open conditional, innermost first
     for (uint32_t level = _build->cond_depth; level > 0u; --level)
     {
         const uint32_t tested = _build->cond_macro[level - 1u];
@@ -681,6 +688,7 @@ d_internal_directive_is(
 {
     const size_t length = strlen(_word);
 
+    // a directive with no name is none of them
     if (_name == D_SYNTAX_NONE)
     {
         return false;
@@ -716,6 +724,7 @@ d_internal_comment_names(
                                _build->tokens[_macro].span.offset;
     const size_t      size   = _build->tokens[_macro].span.length;
 
+    // every place the name stands as a whole word
     for (size_t at = 0u; ( (size > 0u)           &&
                            (at + size <= length) ); ++at)
     {
@@ -826,10 +835,12 @@ d_internal_comment_line_is(
     const size_t      size = _build->tokens[_at].span.length;
     size_t            at   = 0u;
 
+    // line by line within the comment
     while (at < size)
     {
         size_t end = at;
 
+        // to the line's end
         while ( (end < size)        &&
                 (text[end] != '\n') )
         {
@@ -850,6 +861,7 @@ d_internal_comment_line_is(
             ++first;
         }
 
+        // its closing slashes, stars and spaces aside
         while ( (last > first)                &&
                 ( (text[last - 1u] == '/')  ||
                   (text[last - 1u] == '*')  ||
@@ -948,6 +960,7 @@ d_internal_documented(
 {
     uint32_t line = _build->tokens[_first].span.line;
 
+    // back from the declaration, through the comments above it
     for (uint32_t at = _first; at > 0u; --at)
     {
         const struct dj_token* const comment = &_build->tokens[at - 1u];
@@ -996,6 +1009,7 @@ d_internal_initialized(
         const struct dj_token* const token   = &_build->tokens[at];
         const char* const            spelled = d_token_spelling(token->kind);
 
+        // comments in between are passed over
         if (token->kind == D_TOKEN_COMMENT)
         {
             continue;
@@ -1055,6 +1069,7 @@ d_internal_stem(
 {
     size_t start = _length;
 
+    // back to the last separator
     while ( (start > 0u)                &&
             (_path[start - 1u] != '/')  &&
             (_path[start - 1u] != '\\') )
@@ -1067,6 +1082,7 @@ d_internal_stem(
     // the last dot of the component, if it is not the first character
     for (size_t at = _length; at > start + 1u; --at)
     {
+        // the extension aside
         if (_path[at - 1u] == '.')
         {
             end = at - 1u;
@@ -1119,18 +1135,21 @@ d_internal_emit_directive(
     {
         const struct dj_token* const token = &_build->tokens[at];
 
+        // the directive's name: the first token flagged so
         if ( (name == D_SYNTAX_NONE) &&
              ((token->flags & D_TOKEN_FLAG_DIRECTIVE_NAME) != 0u) )
         {
             name = at;
         }
 
+        // its macro's name, likewise
         if ( (macro == D_SYNTAX_NONE) &&
              ((token->flags & D_TOKEN_FLAG_MACRO_NAME) != 0u) )
         {
             macro = at;
         }
 
+        // and its header's
         if ( (header == D_SYNTAX_NONE)            &&
              (token->kind == D_TOKEN_HEADER_NAME) )
         {
@@ -1142,6 +1161,7 @@ d_internal_emit_directive(
                                      _parent,
                                      "directive");
 
+    // no node made
     if (node == D_DSS_NO_INDEX)
     {
         return D_DSS_NO_INDEX;
@@ -1150,6 +1170,7 @@ d_internal_emit_directive(
     struct dj_node_tree* const tree = _build->tree;
     const size_t               none = (size_t)-1;
 
+    // the names as attributes, where there are any
     if (name != D_SYNTAX_NONE)
     {
         const size_t length = d_internal_spell(_build,
@@ -1198,6 +1219,7 @@ d_internal_emit_directive(
                     const char* const spelt =
                         d_token_spelling(_build->tokens[at].kind);
 
+                    // a function-like macro's parameters end at )
                     if ( (spelt)            &&
                          (strcmp(spelt,
                                  ")") == 0) )
@@ -1205,6 +1227,7 @@ d_internal_emit_directive(
                         break;
                     }
 
+                    // ... makes it variadic
                     if (_build->tokens[at].kind == D_TOKEN_ELLIPSIS)
                     {
                         (void)d_node_set_attribute(tree,
@@ -1275,6 +1298,7 @@ d_internal_emit_directive(
             d_internal_spell(_build,
                              &_build->tokens[header]);
 
+        // a header named in quotes or in angles
         if ( (length != none) &&
              (length >= 2u) )
         {
@@ -1324,6 +1348,7 @@ d_internal_emit_directive(
     // symbol an #ifdef or #ifndef tested: facts the closure rule reads
     static const char* const forms[] = { "if", "ifdef", "ifndef" };
 
+    // #if, #ifdef and #ifndef each open a conditional
     for (uint8_t form = 0u; form < 3u; ++form)
     {
         if ( (d_internal_directive_is(_build,
@@ -1425,6 +1450,7 @@ d_internal_emit_directive(
     const struct dj_token* const end   = &_build->tokens[last];
     size_t                       width = 1u;
 
+    // a directive on one line is as wide as its tokens
     if (end->span.line == first->span.line)
     {
         width = (end->span.column + end->span.length) - first->span.column;
@@ -1467,6 +1493,7 @@ d_internal_namespace_indents(
 {
     const struct dj_syntax_item* const item = &_build->items.items[_k];
 
+    // only a namespace's braces
     if ( (item->kind != D_SYNTAX_ITEM_BLOCK)                          ||
          (_build->tokens[item->first].kind != D_TOKEN_KW_NAMESPACE)  ||
          (item->body == D_SYNTAX_NONE) )
@@ -1517,6 +1544,7 @@ d_internal_extern_indents(
 {
     const struct dj_syntax_item* const item = &_build->items.items[_k];
 
+    // only an extern block's braces
     if ( (item->kind != D_SYNTAX_ITEM_BLOCK)                       ||
          (_build->tokens[item->first].kind != D_TOKEN_KW_EXTERN)  ||
          (item->body == D_SYNTAX_NONE) )
@@ -1526,6 +1554,7 @@ d_internal_extern_indents(
 
     const uint32_t close = _build->groups.match[item->body];
 
+    // an extern block that closes within the file
     if ( (close == D_SYNTAX_NONE)           ||
          (close <= item->body)              ||
          (close >= (uint32_t)_build->count) )
@@ -1629,6 +1658,7 @@ d_internal_emit_group(
                                      _parent,
                                      "group");
 
+    // no node made
     if (node == D_DSS_NO_INDEX)
     {
         return D_DSS_NO_INDEX;
@@ -1654,6 +1684,7 @@ d_internal_emit_group(
         "close",
         d_token_spelling(d_syntax_closer_for(token->kind)));
 
+    // a group that closes gives its closer's place
     if (close != D_SYNTAX_NONE)
     {
         const struct dj_token* const closer = &_build->tokens[close];
@@ -1770,6 +1801,7 @@ d_internal_keyword_since(
     const struct dj_lex_dialect* const dialect = _build->dialect;
     unsigned                           since   = 0u;
 
+    // the dialect's keyword rows
     for (size_t at = 0u; ( (dialect)                     &&
                            (at < dialect->keyword_count) ); ++at)
     {
@@ -1807,6 +1839,7 @@ d_internal_comment_is_rule(
 {
     const struct dj_token* const token = &_build->tokens[_at];
 
+    // only // comments
     if ( (token->kind != D_TOKEN_COMMENT) ||
          ((token->flags & D_TOKEN_FLAG_COMMENT_LINE) == 0u) )
     {
@@ -1816,6 +1849,7 @@ d_internal_comment_is_rule(
     const char* const text = _build->source->text + token->span.offset;
     size_t            size = token->span.length;
 
+    // trailing blanks aside
     while ( (size > 0u)                   &&
             ( (text[size - 1u] == ' ')  ||
               (text[size - 1u] == '\r') ) )
@@ -1825,6 +1859,7 @@ d_internal_comment_is_rule(
 
     size_t at = 0u;
 
+    // the slashes
     while ( (at < size)       &&
             (text[at] == '/') )
     {
@@ -1840,6 +1875,7 @@ d_internal_comment_is_rule(
     // what follows the slashes is one character repeated to the end
     for (size_t scan = at; scan < size; ++scan)
     {
+        // a rule is drawn in =, - or /
         if ( (text[scan] != '=') &&
              (text[scan] != '-') &&
              (text[scan] != '/') )
@@ -1919,6 +1955,7 @@ d_internal_rule_above(
     uint32_t                        _at
 )
 {
+    // a rule on the line just above
     if ( (_at == 0u)                                          ||
          (!d_internal_comment_is_rule(_build,
                                       _at - 1u))      ||
@@ -1997,6 +2034,7 @@ d_internal_ordinal_span(
         ++at;
     }
 
+    // two or three slashes, a word, then its period
     if ( (slashes < 2u)              ||
          (slashes > 3u)              ||
          (first == slashes)          ||
@@ -2049,6 +2087,7 @@ d_internal_letter_ordinal(
     size_t                       first = 0u;
     bool                         apart = false;
 
+    // only // comments
     if ( (token->kind != D_TOKEN_COMMENT) ||
          ((token->flags & D_TOKEN_FLAG_COMMENT_LINE) == 0u) )
     {
@@ -2061,6 +2100,7 @@ d_internal_letter_ordinal(
                                                        &first,
                                                        &apart);
 
+    // an ordinal of one letter to a few
     if ( (length == 0u)                    ||
          (length > D_INTERNAL_ORDINAL_MAX) )
     {
@@ -2113,6 +2153,7 @@ d_internal_ordinal_before(
 
     _out[0] = '\0';
 
+    // no ordinal here
     if (d_internal_letter_ordinal(_build,
                                   _at,
                                   own,
@@ -2121,6 +2162,7 @@ d_internal_ordinal_before(
         return _at;
     }
 
+    // back to the ordinal before, of the same shape
     for (uint32_t at = _at; at > 0u; --at)
     {
         char shape = '\0';
@@ -2199,6 +2241,7 @@ d_internal_ordinal_value(
                                                         _at,
                                                         before);
 
+    // l and c are Roman only right after 49 and 99
     if (value >= 50u)
     {
         return (d_internal_roman_value(before) == (value - 1u)) ? value : 0u;
@@ -2325,6 +2368,7 @@ d_internal_comment_marker(
         {
             const size_t digits = at;
 
+            // the digits
             while ( (at < size)       &&
                     (text[at] >= '0') &&
                     (text[at] <= '9') )
@@ -2340,6 +2384,7 @@ d_internal_comment_marker(
             ++parts;
             dotted = false;
 
+            // a period after them
             if ( (at < size)       &&
                  (text[at] == '.') )
             {
@@ -2357,6 +2402,7 @@ d_internal_comment_marker(
         const bool upper = (strchr("IVXLC",
                                    text[at]) != NULL);
 
+        // a Roman numeral's letters
         while ( (at < size) &&
                 (strchr(upper ? "IVXLC" : "ivx",
                         text[at]) != NULL) )
@@ -2450,6 +2496,7 @@ d_internal_comment_marker(
         marker = "section";
     }
 
+    // the marker as an attribute, when found
     if (marker)
     {
         (void)d_node_set_attribute(_build->tree,
@@ -2509,6 +2556,7 @@ d_internal_comment_toc(
         ++at;
     }
 
+    // only a TABLE OF CONTENTS comment
     if ( (size - at < sizeof(heading) - 1u) ||
          (memcmp(text + at,
                  heading,
@@ -2533,6 +2581,7 @@ d_internal_comment_toc(
         // one line: its first and last characters that are not space
         size_t end = at;
 
+        // to the line's end
         while ( (end < size)        &&
                 (text[end] != '\n') )
         {
@@ -2541,6 +2590,7 @@ d_internal_comment_toc(
 
         size_t first = at;
 
+        // blanks before the text aside
         while ( (first < end)             &&
                 ( (text[first] == ' ')  ||
                   (text[first] == '\r') ) )
@@ -2751,6 +2801,7 @@ d_internal_emit_leaf(
                       "c") == 0) ) ? D_LEX_C89
                                                                : D_LEX_CPP98;
 
+        // a keyword newer than the dialect's first standard says since when
         if (since > first)
         {
             d_internal_number(tree,
@@ -2819,6 +2870,7 @@ d_internal_emit_leaf(
                                    "declarator",
                                    NULL);
 
+        // a declaration that takes a value
         if (d_internal_initialized(_build,
                                    _at))
         {
@@ -2884,6 +2936,7 @@ d_internal_param_count(
     uint32_t count = 0u;
     uint32_t first = D_SYNTAX_NONE;
 
+    // the group's parameters, counted at its own level
     for (uint32_t at = _opener + 1u; at < end; ++at)
     {
         const struct dj_token* const token = &_build->tokens[at];
@@ -2963,6 +3016,7 @@ d_internal_fn_facts(
         const uint32_t depth = _build->depth[at] - _build->depth[body] - 1u;
         const uint32_t owner = _build->items.item_of[at];
 
+        // the deepest nesting so far
         if (depth > _out_facts->nesting)
         {
             _out_facts->nesting = depth;
@@ -3095,6 +3149,7 @@ d_internal_contract(
 {
     const struct dj_syntax_item* const item = &_build->items.items[_k];
 
+    // the file's first token has nothing above it
     if (item->first == 0u)
     {
         return;
@@ -3103,6 +3158,7 @@ d_internal_contract(
     const struct dj_token* const first   = &_build->tokens[item->first];
     const struct dj_token* const comment = &_build->tokens[item->first - 1u];
 
+    // a block comment ending on the line just above
     if ( (comment->kind != D_TOKEN_COMMENT)                         ||
          ((comment->flags & D_TOKEN_FLAG_COMMENT_LINE) != 0u)       ||
          ((comment->flags & D_TOKEN_FLAG_LINE_START) == 0u)         ||
@@ -3115,6 +3171,7 @@ d_internal_contract(
     const char* const text = _build->source->text + comment->span.offset;
     const size_t      size = comment->span.length;
 
+    // /** opens a contract; /*** does not
     if ( (memcmp(text,
                  "/**",
                  3u) != 0) ||
@@ -3154,6 +3211,7 @@ d_internal_contract(
 
         fresh = false;
 
+        // a tag only where a line starts
         if ( (text[at] != '@') ||
              (!opens) )
         {
@@ -3187,6 +3245,7 @@ d_internal_contract(
             returns = true;
         }
 
+        // only @param names a parameter
         if ( (word != 5u)      ||
              (memcmp(text + at + 1u,
                      "param",
@@ -3282,6 +3341,7 @@ d_internal_contract(
                                               name->span.offset;
         bool                         tagged = false;
 
+        // whether the parameter has its @param
         for (size_t tag = 0u; tag < tags; ++tag)
         {
             if ( (tag_length[tag] == name->span.length) &&
@@ -3381,6 +3441,7 @@ d_internal_fn_no_return(
              spelling < (sizeof(SPELLINGS) / sizeof(SPELLINGS[0]));
              ++spelling)
         {
+            // noreturn, in any of its spellings
             if (d_internal_directive_is(_build,
                                         at,
                                         SPELLINGS[spelling]))
@@ -3498,6 +3559,7 @@ d_internal_fn_special(
     {
         const int before = _build->tokens[name - 1u].kind;
 
+        // ~name is a destructor
         if (before == D_TOKEN_TILDE)
         {
             return true;
@@ -3585,6 +3647,7 @@ d_internal_void_outside_angles(
     {
         const int kind = _build->tokens[at].kind;
 
+        // only the declaration's own tokens
         if (_build->groups.parent[at] != item->scope)
         {
             continue;
@@ -3596,6 +3659,7 @@ d_internal_void_outside_angles(
                                               : 0;
         open  = (open < 0) ? 0 : open;
 
+        // void outside template angles
         if ( (kind == D_TOKEN_KW_VOID) &&
              (open == 0) )
         {
@@ -3783,6 +3847,7 @@ d_internal_decl_attributes(
     {
         const char* form = "object";
 
+        // a pointer to a function
         if ((item->flags & D_SYNTAX_ITEM_FLAG_FN_POINTER) != 0u)
         {
             form = "function-pointer";
@@ -3812,6 +3877,7 @@ d_internal_decl_attributes(
         return;
     }
 
+    // each presence flag becomes an attribute
     for (size_t at = 0u; at < (sizeof(presence) / sizeof(presence[0])); ++at)
     {
         if ((item->flags & presence[at].flag) != 0u)
@@ -4287,6 +4353,7 @@ d_internal_lex_all(
 
         _build->tokens = grown;
 
+        // the lexer has given its last token
         if (!d_lex_next(_build->lexer,
                         &_build->tokens[_build->count]))
         {
@@ -4502,6 +4569,7 @@ d_token_node_build(
                           D_DSS_NO_INDEX,
                           "file");
 
+        // no root, no tree
         if (root == D_DSS_NO_INDEX)
         {
             d_internal_release(&build);
@@ -4509,6 +4577,7 @@ d_token_node_build(
             return D_DSS_NO_INDEX;
         }
 
+        // the file's name, when it has one
         if (source->name)
         {
             (void)d_node_set_attribute(_tree,
@@ -4560,6 +4629,7 @@ d_token_node_build(
                                                           at,
                                                           root);
 
+        // a directive becomes a node of its own
         if (d_syntax_is_directive_start(token))
         {
             build.node_of[at] = d_internal_emit_directive(&build,

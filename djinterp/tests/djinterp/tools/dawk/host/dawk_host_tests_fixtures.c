@@ -93,6 +93,7 @@ d_tests_dawk_open(
                                 strlen(_source),
                                 "test");
 
+    // a program that does not compile
     if (_run->program == NULL)
     {
         return false;
@@ -100,6 +101,7 @@ d_tests_dawk_open(
 
     _run->interp = d_awk_interp_new(_run->program);
 
+    // no interpreter for it
     if (_run->interp == NULL)
     {
         d_tests_dawk_close(_run);

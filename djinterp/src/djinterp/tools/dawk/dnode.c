@@ -68,6 +68,7 @@ d_internal_node_hash(
 {
     uint32_t hash = 2166136261u;
 
+    // FNV-1a, octet by octet
     for (size_t at = 0; at < _length; ++at)
     {
         hash ^= (unsigned char)_text[at];
@@ -96,11 +97,13 @@ d_internal_node_rehash(
 
     uint32_t* const buckets = malloc(grown * sizeof(uint32_t));
 
+    // no room for the larger table
     if (!buckets)
     {
         return false;
     }
 
+    // every bucket empty
     for (size_t at = 0; at < grown; ++at)
     {
         buckets[at] = D_DSS_NO_INDEX;
@@ -111,6 +114,7 @@ d_internal_node_rehash(
     _tree->buckets     = buckets;
     _tree->bucket_mask = grown - 1u;
 
+    // then every text put back where it now hashes
     for (uint32_t id = 0; id < (uint32_t)_tree->id_count; ++id)
     {
         const char* const text = _tree->text + _tree->offsets[id];
@@ -119,6 +123,7 @@ d_internal_node_rehash(
                                            strlen(text))
                     & _tree->bucket_mask;
 
+        // the next free bucket
         while (_tree->buckets[slot] != D_DSS_NO_INDEX)
         {
             slot = (slot + 1u) & _tree->bucket_mask;
@@ -141,12 +146,14 @@ d_node_intern(
     size_t               _length
 )
 {
+    // no tree, or no text
     if ( (!_tree) ||
          (!_text) )
     {
         return D_DSS_NO_INDEX;
     }
 
+    // the table is made on the first text
     if ( (_tree->bucket_mask == 0)        &&
          (!d_internal_node_rehash(_tree)) )
     {
@@ -165,11 +172,13 @@ d_node_intern(
     size_t slot = d_internal_node_hash(_text,
                                        _length) & _tree->bucket_mask;
 
+    // the text's bucket, or the first free one
     while (_tree->buckets[slot] != D_DSS_NO_INDEX)
     {
         const uint32_t    id    = _tree->buckets[slot];
         const char* const found = _tree->text + _tree->offsets[id];
 
+        // already interned: its id
         if ( (strlen(found) == _length) &&
              (memcmp(found,
                      _text,
@@ -186,6 +195,7 @@ d_node_intern(
         size_t grown = (_tree->text_capacity == 0) ? 2048u
                                                    : _tree->text_capacity;
 
+        // the text buffer doubles until the text fits
         while (grown < (_tree->text_used + _length + 1u))
         {
             grown *= 2u;
@@ -248,6 +258,7 @@ d_node_tree_new(void)
 {
     struct dj_text_intern* const symbols = d_text_intern_new();
 
+    // no symbol table, no tree
     if (!symbols)
     {
         return NULL;
@@ -284,6 +295,7 @@ d_node_tree_new_shared(
     struct dj_node_tree* const tree = calloc(1u,
                                              sizeof(struct dj_node_tree));
 
+    // a tree that shares symbols does not own them
     if (tree)
     {
         tree->symbols      = _symbols;
@@ -310,6 +322,7 @@ d_node_tree_free(
         free(_tree->offsets);
         free(_tree->buckets);
 
+        // symbols only when the tree owns them
         if (_tree->owns_symbols)
         {
             d_text_intern_free(_tree->symbols);
@@ -339,6 +352,7 @@ d_node_tree_clear(
         _tree->text_used       = 0;
         _tree->id_count        = 0;
 
+        // every bucket empty again
         for (size_t at = 0; ( (_tree->buckets)           &&
                               (at <= _tree->bucket_mask) );
              ++at)
@@ -362,12 +376,14 @@ d_node_add(
     const char*          _type
 )
 {
+    // no tree, or no type
     if ( (!_tree) ||
          (!_type) )
     {
         return D_DSS_NO_INDEX;
     }
 
+    // a full node array grows first
     if (_tree->node_count == _tree->node_capacity)
     {
         const size_t grown = (_tree->node_capacity == 0)
@@ -417,6 +433,7 @@ d_node_add(
     {
         struct dj_node* const parent = &_tree->nodes[_parent];
 
+        // the parent's first child, or the last one's next sibling
         if (parent->first_child == D_DSS_NO_INDEX)
         {
             parent->first_child   = at;
@@ -460,6 +477,7 @@ d_node_set_attribute(
         return false;
     }
 
+    // a full attribute array grows first
     if (_tree->attribute_count == _tree->attribute_capacity)
     {
         const size_t grown = (_tree->attribute_capacity == 0)
@@ -493,6 +511,7 @@ d_node_set_attribute(
     attribute->number  = 0.0;
     attribute->numeric = false;
 
+    // a value that reads whole as a number is numeric too
     if (_value)
     {
         char* end = NULL;
@@ -518,6 +537,7 @@ d_node_set_attribute(
     if ( (node->attribute_count > 0) &&
          ((node->first_attribute + node->attribute_count) != at) )
     {
+        // a node's attributes must be contiguous: moved to the end with room
         if ((_tree->attribute_count + node->attribute_count + 1u)
             > _tree->attribute_capacity)
         {
@@ -706,6 +726,7 @@ d_node_find_text(
     const char*                _text
 )
 {
+    // no tree, no text, or no table yet
     if ( (!_tree)                  ||
          (!_text)                  ||
          (_tree->bucket_mask == 0) )

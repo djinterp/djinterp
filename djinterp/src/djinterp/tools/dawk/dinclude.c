@@ -50,6 +50,7 @@ d_internal_cell(
                                      _row,
                                      _type);
 
+    // no cell made
     if (cell == D_DSS_NO_INDEX)
     {
         return;
@@ -94,6 +95,7 @@ d_internal_row(
 {
     size_t at = strlen("#include");
 
+    // blanks before the header's name aside
     while ( (at < _length)          &&
             ( (_line[at] == ' ')  ||
               (_line[at] == '\t') ) )
@@ -101,6 +103,7 @@ d_internal_row(
         ++at;
     }
 
+    // a header name opens with < or "
     if ( (at >= _length)        ||
          ( (_line[at] != '<') &&
            (_line[at] != '"') ) )
@@ -118,6 +121,7 @@ d_internal_row(
         ++end;
     }
 
+    // and closes
     if (end >= _length)
     {
         return false;
@@ -127,6 +131,7 @@ d_internal_row(
 
     size_t rest = directive_width;
 
+    // blanks after it aside
     while ( (rest < _length)          &&
             ( (_line[rest] == ' ')  ||
               (_line[rest] == '\t') ) )
@@ -157,6 +162,7 @@ d_internal_row(
                     directive_width,
                     _line_number);
 
+    // the summary comment, its blanks at the end aside
     if (has_summary)
     {
         size_t summary_end = _length;
@@ -216,6 +222,7 @@ d_include_build(
     FILE* const handle = fopen(_path,
                                "rb");
 
+    // a file that will not open has no includes
     if (!handle)
     {
         return D_DSS_NO_INDEX;
@@ -227,6 +234,7 @@ d_include_build(
     uint32_t group                     = D_DSS_NO_INDEX;
     uint32_t groups                    = 0;
 
+    // line by line
     while (fgets(buffer,
                  (int)sizeof(buffer),
                  handle))
@@ -244,6 +252,7 @@ d_include_build(
             // `// std` - ends the group but continues the block
             group = D_DSS_NO_INDEX;
 
+            // a comment inside a run of includes is part of it
             if ((block != D_DSS_NO_INDEX) &&
                 (strncmp(buffer,
                          "//",
@@ -256,6 +265,7 @@ d_include_build(
             continue;
         }
 
+        // the first include opens the block
         if (block == D_DSS_NO_INDEX)
         {
             block = d_node_add(_tree,

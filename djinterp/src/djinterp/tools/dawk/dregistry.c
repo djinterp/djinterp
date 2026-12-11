@@ -45,6 +45,7 @@ d_internal_ancestor_attribute(
     const uint32_t wanted = d_node_find_id(_tree,
                                            _name);
 
+    // a name the tree never interned is on no node
     if (wanted == D_DSS_NO_INDEX)
     {
         return NULL;
@@ -52,6 +53,7 @@ d_internal_ancestor_attribute(
 
     uint32_t at = _node_index;
 
+    // up from the node to the root
     while (at != D_DSS_NO_INDEX)
     {
         const struct dj_node* const node = d_node_at(_tree,
@@ -68,6 +70,7 @@ d_internal_ancestor_attribute(
                 d_node_attribute_at(_tree,
                                     node->first_attribute + which);
 
+            // the nearest node that carries it
             if ( (attribute)                 &&
                  (attribute->name == wanted) )
             {
@@ -101,6 +104,7 @@ d_registry_derive(
 {
     const struct dj_dss_value* function = NULL;
 
+    // the declaration's function
     for (uint32_t at = 0; at < _declaration->value_count; ++at)
     {
         const struct dj_dss_value* const value =
@@ -115,6 +119,7 @@ d_registry_derive(
         }
     }
 
+    // no function, nothing to derive
     if (!function)
     {
         return false;
@@ -123,6 +128,7 @@ d_registry_derive(
     const char* const name = d_dss_text(_sheet,
                                         function->text);
 
+    // top-level-dir: the directory the file sits under
     if (strcmp(name,
                "top-level-dir") == 0)
     {
@@ -144,6 +150,7 @@ d_registry_derive(
         return true;
     }
 
+    // file-name: the file's own name
     if (strcmp(name,
                "file-name") == 0)
     {
@@ -165,6 +172,7 @@ d_registry_derive(
         return true;
     }
 
+    // repo-path: the path from the repository's root
     if (strcmp(name,
                "repo-path") == 0)
     {
@@ -203,6 +211,7 @@ d_registry_number(
     const struct dj_dss_declaration* _declaration
 )
 {
+    // the first number among the values
     for (uint32_t at = 0; at < _declaration->value_count; ++at)
     {
         const struct dj_dss_value* const value =
@@ -243,6 +252,7 @@ d_registry_evaluate(
 
     *_out_evaluated = true;
 
+    // no node, nothing to evaluate
     if (!node)
     {
         return false;
@@ -345,6 +355,7 @@ d_registry_repair(
     struct dj_node* const node = d_node_at(_tree,
                                            _node_index);
 
+    // no node, nothing to repair
     if (!node)
     {
         return false;
@@ -363,6 +374,7 @@ d_registry_repair(
                           : 0u;
         const size_t run  = node->width;
 
+        // the run to replace must be where it was
         if ( (run == 0)                          ||
              ((head + run) > strlen(_line_text)) )
         {
@@ -371,6 +383,7 @@ d_registry_repair(
 
         const size_t tail = strlen(_line_text) - (head + run);
 
+        // the repaired line must fit
         if ((head + strlen(_derived) + tail + 1u) > _out_size)
         {
             return false;
@@ -410,6 +423,7 @@ d_registry_repair(
 
         size_t at = 0;
 
+        // an opening rule starts with its slash, a closing one ends with it
         if (opening)
         {
             _out[at] = '/';
@@ -453,6 +467,7 @@ d_registry_repair(
         // the text before the run must itself end before the new start
         size_t prefix = head;
 
+        // the blanks before the run aside
         while ( (prefix > 0)                     &&
                 (_line_text[prefix - 1u] == ' ') )
         {

@@ -57,6 +57,7 @@ d_internal_field(
                                       _banner,
                                       "field");
 
+    // no field node made
     if (field == D_DSS_NO_INDEX)
     {
         return D_DSS_NO_INDEX;
@@ -79,6 +80,7 @@ d_internal_field(
                                       field,
                                       "value");
 
+    // a field with no value
     if (value == D_DSS_NO_INDEX)
     {
         return field;
@@ -86,6 +88,7 @@ d_internal_field(
 
     size_t end = _length;
 
+    // the value's blanks at the end aside
     while ( (end > _value_start)     &&
             (_line[end - 1u] == ' ') )
     {
@@ -130,9 +133,11 @@ d_internal_find_label(
 {
     const char* scan = _line;
 
+    // each place the label appears
     while ((scan = strstr(scan,
                           _label)) != NULL)
     {
+        // the label as a word of its own, not inside another
         if ( (scan == _line)    ||
              (scan[-1] == ' ')  ||
              (scan[-1] == '\t') )
@@ -171,6 +176,7 @@ d_internal_label(
     uint32_t             _line_number
 )
 {
+    // no field, no label
     if (_field == D_DSS_NO_INDEX)
     {
         return;
@@ -279,12 +285,14 @@ d_internal_repository_part(
     {
         size_t start = end;
 
+        // back to the directory's start
         while ( (start > 0u)               &&
                 (_root[start - 1u] != '/') )
         {
             --start;
         }
 
+        // inc, src, tests and build mark where the repository's part starts
         for (size_t which = 0u; which < count; ++which)
         {
             if ( ((end - start) == strlen(tops[which])) &&
@@ -302,6 +310,7 @@ d_internal_repository_part(
     // none of them: the last two directories
     while (base > 0u)
     {
+        // the second slash from the end
         if ( (_root[base - 1u] == '/') &&
              (++seen == 2u) )
         {
@@ -333,6 +342,7 @@ d_banner_file(
                                      D_DSS_NO_INDEX,
                                      "file");
 
+    // no file node made
     if (file == D_DSS_NO_INDEX)
     {
         return D_DSS_NO_INDEX;
@@ -340,6 +350,7 @@ d_banner_file(
 
     size_t root_length = strlen(_root);
 
+    // the root's trailing slashes aside
     while ( (root_length > 0)                &&
             (_root[root_length - 1u] == '/') )
     {
@@ -348,6 +359,7 @@ d_banner_file(
 
     const char* relative = _path;
 
+    // a path under the root is read from there
     if ((strncmp(_path,
                  _root,
                  root_length) == 0) &&
@@ -369,6 +381,7 @@ d_banner_file(
     size_t       split = base;
     unsigned     seen  = 0u;
 
+    // two directories below where the repository's part starts
     while (split < root_length)
     {
         if ( (_root[split] == '/') &&
@@ -385,6 +398,7 @@ d_banner_file(
     const size_t lower                    = (split < root_length) ? (root_length - split - 1u)
                                                : 0u;
 
+    // what the root reaches below those two joins the path
     if ( (lower > 0u)                                      &&
          ((lower + strlen(relative) + 2u) < sizeof(below)) )
     {
@@ -509,6 +523,7 @@ d_banner_build(
     FILE* const handle = fopen(_path,
                                "rb");
 
+    // a file that will not open has no banner
     if (!handle)
     {
         return D_DSS_NO_INDEX;
@@ -516,6 +531,7 @@ d_banner_build(
 
     char buffer[D_BANNER_LINE_MAX] = {0};
 
+    // an empty file has none
     if (!fgets(buffer,
                (int)sizeof(buffer),
                handle))
@@ -579,6 +595,7 @@ d_banner_build(
 
     uint32_t line_number = 1;
 
+    // line by line, until the banner closes
     while (fgets(buffer,
                  (int)sizeof(buffer),
                  handle))
@@ -599,6 +616,7 @@ d_banner_build(
                       : ( (length >= 2u)               &&
                           (buffer[length - 1u] == '/') );
 
+        // a closing rule is all stars
         for (size_t at = (hashed) ? 1u : 0u;
              ( (is_close)                                   &&
                (at < ( (hashed) ? length : (length - 1u) )) );
@@ -740,6 +758,7 @@ d_banner_build(
 
         bool handled = false;
 
+        // the four fields a banner names by prefix
         for (size_t which = 0; which < 4u; ++which)
         {
             // the table's prefixes are C's; the form's own lead replaces `*`
@@ -753,6 +772,7 @@ d_banner_build(
 
             const size_t prefix_length = strlen(prefix);
 
+            // not this field
             if (strncmp(buffer,
                         prefix,
                         prefix_length) != 0)
@@ -894,6 +914,7 @@ d_banner_build(
         "path", "link", "author", "created", "revised"
     };
 
+    // every mandatory field, present or noted absent
     for (size_t which = 0; which < 5u; ++which)
     {
         bool seen = false;
@@ -936,6 +957,7 @@ d_banner_build(
             }
         }
 
+        // present
         if (seen)
         {
             continue;
@@ -945,6 +967,7 @@ d_banner_build(
                                            banner,
                                            "field");
 
+        // an absent one becomes a node, so a rule can see it
         if (absent != D_DSS_NO_INDEX)
         {
             (void)d_node_set_attribute(_tree,

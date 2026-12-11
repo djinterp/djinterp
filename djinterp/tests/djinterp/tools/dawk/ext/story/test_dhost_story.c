@@ -822,6 +822,7 @@ d_tests_frames(
     size_t               _count
 )
 {
+    // each frame filled with its own byte
     for (size_t at = 0; at < _count; ++at)
     {
         memset(&_out[at * _size],
@@ -876,6 +877,7 @@ d_tests_little(
     size_t         _size
 )
 {
+    // little-endian, byte by byte
     for (size_t k = 0; k < _size; ++k)
     {
         _out[k] = (unsigned char)((_value >> (8u * k)) & 255u);
@@ -1290,6 +1292,7 @@ d_tests_say(
 
     va_end(args);
 
+    // a line that does not fit spoils the text
     if ( (wrote < 0) ||
          ((size_t)wrote >= (_text->size - _text->used)) )
     {
@@ -1707,6 +1710,7 @@ d_tests_make_course(
                     g,
                     scene);
 
+        // the scene's slides
         for (size_t at = 0; at < D_TESTS_SLIDE_COUNT; ++at)
         {
             if (SLIDES[at].scene == scene)

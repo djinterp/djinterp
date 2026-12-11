@@ -106,6 +106,7 @@ d_internal_vector_push(
     const void*                _record
 )
 {
+    // a full vector grows first
     if (_vector->count == _vector->capacity)
     {
         const size_t grown = (_vector->capacity == 0)
@@ -155,6 +156,7 @@ d_internal_hash(
 {
     uint32_t hash = 2166136261u;
 
+    // FNV-1a, octet by octet
     for (size_t at = 0; at < _length; ++at)
     {
         hash ^= (unsigned char)_text[at];
@@ -181,6 +183,7 @@ d_internal_intern_text(
     uint32_t                         _id
 )
 {
+    // an id the table never gave reads as empty
     if ( (!_table->offsets)     ||
          (_id >= _table->count) )
     {
@@ -210,11 +213,13 @@ d_internal_intern_grow(
 
     uint32_t* const buckets = malloc(grown * sizeof(uint32_t));
 
+    // no room for the larger table
     if (!buckets)
     {
         return false;
     }
 
+    // every bucket empty
     for (size_t at = 0; at < grown; ++at)
     {
         buckets[at] = D_DSS_NO_INDEX;
@@ -225,6 +230,7 @@ d_internal_intern_grow(
     _table->buckets     = buckets;
     _table->bucket_mask = grown - 1u;
 
+    // then every text put back where it now hashes
     for (uint32_t id = 0; id < (uint32_t)_table->count; ++id)
     {
         const char* const text = _table->text + _table->offsets[id];
@@ -232,6 +238,7 @@ d_internal_intern_grow(
                                                  strlen(text))
                                  & _table->bucket_mask;
 
+        // the next free bucket
         while (_table->buckets[slot] != D_DSS_NO_INDEX)
         {
             slot = (slot + 1u) & _table->bucket_mask;
@@ -272,6 +279,7 @@ d_internal_intern_add(
     // two thirds full is where open addressing starts to cluster
     if (((_table->count + 1u) * 3u) > ((_table->bucket_mask + 1u) * 2u))
     {
+        // a table that cannot grow takes nothing more
         if (!d_internal_intern_grow(_table))
         {
             return D_DSS_NO_INDEX;
@@ -281,11 +289,13 @@ d_internal_intern_add(
     size_t slot = d_internal_hash(_text,
                                   _length) & _table->bucket_mask;
 
+    // the text's bucket, or the first free one
     while (_table->buckets[slot] != D_DSS_NO_INDEX)
     {
         const uint32_t    id    = _table->buckets[slot];
         const char* const found = _table->text + _table->offsets[id];
 
+        // already interned: its id
         if ( (strlen(found) == _length) &&
              (memcmp(found,
                      _text,
@@ -302,6 +312,7 @@ d_internal_intern_add(
         size_t grown = (_table->text_capacity == 0) ? 4096u
                                                     : _table->text_capacity;
 
+        // the text buffer doubles until the text fits
         while (grown < (_table->text_used + _length + 1u))
         {
             grown *= 2u;
@@ -310,6 +321,7 @@ d_internal_intern_add(
         char* const text = realloc(_table->text,
                                    grown);
 
+        // no room for it
         if (!text)
         {
             return D_DSS_NO_INDEX;
@@ -393,10 +405,12 @@ d_internal_fail(
     const char*                _message
 )
 {
+    // the first failure is the one reported
     if (!_parser->failed)
     {
         _parser->failed = true;
 
+        // with its line and column, where asked
         if (_parser->error)
         {
             _parser->error->line    = _parser->line;
@@ -463,6 +477,7 @@ d_internal_skip(
     struct dj_internal_parser* _parser
 )
 {
+    // blanks and comments, to the next token
     while (_parser->at < _parser->length)
     {
         const char c = _parser->text[_parser->at];
@@ -482,6 +497,7 @@ d_internal_skip(
         else if ( (c == '#')                              &&
                   (_parser->dialect == D_DSS_DIALECT_DSS) )
         {
+            // DSS comments run to the line's end
             while ( (_parser->at < _parser->length) &&
                     (_parser->text[_parser->at] != '\n') )
             {
@@ -500,6 +516,7 @@ d_internal_skip(
                     ( (_parser->text[_parser->at] != '*') ||
                       (_parser->text[_parser->at + 1u] != '/') ) )
             {
+                // lines are still counted inside a comment
                 if (_parser->text[_parser->at] == '\n')
                 {
                     ++_parser->line;
@@ -534,6 +551,7 @@ d_internal_peek(
     const struct dj_internal_parser* _parser
 )
 {
+    // past the end reads as NUL
     if (_parser->at >= _parser->length)
     {
         return '\0';
@@ -558,11 +576,13 @@ d_internal_eat(
 {
     const size_t length = strlen(_literal);
 
+    // too few characters left
     if ((_parser->at + length) > _parser->length)
     {
         return false;
     }
 
+    // not the literal
     if (memcmp(_parser->text + _parser->at,
                _literal,
                length) != 0)
@@ -588,6 +608,7 @@ d_internal_name(
     struct dj_internal_parser* _parser
 )
 {
+    // no name starts here
     if (!d_internal_is_name_start(d_internal_peek(_parser)))
     {
         return D_DSS_NO_INDEX;
@@ -597,6 +618,7 @@ d_internal_name(
 
     ++_parser->at;
 
+    // the name's characters
     while (_parser->at < _parser->length)
     {
         const char c = _parser->text[_parser->at];
@@ -637,6 +659,7 @@ d_internal_string(
     struct dj_internal_parser* _parser
 )
 {
+    // no string starts here
     if (d_internal_peek(_parser) != '"')
     {
         return D_DSS_NO_INDEX;
@@ -650,10 +673,12 @@ d_internal_string(
     size_t used     = 0;
     size_t capacity = 0;
 
+    // to the closing quote
     while (_parser->at < _parser->length)
     {
         char c = _parser->text[_parser->at];
 
+        // the closing quote ends it
         if (c == '"')
         {
             ++_parser->at;
@@ -668,10 +693,12 @@ d_internal_string(
             return id;
         }
 
+        // a backslash takes the character after it as it is
         if (c == '\\')
         {
             ++_parser->at;
 
+            // a backslash at the very end has nothing to take
             if (_parser->at >= _parser->length)
             {
                 break;
@@ -680,6 +707,7 @@ d_internal_string(
             c = _parser->text[_parser->at];
         }
 
+        // a full body grows first
         if (used == capacity)
         {
             const size_t grown = (capacity == 0) ? 32u : (capacity * 2u);
@@ -768,6 +796,7 @@ d_internal_number(
 
     double scale = 1.0;
 
+    // a suffix scales the number: k, M, G
     switch (d_internal_peek(_parser))
     {
         case 'k': case 'K': scale = 1024.0;                      break;
@@ -781,6 +810,7 @@ d_internal_number(
     {
         const size_t next = _parser->at + 1u;
 
+        // a suffix only where no name goes on after it
         if ( (next >= _parser->length) ||
              (!d_internal_is_name_char(_parser->text[next])) )
         {
@@ -821,6 +851,7 @@ d_internal_attribute(
 
     const uint32_t name = d_internal_name(_parser);
 
+    // an attribute selector names its attribute
     if (name == D_DSS_NO_INDEX)
     {
         return d_internal_fail(_parser,
@@ -834,6 +865,7 @@ d_internal_attribute(
 
     d_internal_skip(_parser);
 
+    // [name] alone: the attribute is there
     if (d_internal_eat(_parser,
                        "]"))
     {
@@ -863,6 +895,7 @@ d_internal_attribute(
 
     bool matched = false;
 
+    // the operators, longest first
     for (size_t which = 0;
          which < (sizeof(operators) / sizeof(operators[0]));
          ++which)
@@ -876,6 +909,7 @@ d_internal_attribute(
                                            "=")
                                     == 0) );
 
+            // CSS has only its own operators
             if ( (_parser->dialect == D_DSS_DIALECT_CSS) &&
                  (!css_has) )
             {
@@ -889,6 +923,7 @@ d_internal_attribute(
         }
     }
 
+    // no operator known
     if (!matched)
     {
         return d_internal_fail(_parser,
@@ -899,6 +934,7 @@ d_internal_attribute(
 
     const char lead = d_internal_peek(_parser);
 
+    // the value: a string, a number or a name
     if (lead == '"')
     {
         _out_simple->value = d_internal_string(_parser);
@@ -935,6 +971,7 @@ d_internal_attribute(
 
     d_internal_skip(_parser);
 
+    // the selector ends at ]
     if (!d_internal_eat(_parser,
                         "]"))
     {
@@ -1020,6 +1057,7 @@ d_internal_nth(
 
     d_internal_skip(_parser);
 
+    // odd: 2n+1
     if (d_internal_eat(_parser,
                        "odd"))
     {
@@ -1029,6 +1067,7 @@ d_internal_nth(
         return true;
     }
 
+    // even: 2n
     if (d_internal_eat(_parser,
                        "even"))
     {
@@ -1087,6 +1126,7 @@ d_internal_nth(
 
         const char op = d_internal_peek(_parser);
 
+        // the sign before b
         if ( (op == '+') ||
              (op == '-') )
         {
@@ -1106,6 +1146,7 @@ d_internal_nth(
                 ++_parser->at;
             }
 
+            // a sign with no number after it
             if (!digits)
             {
                 return d_internal_fail(_parser,
@@ -1147,6 +1188,7 @@ d_internal_pseudo_arguments(
 
     ++_parser->at;
 
+    // :not, :is and :has take selectors
     if ( (strcmp(name,
                  "not") == 0) ||
          (strcmp(name,
@@ -1182,6 +1224,7 @@ d_internal_pseudo_arguments(
 
     d_internal_skip(_parser);
 
+    // the arguments end at )
     if (!d_internal_eat(_parser,
                         ")"))
     {
@@ -1218,6 +1261,7 @@ d_internal_compound(
     struct dj_dss_compound compound                          = {0};
     uint32_t               count                             = 0;
 
+    // simple selector by simple selector
     while (!_parser->failed)
     {
         struct dj_dss_simple simple = {0};
@@ -1232,6 +1276,7 @@ d_internal_compound(
 
         const char lead = d_internal_peek(_parser);
 
+        // * matches any node
         if (lead == '*')
         {
             ++_parser->at;
@@ -1298,6 +1343,7 @@ d_internal_compound(
             break;
         }
 
+        // a compound with too many parts
         if (count == (uint32_t)D_INTERNAL_COMPOUND_MAX)
         {
             return d_internal_fail(_parser,
@@ -1308,6 +1354,7 @@ d_internal_compound(
         ++count;
     }
 
+    // a compound with none
     if (count == 0)
     {
         return d_internal_fail(_parser,
@@ -1317,6 +1364,7 @@ d_internal_compound(
     compound.first_simple = (uint32_t)_parser->sheet->simples.count;
     compound.simple_count = count;
 
+    // the parts into the sheet, in order
     for (uint32_t at = 0; at < count; ++at)
     {
         if (d_internal_vector_push(&_parser->sheet->simples,
@@ -1365,12 +1413,14 @@ d_internal_selector(
 
     d_internal_skip(_parser);
 
+    // a selector starts with a compound
     if (!d_internal_compound(_parser,
                              &selector.head))
     {
         return false;
     }
 
+    // then combinators and compounds, while there are any
     while (!_parser->failed)
     {
         const size_t   mark      = _parser->at;
@@ -1382,6 +1432,7 @@ d_internal_selector(
 
         step.combinator = D_DSS_COMBINATOR_DESCENDANT;
 
+        // > is a child; the others a sibling or a descendant
         if (d_internal_eat(_parser,
                            ">"))
         {
@@ -1493,6 +1544,7 @@ d_internal_selector_list(
     uint8_t  leading[D_INTERNAL_LIST_MAX] = {0};
     uint32_t count                        = 0;
 
+    // selector by selector
     while (!_parser->failed)
     {
         uint8_t combinator = D_DSS_COMBINATOR_DESCENDANT;
@@ -1530,6 +1582,7 @@ d_internal_selector_list(
 
         d_internal_skip(_parser);
 
+        // the list ends without a comma
         if (!d_internal_eat(_parser,
                             ","))
         {
@@ -1540,6 +1593,7 @@ d_internal_selector_list(
     *_out_first = (uint32_t)_parser->sheet->selectors.count;
     *_out_count = count;
 
+    // the selectors into the sheet, in order
     for (uint32_t at = 0; at < count; ++at)
     {
         struct dj_dss_selector copy =
@@ -1600,6 +1654,7 @@ d_internal_value(
 
     *_out_present = true;
 
+    // a value: a string, a number, a name, or a call
     if (lead == '"')
     {
         value.kind = D_DSS_VALUE_STRING;
@@ -1672,6 +1727,7 @@ d_internal_value(
 
             d_internal_skip(_parser);
 
+            // a call with no arguments
             if (d_internal_peek(_parser) == ')')
             {
                 ++_parser->at;
@@ -1689,6 +1745,7 @@ d_internal_value(
 
                 d_internal_skip(_parser);
 
+                // a call's arguments end at )
                 if (!d_internal_eat(_parser,
                                     ")"))
                 {
@@ -1738,12 +1795,14 @@ d_internal_value_list(
     uint32_t             count    = 0;
     uint32_t             capacity = 0;
 
+    // value by value, to the declaration's end
     while (!_parser->failed)
     {
         d_internal_skip(_parser);
 
         const char lead = d_internal_peek(_parser);
 
+        // the declaration ends
         if ( (lead == ';')  ||
              (lead == '}')  ||
              (lead == ')')  ||
@@ -1764,11 +1823,13 @@ d_internal_value_list(
             return false;
         }
 
+        // no more values
         if (!present)
         {
             break;
         }
 
+        // a full list grows first
         if (count == capacity)
         {
             const uint32_t grown = (capacity == 0) ? 8u : (capacity * 2u);
@@ -1793,6 +1854,7 @@ d_internal_value_list(
         ++count;
     }
 
+    // a declaration needs a value
     if (count == 0)
     {
         free(terms);
@@ -1855,6 +1917,7 @@ d_internal_declaration(
 
     const uint32_t property = d_internal_name(_parser);
 
+    // no property name: not a declaration, so nothing read
     if (property == D_DSS_NO_INDEX)
     {
         _parser->at   = mark;
@@ -1939,6 +2002,7 @@ d_internal_block(
     uint32_t*                  _out_count
 )
 {
+    // a block opens with {
     if (!d_internal_eat(_parser,
                         "{"))
     {
@@ -1949,16 +2013,19 @@ d_internal_block(
     *_out_first = (uint32_t)_parser->sheet->declarations.count;
     *_out_count = 0;
 
+    // declaration by declaration, to }
     while (!_parser->failed)
     {
         d_internal_skip(_parser);
 
+        // stray semicolons are allowed
         if (d_internal_eat(_parser,
                            ";"))
         {
             continue;
         }
 
+        // } closes the block
         if (d_internal_peek(_parser) == '}')
         {
             ++_parser->at;
@@ -1966,6 +2033,7 @@ d_internal_block(
             return true;
         }
 
+        // the sheet ended inside the block
         if (_parser->at >= _parser->length)
         {
             return d_internal_fail(_parser,
@@ -1980,6 +2048,7 @@ d_internal_block(
             return false;
         }
 
+        // something that is no declaration
         if (!present)
         {
             return d_internal_fail(_parser,
@@ -2019,6 +2088,7 @@ d_internal_at_rule(
 
     at_rule.name = d_internal_name(_parser);
 
+    // @ is followed by the rule's name
     if (at_rule.name == D_DSS_NO_INDEX)
     {
         return d_internal_fail(_parser,
@@ -2034,6 +2104,7 @@ d_internal_at_rule(
 
     const size_t prelude_start = _parser->at;
 
+    // the prelude runs to { or ;
     while ( (_parser->at < _parser->length) &&
             (_parser->text[_parser->at] != '{') &&
             (_parser->text[_parser->at] != ';') &&
@@ -2044,6 +2115,7 @@ d_internal_at_rule(
 
     size_t prelude_length = _parser->at - prelude_start;
 
+    // its blanks at the end aside
     while ( (prelude_length > 0) &&
             ((_parser->text[prelude_start + prelude_length - 1u] == ' ') ||
              (_parser->text[prelude_start + prelude_length - 1u] == '\t')) )
@@ -2060,6 +2132,7 @@ d_internal_at_rule(
 
     d_internal_skip(_parser);
 
+    // an at-rule with a block
     if (d_internal_peek(_parser) == '{')
     {
         at_rule.has_block = true;
@@ -2159,6 +2232,7 @@ d_internal_pseudo_kind(
         { "has",            D_DSS_PSEUDO_HAS            }
     };
 
+    // the pseudo-classes this version knows
     for (size_t at = 0u; at < (sizeof(known) / sizeof(known[0])); ++at)
     {
         if (strcmp(_name,
@@ -2198,6 +2272,7 @@ d_internal_specificity(
         d_dss_selector_at(_sheet,
                           _selector);
 
+    // no selector, or one nested too deep to follow
     if ( (!selector)    ||
          (_depth > 64u) )
     {
@@ -2207,6 +2282,7 @@ d_internal_specificity(
     uint32_t b = 0u;
     uint32_t c = 0u;
 
+    // the head compound, then each step's
     for (uint32_t part = 0u; part <= selector->step_count; ++part)
     {
         const uint32_t compound_index = (part == 0u)
@@ -2225,6 +2301,7 @@ d_internal_specificity(
                 d_dss_simple_at(_sheet,
                                 compound->first_simple + k);
 
+            // types and pseudo-elements count in the last place
             if ( (simple->kind == D_DSS_SIMPLE_TYPE) ||
                  (simple->kind == D_DSS_SIMPLE_PSEUDO_ELEMENT) )
             {
@@ -2329,6 +2406,7 @@ d_dss_bind(
         struct dj_dss_simple* const simple = (struct dj_dss_simple*)
             (_sheet->simples.data + (at * _sheet->simples.stride));
 
+        // named parts get their symbol
         if ( (simple->kind != D_DSS_SIMPLE_UNIVERSAL) &&
              (simple->name != D_DSS_NO_INDEX) )
         {
@@ -2339,6 +2417,7 @@ d_dss_bind(
                                                name,
                                                strlen(name));
 
+            // a name no symbol has
             if (simple->symbol == D_TEXT_INTERN_NONE)
             {
                 return false;
@@ -2456,10 +2535,12 @@ d_dss_parse_ex(
     parser.dialect    = _options ? _options->dialect
                                  : (uint8_t)D_DSS_DIALECT_DSS;
 
+    // rule by rule, to the end of the sheet
     while (!parser.failed)
     {
         d_internal_skip(&parser);
 
+        // the end: the sheet is finished
         if (parser.at >= parser.length)
         {
             d_internal_finish(sheet);
@@ -2467,6 +2548,7 @@ d_dss_parse_ex(
             return sheet;
         }
 
+        // @ starts an at-rule; anything else a style rule
         if (d_internal_eat(&parser,
                            "@"))
         {
@@ -2752,6 +2834,7 @@ d_dss_outranks(
         return (a != NULL);
     }
 
+    // a later layer outranks an earlier one
     if (a->layer != b->layer)
     {
         return (a->layer > b->layer);

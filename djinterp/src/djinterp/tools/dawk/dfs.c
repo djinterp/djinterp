@@ -116,6 +116,7 @@ d_fs_names_free(
     size_t _count
 )
 {
+    // no names, nothing to free
     if (_names)
     {
         for (size_t at = 0u; at < _count; ++at)
@@ -149,6 +150,7 @@ d_fs_kind_of(
 
     const DWORD attributes = GetFileAttributesA(_path);
 
+    // a path that is nothing
     if (attributes == INVALID_FILE_ATTRIBUTES)
     {
         return D_FS_KIND_NONE;
@@ -237,6 +239,7 @@ d_fs_names(
 
     free(pattern);
 
+    // an empty directory is no failure
     if (search == INVALID_HANDLE_VALUE)
     {
         return (GetLastError() == ERROR_FILE_NOT_FOUND);
@@ -295,6 +298,7 @@ d_fs_full_path(
                                           NULL,
                                           NULL);
 
+    // a path Windows cannot resolve
     if (needed == 0u)
     {
         return NULL;
@@ -313,6 +317,7 @@ d_fs_full_path(
                                            full,
                                            NULL);
 
+    // a path that changed size between the two calls
     if ( (written == 0u) ||
          (written >= needed) )
     {
@@ -336,6 +341,7 @@ d_fs_path_normalize(
 {
     if (_path)
     {
+        // backslashes become slashes
         for (char* at = _path; *at != '\0'; ++at)
         {
             if (*at == '\\')

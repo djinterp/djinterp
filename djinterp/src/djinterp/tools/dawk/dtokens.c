@@ -50,6 +50,7 @@ d_internal_tokens_slurp(
     FILE* const in = fopen(_path,
                            "rb");
 
+    // a file that will not open
     if (!in)
     {
         return NULL;
@@ -59,13 +60,16 @@ d_internal_tokens_slurp(
     size_t capacity = 4096u;
     char*  text     = malloc(capacity);
 
+    // chunk by chunk, to the end of the file
     while (text)
     {
+        // a full buffer grows first
         if (used == capacity)
         {
             char* const grown = realloc(text,
                                         capacity * 2u);
 
+            // no room to grow
             if (!grown)
             {
                 free(text);
@@ -85,6 +89,7 @@ d_internal_tokens_slurp(
 
         used += got;
 
+        // the end of the file
         if (got == 0u)
         {
             break;
@@ -117,6 +122,7 @@ d_tokens_read(
     _file->text = d_internal_tokens_slurp(_path,
                                           &_file->length);
 
+    // a file that cannot be read
     if (!_file->text)
     {
         if (_report)
@@ -145,8 +151,10 @@ d_tokens_read(
     size_t                             capacity = 0u;
     bool                               ok       = (lexer != NULL);
 
+    // token by token, to the end
     while (ok)
     {
+        // a full array grows first
         if (_file->count == capacity)
         {
             const size_t           more  = (capacity) ? capacity * 2u : 1024u;
@@ -165,6 +173,7 @@ d_tokens_read(
             capacity      = more;
         }
 
+        // the lexer has given its last token
         if (!d_lex_next(lexer,
                         &_file->tokens[_file->count]))
         {
@@ -176,6 +185,7 @@ d_tokens_read(
 
     d_lex_destroy(lexer);
 
+    // a failure is reported, when a report is wanted
     if ( (!ok)     &&
          (_report) )
     {
@@ -184,6 +194,7 @@ d_tokens_read(
                       _path);
     }
 
+    // a failure leaves nothing behind
     if (!ok)
     {
         d_tokens_free(_file);
@@ -201,6 +212,7 @@ d_tokens_free(
     struct dj_tokens_file* _file
 )
 {
+    // no file, nothing to free
     if (!_file)
     {
         return;
@@ -273,6 +285,7 @@ d_internal_tokens_literal(
     bool        _string
 )
 {
+    // the prefix names the literal's kind, as Clang does
     if (_text[0] == 'L')
     {
         return (_string) ? "wide_string_literal" : "wide_char_constant";
@@ -314,12 +327,14 @@ d_tokens_clang_name(
     const int         kind = _token->kind;
     const char* const text = _file->source.text + _token->span.offset;
 
+    // Clang's raw lexer calls identifiers and keywords alike raw_identifier
     if ( (kind == D_TOKEN_IDENTIFIER) ||
          (d_token_is_keyword(kind)) )
     {
         return "raw_identifier";
     }
 
+    // the other kinds, by Clang's names
     switch (kind)
     {
         case D_TOKEN_NUMBER:
@@ -341,12 +356,14 @@ d_tokens_clang_name(
 
     const char* const spelling = d_token_spelling(kind);
 
+    // an operator spelled in letters is an identifier to Clang
     if ( (d_token_is_punctuator(kind)) &&
          (isalpha((unsigned char)text[0])) )
     {
         return "raw_identifier";
     }
 
+    // the punctuator's spelling, in Clang's table
     for (size_t at = 0u;
          ( (spelling)                                        &&
            (at < (sizeof(D_INTERNAL_TOKENS_PUNCTUATORS) /
@@ -389,13 +406,16 @@ d_internal_tokens_text(
     const size_t      length = _token->span.length;
     size_t            used   = 0u;
 
+    // the token's text, its line splices taken out
     for (size_t at = 0u; ( (at < length)       &&
                            (used + 1u < _size) ); ++at)
     {
+        // a backslash before a line end is a splice
         if (text[at] == '\\')
         {
             size_t next = at + 1u;
 
+            // CR LF, as well as LF
             if ( (next < length)      &&
                  (text[next] == '\r') )
             {
@@ -443,6 +463,7 @@ d_internal_tokens_text_is(
     const size_t      length = _token->span.length;
     size_t            used   = 0u;
 
+    // the text against the spelling, splices aside
     for (size_t at = 0u; at < length; ++at)
     {
         if (text[at] == '\\')
@@ -464,6 +485,7 @@ d_internal_tokens_text_is(
             }
         }
 
+        // a character that differs, or a spelling too short
         if ( (used == _length)         ||
              (_text[used] != text[at]) )
         {
@@ -497,6 +519,7 @@ d_internal_tokens_same_text(
 {
     char* const clean = malloc((size_t)_b->span.length + 1u);
 
+    // a text with splices compares by its clean form
     if (!clean)
     {
         return false;
@@ -536,6 +559,7 @@ d_internal_tokens_byte_column(
 {
     size_t start = _token->span.offset;
 
+    // back to the line's start
     while ( (start > 0u) &&
             (_file->source.text[start - 1u] != '\n') )
     {
@@ -579,14 +603,17 @@ d_internal_columns_of(
 {
     const size_t offset = _token->span.offset;
 
+    // an offset before the scan reads from its line's start
     if (offset < _columns->scanned)
     {
         return d_internal_tokens_byte_column(_file,
                                              _token);
     }
 
+    // forward from where the scan stopped
     for (; _columns->scanned < offset; ++_columns->scanned)
     {
+        // a line end starts a new line
         if (_file->source.text[_columns->scanned] == '\n')
         {
             _columns->line_start = _columns->scanned + 1u;
@@ -619,6 +646,7 @@ d_tokens_dump(
 {
     struct dj_tokens_file file = {0};
 
+    // a file that cannot be lexed
     if (!d_tokens_read(&file,
                        _path,
                        _report))
@@ -628,6 +656,7 @@ d_tokens_dump(
 
     struct dj_internal_columns columns = { 0u, 0u };
 
+    // one line a token, as Clang dumps them
     for (size_t at = 0u; at < file.count; ++at)
     {
         const struct dj_token* const token = &file.tokens[at];
@@ -676,6 +705,7 @@ d_internal_clang_blank(
     const struct dj_internal_clang_token* _token
 )
 {
+    // Clang's "unknown" tokens only
     if ( (_token->name_length != 7u) ||
          (memcmp(_token->name,
                  "unknown",
@@ -684,6 +714,7 @@ d_internal_clang_blank(
         return false;
     }
 
+    // that are all spaces and splices
     for (size_t at = 0u; at < _token->spelling_length; ++at)
     {
         const char c = _token->spelling[at];
@@ -739,6 +770,7 @@ d_internal_clang_next(
                                       '>');
     const char*       number = finish;
 
+    // a line with no token left
     if (!finish)
     {
         return false;
@@ -756,6 +788,7 @@ d_internal_clang_next(
                                        10);
     --number;
 
+    // back to the column's colon
     while ( (number > loc)         &&
             (*(number - 1) != ':') )
     {
@@ -795,6 +828,7 @@ d_internal_clang_say(
     const struct dj_internal_clang_token* _clang
 )
 {
+    // ours, when there is one
     if (_token)
     {
         (void)fprintf(_report,
@@ -815,6 +849,7 @@ d_internal_clang_say(
                       _file->path);
     }
 
+    // and Clang's
     if (_clang)
     {
         (void)fprintf(_report,
@@ -854,6 +889,7 @@ d_internal_clang_lead(
     const size_t      length = _token->span.length;
     size_t            at     = 0u;
 
+    // splices before the token, which Clang counts in it
     while ( (at < length)      &&
             (text[at] == '\\') )
     {
@@ -865,6 +901,7 @@ d_internal_clang_lead(
             ++next;
         }
 
+        // a backslash with no line end after it is no splice
         if ( (next >= length)     ||
              (text[next] != '\n') )
         {
@@ -968,6 +1005,7 @@ d_internal_clang_compare(
 
     D_INTERNAL_CLANG_ADVANCE();
 
+    // ours, token by token, against Clang's
     for (; i < _file->count; ++i)
     {
         const struct dj_token* const token  = &_file->tokens[i];
@@ -975,6 +1013,7 @@ d_internal_clang_compare(
                                                                     _file,
                                                                     token);
 
+        // <header> is one token to us and several to Clang
         if ( (more) &&
              (token->kind == D_TOKEN_HEADER_NAME) &&
              (_file->source.text[token->span.offset] == '<') &&
@@ -993,6 +1032,7 @@ d_internal_clang_compare(
             continue;
         }
 
+        // a token Clang does not have, or has elsewhere
         if ( (!more) ||
              (!d_internal_clang_matches(_file,
                                         token,
@@ -1012,6 +1052,7 @@ d_internal_clang_compare(
 
     #undef D_INTERNAL_CLANG_ADVANCE
 
+    // Clang has tokens that ours did not
     if (more)
     {
         d_internal_clang_say(_report,
@@ -1043,6 +1084,7 @@ d_tokens_agree(
     char* const           dump = d_internal_tokens_slurp(_clang_dump,
                                                          &size);
 
+    // no Clang dump
     if (!dump)
     {
         (void)fprintf(_report,
@@ -1067,6 +1109,7 @@ d_tokens_agree(
 
     terminated[size] = '\0';
 
+    // a file we cannot lex
     if (!d_tokens_read(&file,
                        _path,
                        _report))
@@ -1131,6 +1174,7 @@ d_internal_sigs_push(
     int                      _space
 )
 {
+    // a full list grows first
     if (_sigs->count == _sigs->capacity)
     {
         const size_t more = (_sigs->capacity) ? _sigs->capacity * 2u : 256u;
@@ -1221,11 +1265,13 @@ d_internal_tokens_capitals(
     const char* const text    = _file->source.text + _token->span.offset;
     bool              capital = false;
 
+    // only identifiers
     if (_token->kind != D_TOKEN_IDENTIFIER)
     {
         return false;
     }
 
+    // and those with no lower-case letter
     for (size_t at = 0u; at < _token->span.length; ++at)
     {
         const unsigned char c = (unsigned char)text[at];
@@ -1256,6 +1302,7 @@ d_internal_tokens_code(
     size_t                       _at
 )
 {
+    // comments aside
     while ( (_at < _file->count) &&
             (_file->tokens[_at].kind == D_TOKEN_COMMENT) )
     {
@@ -1283,10 +1330,12 @@ d_internal_tokens_stringifies(
 {
     const uint32_t line = _file->tokens[_name].span.line;
 
+    // the rest of the directive
     for (size_t at = _name + 1u; at + 1u < _file->count; ++at)
     {
         const struct dj_token* const token = &_file->tokens[at];
 
+        // the directive ends at its line
         if ( (!(token->flags & D_TOKEN_FLAG_IN_DIRECTIVE)) ||
              ( (token->flags & D_TOKEN_FLAG_LINE_START) &&
                (token->span.line != line) &&
@@ -1296,6 +1345,7 @@ d_internal_tokens_stringifies(
             return false;
         }
 
+        // # before a parameter stringifies it
         if (d_internal_tokens_is(token,
                                  "#"))
         {
@@ -1331,6 +1381,7 @@ d_internal_tokens_stringifier(
 {
     const struct dj_token* const callee = &_file->tokens[_callee];
 
+    // assert and macros in capitals may stringify what they are given
     if ( (d_internal_tokens_word(_file,
                                  callee,
                                  "assert")) ||
@@ -1340,6 +1391,7 @@ d_internal_tokens_stringifier(
         return true;
     }
 
+    // or a macro this file defines
     for (size_t at = 0u; at < _file->count; ++at)
     {
         const struct dj_token* const token = &_file->tokens[at];
@@ -1394,6 +1446,7 @@ d_internal_tokens_space_define(
     const struct dj_token* const token = &_file->tokens[_at];
     const bool spaced = ((token->flags & D_TOKEN_FLAG_LEADING_SPACE) != 0u);
 
+    // #define's name: its space does not count
     if (_state->define_step == 1)
     {
         _state->define_step = 2;
@@ -1401,6 +1454,7 @@ d_internal_tokens_space_define(
         return -1;
     }
 
+    // after the name, a ( with no space opens a parameter list
     if (_state->define_step == 2)
     {
         _state->define_step = 3;
@@ -1421,6 +1475,7 @@ d_internal_tokens_space_define(
         return (spaced) ? 1 : 0;
     }
 
+    // inside the parameter list, spaces do not count
     if (_state->define_depth > 0)
     {
         _state->define_depth -= (d_internal_tokens_is(token,
@@ -1430,6 +1485,7 @@ d_internal_tokens_space_define(
         return -1;
     }
 
+    // nor before the body's first token
     if (_state->body_first)
     {
         _state->body_first = false;
@@ -1466,6 +1522,7 @@ d_internal_tokens_space_call(
     const bool                   outer    = (_state->call_depth == 1);
     int                          space    = (spaced) ? 1 : 0;
 
+    // spaces around a call's commas and parentheses do not count
     if ( (outer) &&
          ( (d_internal_tokens_is(previous,
                                  "(")) ||
@@ -1479,6 +1536,7 @@ d_internal_tokens_space_call(
         space = -1;
     }
 
+    // how deep in parentheses
     if (d_internal_tokens_is(token,
                              "("))
     {
@@ -1514,6 +1572,7 @@ d_internal_tokens_space(
     const struct dj_token* const token = &_file->tokens[_at];
     int                          space = -1;
 
+    // within a directive, spaces may count
     if (token->flags & D_TOKEN_FLAG_IN_DIRECTIVE)
     {
         if (_state->define_step > 0)
@@ -1575,6 +1634,7 @@ d_internal_tokens_sigs(
            0,
            sizeof(state));
 
+    // each token's signature: its spelling, and the space that counts
     for (size_t at = 0u; at < _file->count; ++at)
     {
         const struct dj_token* const token = &_file->tokens[at];
@@ -1585,12 +1645,14 @@ d_internal_tokens_sigs(
                              (d_internal_tokens_is(token,
                                                    "#")) );
 
+        // comments and the end make no signature
         if ( (token->kind == D_TOKEN_COMMENT) ||
              (token->kind == D_TOKEN_END) )
         {
             continue;
         }
 
+        // a directive's end is a signature too
         if ( (inside)                    &&
              ( (!directive) ||
                (opens) )                 &&
@@ -1602,6 +1664,7 @@ d_internal_tokens_sigs(
             return false;
         }
 
+        // a new directive starts its spacing afresh
         if (opens)
         {
             state.define_step  = 0;
@@ -1646,6 +1709,7 @@ d_internal_tokens_say_sig(
 {
     char buffer[256] = {0};
 
+    // the end of the file, where there is no token
     if (!_sig)
     {
         (void)fprintf(_report,
@@ -1692,12 +1756,14 @@ d_internal_tokens_sig_equal(
     const struct dj_internal_sig* _b
 )
 {
+    // both a directive's end, or neither, and the same space
     if ( (_a->directive_end != _b->directive_end) ||
          (_a->space != _b->space) )
     {
         return false;
     }
 
+    // two directive ends are the same
     if (_a->directive_end)
     {
         return true;
@@ -1741,6 +1807,7 @@ d_internal_tokens_same_files(
                                                              &b)) );
     size_t                  at   = 0u;
 
+    // signatures that cannot be made: not the same
     if (!same)
     {
         (void)fprintf(_report,
@@ -1748,6 +1815,7 @@ d_internal_tokens_same_files(
                       _after->path);
     }
 
+    // signature by signature, until two differ
     for (; ( (same)         &&
              (at < a.count) &&
              (at < b.count) ); ++at)
@@ -1758,6 +1826,7 @@ d_internal_tokens_same_files(
                                            &b.items[at]);
     }
 
+    // one file has more
     if ( (same)               &&
          (a.count != b.count) )
     {
@@ -1802,6 +1871,7 @@ d_tokens_same(
     struct dj_tokens_file before = {0};
     struct dj_tokens_file after  = {0};
 
+    // a file that cannot be lexed
     if (!d_tokens_read(&before,
                        _before,
                        _report))
@@ -1898,6 +1968,7 @@ d_internal_side_build(
     _side->first = calloc(n,
                           sizeof(bool));
 
+    // no room for the side's tables
     if ( (!_side->code)  ||
          (!_side->of)    ||
          (!_side->line)  ||
@@ -1921,6 +1992,7 @@ d_internal_side_build(
         reached          = (token->end_line > reached) ? token->end_line
                                                        : reached;
 
+        // code tokens get a number; comments do not
         if (token->kind != D_TOKEN_COMMENT)
         {
             _side->of[at]         = count;
@@ -2101,6 +2173,7 @@ d_internal_moved_close(
     char                      _kind
 )
 {
+    // a closer of the open bracket's kind closes it
     if ( (*_depth > 1u)                       &&
          (_stack[*_depth - 1u].kind == _kind) )
     {
@@ -2112,6 +2185,7 @@ d_internal_moved_close(
 
     _moved->frame[_c] = top->opener;
 
+    // within braces, or the file, a closer belongs to the statement
     if ( (top->kind == '{') ||
          (top->kind == 'f') )
     {
@@ -2157,9 +2231,11 @@ d_internal_moved_step(
 
     _moved->frame[_c] = top->opener;
 
+    // within braces, or the file, tokens form statements
     if ( (top->kind == '{') ||
          (top->kind == 'f') )
     {
+        // the statement's first token
         if (top->stmt == D_INTERNAL_MOVED_NONE)
         {
             top->stmt          = _c;
@@ -2173,6 +2249,7 @@ d_internal_moved_step(
         _moved->stmt[_c] = top->stmt;
         _moved->head[_c] = top->head;
 
+        // ; ends the statement
         if (d_internal_tokens_is(token,
                                  ";"))
         {
@@ -2190,8 +2267,10 @@ d_internal_moved_step(
         }
     }
 
+    // an opener deepens the stack
     if (opens)
     {
+        // no room left on the stack
         if (*_depth == _moved->count + 1u)
         {
             return false;
@@ -2269,6 +2348,7 @@ d_internal_moved_structure(
                                    c);
         const char closes = d_internal_moved_closes(token);
 
+        // directives are left alone
         if (d_internal_moved_directive(_moved,
                                        c))
         {
@@ -2451,6 +2531,7 @@ d_internal_moved_previous(
     size_t                          _c
 )
 {
+    // back past directives
     while (_c > 0u)
     {
         --_c;
@@ -2547,6 +2628,7 @@ d_internal_moved_expect(
             : d_internal_moved_opens(d_internal_moved_token(&_moved->after,
                                                             frame));
 
+    // a closer goes under its opener's line
     if ( (d_internal_moved_closes(token)) &&
          (_moved->opener[_c] != D_INTERNAL_MOVED_NONE) )
     {
@@ -2557,6 +2639,7 @@ d_internal_moved_expect(
         return true;
     }
 
+    // a { not first in its statement goes under its head
     if ( (d_internal_tokens_is(token,
                                "{"))                 &&
          (kind != '(')                               &&
@@ -2571,6 +2654,7 @@ d_internal_moved_expect(
         return true;
     }
 
+    // else, while and catch go under the } before them
     if ( (before)                              &&
          (d_internal_tokens_is(before,
                                "}"))           &&
@@ -2601,6 +2685,7 @@ d_internal_moved_expect(
         return true;
     }
 
+    // only a statement's first token has a place of its own
     if (_moved->stmt[_c] != _c)
     {
         return false;
@@ -2637,6 +2722,7 @@ d_internal_moved_given(
                                _c);
     struct dj_internal_expect    expect = { 0u, "" };
 
+    // a token not where it belongs
     if ( (d_internal_moved_expect(_moved,
                                   _c,
                                   &expect)) &&
@@ -2899,6 +2985,7 @@ d_internal_moved_siblings(
             ++g;
         }
 
+        // the first of its group is the anchor
         if (g == groups)
         {
             anchors[groups++] = c;
@@ -2913,6 +3000,7 @@ d_internal_moved_siblings(
             d_internal_moved_token(&_moved->after,
                                    anchors[g]);
 
+        // siblings start in the same column
         if (token->span.column != first->span.column)
         {
             d_internal_moved_say(_moved,
@@ -3017,6 +3105,7 @@ d_internal_moved_comment(
                                &delta,
                                &line)) )
     {
+        // a comment must move with the code it sits by
         if (moved != delta)
         {
             d_internal_moved_say(_moved,
@@ -3082,6 +3171,7 @@ d_internal_moved_comments(
     size_t                             b      = 0u;
     size_t                             a      = 0u;
 
+    // no room for the map
     if (!map)
     {
         return false;
@@ -3098,18 +3188,21 @@ d_internal_moved_comments(
         size_t eb = b;
         size_t ea = a;
 
+        // the comments between two code tokens, before
         while ( (eb < before->count) &&
                 (before->tokens[eb].kind == D_TOKEN_COMMENT) )
         {
             ++eb;
         }
 
+        // and after
         while ( (ea < after->count) &&
                 (after->tokens[ea].kind == D_TOKEN_COMMENT) )
         {
             ++ea;
         }
 
+        // paired one to one when there are as many
         for (size_t at = 0u; ( (eb - b == ea - a) &&
                                (at < eb - b) ); ++at)
         {
@@ -3159,6 +3252,7 @@ d_internal_moved_same_code(
             d_internal_moved_token(&_moved->after,
                                    c);
 
+        // a code token that is not the same
         if ( (x->kind != y->kind) ||
              (!d_internal_tokens_same_text(_moved->before.file,
                                            x,
@@ -3196,6 +3290,7 @@ d_internal_moved_lines(
 
     for (size_t c = 0u; c < _moved->count; ++c)
     {
+        // only the first token on a line, outside directives
         if ( (d_internal_moved_directive(_moved,
                                          c)) ||
              (!d_internal_moved_first(&_moved->after,
@@ -3204,6 +3299,7 @@ d_internal_moved_lines(
             continue;
         }
 
+        // a token that newly starts a line
         if (!d_internal_moved_first(&_moved->before,
                                     c))
         {
@@ -3293,6 +3389,7 @@ d_internal_moved_files(
                                                                          : 0u;
         }
 
+        // different code: the lines did not only move
         if ( (moved.count != in_after) ||
              (!d_internal_moved_same_code(&moved)) )
         {
@@ -3336,6 +3433,7 @@ d_tokens_moved(
     struct dj_tokens_file before = {0};
     struct dj_tokens_file after  = {0};
 
+    // a file that cannot be lexed
     if (!d_tokens_read(&before,
                        _before,
                        _report))

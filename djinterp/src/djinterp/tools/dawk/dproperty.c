@@ -45,6 +45,7 @@ d_internal_ancestor_attribute(
     const uint32_t wanted = d_node_find_id(_tree,
                                            _name);
 
+    // a name the tree never interned is on no node
     if (wanted == D_DSS_NO_INDEX)
     {
         return NULL;
@@ -52,6 +53,7 @@ d_internal_ancestor_attribute(
 
     uint32_t at = _node_index;
 
+    // up from the node to the root
     while (at != D_DSS_NO_INDEX)
     {
         const struct dj_node* const node = d_node_at(_tree,
@@ -68,6 +70,7 @@ d_internal_ancestor_attribute(
                 d_node_attribute_at(_tree,
                                     node->first_attribute + which);
 
+            // the nearest node that carries it
             if ( (attribute)                 &&
                  (attribute->name == wanted) )
             {
@@ -104,6 +107,7 @@ d_internal_table_lookup(
     const char*                _key
 )
 {
+    // the sheet's at-rules
     for (size_t at = 0; at < d_dss_at_rule_count(_sheet); ++at)
     {
         const struct dj_dss_at_rule* const rule = d_dss_at_rule_at(_sheet,
@@ -115,6 +119,7 @@ d_internal_table_lookup(
             continue;
         }
 
+        // only @table
         if (strcmp(d_dss_text(_sheet,
                               rule->name),
                    "table") != 0)
@@ -122,6 +127,7 @@ d_internal_table_lookup(
             continue;
         }
 
+        // the one named
         if ( (rule->prelude == D_DSS_NO_INDEX) ||
              (strcmp(d_dss_text(_sheet,
                                 rule->prelude),
@@ -136,6 +142,7 @@ d_internal_table_lookup(
                 d_dss_declaration_at(_sheet,
                                      rule->first_declaration + which);
 
+            // the row for the key
             if ( (!row)              ||
                  (strcmp(d_dss_text(_sheet,
                                     row->property),
@@ -144,6 +151,7 @@ d_internal_table_lookup(
                 continue;
             }
 
+            // a row with no value reads as empty
             if (row->value_count == 0)
             {
                 return "";
@@ -197,6 +205,7 @@ d_internal_guard_name(
     const char* const first = strchr(_path,
                                      '/');
 
+    // a path with no directory names no guard
     if (!first)
     {
         return false;
@@ -204,6 +213,7 @@ d_internal_guard_name(
 
     char top[128] = {0};
 
+    // a top directory too long to hold
     if ((size_t)(first - _path) >= sizeof(top))
     {
         return false;
@@ -242,6 +252,7 @@ d_internal_guard_name(
 
     at = strlen(lead);
 
+    // the prefix for that top directory
     for (size_t which = 0; prefix[which] != '\0'; ++which)
     {
         if (at + 1u >= _out_size)
@@ -256,6 +267,7 @@ d_internal_guard_name(
     // everything after the top-level directory, stem included, extension not
     bool underscore = false;
 
+    // the rest of the path, stem included, extension not
     for (const char* scan = first + 1; scan < (dot ? dot : scan + 1); ++scan)
     {
         if (!dot)
@@ -265,6 +277,7 @@ d_internal_guard_name(
 
         const char c = *scan;
 
+        // letters and digits in capitals; any run of others one underscore
         if ( ( (c >= 'A') &&
                (c <= 'Z') ) ||
              ( (c >= 'a') &&
@@ -297,6 +310,7 @@ d_internal_guard_name(
 
     const char* const tail = is_hpp ? "_HPP" : "_H";
 
+    // room for _H or _HPP
     if ((at + strlen(tail) + 1u) >= _out_size)
     {
         return false;
@@ -324,6 +338,7 @@ d_internal_format_of(
     const struct dj_dss_declaration* _declaration
 )
 {
+    // the declaration's values
     for (uint32_t at = 0; at < _declaration->value_count; ++at)
     {
         const struct dj_dss_value* const value =
@@ -342,6 +357,7 @@ d_internal_format_of(
                 d_dss_value_at(_sheet,
                                value->first_arg + arg);
 
+            // a function's string argument is the pattern
             if ( (argument)                             &&
                  (argument->kind == D_DSS_VALUE_STRING) )
             {
@@ -374,10 +390,12 @@ d_internal_format_matches_at(
     const char* _pattern
 )
 {
+    // the pattern, character by character
     for (size_t which = 0; _pattern[which] != '\0'; ++which)
     {
         const char c = _text[_at + which];
 
+        // the text ended first
         if (c == '\0')
         {
             return false;
@@ -385,6 +403,7 @@ d_internal_format_matches_at(
 
         const char want = _pattern[which];
 
+        // Y, M and D stand for digits; the rest for themselves
         if ( (want == 'Y') ||
              (want == 'M') ||
              (want == 'D') )
@@ -428,6 +447,7 @@ d_property_format_extract(
     struct dj_node* const node = d_node_at(_tree,
                                            _node);
 
+    // no pattern, or no node
     if ( (!pattern) ||
          (!node) )
     {
@@ -439,6 +459,7 @@ d_property_format_extract(
     const size_t      text_length = strlen(text);
     const size_t      length      = strlen(pattern);
 
+    // a pattern the text and the buffer can hold
     if ( (length == 0)          ||
          (length >= _out_size)  ||
          (length > text_length) )
@@ -446,6 +467,7 @@ d_property_format_extract(
         return false;
     }
 
+    // the first place in the text the pattern fits
     for (size_t at = 0; (at + length) <= text_length; ++at)
     {
         if (d_internal_format_matches_at(text,
@@ -492,6 +514,7 @@ d_property_derive(
             d_dss_value_at(_sheet,
                            _declaration->first_value + at);
 
+        // the declaration's function
         if ( (value)                               &&
              (value->kind == D_DSS_VALUE_FUNCTION) )
         {
@@ -508,6 +531,7 @@ d_property_derive(
     const char* const name = d_dss_text(_sheet,
                                         function->text);
 
+    // top-level-dir: the directory the file sits under
     if (strcmp(name,
                "top-level-dir") == 0)
     {
@@ -529,6 +553,7 @@ d_property_derive(
         return true;
     }
 
+    // file-name: the file's own name
     if (strcmp(name,
                "file-name") == 0)
     {
@@ -550,6 +575,7 @@ d_property_derive(
         return true;
     }
 
+    // repo-path: the path from the repository's root
     if (strcmp(name,
                "repo-path") == 0)
     {
@@ -593,6 +619,7 @@ d_property_derive(
             { "revised", "revised"   }
         };
 
+        // the banner label for the meaning
         for (size_t at = 0; ( (meaning) &&
                               (at < 5u) ); ++at)
         {
@@ -642,6 +669,7 @@ d_property_derive(
         { "last-commit-date",  "last-commit"  }
     };
 
+    // the commit dates, when a history gave them
     for (size_t at = 0; at < 2u; ++at)
     {
         if (strcmp(name,
@@ -655,6 +683,7 @@ d_property_derive(
                                           _node_index,
                                           history[at].attribute);
 
+        // a tree with no history has none
         if ( (!date)                     ||
              (date[0] == '\0')           ||
              (strlen(date) >= _out_size) )
@@ -684,6 +713,7 @@ d_property_number(
     const struct dj_dss_declaration* _declaration
 )
 {
+    // the first number among the values
     for (uint32_t at = 0; at < _declaration->value_count; ++at)
     {
         const struct dj_dss_value* const value =
@@ -729,6 +759,7 @@ d_property_evaluate(
 
     *_out_evaluated = true;
 
+    // no node, nothing to evaluate
     if (!node)
     {
         return false;
@@ -822,6 +853,7 @@ d_property_evaluate(
             d_dss_value_at(_sheet,
                            _declaration->first_value);
 
+        // display: table is laid out, not compared
         if ( (value)                         &&
              (value->text != D_DSS_NO_INDEX) &&
              (strcmp(d_dss_text(_sheet,
@@ -903,6 +935,7 @@ d_property_repair(
     struct dj_node* const node = d_node_at(_tree,
                                            _node_index);
 
+    // no node, nothing to repair
     if (!node)
     {
         return false;
@@ -921,6 +954,7 @@ d_property_repair(
                           : 0u;
         const size_t run  = node->width;
 
+        // the run to replace must be where it was
         if ( (run == 0)                          ||
              ((head + run) > strlen(_line_text)) )
         {
@@ -929,6 +963,7 @@ d_property_repair(
 
         const size_t tail = strlen(_line_text) - (head + run);
 
+        // the repaired line must fit
         if ((head + strlen(_derived) + tail + 1u) > _out_size)
         {
             return false;
@@ -968,6 +1003,7 @@ d_property_repair(
 
         size_t at = 0;
 
+        // an opening rule starts with its slash, a closing one ends with it
         if (opening)
         {
             _out[at] = '/';
@@ -1001,6 +1037,7 @@ d_property_repair(
         const size_t prefix = spaced ? 3u : 2u;
         const char   fill   = _line_text[prefix];
 
+        // a delimiter is drawn in = or -, and wider than its prefix
         if ( (want <= prefix)  ||
              ( (fill != '=') &&
                (fill != '-') ) )
@@ -1042,6 +1079,7 @@ d_property_repair(
         // the text before the run must itself end before the new start
         size_t prefix = head;
 
+        // the blanks before the run aside
         while ( (prefix > 0)                     &&
                 (_line_text[prefix - 1u] == ' ') )
         {

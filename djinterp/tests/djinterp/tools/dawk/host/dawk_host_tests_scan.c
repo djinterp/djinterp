@@ -132,6 +132,7 @@ d_tests_dawk_scan_fails(
                    ? D_PARSE_DIAG_FLAG_INCOMPLETE
                    : 0u );
 
+    // a text that scans without fault fails the test
     if (d_tests_dawk_scan(_text,
                           &sink,
                           &end))
@@ -463,6 +464,7 @@ d_tests_dawk_scan_parser(void)
     size_t                   at          = 0u;
     bool                     same        = true;
 
+    // each broken text: the scanner and the parser must agree
     for (at = 0u; at < (sizeof(texts) / sizeof(texts[0])); ++at)
     {
         struct dj_awk_block_end end    = {0};

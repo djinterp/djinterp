@@ -34,6 +34,7 @@ d_edit_trim_end(
     size_t _length
 )
 {
+    // line ends aside
     while ( (_length > 0)                     &&
             ( (_text[_length - 1u] == '\n') ||
               (_text[_length - 1u] == '\r') ) )
@@ -65,6 +66,7 @@ d_edit_read_line(
     FILE* const handle = fopen(_path,
                                "rb");
 
+    // a file that will not open
     if (!handle)
     {
         return false;
@@ -72,12 +74,14 @@ d_edit_read_line(
 
     uint32_t at = 0;
 
+    // line by line, to the one asked for
     while (fgets(_out,
                  (int)_out_size,
                  handle))
     {
         ++at;
 
+        // the line, without its end
         if (at == _line)
         {
             (void)d_edit_trim_end(_out,
@@ -161,11 +165,13 @@ d_edit_rewrite_line(
     uint32_t at    = 1;
     size_t   start = 0;
 
+    // the file line by line, the one asked for replaced
     for (size_t which = 0; which <= read; ++which)
     {
         const bool end_of_line = ( (which == read)         ||
                                    (source[which] == '\n') );
 
+        // within a line
         if (!end_of_line)
         {
             continue;
@@ -201,6 +207,7 @@ d_edit_rewrite_line(
         // sheet declared, which is how a repair becomes a defect.
         if (which < read)
         {
+            // a line that ended in CR LF keeps it
             if (carriage)
             {
                 (void)fputc('\r',
@@ -240,6 +247,7 @@ d_edit_delete_line(
     FILE* const handle = fopen(_path,
                                "rb");
 
+    // a file that will not open, or line 0
     if ( (!handle)    ||
          (_line == 0) )
     {
@@ -282,6 +290,7 @@ d_edit_delete_line(
     size_t   start = 0;
     uint32_t at    = 1;
 
+    // to the line's start
     while ( (at < _line)   &&
             (start < read) )
     {
@@ -295,6 +304,7 @@ d_edit_delete_line(
         ++at;
     }
 
+    // a file shorter than the line
     if ( (at != _line)   ||
          (start >= read) )
     {
@@ -311,6 +321,7 @@ d_edit_delete_line(
         ++end;
     }
 
+    // the line end goes with the line
     if (end < read)
     {
         ++end;      // the terminator goes with the line
@@ -406,6 +417,7 @@ d_edit_insert_line(
     while ( (at < _line)   &&
             (start < read) )
     {
+        // to the line's start
         while ( (start < read)          &&
                 (source[start] != '\n') )
         {
@@ -416,6 +428,7 @@ d_edit_insert_line(
         ++at;
     }
 
+    // a file shorter than the line
     if ( (at != _line)  ||
          (start > read) )
     {
@@ -553,6 +566,7 @@ d_internal_edit_line_may_shift(
     size_t spaces = 0u;
     size_t points = 0u;
 
+    // the indentation, counted
     while ( (spaces < _length) &&
             (_line[spaces] == ' ') )
     {
@@ -672,6 +686,7 @@ d_internal_edit_shift(
 
     at = begin;
 
+    // each line in the range
     for (uint32_t line = _first; ( (ok)            &&
                                    (line <= _last) ); ++line)
     {
@@ -715,6 +730,7 @@ d_internal_edit_shift(
         {
             const size_t skip = (_delta < 0) ? (size_t)(-(long)_delta) : 0u;
 
+            // the indentation added
             for (int pad = 0; ( (ok)           &&
                                 (pad < _delta) ); ++pad)
             {
@@ -832,6 +848,7 @@ d_edit_replace_lines(
     for (size_t at = 0u; ( (ok)          &&
                            (at < length) ); ++at)
     {
+        // a CRLF file keeps CRLF
         if ( (_text[at] == '\n') &&
              (crlf) )
         {

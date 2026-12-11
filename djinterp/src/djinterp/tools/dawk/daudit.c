@@ -55,20 +55,24 @@ d_internal_same_runs(
     size_t i = 0;
     size_t j = 0;
 
+    // run by run, blanks between them aside
     for (;;)
     {
+        // blanks before the next run, in the one
         while ( (_a[i] != '\0')           &&
                 (d_internal_blank(_a[i])) )
         {
             ++i;
         }
 
+        // and in the other
         while ( (_b[j] != '\0')           &&
                 (d_internal_blank(_b[j])) )
         {
             ++j;
         }
 
+        // either ended: the same only if both did
         if ( (_a[i] == '\0') ||
              (_b[j] == '\0') )
         {
@@ -82,6 +86,7 @@ d_internal_same_runs(
                 (_b[j] != '\0')            &&
                 (!d_internal_blank(_b[j])) )
         {
+            // a character that differs
             if (_a[i] != _b[j])
             {
                 return false;
@@ -97,6 +102,7 @@ d_internal_same_runs(
         const bool b_end = ( (_b[j] == '\0')           ||
                              (d_internal_blank(_b[j])) );
 
+        // runs that end in different places were joined or split
         if (a_end != b_end)
         {
             return false;
@@ -120,10 +126,12 @@ d_internal_fill_char(
     char   best        = '\0';
     size_t best_count  = 0;
 
+    // each character counted
     for (const unsigned char* at = (const unsigned char*)_line; *at; ++at)
     {
         ++counts[*at];
 
+        // the commonest is the fill
         if (counts[*at] > best_count)
         {
             best       = (char)*at;
@@ -153,6 +161,7 @@ d_internal_same_fill(
 {
     const char fill = d_internal_fill_char(_before);
 
+    // both lines filled, with the same character
     if ( (fill == '\0')                         ||
          (d_internal_fill_char(_after) != fill) )
     {
@@ -162,6 +171,7 @@ d_internal_same_fill(
     size_t i = 0;
     size_t j = 0;
 
+    // fill runs aside, the rest must agree
     for (;;)
     {
         while (_before[i] == fill)
@@ -174,11 +184,13 @@ d_internal_same_fill(
             ++j;
         }
 
+        // a character that differs
         if (_before[i] != _after[j])
         {
             return false;
         }
 
+        // both ended together
         if (_before[i] == '\0')
         {
             break;
@@ -222,6 +234,7 @@ d_internal_at(
     const char* _text
 )
 {
+    // nothing expected matches anywhere
     if (!_text)
     {
         return true;
@@ -253,6 +266,7 @@ d_internal_matches(
 {
     size_t at = 0;
 
+    // each fixed piece, in order
     for (size_t piece = 0; piece < 5u; ++piece)
     {
         if (_n[piece] == 0)
@@ -260,6 +274,7 @@ d_internal_matches(
             continue;
         }
 
+        // a piece not where the claim puts it
         if (memcmp(_after + at,
                    _p[piece],
                    _n[piece]) != 0)
@@ -296,6 +311,7 @@ d_internal_single_word_comment(
         ++_text;
     }
 
+    // a comment must open
     if (strncmp(_text,
                 "/*",
                 2u) != 0)
@@ -323,6 +339,7 @@ d_internal_single_word_comment(
         ++_text;
     }
 
+    // with one word in it
     if (_text == word)
     {
         return false;
@@ -333,6 +350,7 @@ d_internal_single_word_comment(
         ++_text;
     }
 
+    // and close
     if (strncmp(_text,
                 "*/",
                 2u) != 0)
@@ -385,6 +403,7 @@ d_audit_verify(
     }
     else
     {
+        // each kind of repair, checked its own way
         switch (_claim->kind)
         {
             case D_AUDIT_GEOMETRY:
@@ -470,12 +489,14 @@ d_audit_verify(
                 // single-word block comment
                 bool rest_ok = true;
 
+                // what follows the insertion must be blank
                 for (const char* at = rest; ( (*at)     &&
                                               (rest_ok) ); ++at)
                 {
                     rest_ok = d_internal_blank(*at);
                 }
 
+                // or a one-word comment it replaces
                 if ( (!rest_ok)         &&
                      (_claim->replaces) )
                 {
@@ -507,6 +528,7 @@ d_audit_verify(
         }
     }
 
+    // why, when asked
     if (_out_reason)
     {
         *_out_reason = reason;

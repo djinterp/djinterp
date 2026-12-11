@@ -46,6 +46,7 @@ d_tests_dawk_frame_open(
     const char*              _source
 )
 {
+    // no interpreter, no frame
     if (!d_tests_dawk_open(_run,
                            _source))
     {
@@ -245,6 +246,7 @@ d_tests_dawk_frame_declared(void)
     D_TEST_EXPECT(frame->parent == NULL);
     D_TEST_EXPECT(d_option_env_var_count(frame) == 4u);
 
+    // every row of the frame
     for (row = 0u; row < (uint32_t)D_AWK_FRAME_ROWS; ++row)
     {
         const struct dj_option_env_var* const var =

@@ -60,6 +60,7 @@ d_internal_outranks(
     uint32_t                 _spec_b
 )
 {
+    // dawk's own order: layers, then the sheet's order
     if (_cascade->policy != D_CASCADE_CSS)
     {
         return d_dss_outranks(_cascade->sheet,
@@ -107,6 +108,7 @@ d_internal_declaration_in(
                                                           _rule);
     uint32_t                        found = D_DSS_NO_INDEX;
 
+    // the rule's declarations of the property
     for (uint32_t at = 0u; ( (rule)                         &&
                              (at < rule->declaration_count) ); ++at)
     {
@@ -118,6 +120,7 @@ d_internal_declaration_in(
         {
             found = which;
 
+            // dawk's order takes the first; CSS the last
             if (_cascade->policy != D_CASCADE_CSS)
             {
                 break;
@@ -138,6 +141,7 @@ d_cascade_new(
     enum dj_cascade_policy     _policy
 )
 {
+    // no sheet, no cascade
     if (!_sheet)
     {
         return NULL;
@@ -193,6 +197,7 @@ d_cascade_reset(
         return false;
     }
 
+    // more nodes than the offsets have room for
     if (_node_count + 1u > _cascade->node_capacity)
     {
         uint32_t* const offsets = realloc(_cascade->offsets,
@@ -211,6 +216,7 @@ d_cascade_reset(
     _cascade->node_count  = _node_count;
     _cascade->match_count = 0u;
 
+    // no matches yet
     for (size_t at = 0u; at <= _node_count; ++at)
     {
         _cascade->offsets[at] = 0u;
@@ -238,6 +244,7 @@ d_cascade_add(
         return false;
     }
 
+    // a full match list grows first
     if (_cascade->match_count == _cascade->match_capacity)
     {
         const size_t grown = (_cascade->match_capacity == 0u)
@@ -306,6 +313,7 @@ d_cascade_rank(
     uint32_t* const fill = malloc((_cascade->node_count + 1u) *
                                   sizeof(uint32_t));
 
+    // no room to rank
     if ( (!_cascade->ranked)      ||
          (!_cascade->ranked_spec) ||
          (!fill) )
@@ -315,12 +323,14 @@ d_cascade_rank(
         return false;
     }
 
+    // each node's matches start after the one before's
     for (size_t node = 0u; node < _cascade->node_count; ++node)
     {
         _cascade->offsets[node + 1u] += _cascade->offsets[node];
         fill[node]                    = _cascade->offsets[node];
     }
 
+    // each match into its node's slots
     for (size_t at = 0u; at < count; ++at)
     {
         const uint32_t slot = fill[_cascade->match_node[at]]++;
@@ -337,12 +347,14 @@ d_cascade_rank(
         const uint32_t first = _cascade->offsets[node];
         const uint32_t last  = _cascade->offsets[node + 1u];
 
+        // each node's matches, sorted strongest first
         for (uint32_t at = first + 1u; at < last; ++at)
         {
             const uint32_t rule = _cascade->ranked[at];
             const uint32_t spec = _cascade->ranked_spec[at];
             uint32_t       hole = at;
 
+            // an insertion sort: a stronger rule moves up
             while ( (hole > first) &&
                     (d_internal_outranks(_cascade,
                                          rule,
@@ -407,6 +419,7 @@ d_cascade_winning_rule(
                                               _node,
                                               &rules);
 
+    // the strongest rule that declares the property
     for (size_t at = 0u; at < count; ++at)
     {
         if (d_internal_declaration_in(_cascade,
@@ -434,6 +447,7 @@ d_cascade_wins(
     uint32_t                 _property
 )
 {
+    // every matching rule wins when the policy says all
     if ( (_cascade)                          &&
          (_cascade->policy == D_CASCADE_ALL) )
     {
@@ -461,6 +475,7 @@ d_cascade_computed(
 {
     uint32_t node = _node;
 
+    // up the tree while the property inherits
     while ( (_cascade)               &&
             (_tree)                  &&
             (node != D_DSS_NO_INDEX) )
@@ -476,6 +491,7 @@ d_cascade_computed(
                                              _property);
         }
 
+        // a property that does not inherit stops at the node
         if (!_inherited)
         {
             break;

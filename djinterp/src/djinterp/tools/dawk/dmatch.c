@@ -45,6 +45,7 @@ d_internal_same_name(
     uint32_t                    _tree_id
 )
 {
+    // an unnamed part, or an unnamed node, matches no name
     if ( (_simple->name == D_DSS_NO_INDEX) ||
          (_tree_id == D_DSS_NO_INDEX) )
     {
@@ -87,6 +88,7 @@ d_internal_attribute_matches(
     const struct dj_dss_simple* _simple
 )
 {
+    // the node's attributes
     for (uint32_t at = 0; at < _node->attribute_count; ++at)
     {
         const struct dj_node_attribute* const attribute =
@@ -98,6 +100,7 @@ d_internal_attribute_matches(
             continue;
         }
 
+        // only the one the selector names
         if (!d_internal_same_name(_sheet,
                                   _tree,
                                   _bound,
@@ -107,11 +110,13 @@ d_internal_attribute_matches(
             continue;
         }
 
+        // [name] asks only that it be there
         if (_simple->op == D_DSS_ATTR_PRESENCE)
         {
             return true;
         }
 
+        // a numeric test needs a numeric value
         if (_simple->numeric)
         {
             if (!attribute->numeric)
@@ -119,6 +124,7 @@ d_internal_attribute_matches(
                 return false;
             }
 
+            // each operator on numbers
             switch (_simple->op)
             {
                 case D_DSS_ATTR_EQUAL:
@@ -146,6 +152,7 @@ d_internal_attribute_matches(
         const size_t want_length = strlen(want);
         const size_t have_length = strlen(have);
 
+        // and on text
         switch (_simple->op)
         {
             case D_DSS_ATTR_EQUAL:
@@ -233,6 +240,7 @@ d_internal_position(
     *_out_before = 0;
     *_out_after  = 0;
 
+    // the node's siblings, in order
     for (uint32_t at = d_node_at(_tree,
                                  node->parent)->first_child;
          at != D_DSS_NO_INDEX;
@@ -242,12 +250,14 @@ d_internal_position(
         const struct dj_node* const other = d_node_at(_tree,
                                                       at);
 
+        // the node itself divides before from after
         if (at == _node_index)
         {
             seen = true;
             continue;
         }
 
+        // only present siblings, of its type when asked
         if ( (!other->present)               ||
              ( (_same_type)                &&
                (other->type != node->type) ) )
@@ -308,6 +318,7 @@ d_internal_functional_matches(
     const bool has = (_simple->pseudo == D_DSS_PSEUDO_HAS);
     const bool is  = (_simple->pseudo == D_DSS_PSEUDO_IS);
 
+    // each selector given to :not, :is or :has
     for (uint32_t at = 0; at < _simple->argument_count; ++at)
     {
         const uint32_t selector = _simple->first_argument + at;
@@ -321,6 +332,7 @@ d_internal_functional_matches(
                                _node_index,
                                selector);
 
+        // a match settles it: true for :is and :has, false for :not
         if (hit)
         {
             return ( (has) ||
@@ -361,11 +373,13 @@ d_internal_pseudo_matches(
     long                  before = 0;
     long                  after  = 0;
 
+    // no node matches nothing
     if (!node)
     {
         return false;
     }
 
+    // a pseudo-class with arguments is functional
     if (_simple->argument_count > 0u)
     {
         return d_internal_functional_matches(_sheet,
@@ -374,6 +388,7 @@ d_internal_pseudo_matches(
                                              _simple);
     }
 
+    // the root has no position among siblings
     if (node->parent == D_DSS_NO_INDEX)
     {
         return false;
@@ -386,6 +401,7 @@ d_internal_pseudo_matches(
                         &before,
                         &after);
 
+    // each structural pseudo-class
     switch (_simple->pseudo)
     {
         case D_DSS_PSEUDO_FIRST_CHILD:
@@ -440,6 +456,7 @@ d_internal_compound_matches(
     struct dj_node* const node = d_node_at(_tree,
                                            _node_index);
 
+    // no compound, or no node
     if ( (!compound) ||
          (!node) )
     {
@@ -450,6 +467,7 @@ d_internal_compound_matches(
     const bool bound = ( (d_dss_symbols(_sheet) != NULL) &&
                          (d_dss_symbols(_sheet) == d_node_tree_symbols(_tree)) );
 
+    // every part of the compound must match
     for (uint32_t at = 0; at < compound->simple_count; ++at)
     {
         const struct dj_dss_simple* const simple =
@@ -461,6 +479,7 @@ d_internal_compound_matches(
             return false;
         }
 
+        // each by its kind
         switch (simple->kind)
         {
             case D_DSS_SIMPLE_UNIVERSAL:
@@ -530,6 +549,7 @@ d_internal_previous_sibling(
     struct dj_node* const node = d_node_at(_tree,
                                            _node_index);
 
+    // the root has no siblings
     if ( (!node)                          ||
          (node->parent == D_DSS_NO_INDEX) )
     {
@@ -539,6 +559,7 @@ d_internal_previous_sibling(
     struct dj_node* const parent = d_node_at(_tree,
                                              node->parent);
 
+    // the first child has none before it
     if ( (!parent)                            ||
          (parent->first_child == _node_index) )
     {
@@ -547,6 +568,7 @@ d_internal_previous_sibling(
 
     uint32_t at = parent->first_child;
 
+    // along the siblings to the one before
     while (at != D_DSS_NO_INDEX)
     {
         struct dj_node* const child = d_node_at(_tree,
@@ -590,6 +612,7 @@ d_internal_chain(
     uint32_t                      _step_index
 )
 {
+    // no step left: the chain has matched
     if (_step_index == D_DSS_NO_INDEX)
     {
         return true;
@@ -622,10 +645,12 @@ d_internal_chain(
         return false;
     }
 
+    // each combinator walks its own way
     switch (step->combinator)
     {
         case D_DSS_COMBINATOR_CHILD:
         {
+            // the root has no parent
             if (node->parent == D_DSS_NO_INDEX)
             {
                 return false;
@@ -680,6 +705,7 @@ d_internal_chain(
             const uint32_t previous = d_internal_previous_sibling(_tree,
                                                                   _node_index);
 
+            // the first child has no sibling before it
             if (previous == D_DSS_NO_INDEX)
             {
                 return false;
@@ -705,6 +731,7 @@ d_internal_chain(
             uint32_t previous = d_internal_previous_sibling(_tree,
                                                             _node_index);
 
+            // any earlier sibling may begin the rest
             while (previous != D_DSS_NO_INDEX)
             {
                 if ( (d_internal_compound_matches(_sheet,
@@ -763,6 +790,7 @@ d_internal_next_in_subtree(
     // then right, climbing until a sibling exists, never above the root
     while (_at != _root)
     {
+        // the next sibling, if there is one
         if (node->next_sibling != D_DSS_NO_INDEX)
         {
             return node->next_sibling;
@@ -817,6 +845,7 @@ d_internal_forward(
                 ? anchor->first_child
                 : anchor->next_sibling;
 
+    // forward through the subtree
     while (at != D_DSS_NO_INDEX)
     {
         const struct dj_node* const node = d_node_at(_tree,
@@ -961,6 +990,7 @@ d_match_rule(
     const struct dj_dss_rule*  _rule
 )
 {
+    // a sheet, a tree and a rule, or nothing matches
     if ( (!_sheet) ||
          (!_tree)  ||
          (!_rule) )
@@ -968,6 +998,7 @@ d_match_rule(
         return false;
     }
 
+    // a rule matches when any of its selectors does
     for (uint32_t at = 0; at < _rule->selector_count; ++at)
     {
         if (d_match_selector(_sheet,
@@ -1002,6 +1033,7 @@ d_internal_unsupported_in(
         d_dss_selector_at(_sheet,
                           _selector);
 
+    // the head compound, then each step's
     for (uint32_t part = 0; ( (selector)                     &&
                               (part <= selector->step_count) ); ++part)
     {
@@ -1022,6 +1054,7 @@ d_internal_unsupported_in(
             bool refused = ( (simple->kind == D_DSS_SIMPLE_CLASS) ||
                              (simple->kind == D_DSS_SIMPLE_PSEUDO_ELEMENT) );
 
+            // a pseudo-class this version does not know
             if (simple->kind == D_DSS_SIMPLE_PSEUDO_CLASS)
             {
                 refused = (simple->pseudo == D_DSS_PSEUDO_UNKNOWN);
@@ -1063,6 +1096,7 @@ d_match_unsupported(
     const char**               _out_name
 )
 {
+    // every rule's selectors
     for (size_t at = 0; at < d_dss_rule_count(_sheet); ++at)
     {
         const struct dj_dss_rule* const rule = d_dss_rule_at(_sheet,
@@ -1119,6 +1153,7 @@ d_internal_subject_type(
         d_dss_selector_at(_sheet,
                           _selector);
 
+    // no selector, no subject
     if (!selector)
     {
         return D_DSS_NO_INDEX;
@@ -1133,6 +1168,7 @@ d_internal_subject_type(
         d_dss_compound_at(_sheet,
                           subject);
 
+    // the subject compound's type, if it names one
     for (uint32_t at = 0u; ( (compound)                    &&
                              (at < compound->simple_count) ); ++at)
     {
@@ -1164,6 +1200,7 @@ d_match_index_new(
     const struct dj_dss_sheet* _sheet
 )
 {
+    // no sheet, no index
     if (!_sheet)
     {
         return NULL;
@@ -1184,6 +1221,7 @@ d_match_index_new(
                                sizeof(uint32_t));
     index->universal  = malloc((index->rule_count + 1u) * sizeof(uint32_t));
 
+    // no room for the index
     if ( (!index->offsets)   ||
          (!index->universal) )
     {
@@ -1214,6 +1252,7 @@ d_match_index_new(
                              == D_DSS_NO_INDEX);
             }
 
+            // a rule with no type to file it under goes on every node's list
             if (universal)
             {
                 if (pass == 1)
@@ -1241,12 +1280,14 @@ d_match_index_new(
                                  rule->first_selector + earlier) == type) );
                 }
 
+                // a type already filed for this rule, or past the table
                 if ( (seen)                 ||
                      (type >= index->limit) )
                 {
                     continue;
                 }
 
+                // pass 0 counts; pass 1 places
                 if (pass == 0)
                 {
                     ++index->offsets[type + 1u];
@@ -1258,6 +1299,7 @@ d_match_index_new(
             }
         }
 
+        // after counting, each bucket's start
         if (pass == 0)
         {
             for (size_t type = 0u; type < index->limit; ++type)
