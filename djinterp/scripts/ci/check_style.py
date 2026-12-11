@@ -48,7 +48,9 @@
 #        2026.11.17: every header that defines one quiets its own)
 #   Warnings, which are counted and shown but do not fail a run:
 #     W  a line over 80 characters (the limit is a target: a long path or
-#        string may pass it)
+#        string may pass it), but a row of an X-macro's table: the guides
+#        keep a table of one macro's calls one row a line, each row's
+#        arguments on it (ruled 2026.12.08)
 #     C  an #include without a trailing comment
 #     F  a function body over 100 lines (ruling cli a), unless the body is
 #        constant data (ruling E8): its first line is the comment
@@ -94,7 +96,7 @@
 # path:      /scripts/ci/check_style.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-#                                                            revised: 2026.12.04
+#                                                            revised: 2026.12.10
 #*******************************************************************************
 import argparse
 import collections
@@ -618,6 +620,35 @@ def check_functions(lines, report):
             start = None
 
 
+TABLE_DEFINE = re.compile(r'^\s*#\s*define\s+\w+\(\s*(\w+)\s*[,)]')
+
+
+def table_rows(lines):
+    """The numbers of the lines that are rows of an X-macro's table: in a
+    #define whose first parameter is X, each continued line that calls X,
+    and the #define's own line, which the rows' backslashes pad.
+    """
+    rows = set()
+    index = 0
+    while index < len(lines):
+        match = TABLE_DEFINE.match(lines[index])
+        if not match or not lines[index].rstrip().endswith('\\'):
+            index += 1
+            continue
+        call = re.compile(r'^\s*' + re.escape(match.group(1)) + r'\s*\(')
+        define = index + 1
+        index += 1
+        while index < len(lines):
+            if call.match(lines[index]):
+                rows.add(index + 1)
+                rows.add(define)
+            if not lines[index].rstrip().endswith('\\'):
+                break
+            index += 1
+        index += 1
+    return rows
+
+
 def check_file(path):
     """Every check over one file: {code: [(line, message), ...]}."""
     found = collections.defaultdict(list)
@@ -642,12 +673,13 @@ def check_file(path):
     if GENERATED.search(head):
         return None
 
+    rows = table_rows(lines)
     for number, line in enumerate(lines, 1):
         if '\t' in line:
             report('T', number, 'a tab')
         if line != line.rstrip():
             report('S', number, 'trailing whitespace')
-        if len(line) > 80:
+        if len(line) > 80 and number not in rows:
             report('W', number, '%d characters' % len(line))
         for character in line:
             if (ord(character) > 0x7f and
