@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/text/text_core_tests_pattern.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.11.13
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "text_core_tests.hpp"  // D_TESTS_TEXT_CHECK, the groups
 // std
@@ -42,7 +42,7 @@ d_tests_text_core_capture(
     const char*   _key
 )
 {
-    const std::string* value = _result.captures.find(_key);
+    const std::string* value = _result.m_captures.find(_key);
 
     return (value != NULL) ? *value : std::string("(none)");
 }
@@ -89,7 +89,7 @@ d_tests_text_core_pattern_compile(void)
     D_TESTS_TEXT_CHECK(adjacent.compile_status() ==
                        djinterp::DPatternStatusMalformed);
     D_TESTS_TEXT_CHECK(!adjacent.is_compiled_ok() && !adjacent("xy"));
-    D_TESTS_TEXT_CHECK(adjacent.extract("xy").status ==
+    D_TESTS_TEXT_CHECK(adjacent.extract("xy").m_status ==
                        djinterp::DPatternStatusMalformed);
 
     D_TESTS_TEXT_CHECK((unterminated.segment_count() == 1) &&
@@ -190,9 +190,9 @@ d_tests_text_core_pattern_match(void)
     D_TESTS_TEXT_CHECK(date("revised: 2026.10.02") &&
                        date.match("revised: 2026.10.02"));
 
-    D_TESTS_TEXT_CHECK(read.matched && static_cast<bool>(read));
-    D_TESTS_TEXT_CHECK(read.status == djinterp::DPatternStatusOk);
-    D_TESTS_TEXT_CHECK(read.captures.size() == 3);
+    D_TESTS_TEXT_CHECK(read.m_matched && static_cast<bool>(read));
+    D_TESTS_TEXT_CHECK(read.m_status == djinterp::DPatternStatusOk);
+    D_TESTS_TEXT_CHECK(read.m_captures.size() == 3);
     D_TESTS_TEXT_CHECK(
         (d_tests_text_core_capture(read, "year") == "2026") &&
         (d_tests_text_core_capture(read, "month") == "10") &&
@@ -202,16 +202,16 @@ d_tests_text_core_pattern_match(void)
     D_TESTS_TEXT_CHECK(!date("revised: 2026-10-02"));
 
     D_TESTS_TEXT_CHECK(tag("<b>") && !tag("<b>x"));
-    D_TESTS_TEXT_CHECK(tail.matched &&
+    D_TESTS_TEXT_CHECK(tail.m_matched &&
         (d_tests_text_core_capture(tail, "day") == "02 UTC"));
 
     D_TESTS_TEXT_CHECK((d_tests_text_core_capture(split, "dir") == "a") &&
         (d_tests_text_core_capture(split, "file") == "b/c"));
     D_TESTS_TEXT_CHECK(late("x-y.") && !late("x-y.z."));
 
-    D_TESTS_TEXT_CHECK(!failed.matched && !static_cast<bool>(failed));
-    D_TESTS_TEXT_CHECK(failed.status == djinterp::DPatternStatusNoMatch);
-    D_TESTS_TEXT_CHECK(failed.captures.empty());
+    D_TESTS_TEXT_CHECK(!failed.m_matched && !static_cast<bool>(failed));
+    D_TESTS_TEXT_CHECK(failed.m_status == djinterp::DPatternStatusNoMatch);
+    D_TESTS_TEXT_CHECK(failed.m_captures.empty());
 
     return;
 }
@@ -234,7 +234,7 @@ d_tests_text_core_pattern_find(void)
     result             found;
 
     D_TESTS_TEXT_CHECK(pair_of.find("xx [a=1] yy", position, found));
-    D_TESTS_TEXT_CHECK((position == 3) && found.matched);
+    D_TESTS_TEXT_CHECK((position == 3) && found.m_matched);
     D_TESTS_TEXT_CHECK((d_tests_text_core_capture(found, "k") == "a") &&
                        (d_tests_text_core_capture(found, "v") == "1"));
     D_TESTS_TEXT_CHECK(pair_of.find("[a=1][b=2]", position, found) &&
@@ -246,11 +246,11 @@ d_tests_text_core_pattern_find(void)
                        (d_tests_text_core_capture(found, "v") == "1"));
 
     D_TESTS_TEXT_CHECK(!pair_of.find("[a=1", position, found));
-    D_TESTS_TEXT_CHECK(!found.matched &&
-                       (found.status == djinterp::DPatternStatusNoMatch));
+    D_TESTS_TEXT_CHECK(!found.m_matched &&
+                       (found.m_status == djinterp::DPatternStatusNoMatch));
 
     D_TESTS_TEXT_CHECK(!adjacent.find("xy", position, found) &&
-        (found.status == djinterp::DPatternStatusMalformed));
+        (found.m_status == djinterp::DPatternStatusMalformed));
 
     return;
 }
@@ -283,7 +283,7 @@ d_tests_text_core_pattern_render(void)
     D_TESTS_TEXT_CHECK(date.render(partial) == "revised: 2026..");
     D_TESTS_TEXT_CHECK(percent.render(answer) == "100%: yes");
     D_TESTS_TEXT_CHECK(
-        date.render(date.extract("revised: 2026.10.02").captures) ==
+        date.render(date.extract("revised: 2026.10.02").m_captures) ==
         "revised: 2026.10.02");
 
     D_TESTS_TEXT_CHECK(

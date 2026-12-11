@@ -41,9 +41,9 @@
 *
 *     // extractor face
 *     auto r = p.extract("revised: 2026.10.02");
-*     if (r.matched)
+*     if (r.m_matched)
 *     {
-*         std::string month = *r.captures.find("month");  // "10"
+*         std::string month = *r.m_captures.find("month");  // "10"
 *         // ...
 *     }
 *
@@ -62,7 +62,7 @@
 * path:      /inc/djinterp/cpp/text/text_pattern.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.11.22
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -420,14 +420,14 @@ public:
     {
         match_result_type r = do_extract(_in);
 
-        if (!r.matched)
+        if (!r.m_matched)
         {
             return _in;
         }
 
-        r.captures.set(_key, _value);
+        r.m_captures.set(_key, _value);
 
-        return do_render(r.captures);
+        return do_render(r.m_captures);
     }
 
     // =================================================================

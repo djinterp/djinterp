@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/text/text_core_tests_template.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.11.13
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "text_core_tests.hpp"  // D_TESTS_TEXT_CHECK, the groups
 // std
@@ -376,16 +376,16 @@ d_tests_text_core_template_pattern(void)
     const std::string                   text = generator.render(
                                             {{"name", "Ada"}, {"age", "36"}});
     const result                        read = reader.extract(text);
-    const std::string*                  name = read.captures.find("name");
-    const std::string*                  age  = read.captures.find("age");
+    const std::string*                  name = read.m_captures.find("name");
+    const std::string*                  age  = read.m_captures.find("age");
     const std::vector<std::string_view> made = generator.keys();
     const std::vector<std::string>      seen = reader.capture_keys();
 
     D_TESTS_TEXT_CHECK(text == "Hello Ada, you are 36.");
-    D_TESTS_TEXT_CHECK(read.matched);
+    D_TESTS_TEXT_CHECK(read.m_matched);
     D_TESTS_TEXT_CHECK((name != NULL) && (*name == "Ada"));
     D_TESTS_TEXT_CHECK((age != NULL) && (*age == "36"));
-    D_TESTS_TEXT_CHECK(reader.render(read.captures) == text);
+    D_TESTS_TEXT_CHECK(reader.render(read.m_captures) == text);
     D_TESTS_TEXT_CHECK((made.size() == 2) && (seen.size() == 2) &&
                        (made[0] == seen[0]) && (made[1] == seen[1]));
 
