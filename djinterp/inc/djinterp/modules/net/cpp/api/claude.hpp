@@ -139,10 +139,10 @@ D_CONSTEXPR const char* const header_beta     = "anthropic-beta";
 // catalog, and pass any current identifier string directly when needed.
 D_NAMESPACE(model)
 
-    D_CONSTEXPR const char* const opus   = "claude-opus-4-8";
-    D_CONSTEXPR const char* const sonnet = "claude-sonnet-5";
-    D_CONSTEXPR const char* const haiku  = "claude-haiku-4-5-20251001";
-    D_CONSTEXPR const char* const fable  = "claude-fable-5";
+    D_CONSTEXPR const char* const opus   = "claude-opus-5-5";
+    D_CONSTEXPR const char* const sonnet = "claude-sonnet-5-5";
+    D_CONSTEXPR const char* const haiku  = "claude-haiku-5-5";
+    D_CONSTEXPR const char* const fable  = "claude-fable-5-2";
 
 NS_END  // model
 
