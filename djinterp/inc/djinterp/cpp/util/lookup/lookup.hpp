@@ -1,11 +1,12 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                                             lookup.hpp
 *
-*   Compile-time lookup-by-key idioms over type packs.  Domain-agnostic:
-* knows nothing about options, settings, commands, configs, or any other
-* downstream concept.  Whatever your domain is, if its entries expose
-* either a value-key (a static `::key` member) or a type-key (a `::key_type`
-* alias), the traits here can search, count, locate, and project them.
+* Compile-time lookup-by-key idioms over type packs.
+*   Domain-agnostic: knows nothing about options, settings, commands, configs,
+* or any other downstream concept. Whatever your domain is, if its entries
+* expose either a value-key (a static `::key` member) or a type-key (a
+* `::key_type` alias), the traits here can search, count, locate, and project
+* them.
 *   Four families:
 *     Value-keyed entries (entry::key is an NTTP value):
 *       find_by_key<Key, Entries...>          - first match or sentinel
@@ -35,105 +36,101 @@
 *     value_pack_contains<Needle, Haystack...>    - bool trait
 *     value_pack_unique<Haystack...>               - bool trait
 *
-*   Search policy is first-match-wins on a left-to-right walk, matching
-* the intuition from std::find / std::ranges::find.  Misses yield the
-* `DLookupNotFound` sentinel and the `lookup_npos` index, both
-* well-typed and inspectable.  Linear recursion is O(N) per lookup; the
-* boolean predicates short-circuit via the recursive ||.  The optional
-* sorted family (VIII) trades the O(N) walk for O(log N) recursion
-* DEPTH via the binary-search engine in bsearch.hpp - see that header
-* and section VIII for the depth-vs-instantiation-count caveat.
+*   Search policy is first-match-wins on a left-to-right walk, matching the
+* intuition from std::find / std::ranges::find. Misses yield the
+* `DLookupNotFound` sentinel and the `lookup_npos` index, both well-typed and
+* inspectable. Linear recursion is O(N) per lookup; the boolean predicates
+* short-circuit via the recursive ||. The optional sorted family (VIII) trades
+* the O(N) walk for O(log N) recursion depth via the binary-search engine in
+* bsearch.hpp - see that header and section 8 for the
+* depth-vs-instantiation-count caveat.
+*
+* HOW TO USE
+* ----------
+*   Search a pack of entries at compile time:
+*
+*     struct a { static constexpr int key = 1; };
+*     struct b { static constexpr int key = 2; };
+*
+*     using hit = find_by_key_t<2, a, b>;            // b
+*     static_assert(key_index_of<3, a, b>::value == lookup_npos,
+*                   "");
+*
+* OPTIONS
+* -------
+*   None: the traits are answered at compile time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
 *
 *
 * path:      /inc/djinterp/cpp/util/lookup/lookup.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.24
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    Sentinels and constants
-      -----------------------
-      1.    DLookupNotFound
-      2.    lookup_npos
-
-II.   Result carriers
-      ---------------
-      1.    DValuePack
-      2.    DTypePack
-
-III.  NTTP-pack predicates
-      --------------------
-      1.    value_pack_contains
-      2.    value_pack_unique
-
-IV.   Type-pack predicates
-      --------------------
-      1.    type_pack_contains
-      2.    type_pack_unique
-
-V.    Value-keyed lookup (convention: entry::key is an NTTP)
-      ------------------------------------------------------
-      1.    find_by_key
-      2.    contains_key
-      3.    key_index_of
-      4.    keys_of
-
-VI.   Type-keyed lookup (convention: entry::key_type is a type)
-      ---------------------------------------------------------
-      1.    find_by_type_key
-      2.    contains_type_key
-      3.    type_key_index_of
-      4.    type_keys_of
-
-VII.  Predicate-driven lookup (key-convention-agnostic)
-      -------------------------------------------------
-      1.    find_by_pred
-      2.    contains_pred
-      3.    pred_index_of
-
-VIII. Sorted value-/type-key lookup (binary search; opt-in)
-      -----------------------------------------------------
-      1.    is_key_sorted
-      2.    DFindByKeyBsearch
-      3.    DFindByTypeKeyBsearch
-      4.    find_by_key_auto
+1.  SENTINELS AND CONSTANTS
+    -----------------------
+2.  RESULT CARRIERS
+    ---------------
+3.  NTTP-PACK PREDICATES
+    --------------------
+4.  TYPE-PACK PREDICATES
+    --------------------
+5.  VALUE-KEYED LOOKUP
+    ------------------
+6.  TYPE-KEYED LOOKUP
+    -----------------
+7.  PREDICATE-DRIVEN LOOKUP
+    -----------------------
+8.  SORTED VALUE-KEY LOOKUP
+    -----------------------
+    1.  is_key_sorted (value-key precondition predicate)
+    2.  DFindByKeyBsearch (value-key shorthand)
+    3.  DFindByTypeKeyBsearch (type-key shorthand; comparator required)
+    4.  find_by_key_auto (dispatch - read the caveat)
 */
 
-#ifndef DJINTERP_UTIL_LOOKUP_LOOKUP_HPP
-#define DJINTERP_UTIL_LOOKUP_LOOKUP_HPP 1
+#ifndef DJINTERP_UTIL_LOOKUP_HPP
+#define DJINTERP_UTIL_LOOKUP_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
+// djinterp
 #include "../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::false_type, std::integral_constant
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../meta/bsearch.hpp"  // DBsearchBy (engine for section VIII)
+#include "../../djinterp.hpp"      // framework root
+#include "../../meta/bsearch.hpp"  // DBsearchBy (engine for section 8)
 #include "./lookup_sentinels.hpp"  // DLookupNotFound, lookup_npos (shared)
 
 
 NS_DJINTERP
 
-// ===========================================================================
-// I.   Sentinels and constants
-// ===========================================================================
+
+//==============================================================================
+// 1.  SENTINELS AND CONSTANTS
+//==============================================================================
 //   DLookupNotFound and lookup_npos are defined in lookup_sentinels.hpp
 // (included below, before NS_DJINTERP) so that bsearch.hpp can share
 // them without a cyclic include back into this header.  They remain
 // part of lookup.hpp's public surface - consumers including lookup.hpp
 // see both names exactly as before.
 
-// ===========================================================================
-// II.  Result carriers
-// ===========================================================================
+
+//==============================================================================
+// 2.  RESULT CARRIERS
+//==============================================================================
 
 // DTypePack
 //   trait: a type-level carrier for a pack of types.  Used as
@@ -164,9 +161,10 @@ struct DValuePack
     static constexpr std::size_t size = sizeof...(Values);
 };
 
-// ===========================================================================
-// III. NTTP-pack predicates
-// ===========================================================================
+
+//==============================================================================
+// 3.  NTTP-PACK PREDICATES
+//==============================================================================
 
 // value_pack_contains
 //   trait: true iff some value in the NTTP pack equals Needle.
@@ -184,14 +182,17 @@ template<auto    Needle,
          auto    First,
          auto... Rest>
 struct value_pack_contains<Needle, First, Rest...>
-    : std::integral_constant<bool,  ( (Needle == First) || value_pack_contains<Needle, Rest...>::value )>
+    : std::integral_constant<bool,
+          ( (Needle == First) ||
+            (value_pack_contains<Needle, Rest...>::value) )>
 {};
 
 // value_pack_contains_v
 //   value: convenience alias.
 template<auto    Needle,
          auto... Haystack>
-inline constexpr bool value_pack_contains_v = value_pack_contains<Needle, Haystack...>::value;
+inline constexpr bool value_pack_contains_v =
+    value_pack_contains<Needle, Haystack...>::value;
 
 // value_pack_unique
 //   trait: true iff every value in the NTTP pack is distinct.
@@ -207,18 +208,21 @@ struct value_pack_unique<> : std::true_type
 template<auto    First,
          auto... Rest>
 struct value_pack_unique<First, Rest...>
-    : std::integral_constant<bool, ((!value_pack_contains<First, Rest...>::value) &&
+    : std::integral_constant<bool,
+                             ((!value_pack_contains<First, Rest...>::value) &&
                                       value_pack_unique<Rest...>::value )>
 {};
 
 // value_pack_unique_v
 //   value: convenience alias.
 template<auto... Haystack>
-inline constexpr bool value_pack_unique_v = value_pack_unique<Haystack...>::value;
+inline constexpr bool value_pack_unique_v =
+    value_pack_unique<Haystack...>::value;
 
-// ===========================================================================
-// IV.  Type-pack predicates
-// ===========================================================================
+
+//==============================================================================
+// 4.  TYPE-PACK PREDICATES
+//==============================================================================
 
 // type_pack_contains
 //   trait: true iff some type in the pack is the same as
@@ -269,9 +273,10 @@ struct type_pack_unique<First, Rest...>
 template<typename... Haystack>
 inline constexpr bool type_pack_unique_v = type_pack_unique<Haystack...>::value;
 
-// ===========================================================================
-// V.   Value-keyed lookup
-// ===========================================================================
+
+//==============================================================================
+// 5.  VALUE-KEYED LOOKUP
+//==============================================================================
 //   Convention: each entry exposes a static NTTP member named
 // ::key, whose value is the entry's lookup key.  Lookup matches
 // via `==` between the needle and entry::key.
@@ -321,7 +326,8 @@ private:
 public:
     using type = std::conditional_t<head_matches, Head, typename next_t::type>;
 
-    static constexpr bool found = (head_matches || next_t::found);
+    static constexpr bool found = ( (head_matches) ||
+                                    (next_t::found) );
 
     static constexpr std::size_t index =
         head_matches
@@ -333,7 +339,7 @@ public:
 
 // find_by_key_t
 //   type: convenience alias for find_by_key<...>::type.
-template<auto       Needle,
+template<auto        Needle,
          typename... Entries>
 using find_by_key_t = typename find_by_key<Needle, Entries...>::type;
 
@@ -367,7 +373,7 @@ inline constexpr bool contains_key_v = contains_key<Needle, Entries...>::value;
 // key_index_of
 //   trait: returns the index of the first entry whose ::key
 // equals Needle, or lookup_npos if no such entry exists.
-template<auto       Needle,
+template<auto        Needle,
          typename... Entries>
 struct key_index_of;
 
@@ -423,9 +429,10 @@ struct keys_of
 template<typename... Entries>
 using keys_of_t = typename keys_of<Entries...>::type;
 
-// ===========================================================================
-// VI.  Type-keyed lookup
-// ===========================================================================
+
+//==============================================================================
+// 6.  TYPE-KEYED LOOKUP
+//==============================================================================
 //   Convention: each entry exposes a `::key_type` alias whose
 // value is the entry's lookup key (a type).  Lookup matches via
 // std::is_same between the needle type and entry::key_type.
@@ -471,7 +478,8 @@ public:
     using type =
         std::conditional_t<head_matches, Head, typename next_t::type>;
 
-    static constexpr bool found = (head_matches || next_t::found);
+    static constexpr bool found = ( (head_matches) ||
+                                    (next_t::found) );
 
     static constexpr std::size_t index =
         head_matches
@@ -511,7 +519,8 @@ struct contains_type_key<Needle, Head, Tail...>
 //   value: convenience alias.
 template<typename    Needle,
          typename... Entries>
-inline constexpr bool contains_type_key_v = contains_type_key<Needle, Entries...>::value;
+inline constexpr bool contains_type_key_v =
+    contains_type_key<Needle, Entries...>::value;
 
 // type_key_index_of
 //   trait: returns the index of the first entry whose
@@ -571,9 +580,11 @@ struct type_keys_of
 template<typename... Entries>
 using type_keys_of_t = typename type_keys_of<Entries...>::type;
 
-// ===========================================================================
-// VII. Predicate-driven lookup  (key-convention-agnostic)
-// ===========================================================================
+
+//==============================================================================
+// 7.  PREDICATE-DRIVEN LOOKUP
+//==============================================================================
+// key-convention-agnostic.
 //   Unlike the value-keyed (V) and type-keyed (VI) families, these
 // impose NO ::key or ::key_type convention on entries.  Matching is
 // delegated to a caller-supplied predicate: a template<typename> class
@@ -599,12 +610,12 @@ using type_keys_of_t = typename type_keys_of<Entries...>::type;
 //   // f::type  == int
 //   // f::found == true
 //   // f::index == 2
-template<template<typename> class Predicate,
-         typename...               Entries>
+template<template<typename> typename Predicate,
+         typename...                 Entries>
 struct find_by_pred;
 
 // base case: empty pack - miss
-template<template<typename> class Predicate>
+template<template<typename> typename Predicate>
 struct find_by_pred<Predicate>
 {
     using type = DLookupNotFound;
@@ -614,9 +625,9 @@ struct find_by_pred<Predicate>
 };
 
 // recursive case
-template<template<typename> class Predicate,
-         typename                  Head,
-         typename...               Tail>
+template<template<typename> typename Predicate,
+         typename                    Head,
+         typename...                 Tail>
 struct find_by_pred<Predicate, Head, Tail...>
 {
 private:
@@ -628,7 +639,8 @@ public:
     using type =
         std::conditional_t<head_matches, Head, typename next_t::type>;
 
-    static constexpr bool found = (head_matches || next_t::found);
+    static constexpr bool found = ( (head_matches) ||
+                                    (next_t::found) );
 
     static constexpr std::size_t index =
         head_matches
@@ -640,25 +652,25 @@ public:
 
 // find_by_pred_t
 //   type: convenience alias for find_by_pred<...>::type.
-template<template<typename> class Predicate,
-         typename...               Entries>
+template<template<typename> typename Predicate,
+         typename...                 Entries>
 using find_by_pred_t = typename find_by_pred<Predicate, Entries...>::type;
 
 // contains_pred
 //   trait: true iff some entry satisfies Predicate.  Equivalent to
 // find_by_pred<...>::found, but standalone so it short-circuits via
 // the recursive || without computing ::type.
-template<template<typename> class Predicate,
-         typename...               Entries>
+template<template<typename> typename Predicate,
+         typename...                 Entries>
 struct contains_pred;
 
-template<template<typename> class Predicate>
+template<template<typename> typename Predicate>
 struct contains_pred<Predicate> : std::false_type
 {};
 
-template<template<typename> class Predicate,
-         typename                  Head,
-         typename...               Tail>
+template<template<typename> typename Predicate,
+         typename                    Head,
+         typename...                 Tail>
 struct contains_pred<Predicate, Head, Tail...>
     : std::integral_constant<bool,
         ( Predicate<Head>::value ||
@@ -667,26 +679,26 @@ struct contains_pred<Predicate, Head, Tail...>
 
 // contains_pred_v
 //   value: convenience alias.
-template<template<typename> class Predicate,
-         typename...               Entries>
+template<template<typename> typename Predicate,
+         typename...                 Entries>
 inline constexpr bool contains_pred_v =
     contains_pred<Predicate, Entries...>::value;
 
 // pred_index_of
 //   trait: index of the first entry satisfying Predicate, or
 // lookup_npos if none does.
-template<template<typename> class Predicate,
-         typename...               Entries>
+template<template<typename> typename Predicate,
+         typename...                 Entries>
 struct pred_index_of;
 
-template<template<typename> class Predicate>
+template<template<typename> typename Predicate>
 struct pred_index_of<Predicate>
     : std::integral_constant<std::size_t, lookup_npos>
 {};
 
-template<template<typename> class Predicate,
-         typename                  Head,
-         typename...               Tail>
+template<template<typename> typename Predicate,
+         typename                    Head,
+         typename...                 Tail>
 struct pred_index_of<Predicate, Head, Tail...>
 {
 private:
@@ -706,14 +718,16 @@ public:
 
 // pred_index_of_v
 //   value: convenience alias.
-template<template<typename> class Predicate,
-         typename...               Entries>
+template<template<typename> typename Predicate,
+         typename...                 Entries>
 inline constexpr std::size_t pred_index_of_v =
     pred_index_of<Predicate, Entries...>::value;
 
-// ===========================================================================
-// VIII. Sorted value-key lookup  (is_key_sorted + binary-search shorthands)
-// ===========================================================================
+
+//==============================================================================
+// 8.  SORTED VALUE-KEY LOOKUP
+//==============================================================================
+// is_key_sorted + binary-search shorthands.
 //   Binary search for the value-keyed (::key) and type-keyed
 // (::key_type) conventions.  The SEARCH ENGINE itself lives in
 // bsearch.hpp (DBsearchBy); the traits here are thin convention
@@ -724,10 +738,8 @@ inline constexpr std::size_t pred_index_of_v =
 // the matching sortedness trait below; define DJINTERP_NO_SORTED_ASSERT
 // to compile those checks out where the O(N) scan is itself too costly.
 
-// ---------------------------------------------------------------------------
-// VIII.1  is_key_sorted  (value-key precondition predicate)
-// ---------------------------------------------------------------------------
-
+// 8.1    is_key_sorted (value-key precondition predicate)
+//------------------------------------------------------------------------------
 // is_key_sorted
 //   trait: true iff the entries' ::key values are non-decreasing left
 // to right (adjacent-pair check, `<=`).  Guards the value-keyed
@@ -757,9 +769,8 @@ struct is_key_sorted<A, B, Rest...>
 template<typename... Entries>
 inline constexpr bool is_key_sorted_v = is_key_sorted<Entries...>::value;
 
-// ---------------------------------------------------------------------------
-// VIII.2  DFindByKeyBsearch  (value-key shorthand)
-// ---------------------------------------------------------------------------
+// 8.2    DFindByKeyBsearch (value-key shorthand)
+//------------------------------------------------------------------------------
 //   Convention: entry::key is an NTTP, ordered by `<`.  Forms the
 // engine's Below / Above predicates from Needle and calls
 // DBsearchBy.  Same result members and semantics as find_by_key (V.1),
@@ -816,9 +827,8 @@ template<auto        Needle,
 using find_by_key_bsearch_t =
     typename DFindByKeyBsearch<Needle, Entries...>::type;
 
-// ---------------------------------------------------------------------------
-// VIII.3  DFindByTypeKeyBsearch  (type-key shorthand; comparator required)
-// ---------------------------------------------------------------------------
+// 8.3    DFindByTypeKeyBsearch (type-key shorthand; comparator required)
+//------------------------------------------------------------------------------
 //   Convention: entry::key_type is a TYPE.  Types have no intrinsic
 // order, so the caller MUST supply a strict-weak ordering as a binary
 // type comparator Compare<A, B> with `static constexpr bool ::value`
@@ -835,8 +845,8 @@ NS_INTERNAL
     //   helper: bakes a needle TYPE and a comparator into the engine's
     // predicate shape.  below(E) = Compare<E::key_type, needle>;
     // above(E) = Compare<needle, E::key_type>.
-    template<typename                           Needle,
-             template<typename, typename> class Compare>
+    template<typename                              Needle,
+             template<typename, typename> typename Compare>
     struct DTypeKeyPreds
     {
         template<typename Entry>
@@ -855,23 +865,23 @@ NS_INTERNAL
     // type_keys_sorted
     //   helper: true iff entries' ::key_type are non-decreasing under
     // Compare (no adjacent pair strictly out of order).
-    template<template<typename, typename> class Compare,
-             typename...                         Entries>
+    template<template<typename, typename> typename Compare,
+             typename...                           Entries>
     struct type_keys_sorted;
 
-    template<template<typename, typename> class Compare>
+    template<template<typename, typename> typename Compare>
     struct type_keys_sorted<Compare> : std::true_type
     {};
 
-    template<template<typename, typename> class Compare,
-             typename                            Only>
+    template<template<typename, typename> typename Compare,
+             typename                              Only>
     struct type_keys_sorted<Compare, Only> : std::true_type
     {};
 
-    template<template<typename, typename> class Compare,
-             typename                           A,
-             typename                           B,
-             typename...                        Rest>
+    template<template<typename, typename> typename Compare,
+             typename                              A,
+             typename                              B,
+             typename...                           Rest>
     struct type_keys_sorted<Compare, A, B, Rest...>
         : std::integral_constant<bool,
             ( !Compare<typename B::key_type,
@@ -881,9 +891,9 @@ NS_INTERNAL
 
 NS_END  // internal
 
-template<template<typename, typename> class Compare,
-         typename                            Needle,
-         typename...                         Entries>
+template<template<typename, typename> typename Compare,
+         typename                              Needle,
+         typename...                           Entries>
 struct DFindByTypeKeyBsearch
 {
 #ifndef DJINTERP_NO_SORTED_ASSERT
@@ -908,16 +918,14 @@ public:
 
 // find_by_type_key_bsearch_t
 //   type: convenience alias.
-template<template<typename, typename> class Compare,
-         typename                            Needle,
-         typename...                         Entries>
+template<template<typename, typename> typename Compare,
+         typename                              Needle,
+         typename...                           Entries>
 using find_by_type_key_bsearch_t =
     typename DFindByTypeKeyBsearch<Compare, Needle, Entries...>::type;
 
-// ---------------------------------------------------------------------------
-// VIII.4  find_by_key_auto  (dispatch - read the caveat)
-// ---------------------------------------------------------------------------
-
+// 8.4    find_by_key_auto (dispatch - read the caveat)
+//------------------------------------------------------------------------------
 // find_by_key_auto
 //   trait: dispatches to DFindByKeyBsearch when is_key_sorted_v
 // holds, else to the linear find_by_key (V.1).  Same result members.
@@ -947,4 +955,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_UTIL_LOOKUP_LOOKUP_HPP
+#endif  // DJINTERP_UTIL_LOOKUP_HPP

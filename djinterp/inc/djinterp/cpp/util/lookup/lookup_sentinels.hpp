@@ -1,33 +1,47 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                                   lookup_sentinels.hpp
 *
-*   The two lookup sentinels, factored into their own dependency-free header
-* so that both lookup.hpp (the search families) and bsearch.hpp (the engine
-* the sorted family delegates to) can share them without a cyclic include.
+* The two lookup sentinels, factored into their own dependency-free header so
+* that both lookup.hpp (the search families) and bsearch.hpp (the engine the
+* sorted family delegates to) can share them without a cyclic include.
 * `bsearch.hpp` reports misses with these values; `lookup.hpp` re-exports them
-* as part of its public surface (sections I and onward).
-* Nothing else belongs here.
+* as part of its public surface (sections 1 and onward). Nothing else belongs
+* here.
+*
+* HOW TO USE
+* ----------
+*   Compare a lookup's result with DLookupNotFound, or an index with
+* lookup_npos; lookup.hpp re-exports both.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
 *
 *
 * path:      /inc/djinterp/cpp/util/lookup/lookup_sentinels.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.03
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
-#ifndef DJINTERP_UTIL_LOOKUP_LOOKUP_SENTINELS_HPP
-#define DJINTERP_UTIL_LOOKUP_LOOKUP_SENTINELS_HPP 1
+#ifndef DJINTERP_UTIL_LOOKUP_SENTINELS_HPP
+#define DJINTERP_UTIL_LOOKUP_SENTINELS_HPP 1
 
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
+// djinterp
 #include "../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
+#include <cstddef>  // std::size_t
 // djinterp
-#include "../../djinterp.hpp"
+#include "../../djinterp.hpp"  // framework root
 
 
 NS_DJINTERP
@@ -63,4 +77,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_UTIL_LOOKUP_LOOKUP_SENTINELS_HPP
+#endif  // DJINTERP_UTIL_LOOKUP_SENTINELS_HPP
