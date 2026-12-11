@@ -199,6 +199,7 @@ public:
                 ++m_chunk_start;  // skip the delimiter element
                 find_chunk_end();
             }
+
             return *this;
         }
 
@@ -248,6 +249,7 @@ public:
                     // walker is just past the delimiter — chunk start.
                     break;
                 }
+
                 walker = prev;
             }
 

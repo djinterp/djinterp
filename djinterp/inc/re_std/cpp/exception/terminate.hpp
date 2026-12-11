@@ -158,6 +158,7 @@ namespace internal
         {
             h();
         }
+
         abort();
     }
 

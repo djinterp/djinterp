@@ -77,6 +77,7 @@ reverse(
         {
             break;
         }
+
         iter_swap(_first, _last);
         ++_first;
     }

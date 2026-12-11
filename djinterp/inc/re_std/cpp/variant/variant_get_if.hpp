@@ -74,6 +74,7 @@ get_if(
     {
         return RE_STD_NULLPTR;
     }
+
     return &(_v->template _ref<I>());
 }
 
@@ -88,6 +89,7 @@ get_if(
     {
         return RE_STD_NULLPTR;
     }
+
     return &(_v->template _ref<I>());
 }
 

@@ -177,6 +177,7 @@ public:
             for (size_t i = 0; i < Count; ++i) { ++m_its[i]; }
             return *this;
         }
+
         iterator operator++(int) { iterator t = *this; ++(*this); return t; }
 
         friend bool operator==(const iterator& a, const iterator& b)

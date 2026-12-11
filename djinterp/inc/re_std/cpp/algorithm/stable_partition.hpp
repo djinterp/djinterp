@@ -145,6 +145,7 @@ _stable_partition_impl_(
                 {
                     break;
                 }
+
                 _ll = _prev;
                 --_ll_idx;
                 if (_ll == _lf)
@@ -195,6 +196,7 @@ _stable_partition_impl_(
                 {
                     break;
                 }
+
                 _rl = _prev;
                 --_rl_idx;
                 if (_rl == _rf)
@@ -260,6 +262,7 @@ stable_partition(
         {
             break;
         }
+
         _last = _prev;
         if (_first == _last)
         {

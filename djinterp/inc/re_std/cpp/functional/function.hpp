@@ -514,6 +514,7 @@ public:
             std::abort();
         #endif
         }
+
         return m_ptr->do_call(re_std::forward<Args>(_a)...);
     }
 
@@ -539,6 +540,7 @@ public:
         {
             return static_cast<Tp*>(m_ptr->target_ptr());
         }
+
         return 0;
     }
 
@@ -552,6 +554,7 @@ public:
         {
             return static_cast<const Tp*>(m_ptr->target_ptr());
         }
+
         return 0;
     }
 

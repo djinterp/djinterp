@@ -270,6 +270,7 @@ public:
                 // the chunk_view's begin.
                 m_start += _shift;
             }
+
             // Recompute chunk_end for the new start.
             compute_chunk_end();
             return *this;

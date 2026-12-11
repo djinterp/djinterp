@@ -60,6 +60,7 @@ shared_ptr<T> dynamic_pointer_cast(const shared_ptr<U>& _r) RE_STD_NOEXCEPT
     {
         return shared_ptr<T>(_r, _p);
     }
+
     return shared_ptr<T>();
 }
 
@@ -73,6 +74,7 @@ shared_ptr<T> dynamic_pointer_cast(const shared_ptr<U>& _r) RE_STD_NOEXCEPT
         {
             return shared_ptr<T>(re_std::move(_r), _p);
         }
+
         // Failure: leave _r untouched, return empty.
         return shared_ptr<T>();
     }

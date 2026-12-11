@@ -160,6 +160,7 @@ public:
                 m_value.reset();
             }
         }
+
         return *this;
     }
 
@@ -180,6 +181,7 @@ public:
                 m_value.reset();
             }
         }
+
         return *this;
     }
 

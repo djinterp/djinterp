@@ -105,10 +105,12 @@ _nth_median_of_3_(
     {
         iter_swap(_a, _b);
     }
+
     if (_comp(*_c, *_a))
     {
         iter_swap(_a, _c);
     }
+
     if (_comp(*_c, *_b))
     {
         iter_swap(_b, _c);
@@ -222,15 +224,18 @@ _nth_sift_down_(
         {
             break;
         }
+
         if ( ((_child + 1) < _length) &&
              _comp(*(_first + _child), *(_first + _child + 1)) )
         {
             ++_child;
         }
+
         if (!_comp(*(_first + _parent), *(_first + _child)))
         {
             break;
         }
+
         iter_swap(_first + _parent, _first + _child);
         _parent = _child;
     }
@@ -302,6 +307,7 @@ _nth_introselect_(
             _nth_heap_select_(_first, _nth, _last, _comp);
             return;
         }
+
         --_depth_limit;
 
         RandomIt _cut = _nth_partition_(_first, _last, _comp);
@@ -310,6 +316,7 @@ _nth_introselect_(
         {
             return;
         }
+
         if (_cut < _nth)
         {
             _first = _cut + 1;

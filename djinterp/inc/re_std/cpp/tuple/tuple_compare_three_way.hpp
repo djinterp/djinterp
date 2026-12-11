@@ -130,6 +130,7 @@ namespace internal
             {
                 return _c;
             }
+
             return tuple_3way_impl<I + 1, N, ResultT>(_t, _u, _identity);
         }
     }

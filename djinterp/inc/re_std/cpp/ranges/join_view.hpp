@@ -242,6 +242,7 @@ public:
                 {
                     return;
                 }
+
                 ++m_outer;
             }
         }
@@ -291,6 +292,7 @@ public:
                 ++m_outer;
                 satisfy();
             }
+
             return *this;
         }
 
@@ -332,6 +334,7 @@ public:
                     --m_inner;
                     return;
                 }
+
                 // Else: empty inner — continue backing up. The
                 // caller is responsible for not letting us run off
                 // the front of the outer range.

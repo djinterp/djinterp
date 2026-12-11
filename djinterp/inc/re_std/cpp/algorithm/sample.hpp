@@ -150,6 +150,7 @@ _sample_impl_(
     {
         _n = _remaining;
     }
+
     if (_n <= 0)
     {
         return _out;
@@ -166,6 +167,7 @@ _sample_impl_(
             ++_out;
             --_n;
         }
+
         ++_first;
         --_remaining;
     }
@@ -227,6 +229,7 @@ _sample_impl_(
         {
             _out[static_cast<Distance>(_pick)] = *_first;
         }
+
         ++_first;
     }
 

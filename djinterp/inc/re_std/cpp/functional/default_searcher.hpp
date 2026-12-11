@@ -95,10 +95,12 @@ public:
                 {
                     return pair<ForwardIt2, ForwardIt2>(first, hay);
                 }
+
                 if (hay == last)
                 {
                     return pair<ForwardIt2, ForwardIt2>(last, last);
                 }
+
                 if (!m_pred(*hay, *pat))
                 {
                     break;

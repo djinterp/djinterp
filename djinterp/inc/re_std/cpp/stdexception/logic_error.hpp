@@ -74,6 +74,7 @@ namespace internal
                     m_buf[i] = _msg[i];
                 }
             }
+
             m_buf[i] = '\0';
         }
 

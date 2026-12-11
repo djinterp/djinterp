@@ -79,6 +79,7 @@ _push_heap_sift_up_(
         {
             break;
         }
+
         iter_swap(_first + _parent, _first + _hole);
         _hole = _parent;
     }

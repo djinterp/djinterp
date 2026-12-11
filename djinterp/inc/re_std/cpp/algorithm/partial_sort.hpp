@@ -100,15 +100,18 @@ _partial_sift_down_(
         {
             break;
         }
+
         if ( ((_child + 1) < _length) &&
              _comp(*(_first + _child), *(_first + _child + 1)) )
         {
             ++_child;
         }
+
         if (!_comp(*(_first + _parent), *(_first + _child)))
         {
             break;
         }
+
         iter_swap(_first + _parent, _first + _child);
         _parent = _child;
     }
@@ -153,6 +156,7 @@ partial_sort(
             }
             iter_swap(_first, _min);
         }
+
         return;
     }
 

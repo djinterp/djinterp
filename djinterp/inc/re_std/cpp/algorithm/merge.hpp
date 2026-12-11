@@ -93,6 +93,7 @@ merge(
             *_d_first = *_first1;
             ++_first1;
         }
+
         ++_d_first;
     }
 
@@ -145,6 +146,7 @@ merge(
             *_d_first = *_first1;
             ++_first1;
         }
+
         ++_d_first;
     }
 

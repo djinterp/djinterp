@@ -262,6 +262,7 @@ public:
                 RE_STD_INTERNAL_BITSET_THROW(invalid_argument,
                                         "re_std::bitset: character is not '0' or '1'");
             }
+
             if (_i < N && _c == '1') { set(_i, true); }
         }
     }
@@ -337,6 +338,7 @@ public:
             RE_STD_INTERNAL_BITSET_THROW(out_of_range,
                                     "re_std::bitset::set: position out of range");
         }
+
         const _word_t _bit =
             static_cast<_word_t>(static_cast<_word_t>(1) << (_pos % s_word_bits));
         if (_v) { m_w[_pos / s_word_bits] |=  _bit; }
@@ -399,6 +401,7 @@ public:
             RE_STD_INTERNAL_BITSET_THROW(out_of_range,
                                     "re_std::bitset::to_ulong: value does not fit");
         }
+
         return static_cast<unsigned long>(_v);
     }
 

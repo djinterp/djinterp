@@ -103,6 +103,7 @@ operator<=>(
     {
         return _r;
     }
+
     return static_cast<_R>(_lhs.second <=> _rhs.second);
 }
 

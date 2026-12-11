@@ -81,6 +81,7 @@ namespace internal
                         decltype(re_std::get<Index>(value))>::type>::type _Alt;
                 return hash<_Alt>()(re_std::get<Index>(value));
             }
+
             return variant_hash_dispatch<Index + 1, Size>::apply(value, index);
         }
     };
@@ -111,6 +112,7 @@ struct hash<variant<Types...> >
         {
             return k_valueless_hash;
         }
+
         const size_t index = value.index();
         const size_t inner =
             internal::variant_hash_dispatch<0, sizeof...(Types)>::apply(

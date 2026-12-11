@@ -87,6 +87,7 @@ namespace internal
             {
                 return _a.template _ref<I>() == _b.template _ref<I>();
             }
+
             return compare_at_impl<I + 1, N>::eq(_a, _b);
         }
 
@@ -97,6 +98,7 @@ namespace internal
             {
                 return _a.template _ref<I>() < _b.template _ref<I>();
             }
+
             return compare_at_impl<I + 1, N>::lt(_a, _b);
         }
     };

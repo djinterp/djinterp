@@ -205,6 +205,7 @@ public:
             {
                 return *this;
             }
+
             if (m_window_end == m_base_end)
             {
                 m_exhausted = true;
@@ -214,6 +215,7 @@ public:
                 ++m_start;
                 ++m_window_end;
             }
+
             return *this;
         }
 
@@ -248,6 +250,7 @@ public:
                 --m_start;
                 --m_window_end;
             }
+
             return *this;
         }
 
@@ -276,6 +279,7 @@ public:
             {
                 return *this;
             }
+
             if (m_exhausted)
             {
                 // Currently past the last valid window. Operating on
@@ -293,6 +297,7 @@ public:
                     return *this;  // can't go further forward
                 }
             }
+
             if (_n > 0)
             {
                 difference_type _available = m_base_end - m_window_end;
@@ -314,6 +319,7 @@ public:
                 m_start += _n;
                 m_window_end += _n;
             }
+
             return *this;
         }
 

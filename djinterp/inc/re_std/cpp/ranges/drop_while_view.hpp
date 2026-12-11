@@ -104,6 +104,7 @@ private:
         {
             return;
         }
+
         iterator_t<View> it = re_std::begin(m_base);
         sentinel_t<View> e  = re_std::end(m_base);
         while (it != e && (*m_pred)(*it))

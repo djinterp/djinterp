@@ -105,6 +105,7 @@ shift_right(
         // never reached this branch; safety guard
         return _last;
     }
+
     if (_i < _n)
     {
         // _n >= range length

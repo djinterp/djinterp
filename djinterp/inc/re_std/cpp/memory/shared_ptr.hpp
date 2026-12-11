@@ -412,6 +412,7 @@ public:
         {
             sp_esft_link(m_ctrl, _u.get(), _u.get());
         }
+
         _u.release();
     }
 

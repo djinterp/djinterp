@@ -118,6 +118,7 @@ public:
                 return pair<RandomIt2, RandomIt2>(first + pos,
                                                     first + pos + m);
             }
+
             //   Shift on the LAST window character, not the mismatch.
             const ptrdiff_t occ   = m_bad.get(first[pos + m - 1]);
             const ptrdiff_t shift = m - 1 - occ;

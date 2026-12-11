@@ -106,6 +106,7 @@ public:
             searcher_buffer tmp(other);
             swap(tmp);
         }
+
         return *this;
     }
 
@@ -127,6 +128,7 @@ public:
             other.m_data = 0;
             other.m_size = 0;
         }
+
         return *this;
     }
 

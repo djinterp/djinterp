@@ -139,6 +139,7 @@ public:
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
+
         return *this;
     }
 
@@ -233,6 +234,7 @@ public:
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
+
         return *this;
     }
 
@@ -326,6 +328,7 @@ public:
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
+
         return *this;
     }
 
@@ -420,6 +423,7 @@ public:
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
+
         return *this;
     }
 
@@ -513,6 +517,7 @@ public:
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
+
         return *this;
     }
 
@@ -607,6 +612,7 @@ public:
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
+
         return *this;
     }
 
@@ -703,6 +709,7 @@ public:
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
+
         return *this;
     }
 
@@ -797,6 +804,7 @@ public:
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
+
         return *this;
     }
 
@@ -890,6 +898,7 @@ public:
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
+
         return *this;
     }
 
@@ -984,6 +993,7 @@ public:
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
+
         return *this;
     }
 
@@ -1077,6 +1087,7 @@ public:
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
+
         return *this;
     }
 
@@ -1171,6 +1182,7 @@ public:
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
+
         return *this;
     }
 

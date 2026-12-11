@@ -170,6 +170,7 @@ public:
                 {
                     return;
                 }
+
                 ++m_outer;
             }
         }
@@ -235,6 +236,7 @@ public:
             {
                 return reference(m_parent->m_sep);
             }
+
             return reference(*m_inner);
         }
 
@@ -275,9 +277,11 @@ public:
                     {
                         m_in_sep = true;
                     }
+
                     // else: done; m_outer == outer_end.
                 }
             }
+
             return *this;
         }
 

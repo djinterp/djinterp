@@ -138,6 +138,7 @@ allocate_shared_for_overwrite(const Alloc& _alloc, std::size_t _n)
             {
                 _cb->~cb_t();
             }
+
             byte_traits::deallocate(_ba, _mem, _bytes);
             throw;
         }

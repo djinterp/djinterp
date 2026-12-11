@@ -154,6 +154,7 @@ public:
             m_cache      = it;
             m_cache_init = true;
         }
+
         return m_cache;
     }
 

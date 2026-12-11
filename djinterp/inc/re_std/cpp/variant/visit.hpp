@@ -118,6 +118,7 @@ namespace internal
                 return static_cast<Ret>(
                     static_cast<Visitor&&>(_vis)(get<I>(_v)));
             }
+
             return visit_at_impl<I + 1, N>::template apply<Ret>(
                 static_cast<Visitor&&>(_vis), _v);
         }
@@ -175,6 +176,7 @@ visit(
         throw bad_variant_access();
 #endif
     }
+
     return internal::visit_at_impl<0, sizeof...(Types)>::template apply<Ret>(
         static_cast<Visitor&&>(_vis), _v);
 }
@@ -194,6 +196,7 @@ visit(
         throw bad_variant_access();
 #endif
     }
+
     return internal::visit_at_impl<0, sizeof...(Types)>::template apply<Ret>(
         static_cast<Visitor&&>(_vis), _v);
 }

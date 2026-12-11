@@ -125,6 +125,7 @@ public:
             destroy();
             construct_from(other);
         }
+
         return *this;
     }
 
@@ -165,11 +166,13 @@ bool operator==(const common_iterator<Iter, Sent>& a,
     {
         return a.iter() == b.iter();
     }
+
     if (!a.holds_iterator() && !b.holds_iterator())
     {
         //   Both denote the end. S need not even be comparable with itself.
         return true;
     }
+
     return a.holds_iterator() ? (a.iter() == b.sent())
                               : (b.iter() == a.sent());
 }

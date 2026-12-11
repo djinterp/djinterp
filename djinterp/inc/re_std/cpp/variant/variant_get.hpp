@@ -82,6 +82,7 @@ get(
         throw bad_variant_access();
 #endif
     }
+
     return _v.template _ref<I>();
 }
 
@@ -98,6 +99,7 @@ get(
         throw bad_variant_access();
 #endif
     }
+
     return _v.template _ref<I>();
 }
 
@@ -115,6 +117,7 @@ get(
         throw bad_variant_access();
 #endif
     }
+
     return static_cast<T&&>(_v.template _ref<I>());
 }
 
@@ -132,6 +135,7 @@ get(
         throw bad_variant_access();
 #endif
     }
+
     return static_cast<T const&&>(_v.template _ref<I>());
 }
 

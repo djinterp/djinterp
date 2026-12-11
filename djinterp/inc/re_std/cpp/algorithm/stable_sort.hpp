@@ -275,6 +275,7 @@ _stable_in_place_merge_(
         {
             iter_swap(_first, _middle);
         }
+
         return;
     }
 
@@ -347,6 +348,7 @@ _stable_sort_impl_(
         {
             _block_end = _last;
         }
+
         _stable_insertion_sort_(_it, _block_end, _comp);
         _it = _block_end;
     }
@@ -365,11 +367,13 @@ _stable_sort_impl_(
                 // tail block too short to need merging this pass
                 break;
             }
+
             RandomIt _end = _mid + _block;
             if (_end > _last)
             {
                 _end = _last;
             }
+
             _stable_in_place_merge_(_it, _mid, _end, _comp);
             _it = _end;
         }

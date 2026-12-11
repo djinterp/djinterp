@@ -134,6 +134,7 @@ public:
         {
             return traits_type::eof();
         }
+
         return sgetc();
     }
 
@@ -146,6 +147,7 @@ public:
             gbump(1);
             return c;
         }
+
         return uflow();
     }
 
@@ -156,6 +158,7 @@ public:
         {
             return traits_type::to_int_type(*gptr());
         }
+
         return underflow();
     }
 
@@ -172,6 +175,7 @@ public:
             gbump(-1);
             return traits_type::to_int_type(*gptr());
         }
+
         return pbackfail(traits_type::to_int_type(c));
     }
 
@@ -182,6 +186,7 @@ public:
             gbump(-1);
             return traits_type::to_int_type(*gptr());
         }
+
         return pbackfail();
     }
 
@@ -194,6 +199,7 @@ public:
             pbump(1);
             return traits_type::to_int_type(c);
         }
+
         return overflow(traits_type::to_int_type(c));
     }
 
@@ -285,6 +291,7 @@ protected:
         {
             return traits_type::eof();
         }
+
         gbump(1);
         return c;
     }
@@ -302,6 +309,7 @@ protected:
             {
                 break;
             }
+
             ++count;
         }
         return count;

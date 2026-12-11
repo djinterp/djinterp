@@ -217,6 +217,7 @@ public:
                 // trailing-empty case).
                 ++m_current;
             }
+
             return *this;
         }
 

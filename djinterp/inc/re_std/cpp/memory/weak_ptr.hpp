@@ -286,6 +286,7 @@ public:
             _sp.m_ctrl = m_ctrl;
             return _sp;
         }
+
         return shared_ptr<T>();
     }
 
@@ -464,6 +465,7 @@ public:
         {
             return shared_ptr<T[]>::_sp_internal_from_cb(m_ptr, m_ctrl);
         }
+
         return shared_ptr<T[]>();
     }
 };
@@ -553,6 +555,7 @@ public:
         {
             return shared_ptr<T[N]>::_sp_internal_from_cb(m_ptr, m_ctrl);
         }
+
         return shared_ptr<T[N]>();
     }
 };

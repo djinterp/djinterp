@@ -153,6 +153,7 @@ namespace internal
                 {
                     return -1;
                 }
+
                 if (lt(_s2[_i], _s1[_i]))
                 {
                     return 1;
@@ -210,6 +211,7 @@ namespace internal
             {
                 return _dst;
             }
+
             if (_dst < _src)
             {
                 for (std::size_t _i = 0; _i < _count; ++_i)
@@ -224,6 +226,7 @@ namespace internal
                     assign(_dst[_i - 1], _src[_i - 1]);
                 }
             }
+
             return _dst;
         }
 
@@ -376,6 +379,7 @@ struct char_traits<char>
             {
                 return -1;
             }
+
             if (lt(_s2[_i], _s1[_i]))
             {
                 return 1;

@@ -125,6 +125,7 @@ namespace internal
                 return visit_multi<Result>(bound,
                                             static_cast<Rest&&>(rest)...);
             }
+
             return visit_dispatch<Index + 1, Size>::template apply<Result>(
                 static_cast<Visitor&&>(visitor),
                 static_cast<Variant&&>(variant),
@@ -210,6 +211,7 @@ auto visit(Visitor&& visitor, Variants&&... variants)
     {
         internal::throw_bad_variant_access();
     }
+
     return internal::visit_multi<Result>(visitor,
                                           static_cast<Variants&&>(variants)...);
 }
@@ -224,6 +226,7 @@ Result visit(Visitor&& visitor, Variants&&... variants)
     {
         internal::throw_bad_variant_access();
     }
+
     return internal::visit_multi<Result>(visitor,
                                           static_cast<Variants&&>(variants)...);
 }

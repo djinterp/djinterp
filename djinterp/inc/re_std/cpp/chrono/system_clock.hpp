@@ -176,6 +176,7 @@ namespace chrono
                 // supporting it. Fall back rather than return garbage.
                 return from_time_t(::std::time(RE_STD_NULLPTR));
             }
+
             return time_point(duration_cast<duration>(
                                   seconds(static_cast<rep>(_ts.tv_sec)) +
                                   nanoseconds(static_cast<rep>(_ts.tv_nsec))));
@@ -187,6 +188,7 @@ namespace chrono
             {
                 return from_time_t(::std::time(RE_STD_NULLPTR));
             }
+
             return time_point(duration_cast<duration>(
                                   seconds(static_cast<rep>(_ts.tv_sec)) +
                                   nanoseconds(static_cast<rep>(_ts.tv_nsec))));

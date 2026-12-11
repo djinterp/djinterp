@@ -419,6 +419,7 @@ public:
                                      _index_seq());
             }
         }
+
         return *this;
     }
 
@@ -435,6 +436,7 @@ public:
                                      _index_seq());
             }
         }
+
         return *this;
     }
 
@@ -579,6 +581,7 @@ private:
         {
             _destroy_dispatch(m_index, _index_seq());
         }
+
         m_index = variant_npos;
     }
 

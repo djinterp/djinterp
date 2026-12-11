@@ -334,6 +334,7 @@ public:
                     E(_other.m_storage.m_err);
             }
         }
+
         return *this;
     }
 
@@ -360,6 +361,7 @@ public:
                     E(static_cast<E&&>(_other.m_storage.m_err));
             }
         }
+
         return *this;
     }
 
@@ -548,6 +550,7 @@ public:
         {
             _throw_bad_access();
         }
+
         return m_storage.m_val;
     }
 
@@ -557,6 +560,7 @@ public:
         {
             _throw_bad_access();
         }
+
         return m_storage.m_val;
     }
 
@@ -566,6 +570,7 @@ public:
         {
             _throw_bad_access();
         }
+
         return static_cast<T&&>(m_storage.m_val);
     }
 
@@ -575,6 +580,7 @@ public:
         {
             _throw_bad_access();
         }
+
         return static_cast<T const&&>(m_storage.m_val);
     }
 
@@ -977,6 +983,7 @@ public:
                     E(_other.m_storage.m_err);
             }
         }
+
         return *this;
     }
 
@@ -996,6 +1003,7 @@ public:
                     E(static_cast<E&&>(_other.m_storage.m_err));
             }
         }
+
         return *this;
     }
 

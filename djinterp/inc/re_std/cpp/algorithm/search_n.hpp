@@ -109,14 +109,17 @@ search_n(
             {
                 return _candidate;
             }
+
             if (_first == _last)
             {
                 return _last;
             }
+
             if (!(*_first == _value))
             {
                 break;
             }
+
             ++_first;
             ++_matched;
         }
@@ -170,14 +173,17 @@ search_n(
             {
                 return _candidate;
             }
+
             if (_first == _last)
             {
                 return _last;
             }
+
             if (!_pred(*_first, _value))
             {
                 break;
             }
+
             ++_first;
             ++_matched;
         }

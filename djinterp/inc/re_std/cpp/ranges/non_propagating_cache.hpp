@@ -130,6 +130,7 @@ public:
         {
             m_value.reset();
         }
+
         return *this;
     }
 
@@ -145,6 +146,7 @@ public:
         {
             _other.m_value.reset();
         }
+
         return *this;
     }
 

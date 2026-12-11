@@ -129,6 +129,7 @@ namespace chrono
             {
                 return time_point(duration::zero());
             }
+
             return time_point(seconds(static_cast<rep>(_ts.tv_sec)) +
                               nanoseconds(static_cast<rep>(_ts.tv_nsec)));
 

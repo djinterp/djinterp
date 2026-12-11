@@ -289,6 +289,7 @@ public:
                 m_it += _shift;
                 m_missing = 0;
             }
+
             return *this;
         }
 

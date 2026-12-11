@@ -140,6 +140,7 @@ public:
                 m_chunk_end = m_start;
                 return;
             }
+
             iterator_t<View> prev = m_start;
             iterator_t<View> cur  = m_start;
             ++cur;
@@ -150,6 +151,7 @@ public:
                     m_chunk_end = cur;
                     return;
                 }
+
                 prev = cur;
                 ++cur;
             }
@@ -241,6 +243,7 @@ public:
                     // is the chunk start.
                     break;
                 }
+
                 m_start = prev;
             }
 

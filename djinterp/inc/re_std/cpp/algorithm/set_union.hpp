@@ -101,6 +101,7 @@ set_union(
             ++_first1;
             ++_first2;
         }
+
         ++_d_first;
     }
 
@@ -159,6 +160,7 @@ set_union(
             ++_first1;
             ++_first2;
         }
+
         ++_d_first;
     }
 

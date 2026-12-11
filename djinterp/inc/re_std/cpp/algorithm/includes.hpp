@@ -84,16 +84,19 @@ includes(
             // range1 exhausted with elements remaining in range2
             return false;
         }
+
         if (*_first2 < *_first1)
         {
             // range2 has an element smaller than anything left in range1
             return false;
         }
+
         if (!(*_first1 < *_first2))
         {
             // equivalent: consume one from each
             ++_first2;
         }
+
         ++_first1;
     }
     return true;
@@ -122,14 +125,17 @@ includes(
         {
             return false;
         }
+
         if (_comp(*_first2, *_first1))
         {
             return false;
         }
+
         if (!_comp(*_first1, *_first2))
         {
             ++_first2;
         }
+
         ++_first1;
     }
     return true;

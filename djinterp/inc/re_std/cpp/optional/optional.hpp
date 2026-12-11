@@ -144,6 +144,7 @@ public:
         {
             this->construct(static_cast<Other&&>(value));
         }
+
         return *this;
     }
 
@@ -240,6 +241,7 @@ public:
             this->construct(static_cast<Type&&>(other.m_value));
             other.destroy();
         }
+
         return;
     }
 };

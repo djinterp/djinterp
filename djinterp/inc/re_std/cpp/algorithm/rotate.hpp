@@ -83,6 +83,7 @@ rotate(
     {
         return _last;
     }
+
     if (_middle == _last)
     {
         return _first;
@@ -100,6 +101,7 @@ rotate(
         {
             return _result;
         }
+
         if (_middle == _last)
         {
             return _result;
@@ -115,6 +117,7 @@ rotate(
             {
                 _next_read = _read;
             }
+
             iter_swap(_write, _read);
             ++_write;
             ++_read;

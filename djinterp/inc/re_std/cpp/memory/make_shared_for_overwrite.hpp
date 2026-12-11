@@ -117,6 +117,7 @@ make_shared_for_overwrite(std::size_t _n)
             {
                 _cb->~cb_t();
             }
+
             ::operator delete(_mem);
             throw;
         }

@@ -139,6 +139,7 @@ public:
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
+
         return *this;
     }
 
@@ -156,6 +157,7 @@ public:
             copyable_function tmp(other);
             swap(tmp);
         }
+
         return *this;
     }
 
@@ -247,6 +249,7 @@ public:
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
+
         return *this;
     }
 
@@ -264,6 +267,7 @@ public:
             copyable_function tmp(other);
             swap(tmp);
         }
+
         return *this;
     }
 
@@ -354,6 +358,7 @@ public:
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
+
         return *this;
     }
 
@@ -371,6 +376,7 @@ public:
             copyable_function tmp(other);
             swap(tmp);
         }
+
         return *this;
     }
 
@@ -462,6 +468,7 @@ public:
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
+
         return *this;
     }
 
@@ -479,6 +486,7 @@ public:
             copyable_function tmp(other);
             swap(tmp);
         }
+
         return *this;
     }
 
@@ -569,6 +577,7 @@ public:
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
+
         return *this;
     }
 
@@ -586,6 +595,7 @@ public:
             copyable_function tmp(other);
             swap(tmp);
         }
+
         return *this;
     }
 
@@ -677,6 +687,7 @@ public:
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
+
         return *this;
     }
 
@@ -694,6 +705,7 @@ public:
             copyable_function tmp(other);
             swap(tmp);
         }
+
         return *this;
     }
 
@@ -787,6 +799,7 @@ public:
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
+
         return *this;
     }
 
@@ -804,6 +817,7 @@ public:
             copyable_function tmp(other);
             swap(tmp);
         }
+
         return *this;
     }
 
@@ -895,6 +909,7 @@ public:
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
+
         return *this;
     }
 
@@ -912,6 +927,7 @@ public:
             copyable_function tmp(other);
             swap(tmp);
         }
+
         return *this;
     }
 
@@ -1002,6 +1018,7 @@ public:
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
+
         return *this;
     }
 
@@ -1019,6 +1036,7 @@ public:
             copyable_function tmp(other);
             swap(tmp);
         }
+
         return *this;
     }
 
@@ -1110,6 +1128,7 @@ public:
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
+
         return *this;
     }
 
@@ -1127,6 +1146,7 @@ public:
             copyable_function tmp(other);
             swap(tmp);
         }
+
         return *this;
     }
 
@@ -1217,6 +1237,7 @@ public:
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
+
         return *this;
     }
 
@@ -1234,6 +1255,7 @@ public:
             copyable_function tmp(other);
             swap(tmp);
         }
+
         return *this;
     }
 
@@ -1325,6 +1347,7 @@ public:
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
+
         return *this;
     }
 
@@ -1342,6 +1365,7 @@ public:
             copyable_function tmp(other);
             swap(tmp);
         }
+
         return *this;
     }
 

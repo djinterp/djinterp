@@ -86,6 +86,7 @@ lexicographical_compare(
         {
             return true;
         }
+
         if (*_first2 < *_first1)
         {
             return false;
@@ -124,6 +125,7 @@ lexicographical_compare(
         {
             return true;
         }
+
         if (_comp(*_first2, *_first1))
         {
             return false;

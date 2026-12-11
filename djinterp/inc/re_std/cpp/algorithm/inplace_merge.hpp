@@ -122,6 +122,7 @@ _inplace_merge_recurse_(
         {
             iter_swap(_first, _middle);
         }
+
         return;
     }
 

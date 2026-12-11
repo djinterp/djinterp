@@ -133,6 +133,7 @@ struct optional_storage
             m_value.~Type();
             m_engaged = false;
         }
+
         return;
     }
 
@@ -215,6 +216,7 @@ struct optional_base : optional_storage<Type>
         {
             this->construct(other.m_value);
         }
+
         return;
     }
 
@@ -225,6 +227,7 @@ struct optional_base : optional_storage<Type>
         {
             this->construct(static_cast<Type&&>(other.m_value));
         }
+
         return;
     }
 
@@ -246,6 +249,7 @@ struct optional_base : optional_storage<Type>
         {
             this->destroy();
         }
+
         return *this;
     }
 
@@ -265,6 +269,7 @@ struct optional_base : optional_storage<Type>
         {
             this->destroy();
         }
+
         return *this;
     }
 };

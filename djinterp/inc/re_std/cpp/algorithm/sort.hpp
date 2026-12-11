@@ -186,16 +186,19 @@ _sort_sift_down_(
         {
             break;
         }
+
         // pick the larger child
         if ( ((_child + 1) < _length) &&
              _comp(*(_first + _child), *(_first + _child + 1)) )
         {
             ++_child;
         }
+
         if (!_comp(*(_first + _parent), *(_first + _child)))
         {
             break;
         }
+
         iter_swap(_first + _parent, _first + _child);
         _parent = _child;
     }
@@ -252,10 +255,12 @@ _sort_median_of_3_(
     {
         iter_swap(_a, _b);
     }
+
     if (_comp(*_c, *_a))
     {
         iter_swap(_a, _c);
     }
+
     if (_comp(*_c, *_b))
     {
         iter_swap(_b, _c);
@@ -336,6 +341,7 @@ _sort_introsort_loop_(
             _sort_heap_sort_(_first, _last, _comp);
             return;
         }
+
         --_depth_limit;
 
         RandomIt _cut = _sort_partition_(_first, _last, _comp);

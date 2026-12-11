@@ -107,6 +107,7 @@ minmax_element(
     {
         _max = _first;
     }
+
     ++_first;
 
     while (_first != _last)
@@ -125,6 +126,7 @@ minmax_element(
             {
                 _max = _lhs;
             }
+
             break;
         }
 
@@ -136,6 +138,7 @@ minmax_element(
             {
                 _min = _first;
             }
+
             if (!(*_lhs < *_max))
             {
                 _max = _lhs;
@@ -147,11 +150,13 @@ minmax_element(
             {
                 _min = _lhs;
             }
+
             if (!(*_first < *_max))
             {
                 _max = _first;
             }
         }
+
         ++_first;
     }
 
@@ -196,6 +201,7 @@ minmax_element(
     {
         _max = _first;
     }
+
     ++_first;
 
     while (_first != _last)
@@ -213,6 +219,7 @@ minmax_element(
             {
                 _max = _lhs;
             }
+
             break;
         }
 
@@ -222,6 +229,7 @@ minmax_element(
             {
                 _min = _first;
             }
+
             if (!_comp(*_lhs, *_max))
             {
                 _max = _lhs;
@@ -233,11 +241,13 @@ minmax_element(
             {
                 _min = _lhs;
             }
+
             if (!_comp(*_first, *_max))
             {
                 _max = _first;
             }
         }
+
         ++_first;
     }
 

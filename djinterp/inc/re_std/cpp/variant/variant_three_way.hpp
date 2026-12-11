@@ -78,6 +78,7 @@ namespace internal
                 return static_cast<Category>(
                     re_std::get<Index>(a) <=> re_std::get<Index>(b));
             }
+
             return variant_cmp_dispatch<Category, Index + 1, Size>::apply(
                 a, b, index);
         }

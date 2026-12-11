@@ -343,6 +343,7 @@ public:
         {
             internal::sv_throw_out_of_range("re_std::basic_string_view::at");
         }
+
         return m_data[_pos];
     }
 
@@ -405,11 +406,13 @@ public:
         {
             internal::sv_throw_out_of_range("re_std::basic_string_view::copy");
         }
+
         size_type _rlen = m_size - _pos;
         if (_count < _rlen)
         {
             _rlen = _count;
         }
+
         traits_type::copy(_dst, m_data + _pos, _rlen);
         return _rlen;
     }
@@ -426,11 +429,13 @@ public:
         {
             internal::sv_throw_out_of_range("re_std::basic_string_view::substr");
         }
+
         size_type _rlen = m_size - _pos;
         if (_count < _rlen)
         {
             _rlen = _count;
         }
+
         return basic_string_view(m_data + _pos, _rlen);
     }
 
@@ -447,6 +452,7 @@ public:
         {
             return _r;
         }
+
         if (m_size < _other.m_size) { return -1; }
         if (m_size > _other.m_size) { return  1; }
         return 0;
@@ -595,10 +601,12 @@ public:
         {
             return _pos <= m_size ? _pos : npos;
         }
+
         if (_pos >= m_size || _x.m_size > m_size - _pos)
         {
             return npos;
         }
+
         const size_type _last = m_size - _x.m_size;
         for (size_type _i = _pos; _i <= _last; ++_i)
         {
@@ -659,11 +667,13 @@ public:
         {
             return npos;
         }
+
         size_type _start = m_size - _x.m_size;
         if (_start > _pos)
         {
             _start = _pos;
         }
+
         for (size_type _i = _start + 1; _i != 0; --_i)
         {
             if (traits_type::compare(m_data + (_i - 1), _x.m_data, _x.m_size) == 0)
@@ -684,11 +694,13 @@ public:
         {
             return npos;
         }
+
         size_type _start = m_size - 1;
         if (_start > _pos)
         {
             _start = _pos;
         }
+
         for (size_type _i = _start + 1; _i != 0; --_i)
         {
             if (traits_type::eq(m_data[_i - 1], _c))
@@ -780,11 +792,13 @@ public:
         {
             return npos;
         }
+
         size_type _start = m_size - 1;
         if (_start > _pos)
         {
             _start = _pos;
         }
+
         for (size_type _i = _start + 1; _i != 0; --_i)
         {
             if (traits_type::find(_x.m_data, _x.m_size, m_data[_i - 1]) != 0)
@@ -892,11 +906,13 @@ public:
         {
             return npos;
         }
+
         size_type _start = m_size - 1;
         if (_start > _pos)
         {
             _start = _pos;
         }
+
         for (size_type _i = _start + 1; _i != 0; --_i)
         {
             if (traits_type::find(_x.m_data, _x.m_size, m_data[_i - 1]) == 0)
@@ -917,11 +933,13 @@ public:
         {
             return npos;
         }
+
         size_type _start = m_size - 1;
         if (_start > _pos)
         {
             _start = _pos;
         }
+
         for (size_type _i = _start + 1; _i != 0; --_i)
         {
             if (!traits_type::eq(m_data[_i - 1], _c))
