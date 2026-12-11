@@ -48,17 +48,17 @@ namespace re_std
 {
     // exception_ptr
     //   type: using-declaration from std::exception_ptr. Opaque,
-    //   copyable, null-comparable handle to a captured exception.
+    // copyable, null-comparable handle to a captured exception.
     using std::exception_ptr;
 
     // current_exception
     //   function: using-declaration from std::current_exception. Returns
-    //   an exception_ptr to the exception being handled, or null.
+    // an exception_ptr to the exception being handled, or null.
     using std::current_exception;
 
     // rethrow_exception
     //   function: using-declaration from std::rethrow_exception.
-    //   [[noreturn]]; re-raises the exception referenced by the handle.
+    // [[noreturn]]; re-raises the exception referenced by the handle.
     using std::rethrow_exception;
 
 }  // re_std

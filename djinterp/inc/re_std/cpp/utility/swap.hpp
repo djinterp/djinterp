@@ -165,8 +165,8 @@ namespace re_std
 
     // swap (C++14+ array overload: constexpr)
     //   function: element-wise exchanges two arrays of the same extent.
-    //   No noexcept clause: would need is_nothrow_swappable, which
-    //   re_std does not yet provide.
+    // No noexcept clause: would need is_nothrow_swappable, which
+    // re_std does not yet provide.
     template<typename Type, std::size_t Size>
     RE_STD_CONSTEXPR void swap(Type (&_lhs)[Size],
                           Type (&_rhs)[Size])

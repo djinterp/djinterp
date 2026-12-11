@@ -46,7 +46,7 @@ namespace re_std
 
     // system_error
     //   class: identity-preserving re-export of std::system_error
-    //   (derives from runtime_error; carries an error_code).
+    // (derives from runtime_error; carries an error_code).
     using ::std::system_error;
 
 }  // re_std

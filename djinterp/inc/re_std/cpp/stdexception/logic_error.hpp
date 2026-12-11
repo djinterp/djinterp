@@ -60,7 +60,7 @@ namespace internal
 {
     // fixed_message
     //   class: non-allocating message holder used by the freestanding
-    //   <stdexcept> fallbacks. Copies up to capacity-1 chars; truncates.
+    // <stdexcept> fallbacks. Copies up to capacity-1 chars; truncates.
     class fixed_message
     {
     public:
@@ -90,7 +90,7 @@ namespace internal
 }  // internal
     // logic_error
     //   class: standalone fallback deriving from re_std::exception.
-    //   Exposes the const char* constructor only (no <string> dependency).
+    // Exposes the const char* constructor only (no <string> dependency).
     class logic_error : public exception
     {
     public:

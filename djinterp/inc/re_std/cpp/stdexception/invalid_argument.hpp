@@ -55,7 +55,7 @@ namespace re_std
 {
     // invalid_argument
     //   class: standalone fallback deriving from re_std::logic_error;
-    //   forwards the const char* constructor, inherits what().
+    // forwards the const char* constructor, inherits what().
     class invalid_argument : public logic_error
     {
     public:

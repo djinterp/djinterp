@@ -47,7 +47,7 @@ namespace re_std
 {
     // exception
     //   class: using-declaration from std::exception. Type identity is
-    //   preserved across the std/re_std boundary.
+    // preserved across the std/re_std boundary.
     using std::exception;
 
 }  // re_std
@@ -57,8 +57,8 @@ namespace re_std
 {
     // exception
     //   class: minimal standalone base used only when <exception> is
-    //   unavailable. Does not participate in catch(std::exception&)
-    //   because there is no std::exception to relate to.
+    // unavailable. Does not participate in catch(std::exception&)
+    // because there is no std::exception to relate to.
     class exception
     {
     public:

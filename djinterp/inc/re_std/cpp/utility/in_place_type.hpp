@@ -57,9 +57,9 @@ namespace re_std
 
 // in_place_type_t
 //   struct: tag type for type-tagged in-place construction. Has an
-//   explicit constexpr default constructor so brace-initialisation of
-//   a variant from {} cannot accidentally select an in_place_type_t
-//   constructor.
+// explicit constexpr default constructor so brace-initialisation of
+// a variant from {} cannot accidentally select an in_place_type_t
+// constructor.
 template<typename Type>
 struct in_place_type_t
 {
@@ -69,9 +69,9 @@ struct in_place_type_t
 
 // in_place_type
 //   variable: template variable yielding a default-constructed
-//   in_place_type_t<Type>. Inline on C++17+ for single-instance
-//   linkage; on C++14 each TU gets its own copy (harmless because
-//   in_place_type_t is stateless).
+// in_place_type_t<Type>. Inline on C++17+ for single-instance
+// linkage; on C++14 each TU gets its own copy (harmless because
+// in_place_type_t is stateless).
 #if RE_STD_LANG_HAS_VARIABLE_TEMPLATES
 
     template<typename Type>

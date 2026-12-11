@@ -114,11 +114,11 @@ struct default_delete
 
 // default_delete<T[]>
 //   class: invokes `delete[] _p` on its argument. The converting
-//   ctor and operator() are SFINAE-restricted to types that are
-//   array-of-pointer-to-array convertible to T[], not merely
-//   convertible to T*. This is what makes the array form refuse
-//   covariant Derived[] -> Base[] conversion (which would be a
-//   violation of C-style array layout invariants).
+// ctor and operator() are SFINAE-restricted to types that are
+// array-of-pointer-to-array convertible to T[], not merely
+// convertible to T*. This is what makes the array form refuse
+// covariant Derived[] -> Base[] conversion (which would be a
+// violation of C-style array layout invariants).
 template<typename T>
 struct default_delete<T[]>
 {

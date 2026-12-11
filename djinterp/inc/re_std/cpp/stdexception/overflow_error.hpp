@@ -55,7 +55,7 @@ namespace re_std
 {
     // overflow_error
     //   class: standalone fallback deriving from re_std::runtime_error;
-    //   forwards the const char* constructor, inherits what().
+    // forwards the const char* constructor, inherits what().
     class overflow_error : public runtime_error
     {
     public:

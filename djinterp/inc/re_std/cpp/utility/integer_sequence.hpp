@@ -64,8 +64,8 @@ namespace re_std
 
 // integer_sequence
 //   class: holds a compile-time pack of integer values of type Type.
-//   The size() function is constexpr-eligible from C++11 (single
-//   return statement of a sizeof... expression).
+// The size() function is constexpr-eligible from C++11 (single
+// return statement of a sizeof... expression).
 template<typename Type, Type... Values>
 struct integer_sequence
 {
@@ -84,8 +84,8 @@ struct integer_sequence
 
 // index_sequence
 //   alias: integer_sequence specialised on std::size_t. Available
-//   only when alias templates are; the generators in
-//   make_integer_sequence.hpp are gated the same way.
+// only when alias templates are; the generators in
+// make_integer_sequence.hpp are gated the same way.
 #if RE_STD_LANG_HAS_ALIAS_TEMPLATES
 
     template<std::size_t... Indices>

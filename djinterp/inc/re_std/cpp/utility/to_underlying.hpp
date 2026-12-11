@@ -61,7 +61,7 @@ namespace re_std
 
 // to_underlying
 //   function: casts an enumeration value to its underlying integral
-//   representation. Single-statement; constexpr-eligible from C++11.
+// representation. Single-statement; constexpr-eligible from C++11.
 template<typename Enum>
 RE_STD_CONSTEXPR
 typename underlying_type<Enum>::type

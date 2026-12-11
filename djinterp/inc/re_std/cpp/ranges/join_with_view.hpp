@@ -295,13 +295,13 @@ public:
 
         // operator-- (pre, bidirectional path)
         //   function: three cases.
-        //   (a) past-end: back up through outers (skipping empties)
+        // (a) past-end: back up through outers (skipping empties)
         //       to last non-empty inner's last element.
-        //   (b) in_sep: previous element is the last element of the
+        // (b) in_sep: previous element is the last element of the
         //       previous non-empty inner. Back up + clear flag.
-        //   (c) non-sep, m_inner at begin: previous element is
+        // (c) non-sep, m_inner at begin: previous element is
         //       separator. Just flip in_sep flag (m_outer stays).
-        //   (d) non-sep, m_inner past begin: --m_inner.
+        // (d) non-sep, m_inner past begin: --m_inner.
         //
         //   Compiles only when both outer and inner iterators
         // support operator-- AND V is a common_range.

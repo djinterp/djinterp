@@ -107,7 +107,7 @@ namespace internal
 
     // up_pointer<D, T>::type
     //   trait: D::pointer if defined, else T*. Used to compute
-    //   unique_ptr's pointer typedef.
+    // unique_ptr's pointer typedef.
 
     template<typename D, typename T, typename = void>
     struct up_pointer
@@ -128,10 +128,10 @@ namespace internal
 
     // up_safe_array_conversion<From, To>
     //   trait: true if a unique_ptr<From[]> -> unique_ptr<To[]> array
-    //   conversion is allowed. Per [unique.ptr.runtime.ctor], this
-    //   requires that From(*)[] is convertible to To(*)[] — i.e. only
-    //   qualification conversions on the element type, never derived-
-    //   to-base.
+    // conversion is allowed. Per [unique.ptr.runtime.ctor], this
+    // requires that From(*)[] is convertible to To(*)[] — i.e. only
+    // qualification conversions on the element type, never derived-
+    // to-base.
 
     template<typename From, typename To>
     struct up_safe_array_conversion
@@ -389,7 +389,7 @@ public:
 
 // unique_ptr<T[], D>
 //   class: exclusive-ownership smart pointer for a heap-allocated array
-//   of T. Differs from the single form in:
+// of T. Differs from the single form in:
 //     - operator[] replaces operator* and operator->
 //     - converting ctors use the much stricter qualification-conversion
 //       rule (no derived-to-base array conversions)

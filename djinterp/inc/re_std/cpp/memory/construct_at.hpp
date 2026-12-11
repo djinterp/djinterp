@@ -66,8 +66,8 @@ namespace re_std
 
 // construct_at
 //   function: in-place construct a T at _p, forwarding _args.
-//   Returns _p. constexpr only on C++20+ (placement-new in constexpr
-//   contexts is a C++20 feature).
+// Returns _p. constexpr only on C++20+ (placement-new in constexpr
+// contexts is a C++20 feature).
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
     template<typename T, typename... Args>

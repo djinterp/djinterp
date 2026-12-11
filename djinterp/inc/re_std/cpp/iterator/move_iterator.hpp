@@ -73,9 +73,9 @@ namespace internal
 
     // move_reference_of
     //   trait: computes move_iterator<Iter>::reference per the C++17 rule.
-    //   When Iter::reference is a true reference type (T& or T const&),
-    //   strip the reference and add &&. Otherwise pass the value type
-    //   through unchanged (proxy iterator case).
+    // When Iter::reference is a true reference type (T& or T const&),
+    // strip the reference and add &&. Otherwise pass the value type
+    // through unchanged (proxy iterator case).
     //
     //   Implementation note: we do this without re_std::is_reference or
     //   re_std::remove_reference traits, since this header tries to

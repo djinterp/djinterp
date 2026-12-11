@@ -51,8 +51,8 @@ namespace re_std
 
     // as_bytes
     //   function: view the elements of _s as immutable bytes. The result
-    //   extent is (Extent * sizeof(element_type)) when fixed, else
-    //   dynamic_extent.
+    // extent is (Extent * sizeof(element_type)) when fixed, else
+    // dynamic_extent.
     template<typename Type, std::size_t Extent>
     span<const std::byte,
          (Extent == dynamic_extent ? dynamic_extent

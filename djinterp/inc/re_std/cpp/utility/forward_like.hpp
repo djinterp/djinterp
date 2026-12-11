@@ -64,7 +64,7 @@ namespace internal
 
 // forward_like_type_
 //   trait: computes the return type for forward_like<T>(U&&). The
-//   computation is done in two steps:
+// computation is done in two steps:
 //     1. Take U with reference stripped; call this _U_bare.
 //     2. If T (with reference stripped) is const, const-qualify
 //        _U_bare; otherwise leave it. Call this _U_constified.
@@ -94,8 +94,8 @@ struct forward_like_type_
 
 // forward_like
 //   function: forwards _value with cv- and value-category determined
-//   by T. The return type is computed by internal::forward_like_type_;
-//   the body is a single static_cast and is constexpr-eligible.
+// by T. The return type is computed by internal::forward_like_type_;
+// the body is a single static_cast and is constexpr-eligible.
 template<typename T, typename U>
 RE_STD_CONSTEXPR
 typename internal::forward_like_type_<T, U>::type

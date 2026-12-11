@@ -103,7 +103,7 @@ public:
     private:
         // _bidi_clamp
         //   trait: passthrough — R29 lifted the previous bidi
-        //   clamp so RA underlyings yield an RA stride iterator.
+        // clamp so RA underlyings yield an RA stride iterator.
         // Retained as a single seam should a future re_std version
         // need to clamp again (e.g. for spec compliance on a
         // contiguous-only underlying).

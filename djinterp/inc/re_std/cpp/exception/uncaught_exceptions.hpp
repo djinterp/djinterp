@@ -70,9 +70,9 @@ namespace re_std
 
         // uncaught_exceptions
         //   function: degraded back-port — collapses the count to 0/1.
-        //   Correct for "is any exception in flight?"; cannot recover
-        //   nested unwinding depth pre-C++17. RE_STD AHEAD OF STD: the
-        //   spelling is surfaced before std's C++17.
+        // Correct for "is any exception in flight?"; cannot recover
+        // nested unwinding depth pre-C++17. RE_STD AHEAD OF STD: the
+        // spelling is surfaced before std's C++17.
         inline int uncaught_exceptions() RE_STD_NOEXCEPT
         {
             return std::uncaught_exception() ? 1 : 0;
@@ -85,9 +85,9 @@ namespace re_std
 
         // uncaught_exception
         //   function: shim over the plural form. Used from C++17 onward so
-        //   re_std never routes through std::uncaught_exception (deprecated
-        //   in C++17, removed in C++20); also keeps the spelling alive for
-        //   pre-C++20 source compatibility.
+        // re_std never routes through std::uncaught_exception (deprecated
+        // in C++17, removed in C++20); also keeps the spelling alive for
+        // pre-C++20 source compatibility.
         inline bool uncaught_exception() RE_STD_NOEXCEPT
         {
             return uncaught_exceptions() > 0;

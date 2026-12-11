@@ -59,7 +59,7 @@ namespace re_std
 
 // forward (lvalue overload)
 //   function: forwards an lvalue as either an lvalue or an rvalue,
-//   depending on the deduced template argument Type.
+// depending on the deduced template argument Type.
 template<typename Type>
 RE_STD_CONSTEXPR
 Type&& forward(typename remove_reference<Type>::type& _value) noexcept
@@ -69,8 +69,8 @@ Type&& forward(typename remove_reference<Type>::type& _value) noexcept
 
 // forward (rvalue overload)
 //   function: forwards an rvalue. static_asserts that Type is not an
-//   lvalue reference - forwarding an rvalue as an lvalue would yield
-//   a dangling reference.
+// lvalue reference - forwarding an rvalue as an lvalue would yield
+// a dangling reference.
 template<typename Type>
 RE_STD_CONSTEXPR
 Type&& forward(typename remove_reference<Type>::type&& _value) noexcept

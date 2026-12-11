@@ -56,7 +56,7 @@ namespace re_std
 
 // as_const (lvalue overload)
 //   function: returns a const reference to the argument. Single-
-//   statement; constexpr-eligible from C++11.
+// statement; constexpr-eligible from C++11.
 template<typename Type>
 RE_STD_CONSTEXPR
 typename add_const<Type>::type& as_const(Type& _value) noexcept
@@ -66,8 +66,8 @@ typename add_const<Type>::type& as_const(Type& _value) noexcept
 
 // as_const (rvalue overload, deleted)
 //   function: forbidden - as_const on an rvalue would return a
-//   reference to a soon-to-die temporary. Deletion is part of the
-//   standard's interface.
+// reference to a soon-to-die temporary. Deletion is part of the
+// standard's interface.
 template<typename Type>
 void as_const(const Type&&) = delete;
 

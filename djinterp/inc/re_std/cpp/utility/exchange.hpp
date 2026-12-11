@@ -60,7 +60,7 @@ namespace re_std
 
     // exchange (C++14+: relaxed constexpr permits multi-statement body)
     //   function: replaces obj's value with new_value and returns the
-    //   previous value.
+    // previous value.
     template<typename Type, typename Other>
     RE_STD_CONSTEXPR Type exchange(Type& _obj, Other&& _new_value)
     {

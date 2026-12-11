@@ -50,8 +50,8 @@
 
 // RE_STD_HAS_BUILTIN_ADDRESSOF
 //   constant: 1 if __builtin_addressof is available. Required for the
-//   constexpr path; the reinterpret_cast fallback is never constexpr
-//   because it crosses the implicitly-volatile boundary.
+// constexpr path; the reinterpret_cast fallback is never constexpr
+// because it crosses the implicitly-volatile boundary.
 #ifndef RE_STD_HAS_BUILTIN_ADDRESSOF
     #if defined(__has_builtin)
         #if __has_builtin(__builtin_addressof)

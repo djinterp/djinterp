@@ -76,9 +76,9 @@ namespace internal
 
     // span_storage
     //   struct: holds the pointer and, for the dynamic case, the size.
-    //   The fixed-extent primary template stores only the pointer; the
-    //   size is the compile-time Extent. This keeps a fixed-extent span
-    //   the size of a single pointer.
+    // The fixed-extent primary template stores only the pointer; the
+    // size is the compile-time Extent. This keeps a fixed-extent span
+    // the size of a single pointer.
     template<typename Type, std::size_t Extent>
     struct span_storage
     {
@@ -126,7 +126,7 @@ namespace internal
 
 // span
 //   class: non-owning view over Extent contiguous Type objects (or a
-//   run-time count when Extent == dynamic_extent).
+// run-time count when Extent == dynamic_extent).
 template<typename Type, std::size_t Extent = dynamic_extent>
 class span
 {
@@ -154,7 +154,7 @@ public:
 
     // span()
     //   function: default ctor. Participates only when a zero-length span
-    //   is representable (Extent == 0 or dynamic_extent), matching std.
+    // is representable (Extent == 0 or dynamic_extent), matching std.
     template<std::size_t E = Extent,
              typename re_std::enable_if<(E == dynamic_extent || E == 0),
                                        int>::type = 0>
@@ -187,7 +187,7 @@ public:
 
     // span(array<U, N>&)
     //   function: view of a re_std::array. U(*)[] must be convertible to
-    //   element_type(*)[] (the qualification-conversion rule std uses).
+    // element_type(*)[] (the qualification-conversion rule std uses).
     template<typename U, std::size_t N,
              typename re_std::enable_if<
                  (Extent == dynamic_extent || Extent == N)
@@ -316,8 +316,8 @@ public:
 
     // subspan<Offset, Count>()
     //   function: fixed-offset subview. When Count is dynamic_extent the
-    //   resulting extent is (Extent - Offset) for a fixed parent, else
-    //   dynamic_extent.
+    // resulting extent is (Extent - Offset) for a fixed parent, else
+    // dynamic_extent.
     template<std::size_t Offset, std::size_t Count = dynamic_extent>
     RE_STD_CONSTEXPR
     span<element_type,
@@ -338,7 +338,7 @@ public:
 
     // subspan(offset, count)
     //   function: dynamic subview from _offset. _count == dynamic_extent
-    //   means "to the end".
+    // means "to the end".
     RE_STD_CONSTEXPR span<element_type, dynamic_extent>
     subspan(size_type _offset,
             size_type _count = dynamic_extent) const

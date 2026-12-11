@@ -54,7 +54,7 @@ namespace re_std
 {
     // length_error
     //   class: standalone fallback deriving from re_std::logic_error;
-    //   forwards the const char* constructor, inherits what().
+    // forwards the const char* constructor, inherits what().
     class length_error : public logic_error
     {
     public:

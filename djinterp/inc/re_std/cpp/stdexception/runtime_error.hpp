@@ -56,7 +56,7 @@ namespace re_std
 {
     // runtime_error
     //   class: standalone fallback deriving from re_std::exception.
-    //   Exposes the const char* constructor only (no <string> dependency).
+    // Exposes the const char* constructor only (no <string> dependency).
     class runtime_error : public exception
     {
     public:

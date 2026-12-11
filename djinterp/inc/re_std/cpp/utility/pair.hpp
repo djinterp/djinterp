@@ -168,7 +168,7 @@ struct pair
 
     // pair(pair&&)
     //   function: move ctor (no noexcept - is_nothrow_move_constructible
-    //   unavailable without variadic templates).
+    // unavailable without variadic templates).
     RE_STD_CONSTEXPR pair(pair&& _other)
         : first(re_std::move(_other.first)),
           second(re_std::move(_other.second))
@@ -242,8 +242,8 @@ struct pair
 
     // swap
     //   function: member-wise swap with another pair. No noexcept -
-    //   would need is_nothrow_swappable, which re_std does not yet
-    //   provide.
+    // would need is_nothrow_swappable, which re_std does not yet
+    // provide.
     void swap(pair& _other)
     {
         re_std::swap(first, _other.first);
@@ -278,8 +278,8 @@ RE_STD_CONSTEXPR bool operator!=(const pair<T1, T2>& _lhs,
 
 // operator<
 //   function: lexicographic less-than. Equivalent to comparing
-//   (first, second) as a 2-tuple. Implemented in terms of operator<
-//   only, so it works for types that supply only operator<.
+// (first, second) as a 2-tuple. Implemented in terms of operator<
+// only, so it works for types that supply only operator<.
 template<typename T1, typename T2>
 RE_STD_CONSTEXPR bool operator<(const pair<T1, T2>& _lhs,
                            const pair<T1, T2>& _rhs)

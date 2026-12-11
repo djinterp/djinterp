@@ -71,8 +71,8 @@ namespace re_std
 
         // type_index(const type_info&)
         //   function: implicit ctor (matches std — allows
-        //   `type_index ti = typeid(T);`). Stores the address of the
-        //   referenced type_info, which has static storage duration.
+        // `type_index ti = typeid(T);`). Stores the address of the
+        // referenced type_info, which has static storage duration.
         type_index(const std::type_info& _tinfo) noexcept
             : m_target(&_tinfo)
         {}
@@ -111,8 +111,8 @@ namespace re_std
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
         // operator<=>
         //   function: three-way comparison (C++20). Returns
-        //   re_std::strong_ordering, built from type_info::before. The
-        //   compiler rewrites <, <=, >, >= from this and != from ==.
+        // re_std::strong_ordering, built from type_info::before. The
+        // compiler rewrites <, <=, >, >= from this and != from ==.
         re_std::strong_ordering
         operator<=>(const type_index& _rhs) const noexcept
         {
@@ -126,15 +126,15 @@ namespace re_std
 
         // hash_code
         //   function: forwards to type_info::hash_code() (C++11). Equal for
-        //   type_indexes denoting the same type; the key used by
-        //   hash<type_index>.
+        // type_indexes denoting the same type; the key used by
+        // hash<type_index>.
         std::size_t
         hash_code() const noexcept
         { return m_target->hash_code(); }
 
         // name
         //   function: implementation-defined type name (forwards to
-        //   type_info::name()).
+        // type_info::name()).
         const char*
         name() const noexcept
         { return m_target->name(); }

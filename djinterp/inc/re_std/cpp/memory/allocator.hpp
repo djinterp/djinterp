@@ -184,8 +184,8 @@ public:
 
     // allocate
     //   function: obtain raw uninitialised storage for _n objects of T.
-    //   Throws bad_alloc on failure (or returns 0 when <new> is
-    //   unavailable, since bad_alloc is then unavailable too).
+    // Throws bad_alloc on failure (or returns 0 when <new> is
+    // unavailable, since bad_alloc is then unavailable too).
     //
     //   Constexpr from C++20+: matches std and supports constexpr-new
     //   contexts.
@@ -227,8 +227,8 @@ public:
 
     // deallocate
     //   function: release storage previously obtained from allocate().
-    //   _n should match the original allocate(_n); ignored on this
-    //   implementation, present for sized-deallocation interop.
+    // _n should match the original allocate(_n); ignored on this
+    // implementation, present for sized-deallocation interop.
     #if RE_STD_LANG_IS_CPP20_OR_HIGHER
         constexpr void deallocate(pointer _p, size_type _n) RE_STD_NOEXCEPT
     #else
@@ -301,7 +301,7 @@ public:
 
 // allocator<void>
 //   class: void specialisation. Cannot allocate or deallocate, but
-//   provides the rebind machinery so that code generic in the element
+// provides the rebind machinery so that code generic in the element
 //   type can name allocator<void>::rebind<T>::other.
 //
 //   Deprecated in std C++17, removed in std C++20. Re_std retains for

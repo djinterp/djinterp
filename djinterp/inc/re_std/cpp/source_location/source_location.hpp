@@ -93,9 +93,9 @@ namespace re_std
 
         // current()
         //   function: returns a source_location for the call site. The
-        //   builtins are default arguments, so they bind to the *caller's*
-        //   position (the canonical std technique). constexpr (not consteval)
-        //   for portability to C++11.
+        // builtins are default arguments, so they bind to the *caller's*
+        // position (the canonical std technique). constexpr (not consteval)
+        // for portability to C++11.
         static constexpr source_location current(
             const char*    _file     = __builtin_FILE(),
             const char*    _function = __builtin_FUNCTION(),

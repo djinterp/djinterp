@@ -66,7 +66,7 @@ struct in_place_index_t
 
 // in_place_index
 //   variable: template variable yielding a default-constructed
-//   in_place_index_t<Index>.
+// in_place_index_t<Index>.
 #if RE_STD_LANG_HAS_VARIABLE_TEMPLATES
 
     template<std::size_t Index>

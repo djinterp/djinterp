@@ -44,12 +44,12 @@ namespace re_std
 
     // dynamic_extent
     //   constant: size_t sentinel marking a span whose size is tracked at
-    //   run time. Defined as (size_t)-1 to avoid a <limits> dependency;
-    //   identical in value to std::numeric_limits<size_t>::max(). On
-    //   C++17+ it is an inline variable (ODR-safe, external linkage,
-    //   matching std); on C++11/14 it is a plain constexpr namespace-scope
-    //   constant (internal linkage), which is sufficient since it is only
-    //   ever consumed by value as a template argument or in comparisons.
+    // run time. Defined as (size_t)-1 to avoid a <limits> dependency;
+    // identical in value to std::numeric_limits<size_t>::max(). On
+    // C++17+ it is an inline variable (ODR-safe, external linkage,
+    // matching std); on C++11/14 it is a plain constexpr namespace-scope
+    // constant (internal linkage), which is sufficient since it is only
+    // ever consumed by value as a template argument or in comparisons.
 #if RE_STD_LANG_IS_CPP17_OR_HIGHER
     inline constexpr std::size_t dynamic_extent = static_cast<std::size_t>(-1);
 #else

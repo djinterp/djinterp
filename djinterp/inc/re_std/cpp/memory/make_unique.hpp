@@ -67,7 +67,7 @@ namespace re_std
 
 // make_unique<T>(_args...)
 //   function: build a unique_ptr<T> by forwarding _args to T's ctor.
-//   T must NOT be an array type — array forms have their own overload.
+// T must NOT be an array type — array forms have their own overload.
 template<typename T, typename... Args>
 typename enable_if
 <
@@ -86,8 +86,8 @@ make_unique(Args&&... _args)
 // make_unique<T[]>(_n)
 //   function: allocate an array of _n elements with value-init
 //             (parenthesised new).
-//   T must be an unbounded array type (e.g. int[]); the bounded-array
-//   form (e.g. int[5]) has no overload.
+// T must be an unbounded array type (e.g. int[]); the bounded-array
+// form (e.g. int[5]) has no overload.
 template<typename T>
 typename enable_if
 <

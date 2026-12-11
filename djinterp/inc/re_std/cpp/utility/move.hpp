@@ -52,8 +52,8 @@ namespace re_std
 
 // move
 //   function: produces an rvalue reference to _value, signalling that
-//   _value's resources may be pilfered. Single-statement body so it is
-//   constexpr-eligible on C++11.
+// _value's resources may be pilfered. Single-statement body so it is
+// constexpr-eligible on C++11.
 template<typename Type>
 RE_STD_CONSTEXPR
 typename remove_reference<Type>::type&&

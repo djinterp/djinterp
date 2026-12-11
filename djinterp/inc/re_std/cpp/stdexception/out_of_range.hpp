@@ -54,7 +54,7 @@ namespace re_std
 {
     // out_of_range
     //   class: standalone fallback deriving from re_std::logic_error;
-    //   forwards the const char* constructor, inherits what().
+    // forwards the const char* constructor, inherits what().
     class out_of_range : public logic_error
     {
     public:

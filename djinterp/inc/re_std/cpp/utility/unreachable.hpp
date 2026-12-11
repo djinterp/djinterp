@@ -54,10 +54,10 @@ namespace re_std
 
 // unreachable
 //   function: marks a code path as unreachable. [[noreturn]] hints
-//   the compiler that control does not return; the body actually
-//   invokes the platform's "unreachable" intrinsic to produce the
-//   same optimisation hint at the IR level. On unknown compilers,
-//   falls back to an infinite loop.
+// the compiler that control does not return; the body actually
+// invokes the platform's "unreachable" intrinsic to produce the
+// same optimisation hint at the IR level. On unknown compilers,
+// falls back to an infinite loop.
 [[noreturn]] inline void unreachable() noexcept
 {
     #if defined(RE_STD_COMPILER_GCC) \

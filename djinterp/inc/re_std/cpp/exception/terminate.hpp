@@ -51,7 +51,7 @@ namespace re_std
 {
     // terminate_handler
     //   typedef: using-declaration from std::terminate_handler
-    //   (void (*)()).
+    // (void (*)()).
     using std::terminate_handler;
 
     // terminate
@@ -74,8 +74,8 @@ namespace internal
 {
         // terminate_shadow
         //   function: function-local-static slot holding the last handler
-        //   installed through re_std::set_terminate. Returned by the
-        //   re_std::get_terminate back-port.
+        // installed through re_std::set_terminate. Returned by the
+        // re_std::get_terminate back-port.
         inline terminate_handler& terminate_shadow()
         {
             static terminate_handler s_handler = 0;
@@ -85,7 +85,7 @@ namespace internal
 }  // internal
         // set_terminate
         //   function: records the handler in the shadow slot, then
-        //   delegates to std::set_terminate. Returns the previous handler.
+        // delegates to std::set_terminate. Returns the previous handler.
         inline terminate_handler set_terminate(terminate_handler _h) RE_STD_NOEXCEPT
         {
             internal::terminate_shadow() = _h;
@@ -94,8 +94,8 @@ namespace internal
 
         // get_terminate
         //   function: back-port returning the shadowed handler (the value
-        //   last passed to re_std::set_terminate). RE_STD AHEAD OF STD:
-        //   surfaced on C++98, where std::get_terminate does not exist.
+        // last passed to re_std::set_terminate). RE_STD AHEAD OF STD:
+        // surfaced on C++98, where std::get_terminate does not exist.
         inline terminate_handler get_terminate() RE_STD_NOEXCEPT
         {
             return internal::terminate_shadow();
