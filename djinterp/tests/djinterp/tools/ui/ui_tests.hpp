@@ -5,12 +5,29 @@
 *   Covers the parts that need no window: colormaps, the visit-counting state
 * source and the heatmap lens over it, field picking and layout, SVG export, and
 * scene projection and picking through the render3d camera.
+*   The suite is a module of DTest's C face: each test below is a
+* dj_test_case_spec's function, every check recorded with its file and line
+* and named by what it checks (D_UI_CHECK), and a text compared whole with
+* check_text, which notes where two texts part.
+*
+* HOW TO USE
+* ----------
+*   The leaf's runner hands d_tests_ui_module to d_test_run_modules; each
+* test can be run alone, as a dj_test_case_spec's function.
+*
+* OPTIONS
+* -------
+*   None: a test takes no arguments.
+*
+* CONFIGURATION
+* -------------
+*   C++17, djinterp::ui's floor.
 *
 *
 * path:      /tests/djinterp/tools/ui/ui_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
-*                                                            revised: 2026.09.23
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_UI_UI_TESTS_HPP
@@ -21,8 +38,20 @@
 #include <string>  // std::string
 #include <vector>  // std::vector
 // djinterp
-#include <djinterp/tools/ui/ui.hpp>  // the module under test
+#include <djinterp/modules/test/c/test_suite.h>     // DTest's C face
+#include <djinterp/modules/test/cpp/test_text.hpp>  // check_text
+#include <djinterp/tools/ui/ui.hpp>                 // the module under test
 
+
+// D_UI_CHECK
+//   macro: records whether _held holds, as a check named _what of the
+// running test, with its file and line, and goes on either way. Evaluates
+// _held once; its value is the verdict.
+#define D_UI_CHECK(_held, _what)                                              \
+    d_test_suite_require(((_held) ? true : false),                            \
+                         (_what),                                             \
+                         __FILE__,                                            \
+                         __LINE__)
 
 namespace djinterp
 {
@@ -227,5 +256,9 @@ tests_scene_projection();
 
 }  // namespace testing
 }  // namespace djinterp
+
+// d_tests_ui_module
+//   constant: the suite, as a module of DTest's C face.
+extern const struct dj_test_module_spec d_tests_ui_module;
 
 #endif  // DJINTERP_TESTS_UI_UI_TESTS_HPP

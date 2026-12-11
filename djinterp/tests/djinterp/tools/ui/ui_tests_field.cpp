@@ -7,7 +7,7 @@
 * path:      /tests/djinterp/tools/ui/ui_tests_field.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "ui_tests.hpp"  // corresponding header
 // std
@@ -91,22 +91,21 @@ tests_field_picking()
     bottom_left.col = 1;
     bottom_left.row = 0;
 
-    const ui::DDrawRect r = ui::field_cell_rect(field,
-                                                size,
-                                                bottom_left);
+    const ui::DDrawRect r    = ui::field_cell_rect(field,
+                                                   size,
+                                                   bottom_left);
+    bool                held = true;
 
-    // a cell's rectangle in the panel
-    if ( (!near(r.min[0],
-                20.0)) ||
-         (!near(r.min[1],
-                40.0)) ||
-         (!near(r.max[0],
-                40.0)) ||
-         (!near(r.max[1],
-                60.0)) )
-    {
-        return false;
-    }
+    held = ( (D_UI_CHECK(( (near(r.min[0],
+                                 20.0)) &&
+                           (near(r.min[1],
+                                 40.0)) &&
+                           (near(r.max[0],
+                                 40.0)) &&
+                           (near(r.max[1],
+                                 60.0)) ),
+                         "row 0's cell lies along the bottom edge")) &&
+             (held) );
 
     // each row of a 5 by 3 field
     for (re_std::uint32_t row = 0; row < 3; ++row)
@@ -125,13 +124,11 @@ tests_field_picking()
                                                      size,
                                                      (cr.min + cr.max) * 0.5);
 
-            // its rectangle's centre picks it
-            if ( (!hit.has_value())       ||
-                 (hit.value().col != col) ||
-                 (hit.value().row != row) )
-            {
-                return false;
-            }
+            held = ( (D_UI_CHECK(( (hit.has_value())        &&
+                                   (hit.value().col == col) &&
+                                   (hit.value().row == row) ),
+                                 "a cell's centre picks the cell")) &&
+                     (held) );
         }
     }
 
@@ -140,21 +137,31 @@ tests_field_picking()
                                        ui::DVec<2, double>(99.9,
                                                            59.9));
 
-    return ( (!ui::pick_field(field,
-                              size,
-                              ui::DVec<2, double>(-1.0,
-                                                  5.0)).has_value())  &&
-             (!ui::pick_field(field,
-                              size,
-                              ui::DVec<2, double>(100.0,
-                                                  5.0)).has_value())  &&
-             (!ui::pick_field(field,
-                              size,
-                              ui::DVec<2, double>(5.0,
-                                                  60.0)).has_value()) &&
-             (corner.has_value())                                     &&
-             (corner.value().col == 4)                                &&
-             (corner.value().row == 0) );
+    held = ( (D_UI_CHECK(!ui::pick_field(field,
+                                         size,
+                                         ui::DVec<2, double>(-1.0,
+                                                             5.0)).has_value(),
+                         "left of the panel picks nothing")) &&
+             (held) );
+    held = ( (D_UI_CHECK(!ui::pick_field(field,
+                                         size,
+                                         ui::DVec<2, double>(100.0,
+                                                             5.0)).has_value(),
+                         "on its right edge picks nothing")) &&
+             (held) );
+    held = ( (D_UI_CHECK(!ui::pick_field(field,
+                                         size,
+                                         ui::DVec<2, double>(5.0,
+                                                             60.0)).has_value(),
+                         "on its bottom edge picks nothing")) &&
+             (held) );
+    held = ( (D_UI_CHECK(( (corner.has_value())      &&
+                           (corner.value().col == 4) &&
+                           (corner.value().row == 0) ),
+                         "just inside the corner picks the corner cell")) &&
+             (held) );
+
+    return held;
 }
 
 /*
@@ -185,21 +192,29 @@ tests_field_layout()
                          text);
 
     const std::vector<ui::DDrawLabel>& labels = plain.list.labels;
+    bool                               held   = true;
 
-    // the captions: the range, then the axes' names
-    if ( (labels.size() < 2)            ||
-         (labels[0].text.rfind("range ",
-                               0) != 0) ||
-         (labels[1].text.rfind("x: position",
-                               0) != 0) )
+    // the captions, by index: the range, then the axes' names
+    if (!D_UI_CHECK(labels.size() >= 2,
+                    "the two captions"))
     {
         return false;
     }
 
+    held = ( (D_UI_CHECK(labels[0].text.rfind("range ",
+                                              0) == 0,
+                         "the first caption gives the range")) &&
+             (held) );
+    held = ( (D_UI_CHECK(labels[1].text.rfind("x: position",
+                                              0) == 0,
+                         "the second names the axes")) &&
+             (held) );
+
     // column labels sit below the grid; row labels to its left
     std::vector<const ui::DDrawLabel*> columns;
-    std::size_t rows = 0;
-    const double grid_bottom = plain.grid_min[1] + plain.grid_size[1];
+    std::size_t                        rows        = 0;
+    const double                       grid_bottom = plain.grid_min[1] +
+                                                     plain.grid_size[1];
 
     // the labels under the grid are the columns'
     for (const ui::DDrawLabel& l : labels)
@@ -216,13 +231,13 @@ tests_field_layout()
         }
     }
 
-    // the column labels thinned, and a label for each row
-    if ( (columns.size() >= 40) ||
-         (columns.size() < 4)   ||
-         (rows != 3) )
-    {
-        return false;
-    }
+    held = ( (D_UI_CHECK(( (columns.size() < 40) &&
+                           (columns.size() >= 4) ),
+                         "the 40 column labels thinned, not dropped")) &&
+             (held) );
+    held = ( (D_UI_CHECK(rows == 3,
+                         "a label for each of the three rows")) &&
+             (held) );
 
     // each column label after the first
     for (std::size_t i = 1; i < columns.size(); ++i)
@@ -230,11 +245,10 @@ tests_field_layout()
         const double end = columns[i - 1]->position[0] +
                            text.measure(columns[i - 1]->text);
 
-        // it starts before the one before it ends
-        if (columns[i]->position[0] < end)
-        {
-            return false;
-        }
+        held = ( (D_UI_CHECK(columns[i]->position[0] >= end,
+                             "a column label starts after the one before "
+                             "it ends")) &&
+                 (held) );
     }
 
     // an overlay: one filled mark, one outlined, a three-cell trail
@@ -258,13 +272,15 @@ tests_field_layout()
                          text,
                          overlay);
 
-    // a rectangle for the filled mark; six segments, the outlined mark's
-    // four sides and the trail's two
-    if ( (marked.list.rects.size() != plain.list.rects.size() + 1) ||
-         (marked.list.segments.size() != plain.list.segments.size() + 6) )
-    {
-        return false;
-    }
+    held = ( (D_UI_CHECK(marked.list.rects.size() ==
+                         plain.list.rects.size() + 1,
+                         "the filled mark, a rectangle")) &&
+             (held) );
+    held = ( (D_UI_CHECK(marked.list.segments.size() ==
+                         plain.list.segments.size() + 6,
+                         "the outlined mark's four sides and the trail's "
+                         "two")) &&
+             (held) );
 
     // hairlines: 39 between the columns, 2 between the rows
     ui::DFieldStyle lined;
@@ -280,12 +296,11 @@ tests_field_layout()
                          lined,
                          text);
 
-    // hairlines between the cells: 39 between the columns and 2 between the
-    // rows
-    if (gridded.list.segments.size() != plain.list.segments.size() + 41)
-    {
-        return false;
-    }
+    held = ( (D_UI_CHECK(gridded.list.segments.size() ==
+                         plain.list.segments.size() + 41,
+                         "hairlines, asked for: 39 between the columns and 2 "
+                         "between the rows")) &&
+             (held) );
 
     const ui::DFieldLayout empty =
         ui::layout_field(ui::DScene(),
@@ -294,8 +309,12 @@ tests_field_layout()
                          ui::DFieldStyle(),
                          text);
 
-    return ( (empty.list.labels.size() == 1) &&
-             (empty.list.rects.empty()) );
+    held = ( (D_UI_CHECK(( (empty.list.labels.size() == 1) &&
+                           (empty.list.rects.empty()) ),
+                         "a scene without a field: a notice alone")) &&
+             (held) );
+
+    return held;
 }
 
 }  // namespace testing

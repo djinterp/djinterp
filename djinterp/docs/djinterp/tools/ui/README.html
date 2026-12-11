@@ -437,15 +437,17 @@ maintained one.</li>
 </ul>
 <hr />
 <h2 id="tests">Tests</h2>
-<p><code>tests/djinterp/ui/</code> (leaf
-<code>build/cmake/config/testing/djinterp/ui/</code>) covers colormaps,
-the visit source alone and under the heatmap lens, field picking and
-layout, SVG export, and scene projection and picking through the
-render3d camera. No window is needed. Raw build:</p>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">g++</span> <span class="at">-std</span><span class="op">=</span>c++20 <span class="at">-DD_TESTING</span><span class="op">=</span>1 <span class="at">-Wall</span> <span class="at">-Wextra</span> <span class="at">-Iinc</span> <span class="at">-Itests</span>/djinterp/ui <span class="dt">\</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  build/cmake/config/testing/djinterp/ui/ui_tests_runner.cpp <span class="dt">\</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  tests/djinterp/ui/ui_tests_<span class="pp">*</span>.cpp <span class="at">-o</span> ui_tests <span class="kw">&amp;&amp;</span> <span class="ex">./ui_tests</span></span></code></pre></div>
+<p><code>tests/djinterp/tools/ui/</code> (leaf
+<code>build/cmake/config/testing/djinterp/tools/ui/</code>) covers
+colormaps, the visit source alone and under the heatmap lens, field
+picking and layout, SVG export, and scene projection and picking through
+the render3d camera. No window is needed. The suite is a module of
+DTest's C face, built and run at C++17, 20 and 23; each check is recorded
+with its file and line, and the SVG document is compared whole. The leaf
+stands alone:</p>
+<pre><code>cmake -S build/cmake/config/testing/djinterp/tools/ui -B out
+cmake --build out
+ctest --test-dir out</code></pre>
 <p>The render3d additions have their own suite in
 <code>tests/djinterp/render/</code>, built the same way.</p>
 <hr />

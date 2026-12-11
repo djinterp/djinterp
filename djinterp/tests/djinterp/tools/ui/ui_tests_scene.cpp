@@ -7,7 +7,7 @@
 * path:      /tests/djinterp/tools/ui/ui_tests_scene.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
-*                                                            revised: 2026.09.23
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "ui_tests.hpp"  // corresponding header
 
@@ -70,13 +70,19 @@ tests_scene_projection()
                                                  cam,
                                                  vp,
                                                  cfg);
+    bool                held = true;
 
-    // a cell for each visited cell, twelve edges each
-    if ( (s.cells.size() != 6) ||
-         (list.segments.size() != 12 * s.cells.size()) )
+    // a cell for each visited cell, twelve edges each; then each cell by
+    // index, which needs all six
+    if (!D_UI_CHECK(s.cells.size() == 6,
+                    "a cell for each of the six cells visited"))
     {
         return false;
     }
+
+    held = ( (D_UI_CHECK(list.segments.size() == 12 * s.cells.size(),
+                         "twelve wireframe edges a cell")) &&
+             (held) );
 
     // each cell, projected
     for (std::size_t c = 0; c < s.cells.size(); ++c)
@@ -84,32 +90,31 @@ tests_scene_projection()
         const ui::DVec<3, double> at = cam.project(s.cells[c].position,
                                                    vp);
 
-        // off the screen
-        if ( (at[0] < 0.0)   ||
-             (at[0] > 400.0) ||
-             (at[1] < 0.0)   ||
-             (at[1] > 300.0) )
-        {
-            return false;
-        }
-
-        // the cell's own centre does not pick it
-        if (ui::pick_cell(s,
-                          cam,
-                          vp,
-                          ui::DVec<2, double>(at[0],
-                                              at[1])) != c)
-        {
-            return false;
-        }
+        held = ( (D_UI_CHECK(( (at[0] >= 0.0)   &&
+                               (at[0] <= 400.0) &&
+                               (at[1] >= 0.0)   &&
+                               (at[1] <= 300.0) ),
+                             "a framed camera sees the cell")) &&
+                 (held) );
+        held = ( (D_UI_CHECK(ui::pick_cell(s,
+                                           cam,
+                                           vp,
+                                           ui::DVec<2, double>(at[0],
+                                                               at[1])) == c,
+                             "the cell's projected centre picks it")) &&
+                 (held) );
     }
 
-    return (ui::pick_cell(s,
-                          cam,
-                          vp,
-                          ui::DVec<2, double>(1.0,
-                                              1.0)) ==
-            ui::no_cell);
+    held = ( (D_UI_CHECK(ui::pick_cell(s,
+                                       cam,
+                                       vp,
+                                       ui::DVec<2, double>(1.0,
+                                                           1.0)) ==
+                         ui::no_cell,
+                         "empty space picks no cell")) &&
+             (held) );
+
+    return held;
 }
 
 }  // namespace testing

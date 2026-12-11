@@ -7,7 +7,7 @@
 * path:      /tests/djinterp/tools/ui/ui_tests_export.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
-*                                                            revised: 2026.09.23
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "ui_tests.hpp"  // corresponding header
 
@@ -114,54 +114,51 @@ tests_svg_export()
                                1.0f);
     list.labels.push_back(label);
 
-    const std::string svg = ui::to_svg(list,
-                                       ui::DVec<2, double>(100.0,
-                                                           50.0));
-
-    // the document's frame, and each primitive as SVG writes it, a label's text
-    // escaped
-    if ( (svg.rfind("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\"",
-                    0) != 0)                                       ||
-         (svg.find("width=\"12.5\" height=\"10\" fill=\"#ff0000\"/>") ==
-          std::string::npos)                                       ||
-         (svg.find("fill=\"#0000ff\" fill-opacity=\"0.5\"") ==
-          std::string::npos)                                       ||
-         (svg.find("stroke-width=\"1\"") == std::string::npos)     ||
-         (svg.find("&lt;a &amp; b&gt;") == std::string::npos)      ||
-         (svg.find("#ff0000\" fill-opacity") != std::string::npos) ||
-         (svg.compare(svg.size() - 7,
-                      7,
-                      "</svg>\n") != 0) )
-    {
-        return false;
-    }
-
-    // paint order: the rect before the polygon before the line before text
-    if ( (svg.find("<rect x=\"0\" y=\"0\" width=\"12.5\"") >
-          svg.find("<polygon"))                     ||
-         (svg.find("<polygon") > svg.find("<line")) ||
-         (svg.find("<line") > svg.find("<text")) )
-    {
-        return false;
-    }
-
     ui::DSvgOptions clear;
     clear.background = ui::DRgba(0.0f,
                                  0.0f,
                                  0.0f,
                                  0.0f);
 
+    const std::string svg   = ui::to_svg(list,
+                                         ui::DVec<2, double>(100.0,
+                                                             50.0));
+    const std::string clean = ui::to_svg(list,
+                                         ui::DVec<2, double>(100.0,
+                                                             50.0),
+                                         clear);
+    bool              held  = true;
+
+    // the document whole: its frame and background, then each primitive in
+    // paint order, with tidy numbers, an opacity only where it is less than
+    // one, and the label's text escaped
+    held = ( (djinterp::test::check_text(
+                  "svg: a draw list",
+                  svg,
+                  "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" "
+                  "height=\"50\" viewBox=\"0 0 100 50\">\n"
+                  "<rect x=\"0\" y=\"0\" width=\"100\" height=\"50\" "
+                  "fill=\"#ffffff\"/>\n"
+                  "<rect x=\"0\" y=\"0\" width=\"12.5\" height=\"10\" "
+                  "fill=\"#ff0000\"/>\n"
+                  "<polygon points=\"1,1 5,1 5,5 1,5\" fill=\"#0000ff\" "
+                  "fill-opacity=\"0.5\"/>\n"
+                  "<line x1=\"0\" y1=\"0\" x2=\"30\" y2=\"20\" "
+                  "stroke-width=\"1\" stroke-linecap=\"round\" "
+                  "stroke=\"#00ff00\"/>\n"
+                  "<text x=\"2\" y=\"13.8\" xml:space=\"preserve\" "
+                  "font-family=\"monospace\" font-size=\"12\" "
+                  "fill=\"#000000\">&lt;a &amp; b&gt;</text>\n"
+                  "</svg>\n")) &&
+             (held) );
+
     // a transparent background writes no rectangle of its own
-    if ( (occurrences(svg,
-                      "<rect") != 2) ||
-         (occurrences(ui::to_svg(list,
-                                 ui::DVec<2, double>(100.0,
-                                                     50.0),
-                                 clear),
-                      "<rect") != 1) )
-    {
-        return false;
-    }
+    held = ( (D_UI_CHECK(( (occurrences(svg,
+                                        "<rect") == 2) &&
+                           (occurrences(clean,
+                                        "<rect") == 1) ),
+                         "a transparent background, no rectangle")) &&
+             (held) );
 
     // a field panel: background, backdrop, and one rect per visited cell
     ui::DVisitSource src({ discrete_axis("x",
@@ -184,10 +181,16 @@ tests_svg_export()
                                           200.0),
                       ui::scale_of(s.field.value()));
 
-    return ( (occurrences(panel,
-                          "<rect") == 4) &&
-             (occurrences(panel,
-                          "<text") >= 5) );
+    held = ( (D_UI_CHECK(occurrences(panel,
+                                     "<rect") == 4,
+                         "a field panel: background, backdrop, two cells")) &&
+             (held) );
+    held = ( (D_UI_CHECK(occurrences(panel,
+                                     "<text") >= 5,
+                         "a field panel: its captions and labels")) &&
+             (held) );
+
+    return held;
 }
 
 }  // namespace testing

@@ -8,24 +8,24 @@
 * v2 changes only what the design says it changes (docs/djinterp/interp/
 * DESIGN.html, sections 3 and 4). The splitting of `-xvf` into three flags,
 * which decision 2 takes out, is held here as the spine does it today.
-*   A suite is a table of sections, each a function that checks one thing
-* and says which check failed, the runner a loop over the table that prints
-* each verdict and the totals. It is a plain main, built by its leaf, until
-* it moves onto DTest's C face with the interpreter's skeleton; below C++11,
-* where the spine is empty, it has no sections.
+*   The suite is a module of DTest's C face: a table of sections, each a
+* test that checks one thing, every check recorded with its file and line
+* and named by what it checks, and a main that hands the module to
+* d_test_run_modules, so the command line is DTest's. Below C++11, where the
+* spine is empty, the module has no blocks.
 *
 *
 * path:      /tests/djinterp/modules/interp/cpp/spine_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 // std
-#include <cstdio>  // std::printf
 #include <string>  // std::string
 #include <vector>  // std::vector
 // djinterp
 #include <djinterp/modules/interp/cpp/spine.hpp>  // the spine
+#include <djinterp/modules/test/c/test_suite.h>   // DTest's C face
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -33,33 +33,62 @@
 namespace
 {
 
-using namespace ::djinterp;          // result, maybe, ok, err
-using namespace ::djinterp::interp;
-
-int g_failed = 0;
+// g_held
+//   variable: whether every check of the running section has held.
+bool g_held = true;
 
 /**
- * @brief Counts and names a check that failed.
+ * @brief Counts a check in the running section's verdict.
  *
- * @param[in] _held  whether the check held.
- * @param[in] _what  what it checked.
+ * @param[in] _held  whether the check held, as DTest recorded it.
+ * @return `_held`.
  */
-void
-expect(
-    bool        _held,
-    const char* _what
+bool
+checked(
+    bool _held
 )
 {
-    // a failure: said, and counted
-    if (!_held)
-    {
-        std::printf("    failed: %s\n",
-                    _what);
-        ++g_failed;
-    }
+    g_held = ( (g_held) &&
+               (_held) );
 
-    return;
+    return _held;
 }
+
+/**
+ * @brief Runs a section as a test of DTest's C face.
+ *
+ * @return whether every check of the section held.
+ *
+ * Its verdict is cleared, the section run, and the verdict returned; DTest
+ * has each failed check already, with its file and line.
+ */
+template <void (*TSection)()>
+bool
+section()
+{
+    g_held = true;
+    TSection();
+
+    return g_held;
+}
+
+}  // namespace
+
+// D_SP_CHECK
+//   macro: records whether _held holds, as a check named _what of the
+// running section, with its file and line, and goes on either way: a failed
+// one fails the section. Evaluates _held once; its value is the verdict.
+#define D_SP_CHECK(_held, _what)                                              \
+    checked(d_test_suite_require(((_held) ? true : false),                    \
+                                 (_what),                                     \
+                                 __FILE__,                                    \
+                                 __LINE__))
+
+namespace
+{
+
+using namespace ::djinterp;          // result, maybe, ok, err
+using namespace ::djinterp::interp;
 
 /**
  * @brief Writes the kinds of a token stream as a text: W L S T P.
@@ -97,20 +126,20 @@ reader_line()
     const std::vector<DArgToken> b = read_line("echo \"a b\" 'c|d'");
     const std::vector<DArgToken> c = read_line("cmd -- -x --y");
 
-    expect(kinds_of(a) == "WSLPWS",
-           "options, a pipe and words, by shape");
-    expect(( (a[2].name == "color") &&
-             (a[2].has_value)       &&
-             (a[2].value == "auto") ),
-           "--name=value, its name and value apart");
-    expect(( (b.size() == 3)      &&
-             (b[1].name == "a b") &&
-             (b[2].name == "c|d") ),
-           "quoted spans kept whole, a quoted `|` a character");
-    expect(kinds_of(c) == "WTWW",
-           "after `--`, every word an operand");
-    expect(read_line("  ").empty(),
-           "a blank line, no tokens");
+    D_SP_CHECK(kinds_of(a) == "WSLPWS",
+               "options, a pipe and words, by shape");
+    D_SP_CHECK(( (a[2].name == "color") &&
+                 (a[2].has_value)       &&
+                 (a[2].value == "auto") ),
+               "--name=value, its name and value apart");
+    D_SP_CHECK(( (b.size() == 3)      &&
+                 (b[1].name == "a b") &&
+                 (b[2].name == "c|d") ),
+               "quoted spans kept whole, a quoted `|` a character");
+    D_SP_CHECK(kinds_of(c) == "WTWW",
+               "after `--`, every word an operand");
+    D_SP_CHECK(read_line("  ").empty(),
+               "a blank line, no tokens");
 
     return;
 }
@@ -131,13 +160,13 @@ reader_argv()
     char                           p2[]   = "y";
     char*                          argv[] = { p0, p1, p2 };
 
-    expect(kinds_of(t) == "WSPWW",
-           "words, an option and a pipe, by shape");
-    expect(t[4].name == "c d",
-           "a word with a space, one token");
-    expect(from_argv(3,
-                     argv) == std::vector<std::string>({ "x", "y" }),
-           "from_argv leaves the program's name out");
+    D_SP_CHECK(kinds_of(t) == "WSPWW",
+               "words, an option and a pipe, by shape");
+    D_SP_CHECK(t[4].name == "c d",
+               "a word with a space, one token");
+    D_SP_CHECK(from_argv(3,
+                         argv) == std::vector<std::string>({ "x", "y" }),
+               "from_argv leaves the program's name out");
 
     return;
 }
@@ -154,9 +183,9 @@ grammar_pipeline()
     result<DCommandPipeline, DCliStatus> p =
         parse_line("tar -xvf --out=a.tar f1 f2 | gzip --best");
 
-    expect(( (p.is_ok()) &&
-             (p.value().size() == 2) ),
-           "two stages");
+    D_SP_CHECK(( (p.is_ok()) &&
+                 (p.value().size() == 2) ),
+               "two stages");
 
     // two stages, parsed
     if ( (p.is_ok()) &&
@@ -164,27 +193,27 @@ grammar_pipeline()
     {
         const DCommandInvocation& first = p.value()[0];
 
-        expect(first.verb == "tar",
-               "the verb");
-        expect(( (first.options.has_flag("x")) &&
-                 (first.options.has_flag("v")) &&
-                 (first.options.has_flag("f")) ),
-               "-xvf, as the spine splits it today: three flags");
-        expect(( (first.options.value_of("out").has_value()) &&
-                 (first.options.value_of("out").value() == "a.tar") ),
-               "--out=a.tar, a value");
-        expect(first.options.operands().size() == 2,
-               "two operands");
-        expect(p.value()[1].options.has_flag("best"),
-               "--best, a flag");
+        D_SP_CHECK(first.verb == "tar",
+                   "the verb");
+        D_SP_CHECK(( (first.options.has_flag("x")) &&
+                     (first.options.has_flag("v")) &&
+                     (first.options.has_flag("f")) ),
+                   "-xvf, as the spine splits it today: three flags");
+        D_SP_CHECK(( (first.options.value_of("out").has_value()) &&
+                     (first.options.value_of("out").value() == "a.tar") ),
+                   "--out=a.tar, a value");
+        D_SP_CHECK(first.options.operands().size() == 2,
+                   "two operands");
+        D_SP_CHECK(p.value()[1].options.has_flag("best"),
+                   "--best, a flag");
     }
 
-    expect(parse_line("| a").is_err(),
-           "a pipe before any command, refused");
-    expect(parse_line("a |").is_err(),
-           "a pipe after the last, refused");
-    expect(parse_argv({ "a", "|", "b" }).is_ok(),
-           "an argv pipeline");
+    D_SP_CHECK(parse_line("| a").is_err(),
+               "a pipe before any command, refused");
+    D_SP_CHECK(parse_line("a |").is_err(),
+               "a pipe after the last, refused");
+    D_SP_CHECK(parse_argv({ "a", "|", "b" }).is_ok(),
+               "an argv pipeline");
 
     return;
 }
@@ -250,25 +279,25 @@ fold_threads()
                       r,
                       3);
 
-    expect(( (a.is_ok()) &&
-             (a.value() == 7) ),
-           "((1 + 2) * 2) + 1 is 7");
-    expect(( (b.is_err()) &&
-             (b.error() == cli_status_unknown_command) ),
-           "an unknown command, its status");
-    expect(( (c.is_err()) &&
-             (c.error() == cli_status_user_base + 1) ),
-           "a failing command, its own status, the rest not run");
-    expect(( (d.is_err()) &&
-             (d.error() == cli_status_parse_error) ),
-           "a line that does not parse, the parse's status");
-    expect(( (e.is_ok()) &&
-             (e.value() == 12) ),
-           "an argv pipeline, 3 * 2 * 2");
-    expect(( (r.contains("twice"))   &&
-             (!r.contains("thrice")) &&
-             (r.size() == 3) ),
-           "the registry, by name");
+    D_SP_CHECK(( (a.is_ok()) &&
+                 (a.value() == 7) ),
+               "((1 + 2) * 2) + 1 is 7");
+    D_SP_CHECK(( (b.is_err()) &&
+                 (b.error() == cli_status_unknown_command) ),
+               "an unknown command, its status");
+    D_SP_CHECK(( (c.is_err()) &&
+                 (c.error() == cli_status_user_base + 1) ),
+               "a failing command, its own status, the rest not run");
+    D_SP_CHECK(( (d.is_err()) &&
+                 (d.error() == cli_status_parse_error) ),
+               "a line that does not parse, the parse's status");
+    D_SP_CHECK(( (e.is_ok()) &&
+                 (e.value() == 12) ),
+               "an argv pipeline, 3 * 2 * 2");
+    D_SP_CHECK(( (r.contains("twice"))   &&
+                 (!r.contains("thrice")) &&
+                 (r.size() == 3) ),
+               "the registry, by name");
 
     return;
 }
@@ -282,95 +311,112 @@ fold_threads()
 void
 traits_hold()
 {
-    expect(is_command_spec<DCommandSpec<int>>::value,
-           "a spec is a spec");
-    expect(!is_command_spec<int>::value,
-           "an int is not");
-    expect(is_command_registry<DCommandRegistry<int>>::value,
-           "a registry is a registry");
+    D_SP_CHECK(is_command_spec<DCommandSpec<int>>::value,
+               "a spec is a spec");
+    D_SP_CHECK(!is_command_spec<int>::value,
+               "an int is not");
+    D_SP_CHECK(is_command_registry<DCommandRegistry<int>>::value,
+               "a registry is a registry");
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    expect(( (is_command_spec_v<DCommandSpec<int>>) &&
-             (!is_command_registry_v<int>) ),
-           "the variable templates agree");
+    D_SP_CHECK(( (is_command_spec_v<DCommandSpec<int>>) &&
+                 (!is_command_registry_v<int>) ),
+               "the variable templates agree");
 #endif
 
     return;
 }
 
-// DSection
-//   struct: a section of the suite: its name, and the function that runs it.
-struct DSection
+// SECTIONS
+//   constant: the suite's sections, in the order they run.
+const struct dj_test_case_spec SECTIONS[] =
 {
-    const char* name;
-    void      (*run)();
+    { "reader_line",
+      "reader: a line read into tokens",
+      section<reader_line>,
+      0 },
+    { "reader_argv",
+      "reader: an argv read as the shell split it",
+      section<reader_argv>,
+      0 },
+    { "grammar_pipeline",
+      "grammar: tokens parsed into a pipeline",
+      section<grammar_pipeline>,
+      0 },
+    { "fold_threads",
+      "fold: a value threaded through a pipeline",
+      section<fold_threads>,
+      0 },
+    { "traits_hold",
+      "traits: the structural traits",
+      section<traits_hold>,
+      0 }
 };
 
-const DSection SECTIONS[] = {
-    { "reader: a line",          reader_line },
-    { "reader: an argv",         reader_argv },
-    { "grammar: a pipeline",     grammar_pipeline },
-    { "fold: a value threaded",  fold_threads },
-    { "traits",                  traits_hold }
+// BLOCKS
+//   constant: the suite's one block.
+const struct dj_test_block_spec BLOCKS[] =
+{
+    { "spine",
+      "the reader, the grammar and the fold, as spine.hpp has them",
+      SECTIONS,
+      sizeof(SECTIONS) / sizeof(SECTIONS[0]),
+      NULL,
+      NULL,
+      NULL,
+      NULL }
 };
 
 }  // namespace
 
-/**
- * @brief Runs each section, and says how many passed and failed.
- *
- * @return 0 when every section passed, and 1 otherwise.
- *
- * Runs each section, counting it passed when it adds no failure, and says how
- * many passed and failed; the status is 0 when every section passed, and 1
- * otherwise.
- */
-int
-main()
+// d_tests_interp_spine_module
+//   constant: the suite, as a module of DTest's C face.
+const struct dj_test_module_spec d_tests_interp_spine_module =
 {
-    int passed = 0;
-    int failed = 0;
+    "interp",
+    "the interpreter's spine (spine.hpp)",
+    BLOCKS,
+    1u,
+    NULL,
+    NULL
+};
 
-    // each section
-    for (const DSection& each : SECTIONS)
-    {
-        const int before = g_failed;
+#else  // below C++11
 
-        each.run();
-
-        // it added no failure
-        if (g_failed == before)
-        {
-            ++passed;
-            std::printf("[pass] %s\n",
-                        each.name);
-        }
-        else
-        {
-            ++failed;
-            std::printf("[FAIL] %s\n",
-                        each.name);
-        }
-    }
-
-    std::printf("passed: %d   failed: %d\n",
-                passed,
-                failed);
-
-    return (failed == 0) ? 0 : 1;
-}
-
-#else
-
-/*
-main
-  Below C++11 there is nothing to test: no section ran, and none failed.
-*/
-int
-main()
+// d_tests_interp_spine_module
+//   constant: below the spine's floor, a module with no blocks.
+const struct dj_test_module_spec d_tests_interp_spine_module =
 {
-    std::printf("passed: 0   failed: 0\n");
-
-    return 0;
-}
+    "interp",
+    "the interpreter's spine: none below C++11",
+    NULL,
+    0u,
+    NULL,
+    NULL
+};
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+
+/**
+ * @brief Runs the suite's one module, as the command line asks.
+ *
+ * @param[in]     _argc  the argument count.
+ * @param[in,out] _argv  the arguments.
+ * @return the suite's status: DTest's exit status.
+ */
+int
+main(
+    int    _argc,
+    char** _argv
+)
+{
+    static const struct dj_test_module_spec* const MODULES[] =
+    {
+        &d_tests_interp_spine_module
+    };
+
+    return d_test_run_modules(_argc,
+                              _argv,
+                              "djinterp interpreter spine",
+                              MODULES,
+                              1u);
+}

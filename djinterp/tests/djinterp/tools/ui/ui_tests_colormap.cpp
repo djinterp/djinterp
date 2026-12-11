@@ -7,7 +7,7 @@
 * path:      /tests/djinterp/tools/ui/ui_tests_colormap.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
-*                                                            revised: 2026.09.23
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "ui_tests.hpp"  // corresponding header
 
@@ -39,35 +39,44 @@ tests_colormap_stops()
                               { 1.0, ui::DRgb(1.0f,
                                               1.0f,
                                               1.0f) } } };
+    bool                held = true;
 
-    // a stop's own colour, the colours between, the ends held, and no stops
-    if ( (!same_rgb(cm.sample(0.0),
-                    ui::DRgb(0.0f,
-                             0.0f,
-                             0.0f))) ||
-         (!same_rgb(cm.sample(0.25),
-                    ui::DRgb(0.5f,
-                             0.0f,
-                             0.0f))) ||
-         (!same_rgb(cm.sample(0.5),
-                    ui::DRgb(1.0f,
-                             0.0f,
-                             0.0f))) ||
-         (!same_rgb(cm.sample(0.75),
-                    ui::DRgb(1.0f,
-                             0.5f,
-                             0.5f))) ||
-         (!same_rgb(cm.sample(-3.0),
-                    ui::DRgb(0.0f,
-                             0.0f,
-                             0.0f))) ||
-         (!same_rgb(cm.sample(9.0),
-                    ui::DRgb(1.0f,
-                             1.0f,
-                             1.0f))) )
-    {
-        return false;
-    }
+    held = ( (D_UI_CHECK(same_rgb(cm.sample(0.0),
+                                  ui::DRgb(0.0f,
+                                           0.0f,
+                                           0.0f)),
+                         "a stop's own position gives its colour")) &&
+             (held) );
+    held = ( (D_UI_CHECK(same_rgb(cm.sample(0.5),
+                                  ui::DRgb(1.0f,
+                                           0.0f,
+                                           0.0f)),
+                         "the middle stop's own colour")) &&
+             (held) );
+    held = ( (D_UI_CHECK(same_rgb(cm.sample(0.25),
+                                  ui::DRgb(0.5f,
+                                           0.0f,
+                                           0.0f)),
+                         "between two stops, the colour interpolates")) &&
+             (held) );
+    held = ( (D_UI_CHECK(same_rgb(cm.sample(0.75),
+                                  ui::DRgb(1.0f,
+                                           0.5f,
+                                           0.5f)),
+                         "between the next two, the same")) &&
+             (held) );
+    held = ( (D_UI_CHECK(same_rgb(cm.sample(-3.0),
+                                  ui::DRgb(0.0f,
+                                           0.0f,
+                                           0.0f)),
+                         "before the first stop, the first colour")) &&
+             (held) );
+    held = ( (D_UI_CHECK(same_rgb(cm.sample(9.0),
+                                  ui::DRgb(1.0f,
+                                           1.0f,
+                                           1.0f)),
+                         "past the last stop, the last colour")) &&
+             (held) );
 
     const ui::DColormap step{ { { 0.5, ui::DRgb(0.0f,
                                                 0.0f,
@@ -75,25 +84,35 @@ tests_colormap_stops()
                                 { 0.5, ui::DRgb(0.0f,
                                                 1.0f,
                                                 0.0f) } } };
-    const ui::DRgba half = cm.sample(0.5,
-                                     0.25);
+    const ui::DRgba     half = cm.sample(0.5,
+                                         0.25);
 
-    return ( (same_rgb(step.sample(0.5),
-                       ui::DRgb(0.0f,
-                                0.0f,
-                                1.0f))) &&
-             (same_rgb(step.sample(0.6),
-                       ui::DRgb(0.0f,
-                                1.0f,
-                                0.0f))) &&
-             (same_rgb(ui::DColormap{}.sample(0.5),
-                       ui::DRgb(0.0f,
-                                0.0f,
-                                0.0f))) &&
-             (near(half.a,
-                   0.25))               &&
-             (near(half.r,
-                   1.0)) );
+    held = ( (D_UI_CHECK(same_rgb(step.sample(0.5),
+                                  ui::DRgb(0.0f,
+                                           0.0f,
+                                           1.0f)),
+                         "two stops at one place: the first, at it")) &&
+             (held) );
+    held = ( (D_UI_CHECK(same_rgb(step.sample(0.6),
+                                  ui::DRgb(0.0f,
+                                           1.0f,
+                                           0.0f)),
+                         "and the second past it, with no division")) &&
+             (held) );
+    held = ( (D_UI_CHECK(same_rgb(ui::DColormap{}.sample(0.5),
+                                  ui::DRgb(0.0f,
+                                           0.0f,
+                                           0.0f)),
+                         "no stops: black")) &&
+             (held) );
+    held = ( (D_UI_CHECK(( (near(half.a,
+                                 0.25)) &&
+                           (near(half.r,
+                                 1.0)) ),
+                         "the alpha overload carries the opacity")) &&
+             (held) );
+
+    return held;
 }
 
 /*
@@ -107,44 +126,39 @@ tests_colormap_presets
 bool
 tests_colormap_presets()
 {
-    const ui::DColormap cw = ui::DColormap::cool_warm();
+    const ui::DColormap cw     = ui::DColormap::cool_warm();
+    const ui::DRgba     legacy = ui::internal::heat_color(0.3,
+                                                          0.7);
+    const ui::DRgba     now    = cw.sample(0.3,
+                                           0.7);
+    bool                held   = true;
 
-    // cool_warm's endpoints
-    if ( (!same_rgb(cw.sample(0.0),
-                    ui::DRgb(0.20f,
-                             0.30f,
-                             0.90f))) ||
-         (!same_rgb(cw.sample(1.0),
-                    ui::DRgb(0.90f,
-                             0.25f,
-                             0.20f))) )
-    {
-        return false;
-    }
-
-    const ui::DRgba legacy = ui::internal::heat_color(0.3,
-                                                      0.7);
-    const ui::DRgba now    = cw.sample(0.3,
-                                       0.7);
-
-    // heat_color is cool_warm, opacity and all
-    if ( (!same_rgb(legacy.to_rgb(),
-                    now.to_rgb())) ||
-         (!near(legacy.a,
-                now.a)) )
-    {
-        return false;
-    }
-
-    // the configuration's default ramp is cool_warm
-    if (!same_rgb(ui::DConfig{}.colors.sample(0.4),
-                  cw.sample(0.4)))
-    {
-        return false;
-    }
+    held = ( (D_UI_CHECK(same_rgb(cw.sample(0.0),
+                                  ui::DRgb(0.20f,
+                                           0.30f,
+                                           0.90f)),
+                         "cool_warm's cool end")) &&
+             (held) );
+    held = ( (D_UI_CHECK(same_rgb(cw.sample(1.0),
+                                  ui::DRgb(0.90f,
+                                           0.25f,
+                                           0.20f)),
+                         "cool_warm's warm end")) &&
+             (held) );
+    held = ( (D_UI_CHECK(( (same_rgb(legacy.to_rgb(),
+                                     now.to_rgb())) &&
+                           (near(legacy.a,
+                                 now.a)) ),
+                         "heat_color is cool_warm, opacity and all")) &&
+             (held) );
+    held = ( (D_UI_CHECK(same_rgb(ui::DConfig{}.colors.sample(0.4),
+                                  cw.sample(0.4)),
+                         "the configuration's default ramp is cool_warm")) &&
+             (held) );
 
     const ui::DColormap ylorrd = ui::DColormap::yellow_orange_red();
     double              last   = 2.0;
+    bool                darker = true;
 
     // yellow_orange_red, sampled from 0 to 1
     for (int i = 0; i <= 20; ++i)
@@ -152,16 +166,16 @@ tests_colormap_presets()
         const ui::DRgb c = ylorrd.sample(static_cast<double>(i) / 20.0);
         const double   y = (0.2126 * c.r) + (0.7152 * c.g) + (0.0722 * c.b);
 
-        // its luminance never rises
-        if (y > last + 1e-9)
-        {
-            return false;
-        }
-
-        last = y;
+        darker = ( (darker) &&
+                   (y <= last + 1e-9) );
+        last   = y;
     }
 
-    return true;
+    held = ( (D_UI_CHECK(darker,
+                         "yellow_orange_red's luminance never rises")) &&
+             (held) );
+
+    return held;
 }
 
 }  // namespace testing
