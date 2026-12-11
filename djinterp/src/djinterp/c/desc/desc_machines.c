@@ -179,16 +179,16 @@ d_internal_desc_inner(
 
 #if D_DESC_MACHINE_BUILT(D_DESC_FORMAT_TEXT)
 
-// TRUTHS
-//   constant: each kind of truth's words, for D_DESC_TEXT_SHOW_TRUTH.
-static const char* const TRUTHS[] =
+// dj_internal_desc_truths
+//   variable: each kind of truth's words, for D_DESC_TEXT_SHOW_TRUTH.
+static const char* const dj_internal_desc_truths[] =
 {
     "guaranteed", "implementation", "build", "run time", "observed"
 };
 
-// LAYERS
-//   constant: each layer's name, for D_DESC_TEXT_SHOW_LAYER.
-static const char* const LAYERS[] =
+// dj_internal_desc_layers
+//   variable: each layer's name, for D_DESC_TEXT_SHOW_LAYER.
+static const char* const dj_internal_desc_layers[] =
 {
     "identity", "type", "state", "intent", "policy", "health",
     "provenance", "contents", "cost"
@@ -338,7 +338,7 @@ d_internal_desc_text_name(
         (void)d_ostream_write_char(_state->os,
                                    '[');
         (void)d_ostream_write_cstr(_state->os,
-                                   LAYERS[_layer]);
+                                   dj_internal_desc_layers[_layer]);
         (void)d_ostream_write(_state->os,
                               "] ",
                               2u);
@@ -441,7 +441,7 @@ d_internal_desc_text_fact(
                                   " (",
                                   2u);
             (void)d_ostream_write_cstr(state->os,
-                                       TRUTHS[_fact->truth]);
+                                       dj_internal_desc_truths[_fact->truth]);
             (void)d_ostream_write_char(state->os,
                                        ')');
         }
@@ -615,9 +615,9 @@ d_internal_desc_text_end(
     return;
 }
 
-// TEXT_MACHINE
-//   constant: the text machine's operations.
-static const struct dj_desc_machine TEXT_MACHINE =
+// dj_internal_desc_text_machine
+//   variable: the text machine's operations.
+static const struct dj_desc_machine dj_internal_desc_text_machine =
 {
     d_internal_desc_text_begin,
     d_internal_desc_text_fact,
@@ -677,7 +677,7 @@ const struct dj_desc_machine*
 d_desc_text_machine(void)
 {
 #if D_DESC_MACHINE_BUILT(D_DESC_FORMAT_TEXT)
-    return &TEXT_MACHINE;
+    return &dj_internal_desc_text_machine;
 #else
     return NULL;
 #endif
@@ -1101,9 +1101,9 @@ d_internal_desc_json_end(
     return;
 }
 
-// JSON_MACHINE
-//   constant: the JSON machine's operations.
-static const struct dj_desc_machine JSON_MACHINE =
+// dj_internal_desc_json_machine
+//   variable: the JSON machine's operations.
+static const struct dj_desc_machine dj_internal_desc_json_machine =
 {
     d_internal_desc_json_begin,
     d_internal_desc_json_fact,
@@ -1173,7 +1173,7 @@ const struct dj_desc_machine*
 d_desc_json_machine(void)
 {
 #if D_DESC_MACHINE_BUILT(D_DESC_FORMAT_JSON)
-    return &JSON_MACHINE;
+    return &dj_internal_desc_json_machine;
 #else
     return NULL;
 #endif
@@ -1261,9 +1261,9 @@ d_internal_desc_collect_enter(
     return 0;
 }
 
-// COLLECT_MACHINE
-//   constant: the collecting machine's operations; text arrives as facts.
-static const struct dj_desc_machine COLLECT_MACHINE =
+// dj_internal_desc_collect_machine
+//   variable: the collecting machine's operations; text arrives as facts.
+static const struct dj_desc_machine dj_internal_desc_collect_machine =
 {
     NULL,
     d_internal_desc_collect_fact,
@@ -1308,7 +1308,7 @@ const struct dj_desc_machine*
 d_desc_collect_machine(void)
 {
 #if D_DESC_MACHINE_BUILT(D_DESC_FORMAT_COLLECT)
-    return &COLLECT_MACHINE;
+    return &dj_internal_desc_collect_machine;
 #else
     return NULL;
 #endif

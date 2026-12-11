@@ -248,49 +248,49 @@ d_internal_test_desc_summary_read(
 
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 #if D_DESC_BUILT(LINE, STATE)
-static const struct dj_desc_op D_TEST_DESC_OPS_PASSING[] =
+static const struct dj_desc_op dj_internal_test_desc_ops_passing[] =
     { D_DESC_T("passing"), D_DESC_END };
-static const struct dj_desc_op D_TEST_DESC_OPS_FAILING[] =
+static const struct dj_desc_op dj_internal_test_desc_ops_failing[] =
     { D_DESC_T("failing"), D_DESC_END };
-static const struct dj_desc_op D_TEST_DESC_OPS_EMPTY[] =
+static const struct dj_desc_op dj_internal_test_desc_ops_empty[] =
     { D_DESC_T("empty"), D_DESC_END };
-static const struct dj_desc_op D_TEST_DESC_OPS_TESTS[] =
+static const struct dj_desc_op dj_internal_test_desc_ops_tests[] =
     { D_DESC_F(D_TEST_DESC_SUM_TESTS), D_DESC_T(" test"), D_DESC_PL,
       D_DESC_END };
-static const struct dj_desc_op D_TEST_DESC_OPS_CHECKS[] =
+static const struct dj_desc_op dj_internal_test_desc_ops_checks[] =
     { D_DESC_F(D_TEST_DESC_SUM_CHECKS), D_DESC_T(" check"), D_DESC_PL,
       D_DESC_END };
 #endif
 #if D_DESC_BUILT(SENTENCE, HEALTH)
-static const struct dj_desc_op D_TEST_DESC_OPS_FAILURES[] =
+static const struct dj_desc_op dj_internal_test_desc_ops_failures[] =
     { D_DESC_T("Its failures: "), D_DESC_F(D_TEST_DESC_SUM_TESTS_FAILED),
       D_DESC_T(" test"), D_DESC_PL, D_DESC_T(" and "),
       D_DESC_F(D_TEST_DESC_SUM_CHECKS_FAILED), D_DESC_T(" check"),
       D_DESC_PL, D_DESC_T("."), D_DESC_END };
 #endif
 #if D_DESC_BUILT(SENTENCE, HEALTH)
-static const struct dj_desc_op D_TEST_DESC_OPS_STOPPED[] =
+static const struct dj_desc_op dj_internal_test_desc_ops_stopped[] =
     { D_DESC_T("It stopped early, with "),
       D_DESC_F(D_TEST_DESC_SUM_TESTS_NOT_RUN), D_DESC_T(" test"), D_DESC_PL,
       D_DESC_T(" not run."), D_DESC_END };
 #endif
 #if D_DESC_BUILT(SENTENCE, STATE)
-static const struct dj_desc_op D_TEST_DESC_OPS_SKIPPED[] =
+static const struct dj_desc_op dj_internal_test_desc_ops_skipped[] =
     { D_DESC_T("It skipped "), D_DESC_F(D_TEST_DESC_SUM_TESTS_SKIPPED),
       D_DESC_T(" test"), D_DESC_PL, D_DESC_T("."), D_DESC_END };
-static const struct dj_desc_op D_TEST_DESC_OPS_UPDATED[] =
+static const struct dj_desc_op dj_internal_test_desc_ops_updated[] =
     { D_DESC_T("It rewrote "), D_DESC_F(D_TEST_DESC_SUM_CHECKS_UPDATED),
       D_DESC_T(" expected text"), D_DESC_PL, D_DESC_T("."), D_DESC_END };
 #endif
 #if D_DESC_BUILT(DETAILED, COST)
-static const struct dj_desc_op D_TEST_DESC_OPS_MODULES[] =
+static const struct dj_desc_op dj_internal_test_desc_ops_modules[] =
     { D_DESC_T("It opened "), D_DESC_F(D_TEST_DESC_SUM_MODULES),
       D_DESC_T(" module"), D_DESC_PL, D_DESC_T("."), D_DESC_END };
 #endif
-static const struct dj_desc_op D_TEST_DESC_OPS_SUMMARY[] =
+static const struct dj_desc_op dj_internal_test_desc_ops_summary[] =
     { D_DESC_T("test summary"), D_DESC_END };
 
-static const struct dj_desc_unit d_internal_test_desc_summary_units[] =
+static const struct dj_desc_unit dj_internal_test_desc_summary_units[] =
 {
 #if D_DESC_BUILT(LINE, STATE)
     D_DESC_UNIT(D_DESC_RING_LINE,
@@ -298,39 +298,39 @@ static const struct dj_desc_unit d_internal_test_desc_summary_units[] =
                 D_DESC_SLOT_CONDITION,
                 D_TEST_DESC_SUM_IF_PASSING,
                 0u,
-                D_TEST_DESC_OPS_PASSING),
+                dj_internal_test_desc_ops_passing),
     D_DESC_UNIT(D_DESC_RING_LINE,
                 D_DESC_LAYER_STATE,
                 D_DESC_SLOT_CONDITION,
                 D_TEST_DESC_SUM_IF_FAILING,
                 0u,
-                D_TEST_DESC_OPS_FAILING),
+                dj_internal_test_desc_ops_failing),
     D_DESC_UNIT(D_DESC_RING_LINE,
                 D_DESC_LAYER_STATE,
                 D_DESC_SLOT_CONDITION,
                 D_TEST_DESC_SUM_IF_EMPTY,
                 0u,
-                D_TEST_DESC_OPS_EMPTY),
+                dj_internal_test_desc_ops_empty),
 #endif
     D_DESC_UNIT(D_DESC_RING_NAME,
                 D_DESC_LAYER_TYPE,
                 D_DESC_SLOT_NOUN,
                 0u,
                 0u,
-                D_TEST_DESC_OPS_SUMMARY),
+                dj_internal_test_desc_ops_summary),
 #if D_DESC_BUILT(LINE, STATE)
     D_DESC_UNIT(D_DESC_RING_LINE,
                 D_DESC_LAYER_STATE,
                 D_DESC_SLOT_WITH,
                 0u,
                 D_TEST_DESC_SUM_IF_EMPTY,
-                D_TEST_DESC_OPS_TESTS),
+                dj_internal_test_desc_ops_tests),
     D_DESC_UNIT(D_DESC_RING_LINE,
                 D_DESC_LAYER_STATE,
                 D_DESC_SLOT_WITH,
                 0u,
                 D_TEST_DESC_SUM_IF_EMPTY,
-                D_TEST_DESC_OPS_CHECKS),
+                dj_internal_test_desc_ops_checks),
 #endif
 #if D_DESC_BUILT(SENTENCE, HEALTH)
     D_DESC_UNIT(D_DESC_RING_SENTENCE,
@@ -338,13 +338,13 @@ static const struct dj_desc_unit d_internal_test_desc_summary_units[] =
                 D_DESC_SLOT_REMARK,
                 D_TEST_DESC_SUM_IF_FAILURES,
                 0u,
-                D_TEST_DESC_OPS_FAILURES),
+                dj_internal_test_desc_ops_failures),
     D_DESC_UNIT(D_DESC_RING_SENTENCE,
                 D_DESC_LAYER_HEALTH,
                 D_DESC_SLOT_REMARK,
                 D_TEST_DESC_SUM_IF_STOPPED,
                 0u,
-                D_TEST_DESC_OPS_STOPPED),
+                dj_internal_test_desc_ops_stopped),
 #endif
 #if D_DESC_BUILT(SENTENCE, STATE)
     D_DESC_UNIT(D_DESC_RING_SENTENCE,
@@ -352,13 +352,13 @@ static const struct dj_desc_unit d_internal_test_desc_summary_units[] =
                 D_DESC_SLOT_REMARK,
                 D_TEST_DESC_SUM_IF_SKIPPED,
                 0u,
-                D_TEST_DESC_OPS_SKIPPED),
+                dj_internal_test_desc_ops_skipped),
     D_DESC_UNIT(D_DESC_RING_SENTENCE,
                 D_DESC_LAYER_STATE,
                 D_DESC_SLOT_REMARK,
                 D_TEST_DESC_SUM_IF_UPDATED,
                 0u,
-                D_TEST_DESC_OPS_UPDATED),
+                dj_internal_test_desc_ops_updated),
 #endif
 #if D_DESC_BUILT(DETAILED, COST)
     D_DESC_UNIT(D_DESC_RING_DETAILED,
@@ -366,13 +366,13 @@ static const struct dj_desc_unit d_internal_test_desc_summary_units[] =
                 D_DESC_SLOT_REMARK,
                 0u,
                 D_TEST_DESC_SUM_IF_EMPTY,
-                D_TEST_DESC_OPS_MODULES),
+                dj_internal_test_desc_ops_modules),
 #endif
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
-static const struct dj_desc_field d_internal_test_desc_summary_fields[] =
+static const struct dj_desc_field dj_internal_test_desc_summary_fields[] =
 {
     D_DESC_FIELD("passed",
                  "passed",
@@ -436,8 +436,8 @@ const struct dj_desc_type dj_desc_type_dj_test_summary =
 {
     "test_summary",
     "test summary",
-    D_DESC_UNITS_TABLE(d_internal_test_desc_summary_units),
-    D_DESC_FIELDS_TABLE(d_internal_test_desc_summary_fields),
+    D_DESC_UNITS_TABLE(dj_internal_test_desc_summary_units),
+    D_DESC_FIELDS_TABLE(dj_internal_test_desc_summary_fields),
     d_internal_test_desc_summary_plan,
     d_internal_test_desc_summary_read,
     NULL
@@ -589,14 +589,14 @@ const struct dj_desc_type dj_desc_type_dj_test_summary =
                                            D_TEST_DESC_OPT_IF_NONE)
 
 // what a run lists, by D_TEST_SUITE_SHOW_*
-static const char* const D_TEST_DESC_SHOW_KEYS[] =
+static const char* const dj_internal_test_desc_show_keys[] =
 {
     "failures", "tests", "checks"
 };
 
 // whether the report is in color, by D_TEST_SUITE_COLOR_*: auto colors it
 // where DTest finds a terminal
-static const char* const D_TEST_DESC_COLOR_KEYS[] =
+static const char* const dj_internal_test_desc_color_keys[] =
 {
     "auto", "always", "never"
 };
@@ -604,12 +604,12 @@ static const char* const D_TEST_DESC_COLOR_KEYS[] =
 D_STATIC_ASSERT(( (D_TEST_SUITE_COLOR_AUTO == 0) &&
                   (D_TEST_SUITE_COLOR_ALWAYS == 1) &&
                   (D_TEST_SUITE_COLOR_NEVER == 2) ),
-                "test_desc: D_TEST_DESC_COLOR_KEYS follows "
+                "test_desc: dj_internal_test_desc_color_keys follows "
                 "D_TEST_SUITE_COLOR_*'s order");
 
 // the unit a timed run gives its times in, by D_TEST_SUITE_TIME_*, in
 // DTest's own words (--time-unit)
-static const char* const D_TEST_DESC_TIME_KEYS[] =
+static const char* const dj_internal_test_desc_time_keys[] =
 {
     "ns", "us", "ms", "s", "auto"
 };
@@ -619,19 +619,19 @@ D_STATIC_ASSERT(( (D_TEST_SUITE_TIME_NS == 0) &&
                   (D_TEST_SUITE_TIME_MS == 2) &&
                   (D_TEST_SUITE_TIME_S == 3) &&
                   (D_TEST_SUITE_TIME_AUTO == 4) ),
-                "test_desc: D_TEST_DESC_TIME_KEYS follows "
+                "test_desc: dj_internal_test_desc_time_keys follows "
                 "D_TEST_SUITE_TIME_*'s order");
 
 // when a repeated run stops, by D_TEST_SUITE_REPEAT_*, in DTest's own words
 // (--repeat-until)
-static const char* const D_TEST_DESC_UNTIL_KEYS[] =
+static const char* const dj_internal_test_desc_until_keys[] =
 {
     "all", "failure"
 };
 
 D_STATIC_ASSERT(( (D_TEST_SUITE_REPEAT_ALL == 0) &&
                   (D_TEST_SUITE_REPEAT_UNTIL_FAILURE == 1) ),
-                "test_desc: D_TEST_DESC_UNTIL_KEYS follows "
+                "test_desc: dj_internal_test_desc_until_keys follows "
                 "D_TEST_SUITE_REPEAT_*'s order");
 
 /**
@@ -817,12 +817,12 @@ d_internal_test_desc_options_read(
             return ( (options->show >= 0) &&
                      (options->show <= 2) )
                        ? d_ostream_value_text(
-                             D_TEST_DESC_SHOW_KEYS[options->show])
+                             dj_internal_test_desc_show_keys[options->show])
                        : d_ostream_value_none();
         case D_TEST_DESC_OPT_TABLE:
             return d_ostream_value_bool(options->table ? 1 : 0);
         case D_TEST_DESC_OPT_COLOR:
-            return d_internal_test_desc_key(D_TEST_DESC_COLOR_KEYS,
+            return d_internal_test_desc_key(dj_internal_test_desc_color_keys,
                                             3u,
                                             (int)options->color);
         case D_TEST_DESC_OPT_FILTER:
@@ -840,7 +840,7 @@ d_internal_test_desc_options_read(
         case D_TEST_DESC_OPT_TIMING:
             return d_ostream_value_bool(options->timing ? 1 : 0);
         case D_TEST_DESC_OPT_TIME_UNIT:
-            return d_internal_test_desc_key(D_TEST_DESC_TIME_KEYS,
+            return d_internal_test_desc_key(dj_internal_test_desc_time_keys,
                                             5u,
                                             options->time_unit);
         case D_TEST_DESC_OPT_STOP:
@@ -852,7 +852,7 @@ d_internal_test_desc_options_read(
         case D_TEST_DESC_OPT_REPEAT:
             return d_ostream_value_size(options->repeat);
         case D_TEST_DESC_OPT_REPEAT_UNTIL:
-            return d_internal_test_desc_key(D_TEST_DESC_UNTIL_KEYS,
+            return d_internal_test_desc_key(dj_internal_test_desc_until_keys,
                                             2u,
                                             options->repeat_until);
         case D_TEST_DESC_OPT_UPDATE:
@@ -864,71 +864,71 @@ d_internal_test_desc_options_read(
 
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 #if D_DESC_BUILT(LINE, POLICY)
-static const struct dj_desc_op D_TEST_DESC_OPS_FILTER[] =
+static const struct dj_desc_op dj_internal_test_desc_ops_filter[] =
     { D_DESC_T("for the tests whose path holds "),
       D_DESC_F(D_TEST_DESC_OPT_FILTER), D_DESC_END };
 #endif
 #if D_DESC_BUILT(SENTENCE, POLICY)
-static const struct dj_desc_op D_TEST_DESC_OPS_LIST_FAILURES[] =
+static const struct dj_desc_op dj_internal_test_desc_ops_list_failures[] =
     { D_DESC_T("It lists failures only."), D_DESC_END };
-static const struct dj_desc_op D_TEST_DESC_OPS_LIST_TESTS[] =
+static const struct dj_desc_op dj_internal_test_desc_ops_list_tests[] =
     { D_DESC_T("It lists every test."), D_DESC_END };
-static const struct dj_desc_op D_TEST_DESC_OPS_LIST_CHECKS[] =
+static const struct dj_desc_op dj_internal_test_desc_ops_list_checks[] =
     { D_DESC_T("It lists every check."), D_DESC_END };
-static const struct dj_desc_op D_TEST_DESC_OPS_NO_TABLE[] =
+static const struct dj_desc_op dj_internal_test_desc_ops_no_table[] =
     { D_DESC_T("It prints no results table."), D_DESC_END };
-static const struct dj_desc_op D_TEST_DESC_OPS_TIMED[] =
+static const struct dj_desc_op dj_internal_test_desc_ops_timed[] =
     { D_DESC_T("It times each test."), D_DESC_END };
-static const struct dj_desc_op D_TEST_DESC_OPS_STOP[] =
+static const struct dj_desc_op dj_internal_test_desc_ops_stop[] =
     { D_DESC_T("It stops after the first failing test."), D_DESC_END };
-static const struct dj_desc_op D_TEST_DESC_OPS_MAX[] =
+static const struct dj_desc_op dj_internal_test_desc_ops_max[] =
     { D_DESC_T("It stops after "), D_DESC_F(D_TEST_DESC_OPT_MAX_FAILURES),
       D_DESC_T(" failing test"), D_DESC_PL, D_DESC_T("."), D_DESC_END };
-static const struct dj_desc_op D_TEST_DESC_OPS_REPEAT[] =
+static const struct dj_desc_op dj_internal_test_desc_ops_repeat[] =
     { D_DESC_T("It runs "), D_DESC_F(D_TEST_DESC_OPT_REPEAT),
       D_DESC_T(" times."), D_DESC_END };
-static const struct dj_desc_op D_TEST_DESC_OPS_UNTIL_FAILURE[] =
+static const struct dj_desc_op dj_internal_test_desc_ops_until_failure[] =
     { D_DESC_T("It runs up to "), D_DESC_F(D_TEST_DESC_OPT_REPEAT),
       D_DESC_T(" times, and stops after a run with a failure."),
       D_DESC_END };
-static const struct dj_desc_op D_TEST_DESC_OPS_UPDATE[] =
+static const struct dj_desc_op dj_internal_test_desc_ops_update[] =
     { D_DESC_T("It rewrites a failing check's expected text in its file."),
       D_DESC_END };
 #endif
 #if D_DESC_BUILT(DETAILED, PROVENANCE)
-static const struct dj_desc_op D_TEST_DESC_OPS_STDOUT[] =
+static const struct dj_desc_op dj_internal_test_desc_ops_stdout[] =
     { D_DESC_T("It writes to stdout."), D_DESC_END };
-static const struct dj_desc_op D_TEST_DESC_OPS_STDERR[] =
+static const struct dj_desc_op dj_internal_test_desc_ops_stderr[] =
     { D_DESC_T("It writes to stderr."), D_DESC_END };
-static const struct dj_desc_op D_TEST_DESC_OPS_OTHER[] =
+static const struct dj_desc_op dj_internal_test_desc_ops_other[] =
     { D_DESC_T("It writes to a stream of the caller's."), D_DESC_END };
-static const struct dj_desc_op D_TEST_DESC_OPS_OSTREAM[] =
+static const struct dj_desc_op dj_internal_test_desc_ops_ostream[] =
     { D_DESC_T("It writes to an output stream of the caller's."),
       D_DESC_END };
-static const struct dj_desc_op D_TEST_DESC_OPS_FILE[] =
+static const struct dj_desc_op dj_internal_test_desc_ops_file[] =
     { D_DESC_T("It writes to the file "), D_DESC_F(D_TEST_DESC_OPT_OUTPUT),
       D_DESC_T("."), D_DESC_END };
-static const struct dj_desc_op D_TEST_DESC_OPS_NONE[] =
+static const struct dj_desc_op dj_internal_test_desc_ops_none[] =
     { D_DESC_T("It writes no report."), D_DESC_END };
 #endif
-static const struct dj_desc_op D_TEST_DESC_OPS_OPTIONS[] =
+static const struct dj_desc_op dj_internal_test_desc_ops_options[] =
     { D_DESC_T("test run's options"), D_DESC_END };
 
-static const struct dj_desc_unit d_internal_test_desc_options_units[] =
+static const struct dj_desc_unit dj_internal_test_desc_options_units[] =
 {
     D_DESC_UNIT(D_DESC_RING_NAME,
                 D_DESC_LAYER_TYPE,
                 D_DESC_SLOT_NOUN,
                 0u,
                 0u,
-                D_TEST_DESC_OPS_OPTIONS),
+                dj_internal_test_desc_ops_options),
 #if D_DESC_BUILT(LINE, POLICY)
     D_DESC_UNIT(D_DESC_RING_LINE,
                 D_DESC_LAYER_POLICY,
                 D_DESC_SLOT_COMPLEMENT,
                 D_TEST_DESC_OPT_IF_FILTER,
                 0u,
-                D_TEST_DESC_OPS_FILTER),
+                dj_internal_test_desc_ops_filter),
 #endif
 #if D_DESC_BUILT(SENTENCE, POLICY)
     D_DESC_UNIT(D_DESC_RING_SENTENCE,
@@ -936,61 +936,61 @@ static const struct dj_desc_unit d_internal_test_desc_options_units[] =
                 D_DESC_SLOT_REMARK,
                 D_TEST_DESC_OPT_IF_FAILURES,
                 0u,
-                D_TEST_DESC_OPS_LIST_FAILURES),
+                dj_internal_test_desc_ops_list_failures),
     D_DESC_UNIT(D_DESC_RING_SENTENCE,
                 D_DESC_LAYER_POLICY,
                 D_DESC_SLOT_REMARK,
                 D_TEST_DESC_OPT_IF_TESTS,
                 0u,
-                D_TEST_DESC_OPS_LIST_TESTS),
+                dj_internal_test_desc_ops_list_tests),
     D_DESC_UNIT(D_DESC_RING_SENTENCE,
                 D_DESC_LAYER_POLICY,
                 D_DESC_SLOT_REMARK,
                 D_TEST_DESC_OPT_IF_CHECKS,
                 0u,
-                D_TEST_DESC_OPS_LIST_CHECKS),
+                dj_internal_test_desc_ops_list_checks),
     D_DESC_UNIT(D_DESC_RING_SENTENCE,
                 D_DESC_LAYER_POLICY,
                 D_DESC_SLOT_REMARK,
                 D_TEST_DESC_OPT_IF_NO_TABLE,
                 0u,
-                D_TEST_DESC_OPS_NO_TABLE),
+                dj_internal_test_desc_ops_no_table),
     D_DESC_UNIT(D_DESC_RING_SENTENCE,
                 D_DESC_LAYER_POLICY,
                 D_DESC_SLOT_REMARK,
                 D_TEST_DESC_OPT_IF_TIMED,
                 0u,
-                D_TEST_DESC_OPS_TIMED),
+                dj_internal_test_desc_ops_timed),
     D_DESC_UNIT(D_DESC_RING_SENTENCE,
                 D_DESC_LAYER_POLICY,
                 D_DESC_SLOT_REMARK,
                 D_TEST_DESC_OPT_IF_STOP,
                 0u,
-                D_TEST_DESC_OPS_STOP),
+                dj_internal_test_desc_ops_stop),
     D_DESC_UNIT(D_DESC_RING_SENTENCE,
                 D_DESC_LAYER_POLICY,
                 D_DESC_SLOT_REMARK,
                 D_TEST_DESC_OPT_IF_MAX,
                 0u,
-                D_TEST_DESC_OPS_MAX),
+                dj_internal_test_desc_ops_max),
     D_DESC_UNIT(D_DESC_RING_SENTENCE,
                 D_DESC_LAYER_POLICY,
                 D_DESC_SLOT_REMARK,
                 D_TEST_DESC_OPT_IF_REPEAT,
                 0u,
-                D_TEST_DESC_OPS_REPEAT),
+                dj_internal_test_desc_ops_repeat),
     D_DESC_UNIT(D_DESC_RING_SENTENCE,
                 D_DESC_LAYER_POLICY,
                 D_DESC_SLOT_REMARK,
                 D_TEST_DESC_OPT_IF_UNTIL_FAILURE,
                 0u,
-                D_TEST_DESC_OPS_UNTIL_FAILURE),
+                dj_internal_test_desc_ops_until_failure),
     D_DESC_UNIT(D_DESC_RING_SENTENCE,
                 D_DESC_LAYER_POLICY,
                 D_DESC_SLOT_REMARK,
                 D_TEST_DESC_OPT_IF_UPDATE,
                 0u,
-                D_TEST_DESC_OPS_UPDATE),
+                dj_internal_test_desc_ops_update),
 #endif
 #if D_DESC_BUILT(DETAILED, PROVENANCE)
     D_DESC_UNIT(D_DESC_RING_DETAILED,
@@ -998,43 +998,43 @@ static const struct dj_desc_unit d_internal_test_desc_options_units[] =
                 D_DESC_SLOT_REMARK,
                 0u,
                 D_TEST_DESC_OPT_IF_ELSEWHERE,
-                D_TEST_DESC_OPS_STDOUT),
+                dj_internal_test_desc_ops_stdout),
     D_DESC_UNIT(D_DESC_RING_DETAILED,
                 D_DESC_LAYER_PROVENANCE,
                 D_DESC_SLOT_REMARK,
                 D_TEST_DESC_OPT_IF_STDERR,
                 0u,
-                D_TEST_DESC_OPS_STDERR),
+                dj_internal_test_desc_ops_stderr),
     D_DESC_UNIT(D_DESC_RING_DETAILED,
                 D_DESC_LAYER_PROVENANCE,
                 D_DESC_SLOT_REMARK,
                 D_TEST_DESC_OPT_IF_OTHER,
                 0u,
-                D_TEST_DESC_OPS_OTHER),
+                dj_internal_test_desc_ops_other),
     D_DESC_UNIT(D_DESC_RING_DETAILED,
                 D_DESC_LAYER_PROVENANCE,
                 D_DESC_SLOT_REMARK,
                 D_TEST_DESC_OPT_IF_OSTREAM,
                 0u,
-                D_TEST_DESC_OPS_OSTREAM),
+                dj_internal_test_desc_ops_ostream),
     D_DESC_UNIT(D_DESC_RING_DETAILED,
                 D_DESC_LAYER_PROVENANCE,
                 D_DESC_SLOT_REMARK,
                 D_TEST_DESC_OPT_IF_FILE,
                 0u,
-                D_TEST_DESC_OPS_FILE),
+                dj_internal_test_desc_ops_file),
     D_DESC_UNIT(D_DESC_RING_DETAILED,
                 D_DESC_LAYER_PROVENANCE,
                 D_DESC_SLOT_REMARK,
                 D_TEST_DESC_OPT_IF_NONE,
                 0u,
-                D_TEST_DESC_OPS_NONE),
+                dj_internal_test_desc_ops_none),
 #endif
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
-static const struct dj_desc_field d_internal_test_desc_options_fields[] =
+static const struct dj_desc_field dj_internal_test_desc_options_fields[] =
 {
     D_DESC_FIELD("show",
                  "lists",
@@ -1108,8 +1108,8 @@ const struct dj_desc_type dj_desc_type_dj_test_suite_options =
 {
     "test_options",
     "test run's options",
-    D_DESC_UNITS_TABLE(d_internal_test_desc_options_units),
-    D_DESC_FIELDS_TABLE(d_internal_test_desc_options_fields),
+    D_DESC_UNITS_TABLE(dj_internal_test_desc_options_units),
+    D_DESC_FIELDS_TABLE(dj_internal_test_desc_options_fields),
     d_internal_test_desc_options_plan,
     d_internal_test_desc_options_read,
     NULL
@@ -1489,33 +1489,33 @@ d_internal_test_desc_module_contents(
 }
 
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
-static const struct dj_desc_op D_TEST_DESC_OPS_MODULE[] =
+static const struct dj_desc_op dj_internal_test_desc_ops_module[] =
     { D_DESC_T("test module"), D_DESC_END };
-static const struct dj_desc_op D_TEST_DESC_OPS_BLOCK[] =
+static const struct dj_desc_op dj_internal_test_desc_ops_block[] =
     { D_DESC_T("test block"), D_DESC_END };
-static const struct dj_desc_op D_TEST_DESC_OPS_CASE[] =
+static const struct dj_desc_op dj_internal_test_desc_ops_case[] =
     { D_DESC_T("test"), D_DESC_END };
 #if D_DESC_BUILT(LINE, STATE)
-static const struct dj_desc_op D_TEST_DESC_OPS_UNBOUND[] =
+static const struct dj_desc_op dj_internal_test_desc_ops_unbound[] =
     { D_DESC_T("unbound"), D_DESC_END };
-static const struct dj_desc_op D_TEST_DESC_OPS_BLOCKS[] =
+static const struct dj_desc_op dj_internal_test_desc_ops_blocks[] =
     { D_DESC_F(D_TEST_DESC_SPEC_COUNT), D_DESC_T(" block"), D_DESC_PL,
       D_DESC_END };
-static const struct dj_desc_op D_TEST_DESC_OPS_SPEC_TESTS[] =
+static const struct dj_desc_op dj_internal_test_desc_ops_spec_tests[] =
     { D_DESC_F(D_TEST_DESC_SPEC_COUNT), D_DESC_T(" test"), D_DESC_PL,
       D_DESC_END };
 #endif
 #if D_DESC_BUILT(LINE, IDENTITY)
-static const struct dj_desc_op D_TEST_DESC_OPS_NAMED[] =
+static const struct dj_desc_op dj_internal_test_desc_ops_named[] =
     { D_DESC_T("named "), D_DESC_F(D_TEST_DESC_SPEC_NAME), D_DESC_END };
 #endif
 #if D_DESC_BUILT(SENTENCE, INTENT)
-static const struct dj_desc_op D_TEST_DESC_OPS_DESCRIPTOR[] =
+static const struct dj_desc_op dj_internal_test_desc_ops_descriptor[] =
     { D_DESC_T("Its descriptor is \""),
       D_DESC_F(D_TEST_DESC_SPEC_DESCRIPTOR), D_DESC_T("\"."), D_DESC_END };
 #endif
 #if D_DESC_BUILT(DETAILED, COST)
-static const struct dj_desc_op D_TEST_DESC_OPS_ALL_TESTS[] =
+static const struct dj_desc_op dj_internal_test_desc_ops_all_tests[] =
     { D_DESC_T("Its blocks hold "), D_DESC_F(D_TEST_DESC_SPEC_TESTS),
       D_DESC_T(" test"), D_DESC_PL, D_DESC_T("."), D_DESC_END };
 #endif
@@ -1530,7 +1530,7 @@ static const struct dj_desc_op D_TEST_DESC_OPS_ALL_TESTS[] =
                     D_DESC_SLOT_COMPLEMENT,                                    \
                     D_TEST_DESC_SPEC_IF_NAMED,                                 \
                     0u,                                                        \
-                    D_TEST_DESC_OPS_NAMED),
+                    dj_internal_test_desc_ops_named),
 #else
     #define D_TEST_DESC_NAMED_UNIT
 #endif
@@ -1545,7 +1545,7 @@ static const struct dj_desc_op D_TEST_DESC_OPS_ALL_TESTS[] =
                     D_DESC_SLOT_REMARK,                                        \
                     D_TEST_DESC_SPEC_IF_DESCRIBED,                             \
                     0u,                                                        \
-                    D_TEST_DESC_OPS_DESCRIPTOR),
+                    dj_internal_test_desc_ops_descriptor),
 #else
     #define D_TEST_DESC_DESCRIPTOR_UNIT
 #endif
@@ -1556,7 +1556,7 @@ static const struct dj_desc_op D_TEST_DESC_OPS_ALL_TESTS[] =
     D_TEST_DESC_NAMED_UNIT                                                     \
     D_TEST_DESC_DESCRIPTOR_UNIT
 
-static const struct dj_desc_unit d_internal_test_desc_module_units[] =
+static const struct dj_desc_unit dj_internal_test_desc_module_units[] =
 {
 #if D_DESC_BUILT(LINE, STATE)
     D_DESC_UNIT(D_DESC_RING_LINE,
@@ -1564,14 +1564,14 @@ static const struct dj_desc_unit d_internal_test_desc_module_units[] =
                 D_DESC_SLOT_CONDITION,
                 D_TEST_DESC_SPEC_IF_EMPTY,
                 0u,
-                D_TEST_DESC_OPS_EMPTY),
+                dj_internal_test_desc_ops_empty),
 #endif
     D_DESC_UNIT(D_DESC_RING_NAME,
                 D_DESC_LAYER_TYPE,
                 D_DESC_SLOT_NOUN,
                 0u,
                 0u,
-                D_TEST_DESC_OPS_MODULE),
+                dj_internal_test_desc_ops_module),
     D_TEST_DESC_SPEC_UNITS
 #if D_DESC_BUILT(LINE, STATE)
     D_DESC_UNIT(D_DESC_RING_LINE,
@@ -1579,7 +1579,7 @@ static const struct dj_desc_unit d_internal_test_desc_module_units[] =
                 D_DESC_SLOT_WITH,
                 0u,
                 D_TEST_DESC_SPEC_IF_EMPTY,
-                D_TEST_DESC_OPS_BLOCKS),
+                dj_internal_test_desc_ops_blocks),
 #endif
 #if D_DESC_BUILT(DETAILED, COST)
     D_DESC_UNIT(D_DESC_RING_DETAILED,
@@ -1587,11 +1587,11 @@ static const struct dj_desc_unit d_internal_test_desc_module_units[] =
                 D_DESC_SLOT_REMARK,
                 0u,
                 D_TEST_DESC_SPEC_IF_EMPTY,
-                D_TEST_DESC_OPS_ALL_TESTS),
+                dj_internal_test_desc_ops_all_tests),
 #endif
 };
 
-static const struct dj_desc_unit d_internal_test_desc_block_units[] =
+static const struct dj_desc_unit dj_internal_test_desc_block_units[] =
 {
 #if D_DESC_BUILT(LINE, STATE)
     D_DESC_UNIT(D_DESC_RING_LINE,
@@ -1599,14 +1599,14 @@ static const struct dj_desc_unit d_internal_test_desc_block_units[] =
                 D_DESC_SLOT_CONDITION,
                 D_TEST_DESC_SPEC_IF_EMPTY,
                 0u,
-                D_TEST_DESC_OPS_EMPTY),
+                dj_internal_test_desc_ops_empty),
 #endif
     D_DESC_UNIT(D_DESC_RING_NAME,
                 D_DESC_LAYER_TYPE,
                 D_DESC_SLOT_NOUN,
                 0u,
                 0u,
-                D_TEST_DESC_OPS_BLOCK),
+                dj_internal_test_desc_ops_block),
     D_TEST_DESC_SPEC_UNITS
 #if D_DESC_BUILT(LINE, STATE)
     D_DESC_UNIT(D_DESC_RING_LINE,
@@ -1614,11 +1614,11 @@ static const struct dj_desc_unit d_internal_test_desc_block_units[] =
                 D_DESC_SLOT_WITH,
                 0u,
                 D_TEST_DESC_SPEC_IF_EMPTY,
-                D_TEST_DESC_OPS_SPEC_TESTS),
+                dj_internal_test_desc_ops_spec_tests),
 #endif
 };
 
-static const struct dj_desc_unit d_internal_test_desc_case_units[] =
+static const struct dj_desc_unit dj_internal_test_desc_case_units[] =
 {
 #if D_DESC_BUILT(LINE, STATE)
     D_DESC_UNIT(D_DESC_RING_LINE,
@@ -1626,14 +1626,14 @@ static const struct dj_desc_unit d_internal_test_desc_case_units[] =
                 D_DESC_SLOT_CONDITION,
                 D_TEST_DESC_SPEC_IF_UNBOUND,
                 0u,
-                D_TEST_DESC_OPS_UNBOUND),
+                dj_internal_test_desc_ops_unbound),
 #endif
     D_DESC_UNIT(D_DESC_RING_NAME,
                 D_DESC_LAYER_TYPE,
                 D_DESC_SLOT_NOUN,
                 0u,
                 0u,
-                D_TEST_DESC_OPS_CASE),
+                dj_internal_test_desc_ops_case),
     D_TEST_DESC_SPEC_UNITS
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
@@ -1653,7 +1653,7 @@ static const struct dj_desc_unit d_internal_test_desc_case_units[] =
                  1u,                                                           \
                  D_DESC_TRUTH_BUILD)
 
-static const struct dj_desc_field d_internal_test_desc_module_fields[] =
+static const struct dj_desc_field dj_internal_test_desc_module_fields[] =
 {
     D_TEST_DESC_SPEC_FIELDS,
     D_DESC_FIELD("block_count",
@@ -1668,7 +1668,7 @@ static const struct dj_desc_field d_internal_test_desc_module_fields[] =
                  D_DESC_TRUTH_BUILD)
 };
 
-static const struct dj_desc_field d_internal_test_desc_block_fields[] =
+static const struct dj_desc_field dj_internal_test_desc_block_fields[] =
 {
     D_TEST_DESC_SPEC_FIELDS,
     D_DESC_FIELD("test_count",
@@ -1678,7 +1678,7 @@ static const struct dj_desc_field d_internal_test_desc_block_fields[] =
                  D_DESC_TRUTH_BUILD)
 };
 
-static const struct dj_desc_field d_internal_test_desc_case_fields[] =
+static const struct dj_desc_field dj_internal_test_desc_case_fields[] =
 {
     D_TEST_DESC_SPEC_FIELDS,
     D_DESC_FIELD("runnable",
@@ -1693,8 +1693,8 @@ const struct dj_desc_type dj_desc_type_dj_test_module_spec =
 {
     "test_module",
     "test module",
-    D_DESC_UNITS_TABLE(d_internal_test_desc_module_units),
-    D_DESC_FIELDS_TABLE(d_internal_test_desc_module_fields),
+    D_DESC_UNITS_TABLE(dj_internal_test_desc_module_units),
+    D_DESC_FIELDS_TABLE(dj_internal_test_desc_module_fields),
     d_internal_test_desc_module_plan,
     d_internal_test_desc_module_read,
     d_internal_test_desc_module_contents
@@ -1704,8 +1704,8 @@ const struct dj_desc_type dj_desc_type_dj_test_block_spec =
 {
     "test_block",
     "test block",
-    D_DESC_UNITS_TABLE(d_internal_test_desc_block_units),
-    D_DESC_FIELDS_TABLE(d_internal_test_desc_block_fields),
+    D_DESC_UNITS_TABLE(dj_internal_test_desc_block_units),
+    D_DESC_FIELDS_TABLE(dj_internal_test_desc_block_fields),
     d_internal_test_desc_block_plan,
     d_internal_test_desc_block_read,
     d_internal_test_desc_block_contents
@@ -1715,8 +1715,8 @@ const struct dj_desc_type dj_desc_type_dj_test_case_spec =
 {
     "test_case",
     "test",
-    D_DESC_UNITS_TABLE(d_internal_test_desc_case_units),
-    D_DESC_FIELDS_TABLE(d_internal_test_desc_case_fields),
+    D_DESC_UNITS_TABLE(dj_internal_test_desc_case_units),
+    D_DESC_FIELDS_TABLE(dj_internal_test_desc_case_fields),
     d_internal_test_desc_case_plan,
     d_internal_test_desc_case_read,
     NULL

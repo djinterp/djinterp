@@ -126,7 +126,7 @@ d_internal_mem_desc_stats_contents(
 
 // the op array three types share
 #if D_DESC_BUILT(LINE, STATE)
-static const struct dj_desc_op D_MEM_DESC_OPS_EMPTY[] =
+static const struct dj_desc_op dj_internal_mem_desc_ops_empty[] =
     { D_DESC_T("empty"), D_DESC_END };
 #endif
 
@@ -257,38 +257,38 @@ d_internal_mem_desc_stats_read(
 
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 #if D_DESC_BUILT(LINE, STATE)
-static const struct dj_desc_op D_MEM_DESC_OPS_UNUSED[] =
+static const struct dj_desc_op dj_internal_mem_desc_ops_unused[] =
     { D_DESC_T("unused"), D_DESC_END };
-static const struct dj_desc_op D_MEM_DESC_OPS_STATS_LIVE[] =
+static const struct dj_desc_op dj_internal_mem_desc_ops_stats_live[] =
     { D_DESC_F(D_MEM_DESC_STATS_BYTES_LIVE), D_DESC_T(" live byte"),
       D_DESC_PL, D_DESC_T(" in "), D_DESC_F(D_MEM_DESC_STATS_LIVE_COUNT),
       D_DESC_T(" allocation"), D_DESC_PL, D_DESC_END };
 #endif
 #if D_DESC_BUILT(SENTENCE, COST)
-static const struct dj_desc_op D_MEM_DESC_OPS_STATS_RESERVED[] =
+static const struct dj_desc_op dj_internal_mem_desc_ops_stats_reserved[] =
     { D_DESC_T("It reserved "), D_DESC_F(D_MEM_DESC_STATS_RESERVED),
       D_DESC_T(" byte"), D_DESC_PL, D_DESC_T(" in "),
       D_DESC_F(D_MEM_DESC_STATS_UPSTREAM), D_DESC_T(" upstream request"),
       D_DESC_PL, D_DESC_T("."), D_DESC_END };
 #endif
 #if D_DESC_BUILT(DETAILED, COST)
-static const struct dj_desc_op D_MEM_DESC_OPS_STATS_CALLS[] =
+static const struct dj_desc_op dj_internal_mem_desc_ops_stats_calls[] =
     { D_DESC_T("It counted "), D_DESC_F(D_MEM_DESC_STATS_ACQUIRES),
       D_DESC_T(" acquire"), D_DESC_PL, D_DESC_T(" and "),
       D_DESC_F(D_MEM_DESC_STATS_RELEASES), D_DESC_T(" release"),
       D_DESC_PL, D_DESC_T("."), D_DESC_END };
 #if (D_INTERNAL_MEM_STATS_PEAK == 1)
-static const struct dj_desc_op D_MEM_DESC_OPS_STATS_PEAK[] =
+static const struct dj_desc_op dj_internal_mem_desc_ops_stats_peak[] =
     { D_DESC_T("At its peak, "), D_DESC_F(D_MEM_DESC_STATS_PEAK_BYTES),
       D_DESC_T(" byte"), D_DESC_PL, D_DESC_T(" "),
       D_DESC_WORDS("was",
                    "were"), D_DESC_T(" live."), D_DESC_END };
 #endif
 #endif
-static const struct dj_desc_op D_MEM_DESC_OPS_TALLY[] =
+static const struct dj_desc_op dj_internal_mem_desc_ops_tally[] =
     { D_DESC_T("allocation tally"), D_DESC_END };
 
-static const struct dj_desc_unit d_internal_mem_desc_stats_units[] =
+static const struct dj_desc_unit dj_internal_mem_desc_stats_units[] =
 {
 #if D_DESC_BUILT(LINE, STATE)
     D_DESC_UNIT(D_DESC_RING_LINE,
@@ -296,21 +296,21 @@ static const struct dj_desc_unit d_internal_mem_desc_stats_units[] =
                 D_DESC_SLOT_CONDITION,
                 D_MEM_DESC_STATS_IF_IDLE,
                 0u,
-                D_MEM_DESC_OPS_UNUSED),
+                dj_internal_mem_desc_ops_unused),
 #endif
     D_DESC_UNIT(D_DESC_RING_NAME,
                 D_DESC_LAYER_TYPE,
                 D_DESC_SLOT_NOUN,
                 0u,
                 0u,
-                D_MEM_DESC_OPS_TALLY),
+                dj_internal_mem_desc_ops_tally),
 #if D_DESC_BUILT(LINE, STATE)
     D_DESC_UNIT(D_DESC_RING_LINE,
                 D_DESC_LAYER_STATE,
                 D_DESC_SLOT_WITH,
                 0u,
                 D_MEM_DESC_STATS_IF_IDLE,
-                D_MEM_DESC_OPS_STATS_LIVE),
+                dj_internal_mem_desc_ops_stats_live),
 #endif
 #if D_DESC_BUILT(SENTENCE, COST)
     D_DESC_UNIT(D_DESC_RING_SENTENCE,
@@ -318,7 +318,7 @@ static const struct dj_desc_unit d_internal_mem_desc_stats_units[] =
                 D_DESC_SLOT_REMARK,
                 0u,
                 D_MEM_DESC_STATS_IF_IDLE,
-                D_MEM_DESC_OPS_STATS_RESERVED),
+                dj_internal_mem_desc_ops_stats_reserved),
 #endif
 #if D_DESC_BUILT(DETAILED, COST)
     D_DESC_UNIT(D_DESC_RING_DETAILED,
@@ -326,21 +326,21 @@ static const struct dj_desc_unit d_internal_mem_desc_stats_units[] =
                 D_DESC_SLOT_REMARK,
                 0u,
                 D_MEM_DESC_STATS_IF_IDLE,
-                D_MEM_DESC_OPS_STATS_CALLS),
+                dj_internal_mem_desc_ops_stats_calls),
 #if (D_INTERNAL_MEM_STATS_PEAK == 1)
     D_DESC_UNIT(D_DESC_RING_DETAILED,
                 D_DESC_LAYER_COST,
                 D_DESC_SLOT_REMARK,
                 0u,
                 D_MEM_DESC_STATS_IF_IDLE,
-                D_MEM_DESC_OPS_STATS_PEAK),
+                dj_internal_mem_desc_ops_stats_peak),
 #endif
 #endif
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
-static const struct dj_desc_field d_internal_mem_desc_stats_fields[] =
+static const struct dj_desc_field dj_internal_mem_desc_stats_fields[] =
 {
     D_DESC_FIELD("bytes_live",
                  "live bytes",
@@ -397,8 +397,8 @@ const struct dj_desc_type dj_desc_type_dj_mem_stats =
 {
     "mem_stats",
     "allocation tally",
-    D_DESC_UNITS_TABLE(d_internal_mem_desc_stats_units),
-    D_DESC_FIELDS_TABLE(d_internal_mem_desc_stats_fields),
+    D_DESC_UNITS_TABLE(dj_internal_mem_desc_stats_units),
+    D_DESC_FIELDS_TABLE(dj_internal_mem_desc_stats_fields),
     d_internal_mem_desc_stats_plan,
     d_internal_mem_desc_stats_read,
     NULL
@@ -471,14 +471,14 @@ d_internal_mem_desc_block_read(
 
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 #if D_DESC_BUILT(LINE, STATE)
-static const struct dj_desc_op D_MEM_DESC_OPS_BLOCK_BYTES[] =
+static const struct dj_desc_op dj_internal_mem_desc_ops_block_bytes[] =
     { D_DESC_F(D_MEM_DESC_BLOCK_SIZE), D_DESC_T(" byte"), D_DESC_PL,
       D_DESC_END };
 #endif
-static const struct dj_desc_op D_MEM_DESC_OPS_BLOCK[] =
+static const struct dj_desc_op dj_internal_mem_desc_ops_block[] =
     { D_DESC_T("memory block"), D_DESC_END };
 
-static const struct dj_desc_unit d_internal_mem_desc_block_units[] =
+static const struct dj_desc_unit dj_internal_mem_desc_block_units[] =
 {
 #if D_DESC_BUILT(LINE, STATE)
     D_DESC_UNIT(D_DESC_RING_LINE,
@@ -486,27 +486,27 @@ static const struct dj_desc_unit d_internal_mem_desc_block_units[] =
                 D_DESC_SLOT_CONDITION,
                 D_MEM_DESC_BLOCK_IF_EMPTY,
                 0u,
-                D_MEM_DESC_OPS_EMPTY),
+                dj_internal_mem_desc_ops_empty),
 #endif
     D_DESC_UNIT(D_DESC_RING_NAME,
                 D_DESC_LAYER_TYPE,
                 D_DESC_SLOT_NOUN,
                 0u,
                 0u,
-                D_MEM_DESC_OPS_BLOCK),
+                dj_internal_mem_desc_ops_block),
 #if D_DESC_BUILT(LINE, STATE)
     D_DESC_UNIT(D_DESC_RING_LINE,
                 D_DESC_LAYER_STATE,
                 D_DESC_SLOT_WITH,
                 0u,
                 D_MEM_DESC_BLOCK_IF_EMPTY,
-                D_MEM_DESC_OPS_BLOCK_BYTES),
+                dj_internal_mem_desc_ops_block_bytes),
 #endif
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
-static const struct dj_desc_field d_internal_mem_desc_block_fields[] =
+static const struct dj_desc_field dj_internal_mem_desc_block_fields[] =
 {
     D_DESC_FIELD("size",
                  "bytes",
@@ -520,8 +520,8 @@ const struct dj_desc_type dj_desc_type_dj_mem_block =
 {
     "mem_block",
     "memory block",
-    D_DESC_UNITS_TABLE(d_internal_mem_desc_block_units),
-    D_DESC_FIELDS_TABLE(d_internal_mem_desc_block_fields),
+    D_DESC_UNITS_TABLE(dj_internal_mem_desc_block_units),
+    D_DESC_FIELDS_TABLE(dj_internal_mem_desc_block_fields),
     d_internal_mem_desc_block_plan,
     d_internal_mem_desc_block_read,
     NULL
@@ -650,25 +650,25 @@ d_internal_mem_desc_source_read(
 
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 #if D_DESC_BUILT(LINE, STATE)
-static const struct dj_desc_op D_MEM_DESC_OPS_UNSET[] =
+static const struct dj_desc_op dj_internal_mem_desc_ops_unset[] =
     { D_DESC_T("unset"), D_DESC_END };
 #endif
 #if D_DESC_BUILT(LINE, IDENTITY)
-static const struct dj_desc_op D_MEM_DESC_OPS_SOURCE_NAMED[] =
+static const struct dj_desc_op dj_internal_mem_desc_ops_source_named[] =
     { D_DESC_T("named "), D_DESC_F(D_MEM_DESC_SOURCE_NAME), D_DESC_END };
 #endif
 #if D_DESC_BUILT(SENTENCE, STATE)
-static const struct dj_desc_op D_MEM_DESC_OPS_SOURCE_DEFAULT[] =
+static const struct dj_desc_op dj_internal_mem_desc_ops_source_default[] =
     { D_DESC_T("The configured default stands in for it."), D_DESC_END };
 #endif
 #if D_DESC_BUILT(SENTENCE, POLICY)
-static const struct dj_desc_op D_MEM_DESC_OPS_SOURCE_REALLOC[] =
+static const struct dj_desc_op dj_internal_mem_desc_ops_source_realloc[] =
     { D_DESC_T("It can grow a block in place."), D_DESC_END };
 #endif
-static const struct dj_desc_op D_MEM_DESC_OPS_SOURCE[] =
+static const struct dj_desc_op dj_internal_mem_desc_ops_source[] =
     { D_DESC_T("memory source"), D_DESC_END };
 
-static const struct dj_desc_unit d_internal_mem_desc_source_units[] =
+static const struct dj_desc_unit dj_internal_mem_desc_source_units[] =
 {
 #if D_DESC_BUILT(LINE, STATE)
     D_DESC_UNIT(D_DESC_RING_LINE,
@@ -676,21 +676,21 @@ static const struct dj_desc_unit d_internal_mem_desc_source_units[] =
                 D_DESC_SLOT_CONDITION,
                 D_MEM_DESC_SOURCE_IF_UNSET,
                 0u,
-                D_MEM_DESC_OPS_UNSET),
+                dj_internal_mem_desc_ops_unset),
 #endif
     D_DESC_UNIT(D_DESC_RING_NAME,
                 D_DESC_LAYER_TYPE,
                 D_DESC_SLOT_NOUN,
                 0u,
                 0u,
-                D_MEM_DESC_OPS_SOURCE),
+                dj_internal_mem_desc_ops_source),
 #if D_DESC_BUILT(LINE, IDENTITY)
     D_DESC_UNIT(D_DESC_RING_LINE,
                 D_DESC_LAYER_IDENTITY,
                 D_DESC_SLOT_COMPLEMENT,
                 D_MEM_DESC_SOURCE_IF_NAMED,
                 0u,
-                D_MEM_DESC_OPS_SOURCE_NAMED),
+                dj_internal_mem_desc_ops_source_named),
 #endif
 #if D_DESC_BUILT(SENTENCE, STATE)
     D_DESC_UNIT(D_DESC_RING_SENTENCE,
@@ -698,7 +698,7 @@ static const struct dj_desc_unit d_internal_mem_desc_source_units[] =
                 D_DESC_SLOT_REMARK,
                 D_MEM_DESC_SOURCE_IF_UNSET,
                 0u,
-                D_MEM_DESC_OPS_SOURCE_DEFAULT),
+                dj_internal_mem_desc_ops_source_default),
 #endif
 #if D_DESC_BUILT(SENTENCE, POLICY)
     D_DESC_UNIT(D_DESC_RING_SENTENCE,
@@ -706,13 +706,13 @@ static const struct dj_desc_unit d_internal_mem_desc_source_units[] =
                 D_DESC_SLOT_REMARK,
                 D_MEM_DESC_SOURCE_IF_REALLOC,
                 0u,
-                D_MEM_DESC_OPS_SOURCE_REALLOC),
+                dj_internal_mem_desc_ops_source_realloc),
 #endif
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
-static const struct dj_desc_field d_internal_mem_desc_source_fields[] =
+static const struct dj_desc_field dj_internal_mem_desc_source_fields[] =
 {
     D_DESC_FIELD("set",
                  "set",
@@ -736,8 +736,8 @@ const struct dj_desc_type dj_desc_type_dj_mem_source =
 {
     "mem_source",
     "memory source",
-    D_DESC_UNITS_TABLE(d_internal_mem_desc_source_units),
-    D_DESC_FIELDS_TABLE(d_internal_mem_desc_source_fields),
+    D_DESC_UNITS_TABLE(dj_internal_mem_desc_source_units),
+    D_DESC_FIELDS_TABLE(dj_internal_mem_desc_source_fields),
     d_internal_mem_desc_source_plan,
     d_internal_mem_desc_source_read,
     NULL
@@ -818,7 +818,7 @@ const struct dj_desc_type dj_desc_type_dj_mem_source =
 #define D_MEM_DESC_ARENA_IF_NAMED  (1u << 5)
 
 // how a growth is written: enum dj_arena_growth's order
-static const char* const D_MEM_DESC_GROWTH_NAMES[] =
+static const char* const dj_internal_mem_desc_growth_names[] =
 {
     "fixed", "linear", "exponential"
 };
@@ -924,8 +924,9 @@ d_internal_mem_desc_arena_growth(
     (void)_arena;
 #endif
 
-    return (growth < 3u) ? d_ostream_value_text(D_MEM_DESC_GROWTH_NAMES[growth])
-                         : d_ostream_value_none();
+    return (growth < 3u)
+               ? d_ostream_value_text(dj_internal_mem_desc_growth_names[growth])
+               : d_ostream_value_none();
 }
 
 /**
@@ -1052,44 +1053,44 @@ d_internal_mem_desc_arena_contents(
 
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 #if D_DESC_BUILT(LINE, STATE)
-static const struct dj_desc_op D_MEM_DESC_OPS_ARENA_USED[] =
+static const struct dj_desc_op dj_internal_mem_desc_ops_arena_used[] =
     { D_DESC_F(D_MEM_DESC_ARENA_USED), D_DESC_T(" of "),
       D_DESC_F(D_MEM_DESC_ARENA_CAPACITY), D_DESC_T(" byte"), D_DESC_PL,
       D_DESC_T(" used"), D_DESC_END };
-static const struct dj_desc_op D_MEM_DESC_OPS_ARENA_REGIONS[] =
+static const struct dj_desc_op dj_internal_mem_desc_ops_arena_regions[] =
     { D_DESC_F(D_MEM_DESC_ARENA_REGIONS), D_DESC_T(" region"), D_DESC_PL,
       D_DESC_END };
 #endif
 #if D_DESC_BUILT(SENTENCE, POLICY)
-static const struct dj_desc_op D_MEM_DESC_OPS_FIXED_SIZE[] =
+static const struct dj_desc_op dj_internal_mem_desc_ops_fixed_size[] =
     { D_DESC_T("fixed-size"), D_DESC_END };
-static const struct dj_desc_op D_MEM_DESC_OPS_ARENA_MAX[] =
+static const struct dj_desc_op dj_internal_mem_desc_ops_arena_max[] =
     { D_DESC_T("It may hold at most "), D_DESC_F(D_MEM_DESC_ARENA_MAX),
       D_DESC_T(" byte"), D_DESC_PL, D_DESC_T("."), D_DESC_END };
 #endif
 #if D_DESC_BUILT(SENTENCE, PROVENANCE)
-static const struct dj_desc_op D_MEM_DESC_OPS_ARENA_FOREIGN[] =
+static const struct dj_desc_op dj_internal_mem_desc_ops_arena_foreign[] =
     { D_DESC_T("over a caller's buffer"), D_DESC_END };
 #endif
 #if D_DESC_BUILT(DETAILED, POLICY)
-static const struct dj_desc_op D_MEM_DESC_OPS_ARENA_NEXT[] =
+static const struct dj_desc_op dj_internal_mem_desc_ops_arena_next[] =
     { D_DESC_T("Its next region will be "), D_DESC_F(D_MEM_DESC_ARENA_NEXT),
       D_DESC_T(" byte"), D_DESC_PL, D_DESC_T(", by "),
       D_DESC_F(D_MEM_DESC_ARENA_GROWTH), D_DESC_T(" growth."), D_DESC_END };
-static const struct dj_desc_op D_MEM_DESC_OPS_ARENA_ALIGN[] =
+static const struct dj_desc_op dj_internal_mem_desc_ops_arena_align[] =
     { D_DESC_T("Its regions are aligned to "),
       D_DESC_F(D_MEM_DESC_ARENA_ALIGN), D_DESC_T(" byte"), D_DESC_PL,
       D_DESC_T("."), D_DESC_END };
 #endif
 #if D_DESC_BUILT(DETAILED, PROVENANCE)
-static const struct dj_desc_op D_MEM_DESC_OPS_ARENA_SOURCE[] =
+static const struct dj_desc_op dj_internal_mem_desc_ops_arena_source[] =
     { D_DESC_T("Its regions come from "), D_DESC_F(D_MEM_DESC_ARENA_SOURCE),
       D_DESC_T("."), D_DESC_END };
 #endif
-static const struct dj_desc_op D_MEM_DESC_OPS_ARENA[] =
+static const struct dj_desc_op dj_internal_mem_desc_ops_arena[] =
     { D_DESC_T("arena"), D_DESC_END };
 
-static const struct dj_desc_unit d_internal_mem_desc_arena_units[] =
+static const struct dj_desc_unit dj_internal_mem_desc_arena_units[] =
 {
 #if D_DESC_BUILT(LINE, STATE)
     D_DESC_UNIT(D_DESC_RING_LINE,
@@ -1097,7 +1098,7 @@ static const struct dj_desc_unit d_internal_mem_desc_arena_units[] =
                 D_DESC_SLOT_CONDITION,
                 D_MEM_DESC_ARENA_IF_EMPTY,
                 0u,
-                D_MEM_DESC_OPS_EMPTY),
+                dj_internal_mem_desc_ops_empty),
 #endif
 #if D_DESC_BUILT(SENTENCE, POLICY)
     D_DESC_UNIT(D_DESC_RING_SENTENCE,
@@ -1105,21 +1106,21 @@ static const struct dj_desc_unit d_internal_mem_desc_arena_units[] =
                 D_DESC_SLOT_SIZE,
                 D_MEM_DESC_ARENA_IF_FIXED,
                 0u,
-                D_MEM_DESC_OPS_FIXED_SIZE),
+                dj_internal_mem_desc_ops_fixed_size),
 #endif
     D_DESC_UNIT(D_DESC_RING_NAME,
                 D_DESC_LAYER_TYPE,
                 D_DESC_SLOT_NOUN,
                 0u,
                 0u,
-                D_MEM_DESC_OPS_ARENA),
+                dj_internal_mem_desc_ops_arena),
 #if D_DESC_BUILT(SENTENCE, PROVENANCE)
     D_DESC_UNIT(D_DESC_RING_SENTENCE,
                 D_DESC_LAYER_PROVENANCE,
                 D_DESC_SLOT_COMPLEMENT,
                 D_MEM_DESC_ARENA_IF_FOREIGN,
                 0u,
-                D_MEM_DESC_OPS_ARENA_FOREIGN),
+                dj_internal_mem_desc_ops_arena_foreign),
 #endif
 #if D_DESC_BUILT(LINE, STATE)
     D_DESC_UNIT(D_DESC_RING_LINE,
@@ -1127,13 +1128,13 @@ static const struct dj_desc_unit d_internal_mem_desc_arena_units[] =
                 D_DESC_SLOT_WITH,
                 0u,
                 D_MEM_DESC_ARENA_IF_EMPTY,
-                D_MEM_DESC_OPS_ARENA_USED),
+                dj_internal_mem_desc_ops_arena_used),
     D_DESC_UNIT(D_DESC_RING_LINE,
                 D_DESC_LAYER_STATE,
                 D_DESC_SLOT_WITH,
                 D_MEM_DESC_ARENA_IF_CHAINED,
                 0u,
-                D_MEM_DESC_OPS_ARENA_REGIONS),
+                dj_internal_mem_desc_ops_arena_regions),
 #endif
 #if D_DESC_BUILT(SENTENCE, POLICY)
     D_DESC_UNIT(D_DESC_RING_SENTENCE,
@@ -1141,7 +1142,7 @@ static const struct dj_desc_unit d_internal_mem_desc_arena_units[] =
                 D_DESC_SLOT_REMARK,
                 D_MEM_DESC_ARENA_IF_BOUNDED,
                 0u,
-                D_MEM_DESC_OPS_ARENA_MAX),
+                dj_internal_mem_desc_ops_arena_max),
 #endif
 #if D_DESC_BUILT(DETAILED, POLICY)
     D_DESC_UNIT(D_DESC_RING_DETAILED,
@@ -1149,13 +1150,13 @@ static const struct dj_desc_unit d_internal_mem_desc_arena_units[] =
                 D_DESC_SLOT_REMARK,
                 0u,
                 D_MEM_DESC_ARENA_IF_FIXED,
-                D_MEM_DESC_OPS_ARENA_NEXT),
+                dj_internal_mem_desc_ops_arena_next),
     D_DESC_UNIT(D_DESC_RING_DETAILED,
                 D_DESC_LAYER_POLICY,
                 D_DESC_SLOT_REMARK,
                 0u,
                 0u,
-                D_MEM_DESC_OPS_ARENA_ALIGN),
+                dj_internal_mem_desc_ops_arena_align),
 #endif
 #if D_DESC_BUILT(DETAILED, PROVENANCE)
     D_DESC_UNIT(D_DESC_RING_DETAILED,
@@ -1163,13 +1164,13 @@ static const struct dj_desc_unit d_internal_mem_desc_arena_units[] =
                 D_DESC_SLOT_REMARK,
                 D_MEM_DESC_ARENA_IF_NAMED,
                 0u,
-                D_MEM_DESC_OPS_ARENA_SOURCE),
+                dj_internal_mem_desc_ops_arena_source),
 #endif
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
-static const struct dj_desc_field d_internal_mem_desc_arena_fields[] =
+static const struct dj_desc_field dj_internal_mem_desc_arena_fields[] =
 {
     D_DESC_FIELD("used",
                  "bytes used",
@@ -1228,8 +1229,8 @@ const struct dj_desc_type dj_desc_type_dj_arena =
 {
     "arena",
     "arena",
-    D_DESC_UNITS_TABLE(d_internal_mem_desc_arena_units),
-    D_DESC_FIELDS_TABLE(d_internal_mem_desc_arena_fields),
+    D_DESC_UNITS_TABLE(dj_internal_mem_desc_arena_units),
+    D_DESC_FIELDS_TABLE(dj_internal_mem_desc_arena_fields),
     d_internal_mem_desc_arena_plan,
     d_internal_mem_desc_arena_read,
     D_MEM_DESC_ARENA_CONTENTS
@@ -1321,7 +1322,7 @@ const struct dj_desc_type dj_desc_type_dj_arena =
 #define D_MEM_DESC_POOL_IF_NAMED  (1u << 8)
 
 // how a policy is written: enum dj_pool_policy's order
-static const char* const D_MEM_DESC_POLICY_NAMES[] =
+static const char* const dj_internal_mem_desc_policy_names[] =
 {
     "monotonic", "free_list", "generational"
 };
@@ -1423,7 +1424,7 @@ d_internal_mem_desc_pool_read(
         case D_MEM_DESC_POOL_POLICY:
             return (pool->policy < 3u)
                        ? d_ostream_value_text(
-                             D_MEM_DESC_POLICY_NAMES[pool->policy])
+                             dj_internal_mem_desc_policy_names[pool->policy])
                        : d_ostream_value_none();
         case D_MEM_DESC_POOL_MAX:
             return d_internal_mem_desc_index(pool->max_slots);
@@ -1476,36 +1477,36 @@ d_internal_mem_desc_pool_contents(
 
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 #if D_DESC_BUILT(LINE, STATE)
-static const struct dj_desc_op D_MEM_DESC_OPS_FULL[] =
+static const struct dj_desc_op dj_internal_mem_desc_ops_full[] =
     { D_DESC_T("full"), D_DESC_END };
-static const struct dj_desc_op D_MEM_DESC_OPS_POOL_LIVE[] =
+static const struct dj_desc_op dj_internal_mem_desc_ops_pool_live[] =
     { D_DESC_F(D_MEM_DESC_POOL_LIVE), D_DESC_T(" of "),
       D_DESC_F(D_MEM_DESC_POOL_CAPACITY), D_DESC_T(" slot"), D_DESC_PL,
       D_DESC_T(" in use"), D_DESC_END };
 #endif
 #if D_DESC_BUILT(SENTENCE, POLICY)
-static const struct dj_desc_op D_MEM_DESC_OPS_MONOTONIC[] =
+static const struct dj_desc_op dj_internal_mem_desc_ops_monotonic[] =
     { D_DESC_T("monotonic"), D_DESC_END };
-static const struct dj_desc_op D_MEM_DESC_OPS_FREE_LIST[] =
+static const struct dj_desc_op dj_internal_mem_desc_ops_free_list[] =
     { D_DESC_T("free-list"), D_DESC_END };
-static const struct dj_desc_op D_MEM_DESC_OPS_GENERATIONAL[] =
+static const struct dj_desc_op dj_internal_mem_desc_ops_generational[] =
     { D_DESC_T("generational"), D_DESC_END };
-static const struct dj_desc_op D_MEM_DESC_OPS_POOL_MAX[] =
+static const struct dj_desc_op dj_internal_mem_desc_ops_pool_max[] =
     { D_DESC_T("It may hold at most "), D_DESC_F(D_MEM_DESC_POOL_MAX),
       D_DESC_T(" slot"), D_DESC_PL, D_DESC_T("."), D_DESC_END };
 #endif
 #if D_DESC_BUILT(SENTENCE, TYPE)
-static const struct dj_desc_op D_MEM_DESC_OPS_POOL_OF[] =
+static const struct dj_desc_op dj_internal_mem_desc_ops_pool_of[] =
     { D_DESC_T("of "), D_DESC_F(D_MEM_DESC_POOL_SLOT_SIZE),
       D_DESC_T("-byte slots"), D_DESC_END };
 #endif
 #if D_DESC_BUILT(DETAILED, STATE)
-static const struct dj_desc_op D_MEM_DESC_OPS_POOL_REUSE[] =
+static const struct dj_desc_op dj_internal_mem_desc_ops_pool_reuse[] =
     { D_DESC_T("It has "), D_DESC_F(D_MEM_DESC_POOL_FREE),
       D_DESC_T(" slot"), D_DESC_PL, D_DESC_T(" to reuse."), D_DESC_END };
 #endif
 #if D_DESC_BUILT(DETAILED, COST)
-static const struct dj_desc_op D_MEM_DESC_OPS_POOL_BLOCKS[] =
+static const struct dj_desc_op dj_internal_mem_desc_ops_pool_blocks[] =
     { D_DESC_T("Its slots are "), D_DESC_F(D_MEM_DESC_POOL_STRIDE),
       D_DESC_T(" byte"), D_DESC_PL, D_DESC_T(" apart, in "),
       D_DESC_F(D_MEM_DESC_POOL_BLOCKS), D_DESC_T(" block"), D_DESC_PL,
@@ -1513,14 +1514,14 @@ static const struct dj_desc_op D_MEM_DESC_OPS_POOL_BLOCKS[] =
       D_DESC_END };
 #endif
 #if D_DESC_BUILT(DETAILED, PROVENANCE)
-static const struct dj_desc_op D_MEM_DESC_OPS_POOL_SOURCE[] =
+static const struct dj_desc_op dj_internal_mem_desc_ops_pool_source[] =
     { D_DESC_T("Its blocks come from "), D_DESC_F(D_MEM_DESC_POOL_SOURCE),
       D_DESC_T("."), D_DESC_END };
 #endif
-static const struct dj_desc_op D_MEM_DESC_OPS_POOL[] =
+static const struct dj_desc_op dj_internal_mem_desc_ops_pool[] =
     { D_DESC_T("pool"), D_DESC_END };
 
-static const struct dj_desc_unit d_internal_mem_desc_pool_units[] =
+static const struct dj_desc_unit dj_internal_mem_desc_pool_units[] =
 {
 #if D_DESC_BUILT(LINE, STATE)
     D_DESC_UNIT(D_DESC_RING_LINE,
@@ -1528,13 +1529,13 @@ static const struct dj_desc_unit d_internal_mem_desc_pool_units[] =
                 D_DESC_SLOT_CONDITION,
                 D_MEM_DESC_POOL_IF_EMPTY,
                 0u,
-                D_MEM_DESC_OPS_EMPTY),
+                dj_internal_mem_desc_ops_empty),
     D_DESC_UNIT(D_DESC_RING_LINE,
                 D_DESC_LAYER_STATE,
                 D_DESC_SLOT_CONDITION,
                 D_MEM_DESC_POOL_IF_FULL,
                 0u,
-                D_MEM_DESC_OPS_FULL),
+                dj_internal_mem_desc_ops_full),
 #endif
 #if D_DESC_BUILT(SENTENCE, POLICY)
     D_DESC_UNIT(D_DESC_RING_SENTENCE,
@@ -1542,33 +1543,33 @@ static const struct dj_desc_unit d_internal_mem_desc_pool_units[] =
                 D_DESC_SLOT_QUALITY,
                 D_MEM_DESC_POOL_IF_MONOTONIC,
                 0u,
-                D_MEM_DESC_OPS_MONOTONIC),
+                dj_internal_mem_desc_ops_monotonic),
     D_DESC_UNIT(D_DESC_RING_SENTENCE,
                 D_DESC_LAYER_POLICY,
                 D_DESC_SLOT_QUALITY,
                 D_MEM_DESC_POOL_IF_FREE_LIST,
                 0u,
-                D_MEM_DESC_OPS_FREE_LIST),
+                dj_internal_mem_desc_ops_free_list),
     D_DESC_UNIT(D_DESC_RING_SENTENCE,
                 D_DESC_LAYER_POLICY,
                 D_DESC_SLOT_QUALITY,
                 D_MEM_DESC_POOL_IF_GENERATIONAL,
                 0u,
-                D_MEM_DESC_OPS_GENERATIONAL),
+                dj_internal_mem_desc_ops_generational),
 #endif
     D_DESC_UNIT(D_DESC_RING_NAME,
                 D_DESC_LAYER_TYPE,
                 D_DESC_SLOT_NOUN,
                 0u,
                 0u,
-                D_MEM_DESC_OPS_POOL),
+                dj_internal_mem_desc_ops_pool),
 #if D_DESC_BUILT(SENTENCE, TYPE)
     D_DESC_UNIT(D_DESC_RING_SENTENCE,
                 D_DESC_LAYER_TYPE,
                 D_DESC_SLOT_COMPLEMENT,
                 0u,
                 0u,
-                D_MEM_DESC_OPS_POOL_OF),
+                dj_internal_mem_desc_ops_pool_of),
 #endif
 #if D_DESC_BUILT(LINE, STATE)
     D_DESC_UNIT(D_DESC_RING_LINE,
@@ -1576,7 +1577,7 @@ static const struct dj_desc_unit d_internal_mem_desc_pool_units[] =
                 D_DESC_SLOT_WITH,
                 0u,
                 D_MEM_DESC_POOL_IF_EMPTY,
-                D_MEM_DESC_OPS_POOL_LIVE),
+                dj_internal_mem_desc_ops_pool_live),
 #endif
 #if D_DESC_BUILT(SENTENCE, POLICY)
     D_DESC_UNIT(D_DESC_RING_SENTENCE,
@@ -1584,7 +1585,7 @@ static const struct dj_desc_unit d_internal_mem_desc_pool_units[] =
                 D_DESC_SLOT_REMARK,
                 D_MEM_DESC_POOL_IF_BOUNDED,
                 0u,
-                D_MEM_DESC_OPS_POOL_MAX),
+                dj_internal_mem_desc_ops_pool_max),
 #endif
 #if D_DESC_BUILT(DETAILED, STATE)
     D_DESC_UNIT(D_DESC_RING_DETAILED,
@@ -1592,7 +1593,7 @@ static const struct dj_desc_unit d_internal_mem_desc_pool_units[] =
                 D_DESC_SLOT_REMARK,
                 D_MEM_DESC_POOL_IF_REUSE,
                 0u,
-                D_MEM_DESC_OPS_POOL_REUSE),
+                dj_internal_mem_desc_ops_pool_reuse),
 #endif
 #if D_DESC_BUILT(DETAILED, COST)
     D_DESC_UNIT(D_DESC_RING_DETAILED,
@@ -1600,7 +1601,7 @@ static const struct dj_desc_unit d_internal_mem_desc_pool_units[] =
                 D_DESC_SLOT_REMARK,
                 D_MEM_DESC_POOL_IF_BLOCKS,
                 0u,
-                D_MEM_DESC_OPS_POOL_BLOCKS),
+                dj_internal_mem_desc_ops_pool_blocks),
 #endif
 #if D_DESC_BUILT(DETAILED, PROVENANCE)
     D_DESC_UNIT(D_DESC_RING_DETAILED,
@@ -1608,13 +1609,13 @@ static const struct dj_desc_unit d_internal_mem_desc_pool_units[] =
                 D_DESC_SLOT_REMARK,
                 D_MEM_DESC_POOL_IF_NAMED,
                 0u,
-                D_MEM_DESC_OPS_POOL_SOURCE),
+                dj_internal_mem_desc_ops_pool_source),
 #endif
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
-static const struct dj_desc_field d_internal_mem_desc_pool_fields[] =
+static const struct dj_desc_field dj_internal_mem_desc_pool_fields[] =
 {
     D_DESC_FIELD("live",
                  "slots in use",
@@ -1678,8 +1679,8 @@ const struct dj_desc_type dj_desc_type_dj_pool =
 {
     "pool",
     "pool",
-    D_DESC_UNITS_TABLE(d_internal_mem_desc_pool_units),
-    D_DESC_FIELDS_TABLE(d_internal_mem_desc_pool_fields),
+    D_DESC_UNITS_TABLE(dj_internal_mem_desc_pool_units),
+    D_DESC_FIELDS_TABLE(dj_internal_mem_desc_pool_fields),
     d_internal_mem_desc_pool_plan,
     d_internal_mem_desc_pool_read,
     D_MEM_DESC_POOL_CONTENTS

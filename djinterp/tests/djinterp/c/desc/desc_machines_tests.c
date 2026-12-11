@@ -70,9 +70,9 @@ d_tests_box_read(
     }
 }
 
-// KEYS
-//   constant: the items' keys, by position, so a level's keys are unique.
-static const char* const KEYS[] = { "0", "1", "2" };
+// dj_internal_tests_keys
+//   variable: the items' keys, by position, so a level's keys are unique.
+static const char* const dj_internal_tests_keys[] = { "0", "1", "2" };
 
 /**
  * @brief A box's contents: its items, one level down, each keyed by its
@@ -105,7 +105,7 @@ d_tests_box_contents(
          ++index)
     {
         stopped = d_desc_emit(_sink,
-                              KEYS[index],
+                              dj_internal_tests_keys[index],
                               NULL,
                               d_ostream_value_text(box->items[index]),
                               D_DESC_LAYER_CONTENTS,
@@ -150,14 +150,14 @@ d_tests_box_words(
 }
 
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
-static const struct dj_desc_op D_TESTS_BOX_NOUN[] =
+static const struct dj_desc_op dj_internal_tests_box_noun[] =
     { D_DESC_T("box"), D_DESC_END };
 #if D_DESC_BUILT(LINE, STATE)
-static const struct dj_desc_op D_TESTS_BOX_ITEMS[] =
+static const struct dj_desc_op dj_internal_tests_box_items[] =
     { D_DESC_F(0u), D_DESC_T(" item"), D_DESC_PL, D_DESC_END };
 #endif
 #if D_DESC_BUILT(DETAILED, COST)
-static const struct dj_desc_op D_TESTS_BOX_RATIO[] =
+static const struct dj_desc_op dj_internal_tests_box_ratio[] =
     { D_DESC_T("Its ratio is "), D_DESC_F(2u), D_DESC_T("."), D_DESC_END };
 #endif
 
@@ -168,14 +168,14 @@ static const struct dj_desc_unit d_tests_box_units[] =
                 D_DESC_SLOT_NOUN,
                 0u,
                 0u,
-                D_TESTS_BOX_NOUN),
+                dj_internal_tests_box_noun),
 #if D_DESC_BUILT(LINE, STATE)
     D_DESC_UNIT(D_DESC_RING_LINE,
                 D_DESC_LAYER_STATE,
                 D_DESC_SLOT_WITH,
                 0u,
                 0u,
-                D_TESTS_BOX_ITEMS),
+                dj_internal_tests_box_items),
 #endif
 #if D_DESC_BUILT(DETAILED, COST)
     D_DESC_UNIT(D_DESC_RING_DETAILED,
@@ -183,7 +183,7 @@ static const struct dj_desc_unit d_tests_box_units[] =
                 D_DESC_SLOT_REMARK,
                 0u,
                 0u,
-                D_TESTS_BOX_RATIO),
+                dj_internal_tests_box_ratio),
 #endif
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS

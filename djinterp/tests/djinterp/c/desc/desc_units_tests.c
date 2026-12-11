@@ -206,48 +206,48 @@ d_tests_shelf_contents(
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 // the op arrays, shared by pointer, each built where its unit is
 #if D_DESC_BUILT(LINE, STATE)
-static const struct dj_desc_op D_TESTS_OPS_EMPTY[] =
+static const struct dj_desc_op dj_internal_tests_ops_empty[] =
     { D_DESC_T("empty"), D_DESC_END };
-static const struct dj_desc_op D_TESTS_OPS_FULL[] =
+static const struct dj_desc_op dj_internal_tests_ops_full[] =
     { D_DESC_T("full"), D_DESC_END };
-static const struct dj_desc_op D_TESTS_OPS_DUSTY[] =
+static const struct dj_desc_op dj_internal_tests_ops_dusty[] =
     { D_DESC_T("dusty"), D_DESC_END };
-static const struct dj_desc_op D_TESTS_OPS_OLD[] =
+static const struct dj_desc_op dj_internal_tests_ops_old[] =
     { D_DESC_T("old"), D_DESC_END };
-static const struct dj_desc_op D_TESTS_OPS_BOOKS[] =
+static const struct dj_desc_op dj_internal_tests_ops_books[] =
     { D_DESC_F(D_TESTS_SHELF_BOOKS), D_DESC_T(" book"), D_DESC_PL,
       D_DESC_END };
 #endif
 #if D_DESC_BUILT(DETAILED, POLICY)
-static const struct dj_desc_op D_TESTS_OPS_SLOTS[] =
+static const struct dj_desc_op dj_internal_tests_ops_slots[] =
     { D_DESC_F(D_TESTS_SHELF_CAPACITY), D_DESC_T("-slot"), D_DESC_END };
 #endif
 #if D_DESC_BUILT(SENTENCE, POLICY)
-static const struct dj_desc_op D_TESTS_OPS_ORDERED[] =
+static const struct dj_desc_op dj_internal_tests_ops_ordered[] =
     { D_DESC_T("ordered"), D_DESC_END };
 #endif
-static const struct dj_desc_op D_TESTS_OPS_NOUN[] =
+static const struct dj_desc_op dj_internal_tests_ops_noun[] =
     { D_DESC_T("shelf"), D_DESC_END };
-static const struct dj_desc_op D_TESTS_OPS_NEVER[] =
+static const struct dj_desc_op dj_internal_tests_ops_never[] =
     { D_DESC_T("Never said."), D_DESC_END };
 #if D_DESC_BUILT(SENTENCE, TYPE)
-static const struct dj_desc_op D_TESTS_OPS_OF[] =
+static const struct dj_desc_op dj_internal_tests_ops_of[] =
     { D_DESC_T("of books"), D_DESC_END };
 #endif
 #if D_DESC_BUILT(LINE, IDENTITY)
-static const struct dj_desc_op D_TESTS_OPS_LABEL[] =
+static const struct dj_desc_op dj_internal_tests_ops_label[] =
     { D_DESC_T("a label"), D_DESC_END };
 #endif
 #if D_DESC_BUILT(SENTENCE, IDENTITY)
-static const struct dj_desc_op D_TESTS_OPS_FIRST[] =
+static const struct dj_desc_op dj_internal_tests_ops_first[] =
     { D_DESC_T("Its first book is "), D_DESC_F(D_TESTS_SHELF_FIRST),
       D_DESC_T("."), D_DESC_END };
 #endif
 #if D_DESC_BUILT(DETAILED, COST)
-static const struct dj_desc_op D_TESTS_OPS_WEIGHT[] =
+static const struct dj_desc_op dj_internal_tests_ops_weight[] =
     { D_DESC_T("It weighs "), D_DESC_F(D_TESTS_SHELF_WEIGHT),
       D_DESC_T(" kilogram"), D_DESC_PL, D_DESC_T("."), D_DESC_END };
-static const struct dj_desc_op D_TESTS_OPS_HOLDS[] =
+static const struct dj_desc_op dj_internal_tests_ops_holds[] =
     { D_DESC_T("It holds at most 8 books."), D_DESC_END };
 #endif
 
@@ -260,13 +260,13 @@ static const struct dj_desc_unit d_tests_shelf_units[] =
                 D_DESC_SLOT_CONDITION,
                 D_TESTS_SHELF_EMPTY,
                 0u,
-                D_TESTS_OPS_EMPTY),
+                dj_internal_tests_ops_empty),
     D_DESC_UNIT(D_DESC_RING_LINE,
                 D_DESC_LAYER_STATE,
                 D_DESC_SLOT_CONDITION,
                 D_TESTS_SHELF_FULL,
                 0u,
-                D_TESTS_OPS_FULL),
+                dj_internal_tests_ops_full),
 #endif
 #if D_DESC_BUILT(DETAILED, POLICY)
     D_DESC_UNIT(D_DESC_RING_DETAILED,
@@ -274,7 +274,7 @@ static const struct dj_desc_unit d_tests_shelf_units[] =
                 D_DESC_SLOT_SIZE,
                 0u,
                 0u,
-                D_TESTS_OPS_SLOTS),
+                dj_internal_tests_ops_slots),
 #endif
 #if D_DESC_BUILT(LINE, STATE)
     D_DESC_UNIT(D_DESC_RING_LINE,
@@ -282,13 +282,13 @@ static const struct dj_desc_unit d_tests_shelf_units[] =
                 D_DESC_SLOT_QUALITY,
                 D_TESTS_SHELF_DUSTY,
                 0u,
-                D_TESTS_OPS_DUSTY),
+                dj_internal_tests_ops_dusty),
     D_DESC_UNIT(D_DESC_RING_LINE,
                 D_DESC_LAYER_STATE,
                 D_DESC_SLOT_QUALITY,
                 D_TESTS_SHELF_OLD,
                 0u,
-                D_TESTS_OPS_OLD),
+                dj_internal_tests_ops_old),
 #endif
 #if D_DESC_BUILT(SENTENCE, POLICY)
     D_DESC_UNIT(D_DESC_RING_SENTENCE,
@@ -296,27 +296,27 @@ static const struct dj_desc_unit d_tests_shelf_units[] =
                 D_DESC_SLOT_SHAPE,
                 D_TESTS_SHELF_ORDERED,
                 0u,
-                D_TESTS_OPS_ORDERED),
+                dj_internal_tests_ops_ordered),
 #endif
     D_DESC_UNIT(D_DESC_RING_NAME,
                 D_DESC_LAYER_TYPE,
                 D_DESC_SLOT_NOUN,
                 0u,
                 0u,
-                D_TESTS_OPS_NOUN),
+                dj_internal_tests_ops_noun),
     D_DESC_UNIT(D_DESC_RING_NEVER,
                 D_DESC_LAYER_TYPE,
                 D_DESC_SLOT_REMARK,
                 0u,
                 0u,
-                D_TESTS_OPS_NEVER),
+                dj_internal_tests_ops_never),
 #if D_DESC_BUILT(SENTENCE, TYPE)
     D_DESC_UNIT(D_DESC_RING_SENTENCE,
                 D_DESC_LAYER_TYPE,
                 D_DESC_SLOT_COMPLEMENT,
                 0u,
                 0u,
-                D_TESTS_OPS_OF),
+                dj_internal_tests_ops_of),
 #endif
 #if D_DESC_BUILT(LINE, STATE)
     D_DESC_UNIT(D_DESC_RING_LINE,
@@ -324,7 +324,7 @@ static const struct dj_desc_unit d_tests_shelf_units[] =
                 D_DESC_SLOT_WITH,
                 0u,
                 D_TESTS_SHELF_EMPTY,
-                D_TESTS_OPS_BOOKS),
+                dj_internal_tests_ops_books),
 #endif
 #if D_DESC_BUILT(LINE, IDENTITY)
     D_DESC_UNIT(D_DESC_RING_LINE,
@@ -332,7 +332,7 @@ static const struct dj_desc_unit d_tests_shelf_units[] =
                 D_DESC_SLOT_WITH,
                 D_TESTS_SHELF_LABELLED,
                 0u,
-                D_TESTS_OPS_LABEL),
+                dj_internal_tests_ops_label),
 #endif
 #if D_DESC_BUILT(SENTENCE, IDENTITY)
     D_DESC_UNIT(D_DESC_RING_SENTENCE,
@@ -340,7 +340,7 @@ static const struct dj_desc_unit d_tests_shelf_units[] =
                 D_DESC_SLOT_REMARK,
                 0u,
                 D_TESTS_SHELF_EMPTY,
-                D_TESTS_OPS_FIRST),
+                dj_internal_tests_ops_first),
 #endif
 #if D_DESC_BUILT(DETAILED, COST)
     D_DESC_UNIT(D_DESC_RING_DETAILED,
@@ -348,13 +348,13 @@ static const struct dj_desc_unit d_tests_shelf_units[] =
                 D_DESC_SLOT_REMARK,
                 0u,
                 D_TESTS_SHELF_EMPTY,
-                D_TESTS_OPS_WEIGHT),
+                dj_internal_tests_ops_weight),
     D_DESC_UNIT(D_DESC_RING_DETAILED,
                 D_DESC_LAYER_COST,
                 D_DESC_SLOT_REMARK,
                 0u,
                 0u,
-                D_TESTS_OPS_HOLDS),
+                dj_internal_tests_ops_holds),
 #endif
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
