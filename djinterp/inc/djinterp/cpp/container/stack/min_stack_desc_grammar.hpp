@@ -61,5 +61,4 @@ namespace stack {
 NS_END  // desc
 NS_END  // djinterp
 
-
 #endif  // DJINTERP_CONTAINER_STACK_MIN_STACK_DESC_GRAMMAR_HPP

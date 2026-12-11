@@ -15,6 +15,7 @@
 *******************************************************************************/
 #include "./desc_specs_data.h"  // corresponding header
 
+
 // desc_pack.abnf
 static const char* const dj_internal_desc_spec_pack[] =
 {

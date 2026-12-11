@@ -324,9 +324,7 @@ struct has_dimension<lang::english, dimension::case_>
     static const bool value = true;
 };
 
-
 NS_END  // desc
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_DESC_LAYOUT_HPP

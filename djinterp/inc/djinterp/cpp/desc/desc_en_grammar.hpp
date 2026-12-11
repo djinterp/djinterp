@@ -645,5 +645,4 @@ namespace en {
 NS_END  // desc
 NS_END  // djinterp
 
-
 #endif  // DJINTERP_DESC_EN_GRAMMAR_HPP

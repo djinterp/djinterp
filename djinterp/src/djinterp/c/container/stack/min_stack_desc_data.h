@@ -20,6 +20,7 @@
 // std
 #include <stddef.h>  // size_t
 
+
 // D_INTERNAL_MIN_STACK_SAY_*
 //   constants: what the module says besides what desc writes from terms, in
 // container.stack's order: each the index of its key.
@@ -64,6 +65,5 @@ extern const struct dj_internal_min_stack_tongue dj_internal_min_stack_tongues[]
 // dj_internal_min_stack_keys
 //   constant: each sentence's key in the pack's messages, by its constant.
 extern const char* const dj_internal_min_stack_keys[D_INTERNAL_MIN_STACK_SAYS];
-
 
 #endif  // DJINTERP_C_CONTAINER_STACK_MIN_STACK_DESC_DATA_H

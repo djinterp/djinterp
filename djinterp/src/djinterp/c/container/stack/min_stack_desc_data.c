@@ -16,7 +16,6 @@
 #include "./min_stack_desc_data.h"  // corresponding header
 #include "../../../../../inc/djinterp/config/c/desc/cfg_desc_session.h"  // D_CFG_DESC_*
 
-
 #if D_CFG_DESC_ENGLISH
 static const char* const dj_internal_min_stack_en_pack[] =
 {

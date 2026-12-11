@@ -19,7 +19,6 @@
 #include "./desc_en_data.h"  // corresponding header
 #include "../../../../inc/djinterp/c/desc/desc_en.h"  // dj_desc_en, its functions
 
-
 #if D_CFG_DESC_ENGLISH
 
 #include <stddef.h>  // NULL

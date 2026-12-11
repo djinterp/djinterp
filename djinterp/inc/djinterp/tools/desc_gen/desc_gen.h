@@ -56,6 +56,7 @@ TABLE OF CONTENTS
 4.  EACH UNIT'S FUNCTIONS
 */
 
+
 //==============================================================================
 // 1.  THE RUN
 //==============================================================================
@@ -1157,7 +1158,8 @@ d_desc_gen_rule_line(
 );
 
 /**
- * @brief Keeps a made file for the run's end.
+ * @brief Keeps a made file for the run's end, its empty lines as the
+ *        guides have them (ruled 2026.12.10).
  *
  * @param[in,out] _gen   the run.
  * @param[in]     _path  its path under the root.
@@ -1411,6 +1413,5 @@ d_desc_gen_load(
     const char*              _res,
     struct dj_desc_gen_data* _data
 );
-
 
 #endif  // DJINTERP_TOOLS_DESC_GEN_H

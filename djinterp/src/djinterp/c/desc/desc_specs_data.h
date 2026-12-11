@@ -22,6 +22,7 @@
 // std
 #include <stddef.h>  // NULL
 
+
 // dj_internal_desc_spec
 //   struct: a spec: the format it is of, the rule a file of it is, and its
 // lines, NULL-ended.
@@ -36,6 +37,5 @@ struct dj_internal_desc_spec
 //   constant: every spec a pack is read by, the pack's first, ended by a NULL
 // format.
 extern const struct dj_internal_desc_spec dj_internal_desc_specs[];
-
 
 #endif  // DJINTERP_C_DESC_DESC_SPECS_DATA_H

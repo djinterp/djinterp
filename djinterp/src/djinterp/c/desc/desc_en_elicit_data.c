@@ -16,8 +16,8 @@
 
 #include "../../../../inc/djinterp/c/desc/desc_en.h"  // dj_desc_en_elicit
 
-
 #if D_CFG_DESC_ENGLISH
+
 
 // dj_desc_en_elicit
 //   constant: elicit.def's lines, NULL-ended.

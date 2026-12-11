@@ -202,5 +202,4 @@ typedef uint16_t dj_desc_en_features;
     typedef uint32_t dj_desc_features;
 #endif
 
-
 #endif  // DJINTERP_C_DESC_LAYOUT_H

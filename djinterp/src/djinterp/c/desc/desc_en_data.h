@@ -39,5 +39,4 @@ extern const char* const dj_internal_desc_en_numbers_and[];
 extern const char* const dj_internal_desc_en_numbers_one[];
 extern const char* const dj_internal_desc_en_numbers_suggest[];
 
-
 #endif  // DJINTERP_C_DESC_DESC_EN_DATA_H

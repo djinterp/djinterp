@@ -16,7 +16,7 @@
 #include "../../../../inc/djinterp/tools/desc_gen/desc_gen.h"  // corresponding header
 
 // std
-#include <string.h>  // strcmp, strlen, strncmp, strrchr
+#include <string.h>  // memcmp, memcpy, strchr, strcmp, strlen, strncmp, strrchr
 
 
 /*
@@ -25,8 +25,10 @@ TABLE OF CONTENTS
 1.  THE BANNER
 2.  C TEXT
 3.  NAMES AND NUMBERS
-4.  FILES
+4.  EMPTY LINES
+5.  FILES
 */
+
 
 //==============================================================================
 // 1.  THE BANNER
@@ -434,6 +436,7 @@ d_desc_gen_generated(
                               _sources) == 0) ? text.data : NULL;
 }
 
+
 //==============================================================================
 // 2.  C TEXT
 //==============================================================================
@@ -586,6 +589,7 @@ d_desc_gen_c_strings(
 
     return held;
 }
+
 
 //==============================================================================
 // 3.  NAMES AND NUMBERS
@@ -802,13 +806,869 @@ d_desc_gen_rule_line(
                        : -1;
 }
 
+
 //==============================================================================
-// 4.  FILES
+// 4.  EMPTY LINES
+//==============================================================================
+
+// D_INTERNAL_DESC_GEN_NONE
+//   constant: no line.
+#define D_INTERNAL_DESC_GEN_NONE ((size_t)-1)
+
+// D_INTERNAL_DESC_GEN_CLOSE
+//   constant: the room a raw string's closing text takes, at most: ")",
+// 16 characters of 4 bytes, '"' and the end.
+#define D_INTERNAL_DESC_GEN_CLOSE 67u
+
+// dj_internal_desc_gen_row
+//   struct: a line of a made file, as the empty-line rule reads it.
+struct dj_internal_desc_gen_row
+{
+    const char* at;   // its first byte
+    size_t      n;    // its bytes, its '\n' left out
+    int         raw;  // inside a raw string: never touched
+};
+
+/**
+ * @brief Whether a line is empty, or white space only, as Python's strip
+ *        reads it.
+ *
+ * @param[in] _row  the line.
+ * @return 1 or 0.
+ */
+static
+int
+d_internal_desc_gen_blank(
+    const struct dj_internal_desc_gen_row* _row
+)
+{
+    size_t i    = 0u;
+    size_t step = 0u;
+
+    // each character, while it is white space
+    for (i = 0u; i < _row->n; i += step)
+    {
+        step = d_desc_gen_space(_row->at,
+                                _row->n,
+                                i);
+
+        // a character that is not: not empty
+        if (step == 0u)
+        {
+            return 0;
+        }
+    }
+
+    return 1;
+}
+
+/**
+ * @brief Where a line's text starts and ends, its white space left out.
+ *
+ * @param[in]  _row    the line.
+ * @param[out] _first  its first byte not white space.
+ * @return the byte past its last that is not white space.
+ */
+static
+size_t
+d_internal_desc_gen_trim(
+    const struct dj_internal_desc_gen_row* _row,
+    size_t*                                _first
+)
+{
+    size_t first = 0u;
+    size_t last  = _row->n;
+    size_t step  = 0u;
+
+    // the white space before it
+    while ( (first < _row->n) &&
+            ( (step = d_desc_gen_space(_row->at,
+                                       _row->n,
+                                       first)) > 0u) )
+    {
+        first += step;
+    }
+
+    // and after it
+    while ( (last > first) &&
+            ( (step = d_desc_gen_space_before(_row->at,
+                                              last)) > 0u) )
+    {
+        last -= step;
+    }
+
+    *_first = first;
+
+    return last;
+}
+
+/**
+ * @brief Whether a line is a banner's empty line: "*", white space aside.
+ *
+ * @param[in] _row  the line.
+ * @return 1 or 0.
+ */
+static
+int
+d_internal_desc_gen_star(
+    const struct dj_internal_desc_gen_row* _row
+)
+{
+    size_t       first = 0u;
+    const size_t last  = d_internal_desc_gen_trim(_row,
+                                                  &first);
+
+    return ( (last == first + 1u) &&
+             (_row->at[first] == '*') ) ? 1 : 0;
+}
+
+/**
+ * @brief Whether a line starts with a text, byte for byte.
+ *
+ * @param[in] _row     the line.
+ * @param[in] _prefix  the text.
+ * @return 1 or 0.
+ */
+static
+int
+d_internal_desc_gen_starts(
+    const struct dj_internal_desc_gen_row* _row,
+    const char*                            _prefix
+)
+{
+    const size_t n = strlen(_prefix);
+
+    return ( (_row->n >= n) &&
+             (strncmp(_row->at,
+                      _prefix,
+                      n) == 0) ) ? 1 : 0;
+}
+
+/**
+ * @brief Whether a line is a section's delimiter: "//" and 70 or more "=",
+ *        nothing after.
+ *
+ * @param[in] _row  the line.
+ * @return 1 or 0.
+ */
+static
+int
+d_internal_desc_gen_section(
+    const struct dj_internal_desc_gen_row* _row
+)
+{
+    size_t i = 2u;
+
+    // "//", then its "=" to the end
+    if (d_internal_desc_gen_starts(_row,
+                                   "//") == 0)
+    {
+        return 0;
+    }
+
+    while ( (i < _row->n) &&
+            (_row->at[i] == '=') )
+    {
+        ++i;
+    }
+
+    return ( (i == _row->n) &&
+             (_row->n >= 72u) ) ? 1 : 0;
+}
+
+/**
+ * @brief Whether a byte may be part of a word, as a regular expression's \b
+ *        reads it: a letter, a digit, '_', or a byte of another script.
+ *
+ * @param[in] _byte  the byte; 0 for none.
+ * @return 1 or 0.
+ */
+static
+int
+d_internal_desc_gen_word(
+    unsigned char _byte
+)
+{
+    return ( ( (_byte >= 'a') &&
+               (_byte <= 'z') ) ||
+             ( (_byte >= 'A') &&
+               (_byte <= 'Z') ) ||
+             ( (_byte >= '0') &&
+               (_byte <= '9') ) ||
+             (_byte == '_') ||
+             (_byte >= 0x80u) ) ? 1 : 0;
+}
+
+/**
+ * @brief Whether a line is a preprocessor line naming one of some
+ *        directives: white space, "#", white space, the name, and no word
+ *        character after it.
+ *
+ * @param[in] _row    the line.
+ * @param[in] _names  the directives' names, NULL after the last.
+ * @return 1 or 0.
+ */
+static
+int
+d_internal_desc_gen_directive(
+    const struct dj_internal_desc_gen_row* _row,
+    const char* const*                     _names
+)
+{
+    size_t at   = 0u;
+    size_t step = 0u;
+    size_t k    = 0u;
+
+    // white space, "#", white space
+    while ( (at < _row->n) &&
+            ( (step = d_desc_gen_space(_row->at,
+                                       _row->n,
+                                       at)) > 0u) )
+    {
+        at += step;
+    }
+
+    if ( (at >= _row->n) ||
+         (_row->at[at] != '#') )
+    {
+        return 0;
+    }
+
+    for (at += 1u;
+         ( (at < _row->n) &&
+           ( (step = d_desc_gen_space(_row->at,
+                                      _row->n,
+                                      at)) > 0u) );
+         at += step)
+    {
+    }
+
+    // each name, a whole word
+    for (k = 0u; _names[k] != NULL; ++k)
+    {
+        const size_t        n    = strlen(_names[k]);
+        const unsigned char next = (at + n < _row->n)
+                                       ? (unsigned char)_row->at[at + n]
+                                       : 0u;
+
+        // the name, and no letter, digit, '_' or other script after it
+        if ( (at + n <= _row->n) &&
+             (strncmp(_row->at + at,
+                      _names[k],
+                      n) == 0) &&
+             (d_internal_desc_gen_word(next) == 0) )
+        {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/**
+ * @brief Whether a text is in a line from a place on.
+ *
+ * @param[in] _row   the line.
+ * @param[in] _from  the place.
+ * @param[in] _text  the text.
+ * @return 1 or 0.
+ */
+static
+int
+d_internal_desc_gen_find(
+    const struct dj_internal_desc_gen_row* _row,
+    size_t                                 _from,
+    const char*                            _text
+)
+{
+    const size_t n = strlen(_text);
+    size_t       i = 0u;
+
+    // each place it could start
+    for (i = _from; i + n <= _row->n; ++i)
+    {
+        // there: found
+        if (memcmp(_row->at + i,
+                   _text,
+                   n) == 0)
+        {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/**
+ * @brief Where a raw string that a line opens and leaves open closes: its
+ *        closing ")DELIM\"", for R"DELIM( (its prefix aside; DELIM 16
+ *        characters at most, none of them "(", ")", "\" or white space).
+ *        Each R" is read in turn, from past the last one's "(".
+ *
+ * @param[in]  _row    the line.
+ * @param[out] _close  the closing text: room for D_INTERNAL_DESC_GEN_CLOSE
+ *                     bytes.
+ * @return 1 where the line opens one it does not close; else 0.
+ */
+static
+int
+d_internal_desc_gen_raw_open(
+    const struct dj_internal_desc_gen_row* _row,
+    char*                                  _close
+)
+{
+    size_t p = 0u;
+
+    // each R" in turn
+    for (p = 0u; p + 1u < _row->n; ++p)
+    {
+        size_t d     = p + 2u;
+        size_t chars = 0u;
+
+        // not R": on
+        if ( (_row->at[p] != 'R') ||
+             (_row->at[p + 1u] != '"') )
+        {
+            continue;
+        }
+
+        // its delimiter, to its "(", 16 characters at most
+        while ( (d < _row->n) &&
+                (chars < 16u) &&
+                (strchr("()\\",
+                        _row->at[d]) == NULL) &&
+                (d_desc_gen_space(_row->at,
+                                  _row->n,
+                                  d) == 0u) )
+        {
+            d     += d_desc_gen_char_size(_row->at,
+                                          _row->n,
+                                          d);
+            chars += 1u;
+        }
+
+        // no "(" after it: not a raw string's start
+        if ( (d >= _row->n) ||
+             (_row->at[d] != '(') )
+        {
+            continue;
+        }
+
+        _close[0] = ')';
+        memcpy(_close + 1,
+               _row->at + p + 2u,
+               d - (p + 2u));
+        _close[d - p - 1u] = '"';
+        _close[d - p]      = '\0';
+
+        // left open: this one
+        if (d_internal_desc_gen_find(_row,
+                                     d + 1u,
+                                     _close) == 0)
+        {
+            return 1;
+        }
+
+        p = d;
+    }
+
+    return 0;
+}
+
+/**
+ * @brief A made file's lines, and which of them are inside a raw string,
+ *        its first and last left out.
+ *
+ * @param[in,out] _gen    the run.
+ * @param[in]     _text   the file.
+ * @param[in]     _size   its bytes.
+ * @param[out]    _rows   its lines, initialized.
+ * @param[out]    _final  1 where it ends with '\n'.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_rows(
+    struct dj_desc_gen*       _gen,
+    const char*               _text,
+    size_t                    _size,
+    struct dj_desc_gen_array* _rows,
+    int*                      _final
+)
+{
+    char   close[D_INTERNAL_DESC_GEN_CLOSE] = { 0 };
+    size_t start                            = 0u;
+    size_t i                                = 0u;
+
+    // each line, to each '\n' and the end: Python's split
+    for (i = 0u; i <= _size; ++i)
+    {
+        struct dj_internal_desc_gen_row* row = NULL;
+
+        // not a line's end: on
+        if ( (i < _size) &&
+             (_text[i] != '\n') )
+        {
+            continue;
+        }
+
+        row = (struct dj_internal_desc_gen_row*)d_desc_gen_push(_gen,
+                                                                _rows);
+
+        // no memory: said
+        if (row == NULL)
+        {
+            return -1;
+        }
+
+        row->at  = _text + start;
+        row->n   = i - start;
+        row->raw = 0;
+        start    = i + 1u;
+    }
+
+    // a last line that is empty: the file's last '\n'
+    *_final = ( ((const struct dj_internal_desc_gen_row*)d_desc_gen_at(
+                    _rows,
+                    _rows->count - 1u))->n == 0u) ? 1 : 0;
+    _rows->count -= (*_final != 0) ? 1u : 0u;
+
+    // each raw string left open: the lines to its close are its
+    for (i = 0u; i < _rows->count; ++i)
+    {
+        size_t j = i + 1u;
+
+        // none opened here: on
+        if (d_internal_desc_gen_raw_open(d_desc_gen_at(_rows,
+                                                       i),
+                                         close) == 0)
+        {
+            continue;
+        }
+
+        // the lines before the one that holds its close
+        while ( (j < _rows->count) &&
+                (d_internal_desc_gen_find(d_desc_gen_at(_rows,
+                                                        j),
+                                          0u,
+                                          close) == 0) )
+        {
+            ((struct dj_internal_desc_gen_row*)d_desc_gen_at(_rows,
+                                                             j))->raw = 1;
+            ++j;
+        }
+
+        i = j;
+    }
+
+    return 0;
+}
+
+/**
+ * @brief Where a made file's banner closes: the line, among the first 80,
+ *        that starts with five "*" and ends with "/", where the file starts
+ *        with "/" and five "*".
+ *
+ * @param[in] _rows  the file's lines.
+ * @return the line, or D_INTERNAL_DESC_GEN_NONE.
+ */
+static
+size_t
+d_internal_desc_gen_banner_close(
+    const struct dj_desc_gen_array* _rows
+)
+{
+    size_t i = 0u;
+
+    // no banner: none
+    if ( (_rows->count == 0u) ||
+         (d_internal_desc_gen_starts(d_desc_gen_at(_rows,
+                                                   0u),
+                                     "/*****") == 0) )
+    {
+        return D_INTERNAL_DESC_GEN_NONE;
+    }
+
+    // each of the first 80 lines
+    for (i = 0u;
+         ( (i < _rows->count) &&
+           (i < 80u) );
+         ++i)
+    {
+        const struct dj_internal_desc_gen_row* const row =
+            (const struct dj_internal_desc_gen_row*)d_desc_gen_at(_rows,
+                                                                  i);
+
+        // "*****" to "/": its close
+        if ( (d_internal_desc_gen_starts(row,
+                                         "*****") != 0) &&
+             (row->at[row->n - 1u] == '/') )
+        {
+            return i;
+        }
+    }
+
+    return D_INTERNAL_DESC_GEN_NONE;
+}
+
+/**
+ * @brief Whether the first line after a comment that is not empty is a
+ *        preprocessor line: the comment heads a group of includes.
+ *
+ * @param[in] _rows  the file's lines.
+ * @param[in] _at    the comment's line.
+ * @return 1 or 0.
+ */
+static
+int
+d_internal_desc_gen_heads(
+    const struct dj_desc_gen_array* _rows,
+    size_t                          _at
+)
+{
+    static const char* const any[] = { "if", "ifdef", "ifndef", "elif",
+                                       "else", "endif", "define", "undef",
+                                       "pragma", "error", "warning",
+                                       "include", NULL };
+    size_t                   k     = 0u;
+
+    // the next line not empty
+    for (k = _at + 1u; k < _rows->count; ++k)
+    {
+        const struct dj_internal_desc_gen_row* const row =
+            (const struct dj_internal_desc_gen_row*)d_desc_gen_at(_rows,
+                                                                  k);
+
+        // found: a directive, or not
+        if (d_internal_desc_gen_blank(row) == 0)
+        {
+            return d_internal_desc_gen_directive(row,
+                                                 any);
+        }
+    }
+
+    return 0;
+}
+
+/**
+ * @brief Where a made file's include section ends: the first run of
+ *        preprocessor lines and comments, with empty lines, that holds an
+ *        #include; a conditional include's #if, #else and #endif are its.
+ *
+ * @param[in] _rows  the file's lines.
+ * @return its last line, or D_INTERNAL_DESC_GEN_NONE.
+ */
+static
+size_t
+d_internal_desc_gen_include_end(
+    const struct dj_desc_gen_array* _rows
+)
+{
+    static const char* const include[] = { "include", NULL };
+    static const char* const branch[]  = { "if", "ifdef", "ifndef", "elif",
+                                           "else", "endif", NULL };
+    static const char* const other[]   = { "define", "undef", "pragma",
+                                           "error", "warning", NULL };
+    size_t                   last      = D_INTERNAL_DESC_GEN_NONE;
+    size_t                   i         = 0u;
+
+    // each line, to the section's end
+    for (i = 0u; i < _rows->count; ++i)
+    {
+        const struct dj_internal_desc_gen_row* const row =
+            (const struct dj_internal_desc_gen_row*)d_desc_gen_at(_rows,
+                                                                  i);
+        size_t                                       first = 0u;
+        const size_t                                 end   =
+            d_internal_desc_gen_trim(row,
+                                     &first);
+
+        // an #include, or, after one, a conditional's line: the section's
+        if ( (d_internal_desc_gen_directive(row,
+                                            include) != 0) ||
+             ( (last != D_INTERNAL_DESC_GEN_NONE) &&
+               (d_internal_desc_gen_directive(row,
+                                              branch) != 0) ) )
+        {
+            last = i;
+        }
+        // before the first #include, or an empty line: on
+        else if ( (last == D_INTERNAL_DESC_GEN_NONE) ||
+                  (end == first) )
+        {
+            continue;
+        }
+        // a comment heading more of them: on; anything else: its end
+        else if ( (d_internal_desc_gen_directive(row,
+                                                 other) != 0) ||
+                  (end < first + 2u) ||
+                  (strncmp(row->at + first,
+                           "//",
+                           2u) != 0) ||
+                  (d_internal_desc_gen_heads(_rows,
+                                             i) == 0) )
+        {
+            break;
+        }
+    }
+
+    return last;
+}
+
+/**
+ * @brief How many empty lines a run of them keeps: none at a file's start
+ *        or end; two before a section's opening delimiter and after the
+ *        include section; one elsewhere.
+ *
+ * @param[in] _rows  the file's lines.
+ * @param[in] _from  the run's first line.
+ * @param[in] _to    the line past its last.
+ * @param[in] _inc   the include section's last line, or
+ *                   D_INTERNAL_DESC_GEN_NONE.
+ * @return 0, 1 or 2.
+ */
+static
+size_t
+d_internal_desc_gen_want(
+    const struct dj_desc_gen_array* _rows,
+    size_t                          _from,
+    size_t                          _to,
+    size_t                          _inc
+)
+{
+    size_t want = 1u;
+
+    // at the start or the end: none
+    if ( (_to >= _rows->count) ||
+         (_from == 0u) )
+    {
+        want = 0u;
+    }
+    // before a section's opening delimiter, or after the includes: two
+    else if ( ( (d_internal_desc_gen_section(d_desc_gen_at(_rows,
+                                                           _to)) != 0) &&
+                (_to + 2u < _rows->count) &&
+                (d_internal_desc_gen_section(d_desc_gen_at(_rows,
+                                                           _to + 2u)) != 0) ) ||
+              ( (_inc != D_INTERNAL_DESC_GEN_NONE) &&
+                (_from == _inc + 1u) ) )
+    {
+        want = 2u;
+    }
+
+    return want;
+}
+
+/**
+ * @brief Puts a text a number of times.
+ *
+ * @param[in,out] _gen    the run.
+ * @param[in,out] _out    the text put to.
+ * @param[in]     _text   the text.
+ * @param[in]     _times  how many times.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_put_times(
+    struct dj_desc_gen*      _gen,
+    struct dj_desc_gen_text* _out,
+    const char*              _text,
+    size_t                   _times
+)
+{
+    size_t k    = 0u;
+    int    held = 0;
+
+    // each time
+    for (k = 0u;
+         ( (held == 0) &&
+           (k < _times) );
+         ++k)
+    {
+        held = d_desc_gen_put(_gen,
+                              _out,
+                              _text,
+                              strlen(_text));
+    }
+
+    return held;
+}
+
+/**
+ * @brief Where a run of lines ends: the banner's empty "*" lines before
+ *        its close, or a run of empty lines outside a raw string.
+ *
+ * @param[in] _rows   the file's lines.
+ * @param[in] _from   the run's first line.
+ * @param[in] _close  the banner's close: the run of "*" lines; or
+ *                    D_INTERNAL_DESC_GEN_NONE: the run of empty ones.
+ * @return the line past the run's last.
+ */
+static
+size_t
+d_internal_desc_gen_run_to(
+    const struct dj_desc_gen_array* _rows,
+    size_t                          _from,
+    size_t                          _close
+)
+{
+    size_t j = _from;
+
+    // each line of the run
+    while (j < _rows->count)
+    {
+        const struct dj_internal_desc_gen_row* const row =
+            (const struct dj_internal_desc_gen_row*)d_desc_gen_at(_rows,
+                                                                  j);
+
+        // past the run: its end
+        if ( ( (_close != D_INTERNAL_DESC_GEN_NONE) &&
+               ( (j >= _close) ||
+                 (d_internal_desc_gen_star(row) == 0) ) ) ||
+             ( (_close == D_INTERNAL_DESC_GEN_NONE) &&
+               ( (d_internal_desc_gen_blank(row) == 0) ||
+                 (row->raw != 0) ) ) )
+        {
+            break;
+        }
+
+        ++j;
+    }
+
+    return j;
+}
+
+/**
+ * @brief A made file with its empty lines as the guides have them (ruled
+ *        2026.12.10), as scripts/ci/blank_lines.py --fix makes them: two
+ *        together only before the banner's path: line, after the include
+ *        section and before a section's opening delimiter; one elsewhere;
+ *        none at the start or the end. A raw string's lines are left.
+ *
+ * @param[in,out] _gen   the run.
+ * @param[in]     _text  the file as made.
+ * @param[in]     _size  its bytes.
+ * @param[out]    _out   the file as kept, initialized empty.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_empty_lines(
+    struct dj_desc_gen*      _gen,
+    const char*              _text,
+    size_t                   _size,
+    struct dj_desc_gen_text* _out
+)
+{
+    struct dj_desc_gen_array rows;  // filled before it is read
+    size_t                   close = D_INTERNAL_DESC_GEN_NONE;
+    size_t                   inc   = D_INTERNAL_DESC_GEN_NONE;
+    size_t                   i     = 0u;
+    size_t                   j     = 0u;
+    size_t                   want  = 0u;
+    int                      final = 0;
+    int                      held  = 0;
+
+    d_desc_gen_array_init(&rows,
+                          sizeof(struct dj_internal_desc_gen_row));
+    held  = d_internal_desc_gen_rows(_gen,
+                                     _text,
+                                     _size,
+                                     &rows,
+                                     &final);
+    close = d_internal_desc_gen_banner_close(&rows);
+    inc   = d_internal_desc_gen_include_end(&rows);
+
+    // each line, or each run of lines
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < rows.count) );
+         i = j)
+    {
+        const struct dj_internal_desc_gen_row* const row =
+            (const struct dj_internal_desc_gen_row*)d_desc_gen_at(&rows,
+                                                                  i);
+
+        // the banner's empty "*" lines: two before its path: line, else one
+        if ( (close != D_INTERNAL_DESC_GEN_NONE) &&
+             (i > 0u) &&
+             (i < close) &&
+             (d_internal_desc_gen_star(row) != 0) )
+        {
+            j    = d_internal_desc_gen_run_to(&rows,
+                                              i,
+                                              close);
+            want = (d_internal_desc_gen_starts(d_desc_gen_at(&rows,
+                                                             j),
+                                               "* path:") != 0) ? 2u : 1u;
+            held = d_internal_desc_gen_put_times(_gen,
+                                                 _out,
+                                                 "*\n",
+                                                 want);
+        }
+        // a line that is not empty, or a raw string's: as it is
+        else if ( (d_internal_desc_gen_blank(row) == 0) ||
+                  (row->raw != 0) )
+        {
+            j    = i + 1u;
+            held = d_desc_gen_put(_gen,
+                                  _out,
+                                  row->at,
+                                  row->n);
+            held = (held == 0) ? d_desc_gen_put(_gen,
+                                                _out,
+                                                "\n",
+                                                1u)
+                               : held;
+        }
+        // a run of empty lines: as many as its place keeps
+        else
+        {
+            j    = d_internal_desc_gen_run_to(&rows,
+                                              i,
+                                              D_INTERNAL_DESC_GEN_NONE);
+            want = d_internal_desc_gen_want(&rows,
+                                            i,
+                                            j,
+                                            inc);
+            held = d_internal_desc_gen_put_times(_gen,
+                                                 _out,
+                                                 "\n",
+                                                 want);
+        }
+    }
+
+    // its last '\n' where the file had one, and no other
+    if ( (held == 0) &&
+         (final == 0) &&
+         (_out->size > 0u) )
+    {
+        _out->size             -= 1u;
+        _out->data[_out->size]  = '\0';
+    }
+    else if ( (held == 0) &&
+              (final != 0) &&
+              (_out->size == 0u) )
+    {
+        held = d_desc_gen_put(_gen,
+                              _out,
+                              "\n",
+                              1u);
+    }
+
+    return held;
+}
+
+
+//==============================================================================
+// 5.  FILES
 //==============================================================================
 
 /*
 d_desc_gen_add_file
-  Keeps a made file for the run's end.
+  Keeps a made file for the run's end, its empty lines as the guides have
+them.
 */
 int
 d_desc_gen_add_file(
@@ -817,19 +1677,26 @@ d_desc_gen_add_file(
     const struct dj_desc_gen_text* _text
 )
 {
+    struct dj_desc_gen_text        kept = { NULL, 0u, 0u, 0u };
     struct dj_desc_gen_file* const file =
         (struct dj_desc_gen_file*)d_desc_gen_push(_gen,
                                                   &_gen->files);
 
     // no memory: said
-    if (file == NULL)
+    if ( (file == NULL) ||
+         (d_internal_desc_gen_empty_lines(_gen,
+                                          (_text->data != NULL)
+                                              ? _text->data
+                                              : "",
+                                          _text->size,
+                                          &kept) != 0) )
     {
         return -1;
     }
 
     file->path = _path;
-    file->text = (_text->data != NULL) ? _text->data : "";
-    file->size = _text->size;
+    file->text = kept.data;
+    file->size = kept.size;
 
     return 0;
 }
