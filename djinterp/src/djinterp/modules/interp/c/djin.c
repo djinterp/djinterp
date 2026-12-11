@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/interp/c/djin.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/interp/c/djin.h"  // corresponding header
 // std
@@ -39,9 +39,9 @@
 // its NUL; a longer one ends in "...".
 #define D_INTERNAL_DJIN_NAME_ROOM    128u
 
-// d_internal_djin_status_names
+// dj_internal_djin_status_names
 //   constant: the statuses' names, by value.
-static const char* const d_internal_djin_status_names[] =
+static const char* const dj_internal_djin_status_names[] =
 {
     "ok", "invalid", "duplicate", "reserved", "full", "settings"
 };
@@ -379,7 +379,7 @@ d_djin_status_name(
         return "unknown";
     }
 
-    return d_internal_djin_status_names[_status];
+    return dj_internal_djin_status_names[_status];
 }
 
 /*

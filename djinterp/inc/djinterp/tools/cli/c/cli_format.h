@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/tools/cli/c/cli_format.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.11.21
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 /*
@@ -63,7 +63,7 @@ TABLE OF CONTENTS
 1.  THE FORMATTER
     -------------
     1.  Steps
-         1.  d_cli_formatter_steps
+         1.  dj_cli_formatter_steps
     2.  Making one
          1.  d_cli_formatter_use
     3.  Widths
@@ -93,10 +93,10 @@ D_EXTERN_C_BEGIN
 // 1.1    Steps
 //------------------------------------------------------------------------------
 // 1.1.1
-// d_cli_formatter_steps
+// dj_cli_formatter_steps
 //   constant: the kit's steps: make_help builds the whole page, so no other
 // step of the parser's is called while it is in use.
-extern const struct dj_arg_formatter_vtable d_cli_formatter_steps;
+extern const struct dj_arg_formatter_vtable dj_cli_formatter_steps;
 
 #endif  // D_INTERNAL_CLI_FORMATTER
 
@@ -106,7 +106,7 @@ extern const struct dj_arg_formatter_vtable d_cli_formatter_steps;
 // d_cli_formatter_use
 /**
  * @brief Makes a formatter lay help out as the kit does, with its steps,
- *        d_cli_formatter_steps - or, without D_INTERNAL_CLI_FORMATTER, leaves
+ *        dj_cli_formatter_steps - or, without D_INTERNAL_CLI_FORMATTER, leaves
  *        it the parser's own.
  *
  * @note The formatter's labels and widths are kept. Ignores NULL; does not

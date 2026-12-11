@@ -17,7 +17,7 @@
 * path:      /src/djinterp/tools/cli/c/cli_settings.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../inc/djinterp/tools/cli/c/cli_settings.h"  // corresponding header
 // std
@@ -82,10 +82,11 @@ D_OPTION_ENV_DECLARE(dj_internal_cli_settings_storage,
     ( D_OPTION_ENV_REFUSES(D_OPTION_ENV_SOURCE_FILE) |                         \
       D_OPTION_ENV_REFUSES(D_OPTION_ENV_SOURCE_COMMAND_LINE) )
 
-// d_internal_cli_settings_unknown_names, _refusal_names, _djin_names
+// dj_internal_cli_settings_unknown_names, _refusal_names, _djin_names
 //   constants: the words `cli.unknown_settings`, `cli.shared_refusals` and
 // `cli.unknown_djin` take (cfg_cli.h, 1.5).
-static const struct dj_option_env_name d_internal_cli_settings_unknown_names[] =
+static
+const struct dj_option_env_name dj_internal_cli_settings_unknown_names[] =
 {
     { "none",  D_CLI_UNKNOWN_SETTINGS_NONE  },
     { "typos", D_CLI_UNKNOWN_SETTINGS_TYPOS },
@@ -93,7 +94,8 @@ static const struct dj_option_env_name d_internal_cli_settings_unknown_names[] =
     { "error", D_CLI_UNKNOWN_SETTINGS_ERROR }
 };
 
-static const struct dj_option_env_name d_internal_cli_settings_refusal_names[] =
+static
+const struct dj_option_env_name dj_internal_cli_settings_refusal_names[] =
 {
     { "none",    D_CLI_SHARED_REFUSALS_NONE    },
     { "verbose", D_CLI_SHARED_REFUSALS_VERBOSE },
@@ -101,7 +103,8 @@ static const struct dj_option_env_name d_internal_cli_settings_refusal_names[] =
     { "error",   D_CLI_SHARED_REFUSALS_ERROR   }
 };
 
-static const struct dj_option_env_name d_internal_cli_settings_djin_names[] =
+static
+const struct dj_option_env_name dj_internal_cli_settings_djin_names[] =
 {
     { "reason", D_CLI_UNKNOWN_DJIN_REASON },
     { "lookup", D_CLI_UNKNOWN_DJIN_LOOKUP }
@@ -159,19 +162,19 @@ static const struct dj_option_env_name d_internal_cli_settings_djin_names[] =
                            "whether a module of another version of the "       \
                            "program is refused, or loaded with a warning"),    \
     D_OPTION_ENV_CHOICE_KNOB("unknown_settings",                               \
-                             d_internal_cli_settings_unknown_names,            \
+                             dj_internal_cli_settings_unknown_names,           \
                              D_CFG_CLI_UNKNOWN_SETTINGS,                       \
                              "what is said of a line of the user's file "      \
                              "that names no setting here: none, typos, all "   \
                              "or error"),                                      \
     D_OPTION_ENV_CHOICE_KNOB("shared_refusals",                                \
-                             d_internal_cli_settings_refusal_names,            \
+                             dj_internal_cli_settings_refusal_names,           \
                              D_CFG_CLI_SHARED_REFUSALS,                        \
                              "what is said when the user's file or "           \
                              "DJINTERP_ sets a setting that refuses it: "      \
                              "none, verbose, warn or error"),                  \
     D_OPTION_ENV_CHOICE_KNOB("unknown_djin",                                   \
-                             d_internal_cli_settings_djin_names,               \
+                             dj_internal_cli_settings_djin_names,              \
                              D_CFG_CLI_UNKNOWN_DJIN,                           \
                              "how a name for a djin not registered here is "   \
                              "told: by the registry's reason, or by the "      \
@@ -195,29 +198,29 @@ static const struct dj_option_env_name d_internal_cli_settings_djin_names[] =
     D_INTERNAL_CLI_SETTINGS_PRIVILEGED_ROW(_privileged)                        \
 }
 
-// d_internal_cli_settings_rows, _closed, _trusted
+// dj_internal_cli_settings_rows, _closed, _trusted
 //   constants: the rows of an ordinary run, which refuse what the build
 // says; of a privileged run that refuses the caller the plugin settings
 // (cfg_cli.h, 1.6); and of a privileged run whose program, or build,
 // trusts the caller with them. In either privileged run only the program
 // sets `cli.privileged_refuse`.
-static const struct dj_option_env_var d_internal_cli_settings_rows[] =
+static const struct dj_option_env_var dj_internal_cli_settings_rows[] =
     D_INTERNAL_CLI_SETTINGS_ROWS(D_INTERNAL_CLI_PLUGIN_REFUSED,
                                  0u);
 
-static const struct dj_option_env_var d_internal_cli_settings_rows_closed[] =
+static const struct dj_option_env_var dj_internal_cli_settings_rows_closed[] =
     D_INTERNAL_CLI_SETTINGS_ROWS(D_OPTION_ENV_REFUSES_CALLER,
                                  D_OPTION_ENV_REFUSES_CALLER);
 
-static const struct dj_option_env_var d_internal_cli_settings_rows_trusted[] =
+static const struct dj_option_env_var dj_internal_cli_settings_rows_trusted[] =
     D_INTERNAL_CLI_SETTINGS_ROWS(D_INTERNAL_CLI_PLUGIN_REFUSED,
                                  D_OPTION_ENV_REFUSES_CALLER);
 
 // D_INTERNAL_CLI_SETTINGS_ROW_COUNT
 //   constant: how many rows each of the three holds.
 #define D_INTERNAL_CLI_SETTINGS_ROW_COUNT                                      \
-    ((uint32_t)(sizeof(d_internal_cli_settings_rows) /                         \
-                sizeof(d_internal_cli_settings_rows[0])))
+    ((uint32_t)(sizeof(dj_internal_cli_settings_rows) /                        \
+                sizeof(dj_internal_cli_settings_rows[0])))
 
 // D_INTERNAL_CLI_SETTINGS_PATH_ROW
 //   macro: the program's own `plugin_path`, on the registry's root, read as
@@ -242,30 +245,30 @@ static const struct dj_option_env_var d_internal_cli_settings_rows_trusted[] =
                               "them",                                          \
                               (_refused))
 
-// d_internal_cli_settings_path_row, _path_row_closed
+// dj_internal_cli_settings_path_row, _path_row_closed
 //   constants: `plugin_path` as the build says, and as a privileged run that
 // refuses the caller declares it.
-static const struct dj_option_env_var d_internal_cli_settings_path_row =
+static const struct dj_option_env_var dj_internal_cli_settings_path_row =
     D_INTERNAL_CLI_SETTINGS_PATH_ROW(D_INTERNAL_CLI_PLUGIN_REFUSED);
 
-static const struct dj_option_env_var d_internal_cli_settings_path_row_closed =
+static const struct dj_option_env_var dj_internal_cli_settings_path_row_closed =
     D_INTERNAL_CLI_SETTINGS_PATH_ROW(D_OPTION_ENV_REFUSES_CALLER);
 
-// d_internal_cli_settings_frame, _room, _made, _started
+// dj_internal_cli_settings_frame, _room, _made, _started
 //   variables: the djin, its storage, whether it is made, and whether the
 // run's settings are started.
-static struct dj_option_env                    d_internal_cli_settings_frame;
-static struct dj_internal_cli_settings_storage d_internal_cli_settings_room;
-static bool                                    d_internal_cli_settings_made;
-static bool                                    d_internal_cli_settings_started;
+static struct dj_option_env                    dj_internal_cli_settings_frame;
+static struct dj_internal_cli_settings_storage dj_internal_cli_settings_room;
+static bool                                    dj_internal_cli_settings_made;
+static bool                                    dj_internal_cli_settings_started;
 
-// d_internal_cli_settings_say, _privileged, _closed
+// dj_internal_cli_settings_say, _privileged, _closed
 //   variables: the program's say on a privileged run, a
 // dj_cli_plugin_privileged; and, from when the djin is made, whether the run
 // is privileged, and whether the plugin rows refuse the caller.
-static int  d_internal_cli_settings_say = (int)D_CLI_PLUGIN_PRIVILEGED_DEFAULT;
-static bool d_internal_cli_settings_privileged;
-static bool d_internal_cli_settings_closed;
+static int  dj_internal_cli_settings_say = (int)D_CLI_PLUGIN_PRIVILEGED_DEFAULT;
+static bool dj_internal_cli_settings_privileged;
+static bool dj_internal_cli_settings_closed;
 
 // D_INTERNAL_CLI_SETTINGS_HELD
 //   constant: the most notes the run's start holds; past them, counted.
@@ -295,24 +298,24 @@ struct dj_internal_cli_settings_note
     char text[2][D_INTERNAL_CLI_SETTINGS_ROOM];
 };
 
-// d_internal_cli_settings_notes, _count, _past, _path
+// dj_internal_cli_settings_notes, _count, _past, _path
 //   variables: the held notes, how many, how many more there were, and the
 // user's file's path, which a file's notes name.
 static struct dj_internal_cli_settings_note
-    d_internal_cli_settings_notes[D_INTERNAL_CLI_SETTINGS_HELD];
-static size_t d_internal_cli_settings_count;
-static size_t d_internal_cli_settings_past;
-static char   d_internal_cli_settings_path[D_INTERNAL_CLI_SETTINGS_ROOM];
+    dj_internal_cli_settings_notes[D_INTERNAL_CLI_SETTINGS_HELD];
+static size_t dj_internal_cli_settings_count;
+static size_t dj_internal_cli_settings_past;
+static char   dj_internal_cli_settings_path[D_INTERNAL_CLI_SETTINGS_ROOM];
 
-// d_internal_cli_settings_refusal, _refused_argument, _refused_size
+// dj_internal_cli_settings_refusal, _refused_argument, _refused_size
 //   variables: the words for the setting the hook last refused; the
 // argument it was offered, as typed, by which the parse's error is known
 // for the hook's, and its length; 0 when none is held.
-static char   d_internal_cli_settings_refusal[D_INTERNAL_CLI_SETTINGS_ROOM *
-                                              2u];
-static char   d_internal_cli_settings_refused_argument[
+static char   dj_internal_cli_settings_refusal[D_INTERNAL_CLI_SETTINGS_ROOM *
+                                               2u];
+static char   dj_internal_cli_settings_refused_argument[
                   D_INTERNAL_CLI_SETTINGS_ROOM];
-static size_t d_internal_cli_settings_refused_size;
+static size_t dj_internal_cli_settings_refused_size;
 
 /**
  * @brief Holds a note for d_cli_settings_report, as each way of telling an
@@ -339,15 +342,15 @@ d_internal_cli_settings_hold_both(
 )
 {
     // past the room: counted, not kept
-    if (d_internal_cli_settings_count >= D_INTERNAL_CLI_SETTINGS_HELD)
+    if (dj_internal_cli_settings_count >= D_INTERNAL_CLI_SETTINGS_HELD)
     {
-        ++d_internal_cli_settings_past;
+        ++dj_internal_cli_settings_past;
 
         return;
     }
 
     struct dj_internal_cli_settings_note* const note =
-        &d_internal_cli_settings_notes[d_internal_cli_settings_count];
+        &dj_internal_cli_settings_notes[dj_internal_cli_settings_count];
     note->kind[0] = _kind;
     note->kind[1] = _kind_lookup;
     note->line    = _line;
@@ -359,7 +362,7 @@ d_internal_cli_settings_hold_both(
                    sizeof(note->text[1]),
                    "%s",
                    _text_lookup);
-    ++d_internal_cli_settings_count;
+    ++dj_internal_cli_settings_count;
 
     return;
 }
@@ -401,7 +404,7 @@ d_internal_cli_settings_refusing(void)
 {
     // the program said refuse, where the build declares the setting
     if ( (D_INTERNAL_CLI_PRIVILEGED_OPTION == 1) &&
-         (d_internal_cli_settings_say ==
+         (dj_internal_cli_settings_say ==
           (int)D_CLI_PLUGIN_PRIVILEGED_REFUSE) )
     {
         return true;
@@ -409,7 +412,7 @@ d_internal_cli_settings_refusing(void)
 
     // the program said trust, where the build declares the setting
     if ( (D_INTERNAL_CLI_PRIVILEGED_OPTION == 1) &&
-         (d_internal_cli_settings_say == (int)D_CLI_PLUGIN_PRIVILEGED_TRUST) )
+         (dj_internal_cli_settings_say == (int)D_CLI_PLUGIN_PRIVILEGED_TRUST) )
     {
         return false;
     }
@@ -426,42 +429,42 @@ struct dj_option_env*
 d_cli_settings_djin(void)
 {
     // made already
-    if (d_internal_cli_settings_made)
+    if (dj_internal_cli_settings_made)
     {
-        return &d_internal_cli_settings_frame;
+        return &dj_internal_cli_settings_frame;
     }
 
-    d_internal_cli_settings_privileged = d_cli_internal_privileged();
-    d_internal_cli_settings_closed     =
+    dj_internal_cli_settings_privileged = d_cli_internal_privileged();
+    dj_internal_cli_settings_closed     =
         ( (D_INTERNAL_CLI_PLUGIN_VARIABLE == 0) ||
-          ( (d_internal_cli_settings_privileged) &&
+          ( (dj_internal_cli_settings_privileged) &&
             (d_internal_cli_settings_refusing()) ) );
 
-    const struct dj_option_env_var* rows = d_internal_cli_settings_rows;
+    const struct dj_option_env_var* rows = dj_internal_cli_settings_rows;
 
     // a privileged run's rows, as it refuses the caller or trusts
-    if (d_internal_cli_settings_privileged)
+    if (dj_internal_cli_settings_privileged)
     {
         rows = (d_internal_cli_settings_refusing())
-               ? d_internal_cli_settings_rows_closed
-               : d_internal_cli_settings_rows_trusted;
+               ? dj_internal_cli_settings_rows_closed
+               : dj_internal_cli_settings_rows_trusted;
     }
 
-    memset(&d_internal_cli_settings_room,
+    memset(&dj_internal_cli_settings_room,
            0,
-           sizeof(d_internal_cli_settings_room));
-    d_internal_cli_settings_made =
-        ( (D_OPTION_ENV_VIEW(&d_internal_cli_settings_frame,
-                             d_internal_cli_settings_room).is_ok) &&
-          (d_option_env_set_name(&d_internal_cli_settings_frame,
-                                 "cli").is_ok)                    &&
-          (d_option_env_declare_all(&d_internal_cli_settings_frame,
+           sizeof(dj_internal_cli_settings_room));
+    dj_internal_cli_settings_made =
+        ( (D_OPTION_ENV_VIEW(&dj_internal_cli_settings_frame,
+                             dj_internal_cli_settings_room).is_ok) &&
+          (d_option_env_set_name(&dj_internal_cli_settings_frame,
+                                 "cli").is_ok)                     &&
+          (d_option_env_declare_all(&dj_internal_cli_settings_frame,
                                     rows,
                                     D_INTERNAL_CLI_SETTINGS_ROW_COUNT)
                .is_ok) );
 
-    return (d_internal_cli_settings_made)
-           ? &d_internal_cli_settings_frame
+    return (dj_internal_cli_settings_made)
+           ? &dj_internal_cli_settings_frame
            : NULL;
 }
 
@@ -475,14 +478,14 @@ d_cli_settings_privileged(
 )
 {
     // too late, or a say this build does not declare
-    if ( (d_internal_cli_settings_made) ||
+    if ( (dj_internal_cli_settings_made) ||
          ( (D_INTERNAL_CLI_PRIVILEGED_OPTION == 0) &&
            (_say != (int)D_CLI_PLUGIN_PRIVILEGED_DEFAULT) ) )
     {
         return false;
     }
 
-    d_internal_cli_settings_say =
+    dj_internal_cli_settings_say =
         ( (_say == (int)D_CLI_PLUGIN_PRIVILEGED_REFUSE) ||
           (_say == (int)D_CLI_PLUGIN_PRIVILEGED_TRUST) )
         ? _say
@@ -500,7 +503,7 @@ d_cli_settings_closed(void)
 {
     (void)d_cli_settings_djin();
 
-    return d_internal_cli_settings_closed;
+    return dj_internal_cli_settings_closed;
 }
 
 
@@ -1596,8 +1599,8 @@ d_internal_cli_settings_read_file(
     // read: its path kept for the notes, and its statements loaded
     if (failed == 0)
     {
-        (void)snprintf(d_internal_cli_settings_path,
-                       sizeof(d_internal_cli_settings_path),
+        (void)snprintf(dj_internal_cli_settings_path,
+                       sizeof(dj_internal_cli_settings_path),
                        "%s",
                        path);
 
@@ -1753,11 +1756,11 @@ d_internal_cli_settings_privileged_said(void)
     // the program's say, where it gave one and the build declares the
     // setting
     if ( (D_INTERNAL_CLI_PRIVILEGED_OPTION == 1) &&
-         (d_internal_cli_settings_say !=
+         (dj_internal_cli_settings_say !=
           (int)D_CLI_PLUGIN_PRIVILEGED_DEFAULT) )
     {
         (void)d_option_env_registry_load(d_option_env_registry(),
-                                         (d_internal_cli_settings_say ==
+                                         (dj_internal_cli_settings_say ==
                                           (int)D_CLI_PLUGIN_PRIVILEGED_REFUSE)
                                          ? "cli.privileged_refuse = true"
                                          : "cli.privileged_refuse = false",
@@ -1767,13 +1770,13 @@ d_internal_cli_settings_privileged_said(void)
 
     // the caller's sources cannot set cli.privileged_refuse here: it is
     // the program's say, or the build's
-    if ( (d_internal_cli_settings_privileged) &&
-         (!d_internal_cli_settings_closed) )
+    if ( (dj_internal_cli_settings_privileged) &&
+         (!dj_internal_cli_settings_closed) )
     {
         d_internal_cli_settings_hold(
             (int)D_INTERNAL_CLI_HELD_PRIVILEGED,
             0L,
-            (d_internal_cli_settings_say ==
+            (dj_internal_cli_settings_say ==
              (int)D_CLI_PLUGIN_PRIVILEGED_TRUST)
             ? "running with privileges its caller lacks, and taking the "
               "plugin settings from the caller, as the program says"
@@ -1822,8 +1825,8 @@ d_internal_cli_settings_path_declare(
     if ( (_root->depth == 0u)         &&
          (index < _root->var_count)   &&
          (_root->vars[index] != _row) &&
-         ( (_root->vars[index] == &d_internal_cli_settings_path_row) ||
-           (_root->vars[index] == &d_internal_cli_settings_path_row_closed) ) )
+         ( (_root->vars[index] == &dj_internal_cli_settings_path_row) ||
+           (_root->vars[index] == &dj_internal_cli_settings_path_row_closed) ) )
     {
         _root->vars[index] = _row;
         ++_root->generation;
@@ -1845,12 +1848,12 @@ d_cli_settings_start(
 )
 {
     // started already
-    if (d_internal_cli_settings_started)
+    if (dj_internal_cli_settings_started)
     {
         return D_CLI_EXIT_OK;
     }
 
-    d_internal_cli_settings_started = true;
+    dj_internal_cli_settings_started = true;
     struct dj_option_env_registry* const registry = d_option_env_registry();
     struct dj_option_env* const          djin     = d_cli_settings_djin();
 
@@ -1866,10 +1869,10 @@ d_cli_settings_start(
 
     d_internal_cli_settings_path_declare(
         d_option_env_registry_frame(registry),
-        ( (d_internal_cli_settings_privileged) &&
-          (d_internal_cli_settings_closed) )
-        ? &d_internal_cli_settings_path_row_closed
-        : &d_internal_cli_settings_path_row);
+        ( (dj_internal_cli_settings_privileged) &&
+          (dj_internal_cli_settings_closed) )
+        ? &dj_internal_cli_settings_path_row_closed
+        : &dj_internal_cli_settings_path_row);
     d_internal_cli_settings_privileged_said();
 
     char prefix[D_INTERNAL_CLI_SETTINGS_ROOM] = {0};
@@ -2082,13 +2085,13 @@ d_cli_settings_hook(
                                       (const char* const*)_argv,
                                       first,
                                       d_option_result_status(&result),
-                                      d_internal_cli_settings_refusal,
-                                      sizeof(d_internal_cli_settings_refusal));
-        (void)snprintf(d_internal_cli_settings_refused_argument,
-                       sizeof(d_internal_cli_settings_refused_argument),
+                                      dj_internal_cli_settings_refusal,
+                                      sizeof(dj_internal_cli_settings_refusal));
+        (void)snprintf(dj_internal_cli_settings_refused_argument,
+                       sizeof(dj_internal_cli_settings_refused_argument),
                        "%s",
                        _argv[first]);
-        d_internal_cli_settings_refused_size = strlen(_argv[first]);
+        dj_internal_cli_settings_refused_size = strlen(_argv[first]);
 
         // the refusal's status, where the parser asks for it
         if (_status != NULL)
@@ -2118,18 +2121,18 @@ d_cli_settings_refused(
                                                 ? parser->error.message
                                                 : NULL;
     const size_t                      kept    =
-        strlen(d_internal_cli_settings_refused_argument);
+        strlen(dj_internal_cli_settings_refused_argument);
 
     const bool ours =
-        ( (message != NULL)                                         &&
-          (d_internal_cli_settings_refused_size > 0u)               &&
-          (parser->error.status == (int)D_ARG_ERROR_SETTING)        &&
-          (strlen(message) == d_internal_cli_settings_refused_size) &&
+        ( (message != NULL)                                          &&
+          (dj_internal_cli_settings_refused_size > 0u)               &&
+          (parser->error.status == (int)D_ARG_ERROR_SETTING)         &&
+          (strlen(message) == dj_internal_cli_settings_refused_size) &&
           (strncmp(message,
-                   d_internal_cli_settings_refused_argument,
+                   dj_internal_cli_settings_refused_argument,
                    kept) == 0) );
 
-    d_internal_cli_settings_refused_size = 0u;
+    dj_internal_cli_settings_refused_size = 0u;
 
     // the parse's error is not the hook's
     if (!ours)
@@ -2142,7 +2145,7 @@ d_cli_settings_refused(
     return d_cli_usage_error(_program,
                              (command != &parser->command) ? command : NULL,
                              "%s",
-                             d_internal_cli_settings_refusal);
+                             dj_internal_cli_settings_refusal);
 }
 
 
@@ -2170,7 +2173,7 @@ d_internal_cli_settings_text(
 )
 {
     // before the start, or no frame
-    if ( (!d_internal_cli_settings_started) ||
+    if ( (!dj_internal_cli_settings_started) ||
          (_frame == NULL) )
     {
         return _fallback;
@@ -2229,7 +2232,7 @@ d_cli_settings_plugin_strict_version(
     struct dj_option_result     found = {0};
 
     // started: a binding above the program's own stands
-    if ( (d_internal_cli_settings_started) &&
+    if ( (dj_internal_cli_settings_started) &&
          (djin != NULL) )
     {
         found = d_option_env_find(djin,
@@ -2270,7 +2273,7 @@ d_internal_cli_settings_choice_of(
     struct dj_option_env* const djin = d_cli_settings_djin();
 
     // before the start, or no djin
-    if ( (!d_internal_cli_settings_started) ||
+    if ( (!dj_internal_cli_settings_started) ||
          (djin == NULL) )
     {
         return _fallback;
@@ -2300,7 +2303,7 @@ d_internal_cli_settings_flag(
     struct dj_option_env* const djin = d_cli_settings_djin();
 
     // before the start, or no djin
-    if ( (!d_internal_cli_settings_started) ||
+    if ( (!dj_internal_cli_settings_started) ||
          (djin == NULL) )
     {
         return _fallback;
@@ -2373,10 +2376,10 @@ void
 d_internal_cli_settings_in_order(void)
 {
     struct dj_internal_cli_settings_note* const notes =
-        d_internal_cli_settings_notes;
+        dj_internal_cli_settings_notes;
 
     // an insertion sort: stable, so a line's notes keep their order
-    for (size_t i = 1u; i < d_internal_cli_settings_count; ++i)
+    for (size_t i = 1u; i < dj_internal_cli_settings_count; ++i)
     {
         const struct dj_internal_cli_settings_note held = notes[i];
         size_t                                     at   = i;
@@ -2422,10 +2425,10 @@ d_cli_settings_report(
     int status = D_CLI_EXIT_OK;
 
     // each held note, as the settings now say
-    for (size_t i = 0u; i < d_internal_cli_settings_count; ++i)
+    for (size_t i = 0u; i < dj_internal_cli_settings_count; ++i)
     {
         const struct dj_internal_cli_settings_note* const note =
-            &d_internal_cli_settings_notes[i];
+            &dj_internal_cli_settings_notes[i];
         const int severity = d_internal_cli_settings_severity(note->kind[way],
                                                               unknown,
                                                               refusals,
@@ -2445,7 +2448,7 @@ d_cli_settings_report(
         {
             d_cli_report_at(_program,
                             severity,
-                            d_internal_cli_settings_path,
+                            dj_internal_cli_settings_path,
                             note->line,
                             0L,
                             "%s",
@@ -2461,16 +2464,16 @@ d_cli_settings_report(
     }
 
     // the notes past the room, counted
-    if (d_internal_cli_settings_past > 0u)
+    if (dj_internal_cli_settings_past > 0u)
     {
         d_cli_report(_program,
                      (int)D_CLI_SEVERITY_NOTE,
                      "%lu more failures in the settings were not kept",
-                     (unsigned long)d_internal_cli_settings_past);
+                     (unsigned long)dj_internal_cli_settings_past);
     }
 
-    d_internal_cli_settings_count = 0u;
-    d_internal_cli_settings_past  = 0u;
+    dj_internal_cli_settings_count = 0u;
+    dj_internal_cli_settings_past  = 0u;
 
     return status;
 }
@@ -2490,21 +2493,21 @@ d_cli_settings_reset(void)
     struct dj_option_env_registry* const registry = d_option_env_registry();
 
     // the djin made: off the list
-    if (d_internal_cli_settings_made)
+    if (dj_internal_cli_settings_made)
     {
         (void)d_option_env_registry_remove(registry,
-                                           &d_internal_cli_settings_frame);
-        d_option_env_clear(&d_internal_cli_settings_frame);
+                                           &dj_internal_cli_settings_frame);
+        d_option_env_clear(&dj_internal_cli_settings_frame);
     }
 
     d_option_env_clear(d_option_env_registry_frame(registry));
-    d_internal_cli_settings_made         = false;
-    d_internal_cli_settings_say          =
+    dj_internal_cli_settings_made         = false;
+    dj_internal_cli_settings_say          =
         (int)D_CLI_PLUGIN_PRIVILEGED_DEFAULT;
-    d_internal_cli_settings_started      = false;
-    d_internal_cli_settings_count        = 0u;
-    d_internal_cli_settings_past         = 0u;
-    d_internal_cli_settings_refused_size = 0u;
+    dj_internal_cli_settings_started      = false;
+    dj_internal_cli_settings_count        = 0u;
+    dj_internal_cli_settings_past         = 0u;
+    dj_internal_cli_settings_refused_size = 0u;
 
     return;
 }

@@ -28,7 +28,7 @@
 * path:      /src/djinterp/tools/cli/c/cli_format.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.11.22
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../inc/djinterp/tools/cli/c/cli_format.h"  // corresponding header
 // std
@@ -80,11 +80,11 @@ d_cli_help_width(void)
              : columns;
 }
 
-// d_cli_internal_exit_meanings
+// dj_cli_internal_exit_meanings
 //   constant: what each exit status of a program the kit made means
 // (GRAMMAR.html, section 8), as its root's help says it and its description
 // gives it (cli_internal.h): in every build, the kit's layout or not.
-const char* const d_cli_internal_exit_meanings[D_CLI_INTERNAL_EXIT_MEANINGS] =
+const char* const dj_cli_internal_exit_meanings[D_CLI_INTERNAL_EXIT_MEANINGS] =
 {
     "if it did what was asked, and the answer, if one was asked, is yes",
     "if it did, and the answer is no",
@@ -1907,7 +1907,7 @@ d_cli_internal_exit_statuses(
            (index < count) );
          ++index)
     {
-        const char* const meaning = d_cli_internal_exit_meanings[index];
+        const char* const meaning = dj_cli_internal_exit_meanings[index];
 
         status = d_arg_buffer_printf(_out,
                                      "  %lu  ",
@@ -2148,12 +2148,12 @@ d_cli_internal_make_usage(
 }
 
 /*
-d_cli_formatter_steps
+dj_cli_formatter_steps
   make_help builds the whole page, so no other step is reached from it;
 make_usage is the usage line alone, which the parser's d_arg_format_usage
 gives whoever asks.
 */
-const struct dj_arg_formatter_vtable d_cli_formatter_steps =
+const struct dj_arg_formatter_vtable dj_cli_formatter_steps =
 {
     d_cli_internal_make_help,
     NULL,
@@ -2299,10 +2299,10 @@ d_cli_internal_parser_group(
            : status;
 }
 
-// d_cli_parser_steps
+// dj_cli_parser_steps
 //   constant: the parser's own steps, but for its group step, which says
 // `@FILE` after the options where response files are read.
-static const struct dj_arg_formatter_vtable d_cli_parser_steps =
+static const struct dj_arg_formatter_vtable dj_cli_parser_steps =
 {
     NULL,
     d_cli_internal_parser_group,
@@ -2339,7 +2339,7 @@ d_cli_internal_parser_layout(
     }
 
 #if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
-    _formatter->vtable = &d_cli_parser_steps;
+    _formatter->vtable = &dj_cli_parser_steps;
 #endif
 
     return;
@@ -2361,7 +2361,7 @@ d_cli_formatter_use(
     }
 
 #if (D_INTERNAL_CLI_FORMATTER == 1)
-    _formatter->vtable = &d_cli_formatter_steps;
+    _formatter->vtable = &dj_cli_formatter_steps;
 #endif
 
     return;

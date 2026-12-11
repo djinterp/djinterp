@@ -17,7 +17,7 @@
 * path:      /src/djinterp/tools/cli/c/cli_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 /*
@@ -63,7 +63,7 @@ TABLE OF CONTENTS
     1.  The parser's layout
          1.  d_cli_internal_parser_layout
     2.  The exit statuses
-         1.  D_CLI_INTERNAL_EXIT_MEANINGS, d_cli_internal_exit_meanings
+         1.  D_CLI_INTERNAL_EXIT_MEANINGS, dj_cli_internal_exit_meanings
 */
 
 #ifndef DJINTERP_TOOLS_CLI_C_CLI_INTERNAL_H
@@ -437,14 +437,14 @@ d_cli_internal_parser_layout(
 // 4.2    The exit statuses
 //------------------------------------------------------------------------------
 // 4.2.1
-// D_CLI_INTERNAL_EXIT_MEANINGS, d_cli_internal_exit_meanings
+// D_CLI_INTERNAL_EXIT_MEANINGS, dj_cli_internal_exit_meanings
 //   constant: what each exit status of a program the kit made means
 // (GRAMMAR.html, section 8), as the root's help says it and the description
 // gives it (cli_help.h): one for each of D_CLI_EXIT_OK, _NO and _TROUBLE.
 #define D_CLI_INTERNAL_EXIT_MEANINGS 3u
 
 extern const char* const
-    d_cli_internal_exit_meanings[D_CLI_INTERNAL_EXIT_MEANINGS];
+    dj_cli_internal_exit_meanings[D_CLI_INTERNAL_EXIT_MEANINGS];
 
 D_EXTERN_C_END
 

@@ -12,7 +12,7 @@
 * path:      /src/djinterp/tools/cli/c/cli_help.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../inc/djinterp/tools/cli/c/cli_help.h"  // corresponding header
 // std
@@ -28,7 +28,7 @@
 #include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // options
 #include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // dj_arg_parser
 #include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator.h"  // choices
-#include "./cli_internal.h"  // d_cli_internal_exit_meanings
+#include "./cli_internal.h"  // dj_cli_internal_exit_meanings
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64
 
@@ -1887,7 +1887,7 @@ d_internal_cli_help_settings(
     return;
 }
 
-// d_internal_cli_help_read
+// dj_internal_cli_help_read
 //   constant: the variables the kit reads besides the settings', each with
 // the system it is read on, NULL for every one, and what it does.
 static const struct
@@ -1895,7 +1895,7 @@ static const struct
     const char* name;
     const char* system;
     const char* summary;
-} d_internal_cli_help_read[] =
+} dj_internal_cli_help_read[] =
 {
     { "NO_COLOR", NULL,
       "set and not empty: no colour, unless --color=always asks for it" },
@@ -1934,22 +1934,22 @@ d_internal_cli_help_variables(
 
     // each variable the kit reads
     for (size_t i = 0u;
-         i < sizeof(d_internal_cli_help_read) /
-             sizeof(d_internal_cli_help_read[0]);
+         i < sizeof(dj_internal_cli_help_read) /
+             sizeof(dj_internal_cli_help_read[0]);
          ++i)
     {
         d_cli_json_object(_json);
         d_cli_json_member(_json,
                           "name");
         d_cli_json_string(_json,
-                          d_internal_cli_help_read[i].name);
+                          dj_internal_cli_help_read[i].name);
         d_internal_cli_help_text(_json,
                                  "system",
-                                 d_internal_cli_help_read[i].system);
+                                 dj_internal_cli_help_read[i].system);
         d_cli_json_member(_json,
                           "summary");
         d_cli_json_string(_json,
-                          d_internal_cli_help_read[i].summary);
+                          dj_internal_cli_help_read[i].summary);
         d_cli_json_end(_json);
     }
 
@@ -2008,7 +2008,7 @@ d_internal_cli_help_tail(
         d_cli_json_member(_json,
                           "meaning");
         d_cli_json_string(_json,
-                          d_cli_internal_exit_meanings[i]);
+                          dj_cli_internal_exit_meanings[i]);
         d_cli_json_end(_json);
     }
 

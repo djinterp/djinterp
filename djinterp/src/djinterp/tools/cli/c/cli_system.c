@@ -26,7 +26,7 @@
 * path:      /src/djinterp/tools/cli/c/cli_system.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "./cli_internal.h"  // corresponding header
 // std
@@ -560,11 +560,11 @@ d_cli_internal_console_write(
 
 #if (D_INTERNAL_CLI_CONSOLE_WIDE == 1)
 
-// d_cli_internal_held / d_cli_internal_held_size
+// dj_cli_internal_held / dj_cli_internal_held_size
 //   variables: the start of a UTF-8 sequence a write to each standard stream
 // ended in, held back until the write that finishes it.
-static unsigned char d_cli_internal_held[3][4];
-static size_t        d_cli_internal_held_size[3];
+static unsigned char dj_cli_internal_held[3][4];
+static size_t        dj_cli_internal_held_size[3];
 
 /**
  * @brief Finishes the sequence held back from a stream's last write with
@@ -589,8 +589,8 @@ d_cli_internal_console_finish(
     size_t*              _used
 )
 {
-    unsigned char* const held = d_cli_internal_held[_which];
-    size_t* const        size = &d_cli_internal_held_size[_which];
+    unsigned char* const held = dj_cli_internal_held[_which];
+    size_t* const        size = &dj_cli_internal_held_size[_which];
 
     *_used = 0u;
 
@@ -660,8 +660,8 @@ d_cli_internal_console_hold(
          (d_cli_internal_utf8_length(_bytes[end - 1u]) > (back + 1u)) )
     {
         --end;
-        d_cli_internal_held_size[_which] = _size - end;
-        memcpy(d_cli_internal_held[_which],
+        dj_cli_internal_held_size[_which] = _size - end;
+        memcpy(dj_cli_internal_held[_which],
                _bytes + end,
                _size - end);
 
@@ -1729,10 +1729,10 @@ d_cli_internal_mode_kind(
 //------------------------------------------------------------------------------
 #if defined(D_TESTING)
 #if (D_TESTING == 1)
-// d_internal_cli_system_pretend
+// dj_internal_cli_system_pretend
 //   variable, testing builds: the answer d_cli_internal_privileged gives
 // instead of the system's, or -1 for the system's.
-static int d_internal_cli_system_pretend = -1;
+static int dj_internal_cli_system_pretend = -1;
 
 /*
 d_cli_internal_privileged_pretend
@@ -1743,10 +1743,10 @@ d_cli_internal_privileged_pretend(
     int _answer
 )
 {
-    d_internal_cli_system_pretend = ( (_answer == 0) ||
-                                      (_answer == 1) )
-                                    ? _answer
-                                    : -1;
+    dj_internal_cli_system_pretend = ( (_answer == 0) ||
+                                       (_answer == 1) )
+                                     ? _answer
+                                     : -1;
 
     return;
 }
@@ -1760,7 +1760,7 @@ static
 int
 d_internal_cli_system_pretence(void)
 {
-    return d_internal_cli_system_pretend;
+    return dj_internal_cli_system_pretend;
 }
 
 #else

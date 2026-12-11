@@ -38,7 +38,7 @@
 * path:      /src/djinterp/tools/djinterp/djinterp_commands.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "./djinterp_commands.h"  // corresponding header
 // std
@@ -95,22 +95,22 @@
 // from the row.
 #define D_INTERNAL_DJINTERP_LAYERS 64u
 
-// d_internal_djinterp_reserved
+// dj_internal_djinterp_reserved
 //   constant: the names the program keeps for its own commands and the
 // kit's, and those of its manual's pages in sections 5 and 7, which a
 // djin's page, djinterp-NAME(1), would otherwise share: djinterp-settings(5),
 // djinterp-cli(7) and djinterp-language(7).
-static const char* const d_internal_djinterp_reserved[] =
+static const char* const dj_internal_djinterp_reserved[] =
 {
     "list", "describe", "get", "set", "help", "completion",
     "settings", "cli", "language", NULL
 };
 
-// d_internal_djinterp_room, d_internal_djinterp_set
+// dj_internal_djinterp_room, dj_internal_djinterp_set
 //   variables: the program's djins: the room and the set over it.
 static const struct dj_djin*
-    d_internal_djinterp_room[D_INTERNAL_DJINTERP_DJINS];
-static struct dj_djin_set d_internal_djinterp_set;
+    dj_internal_djinterp_room[D_INTERNAL_DJINTERP_DJINS];
+static struct dj_djin_set dj_internal_djinterp_set;
 
 /**
  * @brief Writes text to the program's output, whole, or says that it could not,
@@ -176,7 +176,7 @@ d_internal_djinterp_work_list(
     (void)_context;
 
     // the list, one djin a line; a refused write is said
-    if (d_djin_write_list(&d_internal_djinterp_set,
+    if (d_djin_write_list(&dj_internal_djinterp_set,
                           out) != 0)
     {
         return d_cli_output_error(_program,
@@ -422,7 +422,7 @@ d_internal_djinterp_work_describe(
     }
 
     const struct dj_djin* const       djin  =
-        d_djin_set_find(&d_internal_djinterp_set,
+        d_djin_set_find(&dj_internal_djinterp_set,
                         name->data,
                         name->length);
     const struct dj_option_env* const frame = (djin == NULL)
@@ -1717,10 +1717,10 @@ d_internal_djinterp_drops(
                                         true) < _count) );
 }
 
-// d_internal_djinterp_raw_row
+// dj_internal_djinterp_raw_row
 //   constant: the one row of the frame a value written unchecked is quoted
 // through, so that it is quoted exactly as the option core quotes a text.
-static const struct dj_option_env_var d_internal_djinterp_raw_row =
+static const struct dj_option_env_var dj_internal_djinterp_raw_row =
     D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_TEXT,
                      "value",
                      NULL,
@@ -1767,7 +1767,7 @@ d_internal_djinterp_quoted(
 
     made = (made.is_ok)
            ? d_option_env_declare(&env,
-                                  &d_internal_djinterp_raw_row)
+                                  &dj_internal_djinterp_raw_row)
            : made;
 
     size_t size = 0u;
@@ -2601,7 +2601,7 @@ d_internal_djinterp_help_json(
 )
 {
     struct dj_option_env_registry* const registry = d_option_env_registry();
-    const struct dj_djin_set* const      set      = &d_internal_djinterp_set;
+    const struct dj_djin_set* const      set      = &dj_internal_djinterp_set;
 
     (void)_context;
     (void)_program;
@@ -2688,10 +2688,10 @@ d_internal_djinterp_help_json(
     d_cli_json_array(_json);
 
     // each name the program keeps
-    for (size_t i = 0u; d_internal_djinterp_reserved[i] != NULL; ++i)
+    for (size_t i = 0u; dj_internal_djinterp_reserved[i] != NULL; ++i)
     {
         d_cli_json_string(_json,
-                          d_internal_djinterp_reserved[i]);
+                          dj_internal_djinterp_reserved[i]);
     }
 
     d_cli_json_end(_json);
@@ -2720,11 +2720,11 @@ d_djinterp_program_make(
         return false;
     }
 
-    (void)d_djin_set_init(&d_internal_djinterp_set,
-                          d_internal_djinterp_room,
+    (void)d_djin_set_init(&dj_internal_djinterp_set,
+                          dj_internal_djinterp_room,
                           D_INTERNAL_DJINTERP_DJINS,
                           d_option_env_registry(),
-                          d_internal_djinterp_reserved);
+                          dj_internal_djinterp_reserved);
     d_cli_program_set_help_json(_program,
                                 d_internal_djinterp_help_json,
                                 NULL);
