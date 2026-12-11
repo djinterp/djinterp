@@ -1054,7 +1054,8 @@ d_internal_desc_tie_rule(
  *
  * @param[in,out] _session   the session: its ties.
  * @param[in,out] _readings  the group's readings; each one's rank is set.
- * @param[in]     _count     how many.
+ * @param[in]     _count     how many, D_CFG_DESC_READINGS at most: a group
+ *                           larger is not ranked.
  * @return the rule that left one reading first, 0 if none did.
  */
 static unsigned
@@ -1070,6 +1071,12 @@ d_internal_desc_tie_group(
     size_t    i = 0u;
     unsigned  rank   = 0;
     unsigned  parted = 0;
+
+    // a group larger than a report holds: not ranked
+    if (_count > D_CFG_DESC_READINGS)
+    {
+        return 0;
+    }
 
     for (i = 0; i < _count; ++i)
     {

@@ -2394,7 +2394,8 @@ d_internal_desc_elicit_fill(
  *                           D_INTERNAL_DESC_ELICIT_FORMS.
  * @param[out]    _out       where to write.
  * @param[in]     _capacity  _out's size in bytes.
- * @return 0, or -1 for a sentence that names what the form does not know.
+ * @return 0, or -1 for a sentence that names what the form does not know,
+ *         or for neither a choice nor a preposition.
  */
 static
 int
@@ -2420,6 +2421,12 @@ d_internal_desc_elicit_sentence(
                                            &fill,
                                            _out,
                                            _capacity);
+    }
+
+    // neither a choice nor a preposition: nothing to say
+    if (_prep == NULL)
+    {
+        return -1;
     }
 
     ph = d_internal_desc_elicit_named(_form,
