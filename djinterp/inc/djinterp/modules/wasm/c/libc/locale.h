@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][wasm]                                                    locale.h
+* djinterp [wasm]                                                       locale.h
 *
 * The C locale, and only it: localeconv's decimal point is always '.'.
 *

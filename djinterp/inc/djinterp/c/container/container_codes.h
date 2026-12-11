@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                      container_codes.h
+* djinterp [container]                                         container_codes.h
 *
 *   The C containers' outcome: every container function that can fail returns
 * a dj_container_status_t, a signed code.

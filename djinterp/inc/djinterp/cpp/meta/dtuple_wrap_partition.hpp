@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][meta]                                 dtuple_wrap_partition.hpp
+* djinterp [meta]                                      dtuple_wrap_partition.hpp
 *
 *   RECONSTRUCTION NOTICE
 *   =====================

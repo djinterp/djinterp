@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                            tuple.cpp
+* djinterp [container]                                                 tuple.cpp
 *
 *
 * path:      /src/djinterp/cpp/container/tuple.cpp

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                  tls_tests.h
+* djinterp [net]                                                     tls_tests.h
 *
 * Tests of the TLS kernel's contexts and sessions, and of a
 * session as a net.h connection.

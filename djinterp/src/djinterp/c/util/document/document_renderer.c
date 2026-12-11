@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                      document_renderer.c
+* djinterp [utility]                                         document_renderer.c
 *
 * The renderer protocol's calls, with the C++'s defaults for empty slots, and
 * the plain-text renderer, which follows DPlainDocumentRenderer step for step.

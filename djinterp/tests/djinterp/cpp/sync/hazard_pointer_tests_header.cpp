@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][sync]                           hazard_pointer_tests_header.cpp
+* djinterp [sync]                                hazard_pointer_tests_header.cpp
 *
 *
 * path:      /tests/djinterp/cpp/sync/hazard_pointer_tests_header.cpp

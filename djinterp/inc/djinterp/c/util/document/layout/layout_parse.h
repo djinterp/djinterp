@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                           layout_parse.h
+* djinterp [utility]                                              layout_parse.h
 *
 * The textual surface: a block-form language parsed into a layout tree. A
 * construct is a keyword, an optional quoted argument, optional key="value"

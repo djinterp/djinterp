@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                       ftps.h
+* djinterp [net]                                                          ftps.h
 *
 * FTPS (RFC 4217): the FTP client, secured with TLS.
 *   An FTPS client is an FTP client (net/ftp/ftp_client.h) and the security

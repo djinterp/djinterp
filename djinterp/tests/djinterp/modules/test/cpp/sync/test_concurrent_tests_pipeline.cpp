@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.sync]                   test_concurrent_tests_pipeline.cpp
+* djinterp [test.sync]                        test_concurrent_tests_pipeline.cpp
 *
 *   Section TU: DPipelineRunner - phase registration and barrier-separated
 * phase execution.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                           memento_tests_factories.cpp
+* djinterp [paradigm]                                memento_tests_factories.cpp
 *
 *   The convenience factories (section 8, C++14+): make_memento,
 * restore_memento, make_caretaker, and make_undo_redo. Every predicate body is

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                      test_options_tests_route_resolve.cpp
+* djinterp [test]                           test_options_tests_route_resolve.cpp
 *
 *   Sections A.IV / A.V / B.V - DTestRoute + make_route, apply_tribool_helper,
 * and resolve.  A default route matches everything and overrides nothing;

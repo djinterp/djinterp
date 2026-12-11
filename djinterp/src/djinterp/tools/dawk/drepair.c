@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                  drepair.c
+* djinterp [tools]                                                     drepair.c
 *
 * Implements drepair.h: notes the repair a rule states for a finding, and
 * makes a file's noted repairs once its pass is over.

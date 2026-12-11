@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                   dmatch.c
+* djinterp [tools]                                                      dmatch.c
 *
 * Selector matching:
 *   Right-to-left evaluation of a complex selector.  The descendant and

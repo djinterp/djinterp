@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                      container_copy_merge_traits.hpp
+* djinterp [container]                           container_copy_merge_traits.hpp
 *
 *   COPY and MERGE - two of the operations FOUNDED on comparison (the spec,
 * Operations founded on comparison), the siblings of the conversion already in

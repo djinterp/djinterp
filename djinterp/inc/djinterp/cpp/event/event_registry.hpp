@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][event]                                       event_registry.hpp
+* djinterp [event]                                            event_registry.hpp
 *
 *   The registry: the event system's typed subscription layer, the
 * realization of the registry rho and of the dispatch and run folds. It

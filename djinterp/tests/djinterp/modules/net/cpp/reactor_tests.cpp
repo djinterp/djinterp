@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][net]                                          reactor_tests.cpp
+* djinterp [net]                                               reactor_tests.cpp
 *
 * Tests of net/reactor.hpp.
 *   The reactor dispatches over a pipe; then a DEventServer echoes on a

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                          extractor_tests_parity.cpp
+* djinterp [functional]                               extractor_tests_parity.cpp
 *
 * Parity tests: the C++ face against the C kernel.
 *   test_parity_c_kernel - c/functional/extractor.h's projections against

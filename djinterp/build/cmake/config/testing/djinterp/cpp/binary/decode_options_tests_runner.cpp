@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][binary]                         decode_options_tests_runner.cpp
+* djinterp [binary]                              decode_options_tests_runner.cpp
 *
 * The runner for decode_options.hpp's suite.
 *   Defining DTEST_SPEC_MODE selects the suite header's spec-provider face (its

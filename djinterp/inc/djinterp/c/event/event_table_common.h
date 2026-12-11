@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][event]                                       event_table_common.h
+* djinterp [event]                                          event_table_common.h
 *
 *   The erased store - the shared C core (tier 0): type-erased handler storage:
 * the realization of erasure. The table maps each key kappa(e) to an

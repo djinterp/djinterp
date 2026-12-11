@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                             selftest.cpp
+* djinterp [tools]                                                  selftest.cpp
 *
 * A header's self-test.
 *   A narrow sheet's is assertions alone, each a typedef of an array whose

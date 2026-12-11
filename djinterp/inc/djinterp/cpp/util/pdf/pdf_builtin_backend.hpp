@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                pdf_builtin_backend.hpp
+* djinterp [utility]                                     pdf_builtin_backend.hpp
 *
 * The built-in PDF backend: DBuiltinPdfBackend, which writes a PDF with no
 * third-party library.

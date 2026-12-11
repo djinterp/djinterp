@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                        cfg_test_options.h
+* djinterp [test]                                             cfg_test_options.h
 *
 * Build-time defaults for how DTest packs its report.
 *   Whether the report file is written as it is, compressed or put in a

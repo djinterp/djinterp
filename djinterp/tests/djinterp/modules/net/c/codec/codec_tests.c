@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                codec_tests.c
+* djinterp [net]                                                   codec_tests.c
 *
 * The section of net's codec suite, in DTest's C face: every test, in the
 * order run, each a test of its own in module codec.

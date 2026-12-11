@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][text]                                 test_document_harness.cpp
+* djinterp [text]                                      test_document_harness.cpp
 *
 *
 * path:      /tests/djinterp/cpp/text/test_document_harness.cpp

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                test_dzip.c
+* djinterp [tools]                                                   test_dzip.c
 *
 * Exercises `dzip.h`.
 *   The archive below was written by Python's zipfile over zlib, so reading it

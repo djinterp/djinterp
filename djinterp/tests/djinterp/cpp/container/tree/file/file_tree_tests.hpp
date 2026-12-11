@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                  file_tree_tests.hpp
+* djinterp [container]                                       file_tree_tests.hpp
 *
 *   Declarations, fixtures, the per-suite assertion macro and the spec for the
 * container/tree/file/ unit tests, the tree floor's file half: the core

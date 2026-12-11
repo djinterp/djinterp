@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                          test_printer.hpp
+* djinterp [test]                                               test_printer.hpp
 *
 * DTestPrinter, the test framework's printer, backed by templates.
 *   It walks a test tree depth first and renders each node through

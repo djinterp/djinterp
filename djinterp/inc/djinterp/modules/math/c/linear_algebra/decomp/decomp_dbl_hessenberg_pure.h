@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                decomp_dbl_hessenberg_pure.h
+* djinterp [math]                                   decomp_dbl_hessenberg_pure.h
 *
 * One part of decomp.h (S436): the double family's balancing and
 * Hessenberg form in pure arithmetic, the general eigensolver's first

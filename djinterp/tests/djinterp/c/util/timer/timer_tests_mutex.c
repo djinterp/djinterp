@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                      timer_tests_mutex.c
+* djinterp [utility]                                         timer_tests_mutex.c
 *
 * The timer suite, block "mutex": timer_mutex.h's guarded timers, each test
 * once per width, alone and under eight threads.

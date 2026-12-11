@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                         adapter_tests_class_iface.cpp
+* djinterp [paradigm]                              adapter_tests_class_iface.cpp
 *
 *   The inheritance-based adapters and the forwarding policies: class_adapter
 * (section 5, public-Target / private-Adaptee MI with a protected

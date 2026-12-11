@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][option]                        option_override_tests_engine.cpp
+* djinterp [option]                             option_override_tests_engine.cpp
 *
 *   Section IV of the option_override.hpp suite: the option_set_override engine
 * (and its internal tuple_to_option_set lift).

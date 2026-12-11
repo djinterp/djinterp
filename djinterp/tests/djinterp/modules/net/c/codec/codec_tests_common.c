@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                         codec_tests_common.c
+* djinterp [net]                                            codec_tests_common.c
 *
 * Tests of codec_common.h: each of the codec's errors mapped
 * onto net.h's dj_net_error.

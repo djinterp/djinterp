@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                              color.hpp
+* djinterp [utility]                                                   color.hpp
 *
 * The color module's umbrella: one include for all of it.
 *   It brings every model (DRgb and DRgba, DCmyk, DHsv, DHsl, DYcbcr, DCieXyz

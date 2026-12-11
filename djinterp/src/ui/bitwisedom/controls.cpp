@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                             controls.cpp
+* djinterp [tools]                                                  controls.cpp
 *
 * The controls the interface has no uxoxo element for: the "+" that adds,
 * with a faded "Add new..." beside it; the add control - "+ Add" and the

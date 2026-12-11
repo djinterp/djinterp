@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                lmtp_client.c
+* djinterp [net]                                                   lmtp_client.c
 *
 * Implementation of the LMTP client declared in lmtp_client.h: LMTP's
 * defaults, and the kernel's client held to LMTP's dialect. The protocol

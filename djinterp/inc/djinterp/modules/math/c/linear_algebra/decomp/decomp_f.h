@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                  decomp_f.h
+* djinterp [math]                                                     decomp_f.h
 *
 * One part of decomp.h (S436): the float family's LU, QR, SVD, symmetric
 * eigensolver and Cholesky.

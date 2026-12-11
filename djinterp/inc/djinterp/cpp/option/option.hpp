@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][option]                                              option.hpp
+* djinterp [option]                                                   option.hpp
 *
 *   The core DOption<> type, its detection trait, and the C++20 concept
 * analogs: everything that speaks about a single DOption<>, in one header.

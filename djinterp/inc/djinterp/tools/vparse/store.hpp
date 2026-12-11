@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                store.hpp
+* djinterp [tools]                                                     store.hpp
 *
 * Saving runs to files, and loading them back.
 *   Each run is saved to its own folder inside a session folder:

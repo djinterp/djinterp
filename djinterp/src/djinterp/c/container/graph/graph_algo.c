@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                           graph_algo.c
+* djinterp [container]                                              graph_algo.c
 *
 *   The orders, cycles and components of graph_algo.h. The topological order
 * is Kahn's algorithm over the graph's own in-edge counts; the strong

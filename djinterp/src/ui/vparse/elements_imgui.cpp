@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                       elements_imgui.cpp
+* djinterp [tools]                                            elements_imgui.cpp
 *
 * The workbench's elements on Dear ImGui: their renderers, and the theme.
 *   Listings are green-bar tables - bands of three rows, as on fanfold

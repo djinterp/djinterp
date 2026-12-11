@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                   compress_options.hpp
+* djinterp [utility]                                        compress_options.hpp
 *
 * Codec tuning knobs for the C++ facade - re-based onto the shared kernel.
 *

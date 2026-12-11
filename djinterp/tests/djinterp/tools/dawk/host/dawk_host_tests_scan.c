@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                     dawk_host_tests_scan.c
+* djinterp [tools]                                        dawk_host_tests_scan.c
 *
 * The dawk host suite's block-end scanner: blocks it closes, text that ends
 * before them, errors more text cannot mend, what each reports to parse's

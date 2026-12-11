@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                         selection_sort_tests_apply.cpp
+* djinterp [utility]                              selection_sort_tests_apply.cpp
 *
 *
 * path:      /tests/djinterp/cpp/util/sort/selection_sort_tests_apply.cpp

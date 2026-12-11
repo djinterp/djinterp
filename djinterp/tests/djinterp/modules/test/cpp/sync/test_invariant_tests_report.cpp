@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.sync]                      test_invariant_tests_report.cpp
+* djinterp [test.sync]                           test_invariant_tests_report.cpp
 *
 *   Section TU: DInvariantViolation and DInvariantReport - the plain
 * aggregates the monitoring machinery fills in.  Single-threaded throughout.

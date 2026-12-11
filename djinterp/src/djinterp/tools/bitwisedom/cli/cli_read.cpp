@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                             cli_read.cpp
+* djinterp [tools]                                                  cli_read.cpp
 *
 * The commands that read a sheet: gen, check, show, decode, eval, convert and
 * examples.

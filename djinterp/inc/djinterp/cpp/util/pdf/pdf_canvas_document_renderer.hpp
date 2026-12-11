@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                       pdf_canvas_document_renderer.hpp
+* djinterp [utility]                            pdf_canvas_document_renderer.hpp
 *
 * The second PDF realisation of DDocumentRenderer - the one backed by DPdfCanvas
 * rather than DPdfTemplate.

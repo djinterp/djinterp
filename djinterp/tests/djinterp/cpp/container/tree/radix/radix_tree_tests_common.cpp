@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                          radix_tree_tests_common.cpp
+* djinterp [container]                               radix_tree_tests_common.cpp
 *
 *   radix_tree_common.hpp: the key traits and the node probes.
 *

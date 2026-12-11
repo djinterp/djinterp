@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                               compress.h
+* djinterp [utility]                                                  compress.h
 *
 * The C face of the compression kernel: tier 1a.
 *   Ergonomics only. Every line here expands to a call into compress_common.h;

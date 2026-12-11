@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                          array_tests.h
+* djinterp [container]                                             array_tests.h
 *
 * Unit tests for `array.h` module.
 * For the file itself, go to `\inc\container\array\array.h`.

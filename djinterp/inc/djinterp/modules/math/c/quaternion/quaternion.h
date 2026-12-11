@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                quaternion.h
+* djinterp [math]                                                   quaternion.h
 *
 * Quaternions: the C core of math/quaternion.hpp and
 * math/linear_algebra/quaternion.hpp, and of the language's quaternions,

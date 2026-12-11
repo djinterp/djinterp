@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                           mediator_tests_dispatch.cpp
+* djinterp [paradigm]                                mediator_tests_dispatch.cpp
 *
 *   The stateless dispatch policies (section 8).  Each is a struct with a
 * single static dispatch() over a handler range and an event.  The three

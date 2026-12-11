@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                      table_tests_builder_options.cpp
+* djinterp [container]                           table_tests_builder_options.cpp
 *
 * table_builder.hpp with table_options.hpp: options riding on a builder.
 *

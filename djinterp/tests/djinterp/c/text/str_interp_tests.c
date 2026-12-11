@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                          str_interp_tests.c
+* djinterp [text]                                             str_interp_tests.c
 *
 *
 * path:      /tests/djinterp/c/text/str_interp_tests.c

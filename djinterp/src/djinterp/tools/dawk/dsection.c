@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                 dsection.c
+* djinterp [tools]                                                    dsection.c
 *
 * Section-delimiter extension:
 *   A delimiter is a line comment's opening - `//`, or `#` in a CMake file -

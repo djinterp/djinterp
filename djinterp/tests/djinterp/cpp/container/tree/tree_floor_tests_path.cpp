@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                            tree_floor_tests_path.cpp
+* djinterp [container]                                 tree_floor_tests_path.cpp
 *
 *   tree_path.hpp: the path helper over a node arena whose payloads are
 * names: root/{src/{main, util}, docs}.

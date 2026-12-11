@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                    test_handler_tests.hpp
+* djinterp [test]                                         test_handler_tests.hpp
 *
 *   Declarations for the unit-test suite covering test_handler.hpp - the DTest
 * session root that composes a typed DEventDispatcher with per-session counters

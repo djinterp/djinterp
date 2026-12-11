@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                 test_dfs.c
+* djinterp [tools]                                                    test_dfs.c
 *
 * Exercises `dfs.h`, and the walk over a tree that is built on it.
 *   Run from the repository's root, over the small tree kept beside this file

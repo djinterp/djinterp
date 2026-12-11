@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.compress]                                test_compress.hpp
+* djinterp [test.compress]                                     test_compress.hpp
 *
 * Checks of compressed output, for any suite.
 *   A shared testing module for compression: not the unit tests of any one

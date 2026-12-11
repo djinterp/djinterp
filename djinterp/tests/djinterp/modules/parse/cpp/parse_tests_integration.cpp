@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][parse]                              parse_tests_integration.cpp
+* djinterp [parse]                                   parse_tests_integration.cpp
 *
 *
 * path:      /tests/djinterp/modules/parse/cpp/parse_tests_integration.cpp

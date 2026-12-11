@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][memory]                                               arena.hpp
+* djinterp [memory]                                                    arena.hpp
 *
 * The C++ face of the monotonic bump arena (c/memory/arena.h). DArena derives
 * from struct dj_arena and adds no data member, so it is one: it may be passed

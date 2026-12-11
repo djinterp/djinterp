@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][wasm]                                                  cfg_wasm.h
+* djinterp [wasm]                                                     cfg_wasm.h
 *
 *   Build-time configuration for the wasm module (modules/wasm/c) and the
 * small C library in modules/wasm/c/libc: what a WebAssembly build of djinterp

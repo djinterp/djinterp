@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][meta]                          math_vocabulary_tests_values.cpp
+* djinterp [meta]                               math_vocabulary_tests_values.cpp
 *
 *   Section I of math_vocabulary_tests.hpp: each enum's unknown member and
 * underlying type, the order strength's ladder, the sentinels and the

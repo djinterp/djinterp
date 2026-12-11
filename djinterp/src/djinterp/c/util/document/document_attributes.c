@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                    document_attributes.c
+* djinterp [utility]                                       document_attributes.c
 *
 * The document hint bag: a list of owned key and value strings, in the order
 * their keys were first set, searched from the front.

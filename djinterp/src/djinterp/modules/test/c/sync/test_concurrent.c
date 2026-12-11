@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test.sync]                                      test_concurrent.c
+* djinterp [test.sync]                                         test_concurrent.c
 *
 * The concurrent runs of test_concurrent.h.
 *   Every run, pipeline or not, goes through one engine. It makes a block

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]        ordered_container_traits_tests_order_axis.cpp
+* djinterp [container]             ordered_container_traits_tests_order_axis.cpp
 *
 *
 * path:      /tests/djinterp/cpp/container/traits/ordered_container_traits_tests_order_axis.cpp

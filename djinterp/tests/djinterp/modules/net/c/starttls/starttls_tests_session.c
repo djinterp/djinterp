@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                     starttls_tests_session.c
+* djinterp [net]                                        starttls_tests_session.c
 *
 * Tests of a STARTTLS session before any upgrade: its defaults,
 * its initialization, lifecycle and queries, the names of its values, and

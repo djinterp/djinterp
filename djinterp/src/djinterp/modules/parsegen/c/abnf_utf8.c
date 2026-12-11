@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parsegen]                                             abnf_utf8.c
+* djinterp [parsegen]                                                abnf_utf8.c
 *
 *   Code points compiled to UTF-8. A range of code points becomes an
 * unordered choice of sequences of byte classes, one sequence for each piece

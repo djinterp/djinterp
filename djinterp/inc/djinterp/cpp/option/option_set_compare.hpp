@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][option]                                  option_set_compare.hpp
+* djinterp [option]                                       option_set_compare.hpp
 *
 *   Compile-time comparison traits for DOptionSet<>: three kinds of
 * congruity, from weakest to strongest, and a value-equality trait with

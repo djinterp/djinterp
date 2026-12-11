@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                       linux_capabilities.c
+* djinterp [tools]                                          linux_capabilities.c
 *
 * The capabilities example against linux/capability.h: each
 * capability's bit and number, compared with the platform's own at

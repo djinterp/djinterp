@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                           test_object.hpp
+* djinterp [test]                                                test_object.hpp
 *
 * The test object: one test element, as a single flat struct.
 *   A DTestObject holds one element's own state: its type id, its status, the

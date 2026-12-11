@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                          text_placeholder.h
+* djinterp [text]                                             text_placeholder.h
 *
 * Text with `{key}` placeholders, each replaced by what a caller's lookup
 * gives for its key.

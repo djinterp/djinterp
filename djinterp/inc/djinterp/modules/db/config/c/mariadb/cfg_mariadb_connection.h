@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][db]                                      cfg_mariadb_connection.h
+* djinterp [db]                                         cfg_mariadb_connection.h
 *
 * Build-time configuration for modules/db/c/mariadb/mariadb_connection.h: what a
 * connection d_mariadb_connect makes is set up with before it is handed back.

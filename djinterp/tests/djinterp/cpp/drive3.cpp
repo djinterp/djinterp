@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp]                                                      drive3.cpp
+* djinterp [core]                                                     drive3.cpp
 *
 *
 * path:      /tests/djinterp/cpp/drive3.cpp

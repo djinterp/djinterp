@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                               table_tests_layout.cpp
+* djinterp [container]                                    table_tests_layout.cpp
 *
 * table_layout.hpp: regions, their relations, layouts as covers, splits,
 * detection, and the runtime layout.

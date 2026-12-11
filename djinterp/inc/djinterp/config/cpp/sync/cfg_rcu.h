@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][sync]                                                 cfg_rcu.h
+* djinterp [sync]                                                      cfg_rcu.h
 *
 * Build-time configuration for cpp/sync/rcu.hpp: how many reader slots a
 * registry starts with.

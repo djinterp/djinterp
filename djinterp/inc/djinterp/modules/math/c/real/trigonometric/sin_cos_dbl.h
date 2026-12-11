@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                               sin_cos_dbl.h
+* djinterp [math]                                                  sin_cos_dbl.h
 *
 * One part of circular.h (S436): the double sine and cosine, correctly
 * rounded: the first phase in pairs of doubles, the last in fixed point,

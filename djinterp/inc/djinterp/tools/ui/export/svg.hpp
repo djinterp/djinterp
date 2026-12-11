@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                  svg.hpp
+* djinterp [tools]                                                       svg.hpp
 *
 * SVG export.
 *   Writes a DDrawList as a standalone SVG document - rectangles, then faces,

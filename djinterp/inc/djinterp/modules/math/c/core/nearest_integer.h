@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                           nearest_integer.h
+* djinterp [math]                                              nearest_integer.h
 *
 * Nearest integers: the C core's floor, ceil, trunc and round, for
 * float, double and long double.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][functional]                                           extractor.c
+* djinterp [functional]                                              extractor.c
 *
 * TBA
 *

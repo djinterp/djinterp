@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                   graph_traverse.hpp
+* djinterp [container]                                        graph_traverse.hpp
 *
 *   Searches over a DGraph (graph.hpp): breadth-first and depth-first, from
 * one vertex or over the whole graph, each telling a visitor what it meets,

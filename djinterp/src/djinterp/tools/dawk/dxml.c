@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                     dxml.c
+* djinterp [tools]                                                        dxml.c
 *
 * Definitions for the declarations in dxml.h.
 *   A tag is found by its `<` and ended by the first `>` outside a quoted

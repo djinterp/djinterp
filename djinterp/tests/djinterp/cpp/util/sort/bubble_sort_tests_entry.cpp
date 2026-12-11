@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                            bubble_sort_tests_entry.cpp
+* djinterp [utility]                                 bubble_sort_tests_entry.cpp
 *
 *
 * path:      /tests/djinterp/cpp/util/sort/bubble_sort_tests_entry.cpp

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][db]                                                      db_log.c
+* djinterp [db]                                                         db_log.c
 *
 * db's two tables of codes, defined, the kinds' with OpenTelemetry's names
 * for its facts, and their registration; what a record of a vendor's failure

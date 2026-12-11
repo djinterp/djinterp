@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                         lmtp_tests_support.c
+* djinterp [net]                                            lmtp_tests_support.c
 *
 * What net's LMTP tests share: a peer that says its script at once, a
 * client opened as far as LHLO, the test server's handler, and the

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                 grid.cpp
+* djinterp [tools]                                                      grid.cpp
 *
 * The bit grid: one row per symbol, one column per bit.
 *   The grid scrolls both ways inside its own child window, with the column

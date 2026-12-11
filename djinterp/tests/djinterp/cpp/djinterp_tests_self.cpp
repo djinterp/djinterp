@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp]                                         djinterp_tests_self.cpp
+* djinterp [core]                                        djinterp_tests_self.cpp
 *
 *
 * path:      /tests/djinterp/cpp/djinterp_tests_self.cpp

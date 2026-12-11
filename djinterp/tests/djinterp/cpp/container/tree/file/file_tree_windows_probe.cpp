@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                          file_tree_windows_probe.cpp
+* djinterp [container]                               file_tree_windows_probe.cpp
 *
 *   Not a test section: the unit the file tree leaf compiles with a MinGW-w64
 * cross-compiler, where one is installed, so that the Windows scanner's and

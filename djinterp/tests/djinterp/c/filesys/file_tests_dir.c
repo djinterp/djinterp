@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][filesys]                                         file_tests_dir.c
+* djinterp [filesys]                                            file_tests_dir.c
 *
 *   X. Directories (file_dir) - creation, removal, traversal, and the working
 * directory. Several configured behaviours are pinned here deliberately:

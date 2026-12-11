@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][filesys]                                   file_tests_error.cpp
+* djinterp [filesys]                                        file_tests_error.cpp
 *
 *   I. Error (file_common.hpp) - the errno carrier every operation in the
 * layer reports through. Small surface, entirely pure, so every case here is

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                                         dstdlib.c
+* djinterp [core]                                                      dstdlib.c
 *
 * Definitions for the declarations in `dstdlib.h`.
 *   Under the Microsoft runtime (cl and clang-cl), which refuses getenv under

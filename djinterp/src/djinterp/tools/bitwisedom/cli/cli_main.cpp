@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                             cli_main.cpp
+* djinterp [tools]                                                  cli_main.cpp
 *
 * bitwisedom's command line, and bitwisedom-gen's.
 *   `bitwisedom` is a program of commands, made with djinterp's kit: the

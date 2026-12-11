@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                          smtp_tests_client.c
+* djinterp [net]                                             smtp_tests_client.c
 *
 * djinterp SMTP kernel tests - client sessions.
 *   Tests of smtp_client.c over net_tests_peer.h's scripted peer,

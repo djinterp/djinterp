@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                    matrix.h
+* djinterp [math]                                                       matrix.h
 *
 * Fixed-size matrices: the C core of math/linear_algebra/matrix.hpp, for
 * float, double and long double.

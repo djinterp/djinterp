@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][log]                                             compress_codes.h
+* djinterp [log]                                                compress_codes.h
 *
 *   The log's table for compress, the module "compress" (the log's decision
 * 87). The rows are c/util/compress's own, beside its status

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                      document_template.c
+* djinterp [utility]                                         document_template.c
 *
 * Skeletons built and rendered, as DDocumentTemplate's are: the same calls,
 * hints and bindings, element for element.

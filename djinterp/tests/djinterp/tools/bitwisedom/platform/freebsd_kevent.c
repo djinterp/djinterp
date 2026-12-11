@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                           freebsd_kevent.c
+* djinterp [tools]                                              freebsd_kevent.c
 *
 * The kevent example against sys/event.h: the filters, as the
 * negative numbers they are, and the flags, compared with the

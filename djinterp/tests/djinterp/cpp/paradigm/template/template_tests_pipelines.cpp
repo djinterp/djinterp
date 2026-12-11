@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                          template_tests_pipelines.cpp
+* djinterp [paradigm]                               template_tests_pipelines.cpp
 *
 *   Section III: stage pipelines.  Two conventions for building a transformation
 * out of smaller pieces, and the difference between them is the whole point:

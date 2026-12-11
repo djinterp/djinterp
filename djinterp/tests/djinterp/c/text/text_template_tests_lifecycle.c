@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                             text_template_tests_lifecycle.c
+* djinterp [text]                                text_template_tests_lifecycle.c
 *
 *
 * path:      /tests/djinterp/c/text/text_template_tests_lifecycle.c

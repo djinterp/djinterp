@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][dynload]                                  dynload_tests_support.c
+* djinterp [dynload]                                     dynload_tests_support.c
 *
 *   The suite's fixtures: its private directory, placing and signing the
 * fixture's variants there, loaders over it, and reading what the process

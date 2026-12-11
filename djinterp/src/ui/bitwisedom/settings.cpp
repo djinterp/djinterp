@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                             settings.cpp
+* djinterp [tools]                                                  settings.cpp
 *
 * The settings registries, and settings files.
 *   A sheet's settings are the model's, each given a write that takes a

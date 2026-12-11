@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                dgit_text.h
+* djinterp [tools]                                                   dgit_text.h
 *
 * Git's text files, read without loss.
 *   Three kinds of file, each read as git reads it: the ignore files -

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                        dd.h
+* djinterp [math]                                                           dd.h
 *
 * Pairs of doubles: a value held as high + low, unevaluated, |low| at
 * most half an ulp of high: some 106 significant bits, twice double's,

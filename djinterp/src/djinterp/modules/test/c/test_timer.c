@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                                test_timer.c
+* djinterp [test]                                                   test_timer.c
 *
 * DTest's timer: timer.h's nanosecond timer functions, forwarded to the timer
 * it wraps, with DTest's signed amounts and its report in milliseconds.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                               dninja_doc.c
+* djinterp [tools]                                                  dninja_doc.c
 *
 * Definitions for the declarations in dninja_doc.h.
 *   Every change is a candidate first: the new text, read into records of

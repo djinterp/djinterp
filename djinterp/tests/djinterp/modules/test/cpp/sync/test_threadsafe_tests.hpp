@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.sync]                            test_threadsafe_tests.hpp
+* djinterp [test.sync]                                 test_threadsafe_tests.hpp
 *
 *   DTest suite header for
 *   inc/djinterp/modules/test/cpp/sync/test_threadsafe.hpp - the

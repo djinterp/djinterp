@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                             markdown_document_renderer.c
+* djinterp [utility]                                markdown_document_renderer.c
 *
 * The Markdown renderer, which follows DMarkdownDocumentRenderer step for
 * step: the same separators, escapes and emphasis runs, in the same order.

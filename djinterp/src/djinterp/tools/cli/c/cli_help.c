@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                 cli_help.c
+* djinterp [tools]                                                    cli_help.c
 *
 * A program's description as JSON, declared in cli_help.h: the writer, then
 * the description, from the program's parser and its registry.

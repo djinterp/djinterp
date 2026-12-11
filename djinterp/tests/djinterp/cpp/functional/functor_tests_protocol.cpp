@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                          functor_tests_protocol.cpp
+* djinterp [functional]                               functor_tests_protocol.cpp
 *
 *
 * path:      /tests/djinterp/cpp/functional/functor_tests_protocol.cpp

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                       number_to_string_it.c
+* djinterp [text]                                          number_to_string_it.c
 *
 * Italian number words: the word tables, and the writers behind
 * number_to_string_it.h.

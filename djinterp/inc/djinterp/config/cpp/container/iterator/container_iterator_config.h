@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                          container_iterator_config.h
+* djinterp [container]                               container_iterator_config.h
 *
 * TBA
 *

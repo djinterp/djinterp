@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                             test_object_tests_aliases.cpp
+* djinterp [test]                                  test_object_tests_aliases.cpp
 *
 *
 * path:      /tests/djinterp/modules/test/cpp/test_object_tests_aliases.cpp

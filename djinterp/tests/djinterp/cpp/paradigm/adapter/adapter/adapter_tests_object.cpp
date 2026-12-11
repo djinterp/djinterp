@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                              adapter_tests_object.cpp
+* djinterp [paradigm]                                   adapter_tests_object.cpp
 *
 *   The object_adapter (section 4): the composition adapter, exercised across
 * every ownership policy and its delegated size()/get()/adaptee()/forward()

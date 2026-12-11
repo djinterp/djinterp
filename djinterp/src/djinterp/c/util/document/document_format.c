@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                        document_format.c
+* djinterp [utility]                                           document_format.c
 *
 * The document formats' spellings and classes.
 *   Each format's name and extension sit in one row of a table indexed by its

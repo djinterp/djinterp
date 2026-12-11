@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                              test_counter_tests_tally.cpp
+* djinterp [test]                                   test_counter_tests_tally.cpp
 *
 * The test_counter suite, block "tally": DTestTally, test counters kept by
 * event type.

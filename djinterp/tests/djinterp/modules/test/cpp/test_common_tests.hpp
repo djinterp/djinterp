@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                     test_common_tests.hpp
+* djinterp [test]                                          test_common_tests.hpp
 *
 *   Declarations, shared check helper, and the authored suite spec for the
 * test_common.hpp unit suite.  Two faces, selected by DTEST_SPEC_MODE:

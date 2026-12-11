@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                            functor_tests_bridge.cpp
+* djinterp [functional]                                 functor_tests_bridge.cpp
 *
 *
 * path:      /tests/djinterp/cpp/functional/functor_tests_bridge.cpp

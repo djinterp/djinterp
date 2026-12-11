@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                              decomp_ldbl_eigensystem_pure.h
+* djinterp [math]                                 decomp_ldbl_eigensystem_pure.h
 *
 * One part of decomp.h (S436): the long double family's general
 * eigensolver in pure arithmetic.

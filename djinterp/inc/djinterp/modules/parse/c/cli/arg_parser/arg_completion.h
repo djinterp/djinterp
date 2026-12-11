@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse.cli]                                       arg_completion.h
+* djinterp [parse.cli]                                          arg_completion.h
 *
 * Shell completion: scripts that teach bash, zsh, fish and PowerShell a
 * program's subcommands and options.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                                         publisher.hpp
+* djinterp [paradigm]                                              publisher.hpp
 *
 * The publish-subscribe paradigm's foundation.
 *   A publish-subscribe system decouples the senders of messages (publishers)

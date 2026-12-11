@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                     document_table.hpp
+* djinterp [utility]                                          document_table.hpp
 *
 * A dialect-agnostic table for documents.
 *   DDocumentTable is a pure content model - columns (each a header plus

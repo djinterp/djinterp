@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                           file_tree_tests_common.cpp
+* djinterp [container]                                file_tree_tests_common.cpp
 *
 *   file_tree_common.hpp and fs_os.hpp: the core over the null scanner, built
 * by hand with add_child, so no file system is touched.

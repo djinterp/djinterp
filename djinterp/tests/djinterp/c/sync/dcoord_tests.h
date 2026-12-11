@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][sync]                                              dcoord_tests.h
+* djinterp [sync]                                                 dcoord_tests.h
 *
 * The suite of dcoord.h's meeting points: the latch, the barrier, the gate,
 * the rendezvous and the starting line, alone and under threads.

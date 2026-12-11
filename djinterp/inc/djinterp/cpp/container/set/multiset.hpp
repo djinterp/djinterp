@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                         multiset.hpp
+* djinterp [container]                                              multiset.hpp
 *
 * link(s):   TBA
 *

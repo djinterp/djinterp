@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                drenumber.h
+* djinterp [tools]                                                   drenumber.h
 *
 * Headings made decimal, as the style guide numbers them, and the tables of
 * contents that agree with them (dawk's decision 45: the third of the tools

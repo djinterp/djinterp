@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                          dawk_host_tests.h
+* djinterp [tools]                                             dawk_host_tests.h
 *
 * The suite for dawk's host face, in DTest's C spec form: what a program that
 * runs awk inside itself - awk's djin, or a front end - uses of the

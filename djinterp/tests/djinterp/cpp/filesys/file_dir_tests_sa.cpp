@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][filesys]                                  file_dir_tests_sa.cpp
+* djinterp [filesys]                                       file_dir_tests_sa.cpp
 *
 *   Unit tests for djinterp::directory, its range-for iterator, DDirectoryEntry,
 * and the free create_directory / remove_directory (inc/djinterp/cpp/filesys/

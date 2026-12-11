@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                       test_defaults_tests_integration.cpp
+* djinterp [test]                            test_defaults_tests_integration.cpp
 *
 *   The integration tier - the entry points that project a DModuleSpec onto the
 * two views the framework keeps in step: the six-kind DTestTree and the report

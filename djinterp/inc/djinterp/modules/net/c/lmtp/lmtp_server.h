@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                lmtp_server.h
+* djinterp [net]                                                   lmtp_server.h
 *
 * LMTP (RFC 2033): the server, a local delivery agent's side, which takes a
 * message and answers for each recipient whether its mailbox took it.

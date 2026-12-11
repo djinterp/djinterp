@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][parse.cli]                                 arg_parser_tests.cpp
+* djinterp [parse.cli]                                      arg_parser_tests.cpp
 *
 * The argument parser's C++ parser suite's sections.
 *   The sections held to CLI11 run what the CASES section defines: parsers

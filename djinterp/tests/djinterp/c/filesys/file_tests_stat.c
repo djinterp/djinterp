@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][filesys]                                        file_tests_stat.c
+* djinterp [filesys]                                           file_tests_stat.c
 *
 *   VIII. Metadata (file_stat) - interrogating a path or descriptor. The whole
 * dj_stat_t is checked for the fields that matter: st_size against the fixture's

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                           string_fn_tests_error.c
+* djinterp [core]                                        string_fn_tests_error.c
 *
 *
 * path:      /tests/djinterp/c/string_fn_tests_error.c

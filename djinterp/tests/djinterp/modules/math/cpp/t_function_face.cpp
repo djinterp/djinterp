@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][math]                                       t_function_face.cpp
+* djinterp [math]                                            t_function_face.cpp
 *
 *   Tests for math/function/function.hpp, the compile-time core's functions,
 * at every level from C++98 (step 30, 5b). Below C++11 the header is empty.

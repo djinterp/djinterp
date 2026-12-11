@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                             test_dselect.c
+* djinterp [tools]                                                test_dselect.c
 *
 * Exercises the selector engine of `dmatch.h` and `dss.h`: the Selectors
 * Level 4 pseudo-classes (:not :is :has :first-child :last-child :only-child

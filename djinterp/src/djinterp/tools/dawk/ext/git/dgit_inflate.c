@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                             dgit_inflate.c
+* djinterp [tools]                                                dgit_inflate.c
 *
 * Definitions for the inflating of dgit_internal.h.
 *   A zlib stream as RFC 1950 has it, around deflated blocks as RFC 1951 has

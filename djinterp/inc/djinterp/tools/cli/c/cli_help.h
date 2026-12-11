@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                 cli_help.h
+* djinterp [tools]                                                    cli_help.h
 *
 * A program's description as JSON, for the tools that are built from it:
 * its man pages, its wiki pages, and the checks a page's prose is held to

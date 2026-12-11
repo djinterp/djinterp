@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parsegen]                                            lr_grammar.c
+* djinterp [parsegen]                                               lr_grammar.c
 *
 *   The LR generator's arena arrays, and the canonical grammar it reads a
 * lowered grammar into (lr_internal.h).

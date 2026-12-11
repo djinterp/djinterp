@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][wasm]                                                      time.c
+* djinterp [wasm]                                                         time.c
 *
 * The clocks, through the host, and the calendar, computed here.
 *   A date is found from a count of days since 1970-01-01, and a count from

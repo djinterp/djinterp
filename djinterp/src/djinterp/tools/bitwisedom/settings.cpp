@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                             settings.cpp
+* djinterp [tools]                                                  settings.cpp
 *
 * A sheet's settings, by path.
 *   Each entry is made by a small factory per kind, from a function that

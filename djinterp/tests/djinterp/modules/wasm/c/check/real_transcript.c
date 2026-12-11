@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][wasm]                                           real_transcript.c
+* djinterp [wasm]                                              real_transcript.c
 *
 * The reals' transcript: built natively and for wasm32, as libc_transcript.c
 * is, and compared byte for byte by libc.sh, so that the library's printf

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                 dgit_doc.c
+* djinterp [tools]                                                    dgit_doc.c
 *
 * Definitions for the declarations in dgit_doc.h.
 *   Every change is a splice, or several, each made on a copy of the text and

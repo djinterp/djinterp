@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                           ptr_vector.c
+* djinterp [container]                                              ptr_vector.c
 *
 * TBA
 *

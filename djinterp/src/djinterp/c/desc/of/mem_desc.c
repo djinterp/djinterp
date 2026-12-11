@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                                  mem_desc.c
+* djinterp [desc]                                                     mem_desc.c
 *
 *   desc's describers of memory's types: for each, its plan, its reader,
 * its units and its field list; and the layout rows as this library was

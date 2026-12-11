@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                               box_drawing.h
+* djinterp [text]                                                  box_drawing.h
 *
 * Box-drawing characters as string literals, with ASCII stand-ins.
 *   The light and double lines, corners, tees and crosses of the Box Drawing

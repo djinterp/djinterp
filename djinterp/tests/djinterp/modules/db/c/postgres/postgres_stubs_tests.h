@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][db]                                        postgres_stubs_tests.h
+* djinterp [db]                                           postgres_stubs_tests.h
 *
 *   The suite of modules/db/c/postgres: the layer built without its client, in
 * DTest's C face. It has one section, its entry point, and the runner in its

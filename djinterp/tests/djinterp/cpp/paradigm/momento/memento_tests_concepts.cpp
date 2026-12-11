@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                            memento_tests_concepts.cpp
+* djinterp [paradigm]                                 memento_tests_concepts.cpp
 *
 *   The concept-constrained interfaces (section 9, C++20+): memento_source,
 * memento_target, snapshot_strategy, history_policy, and constrained_checkpoint.

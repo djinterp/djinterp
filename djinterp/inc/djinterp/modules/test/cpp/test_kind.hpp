@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                             test_kind.hpp
+* djinterp [test]                                                  test_kind.hpp
 *
 * Test kinds: the kind record, the kind set, and the queries that join them.
 *   A kind says what a class of DTestObject is: the id it answers to, its rank

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                 sort_common_tests_order_comparator.cpp
+* djinterp [utility]                      sort_common_tests_order_comparator.cpp
 *
 *
 * path:      /tests/djinterp/cpp/util/sort/sort_common_tests_order_comparator.cpp

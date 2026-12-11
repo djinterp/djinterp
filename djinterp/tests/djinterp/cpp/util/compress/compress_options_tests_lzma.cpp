@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                        compress_options_tests_lzma.cpp
+* djinterp [utility]                             compress_options_tests_lzma.cpp
 *
 *   Tests for the lzma / xz block (DLzmaOptions, compress_options.hpp
 * section 2): eleven knobs, pristine at UNSET, and what the core's resolver

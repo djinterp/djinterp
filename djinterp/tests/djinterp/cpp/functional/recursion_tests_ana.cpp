@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                             recursion_tests_ana.cpp
+* djinterp [functional]                                  recursion_tests_ana.cpp
 *
 *
 * path:      /tests/djinterp/cpp/functional/recursion_tests_ana.cpp

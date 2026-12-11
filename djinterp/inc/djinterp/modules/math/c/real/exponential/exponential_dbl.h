@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                           exponential_dbl.h
+* djinterp [math]                                              exponential_dbl.h
 *
 * One part of exponential.h (S436): the double family's helpers and
 * exponential, its correctly rounded and fast exp among them.

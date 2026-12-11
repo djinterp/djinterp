@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                dhost_git.c
+* djinterp [tools]                                                   dhost_git.c
 *
 * Definitions for the declarations in dhost_git.h.
 *   Each file open is a dgit document, and each repository a dgit repository;

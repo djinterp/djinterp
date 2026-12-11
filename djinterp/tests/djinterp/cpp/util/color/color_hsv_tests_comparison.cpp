@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                         color_hsv_tests_comparison.cpp
+* djinterp [utility]                              color_hsv_tests_comparison.cpp
 *
 *
 * path:      /tests/djinterp/cpp/util/color/color_hsv_tests_comparison.cpp

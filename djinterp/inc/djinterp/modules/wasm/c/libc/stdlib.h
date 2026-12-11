@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][wasm]                                                    stdlib.h
+* djinterp [wasm]                                                       stdlib.h
 *
 * Memory, number reading and the environment for a wasm32 build. strtod
 * reads exactly, as glibc does, with its ERANGE (a library built with

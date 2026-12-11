@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                  timer_tests_merge.cpp
+* djinterp [utility]                                       timer_tests_merge.cpp
 *
 * The timer suite's tests for the four operations a timer shares with the
 * counters - increment, decrement, compare and merge - for timer and

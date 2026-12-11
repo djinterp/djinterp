@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][net]                                             lmtp_tests.cpp
+* djinterp [net]                                                  lmtp_tests.cpp
 *
 * Tests of the LMTP C++ facade, net/lmtp/lmtp.hpp.
 *   A server runs on loopback TCP, or on a unix-domain socket, its accept

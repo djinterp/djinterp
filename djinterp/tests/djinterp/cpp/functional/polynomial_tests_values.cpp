@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                         polynomial_tests_values.cpp
+* djinterp [functional]                              polynomial_tests_values.cpp
 *
 *
 * path:      /tests/djinterp/cpp/functional/polynomial_tests_values.cpp

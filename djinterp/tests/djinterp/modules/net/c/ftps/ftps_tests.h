@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                 ftps_tests.h
+* djinterp [net]                                                    ftps_tests.h
 *
 * net's FTPS suite, in DTest's C face, module ftps: its section, and the
 * sections of the two blocks it runs after its own. Each records its checks

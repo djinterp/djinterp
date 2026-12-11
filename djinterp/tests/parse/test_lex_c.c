@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse]                                               test_lex_c.c
+* djinterp [parse]                                                  test_lex_c.c
 *
 * Smoke + differential driver for the C lexer.
 *

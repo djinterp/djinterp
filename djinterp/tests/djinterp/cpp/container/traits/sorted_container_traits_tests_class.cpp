@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]              sorted_container_traits_tests_class.cpp
+* djinterp [container]                   sorted_container_traits_tests_class.cpp
 *
 *
 * path:      /tests/djinterp/cpp/container/traits/sorted_container_traits_tests_class.cpp

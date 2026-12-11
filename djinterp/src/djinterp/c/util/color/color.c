@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                                  color.c
+* djinterp [utility]                                                     color.c
 *
 * External-definition unit for color.h.
 *   The cross-model operation bodies live in the header as `inline`; this unit

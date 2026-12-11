@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][crypto]                                           crypto_common.h
+* djinterp [crypto]                                              crypto_common.h
 *
 *   The crypto module's shared vocabulary: its status codes, its algorithm
 * identifiers and their sizes, its backends, and its export macro. Every

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][text]                                                  font.hpp
+* djinterp [text]                                                       font.hpp
 *
 * Abstract font model.
 *   A framework-agnostic, OS-agnostic typography model. Defines the symbolic

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.sync]                          test_race_tests_factory.cpp
+* djinterp [test.sync]                               test_race_tests_factory.cpp
 *
 *   Section TU: make_race_probe.
 *

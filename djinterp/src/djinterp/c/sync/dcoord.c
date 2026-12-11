@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][sync]                                                    dcoord.c
+* djinterp [sync]                                                       dcoord.c
 *
 * The latches, barriers, gates, rendezvous and starting lines of dcoord.h,
 * each a mutex and its condition variables (dmutex.h) around a few counts.

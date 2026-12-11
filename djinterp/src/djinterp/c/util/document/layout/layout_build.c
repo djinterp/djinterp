@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                           layout_build.c
+* djinterp [utility]                                              layout_build.c
 *
 * The cursor's stack, as DLayoutCursor's: each open construct is a branch
 * node, the root's at index 0; closing one moves it into the branch below.

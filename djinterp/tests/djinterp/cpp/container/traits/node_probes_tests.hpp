@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                node_probes_tests.hpp
+* djinterp [container]                                     node_probes_tests.hpp
 *
 *   The probe types for node_probes.hpp's suite, and the macros that
 * state each answer.  The suite is all compile time: each answer is a

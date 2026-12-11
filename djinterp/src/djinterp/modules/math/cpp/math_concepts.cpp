@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][math]                                         math_concepts.cpp
+* djinterp [math]                                              math_concepts.cpp
 *
 *
 * path:      /src/djinterp/modules/math/cpp/math_concepts.cpp

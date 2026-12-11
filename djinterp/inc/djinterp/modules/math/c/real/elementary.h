@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                elementary.h
+* djinterp [math]                                                   elementary.h
 *
 * Elementary functions: the C core's square root, arc-sine, arc-cosine,
 * sine and cosine, for float, double and long double, and the long double

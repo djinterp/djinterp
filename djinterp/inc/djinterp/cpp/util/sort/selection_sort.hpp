@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                     selection_sort.hpp
+* djinterp [utility]                                          selection_sort.hpp
 *
 * Selection sort: the sequential driver.
 *   In-place, iterative, comparison-based, not stable. Each position takes the

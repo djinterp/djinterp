@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                              timer.hpp
+* djinterp [utility]                                                   timer.hpp
 *
 * A nestable timer on any clock and duration.
 *   DTimer starts, stops, says how long it has run, and may carry a limit past

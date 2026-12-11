@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][wasm]                                                probe_heap.c
+* djinterp [wasm]                                                   probe_heap.c
 *
 * The heap held to D_CFG_WASM_HEAP_MAX: built against an archive whose
 * library has it set (libc.sh sets 4 MiB), the module takes blocks of 64 KiB

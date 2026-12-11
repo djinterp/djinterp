@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][memory]                                        memory_tests.hpp
+* djinterp [memory]                                             memory_tests.hpp
 *
 * The C++ memory subframework's suite (cpp/memory/memory.hpp and every face
 * it includes), in DTest's C face: mem_common.hpp, mem_source.hpp, arena.hpp,

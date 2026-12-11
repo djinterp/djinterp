@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][wasm]                                                probe_stop.c
+* djinterp [wasm]                                                   probe_stop.c
 *
 * How a module stops, and how its streams fail. With no argument (main), a
 * failed assert: the host must be told the expression, the file, the line

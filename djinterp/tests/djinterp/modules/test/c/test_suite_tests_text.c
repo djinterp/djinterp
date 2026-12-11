@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                     test_suite_tests_text.c
+* djinterp [test]                                        test_suite_tests_text.c
 *
 * test_suite.h's suite, section 5: comparing texts.
 *   Each case runs one text check in a quiet inner suite and reads its report

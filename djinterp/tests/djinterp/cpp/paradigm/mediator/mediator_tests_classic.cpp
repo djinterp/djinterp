@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                            mediator_tests_classic.cpp
+* djinterp [paradigm]                                 mediator_tests_classic.cpp
 *
 *
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests_classic.cpp

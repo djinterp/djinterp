@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                                           pattern.hpp
+* djinterp [paradigm]                                                pattern.hpp
 *
 * A type-agnostic pattern primitive with four faces.
 *   A pattern is a four-faced view of a structural specification:

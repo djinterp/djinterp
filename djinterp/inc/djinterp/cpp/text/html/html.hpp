@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][text]                                                  html.hpp
+* djinterp [text]                                                       html.hpp
 *
 * Foundational HTML module for the djinterp framework.
 *   Layered on top of the XML module: HTML elements are XML nodes plus HTML

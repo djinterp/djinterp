@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                      real.h
+* djinterp [math]                                                         real.h
 *
 * Every header of the real elementary functions: square root, exponentials and
 * logarithms, the circular functions and their inverses, hyperbolic functions,

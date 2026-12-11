@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][interp]                                         djin_tests_call.c
+* djinterp [interp]                                            djin_tests_call.c
 *
 *   The call record's tests: its members, in their order, each inside the
 * size it gives; and a command run through one, which reads the djin, the

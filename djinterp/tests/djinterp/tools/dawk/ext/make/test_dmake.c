@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                               test_dmake.c
+* djinterp [tools]                                                  test_dmake.c
 *
 * Exercises the Makefile extension's reader as it stands: `dmake.h`'s logical
 * lines, joined by each make's rule for a backslash that ends a line, with

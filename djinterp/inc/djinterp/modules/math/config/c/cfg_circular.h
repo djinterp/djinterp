@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                              cfg_circular.h
+* djinterp [math]                                                 cfg_circular.h
 *
 *   Build-time configuration of the double family's reduction by pi/2, its
 * wrapping of an angle into one turn and its sine, cosine and tangent

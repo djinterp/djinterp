@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                dhost_sln.h
+* djinterp [tools]                                                   dhost_sln.h
 *
 * The sln extension: Visual Studio's solutions, read, changed and made from
 * awk.

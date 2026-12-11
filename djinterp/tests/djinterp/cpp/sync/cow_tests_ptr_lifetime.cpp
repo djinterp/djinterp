@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][sync]                                cow_tests_ptr_lifetime.cpp
+* djinterp [sync]                                     cow_tests_ptr_lifetime.cpp
 *
 *
 * path:      /tests/djinterp/cpp/sync/cow_tests_ptr_lifetime.cpp

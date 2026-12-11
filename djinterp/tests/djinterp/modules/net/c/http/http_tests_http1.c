@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                           http_tests_http1.c
+* djinterp [net]                                              http_tests_http1.c
 *
 * Tests of http1.h: HTTP/1.1 message heads.
 *   Every refusal the header names has a case, each expecting its own error.

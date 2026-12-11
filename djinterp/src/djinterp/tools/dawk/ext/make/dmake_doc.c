@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                dmake_doc.c
+* djinterp [tools]                                                   dmake_doc.c
 *
 * A makefile held for change: see dmake_doc.h.
 *   Every change is a splice tried as a candidate: the text before it, the

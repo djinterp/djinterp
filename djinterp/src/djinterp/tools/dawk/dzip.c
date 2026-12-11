@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                     dzip.c
+* djinterp [tools]                                                        dzip.c
 *
 * Definitions for the declarations in dzip.h.
 *   The directory at the end of the archive is the truth about it: the local

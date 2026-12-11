@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                     isect.h
+* djinterp [math]                                                        isect.h
 *
 * Intersections: the C core of the geometry headers' ray tests - a ray
 * against an axis-aligned box and against a triangle - for float, double

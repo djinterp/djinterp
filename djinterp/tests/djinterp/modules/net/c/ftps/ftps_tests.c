@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                 ftps_tests.c
+* djinterp [net]                                                    ftps_tests.c
 *
 * The section of net's FTPS suite, in DTest's C face, module ftps: the TLS
 * layer under the FTP client's own helpers, over ftp_tests_fake.h's scripted

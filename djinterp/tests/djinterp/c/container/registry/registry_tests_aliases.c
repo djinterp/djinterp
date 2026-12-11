@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                               registry_tests_aliases.c
+* djinterp [container]                                  registry_tests_aliases.c
 *
 *
 * path:      /tests/djinterp/c/container/registry/registry_tests_aliases.c

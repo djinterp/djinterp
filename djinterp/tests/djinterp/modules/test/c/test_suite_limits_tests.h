@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                   test_suite_limits_tests.h
+* djinterp [test]                                      test_suite_limits_tests.h
 *
 * DTest's suite for the time limits a build opts into, section 3.9 of
 * test_suite.h: the watchdog, which ends a run whose test hangs, naming it,

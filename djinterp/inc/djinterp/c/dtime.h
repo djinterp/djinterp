@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                                           dtime.h
+* djinterp [core]                                                        dtime.h
 *
 * Cross-platform variants of certain `time.h` functions.
 *   This header provides portable implementations of time-related functions

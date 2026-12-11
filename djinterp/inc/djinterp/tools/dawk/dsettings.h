@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                dsettings.h
+* djinterp [tools]                                                   dsettings.h
 *
 * Settings registry:
 *   Every runtime flag and setting dawk has, in one place: its name, its type,

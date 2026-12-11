@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                 heat.cpp
+* djinterp [tools]                                                      heat.cpp
 *
 * Building a run's heat space from its trace, and reading it back.
 *   One pass over the trace does everything: each step is counted at its cell,

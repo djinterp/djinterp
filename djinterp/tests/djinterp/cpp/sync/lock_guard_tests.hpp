@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][sync]                                      lock_guard_tests.hpp
+* djinterp [sync]                                           lock_guard_tests.hpp
 *
 *   Declarations for the lock_guard.hpp unit-test suite, plus the helper types
 * the sections share.

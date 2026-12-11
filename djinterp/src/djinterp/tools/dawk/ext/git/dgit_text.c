@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                dgit_text.c
+* djinterp [tools]                                                   dgit_text.c
 *
 * Definitions for the declarations in dgit_text.h.
 *   Each kind is read as git reads it, by a reader of its own over the same

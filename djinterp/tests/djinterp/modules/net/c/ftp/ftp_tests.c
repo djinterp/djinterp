@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                  ftp_tests.c
+* djinterp [net]                                                     ftp_tests.c
 *
 * Exercises `ftp.h`, and the client's connection helpers in its private
 * ftp_client_internal.h over a scripted transport.

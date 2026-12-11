@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                             pop_tests_send.c
+* djinterp [net]                                                pop_tests_send.c
 *
 * Tests of how a connection's errors become the POP3 kernel's, and of the
 * send helpers over a connection.

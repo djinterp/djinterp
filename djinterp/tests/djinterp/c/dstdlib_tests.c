@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                                   dstdlib_tests.c
+* djinterp [core]                                                dstdlib_tests.c
 *
 * dstdlib.h's suite: reading, setting and removing variables of the
 * environment, with the same answers on every platform.

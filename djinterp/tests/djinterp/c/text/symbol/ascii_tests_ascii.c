@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                         ascii_tests_ascii.c
+* djinterp [text]                                            ascii_tests_ascii.c
 *
 * The ascii suite: its one block. The references are <ctype.h>'s, in the "C"
 * locale, which a program is in until it calls setlocale.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]   read_write_container_traits_tests_read_surface.cpp
+* djinterp [container]        read_write_container_traits_tests_read_surface.cpp
 *
 *
 * path:      /tests/djinterp/cpp/container/traits/read_write_container_traits_tests_read_surface.cpp

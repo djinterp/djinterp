@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                               archive.hpp
+* djinterp [test]                                                    archive.hpp
 *
 * An instrumented stand-in for cpp/util/archive/archive.hpp, for test_pack.
 *   The archive side's companion to pack_facade/compress.hpp. It stands in for

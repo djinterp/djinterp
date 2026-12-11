@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                    cfg_tls.h
+* djinterp [net]                                                       cfg_tls.h
 *
 * Build-time configuration for the TLS modules.
 *   Buffer sizing, the policy floor every configuration is validated against,

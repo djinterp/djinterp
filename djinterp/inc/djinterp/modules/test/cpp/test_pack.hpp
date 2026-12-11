@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                             test_pack.hpp
+* djinterp [test]                                                  test_pack.hpp
 *
 * Packing a report: DTest's options, turned into a compression or archive call.
 *   test_options.hpp lets a configuration ask that the report file be

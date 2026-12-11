@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][binary]                      decode_options_tests_roundtrip.cpp
+* djinterp [binary]                           decode_options_tests_roundtrip.cpp
 *
 *
 * path:      /tests/djinterp/cpp/binary/decode_options_tests_roundtrip.cpp

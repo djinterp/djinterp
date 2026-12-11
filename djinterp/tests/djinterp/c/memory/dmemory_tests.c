@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][memory]                                           dmemory_tests.c
+* djinterp [memory]                                              dmemory_tests.c
 *
 *
 * path:      /tests/djinterp/c/memory/dmemory_tests.c

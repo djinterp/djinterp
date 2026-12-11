@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                               djinterp-map-tests.cpp
+* djinterp [container]                                    djinterp-map-tests.cpp
 *
 *
 * path:      /tests/djinterp/cpp/container/map/djinterp-map-tests.cpp

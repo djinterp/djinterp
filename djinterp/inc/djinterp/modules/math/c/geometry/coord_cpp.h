@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                 coord_cpp.h
+* djinterp [math]                                                    coord_cpp.h
 *
 * One part of coord.h (S436): one name for every family, and for every
 * level and any type (C++).

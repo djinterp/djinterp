@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                 test_dss.c
+* djinterp [tools]                                                    test_dss.c
 *
 * Exercises `dss.h`: parses the sheet a file holds and prints what the parser
 * stored, at-rules and then style rules, each selector as its compounds'

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                               graph_tests_runner.cpp
+* djinterp [container]                                    graph_tests_runner.cpp
 *
 * The runner for the C++ graph's suite: one module spec, the suite's own, run
 * through DTest's C face, so that the same runner serves every level from

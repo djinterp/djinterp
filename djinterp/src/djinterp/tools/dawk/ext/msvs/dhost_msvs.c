@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                               dhost_msvs.c
+* djinterp [tools]                                                  dhost_msvs.c
 *
 * Definitions for the declarations in dhost_msvs.h.
 *   The two parts are made, installed and freed with the umbrella; the

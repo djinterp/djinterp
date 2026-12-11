@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                             test_suite_machine_tests_djin.c
+* djinterp [test]                                test_suite_machine_tests_djin.c
 *
 * The test_suite_machine suite, block "djin": test_suite.h's option_env
 * schema and d_test_suite_options_from_env, on a frame over storage of the

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                           layout_parse.c
+* djinterp [utility]                                              layout_parse.c
 *
 * The recursive descent of layout_parse.hpp, rule for rule: the same scans,
 * the same backtracking over an identifier with no `=` after it, and the same

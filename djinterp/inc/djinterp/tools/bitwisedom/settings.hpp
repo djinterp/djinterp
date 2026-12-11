@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                             settings.hpp
+* djinterp [tools]                                                  settings.hpp
 *
 * A sheet's settings, by path.
 *   A setting is a path - "grid.minor.thickness", "gen.level" - with a

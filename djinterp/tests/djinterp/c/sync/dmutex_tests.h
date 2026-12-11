@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][sync]                                              dmutex_tests.h
+* djinterp [sync]                                                 dmutex_tests.h
 *
 *   Unit test declarations for `dmutex.h` module.
 *   Provides comprehensive testing of all dmutex functions including

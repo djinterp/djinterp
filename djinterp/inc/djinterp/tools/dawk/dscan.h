@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                    dscan.h
+* djinterp [tools]                                                       dscan.h
 *
 *   Where an awk block ends: the scanner a reader of another language uses to
 * find the brace that closes an awk program inside its own text, as

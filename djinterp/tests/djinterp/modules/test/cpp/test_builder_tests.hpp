@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                    test_builder_tests.hpp
+* djinterp [test]                                         test_builder_tests.hpp
 *
 *   Declarations for the unit-test suite covering test_builder.hpp - the
 * fluent, functional authoring surface over a DTestTree.  Each free function

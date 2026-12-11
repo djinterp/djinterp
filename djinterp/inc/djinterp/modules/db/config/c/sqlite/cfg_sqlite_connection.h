@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][db]                                       cfg_sqlite_connection.h
+* djinterp [db]                                          cfg_sqlite_connection.h
 *
 * Build-time configuration for modules/db/c/sqlite/sqlite_connection.h: what a
 * connection opened by d_sqlite_open, d_sqlite_open_readonly or

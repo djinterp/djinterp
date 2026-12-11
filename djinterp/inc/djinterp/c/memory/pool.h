@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][memory]                                                    pool.h
+* djinterp [memory]                                                       pool.h
 *
 * The fixed-slot pool: an allocator that hands out one size. Every slot is
 * alike, so there is no size class to search, no header to store and no

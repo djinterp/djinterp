@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                              heatmap.hpp
+* djinterp [tools]                                                   heatmap.hpp
 *
 *   The heatmap lens (DLensMode::heatmap): the value mapping from the state
 * space onto a scene.  It samples the cell metric over a grid of up to two axes

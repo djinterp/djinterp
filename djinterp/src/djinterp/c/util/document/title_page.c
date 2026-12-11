@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                             title_page.c
+* djinterp [utility]                                                title_page.c
 *
 * The cover page: its parts, held as copies, and rendering, which follows
 * DTitlePage::render call for call.

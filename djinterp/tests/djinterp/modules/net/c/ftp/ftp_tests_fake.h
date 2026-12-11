@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                             ftp_tests_fake.h
+* djinterp [net]                                                ftp_tests_fake.h
 *
 * The scripted transport of net's FTP and FTPS suites (ftp_tests_fake.c): a
 * connection's TCP put over a script. Reads deliver `in`, then report

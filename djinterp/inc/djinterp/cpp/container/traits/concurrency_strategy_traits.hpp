@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                      concurrency_strategy_traits.hpp
+* djinterp [container]                           concurrency_strategy_traits.hpp
 *
 * Concurrency-strategy classification traits.
 *   Orthogonal companion to threadsafe_container_traits.hpp.  Where the

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                         ftps_tests_interop.c
+* djinterp [net]                                            ftps_tests_interop.c
 *
 * FTP interop tests: the net/ftp/ client, plain, and the net/ftps/ client,
 * over TLS through the TLS kernel's OpenSSL engine, against a real server.

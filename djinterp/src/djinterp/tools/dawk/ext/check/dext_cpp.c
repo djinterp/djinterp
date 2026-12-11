@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                 dext_cpp.c
+* djinterp [tools]                                                    dext_cpp.c
 *
 * Definitions for the non-inline declarations in dext_cpp.h.
 *

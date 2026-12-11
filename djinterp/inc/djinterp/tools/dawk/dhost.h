@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                    dhost.h
+* djinterp [tools]                                                       dhost.h
 *
 * Host functions: what an extension adds to the language.
 *   A host function is called from a program as a user function is, by name

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                          for_each_msvc.h
+* djinterp [utility]                                             for_each_msvc.h
 *
 * TBA
 *

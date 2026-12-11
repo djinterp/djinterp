@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                  functional_common_tests_parity.cpp
+* djinterp [functional]                       functional_common_tests_parity.cpp
 *
 * Parity tests: the C++ face against the C kernel.
 *   tests_parity_c_kernel - functional_common.hpp is a vocabulary of traits

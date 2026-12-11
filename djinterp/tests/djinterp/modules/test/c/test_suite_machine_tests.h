@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                  test_suite_machine_tests.h
+* djinterp [test]                                     test_suite_machine_tests.h
 *
 * DTest's suite for its test djin, section 3.8 of test_suite.h: the
 * option_env schema of a run's options, and the reader that turns a frame

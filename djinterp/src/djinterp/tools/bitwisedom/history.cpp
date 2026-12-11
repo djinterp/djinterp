@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                              history.cpp
+* djinterp [tools]                                                   history.cpp
 *
 * Undo and redo, as whole-sheet snapshots.
 *

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                   dawk_host_tests_errors.c
+* djinterp [tools]                                      dawk_host_tests_errors.c
 *
 * The dawk host suite's error sink: what print and printf write to
 * "/dev/stderr", its flushes, and its refusals.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][math]                                             test_calc.cpp
+* djinterp [math]                                                  test_calc.cpp
 *
 *
 * path:      /tests/djinterp/modules/math/cpp/test_calc.cpp

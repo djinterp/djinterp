@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][filesys]                                         cfg_file_space.h
+* djinterp [filesys]                                            cfg_file_space.h
 *
 * Build-time configuration for c/filesys/file_space.h - filesystem capacity.
 *

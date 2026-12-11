@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.output]                       test_report_tests_report.cpp
+* djinterp [test.output]                            test_report_tests_report.cpp
 *
 *   Section V of the DTestReport suite: the run.
 *

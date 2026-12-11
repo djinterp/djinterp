@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][filesys]                                           file_dir.hpp
+* djinterp [filesys]                                                file_dir.hpp
 *
 * djinterp::DDirectory - an open directory you can walk with a range-for
 * (roadmap Phase 6).

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][sync]                                 rcu_tests_concurrency.cpp
+* djinterp [sync]                                      rcu_tests_concurrency.cpp
 *
 *
 * path:      /tests/djinterp/cpp/sync/rcu_tests_concurrency.cpp

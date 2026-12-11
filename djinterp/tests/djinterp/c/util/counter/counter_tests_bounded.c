@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                  counter_tests_bounded.c
+* djinterp [utility]                                     counter_tests_bounded.c
 *
 * The counter suite, block "bounded": counter.h's bounded counters, each test
 * once per type.

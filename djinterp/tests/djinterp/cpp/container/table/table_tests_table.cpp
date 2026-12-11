@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                table_tests_table.cpp
+* djinterp [container]                                     table_tests_table.cpp
 *
 * table.hpp: the dynamic rank-2 table - construction, the axis constants,
 * writable access, row and column structure, sizing, the algorithms, equality,

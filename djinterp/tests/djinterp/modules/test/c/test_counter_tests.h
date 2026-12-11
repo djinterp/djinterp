@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                        test_counter_tests.h
+* djinterp [test]                                           test_counter_tests.h
 *
 * DTest's suite for its C counters, test_counter.h, and their event tie-in,
 * test_counter_event.h, in the C spec form: the test counter, the tally, and

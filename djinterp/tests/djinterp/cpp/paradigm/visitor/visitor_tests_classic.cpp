@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                             visitor_tests_classic.cpp
+* djinterp [paradigm]                                  visitor_tests_classic.cpp
 *
 *   Section II: the classic (Gamma-style) visitor.  Double dispatch over a
 * CLOSED element set: the visitor is required to handle every element, and

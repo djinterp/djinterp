@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                           template_tests_concepts.cpp
+* djinterp [paradigm]                                template_tests_concepts.cpp
 *
 *   Section V: the C++20 concept parallels, following the module's trait-triple
 * convention - where an is_X trait exists, a concept lives alongside it.

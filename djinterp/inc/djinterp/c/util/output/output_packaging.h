@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                       output_packaging.h
+* djinterp [utility]                                          output_packaging.h
 *
 * How documents leave a run: each as it is, each compressed, or all as the
 * entries of one container; what each is named; and the sink that takes each

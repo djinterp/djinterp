@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                test_dgit.c
+* djinterp [tools]                                                   test_dgit.c
 *
 * Exercises `dgit_text.h`, `dgit_doc.h` and `dgit_repo.h`: ignore files,
 * attribute files and configurations read line by line as git reads them;

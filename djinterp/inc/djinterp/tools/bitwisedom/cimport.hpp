@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                              cimport.hpp
+* djinterp [tools]                                                   cimport.hpp
 *
 * C and C++ code read into a sheet: its #defines become rows.
 *   A header - or any text with #defines in it, a snippet pasted from one -

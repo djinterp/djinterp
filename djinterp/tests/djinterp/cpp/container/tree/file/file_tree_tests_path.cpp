@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                             file_tree_tests_path.cpp
+* djinterp [container]                                  file_tree_tests_path.cpp
 *
 *   file_tree_path.hpp: the path helper over a tree built by hand on the null
 * scanner.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                          tls_tests_context.c
+* djinterp [net]                                             tls_tests_context.c
 *
 * Tests of the TLS kernel's contexts.
 *   A context is refused in one of two places: the kernel refuses what a

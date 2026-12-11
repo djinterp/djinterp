@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                sheet.hpp
+* djinterp [tools]                                                     sheet.hpp
 *
 * The sheet: a tree of symbols, each row one symbol mapped to a value.
 *   A sheet is the document bitwisedom edits and saves. It has a width - the

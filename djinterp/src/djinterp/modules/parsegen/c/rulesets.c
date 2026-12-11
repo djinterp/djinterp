@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parsegen]                                              rulesets.c
+* djinterp [parsegen]                                                 rulesets.c
 *
 *   Definitions for the non-inline declarations in rulesets.h.
 *

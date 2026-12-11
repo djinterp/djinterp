@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                 vector_tests_storage.c
+* djinterp [container]                                    vector_tests_storage.c
 *
 *   Unit tests for `vector.h` without storage: a vector made with a capacity of
 * 0 has no storage until it grows, and answers every call as an empty one with

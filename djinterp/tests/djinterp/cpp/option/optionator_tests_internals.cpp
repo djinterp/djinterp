@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][option]                          optionator_tests_internals.cpp
+* djinterp [option]                               optionator_tests_internals.cpp
 *
 *   Section IV - the pipeline's pure internals.  DIdentityXform is the seed
 * transform a fresh chain carries: it is a genuine transducer (so operator|

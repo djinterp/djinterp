@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                        report_surfaces.h
+* djinterp [utility]                                           report_surfaces.h
 *
 * The report dialect's other ways in: a cursor that builds a report in
 * document order, and the grammar its text is parsed under.

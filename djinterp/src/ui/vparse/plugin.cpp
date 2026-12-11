@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                               plugin.cpp
+* djinterp [tools]                                                    plugin.cpp
 *
 * The window's module: what `vparse gui` loads (GRAMMAR.html, section 7) -
 * vparse's workbench, in a window.

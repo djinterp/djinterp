@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                      imap_tests_vocabulary.c
+* djinterp [net]                                         imap_tests_vocabulary.c
 *
 * Tests of the IMAP kernel's vocabulary: its errors and backends, every
 * enumeration's names and lookups, and the states each command may be sent

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                          model_tests.cpp
+* djinterp [tools]                                               model_tests.cpp
 *
 * The model's suite: bits, expressions, sheets, resolution, operations, the
 * generator, files and history, and the C environment and importer - and

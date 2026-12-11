@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][crypto]                                   crypto_tests_refusals.c
+* djinterp [crypto]                                      crypto_tests_refusals.c
 *
 *   What Ed25519 verification must refuse, under every backend: an S at or
 * above the group's order (the malleable copy of a good signature among

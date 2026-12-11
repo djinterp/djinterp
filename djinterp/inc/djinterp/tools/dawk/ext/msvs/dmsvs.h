@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                    dmsvs.h
+* djinterp [tools]                                                       dmsvs.h
 *
 * Visual Studio's files, read without loss.
 *   Two kinds of file. A solution - .slnx, which is XML, or .sln, Visual

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                            curl_tests_peer.c
+* djinterp [net]                                               curl_tests_peer.c
 *
 * The loopback peer of the libcurl binding's suite: HTTP/1.1 always, and
 * HTTP/2 where it is made to speak it.

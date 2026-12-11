@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                        document_format.h
+* djinterp [utility]                                           document_format.h
 *
 * The closed catalogue of the document formats the framework writes, and how
 * each is spelled, named on disk and classed.

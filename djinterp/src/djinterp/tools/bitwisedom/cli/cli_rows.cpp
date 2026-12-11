@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                             cli_rows.cpp
+* djinterp [tools]                                                  cli_rows.cpp
 *
 * The commands that rearrange a sheet's rows or change the rest of it:
 * duplicate, remove, rename, move, sort, set, get and op.

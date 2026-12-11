@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                         test_callable_tests_transform.cpp
+* djinterp [test]                              test_callable_tests_transform.cpp
 *
 *   Row rewriting.  transform replaces the thunk bound to an id with the result
 * of a mapper applied to it - the general knob behind wrapping a row (negate,

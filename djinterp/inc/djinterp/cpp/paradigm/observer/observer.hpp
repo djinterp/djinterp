@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                                          observer.hpp
+* djinterp [paradigm]                                               observer.hpp
 *
 * The observer pattern in three cost tiers.
 *   Standalone: no UI knowledge, no component coupling - pure pattern, to attach

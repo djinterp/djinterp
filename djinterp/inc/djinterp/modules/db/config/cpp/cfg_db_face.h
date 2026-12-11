@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][db]                                               cfg_db_face.h
+* djinterp [db]                                                    cfg_db_face.h
 *
 * Build-time configuration for the database layers' C++ faces,
 * modules/db/c/db_face.hpp and each layer's <vendor>_face.hpp.

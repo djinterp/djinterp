@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                                     ascii.h
+* djinterp [text]                                                        ascii.h
 *
 * ASCII character classes and case conversion, and the ASCII characters as
 * string literals.

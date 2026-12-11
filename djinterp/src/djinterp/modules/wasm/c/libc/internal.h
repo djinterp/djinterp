@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][wasm]                                                  internal.h
+* djinterp [wasm]                                                     internal.h
 *
 * What the library's sources share and a program never sees: the host's
 * imports, as the library calls them, and the few functions one source

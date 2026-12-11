@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                          dwiki_mediawiki.c
+* djinterp [tools]                                             dwiki_mediawiki.c
 *
 * The MediaWiki driver: wikitext.
 *   Read as MediaWiki 1.43 reads it, in its order, and checked against it,

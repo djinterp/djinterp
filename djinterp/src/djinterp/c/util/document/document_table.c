@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                         document_table.c
+* djinterp [utility]                                            document_table.c
 *
 * The document table: its columns and rows, held as copies, and rendering,
 * which follows DDocumentTable::render call for call.

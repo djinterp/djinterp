@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                 remainder.h
+* djinterp [math]                                                    remainder.h
 *
 * Remainders: the C core's fmod, remainder and remquo, for float, double
 * and long double.

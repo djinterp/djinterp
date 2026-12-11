@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][db]                                                dynamodb.hpp
+* djinterp [db]                                                     dynamodb.hpp
 *
 * djinterp DynamoDB connection module:
 *   This header provides the Amazon DynamoDB-specific connection

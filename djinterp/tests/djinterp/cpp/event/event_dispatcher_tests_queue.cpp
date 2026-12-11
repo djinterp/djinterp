@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][event]                         event_dispatcher_tests_queue.cpp
+* djinterp [event]                              event_dispatcher_tests_queue.cpp
 *
 *   Sections I-II - INTERNAL QUEUE SUPPORT and EVENT QUEUE.  Exercises the
 * DEventQueue: enqueue appends (payload captured by value) and is reflected in

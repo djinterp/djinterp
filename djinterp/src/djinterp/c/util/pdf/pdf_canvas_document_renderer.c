@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                           pdf_canvas_document_renderer.c
+* djinterp [utility]                              pdf_canvas_document_renderer.c
 *
 * The canvas's document renderer, which follows DPdfCanvasDocumentRenderer
 * step for step: the same style resolution, the same blocks, and the same

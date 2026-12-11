@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][meta]                                          type_info_common.h
+* djinterp [meta]                                             type_info_common.h
 *
 *   The type-information definitions the C and C++ faces share: the base bit
 * layout, the X-macro tables, the constant IDs, the macros that build, modify

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                workbench_imgui_tests.cpp
+* djinterp [tools]                                     workbench_imgui_tests.cpp
 *
 * The workbench's face on Dear ImGui, with no window: drawn in frames on Dear
 * ImGui's null backend, pointed at, and clicked, with the events the clicks

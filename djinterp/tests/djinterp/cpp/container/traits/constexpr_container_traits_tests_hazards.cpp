@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]         constexpr_container_traits_tests_hazards.cpp
+* djinterp [container]              constexpr_container_traits_tests_hazards.cpp
 *
 *
 * path:      /tests/djinterp/cpp/container/traits/constexpr_container_traits_tests_hazards.cpp

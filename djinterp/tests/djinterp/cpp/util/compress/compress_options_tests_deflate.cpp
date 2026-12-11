@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                     compress_options_tests_deflate.cpp
+* djinterp [utility]                          compress_options_tests_deflate.cpp
 *
 *   Tests for the DEFLATE block (DDeflateOptions): window bits, memory level and
 * strategy (compress_options.hpp section 2).

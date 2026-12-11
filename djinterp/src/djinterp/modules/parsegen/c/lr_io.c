@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parsegen]                                                 lr_io.c
+* djinterp [parsegen]                                                    lr_io.c
 *
 *   Tables as text and as bytes: the dump, the rendering of productions
 * and conflicts, and the carried form.

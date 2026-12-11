@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                      archive_options_tests_formats.cpp
+* djinterp [utility]                           archive_options_tests_formats.cpp
 *
 *   Tests for the tar, gz, 7z and rar blocks (section 2 of
 * archive_options.hpp): each fresh block is pristine, every numeric knob unset

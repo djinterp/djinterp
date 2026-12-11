@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                dwiki_doc.c
+* djinterp [tools]                                                   dwiki_doc.c
 *
 * Definitions for the declarations in dwiki_doc.h.
 *   Every change is a candidate first: the new text, read into records of

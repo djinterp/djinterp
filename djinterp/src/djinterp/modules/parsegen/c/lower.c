@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parsegen]                                                 lower.c
+* djinterp [parsegen]                                                    lower.c
 *
 *   Definitions for the non-inline declarations in lower.h.
 *   The pass keeps two stacks while it works: the symbols of the production

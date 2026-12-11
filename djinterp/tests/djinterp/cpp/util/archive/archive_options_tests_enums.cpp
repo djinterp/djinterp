@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                        archive_options_tests_enums.cpp
+* djinterp [utility]                             archive_options_tests_enums.cpp
 *
 *   Tests for the categorical enums (section 1 of archive_options.hpp): each is
 * an alias of the kernel's enum with the kernel's values, which are the values

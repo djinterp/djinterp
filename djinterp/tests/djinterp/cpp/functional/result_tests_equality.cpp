@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                           result_tests_equality.cpp
+* djinterp [functional]                                result_tests_equality.cpp
 *
 * Equality-operator tests for result<T, E>.
 *

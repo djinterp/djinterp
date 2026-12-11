@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                               dext_cmake.c
+* djinterp [tools]                                                  dext_cmake.c
 *
 * Builds a CMake file's node tree from dcmake's records: see dext_cmake.h.
 *   The reader gives commands and comments in two arrays, each in source

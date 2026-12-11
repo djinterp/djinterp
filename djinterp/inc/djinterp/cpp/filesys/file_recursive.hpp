@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][filesys]                                     file_recursive.hpp
+* djinterp [filesys]                                          file_recursive.hpp
 *
 * Recursive traversal (roadmap Phase 9) - walking a whole tree, and removing
 * one.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                     comparator_tests_predicates.cpp
+* djinterp [functional]                          comparator_tests_predicates.cpp
 *
 *
 * path:      /tests/djinterp/cpp/functional/comparator_tests_predicates.cpp

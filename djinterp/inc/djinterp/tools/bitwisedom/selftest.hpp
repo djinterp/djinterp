@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                             selftest.hpp
+* djinterp [tools]                                                  selftest.hpp
 *
 * A header's self-test: a C or C++ file that proves the header right.
 *   It includes the header, and compiles only if every macro has the value

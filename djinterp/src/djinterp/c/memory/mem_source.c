@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][memory]                                              mem_source.c
+* djinterp [memory]                                                 mem_source.c
 *
 * The byte sources of mem_source.h: the four built-in sources (system, null,
 * buffer and counting), their operation tables, and the protocol's operations

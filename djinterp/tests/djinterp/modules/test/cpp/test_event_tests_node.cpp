@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                 test_event_tests_node.cpp
+* djinterp [test]                                      test_event_tests_node.cpp
 *
 *   Section I of the DTestEvent suite: the node forward declarations.
 *

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                            host_glfw.cpp
+* djinterp [tools]                                                 host_glfw.cpp
 *
 * The window's host on GLFW and OpenGL 3: Linux, macOS, and Windows where GLFW
 * is installed.

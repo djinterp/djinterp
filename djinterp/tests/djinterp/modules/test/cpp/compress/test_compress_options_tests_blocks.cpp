@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.compress]           test_compress_options_tests_blocks.cpp
+* djinterp [test.compress]                test_compress_options_tests_blocks.cpp
 *
 *
 * path:      /tests/djinterp/modules/test/cpp/compress/test_compress_options_tests_blocks.cpp

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                       color_convert_tests_dispatch.cpp
+* djinterp [utility]                            color_convert_tests_dispatch.cpp
 *
 *
 * path:      /tests/djinterp/cpp/util/color/color_convert_tests_dispatch.cpp

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][net]                                   lmtp_live_tests_main.cpp
+* djinterp [net]                                        lmtp_live_tests_main.cpp
 *
 * Runs the LMTP C++ facade's test against a real server; without a 64-bit
 * integer type there is none, and it says so.

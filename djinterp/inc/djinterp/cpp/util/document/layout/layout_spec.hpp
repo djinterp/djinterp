@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                        layout_spec.hpp
+* djinterp [utility]                                             layout_spec.hpp
 *
 * The declarative construction surface - a pure-data description of a document
 * lowered to the term by a free function, the idiom the test framework's

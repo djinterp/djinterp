@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                       enum_map_entry.c
+* djinterp [container]                                          enum_map_entry.c
 *
 * TBA
 *

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][sync]                                       dcoord_tests_runner.c
+* djinterp [sync]                                          dcoord_tests_runner.c
 *
 * The runner for dcoord.h's suite: one module spec, the
 * suite's own.

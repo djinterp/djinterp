@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                             string_fn_tests_dup.c
+* djinterp [core]                                          string_fn_tests_dup.c
 *
 *
 * path:      /tests/djinterp/c/string_fn_tests_dup.c

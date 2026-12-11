@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                   file_tree_path.hpp
+* djinterp [container]                                        file_tree_path.hpp
 *
 * Path operations for file_tree:
 *   This header provides the concrete instantiation of the tree_path

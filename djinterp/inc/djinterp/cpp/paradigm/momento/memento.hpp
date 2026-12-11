@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                                           memento.hpp
+* djinterp [paradigm]                                                memento.hpp
 *
 * The memento pattern: snapshots, and undo and redo over them.
 *   A comprehensive, container-agnostic, version-portable foundation for the

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                          AVLtree.hpp
+* djinterp [container]                                               AVLtree.hpp
 *
 * link(s):   TBA
 *

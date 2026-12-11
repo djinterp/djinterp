@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                             cli_edit.cpp
+* djinterp [tools]                                                  cli_edit.cpp
 *
 * The commands that make a sheet or a row: new, import, add and change.
 *   A changing command reads its sheet, changes it in memory, and writes it

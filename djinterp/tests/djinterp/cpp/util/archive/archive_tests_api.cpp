@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                  archive_tests_api.cpp
+* djinterp [utility]                                       archive_tests_api.cpp
 *
 *   Tests for the non-throwing API edges (empty-list round-trips) and the
 * throwing convenience wrappers (round-trip, and DArchiveError on create

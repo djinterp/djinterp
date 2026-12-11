@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                             mediator_tests_static.cpp
+* djinterp [paradigm]                                  mediator_tests_static.cpp
 *
 *   The CRTP static mediator (section 7): a compile-time colleague set with
 * no virtual dispatch.  The fixture is a two-colleague UI: a button and a

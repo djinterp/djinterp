@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                                archive.h
+* djinterp [utility]                                                   archive.h
 *
 * The C face of the archive kernel: tier 1a.
 *   Ergonomics only, on the same terms as compress.h: every macro expands to a

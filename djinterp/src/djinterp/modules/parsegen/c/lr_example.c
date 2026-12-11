@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parsegen]                                            lr_example.c
+* djinterp [parsegen]                                               lr_example.c
 *
 *   Counterexamples for conflicts, after Isradisaikul and Myers.
 *   THE PREFIX. A breadth-first search over (state, item, whether the conflict's

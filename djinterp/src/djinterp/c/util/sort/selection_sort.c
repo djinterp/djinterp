@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                         selection_sort.c
+* djinterp [utility]                                            selection_sort.c
 *
 * TBA
 *

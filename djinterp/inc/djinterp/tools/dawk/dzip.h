@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                     dzip.h
+* djinterp [tools]                                                        dzip.h
 *
 * ZIP archives, read and rewritten.
 *   Enough of ZIP to change a few entries of a package and keep the rest as

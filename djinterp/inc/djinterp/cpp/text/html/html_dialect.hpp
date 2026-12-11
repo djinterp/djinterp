@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][text]                                          html_dialect.hpp
+* djinterp [text]                                               html_dialect.hpp
 *
 * Compile-time policy template that captures an HTML / XHTML dialect via a
 * single enum-parameterized template.

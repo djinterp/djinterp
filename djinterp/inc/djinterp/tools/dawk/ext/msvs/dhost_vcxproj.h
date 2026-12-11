@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                            dhost_vcxproj.h
+* djinterp [tools]                                               dhost_vcxproj.h
 *
 * The vcxproj extension: MSBuild's files, read, changed and made from awk.
 *   A .vcxproj, its .vcxproj.filters and .vcxproj.user, a .props or a

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][filesys]                                        file_tests_pipe.c
+* djinterp [filesys]                                           file_tests_pipe.c
 *
 *   XIV. Pipes (file_pipe) - running a command and streaming its input or
 * output. Compiled out where the platform has no command pipes

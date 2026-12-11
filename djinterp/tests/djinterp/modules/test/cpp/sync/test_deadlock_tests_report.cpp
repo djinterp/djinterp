@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.sync]                       test_deadlock_tests_report.cpp
+* djinterp [test.sync]                            test_deadlock_tests_report.cpp
 *
 *   Section TU: DDeadlockEventKind, DDeadlockEvent, and DDeadlockReport -
 * the plain aggregates the detection machinery fills in.  Single-threaded

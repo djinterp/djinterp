@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                     dawk_host_tests_poll.c
+* djinterp [tools]                                        dawk_host_tests_poll.c
 *
 * The dawk host suite's poll: how often a run asks whether to go on, and what
 * a run told to stop does.

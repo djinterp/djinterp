@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                x86_cpuid.c
+* djinterp [tools]                                                   x86_cpuid.c
 *
 * The x86_cpuid example against the compiler's <cpuid.h>: every bit
 * it names, its mask in its register compared with the compiler's at

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][desc]                                             t_desc_of.cpp
+* djinterp [desc]                                                  t_desc_of.cpp
 *
 *   The harness of the C++ faces of desc's describers of filesys's and
 * DTest's types (cpp/desc/of/filesys_desc.hpp and test_desc.hpp), at every

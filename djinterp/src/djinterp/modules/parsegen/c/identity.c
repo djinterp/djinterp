@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parsegen]                                              identity.c
+* djinterp [parsegen]                                                 identity.c
 *
 *   A grammar's identity: d_parsegen_grammar_hash and d_parsegen_expr_hash.
 *   THE ALGORITHM, AS DEFINED. Every digest here is 64-bit FNV-1a (offset

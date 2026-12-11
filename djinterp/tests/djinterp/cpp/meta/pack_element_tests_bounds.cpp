@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][meta]                             pack_element_tests_bounds.cpp
+* djinterp [meta]                                  pack_element_tests_bounds.cpp
 *
 *
 * path:      /tests/djinterp/cpp/meta/pack_element_tests_bounds.cpp

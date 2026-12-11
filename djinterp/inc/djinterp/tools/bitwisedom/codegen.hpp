@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                              codegen.hpp
+* djinterp [tools]                                                   codegen.hpp
 *
 * The C/C++ header generator: a sheet as macros.
 *   Every symbol becomes an object-like macro - or, for C++, a constant -

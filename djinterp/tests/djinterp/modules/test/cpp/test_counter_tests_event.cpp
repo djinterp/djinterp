@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                              test_counter_tests_event.cpp
+* djinterp [test]                                   test_counter_tests_event.cpp
 *
 * The test_counter suite, block "event": test_counter_event.hpp's handlers,
 * bound on a dispatcher, moving a test counter or a tally key per occurrence.

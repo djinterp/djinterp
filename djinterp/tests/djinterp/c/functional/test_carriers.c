@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][functional]                                       test_carriers.c
+* djinterp [functional]                                          test_carriers.c
 *
 *   Conformance for the tier 2 carriers: `maybe` and `result`.
 *

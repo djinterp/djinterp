@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                            timer_mutex.h
+* djinterp [utility]                                               timer_mutex.h
 *
 * The guarded timers: timer.h's two timers, each behind a mutex. Every
 * function takes the lock, calls timer.h's function of the same name on the

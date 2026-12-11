@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                     dgit.c
+* djinterp [tools]                                                        dgit.c
 *
 * A scratch stub of dgit.h's three functions, so dcheck links without
 * reading git: no history is read, so every file is one git knows nothing of,

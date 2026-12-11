@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                     pdf_builtin_writer.c
+* djinterp [utility]                                        pdf_builtin_writer.c
 *
 * The built-in PDF backend: the drawing calls record a document, and the writer
 * assembles it, object by object, as the C++ DBuiltinPdfBackend does.

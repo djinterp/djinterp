@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                                    cfg_functional.h
+* djinterp [functional]                                         cfg_functional.h
 *
 *   Feature configuration for the djinterp functional module (cpp/functional).
 * It defines no knobs yet.

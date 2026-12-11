@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][meta]                                       math_vocabulary.hpp
+* djinterp [meta]                                            math_vocabulary.hpp
 *
 * Math Vocabulary:
 *   Enums and small types that describe a property of a set, a relation or a

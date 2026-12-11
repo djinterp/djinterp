@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                        ftps_tests_loopback.c
+* djinterp [net]                                           ftps_tests_loopback.c
 *
 * FTPS tests: the net/ftps/ client over real loopback sockets, secured through
 * the TLS kernel with a deterministic test engine, against a threaded server

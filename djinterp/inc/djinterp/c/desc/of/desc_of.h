@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                                   desc_of.h
+* djinterp [desc]                                                      desc_of.h
 *
 *   What desc's describers of other modules' types share (desc's decisions
 * 68 and 82): the layout row by which desc's suite checks a describer

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                 json.cpp
+* djinterp [tools]                                                      json.cpp
 *
 * A small JSON value, reader and writer.
 *   The reader is recursive descent with a depth limit, so a hostile file

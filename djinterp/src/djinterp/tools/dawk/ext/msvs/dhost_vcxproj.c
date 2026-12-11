@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                            dhost_vcxproj.c
+* djinterp [tools]                                               dhost_vcxproj.c
 *
 * Definitions for the declarations in dhost_vcxproj.h.
 *   Each file open is a dmsvs document, which keeps its elements' handles

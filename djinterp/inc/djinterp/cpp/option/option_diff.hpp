@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][option]                                         option_diff.hpp
+* djinterp [option]                                              option_diff.hpp
 *
 *   Diff and merge utilities for DOptionSet<>, in both of the shapes
 * DOptionSet itself dispatches over (option_set.hpp): the type-level pack

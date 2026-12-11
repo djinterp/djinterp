@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                         report_dialect.c
+* djinterp [utility]                                            report_dialect.c
 *
 * The report's lowerings, as report_dialect.hpp's: the same calls, texts and
 * hints; and its signature, a table that lasts the program.

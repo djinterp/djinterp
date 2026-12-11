@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                    archive_options_tests_aggregate.cpp
+* djinterp [utility]                         archive_options_tests_aggregate.cpp
 *
 *   Tests for the DArchiveOptions aggregate (section 3 of
 * archive_options.hpp): its archive-level knobs are pristine until set and

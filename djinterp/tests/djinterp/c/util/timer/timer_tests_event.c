@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                      timer_tests_event.c
+* djinterp [utility]                                         timer_tests_event.c
 *
 * The timer suite, block "event": timer_event.h's bindings, fired through a
 * real dispatcher from the event core, on timers of both widths and every

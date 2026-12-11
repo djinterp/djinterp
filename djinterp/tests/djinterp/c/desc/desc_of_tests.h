@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                             desc_of_tests.h
+* djinterp [desc]                                                desc_of_tests.h
 *
 *   What the suites of desc's describers of other modules' types share, in
 * DTest's C face: what a build's prose is expected to be, a machine that

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][memory]                                                 dmemory.h
+* djinterp [memory]                                                    dmemory.h
 *
 * The C library's memory operations, the same on every platform: copying,
 * duplicating and filling bytes, each plain and bounded.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                           observer_tests_observer.cpp
+* djinterp [paradigm]                                observer_tests_observer.cpp
 *
 *   Tier 2, observer (section 5): dynamic, connection-tracked, unbounded.
 * Covers construction, connect + notify, operator+=, disconnect via a handle,

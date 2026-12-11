@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                      document_template.h
+* djinterp [utility]                                         document_template.h
 *
 * A document skeleton with named holes: elements whose text carries `{key}`
 * placeholders, bound to data when it is rendered, and streamed through any

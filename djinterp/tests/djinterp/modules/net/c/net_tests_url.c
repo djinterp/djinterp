@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                              net_tests_url.c
+* djinterp [net]                                                 net_tests_url.c
 *
 * Tests of net.h's URLs (section 8).
 *   Resolution is checked against every example in RFC 3986, section 5.4,

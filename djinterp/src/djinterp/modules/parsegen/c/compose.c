@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parsegen]                                               compose.c
+* djinterp [parsegen]                                                  compose.c
 *
 *   Definitions for grammar.h's side tables - terminals, sources, declared
 * conflicts - and for composition: one grammar built from several sources.

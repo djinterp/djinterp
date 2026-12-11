@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                     starttls_tests_openssl.c
+* djinterp [net]                                        starttls_tests_openssl.c
 *
 * Tests of STARTTLS with the TLS kernel's OpenSSL-family engine.
 *   A server thread and the test's own thread each hold one end of an

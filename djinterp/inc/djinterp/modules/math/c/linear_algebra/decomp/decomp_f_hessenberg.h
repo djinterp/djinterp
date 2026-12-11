@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                       decomp_f_hessenberg.h
+* djinterp [math]                                          decomp_f_hessenberg.h
 *
 * One part of decomp.h (S436): the float family's balancing and Hessenberg
 * form on the C library, and their names.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                        buffer_common.h
+* djinterp [container]                                           buffer_common.h
 *
 * Common utilities and helper functions for buffer implementations.
 *

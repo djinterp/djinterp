@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][net]                                             lmtp_tests.hpp
+* djinterp [net]                                                  lmtp_tests.hpp
 *
 * Tests of the LMTP C++ facade, net/lmtp/lmtp.hpp: its options and names,
 * its client and server together over loopback TCP and a unix-domain

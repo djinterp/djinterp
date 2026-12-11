@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                       atomic_timer.hpp
+* djinterp [utility]                                            atomic_timer.hpp
 *
 * A lock-free timer.
 *   DAtomicTimer gives timer.hpp's operations over a timer whose whole state is

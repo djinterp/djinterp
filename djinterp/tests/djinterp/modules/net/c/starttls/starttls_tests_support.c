@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                     starttls_tests_support.c
+* djinterp [net]                                        starttls_tests_support.c
 *
 * Support for the STARTTLS module's tests.
 *   The SMTP-like negotiator, the on_upgrade recorder, option and fixture

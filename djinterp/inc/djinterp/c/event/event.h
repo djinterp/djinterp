@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][event]                                                    event.h
+* djinterp [event]                                                       event.h
 *
 *   The event subframework umbrella: one include for the whole module. Follows
 * the shared-core convention set by c/meta/type_info.h - the umbrella pulls in

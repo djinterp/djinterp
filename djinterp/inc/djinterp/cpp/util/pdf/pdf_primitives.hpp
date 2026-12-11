@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                     pdf_primitives.hpp
+* djinterp [utility]                                          pdf_primitives.hpp
 *
 * The PDF drawing vocabulary: units and geometry, page sizes, color, fonts, text
 * and paint options, and raster images.

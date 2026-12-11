@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                  pop_tests.c
+* djinterp [net]                                                     pop_tests.c
 *
 * The section of net's POP3 suite, in DTest's C face: every test, in the
 * order run, each a test of its own in module pop.

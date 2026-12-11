@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                      publisher_tests_status_token.cpp
+* djinterp [paradigm]                           publisher_tests_status_token.cpp
 *
 *   Tests of publisher.hpp's status codes (section 1) and subscription token
 * (section 2).

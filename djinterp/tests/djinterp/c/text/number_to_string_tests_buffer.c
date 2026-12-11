@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                             number_to_string_tests_buffer.c
+* djinterp [text]                                number_to_string_tests_buffer.c
 *
 * The number_to_string suite's buffer block, and the check every language's
 * tables share. All eighteen functions take a buffer as snprintf does: they

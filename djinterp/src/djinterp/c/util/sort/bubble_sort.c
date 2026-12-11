@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                            bubble_sort.c
+* djinterp [utility]                                               bubble_sort.c
 *
 * TBA
 *

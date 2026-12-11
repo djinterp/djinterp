@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.sync]                                test_stress_tests.hpp
+* djinterp [test.sync]                                     test_stress_tests.hpp
 *
 *   DTest suite header for inc/djinterp/modules/test/cpp/sync/test_stress.hpp -
 * the high-volume stress harness (fixed-iteration, timed, and weighted chaos

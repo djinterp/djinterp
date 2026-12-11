@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                              dvalue_alloc_tests_runner.c
+* djinterp [utility]                                 dvalue_alloc_tests_runner.c
 *
 * The runner for c/util/dvalue's white-box suite: one module spec, its own.
 *

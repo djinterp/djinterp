@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][binary]                                      decode_options.hpp
+* djinterp [binary]                                           decode_options.hpp
 *
 * The configurable face of the leaf decoder - the exact inverse of
 * encode_options.hpp.

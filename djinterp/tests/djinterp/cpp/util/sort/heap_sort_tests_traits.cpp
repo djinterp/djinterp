@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                             heap_sort_tests_traits.cpp
+* djinterp [utility]                                  heap_sort_tests_traits.cpp
 *
 *
 * path:      /tests/djinterp/cpp/util/sort/heap_sort_tests_traits.cpp

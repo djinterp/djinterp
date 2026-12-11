@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                    report_surfaces.hpp
+* djinterp [utility]                                         report_surfaces.hpp
 *
 * The report dialect wearing all four construction surfaces at once, over the
 * single layout term.

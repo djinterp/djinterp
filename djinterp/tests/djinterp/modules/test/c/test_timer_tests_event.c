@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                    test_timer_tests_event.c
+* djinterp [test]                                       test_timer_tests_event.c
 *
 * The test_timer suite, block "event": test_timer_event.h's span, a start and
 * a stop binding on one test timer, bound on the event core.

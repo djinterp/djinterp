@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                 view.cpp
+* djinterp [tools]                                                      view.cpp
 *
 * The interface, as uxoxo templates built from the window's state.
 *   build_ui() is a pure function of what it is given - the window around

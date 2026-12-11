@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                     plane.h
+* djinterp [math]                                                        plane.h
 *
 * The plane: the C core of the 2D shape header's algorithms - the +x
 * ray's crossing test, and a polygon's containment, area and centroid -

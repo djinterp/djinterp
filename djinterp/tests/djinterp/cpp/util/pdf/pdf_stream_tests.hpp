@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                   pdf_stream_tests.hpp
+* djinterp [utility]                                        pdf_stream_tests.hpp
 *
 * The C++ PDF writer's stream suite, in DTest's C face
 * (modules/test/c/test_suite.h).

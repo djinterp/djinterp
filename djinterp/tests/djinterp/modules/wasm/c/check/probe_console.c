@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][wasm]                                             probe_console.c
+* djinterp [wasm]                                                probe_console.c
 *
 * A program with a console, for module.sh: its handler, found at the
 * console's first call, keeps the configuration it is opened with (and

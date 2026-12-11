@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                           pop_tests_runner.c
+* djinterp [net]                                              pop_tests_runner.c
 *
 * The runner for net's POP3 client: options, then its one section,
 * d_tests_pop, which opens its module and builds it call by call

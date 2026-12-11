@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                       document_dialect.h
+* djinterp [utility]                                          document_dialect.h
 *
 * The renderer a document format names, and a template rendered whole in any
 * of them.

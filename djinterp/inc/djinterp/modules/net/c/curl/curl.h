@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                       curl.h
+* djinterp [net]                                                          curl.h
 *
 * The libcurl binding: HTTP and the other URL schemes libcurl speaks, from C.
 *   djinterp's HTTP goes through libcurl for now. Someday it will hold a

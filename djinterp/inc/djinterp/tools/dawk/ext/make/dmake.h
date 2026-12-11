@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                    dmake.h
+* djinterp [tools]                                                       dmake.h
 *
 * Makefiles, read without loss, as each make reads them.
 *   Four makes are read - GNU make, POSIX make as pdpmake reads it, BSD make

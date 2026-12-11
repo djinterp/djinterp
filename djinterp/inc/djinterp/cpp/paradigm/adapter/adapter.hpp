@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                                           adapter.hpp
+* djinterp [paradigm]                                                adapter.hpp
 *
 * The adapter pattern: object, class, interface, function and view adaptation.
 *   A comprehensive, abstract, version-portable foundation for the adapter

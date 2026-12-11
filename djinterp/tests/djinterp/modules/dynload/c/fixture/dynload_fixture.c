@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][dynload]                                        dynload_fixture.c
+* djinterp [dynload]                                           dynload_fixture.c
 *
 *   The module the dynload suite loads, built once per variant by defines:
 * a right one, and one for each way a module's record can be wrong. Each

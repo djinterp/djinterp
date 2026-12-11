@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                 cenv.cpp
+* djinterp [tools]                                                      cenv.cpp
 *
 * The define environment: the standard headers' macros, the expander, the
 * evaluator, the directive walker and the suggestions.

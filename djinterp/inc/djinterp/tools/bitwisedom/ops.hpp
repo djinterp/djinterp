@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                  ops.hpp
+* djinterp [tools]                                                       ops.hpp
 *
 * Operations on symbols, and how they move the sheet's bits around.
 *   An operation - a shift, a rotation, a logical or arithmetic operation, a

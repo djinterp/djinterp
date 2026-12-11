@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                     test_object_tests.hpp
+* djinterp [test]                                          test_object_tests.hpp
 *
 *   Declarations for the unit-test suite covering test_object.hpp.  Each free
 * function exercises one facet of the header and returns true iff every check

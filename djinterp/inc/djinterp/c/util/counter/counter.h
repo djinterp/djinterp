@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                                counter.h
+* djinterp [utility]                                                   counter.h
 *
 * The counters: a count in one integer type, signed or unsigned, 8, 16, 32 or
 * 64 bits. An unbounded counter is held only by its type's limits; a bounded

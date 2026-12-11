@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                            pdf_canvas_tests_parity.cpp
+* djinterp [utility]                                 pdf_canvas_tests_parity.cpp
 *
 *   The two canvases, C's (c/util/pdf/pdf_canvas.h) and C++'s (DPdfCanvas),
 * draw one file. Each document is made at random from a fixed seed - pages of

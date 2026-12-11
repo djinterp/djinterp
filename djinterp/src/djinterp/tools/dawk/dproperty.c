@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                dproperty.c
+* djinterp [tools]                                                   dproperty.c
 *
 * Property evaluation:
 *   Evaluation, derivation and repair for every property a sheet may name.  A

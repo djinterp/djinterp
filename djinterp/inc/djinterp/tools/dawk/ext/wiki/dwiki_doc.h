@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                dwiki_doc.h
+* djinterp [tools]                                                   dwiki_doc.h
 *
 * A wiki's page held for change.
 *   A document is a page's text and its records, read by dwiki. A change is

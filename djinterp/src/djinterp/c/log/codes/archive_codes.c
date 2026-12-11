@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][log]                                              archive_codes.c
+* djinterp [log]                                                 archive_codes.c
 *
 *   The log's table for archive, defined (archive_codes.h).
 *

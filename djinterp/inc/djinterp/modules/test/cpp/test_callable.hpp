@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                         test_callable.hpp
+* djinterp [test]                                              test_callable.hpp
 *
 * DTestCallableTable, the store of deferred test work.
 *   test_common.hpp and test_object.hpp name the table but do not define it. A

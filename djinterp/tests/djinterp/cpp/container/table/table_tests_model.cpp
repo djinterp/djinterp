@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                table_tests_model.cpp
+* djinterp [container]                                     table_tests_model.cpp
 *
 * table_model.hpp: the compile-time model, the builder-to-model arrow, and
 * the runtime value model.

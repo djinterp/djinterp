@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                       graph_algo.hpp
+* djinterp [container]                                            graph_algo.hpp
 *
 *   What a DGraph's structure says (graph.hpp): an order of its vertices that
 * every edge respects, whether it has a cycle and where, and how it falls into

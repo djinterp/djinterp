@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                      node_probes.hpp
+* djinterp [container]                                           node_probes.hpp
 *
 * Node Probes:
 *   The eight detection traits that ask a node, or a container of nodes, for

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][memory]                                              memory.hpp
+* djinterp [memory]                                                   memory.hpp
 *
 * The memory subframework's C++ face in one header: the C core (through
 * memory.h) and every C++ face over it. See memory.h for the shape of the

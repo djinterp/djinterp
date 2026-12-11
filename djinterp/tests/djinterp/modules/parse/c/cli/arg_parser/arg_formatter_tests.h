@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse.cli]                                  arg_formatter_tests.h
+* djinterp [parse.cli]                                     arg_formatter_tests.h
 *
 * The suite of help (arg_formatter.c, arg_formatter_command.c,
 * arg_formatter_option.c): what CLI11's default Formatter writes of a root,

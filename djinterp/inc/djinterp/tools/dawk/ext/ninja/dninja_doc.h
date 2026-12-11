@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                               dninja_doc.h
+* djinterp [tools]                                                  dninja_doc.h
 *
 * A Ninja file held for change.
 *   A document is a file's text and its records, read by dninja. A change is

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                    cfg_ftp.h
+* djinterp [net]                                                       cfg_ftp.h
 *
 * Configuration of the FTP client.
 *   The sizes of the buffers a dj_ftp_client holds: the reply text it keeps,

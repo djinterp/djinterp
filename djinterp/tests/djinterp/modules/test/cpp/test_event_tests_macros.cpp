@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                               test_event_tests_macros.cpp
+* djinterp [test]                                    test_event_tests_macros.cpp
 *
 *   Section III of the DTestEvent suite: the D_TEST_EVENT family.
 *

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                     atomic_array.hpp
+* djinterp [container]                                          atomic_array.hpp
 *
 * djinterp atomic_array.hpp
 *

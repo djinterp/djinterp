@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                           graph_path.c
+* djinterp [container]                                              graph_path.c
 *
 *   The shortest paths of graph_path.h. Each search fills a dj_graph_paths:
 * for each slot the graph has made, whether the source reaches its vertex, the

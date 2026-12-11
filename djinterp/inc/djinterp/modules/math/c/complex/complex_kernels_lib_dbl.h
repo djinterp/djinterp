@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                   complex_kernels_lib_dbl.h
+* djinterp [math]                                      complex_kernels_lib_dbl.h
 *
 * One part of complex_number.h (S436): the functions' kernels on the C
 * library, in double.

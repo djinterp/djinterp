@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.sync]                          test_sync_tests_barrier.cpp
+* djinterp [test.sync]                               test_sync_tests_barrier.cpp
 *
 *   Section TU: DTestBarrier - reusable N-way barrier with an optional
 * completion callable.  Phase accounting is asserted on a 1-way barrier (which

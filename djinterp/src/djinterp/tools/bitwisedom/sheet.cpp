@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                sheet.cpp
+* djinterp [tools]                                                     sheet.cpp
 *
 * The sheet: colours, defaults, and the operations on its tree of rows.
 *   The tree is a value - rows own their children by value - so lookups

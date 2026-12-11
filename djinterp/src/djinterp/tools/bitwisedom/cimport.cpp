@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                              cimport.cpp
+* djinterp [tools]                                                   cimport.cpp
 *
 * C and C++ code read into a sheet.
 *   One pass over the tokens, comments included. Directives are read as

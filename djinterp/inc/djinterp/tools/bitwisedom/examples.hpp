@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                             examples.hpp
+* djinterp [tools]                                                  examples.hpp
 *
 * Built-in example sheets, for the File menu and the tests.
 *   Eighteen words of one to eight bytes, dense and sparse, signed and not:

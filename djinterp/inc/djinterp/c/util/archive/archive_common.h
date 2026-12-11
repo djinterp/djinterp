@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                         archive_common.h
+* djinterp [utility]                                            archive_common.h
 *
 * The shared archive kernel: tier 0.
 *   One definition of every container format, every entry, every container

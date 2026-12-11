@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                                        djinterp.c
+* djinterp [core]                                                     djinterp.c
 *
 * Definitions for the non-inline declarations in `djinterp.h`.
 *   Implements the negative-index validation and conversion functions; the rest

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse.cli]                                             arg_type.c
+* djinterp [parse.cli]                                                arg_type.c
 *
 * Implementation of the value types declared in arg_type.h.
 *   The built-in descriptors, CLI11's conversions - integers under either

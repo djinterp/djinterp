@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][filesys]                                        file_tests_sync.c
+* djinterp [filesys]                                           file_tests_sync.c
 *
 *   VI. Durability (file_sync) - flushing to the operating system and to the
 * device. The two descriptor-flushing forms report ENOSYS on the ISO C backend

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][render]                                              camera.hpp
+* djinterp [render]                                                   camera.hpp
 *
 * A viewport and an orbit (turntable) camera.
 *   The orbit camera is the common interactive 3D camera for inspecting a

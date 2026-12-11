@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][parsegen.vparse]                                     corpus.hpp
+* djinterp [parsegen.vparse]                                          corpus.hpp
 *
 * Inputs made from a grammar, and two programs run over the same inputs and
 * compared.

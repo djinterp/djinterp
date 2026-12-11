@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                            graph.hpp
+* djinterp [container]                                                 graph.hpp
 *
 *   DGraph<Vertex, Edge, Allocator, Options> is a general graph whose vertices
 * and edges carry values of any type: directed or undirected, simple or

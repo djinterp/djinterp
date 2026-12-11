@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                            publisher_tests_runner.cpp
+* djinterp [paradigm]                                 publisher_tests_runner.cpp
 *
 *   Entry point for the publish-subscribe unit-test module. Defines
 * DTEST_SPEC_MODE so the suite header compiles its publisher_spec() provider,

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                             tree_floor_tests_avl.cpp
+* djinterp [container]                                  tree_floor_tests_avl.cpp
 *
 *   avl/AVLtree.hpp. The header declares nothing yet: its namespace is empty.
 * Its floor is that it compiles alone, at the suite's level, and that this

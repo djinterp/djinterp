@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][wasm]                                           time_transcript.c
+* djinterp [wasm]                                              time_transcript.c
 *
 * The calendar's transcript: built natively and for wasm32, as
 * libc_transcript.c is, and compared byte for byte by libc.sh. The native

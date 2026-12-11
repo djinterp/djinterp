@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                                 layout.h
+* djinterp [utility]                                                    layout.h
 *
 * A document's structure as a tree: constructs such as sections and covers at
 * the branches, references to content at the leaves, and a hint bag on every

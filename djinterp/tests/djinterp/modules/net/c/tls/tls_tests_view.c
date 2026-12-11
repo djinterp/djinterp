@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                             tls_tests_view.c
+* djinterp [net]                                                tls_tests_view.c
 *
 * Tests of a session as a net.h connection.
 *   Each test reaches the sessions only through their base, as code written

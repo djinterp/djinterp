@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                            visitor_tests_concepts.cpp
+* djinterp [paradigm]                                 visitor_tests_concepts.cpp
 *
 *   Section VI: the C++20 concept parallels.
 *

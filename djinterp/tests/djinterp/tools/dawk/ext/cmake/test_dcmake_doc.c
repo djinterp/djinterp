@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                          test_dcmake_doc.c
+* djinterp [tools]                                             test_dcmake_doc.c
 *
 * Exercises `dcmake_doc.h`: every change a CMake file takes, the layout each
 * takes from the file, what each refuses, and saving.

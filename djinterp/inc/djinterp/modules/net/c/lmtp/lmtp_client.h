@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                lmtp_client.h
+* djinterp [net]                                                   lmtp_client.h
 *
 * LMTP (RFC 2033): the client, which hands a message to a local delivery
 * agent and learns, recipient by recipient, whether each mailbox took it.

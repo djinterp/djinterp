@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                slice.hpp
+* djinterp [tools]                                                     slice.hpp
 *
 *   The slice lens (DLensMode::slice): the structural mapping from the state
 * space onto a scene.  It lays up to three axes out spatially, holds the rest

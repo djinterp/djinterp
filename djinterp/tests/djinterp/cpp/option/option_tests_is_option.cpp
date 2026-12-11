@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][option]                              option_tests_is_option.cpp
+* djinterp [option]                                   option_tests_is_option.cpp
 *
 *   Section III of the option.hpp suite: the is_option detection trait.
 *

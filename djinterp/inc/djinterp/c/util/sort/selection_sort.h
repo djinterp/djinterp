@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                         selection_sort.h
+* djinterp [utility]                                            selection_sort.h
 *
 * Selection sort: the sequential driver.
 *   In-place, iterative, comparison-based, not stable. Each position takes the

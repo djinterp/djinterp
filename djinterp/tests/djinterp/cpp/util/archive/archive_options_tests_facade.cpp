@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                       archive_options_tests_facade.cpp
+* djinterp [utility]                            archive_options_tests_facade.cpp
 *
 * Tests for what the facade actually does with a DArchiveOptions.
 *   The rest of the suite pins the vocabulary's data contract; this section

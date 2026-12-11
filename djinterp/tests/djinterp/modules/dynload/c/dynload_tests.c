@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][dynload]                                          dynload_tests.c
+* djinterp [dynload]                                             dynload_tests.c
 *
 *   The suite's section: opens module dynload, then its four blocks in the
 * order run. Under the path method, a private directory whose parents the

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                           macos_cpu_type.c
+* djinterp [tools]                                              macos_cpu_type.c
 *
 * The CPU-type example against mach/machine.h: the ABI bits, every
 * type and the subtypes, compared with the platform's own at compile

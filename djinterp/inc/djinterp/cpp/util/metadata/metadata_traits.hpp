@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                    metadata_traits.hpp
+* djinterp [utility]                                         metadata_traits.hpp
 *
 * Traits that ask whether a type carries metadata, and of what type.
 *   A type is classified by the three names it may expose: `metadata`,

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                              dmake_posix.c
+* djinterp [tools]                                                 dmake_posix.c
 *
 * Reads a makefile's statements as POSIX make, as pdpmake reads one in its
 * POSIX mode: see dmake.h.

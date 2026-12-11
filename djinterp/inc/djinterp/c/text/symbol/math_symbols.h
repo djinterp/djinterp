@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                              math_symbols.h
+* djinterp [text]                                                 math_symbols.h
 *
 * Mathematical symbols as UTF-8 string literals.
 *   Operators, relations, set theory and logic, the Greek letters, calculus,

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                dgit_file.c
+* djinterp [tools]                                                   dgit_file.c
 *
 * Definitions for the files of dgit_internal.h.
 *   Reading and writing are ISO C. Asking what a path names, reading a link,

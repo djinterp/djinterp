@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.sync]          test_concurrent_tests_concurrent_runner.cpp
+* djinterp [test.sync]               test_concurrent_tests_concurrent_runner.cpp
 *
 *   Section TU: DConcurrentRunner - configuration, worker resolution, and the
 * outcomes produced by run().

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][log]                                                  log_codes.h
+* djinterp [log]                                                     log_codes.h
 *
 *   The code tables of the modules below the log (the log's decision 87):
 * the stream's, compress's and archive's first, and every other module the

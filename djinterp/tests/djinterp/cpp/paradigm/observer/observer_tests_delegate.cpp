@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                           observer_tests_delegate.cpp
+* djinterp [paradigm]                                observer_tests_delegate.cpp
 *
 *   Tier 0, delegate (section 3): a single callable slot defaulting to a raw
 * function pointer. Covers construction, connect/replace, disconnect, the void

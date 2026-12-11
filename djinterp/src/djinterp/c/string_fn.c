@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                                       string_fn.c
+* djinterp [core]                                                    string_fn.c
 *
 * Definitions for the declarations in `string_fn.h`.
 *   Every function here is portable C; none depends on a platform's own

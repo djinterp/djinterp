@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test.archive]                        test_archive_tests_entries.c
+* djinterp [test.archive]                           test_archive_tests_entries.c
 *
 * The entries block: making entries, the names a trailing '/' aside, finding
 * and counting, a file's bytes, and whether a set came back whole.

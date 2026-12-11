@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][log]                                              archive_codes.h
+* djinterp [log]                                                 archive_codes.h
 *
 *   The log's table for archive, the module "archive" (the log's decision 87).
 * The rows are c/util/archive's own, beside its status (archive_common.h,

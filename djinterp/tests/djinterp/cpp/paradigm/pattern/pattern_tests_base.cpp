@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                                pattern_tests_base.cpp
+* djinterp [paradigm]                                     pattern_tests_base.cpp
 *
 *   The CRTP base (section 4): the four public faces - match / operator()
 * (predicate), extract, render, rewrite - exercised through the shared

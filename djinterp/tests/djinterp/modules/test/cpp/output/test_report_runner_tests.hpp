@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.output]                       test_report_runner_tests.hpp
+* djinterp [test.output]                            test_report_runner_tests.hpp
 *
 *   Suite header for test_report_runner.hpp - the runner-facing front end for
 * the report subsystem (DReportBuilder, run_named_tests, D_CHECK_EQ).  Declares

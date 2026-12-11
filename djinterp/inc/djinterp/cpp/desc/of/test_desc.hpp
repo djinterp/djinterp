@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][desc]                                             test_desc.hpp
+* djinterp [desc]                                                  test_desc.hpp
 *
 *   The C++ face of desc's describers of DTest's C types
 * (desc/of/test_desc.h): units<T> and type_name<T> for a run's summary and

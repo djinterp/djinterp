@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][functional]                           pipeline_tests_operations.c
+* djinterp [functional]                              pipeline_tests_operations.c
 *
 *
 * path:      /tests/djinterp/c/functional/pipeline_tests_operations.c

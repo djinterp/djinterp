@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][crypto]                                            crypto_tests.c
+* djinterp [crypto]                                               crypto_tests.c
 *
 *   The suite's section: opens module crypto, then its five blocks in the
 * order run.

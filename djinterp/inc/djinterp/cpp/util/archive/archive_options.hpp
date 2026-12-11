@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                    archive_options.hpp
+* djinterp [utility]                                         archive_options.hpp
 *
 * Container tuning knobs for the C++ facade - re-based onto the shared kernel,
 * but not the same way DCompressOptions was, and the difference is worth

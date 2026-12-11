@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                arena_tests_arena.cpp
+* djinterp [container]                                     arena_tests_arena.cpp
 *
 * arena.hpp's section 4: DNodeArena's construction, allocation and free list,
 * its topology (append, prepend, insert, detach with and without a parent

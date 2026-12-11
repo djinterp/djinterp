@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                     report_dialect.hpp
+* djinterp [utility]                                          report_dialect.hpp
 *
 * A worked dialect over the layout foundation - the template the rest follow.
 *   It shows the whole "constructs derive separately, nothing hardcoded in the

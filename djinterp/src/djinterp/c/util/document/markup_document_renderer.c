@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                               markup_document_renderer.c
+* djinterp [utility]                                  markup_document_renderer.c
 *
 * The XML and HTML renderer, which follows DMarkupDocumentRenderer step for
 * step: the same elements, attributes, declarations and line breaks, in the

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                       document_dialect.c
+* djinterp [utility]                                          document_dialect.c
 *
 * The dialects: make_document_dialect's choice of renderer, and what each
 * call does with whichever the dialect holds.

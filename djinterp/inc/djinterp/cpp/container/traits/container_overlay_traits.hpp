@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                         container_overlay_traits.hpp
+* djinterp [container]                              container_overlay_traits.hpp
 *
 *   SFINAE traits for the OVERLAY view of a container (the spec, Restrictions
 * /

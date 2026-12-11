@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][functional]                                          fn_builder.h
+* djinterp [functional]                                             fn_builder.h
 *
 * Fluent builder pattern for constructing function chains.
 *   Provides a builder that records a chain of steps - transformers (map,

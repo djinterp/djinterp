@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                     dxml.h
+* djinterp [tools]                                                        dxml.h
 *
 * XML, read as a stream of tokens.
 *   Enough of XML to find elements and read their attributes and text in the

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                 dawk_host_tests_fixtures.c
+* djinterp [tools]                                    dawk_host_tests_fixtures.c
 *
 * The dawk host suite's fixtures: a sink that keeps what it is given, and a
 * run that writes to one.

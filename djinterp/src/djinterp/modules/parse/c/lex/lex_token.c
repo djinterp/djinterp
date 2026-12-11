@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse.lex]                                            lex_token.c
+* djinterp [parse.lex]                                               lex_token.c
 *
 * Definitions for the non-inline declarations in lex_token.h.
 *   Every table here is expanded from the three list files, so a kind that

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][memory]                                              mem_source.h
+* djinterp [memory]                                                 mem_source.h
 *
 * The byte sources of the memory subframework: the protocol every allocator
 * obtains its backing storage through, and the built-in sources. A source is

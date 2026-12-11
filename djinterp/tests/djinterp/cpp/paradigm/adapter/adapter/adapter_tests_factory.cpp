@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                             adapter_tests_factory.cpp
+* djinterp [paradigm]                                  adapter_tests_factory.cpp
 *
 *   The convenience factories (section 10, C++14+): make_object_adapter,
 * make_owning_adapter, the two make_function_adapter overloads,

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                              visitor_tests_runner.cpp
+* djinterp [paradigm]                                   visitor_tests_runner.cpp
 *
 *   Entry point for the visitor pattern unit-test module.  Defines DTEST_SPEC_MODE
 * so the suite header compiles its visitor_spec() provider, builds the default

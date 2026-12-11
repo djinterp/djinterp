@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                              dninja_eval.h
+* djinterp [tools]                                                 dninja_eval.h
 *
 * A Ninja build, loaded as ninja loads it.
 *   A manifest is read with dninja, and each statement taken as ninja's

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                               test_dwiki.c
+* djinterp [tools]                                                  test_dwiki.c
 *
 * Exercises `dwiki.h` and `dwiki_doc.h`: dialects, and pages' names, files,
 * keys and anchors; Markdown read as a GitHub wiki reads it, and MediaWiki's

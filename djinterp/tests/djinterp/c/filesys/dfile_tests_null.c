@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][filesys]                                       dfile_tests_null.c
+* djinterp [filesys]                                          dfile_tests_null.c
 *
 *   Tests for NULL parameter handling across all functions.
 *

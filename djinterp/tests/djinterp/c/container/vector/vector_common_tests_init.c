@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                             vector_common_tests_init.c
+* djinterp [container]                                vector_common_tests_init.c
 *
 *
 * path:      /tests/djinterp/c/container/vector/vector_common_tests_init.c

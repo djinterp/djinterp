@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                       layout_build.hpp
+* djinterp [utility]                                            layout_build.hpp
 *
 * The procedural construction surface - a stateful cursor that assembles a
 * DLayoutDoc through imperative open / close / leaf calls, the counterpart to

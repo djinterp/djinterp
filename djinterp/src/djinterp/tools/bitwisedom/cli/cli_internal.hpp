@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                         cli_internal.hpp
+* djinterp [tools]                                              cli_internal.hpp
 *
 * What the command line's sources share: sheets read and written back, rows
 * and values as a command line names them, and output.

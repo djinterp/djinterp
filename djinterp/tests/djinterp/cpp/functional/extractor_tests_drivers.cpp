@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                         extractor_tests_drivers.cpp
+* djinterp [functional]                              extractor_tests_drivers.cpp
 *
 *
 * path:      /tests/djinterp/cpp/functional/extractor_tests_drivers.cpp

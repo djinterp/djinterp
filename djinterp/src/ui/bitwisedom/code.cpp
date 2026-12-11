@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                 code.cpp
+* djinterp [tools]                                                      code.cpp
 *
 * The code view, and the registration of the application's elements.
 *   The code view shows the generated header in the monospace font, lightly

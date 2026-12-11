@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                       document_parity_tests_runner.cpp
+* djinterp [utility]                            document_parity_tests_runner.cpp
 *
 * The runner for document_parity's suite: options, then the module.
 *

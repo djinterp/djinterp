@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][wasm]                                                      file.c
+* djinterp [wasm]                                                         file.c
 *
 * Files, for a wasm32 build: those the host holds, read through its
 * d_host_read, and none written.

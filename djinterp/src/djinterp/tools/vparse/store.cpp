@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                store.cpp
+* djinterp [tools]                                                     store.cpp
 *
 * Run folders on disk.
 *   Everything goes through std::filesystem's error_code overloads and

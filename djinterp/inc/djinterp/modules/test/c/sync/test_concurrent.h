@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test.sync]                                      test_concurrent.h
+* djinterp [test.sync]                                         test_concurrent.h
 *
 * Concurrent runs for C suites: many workers at once, released on one mark,
 * joined within a time, and reported on as a whole.

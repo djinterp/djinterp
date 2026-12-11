@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                dgit_repo.c
+* djinterp [tools]                                                   dgit_repo.c
 *
 * Definitions for the repositories, configuration, names, refs, revisions
 * and history of dgit_repo.h; dgit_object.c reads objects, and dgit_index.c

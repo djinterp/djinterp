@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                           consumer_tests_runner.cpp
+* djinterp [functional]                                consumer_tests_runner.cpp
 *
 *   The runner for consumer.hpp's suite: it selects the suite header's spec
 * face (DTEST_SPEC_MODE) and hands the spec to run_module, which runs the

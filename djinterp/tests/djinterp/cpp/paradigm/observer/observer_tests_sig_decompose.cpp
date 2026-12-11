@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                      observer_tests_sig_decompose.cpp
+* djinterp [paradigm]                           observer_tests_sig_decompose.cpp
 *
 *   Signature decomposition (section 1): sig_decompose<R(Args...)> exposes the
 * return type, the corresponding function-pointer type, and the arity. Verified

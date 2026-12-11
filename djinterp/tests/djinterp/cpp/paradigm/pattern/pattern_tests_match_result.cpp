@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                        pattern_tests_match_result.cpp
+* djinterp [paradigm]                             pattern_tests_match_result.cpp
 *
 *   The match result (section 3): DPatternMatchResult carries the matched
 * flag, a status code, and the capture map. Covers its three constructors

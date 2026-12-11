@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parsegen]                                                   glr.h
+* djinterp [parsegen]                                                      glr.h
 *
 * The generalized parser: RNGLR over LR tables, reading a lattice, building a
 * shared packed parse forest, and evaluating it.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                         test_counter_tests_operations.cpp
+* djinterp [test]                              test_counter_tests_operations.cpp
 *
 * The test_counter suite, block "operations": the generic counter's increment,
 * decrement, reset and reset_all, as the test counter's own.

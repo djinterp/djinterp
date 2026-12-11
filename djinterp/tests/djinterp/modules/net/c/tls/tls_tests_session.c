@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                          tls_tests_session.c
+* djinterp [net]                                             tls_tests_session.c
 *
 * Tests of the TLS kernel's sessions over a net.h connection.
 *   Each test opens a client and a server session over a pipe and drives

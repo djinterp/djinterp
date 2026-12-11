@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                             visitor_tests_acyclic.cpp
+* djinterp [paradigm]                                  visitor_tests_acyclic.cpp
 *
 *   Section III: the acyclic visitor.  Same double dispatch, opposite contract.
 *

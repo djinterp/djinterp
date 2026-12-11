@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                        tcp_tests_transport.c
+* djinterp [net]                                           tcp_tests_transport.c
 *
 * Tests of TCP connections and listeners, one thread each.
 *   Everything here fits in one thread: a connect completes into the

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                             cofree_tests_runner.cpp
+* djinterp [functional]                                  cofree_tests_runner.cpp
 *
 *   Runner (the main() entry point) for the cofree.hpp unit suite.  Per the DTest
 * authoring guide, a runner is thin: it assembles the module's spec, chooses a

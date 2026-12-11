@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][meta]                                           tuple_manip.cpp
+* djinterp [meta]                                                tuple_manip.cpp
 *
 *
 * path:      /src/djinterp/cpp/meta/tuple_manip.cpp

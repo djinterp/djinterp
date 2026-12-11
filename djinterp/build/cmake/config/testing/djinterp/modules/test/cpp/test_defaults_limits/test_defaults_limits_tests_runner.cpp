@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                     test_defaults_limits_tests_runner.cpp
+* djinterp [test]                          test_defaults_limits_tests_runner.cpp
 *
 *   Entry point for the suite of the C++ face's built time limits, the
 * watchdog and isolation: one module spec, the suite's own, run by the

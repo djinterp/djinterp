@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                 threadsafe_array.hpp
+* djinterp [container]                                      threadsafe_array.hpp
 *
 * Lock-policy-protected concurrent array.
 *   Composes the canonical `DArray<Options...>` with a chosen lock

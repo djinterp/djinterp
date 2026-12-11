@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                         smtp_tests_support.c
+* djinterp [net]                                            smtp_tests_support.c
 *
 * Support for the SMTP kernel's tests.
 *   Scripted peers that say everything at once, expectations built as the

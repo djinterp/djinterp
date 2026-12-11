@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                          test_functional_parity.cpp
+* djinterp [functional]                               test_functional_parity.cpp
 *
 *
 * path:      /tests/djinterp/cpp/functional/test_functional_parity.cpp

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                           host_win32.cpp
+* djinterp [tools]                                                host_win32.cpp
 *
 * The workbench's window on Win32 and Direct3D 11: the host on Windows, which
 * needs nothing the system does not have.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                  ssh_tests.c
+* djinterp [net]                                                     ssh_tests.c
 *
 * The section of net's SSH suite, in DTest's C face: every test, in the
 * order run, each a test of its own in module ssh.

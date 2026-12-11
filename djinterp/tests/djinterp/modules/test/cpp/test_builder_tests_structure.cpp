@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                          test_builder_tests_structure.cpp
+* djinterp [test]                               test_builder_tests_structure.cpp
 *
 *   Building the forest.  test_module / test_block / test grow a rank-checked
 * nesting (a module holds blocks, a block holds tests), each opener resetting

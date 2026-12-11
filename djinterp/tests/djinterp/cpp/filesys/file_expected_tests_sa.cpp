@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][filesys]                             file_expected_tests_sa.cpp
+* djinterp [filesys]                                  file_expected_tests_sa.cpp
 *
 *   Unit tests for the re_std::expected surface (inc/djinterp/cpp/filesys/
 * file_expected.hpp), the top rung of the tier ladder. Same harness and same three

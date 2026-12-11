@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse.json]                                   json_tests_runner.c
+* djinterp [parse.json]                                      json_tests_runner.c
 *
 * The runner for the JSON reader's suite: its options and its spec.
 *   It defines DTEST_SPEC_MODE before the suite header, which then gives it

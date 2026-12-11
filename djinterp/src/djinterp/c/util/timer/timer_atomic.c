@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                           timer_atomic.c
+* djinterp [utility]                                              timer_atomic.c
 *
 * The atomic timers. Every change is a loop: load the state word, work out the
 * next one, and publish it with one compare-and-swap, retrying from whatever

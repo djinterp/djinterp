@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse]                                                parse_log.c
+* djinterp [parse]                                                   parse_log.c
 *
 * Parse's three tables of codes, defined, their registration, and the
 * subscriber that writes parse's diagnostics as the log's records.

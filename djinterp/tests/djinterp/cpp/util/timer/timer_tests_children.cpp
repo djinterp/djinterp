@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                               timer_tests_children.cpp
+* djinterp [utility]                                    timer_tests_children.cpp
 *
 *
 * path:      /tests/djinterp/cpp/util/timer/timer_tests_children.cpp

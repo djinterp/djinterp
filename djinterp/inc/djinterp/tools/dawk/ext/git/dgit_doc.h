@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                 dgit_doc.h
+* djinterp [tools]                                                    dgit_doc.h
 *
 * A git text file held for change.
 *   A document is the text of an ignore file, an attribute file or a file of

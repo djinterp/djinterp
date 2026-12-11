@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                            template_tests_kleisli.cpp
+* djinterp [paradigm]                                 template_tests_kleisli.cpp
 *
 *   Section IV.vi-vii: kleisli sequencing.  Two ways to run one parser after
 * another, both of which do the same two jobs - THREAD the remaining source

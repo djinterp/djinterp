@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                              dstring_tests_copy.c
+* djinterp [core]                                           dstring_tests_copy.c
 *
 *   Unit tests for dj_string safe copy functions:
 *     - d_string_copy_s

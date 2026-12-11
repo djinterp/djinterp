@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                              persist.hpp
+* djinterp [tools]                                                   persist.hpp
 *
 * Saving and loading sheets, as JSON.
 *   A sheet file is one JSON object: the sheet's own fields, its rows as a

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                          publisher_tests_registry.cpp
+* djinterp [paradigm]                               publisher_tests_registry.cpp
 *
 *   Tests of publisher.hpp's subscriber registry (section 5), driven directly
 * with hand-made tokens and liveness flags.

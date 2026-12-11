@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][meta]                                           type_traits.cpp
+* djinterp [meta]                                                type_traits.cpp
 *
 *
 * path:      /src/djinterp/cpp/meta/type_traits.cpp

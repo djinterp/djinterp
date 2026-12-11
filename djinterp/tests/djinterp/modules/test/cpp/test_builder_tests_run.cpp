@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                test_builder_tests_run.cpp
+* djinterp [test]                                     test_builder_tests_run.cpp
 *
 *   The terminal and the read surface.  run() walks the forest, evaluates each
 * deferred leaf, and m_summarize() folds the result into a tally: passed /

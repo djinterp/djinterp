@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                             pdf_canvas.h
+* djinterp [utility]                                                pdf_canvas.h
 *
 * A writer that flows content down the page: paragraphs, headings, single
 * lines, bulleted lists, text boxes, bands, rules, space, page breaks and

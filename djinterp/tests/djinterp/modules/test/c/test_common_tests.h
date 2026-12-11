@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                         test_common_tests.h
+* djinterp [test]                                            test_common_tests.h
 *
 * test_common.h's suite in DTest's C face (modules/test/c/test_suite.h).
 *   test_common.h is the DTest vocabulary: the status value set, the three

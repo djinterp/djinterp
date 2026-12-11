@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][sync]                                                    dmutex.h
+* djinterp [sync]                                                       dmutex.h
 *
 * Mutexes, threads and the rest of C11's <threads.h>, the same on every
 * platform: plain and recursive mutexes, threads, condition variables, values

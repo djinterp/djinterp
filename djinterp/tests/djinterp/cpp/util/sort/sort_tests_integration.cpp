@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                             sort_tests_integration.cpp
+* djinterp [utility]                                  sort_tests_integration.cpp
 *
 *
 * path:      /tests/djinterp/cpp/util/sort/sort_tests_integration.cpp

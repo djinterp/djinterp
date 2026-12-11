@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                         dhost_articulate.c
+* djinterp [tools]                                            dhost_articulate.c
 *
 * Definitions for the declarations in dhost_articulate.h.
 *   The package is opened once and kept: a slide's name and its media are read

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                 functional_common_tests_aliases.cpp
+* djinterp [functional]                      functional_common_tests_aliases.cpp
 *
 *
 * path:      /tests/djinterp/cpp/functional/functional_common_tests_aliases.cpp

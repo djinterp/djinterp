@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][parsegen.vparse]                                        gen.cpp
+* djinterp [parsegen.vparse]                                             gen.cpp
 *
 * Definitions for `gen.hpp`.
 *

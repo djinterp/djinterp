@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                lmtp_server.c
+* djinterp [net]                                                   lmtp_server.c
 *
 * Implementation of the LMTP server declared in lmtp_server.h: the kernel's
 * session engine, held to LMTP's dialect. LHLO, the 503, and the reply for

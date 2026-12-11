@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][meta]                                               type_info_c.h
+* djinterp [meta]                                                  type_info_c.h
 *
 *   The C face's extensions to the common type information: the extended
 * descriptor's qualifier and storage-class bits (24 restrict, 25 _Atomic, 26

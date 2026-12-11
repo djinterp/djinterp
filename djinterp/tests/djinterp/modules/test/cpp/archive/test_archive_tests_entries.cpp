@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.archive]                    test_archive_tests_entries.cpp
+* djinterp [test.archive]                         test_archive_tests_entries.cpp
 *
 *
 * path:      /tests/djinterp/modules/test/cpp/archive/test_archive_tests_entries.cpp

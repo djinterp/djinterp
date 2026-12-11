@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                            lmtp_tests_live.c
+* djinterp [net]                                               lmtp_tests_live.c
 *
 * LMTP's client against a real LMTP server the environment names, such as
 * Dovecot's: one session to each transport named, delivering to a mailbox

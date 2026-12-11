@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][memory]                                                 dmemory.c
+* djinterp [memory]                                                    dmemory.c
 *
 * The memory operations of dmemory.h. The plain ones check their pointers and
 * call the C library. The bounded ones check as Annex K asks, then copy with the

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][sync]                                             datomic_tests.h
+* djinterp [sync]                                                datomic_tests.h
 *
 *   Unit test declarations for `datomic.h` module.
 *   Provides comprehensive testing of all d_atomic functions including

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                           codec_tests_line.c
+* djinterp [net]                                              codec_tests_line.c
 *
 * Tests of codec_line.h: lines found and split, CR LF and bare LF
 * alike, the checks for line breaks, and the line buffer - each of its

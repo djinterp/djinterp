@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                               document.h
+* djinterp [utility]                                                  document.h
 *
 * One object to build a document tree into and then print: a writer, print
 * options and a policy, with the format carried by the policy.

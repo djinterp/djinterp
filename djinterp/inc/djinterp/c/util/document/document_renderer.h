@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                      document_renderer.h
+* djinterp [utility]                                         document_renderer.h
 *
 * Where a document's content meets a dialect: the renderer protocol, and the
 * plain-text renderer.

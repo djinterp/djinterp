@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                container_traits_tests_underlying.cpp
+* djinterp [container]                     container_traits_tests_underlying.cpp
 *
 *   Sections XIII-XV - underlying-container relationships and interval
 * extraction.  is_underlying_container is true when a type delegates storage via

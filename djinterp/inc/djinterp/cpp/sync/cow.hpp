@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][sync]                                                   cow.hpp
+* djinterp [sync]                                                        cow.hpp
 *
 * Copy-on-write and immutable snapshot primitives for the thread-safe
 * framework.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse]                                             test_lex_cpp.c
+* djinterp [parse]                                                test_lex_cpp.c
 *
 * Unit checks for the C++ lexer, and the cross-language invariants.
 *

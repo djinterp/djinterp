@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                           test_dmsvs_doc.c
+* djinterp [tools]                                              test_dmsvs_doc.c
 *
 * Exercises `dmsvs_doc.h`: each change, with the text it leaves, to the byte;
 * handles that follow their elements across changes and name nothing once

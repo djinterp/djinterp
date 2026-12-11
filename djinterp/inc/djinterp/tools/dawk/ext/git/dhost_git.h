@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                dhost_git.h
+* djinterp [tools]                                                   dhost_git.h
 *
 * The git extension: git's own files read and changed from awk, and a
 * repository read.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                 big_float.h
+* djinterp [math]                                                    big_float.h
 *
 * The double family's big float: a value of 256 bits' precision and an
 * exponent of its own, on integers alone, with its products, sums,

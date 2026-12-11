@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                     counter_tests_type.c
+* djinterp [utility]                                        counter_tests_type.c
 *
 * The counter suite, block "type": counter.h's types, the regular layout the
 * reference layer relies on, and the zero-filled counter of every type and

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][option]                                      option_compose.hpp
+* djinterp [option]                                           option_compose.hpp
 *
 *   Fluent idioms for defining an option's surface and folding it into an
 * DOptionSet in one expression: the "declare and add" layer over DOption<>

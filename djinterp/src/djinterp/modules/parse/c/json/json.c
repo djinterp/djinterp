@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse.json]                                                json.c
+* djinterp [parse.json]                                                   json.c
 *
 * The JSON reader: definitions for json.h.
 *   THE MACHINE. One state says what may come next: the text's value; after

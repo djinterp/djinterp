@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                          smtp_tests_common.c
+* djinterp [net]                                             smtp_tests_common.c
 *
 * djinterp SMTP kernel tests - protocol vocabulary.
 *   Tests of smtp_common: buffers, reply parsing and formatting,

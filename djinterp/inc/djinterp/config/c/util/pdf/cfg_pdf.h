@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                                cfg_pdf.h
+* djinterp [utility]                                                   cfg_pdf.h
 *
 * Build-time defaults for the PDF writer's built-in backend, in both tiers:
 * whether it compresses its streams, and how hard.

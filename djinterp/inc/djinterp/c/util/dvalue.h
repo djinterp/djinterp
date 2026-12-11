@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                                 dvalue.h
+* djinterp [utility]                                                    dvalue.h
 *
 * A tagged value: nothing, a truth value, an integer, a real, text, bytes, a
 * list, a table, or a host's object.

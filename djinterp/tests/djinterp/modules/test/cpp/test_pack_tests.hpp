@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                       test_pack_tests.hpp
+* djinterp [test]                                            test_pack_tests.hpp
 *
 *   Declarations, shared fixtures, and the authored suite spec for the
 * test_pack.hpp unit suite - the bridge that turns a runtime packaging request

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.archive]                                  test_archive.hpp
+* djinterp [test.archive]                                       test_archive.hpp
 *
 * Checks of the archive facade's output, for any suite.
 *   Helpers, light on dependencies, for verifying what the archive facade

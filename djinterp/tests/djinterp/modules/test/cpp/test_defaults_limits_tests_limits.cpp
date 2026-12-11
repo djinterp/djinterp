@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                     test_defaults_limits_tests_limits.cpp
+* djinterp [test]                          test_defaults_limits_tests_limits.cpp
 *
 *   The test_defaults_limits suite: the watchdog, which this file meets in a
 * child process of its own, since it ends the process it watches; and

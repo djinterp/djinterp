@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][event]                                  event_dispatcher_common.h
+* djinterp [event]                                     event_dispatcher_common.h
 *
 *   The queue and the facade - the shared C core (tier 0): deferred delivery and
 * the unified front end. A queue is a word of pending occurrences q in

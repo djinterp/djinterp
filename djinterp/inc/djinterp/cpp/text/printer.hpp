@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][text]                                               printer.hpp
+* djinterp [text]                                                    printer.hpp
 *
 * Common, protocol-generic pretty-printer for document node trees.
 *   The printer walks any type that satisfies the XML node protocol detected in

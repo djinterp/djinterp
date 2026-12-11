@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                             smtp_tests_tls.c
+* djinterp [net]                                                smtp_tests_tls.c
 *
 * djinterp SMTP kernel tests - STARTTLS.
 *   Tests of STARTTLS on both sides, with net_tests_peer.h's

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                 test_suite_tests_settings.c
+* djinterp [test]                                    test_suite_tests_settings.c
 *
 * test_suite.h's suite, section 7: the run's settings. Colour, timing and its
 * unit, stopping early, repeating, and the update mode, each through an inner

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][math]                                                  lazy.hpp
+* djinterp [math]                                                       lazy.hpp
 *
 * The opt-in lazy type of the linear-algebra subframework (roadmap step 34,
 * 5f; decision 2: eager by default, laziness an explicit opt-in from C++11).

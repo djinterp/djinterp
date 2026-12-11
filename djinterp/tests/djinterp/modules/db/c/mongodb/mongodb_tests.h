@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][db]                                               mongodb_tests.h
+* djinterp [db]                                                  mongodb_tests.h
 *
 *   The suite of modules/db/c/mongodb: the layer against a MongoDB deployment,
 * in DTest's C face. It has one section, its entry point, and the runner in its

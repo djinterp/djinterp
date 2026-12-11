@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parsegen]                                         abnf_internal.h
+* djinterp [parsegen]                                            abnf_internal.h
 *
 *   What the ABNF frontend's files share and nothing else sees: the reader's
 * state, and the entry the checks use to add a core rule.

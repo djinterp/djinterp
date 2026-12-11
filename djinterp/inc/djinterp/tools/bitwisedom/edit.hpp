@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                 edit.hpp
+* djinterp [tools]                                                      edit.hpp
 *
 * Edits as the window and the command line make them alike.
 *   What a user does to a sheet - adds a row, duplicates, removes or moves

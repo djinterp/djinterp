@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parsegen]                                          lr_automaton.c
+* djinterp [parsegen]                                             lr_automaton.c
 *
 *   The LR(0) automaton, and DeRemer and Pennello's LALR(1) lookaheads
 * over any automaton of its shape - the LR(0) one, or IELR's split one.

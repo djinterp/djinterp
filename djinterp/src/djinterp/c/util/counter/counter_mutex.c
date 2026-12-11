@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                          counter_mutex.c
+* djinterp [utility]                                             counter_mutex.c
 *
 * The guarded counters: each function locks, calls counter.h's function of the
 * same name, and unlocks; a query copies the counter under the lock and

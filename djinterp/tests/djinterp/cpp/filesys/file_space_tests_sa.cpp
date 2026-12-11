@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][filesys]                                file_space_tests_sa.cpp
+* djinterp [filesys]                                     file_space_tests_sa.cpp
 *
 *   Unit tests for djinterp::space / DSpaceInfo (inc/djinterp/cpp/filesys/file_space.hpp).
 * One file for the facility, sibling to the other suites, same harness and same

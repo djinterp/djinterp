@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                                 test_env_config.h
+* djinterp [core]                                              test_env_config.h
 *
 * test environment configuration helper
 * This header demonstrates how to simulate different environments for testing

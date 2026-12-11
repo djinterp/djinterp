@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                  dbanner.h
+* djinterp [tools]                                                     dbanner.h
 *
 * Banner extension:
 *   Builds the node tree for one header's banner.  This is the reference

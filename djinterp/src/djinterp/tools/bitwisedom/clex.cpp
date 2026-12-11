@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                 clex.cpp
+* djinterp [tools]                                                      clex.cpp
 *
 * C and C++ text as tokens: djinterp's scanners and literal decoder, behind
 * values that own their spelling.

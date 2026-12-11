@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                  document_template.hpp
+* djinterp [utility]                                       document_template.hpp
 *
 * The foundational templating module: a declarative document skeleton with named
 * slots, bound to data at render time and emitted through any DDocumentRenderer.

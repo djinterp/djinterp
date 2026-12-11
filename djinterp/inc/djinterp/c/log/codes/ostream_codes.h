@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][log]                                              ostream_codes.h
+* djinterp [log]                                                 ostream_codes.h
 *
 *   The log's table for the stream, the module "ostream" (the log's decision
 * 87). The rows are c/util/ostream's own, beside its status (ostream.h,

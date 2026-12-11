@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse.cli]                                          arg_suggest.c
+* djinterp [parse.cli]                                             arg_suggest.c
 *
 * "Did you mean" suggestions, declared in arg_internal.h (9.4).
 *   The optimal string alignment distance between two names - Levenshtein's,

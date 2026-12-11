@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][crypto]                                                    sha2.h
+* djinterp [crypto]                                                       sha2.h
 *
 *   djinterp's own SHA-256 and SHA-512 (FIPS 180-4): the builtin backend's
 * hashes, usable directly where a caller wants no context and no provider.

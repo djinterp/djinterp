@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                     test_traits_tests.hpp
+* djinterp [test]                                          test_traits_tests.hpp
 *
 *   Declarations, subjects and check macros for the test_traits suite.  The
 * section TUs define the tests_* functions declared at the bottom; the runner

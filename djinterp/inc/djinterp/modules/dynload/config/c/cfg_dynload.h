@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][dynload]                                            cfg_dynload.h
+* djinterp [dynload]                                               cfg_dynload.h
 *
 *   Build-time configuration for the dynload module (modules/dynload/c): the
 * limits a loader holds files to, how a verified module reaches the system's

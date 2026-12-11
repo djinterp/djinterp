@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                        mutex_timer.hpp
+* djinterp [utility]                                             mutex_timer.hpp
 *
 * A thread-safe timer behind a lock policy.
 *   DMutexTimer holds a DTimer behind a lock policy from the sync module. Every

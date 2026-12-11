@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.sync]                        test_thread_tests_factory.cpp
+* djinterp [test.sync]                             test_thread_tests_factory.cpp
 *
 *   Section TU: make_test_thread / make_named_test_thread factory helpers.
 *

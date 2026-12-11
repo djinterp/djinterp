@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                          recursion_tests_traits.cpp
+* djinterp [functional]                               recursion_tests_traits.cpp
 *
 *
 * path:      /tests/djinterp/cpp/functional/recursion_tests_traits.cpp

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                            cfg_test_event.h
+* djinterp [test]                                               cfg_test_event.h
 *
 *   Configuration for the DTest event module.
 *

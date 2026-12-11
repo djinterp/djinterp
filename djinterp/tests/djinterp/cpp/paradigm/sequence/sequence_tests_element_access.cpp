@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                     sequence_tests_element_access.cpp
+* djinterp [paradigm]                          sequence_tests_element_access.cpp
 *
 *   Element access: operator[], front, back and data, each in its const and
 * mutable form. The const overloads are reached through a const reference, so

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                    dwiki.h
+* djinterp [tools]                                                       dwiki.h
 *
 * A wiki's pages, read without loss.
 *   One page model, read from any of the dialects a wiki is written in, each

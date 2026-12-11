@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                    test_options_tests.hpp
+* djinterp [test]                                         test_options_tests.hpp
 *
 *   Declarations for the unit-test suite covering test_options.hpp - the option
 * subframework: the value enums (and DTestSink's bitwise algebra),

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                       for_each_pair512.h
+* djinterp [utility]                                          for_each_pair512.h
 *
 * TBA
 *

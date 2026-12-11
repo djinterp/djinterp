@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][sync]                                  hazard_pointer_tests.hpp
+* djinterp [sync]                                       hazard_pointer_tests.hpp
 *
 *   Declarations for the hazard_pointer.hpp unit-test suite, plus the helper
 * types the sections share.

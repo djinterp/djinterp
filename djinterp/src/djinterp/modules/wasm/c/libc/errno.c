@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][wasm]                                                     errno.c
+* djinterp [wasm]                                                        errno.c
 *
 * errno: one module, one thread, so a plain global.
 *

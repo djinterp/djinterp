@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                 compress_tests_api.cpp
+* djinterp [utility]                                      compress_tests_api.cpp
 *
 *   Tests for the non-throwing template API and the dispatch leaves
 * (compress.hpp section 7, defined in compress.cpp).  Covers the argument

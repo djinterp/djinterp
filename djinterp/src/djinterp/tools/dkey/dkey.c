@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                     dkey.c
+* djinterp [tools]                                                        dkey.c
 *
 *   dkey: makes Ed25519 keys and keeps the secret ones encrypted, signs
 * djinterp modules, here or with a key held elsewhere, verifies them as a

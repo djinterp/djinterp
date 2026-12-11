@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                          counter_tests.h
+* djinterp [utility]                                             counter_tests.h
 *
 * The counter family's suite in DTest's C face (modules/test/c/test_suite.h):
 * counter.h's types and their unbounded and bounded counters,

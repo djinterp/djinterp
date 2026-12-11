@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                           layout_build.h
+* djinterp [utility]                                              layout_build.h
 *
 * The cursor surface: a layout tree built in document order, by opening a
 * construct, adding what goes in it, and closing it.

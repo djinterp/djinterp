@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][sync]                                   rcu_tests_reclaimer.cpp
+* djinterp [sync]                                        rcu_tests_reclaimer.cpp
 *
 *
 * path:      /tests/djinterp/cpp/sync/rcu_tests_reclaimer.cpp

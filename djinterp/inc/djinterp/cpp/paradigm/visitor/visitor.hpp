@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                                           visitor.hpp
+* djinterp [paradigm]                                                visitor.hpp
 *
 * The visitor pattern, by four dispatch strategies.
 *   A comprehensive, version-portable implementation of the visitor pattern

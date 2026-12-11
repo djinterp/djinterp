@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                   dframe.h
+* djinterp [tools]                                                      dframe.h
 *
 *   The awk machine's settings, as djinterp's registry keeps them: a frame
 * named awk, which awk's djin names as its settings, with four rows:

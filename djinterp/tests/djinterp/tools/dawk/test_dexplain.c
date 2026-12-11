@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                            test_dexplain.c
+* djinterp [tools]                                               test_dexplain.c
 *
 *   Unit tests for the explainer, and for the places the parser records.
 *     A place is checked by the text it slices out of the source: a statement

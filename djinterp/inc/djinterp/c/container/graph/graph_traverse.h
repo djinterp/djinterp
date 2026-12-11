@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                       graph_traverse.h
+* djinterp [container]                                          graph_traverse.h
 *
 *   Searches over a `dj_graph` (graph.h): breadth-first and depth-first, from
 * one vertex or over the whole graph, each telling a visitor what it meets,

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                        semigroup_tests_protocol.cpp
+* djinterp [functional]                             semigroup_tests_protocol.cpp
 *
 *
 * path:      /tests/djinterp/cpp/functional/semigroup_tests_protocol.cpp

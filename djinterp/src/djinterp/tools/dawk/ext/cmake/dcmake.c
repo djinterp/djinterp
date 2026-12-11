@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                   dcmake.c
+* djinterp [tools]                                                      dcmake.c
 *
 * Reads the CMake language into records: see dcmake.h.
 *   One pass over the text, by hand, in the order cmake-language(7) gives:

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]         mutable_container_traits_tests_umbrellas.cpp
+* djinterp [container]              mutable_container_traits_tests_umbrellas.cpp
 *
 *
 * path:      /tests/djinterp/cpp/container/traits/mutable_container_traits_tests_umbrellas.cpp

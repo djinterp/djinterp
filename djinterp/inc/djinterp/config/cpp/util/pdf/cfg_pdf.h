@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                              cfg_pdf.h
+* djinterp [utility]                                                   cfg_pdf.h
 *
 *   Build-time defaults for the C++ PDF writer's built-in backend: whether it
 * compresses its streams, and how hard. The knobs are the C writer's, in

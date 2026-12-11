@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                             file_tree_tests_scan.cpp
+* djinterp [container]                                  file_tree_tests_scan.cpp
 *
 *   file_tree.hpp and the POSIX scanners, run against the suite's directory.
 * On a POSIX host this unit allows the POSIX family (posix, bsd, linux, and

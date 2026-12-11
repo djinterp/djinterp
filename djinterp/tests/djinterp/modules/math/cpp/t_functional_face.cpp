@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][math]                                     t_functional_face.cpp
+* djinterp [math]                                          t_functional_face.cpp
 *
 *   Tests for math/functional.hpp, the bridge to the functional subframework,
 * at every level from C++98 (step 30, 5b). Below C++11 the header is empty,

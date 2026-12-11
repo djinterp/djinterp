@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                            adapter_tests_function.cpp
+* djinterp [paradigm]                                 adapter_tests_function.cpp
 *
 *   The function-adapter layer (section 8): function_adapter (both the
 * transforming primary template and the void-transform passthrough

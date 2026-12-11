@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][sync]                       concurrency_strategy_tags_tests.hpp
+* djinterp [sync]                            concurrency_strategy_tags_tests.hpp
 *
 *   Declarations for the concurrency_strategy_tags.hpp unit-test suite, plus
 * the helper types the sections share.

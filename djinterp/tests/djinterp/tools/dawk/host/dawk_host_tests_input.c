@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                    dawk_host_tests_input.c
+* djinterp [tools]                                       dawk_host_tests_input.c
 *
 * The dawk host suite's input: texts, read as file operands are, among the
 * other operands, through getline and nextfile, and refused.

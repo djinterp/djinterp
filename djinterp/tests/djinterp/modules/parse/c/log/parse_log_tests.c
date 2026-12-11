@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse]                                          parse_log_tests.c
+* djinterp [parse]                                             parse_log_tests.c
 *
 * Parse's log suite: its fixtures, and its tests; where the unit is compiled
 * out, the same tests, skipped.

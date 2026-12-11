@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                                           monad.hpp
+* djinterp [functional]                                                monad.hpp
 *
 * Monad protocol and generic monadic operations (C++).
 *   Defines a trait-based protocol that maybe<T>, result<T, E>, and any

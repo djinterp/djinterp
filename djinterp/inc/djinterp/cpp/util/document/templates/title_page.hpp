@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                         title_page.hpp
+* djinterp [utility]                                              title_page.hpp
 *
 * A dialect-agnostic cover page for documents.
 *   DTitlePage is a pure content model - a title, an optional subtitle, an

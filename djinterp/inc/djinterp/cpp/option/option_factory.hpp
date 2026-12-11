@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][option]                                      option_factory.hpp
+* djinterp [option]                                           option_factory.hpp
 *
 *   Factories for assembling DOption<> values, at the type level
 * (make_option_t) and at the value level (make_option()), and key_carrier<>,

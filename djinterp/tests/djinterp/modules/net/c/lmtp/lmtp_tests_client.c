@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                          lmtp_tests_client.c
+* djinterp [net]                                             lmtp_tests_client.c
 *
 * LMTP's client over a scripted peer: LHLO and a pipelined transaction with
 * a reply for each recipient; every recipient refused; a server that hangs

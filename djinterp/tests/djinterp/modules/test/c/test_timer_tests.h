@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                          test_timer_tests.h
+* djinterp [test]                                             test_timer_tests.h
 *
 * DTest's suite for its C timer, test_timer.h, and its event tie-in,
 * test_timer_event.h, in the C spec form: the test timer and the span

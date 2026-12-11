@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                                        dversion.h
+* djinterp [core]                                                     dversion.h
 *
 * The framework's version.
 *   One place states it: the release this tree is working toward, as three

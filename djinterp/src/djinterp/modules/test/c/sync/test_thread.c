@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test.sync]                                          test_thread.c
+* djinterp [test.sync]                                             test_thread.c
 *
 * The managed threads of test_thread.h.
 *   A thread's counted block holds two references from the start: one for

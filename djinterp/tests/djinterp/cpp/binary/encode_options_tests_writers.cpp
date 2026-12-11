@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][binary]                        encode_options_tests_writers.cpp
+* djinterp [binary]                             encode_options_tests_writers.cpp
 *
 *
 * path:      /tests/djinterp/cpp/binary/encode_options_tests_writers.cpp

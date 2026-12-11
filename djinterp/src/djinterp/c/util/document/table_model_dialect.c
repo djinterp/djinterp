@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                    table_model_dialect.c
+* djinterp [utility]                                       table_model_dialect.c
 *
 * A table model as a whole document: the model and its format's options
 * handed to d_doc_render_to_string as one template.

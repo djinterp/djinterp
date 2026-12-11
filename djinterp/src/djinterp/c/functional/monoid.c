@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][functional]                                              monoid.c
+* djinterp [functional]                                                 monoid.c
 *
 * TBA
 *

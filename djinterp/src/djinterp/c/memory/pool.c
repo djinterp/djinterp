@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][memory]                                                    pool.c
+* djinterp [memory]                                                       pool.c
 *
 * The fixed-slot pool of pool.h: the slot geometry, the block table that makes
 * resolving a handle O(1), the free list linked by index, the three release

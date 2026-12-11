@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                       pdf_document.hpp
+* djinterp [utility]                                            pdf_document.hpp
 *
 * The PDF document facade: DPdfDocument, which draws through a backend in PDF
 * user space.

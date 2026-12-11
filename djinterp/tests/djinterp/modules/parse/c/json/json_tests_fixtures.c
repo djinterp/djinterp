@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse.json]                                 json_tests_fixtures.c
+* djinterp [parse.json]                                    json_tests_fixtures.c
 *
 * The JSON reader's suite, its fixtures: a text opened over a reader with a
 * sink on the run's own storage, read to its end, and its events and

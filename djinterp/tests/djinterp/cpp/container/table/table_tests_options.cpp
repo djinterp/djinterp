@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                              table_tests_options.cpp
+* djinterp [container]                                   table_tests_options.cpp
 *
 * table_options.hpp: the option vocabulary and its defaults.
 *

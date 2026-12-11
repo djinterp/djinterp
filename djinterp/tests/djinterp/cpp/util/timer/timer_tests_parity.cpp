@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                 timer_tests_parity.cpp
+* djinterp [utility]                                      timer_tests_parity.cpp
 *
 * The timer suite's parity tests. The C++ timer is the C timer's counterpart,
 * not a face over it (the owner's ruling of 2026-11-12), so the two are kept one

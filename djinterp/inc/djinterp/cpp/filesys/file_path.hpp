@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][filesys]                                          file_path.hpp
+* djinterp [filesys]                                               file_path.hpp
 *
 * djinterp::DPath - a lexical path.
 *   Header-only, C++98 through C++26, and a value type: copyable, comparable,

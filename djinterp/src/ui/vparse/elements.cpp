@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                             elements.cpp
+* djinterp [tools]                                                  elements.cpp
 *
 * The workbench's own elements: their types, and the builders that make them.
 *   Each is a leaf whose attributes name what to show - a part of a run, a

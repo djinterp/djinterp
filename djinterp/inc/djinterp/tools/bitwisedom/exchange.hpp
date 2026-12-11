@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                             exchange.hpp
+* djinterp [tools]                                                  exchange.hpp
 *
 * A bitfield as JSON for other programs, and from them.
 *   Three shapes of JSON are read, and two of them written:

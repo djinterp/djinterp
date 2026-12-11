@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][meta]                              pack_element_tests_alias.cpp
+* djinterp [meta]                                   pack_element_tests_alias.cpp
 *
 *
 * path:      /tests/djinterp/cpp/meta/pack_element_tests_alias.cpp

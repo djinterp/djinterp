@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                     graph_tests_edge.c
+* djinterp [container]                                        graph_tests_edge.c
 *
 * The graph suite, block "edge": adding edges, the self-loops, second edges
 * and cycles a graph's kind refuses, finding edges, their payloads, labelled

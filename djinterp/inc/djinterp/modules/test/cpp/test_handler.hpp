@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                          test_handler.hpp
+* djinterp [test]                                               test_handler.hpp
 *
 * DTestHandler, the root of a DTest session.
 *   It joins a typed DEventDispatcher (from the C++ event subsystem) with the

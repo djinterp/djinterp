@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                           win32_hresults.c
+* djinterp [tools]                                              win32_hresults.c
 *
 * The win32_hresults example against winerror.h: every one of its
 * 1376 codes, and every facility, compared with the platform's own at

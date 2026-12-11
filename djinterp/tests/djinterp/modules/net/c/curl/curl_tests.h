@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                 curl_tests.h
+* djinterp [net]                                                    curl_tests.h
 *
 * Tests of the libcurl binding, net/curl/curl.h: the HTTP version a transfer
 * asks for, and the one its response came in.

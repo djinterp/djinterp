@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                          text_placeholder.c
+* djinterp [text]                                             text_placeholder.c
 *
 * The placeholder scan, DPlaceholderParser's step for step, rendering as it
 * goes: a run of literal text is appended when a brace ends it, an escaped

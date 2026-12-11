@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                               ascii_tests.h
+* djinterp [text]                                                  ascii_tests.h
 *
 * The suite for c/text/symbol/ascii.h, in DTest's C spec form: every class and
 * both case conversions against <ctype.h> in the "C" locale, for all 256 byte

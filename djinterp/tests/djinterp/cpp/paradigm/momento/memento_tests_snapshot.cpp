@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                            memento_tests_snapshot.cpp
+* djinterp [paradigm]                                 memento_tests_snapshot.cpp
 *
 *   The snapshot strategy policies (section 3): deep_copy_snapshot,
 * clone_snapshot, serialized_snapshot, delta_snapshot (baseline + delta, and

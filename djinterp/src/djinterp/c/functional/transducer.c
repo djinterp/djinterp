@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][functional]                                          transducer.c
+* djinterp [functional]                                             transducer.c
 *
 * TBA
 *

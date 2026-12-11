@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                                 dvalue.c
+* djinterp [utility]                                                    dvalue.c
 *
 * The tagged value dvalue.h declares.
 *   A list is an array of values. A table is an array of entries in the order

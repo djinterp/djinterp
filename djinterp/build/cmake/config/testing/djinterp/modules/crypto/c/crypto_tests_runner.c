@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][crypto]                                     crypto_tests_runner.c
+* djinterp [crypto]                                        crypto_tests_runner.c
 *
 * The runner for modules/crypto: options, then its one section,
 * d_tests_crypto_run_all, which opens its module and builds it call by call

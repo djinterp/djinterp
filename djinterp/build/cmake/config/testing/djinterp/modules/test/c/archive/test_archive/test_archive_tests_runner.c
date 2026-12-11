@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test.archive]                         test_archive_tests_runner.c
+* djinterp [test.archive]                            test_archive_tests_runner.c
 *
 * The runner for DTest's C archive helpers' suite: one module spec, the
 * suite's own.

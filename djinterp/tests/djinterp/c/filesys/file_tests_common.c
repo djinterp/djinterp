@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][filesys]                                      file_tests_common.c
+* djinterp [filesys]                                         file_tests_common.c
 *
 *   I. Foundation (file_common) - the naming helpers and the notification
 * system that the rest of the subframework reports through. d_backend_name and

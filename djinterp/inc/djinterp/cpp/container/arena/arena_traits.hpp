@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                     arena_traits.hpp
+* djinterp [container]                                          arena_traits.hpp
 *
 * The arena traits: compile-time detection and classification of arenas,
 * their nodes, their link policies and their payloads. Detection is by

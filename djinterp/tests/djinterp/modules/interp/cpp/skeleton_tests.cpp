@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][interp]                                      skeleton_tests.cpp
+* djinterp [interp]                                           skeleton_tests.cpp
 *
 * The suite of the interpreter's skeleton, declared in skeleton_tests.hpp.
 *   Each reading case is a text and the term it reads as, written as an

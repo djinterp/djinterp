@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                            curry_tests_internal.cpp
+* djinterp [functional]                                 curry_tests_internal.cpp
 *
 *
 * path:      /tests/djinterp/cpp/functional/curry_tests_internal.cpp

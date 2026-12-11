@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                     table_model_render.h
+* djinterp [utility]                                        table_model_render.h
 *
 * A table model streamed through any document renderer: a grid whose cells
 * may merge, with grouped headers on either side, written as monospace,

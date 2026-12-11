@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                           timer_atomic.h
+* djinterp [utility]                                              timer_atomic.h
 *
 * The atomic timers: timer.h's two timers, safe to share between threads
 * without a lock. A timer's whole state is one atomic word of its width,

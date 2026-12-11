@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][sync]                                                    dcoord.h
+* djinterp [sync]                                                       dcoord.h
 *
 * Points where threads meet: latches, barriers, gates, a rendezvous and a
 * starting line, over dmutex.h's mutexes and condition variables.

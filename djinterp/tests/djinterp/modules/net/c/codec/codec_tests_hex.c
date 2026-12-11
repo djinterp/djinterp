@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                            codec_tests_hex.c
+* djinterp [net]                                               codec_tests_hex.c
 *
 * Tests of codec_hex.h: every character's value and every value's
 * digit in both cases, encoding and decoding of every octet, and the

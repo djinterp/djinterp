@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                          smtp_tests_reader.c
+* djinterp [net]                                             smtp_tests_reader.c
 *
 * djinterp SMTP kernel tests - the line reader.
 *   Tests of smtp_reader.c over net_tests_peer.h's scripted peer:

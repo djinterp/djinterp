@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                         counter_atomic.h
+* djinterp [utility]                                            counter_atomic.h
 *
 * The atomic counters: counter.h's counters, of the same types and the same
 * two forms, safe to share between threads without a lock. The value is held

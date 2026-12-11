@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                        desc_of_test_tests.c
+* djinterp [desc]                                           desc_of_test_tests.c
 *
 *   The suite of desc's describers of DTest's C types (desc/of/test_desc.h),
 * in DTest's C face: each type against its describer's record of it; then

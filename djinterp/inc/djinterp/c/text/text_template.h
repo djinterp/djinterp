@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                             text_template.h
+* djinterp [text]                                                text_template.h
 *
 * Marker-aware text templates, built on str_interp.h.
 *   A key is written between a prefix and a suffix of the caller's choosing -

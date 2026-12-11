@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                dmake_gnu.c
+* djinterp [tools]                                                   dmake_gnu.c
 *
 * Reads a makefile's statements as GNU make 4.3 reads them: see dmake.h.
 *   Each logical line is taken in the order make's eval takes it. Within a

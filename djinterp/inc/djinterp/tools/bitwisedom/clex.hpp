@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                 clex.hpp
+* djinterp [tools]                                                      clex.hpp
 *
 * C and C++ text as tokens, read by djinterp's scanners.
 *   bitwisedom reads C in three places - a macro row's body, a header it is

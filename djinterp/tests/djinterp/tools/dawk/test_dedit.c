@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                               test_dedit.c
+* djinterp [tools]                                                  test_dedit.c
 *
 * Exercises `dedit.h`'s runs of lines: d_edit_replace_lines,
 * d_edit_may_shift_lines and d_edit_shift_lines, which drepair.c's repairs

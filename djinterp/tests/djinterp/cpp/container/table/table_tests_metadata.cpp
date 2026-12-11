@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                             table_tests_metadata.cpp
+* djinterp [container]                                  table_tests_metadata.cpp
 *
 * table_metadata.hpp: header cells, levels and stacks, the metadata record
 * of key/value entries, and header conformance to a table's shape.

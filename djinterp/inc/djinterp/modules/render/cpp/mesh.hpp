@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][render]                                                mesh.hpp
+* djinterp [render]                                                     mesh.hpp
 *
 * A runtime, attribute-carrying render mesh.
 *   A flat vertex-position buffer, optional per-vertex normals, and a

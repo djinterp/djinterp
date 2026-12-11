@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.output]                                test_report_pdf.hpp
+* djinterp [test.output]                                     test_report_pdf.hpp
 *
 * A finished report, as a PDF.
 *   The PDF entry points for a finished report: what replaced

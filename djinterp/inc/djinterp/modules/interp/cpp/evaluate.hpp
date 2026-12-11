@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][interp]                                            evaluate.hpp
+* djinterp [interp]                                                 evaluate.hpp
 *
 * The command language run: a script's term folded into what it comes to
 * (docs/djinterp/modules/interp/cpp/DESIGN.html, sections 3.3 and 5). The

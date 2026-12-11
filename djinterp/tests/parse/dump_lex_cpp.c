@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse]                                             dump_lex_cpp.c
+* djinterp [parse]                                                dump_lex_cpp.c
 *
 * Exercises `lex_cpp.h`.
 *

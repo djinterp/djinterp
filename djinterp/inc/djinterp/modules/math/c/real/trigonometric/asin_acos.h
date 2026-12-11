@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                 asin_acos.h
+* djinterp [math]                                                    asin_acos.h
 *
 * One part of elementary.h (S436): the arc-sine and arc-cosine, every
 * family.

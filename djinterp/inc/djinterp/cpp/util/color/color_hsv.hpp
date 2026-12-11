@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                          color_hsv.hpp
+* djinterp [utility]                                               color_hsv.hpp
 *
 * C++ ergonomic layer for the HSV color model.
 *   `DHsv` derives from the shared-kernel POD (color_hsv.h) without adding

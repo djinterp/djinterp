@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][event]                                        event_handler.hpp
+* djinterp [event]                                             event_handler.hpp
 *
 *   The handler, a step with a verdict, the event layer's one primitive:
 * given the ambient state and an occurrence's payload, it yields a verdict

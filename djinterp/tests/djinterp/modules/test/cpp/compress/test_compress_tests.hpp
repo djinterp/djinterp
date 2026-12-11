@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.compress]                          test_compress_tests.hpp
+* djinterp [test.compress]                               test_compress_tests.hpp
 *
 *   Suite header for test_compress.hpp - the shared verification surface any
 * suite reaches for when it needs to check compressed output.  Declares every

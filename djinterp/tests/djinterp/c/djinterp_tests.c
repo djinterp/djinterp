@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                                  djinterp_tests.c
+* djinterp [core]                                               djinterp_tests.c
 *
 * Master test suite implementation - aggregates all test modules.
 *

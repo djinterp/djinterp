@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                            template_tests_algebra.cpp
+* djinterp [paradigm]                                 template_tests_algebra.cpp
 *
 *   Section II: the algebra.  Everything here orbits one identity,
 *

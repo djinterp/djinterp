@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                       threadsafe_container_tests.hpp
+* djinterp [container]                            threadsafe_container_tests.hpp
 *
 *   DTest suite for cpp/container/threadsafe_container.hpp - the runtime
 * building blocks every threadsafe_<container> composes from: the CRTP mutex

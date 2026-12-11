@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                        document_writer.h
+* djinterp [utility]                                           document_writer.h
 *
 * A document tree built through cursors that keep their place: its nodes
 * sit in one array that only grows, and a cursor is the array's writer and a

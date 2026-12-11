@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                               dhost_wiki.h
+* djinterp [tools]                                                  dhost_wiki.h
 *
 * The wiki extension: a wiki's pages, read and changed from awk.
 *   A page is opened from its file, or made from text, and named by a handle,

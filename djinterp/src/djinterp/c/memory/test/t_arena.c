@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][memory]                                                 t_arena.c
+* djinterp [memory]                                                    t_arena.c
 *
 * The arena's conformance harness. It runs against any configuration of the
 * memory subframework, a build with no heap included: the MINIMAL preset

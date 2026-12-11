@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test.sync]                           test_sync_tests_invariants.c
+* djinterp [test.sync]                              test_sync_tests_invariants.c
 *
 *   No test sleeps a fixed time and hopes: each waits for what it needs to
 * see, with a deadline, so a slow machine is slower but never wrong.

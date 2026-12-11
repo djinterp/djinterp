@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][meta]                             override_tests_primitives.cpp
+* djinterp [meta]                                  override_tests_primitives.cpp
 *
 *
 * path:      /tests/djinterp/cpp/meta/override_tests_primitives.cpp

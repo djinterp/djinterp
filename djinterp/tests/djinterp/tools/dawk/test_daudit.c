@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                              test_daudit.c
+* djinterp [tools]                                                 test_daudit.c
 *
 * Exercises `daudit.h`: replays repairs from this tool's own history against
 * the audit.  Each case states the verdict the gate must reach; a case that

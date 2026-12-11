@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                   compress_options_tests_aggregate.cpp
+* djinterp [utility]                        compress_options_tests_aggregate.cpp
 *
 *   Tests for DCompressOptions itself (compress_options.hpp section 2): the
 * generic effort, the seven blocks composed together, value semantics and ==,

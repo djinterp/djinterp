@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                         pdf_canvas.hpp
+* djinterp [utility]                                              pdf_canvas.hpp
 *
 * The high-level PDF writer: a cursor that flows text, headings, lists, rules
 * and tables down the page.

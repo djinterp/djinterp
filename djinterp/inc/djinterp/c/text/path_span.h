@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                                 path_span.h
+* djinterp [text]                                                    path_span.h
 *
 * A generic path: an address - a word of labels - read from its rendering
 * as text, without copying it.

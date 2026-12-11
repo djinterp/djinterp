@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][dynload]                                     dynload_tests_load.c
+* djinterp [dynload]                                        dynload_tests_load.c
 *
 *   Loading and unloading: a module loaded, looked into and referenced; held
 * while referenced and unloaded once not, after which it is gone from the

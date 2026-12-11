@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                          test_dext_cmake.c
+* djinterp [tools]                                             test_dext_cmake.c
 *
 * Exercises `dext_cmake.h` and what the checker reads of a CMake file beside
 * it: the tree a sheet selects - commands, arguments, comments, blocks, a

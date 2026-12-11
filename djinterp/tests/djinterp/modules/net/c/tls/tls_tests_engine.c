@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                           tls_tests_engine.c
+* djinterp [net]                                              tls_tests_engine.c
 *
 * Tests of what the TLS kernel hands an engine, and of how it holds one to
 * its contract.

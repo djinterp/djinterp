@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][wasm]                                                     ctype.h
+* djinterp [wasm]                                                        ctype.h
 *
 * ASCII character classes, as the C locale has them.
 *

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                   dparse.h
+* djinterp [tools]                                                      dparse.h
 *
 *   Syntax tree and recursive-descent parser for POSIX awk.
 *     One node type carries every construct. Fixed children live in `a` to

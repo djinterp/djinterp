@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                       document_parity_tests_bundle.cpp
+* djinterp [utility]                            document_parity_tests_bundle.cpp
 *
 *   The document bundle and output packaging in C, document_bundle.h and
 * output_packaging.h, against the C++ they port. Bundles made at random from

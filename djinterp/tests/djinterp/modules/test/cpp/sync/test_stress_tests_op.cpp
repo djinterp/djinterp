@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.sync]                             test_stress_tests_op.cpp
+* djinterp [test.sync]                                  test_stress_tests_op.cpp
 *
 *   Section TU: DStressOp - the weighted operation descriptor consumed by the
 * chaos runner.  A plain aggregate, so the whole section is single-threaded.

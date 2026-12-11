@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                         quick_sort.hpp
+* djinterp [utility]                                              quick_sort.hpp
 *
 * Quicksort: the sequential driver.
 *   In-place, divide-and-conquer, unstable, comparison-based. The range is

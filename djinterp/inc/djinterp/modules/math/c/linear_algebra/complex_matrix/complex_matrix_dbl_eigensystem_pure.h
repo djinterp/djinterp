@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                       complex_matrix_dbl_eigensystem_pure.h
+* djinterp [math]                          complex_matrix_dbl_eigensystem_pure.h
 *
 * One part of complex_matrix.h (S436): the double family's general
 * eigensolver in pure arithmetic.

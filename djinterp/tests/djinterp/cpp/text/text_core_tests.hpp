@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][text]                                       text_core_tests.hpp
+* djinterp [text]                                            text_core_tests.hpp
 *
 * text's core C++ headers - text_align.hpp, text_template.hpp and
 * text_pattern.hpp - in DTest's C face (modules/test/c/test_suite.h).

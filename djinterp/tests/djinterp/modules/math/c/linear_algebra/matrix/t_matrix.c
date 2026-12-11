@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                  t_matrix.c
+* djinterp [math]                                                     t_matrix.c
 *
 *   Conformance harness for c/math/matrix.h, all three families: every kernel
 * against the formula it implements, written out here in the same type and

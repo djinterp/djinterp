@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                 main.cpp
+* djinterp [tools]                                                      main.cpp
 *
 * The program `vparse`: vparse's command line, on the process's own streams.
 *   Everything the program does is cli::run(); main() hands it the standard

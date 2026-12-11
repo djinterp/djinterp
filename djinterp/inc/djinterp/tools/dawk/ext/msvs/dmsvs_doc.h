@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                dmsvs_doc.h
+* djinterp [tools]                                                   dmsvs_doc.h
 *
 * A Visual Studio file held for change.
 *   A document is a file's text and its records, read by dmsvs. A change is

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                  cli.cpp
+* djinterp [tools]                                                       cli.cpp
 *
 * Definitions for cli.hpp: the command tree, and the run of it.
 *   The tree is made fresh for every run, on the kit's program (tools/cli):

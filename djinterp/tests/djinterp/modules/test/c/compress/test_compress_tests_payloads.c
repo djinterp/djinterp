@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test.compress]                     test_compress_tests_payloads.c
+* djinterp [test.compress]                        test_compress_tests_payloads.c
 *
 * The payloads block: the fills, the incompressible stream and the standard
 * corpus, each held to the bytes the C++ face's payloads have always had.

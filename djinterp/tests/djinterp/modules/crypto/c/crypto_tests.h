@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][crypto]                                            crypto_tests.h
+* djinterp [crypto]                                               crypto_tests.h
 *
 *   The suite of modules/crypto, on DTest's C face: known answers from the
 * standards (FIPS 180-4, RFC 4231, RFC 5869, RFC 8032) under every backend

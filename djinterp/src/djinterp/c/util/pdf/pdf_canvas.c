@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                             pdf_canvas.c
+* djinterp [utility]                                                pdf_canvas.c
 *
 * The flowing writer over the document facade.
 *   Defines what pdf_canvas.h declares, following the C++ DPdfCanvas line for

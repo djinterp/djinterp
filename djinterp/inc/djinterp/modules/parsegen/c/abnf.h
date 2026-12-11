@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parsegen]                                                  abnf.h
+* djinterp [parsegen]                                                     abnf.h
 *
 * ABNF (RFC 5234, with RFC 7405's %s and %i) into the neutral grammar, and
 * readers that run a spec over bytes.

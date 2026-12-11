@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                      bitwisedom_main.cpp
+* djinterp [tools]                                           bitwisedom_main.cpp
 *
 * bitwisedom: the command line's main.
 *   Everything is run_cli's (cli.hpp): the commands that read a sheet, those

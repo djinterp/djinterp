@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                       sequence_tests_modification.cpp
+* djinterp [paradigm]                            sequence_tests_modification.cpp
 *
 *   Modification: push_back in both overloads, append, clear, reserve and
 * resize.

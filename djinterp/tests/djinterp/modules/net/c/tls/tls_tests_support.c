@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                          tls_tests_support.c
+* djinterp [net]                                             tls_tests_support.c
 *
 * What the TLS kernel's tests share: the run's contexts, and a client and a
 * server session over the two ends of a pipe.

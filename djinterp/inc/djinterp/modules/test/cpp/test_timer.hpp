@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                            test_timer.hpp
+* djinterp [test]                                                 test_timer.hpp
 *
 * DTest's timer, for the C++ face.
 *   It is the generic timer (cpp/util/timer/timer.hpp), and nothing

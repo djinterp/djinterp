@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                              test_dcmake.c
+* djinterp [tools]                                                 test_dcmake.c
 *
 * Exercises `dcmake.h`: every form an argument takes, comments in every place
 * they may stand, values, line endings, the blocks and their pairing, every

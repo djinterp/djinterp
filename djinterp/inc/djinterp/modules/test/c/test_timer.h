@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                                test_timer.h
+* djinterp [test]                                                   test_timer.h
 *
 * DTest's timer for the C face: a wrapper over timer.h's nanosecond timer,
 * struct dj_timer_ns64, and nothing more.

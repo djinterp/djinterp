@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                 ftp_client.c
+* djinterp [net]                                                    ftp_client.c
 *
 * Implementation of the FTP client declared in ftp_client.h: the session,
 * and the helpers ftp_client_data.c shares.

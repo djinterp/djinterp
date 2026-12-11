@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parsegen]                                              registry.c
+* djinterp [parsegen]                                                 registry.c
 *
 *   Definitions for the non-inline declarations in registry.h.
 *

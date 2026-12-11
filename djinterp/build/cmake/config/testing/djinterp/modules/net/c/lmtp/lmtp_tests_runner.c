@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                          lmtp_tests_runner.c
+* djinterp [net]                                             lmtp_tests_runner.c
 *
 * The runner for net's LMTP module: options, then its one section,
 * d_tests_lmtp, which opens its module and builds it call by call

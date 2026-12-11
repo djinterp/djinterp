@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                    vector.h
+* djinterp [math]                                                       vector.h
 *
 * Fixed-size vectors: the C core of math/linear_algebra/vector.hpp, for
 * float, double and long double.

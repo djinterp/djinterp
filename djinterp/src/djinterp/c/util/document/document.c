@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                               document.c
+* djinterp [utility]                                                  document.c
 *
 * DDocument over the writer and the printer: its options keep their own
 * copies of the indent and line end, and every destination prints the root.

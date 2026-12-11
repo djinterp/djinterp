@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                          counter_event.c
+* djinterp [utility]                                             counter_event.c
 *
 * The counter tie-in's handler: one switch over the operation, applied
 * through the target's table, whatever kind of counter it is.

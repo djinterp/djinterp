@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][functional]                                         test_tier34.c
+* djinterp [functional]                                            test_tier34.c
 *
 *   Conformance for the tier 3 and 4 dictionaries: the Functor, Applicative and
 * Monad laws through maybe and result, and the free and cofree structures. A

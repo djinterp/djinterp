@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                   dninja.c
+* djinterp [tools]                                                      dninja.c
 *
 * Reads the Ninja build language into records: see dninja.h.
 *   One pass over the text, by hand, as ninja's re2c lexer and its manifest

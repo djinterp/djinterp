@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp]                                    djinterp_tests_abs_value.cpp
+* djinterp [core]                                   djinterp_tests_abs_value.cpp
 *
 *
 * path:      /tests/djinterp/cpp/djinterp_tests_abs_value.cpp

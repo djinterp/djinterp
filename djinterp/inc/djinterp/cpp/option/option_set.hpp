@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][option]                                          option_set.hpp
+* djinterp [option]                                               option_set.hpp
 *
 *   The DOptionSet<> core type, and the structural machinery that builds
 * one safely: expand_option, the per-entry ::expanded_t customization point;

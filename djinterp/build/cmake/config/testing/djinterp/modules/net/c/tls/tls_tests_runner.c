@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                           tls_tests_runner.c
+* djinterp [net]                                              tls_tests_runner.c
 *
 * The runner for net's TLS engine: options, then its one section,
 * d_tests_tls, which opens its module and builds it call by call

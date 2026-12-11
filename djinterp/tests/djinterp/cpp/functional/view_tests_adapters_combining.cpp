@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                   view_tests_adapters_combining.cpp
+* djinterp [functional]                        view_tests_adapters_combining.cpp
 *
 * Combining adapter view tests (section IV, part 2): adapters that pair,
 * join, reorder, or regroup elements.

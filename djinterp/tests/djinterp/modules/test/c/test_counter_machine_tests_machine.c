@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                        test_counter_machine_tests_machine.c
+* djinterp [test]                           test_counter_machine_tests_machine.c
 *
 * The test_counter_machine suite, block "machine": test_counter.h's
 * option_env schema and d_test_tally_options_from_env, on a frame over

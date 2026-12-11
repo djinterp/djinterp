@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                       layout_interpret.c
+* djinterp [utility]                                          layout_interpret.c
 *
 * The passes over a layout tree, as layout_interpret.hpp's: renumber, a
 * pre-order walk threading each run of siblings' count; outline, a pre-order

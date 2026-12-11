@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]     container_comparison_traits_tests_robustness.cpp
+* djinterp [container]          container_comparison_traits_tests_robustness.cpp
 *
 *
 * path:      /tests/djinterp/cpp/container/traits/container_comparison_traits_tests_robustness.cpp

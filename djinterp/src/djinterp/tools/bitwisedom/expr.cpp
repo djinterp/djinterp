@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                 expr.cpp
+* djinterp [tools]                                                      expr.cpp
 *
 * Integer expressions: tokenizer, recursive-descent parser, evaluator and
 * C printer.

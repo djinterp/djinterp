@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                       file_tree_tests_attributes.cpp
+* djinterp [container]                            file_tree_tests_attributes.cpp
 *
 *   file_attributes.hpp: the encodings and their byte-order marks, the
 * metadata record and its flags, and the detected populator, run against the

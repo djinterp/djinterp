@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][net]                                                    ftp.hpp
+* djinterp [net]                                                         ftp.hpp
 *
 * Umbrella for the FTP module, in C++; FTPS is ftps.hpp's.
 *   Includes ftp.h, the C foundation and client, and ftp_client.hpp, the

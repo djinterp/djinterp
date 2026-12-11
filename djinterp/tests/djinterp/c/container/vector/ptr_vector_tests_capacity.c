@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                            ptr_vector_tests_capacity.c
+* djinterp [container]                               ptr_vector_tests_capacity.c
 *
 *   Unit tests for ptr_vector capacity management functions.
 *

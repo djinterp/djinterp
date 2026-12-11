@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse]                                                parse_log.h
+* djinterp [parse]                                                   parse_log.h
 *
 * Parse's diagnostics, written to the log as its records.
 *   Parse's three tables of codes - parse.expr's (expr/parse.h),

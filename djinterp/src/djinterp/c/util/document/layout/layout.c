@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                                 layout.c
+* djinterp [utility]                                                    layout.c
 *
 * Layout trees made, copied, moved and released, and their hints replaced or
 * emptied, as DLayoutDoc's builders and annotate and forget do.

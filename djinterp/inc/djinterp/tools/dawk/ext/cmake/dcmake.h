@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                   dcmake.h
+* djinterp [tools]                                                      dcmake.h
 *
 * The CMake language, read without loss.
 *   Enough of cmake-language(7) to say what a CMake file holds and to change

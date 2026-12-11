@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][net]                                                   ftps.hpp
+* djinterp [net]                                                        ftps.hpp
 *
 * The C++ interface to the FTPS client.
 *   A zero-cost view of ftps.h: `client` holds a dj_ftps_client, and its

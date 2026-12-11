@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                             mediator_tests_runner.cpp
+* djinterp [paradigm]                                  mediator_tests_runner.cpp
 *
 *   Entry point for the mediator pattern unit-test module.  Defines
 * DTEST_SPEC_MODE so the suite header compiles its mediator_spec() provider,

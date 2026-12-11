@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                     complex_functions_dbl.h
+* djinterp [math]                                        complex_functions_dbl.h
 *
 * One part of complex_number.h (S436): C99's complex functions, the double
 * family.

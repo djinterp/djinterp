@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                     document_parity_tests_template.cpp
+* djinterp [utility]                          document_parity_tests_template.cpp
 *
 *   Templating in C against the C++ it ports. The `{key}` placeholders,
 * c/text/text_placeholder.h against DTextTemplate: formats made at random

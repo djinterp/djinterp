@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                             title_page.h
+* djinterp [utility]                                                title_page.h
 *
 * A cover page for documents, in any dialect: a title, a subtitle, a banner
 * and labelled fields, streamed through a renderer that decides how they look.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                        lmtp_tests_loopback.c
+* djinterp [net]                                           lmtp_tests_loopback.c
 *
 * LMTP's client and server together, the server on a thread: over loopback
 * TCP, on a port the system chooses; over a unix-domain socket, as LMTP's

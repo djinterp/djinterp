@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                               dgit_index.c
+* djinterp [tools]                                                  dgit_index.c
 *
 * Definitions for the index and the work tree of dgit_repo.h.
 *   The index is read whole, as git's read_index reads it: its header, each

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                       pdf_canvas_tests.h
+* djinterp [utility]                                          pdf_canvas_tests.h
 *
 * The PDF canvas's C suite, in DTest's C face (modules/test/c/test_suite.h).
 *   One entry point builds the module "pdf_canvas" imperatively: a block for

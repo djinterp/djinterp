@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                      ui_tests_runner.cpp
+* djinterp [tools]                                           ui_tests_runner.cpp
 *
 * The runner of djinterp::ui's suite: its module handed to DTest's C face,
 * and nothing else.

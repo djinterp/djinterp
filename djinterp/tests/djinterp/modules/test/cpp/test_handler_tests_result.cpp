@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                             test_handler_tests_result.cpp
+* djinterp [test]                                  test_handler_tests_result.cpp
 *
 *   Section III - session results.  DSessionResult is a plain counter snapshot
 * with three derived predicates, so these checks set its public fields and read

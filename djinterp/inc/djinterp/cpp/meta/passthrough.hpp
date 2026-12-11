@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][meta]                                           passthrough.hpp
+* djinterp [meta]                                                passthrough.hpp
 *
 *   `DPassthroughMarker`: an inheritable empty base used as a structural
 * opt-in for any pipeline that supports "passthrough" semantics - a type

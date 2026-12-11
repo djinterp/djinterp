@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][wasm]                                                     types.h
+* djinterp [wasm]                                                        types.h
 *
 * ssize_t, which djinterp's root takes from <sys/types.h> on POSIX.
 *

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][db]                                               mariadb_tests.h
+* djinterp [db]                                                  mariadb_tests.h
 *
 *   The suite of modules/db/c/mariadb: the layer against a MariaDB or MySQL
 * server, in DTest's C face. It has one section, its entry point, and the runner

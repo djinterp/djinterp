@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][functional]                                               maybe.c
+* djinterp [functional]                                                  maybe.c
 *
 * TBA
 *

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                              t_quaternion.c
+* djinterp [math]                                                 t_quaternion.c
 *
 *   Conformance harness for c/math/quaternion.h, all three families.
 *

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                 table_model_render.hpp
+* djinterp [utility]                                      table_model_render.hpp
 *
 * The join between the table subframework's model and the document
 * subframework's dialects: stream a table_model_value through any

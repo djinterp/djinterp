@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                                counter.c
+* djinterp [utility]                                                   counter.c
 *
 * The plain and bounded kinds' tables, and the functions that work on any
 * counter through a struct dj_counter_ref.

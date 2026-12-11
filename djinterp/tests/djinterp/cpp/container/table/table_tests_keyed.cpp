@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                table_tests_keyed.cpp
+* djinterp [container]                                     table_tests_keyed.cpp
 *
 * keyed_table.hpp: the record table kept in key order - construction,
 * lookup, insertion and erasure as a map and as a multimap, the projection

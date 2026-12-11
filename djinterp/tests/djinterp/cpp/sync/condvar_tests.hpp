@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][sync]                                         condvar_tests.hpp
+* djinterp [sync]                                              condvar_tests.hpp
 *
 *   Declarations for the condvar.hpp unit-test suite, plus the helper types the
 * sections share.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                               exponential.h
+* djinterp [math]                                                  exponential.h
 *
 * Exponentials and logarithms: the C core's e^x and natural logarithm,
 * 2^x and the logarithms to bases 2 and 10, and log(1 + x) and e^x - 1,

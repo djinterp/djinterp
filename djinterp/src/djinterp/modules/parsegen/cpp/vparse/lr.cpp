@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][parsegen.vparse]                                         lr.cpp
+* djinterp [parsegen.vparse]                                              lr.cpp
 *
 *   Definitions for lr.hpp: the LR family's operators and its table-driven
 * driver.

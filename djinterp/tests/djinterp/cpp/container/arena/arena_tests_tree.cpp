@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                 arena_tests_tree.cpp
+* djinterp [container]                                      arena_tests_tree.cpp
 *
 * tree/arena_tree.hpp: root tracking, the allocate-and-link helpers, single
 * and subtree removal (on a parented and an unparented policy), clear, swap,

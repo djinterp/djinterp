@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                        visualization.hpp
+* djinterp [tools]                                             visualization.hpp
 *
 *   The top-level, UI-framework-agnostic handle (roadmap phase 1d): binds a
 * `config`, a `DStateSource`, and a `lens` into one renderable object.  Every

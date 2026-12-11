@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][meta]                           math_vocabulary_tests_names.cpp
+* djinterp [meta]                                math_vocabulary_tests_names.cpp
 *
 *   Section III of math_vocabulary_tests.hpp: the old names in djinterp::math,
 * each the same entity as its name in djinterp until 0.9.0-rc.1, and math's

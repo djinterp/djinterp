@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.sync]                     test_deadlock_tests_watchdog.cpp
+* djinterp [test.sync]                          test_deadlock_tests_watchdog.cpp
 *
 *   Section TU: DDeadlockWatchdog - configuration, the arm/disarm cycle, and
 * the fire path.

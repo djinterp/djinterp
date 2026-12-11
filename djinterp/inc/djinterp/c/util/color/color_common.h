@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                           color_common.h
+* djinterp [utility]                                              color_common.h
 *
 * Common foundation for the djinterp color module, shared verbatim by the C
 * library and the C++ layer.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                        document_bundle.h
+* djinterp [utility]                                           document_bundle.h
 *
 * The documents a run made, collected under their names, and written through
 * output packaging to a sink: each as it is, each compressed, or all in one

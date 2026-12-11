@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                             test_event_tests_dispatch.cpp
+* djinterp [test]                                  test_event_tests_dispatch.cpp
 *
 *   Section IV of the DTestEvent suite: the alphabet's actual promise.
 *

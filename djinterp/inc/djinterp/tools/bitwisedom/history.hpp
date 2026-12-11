@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                              history.hpp
+* djinterp [tools]                                                   history.hpp
 *
 * Undo and redo, as whole-sheet snapshots.
 *   A sheet is small, so each step keeps the sheet as it was before the

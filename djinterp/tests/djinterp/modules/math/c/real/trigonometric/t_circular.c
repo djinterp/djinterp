@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                t_circular.c
+* djinterp [math]                                                   t_circular.c
 *
 *   Conformance harness for c/math/circular.h, the double family's reduction
 * by pi/2, its wrapping of an angle into one turn (chunk 69, step 55), its

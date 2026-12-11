@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                                text_align.h
+* djinterp [text]                                                   text_align.h
 *
 * How a line of text sits across the width it is given: at the left, centred,
 * at the right, or justified to fill it.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                           pdf_canvas_document_renderer.h
+* djinterp [utility]                              pdf_canvas_document_renderer.h
 *
 * The document renderer that lays a document out on the PDF canvas.
 *   This is the C++ DPdfCanvasDocumentRenderer

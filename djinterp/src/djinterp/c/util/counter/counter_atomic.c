@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                         counter_atomic.c
+* djinterp [utility]                                            counter_atomic.c
 *
 * The atomic counters' masters, one compare-and-swap loop per arithmetic class,
 * and the kind's tables for struct dj_counter_ref.

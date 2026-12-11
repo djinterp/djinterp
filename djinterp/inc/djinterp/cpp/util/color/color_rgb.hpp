@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                          color_rgb.hpp
+* djinterp [utility]                                               color_rgb.hpp
 *
 * C++ ergonomic layer for the RGB color model.
 *   `DRgb` derives from the shared-kernel POD (color_rgb.h) without adding

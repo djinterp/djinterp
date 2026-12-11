@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                            timer_event.h
+* djinterp [utility]                                               timer_event.h
 *
 * The event tie-in for timers: a handler that starts, stops, moves or resets a
 * timer each time an event fires. It couples an event core handler (c/event's

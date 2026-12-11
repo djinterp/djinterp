@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                       document_parity_tests_markup.cpp
+* djinterp [utility]                            document_parity_tests_markup.cpp
 *
 *   The XML and HTML renderer in C, markup_document_renderer.h, against the
 * C++ it ports, DMarkupDocumentRenderer. Streams of calls made at random from

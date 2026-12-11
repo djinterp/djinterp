@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                             ui_tests.cpp
+* djinterp [tools]                                                  ui_tests.cpp
 *
 * The djinterp::ui suite as a module of DTest's C face: its tests, in the
 * order they run, in one block.

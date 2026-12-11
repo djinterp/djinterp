@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                   ostream_tests_runner.c
+* djinterp [utility]                                      ostream_tests_runner.c
 *
 * The runner for ostream's suite: options, then the module.
 *

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                            test_defaults_limits_tests.hpp
+* djinterp [test]                                 test_defaults_limits_tests.hpp
 *
 *   The suite for the time limits the C++ face's runs take when a build opts
 * into them: the watchdog, which ends a run whose test hangs, naming it, and

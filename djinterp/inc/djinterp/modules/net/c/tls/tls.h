@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                        tls.h
+* djinterp [net]                                                           tls.h
 *
 * The shared TLS kernel: tier 0 of the TLS modules.
 *   Everything TLS clients, servers, and test doubles share that needs no

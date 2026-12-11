@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                          linked_node.c
+* djinterp [container]                                             linked_node.c
 *
 * TBA
 *

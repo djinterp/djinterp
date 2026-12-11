@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                               markup_document_renderer.h
+* djinterp [utility]                                  markup_document_renderer.h
 *
 * The XML and HTML renderer: the document protocol's calls written as
 * well-formed markup, a heading as an <h2> or a <heading level="2">, a table

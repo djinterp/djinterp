@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                     lint.c
+* djinterp [tools]                                                        lint.c
 *
 * Lint driver: builds a tree per file through the extension that claims it,
 * runs a sheet over it, and reports every finding.  A finding is a

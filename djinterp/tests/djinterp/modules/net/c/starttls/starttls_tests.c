@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                             starttls_tests.c
+* djinterp [net]                                                starttls_tests.c
 *
 * The section of net's STARTTLS suite, in DTest's C face: every test, in
 * the order run, each a test of its own in module starttls. A watchdog

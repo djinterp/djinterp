@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                         dhost_articulate.h
+* djinterp [tools]                                            dhost_articulate.h
 *
 * The Articulate Storyline driver of the storyline extension.
 *   A .story file is a ZIP package of XML parts and media, in the manner of

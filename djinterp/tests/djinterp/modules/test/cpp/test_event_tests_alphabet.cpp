@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                             test_event_tests_alphabet.cpp
+* djinterp [test]                                  test_event_tests_alphabet.cpp
 *
 *   Section II of the DTestEvent suite: the twelve built-in tags.
 *

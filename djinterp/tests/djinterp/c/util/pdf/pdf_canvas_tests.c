@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                       pdf_canvas_tests.c
+* djinterp [utility]                                          pdf_canvas_tests.c
 *
 *   The C PDF canvas (pdf_canvas.h), in DTest's C face. Its defaults; its
 * setting up and releasing, borrowed and owned; the statuses it gives for a

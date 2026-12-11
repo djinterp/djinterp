@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                            sort_monoid_tests_merge.cpp
+* djinterp [utility]                                 sort_monoid_tests_merge.cpp
 *
 *
 * path:      /tests/djinterp/cpp/util/sort/sort_monoid_tests_merge.cpp

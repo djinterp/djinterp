@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                        document_writer.c
+* djinterp [utility]                                           document_writer.c
 *
 * The node array and its cursors, as DDocumentWriter's and DCursor's: a node
 * is added at the array's end and linked in; nothing is ever removed, so an

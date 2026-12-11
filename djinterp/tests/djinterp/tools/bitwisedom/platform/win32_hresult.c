@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                            win32_hresult.c
+* djinterp [tools]                                               win32_hresult.c
 *
 * The HRESULT example against winerror.h: every field, facility and
 * code, and the macros that build them, compared with the platform's

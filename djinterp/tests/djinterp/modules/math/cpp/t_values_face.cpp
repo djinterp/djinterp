@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][math]                                         t_values_face.cpp
+* djinterp [math]                                              t_values_face.cpp
 *
 *   Tests for math/values.hpp, compile-time sampling, at every level from
 * C++98 (step 30, 5b). Below C++11 the header is empty. From C++11: sample,

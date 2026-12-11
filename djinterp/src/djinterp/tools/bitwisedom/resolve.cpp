@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                              resolve.cpp
+* djinterp [tools]                                                   resolve.cpp
 *
 * Resolving a sheet: three passes over its rows.
 *   The first walks the tree and lays out what the tree alone decides -

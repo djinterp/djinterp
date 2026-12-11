@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                       pdf_template.hpp
+* djinterp [utility]                                            pdf_template.hpp
 *
 * A PDF-specialised DDocumentTemplate.
 *   Everything a template is - an element sequence, `{token}` interpolation,

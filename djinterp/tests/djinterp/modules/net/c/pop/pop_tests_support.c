@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                          pop_tests_support.c
+* djinterp [net]                                             pop_tests_support.c
 *
 * What the POP3 kernel's tests share: a scripted connection, and the sinks
 * and comparisons the tests check their results with.

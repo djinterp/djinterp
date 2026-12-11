@@ -54,7 +54,7 @@ def banner(filename, lines, created_on=DATE, revised_on=DATE,
     lines = list(lines) + banner_sections(sections)
     from .layout import path_of
     path = "/" + path_of(filename)
-    title = "* djinterp [c][math]"
+    title = "* djinterp [math]"
     head = title + " " * (80 - len(title) - len(filename)) + filename
     body = "\n".join(("*" + (" " + l if l else "")).rstrip() for l in lines)
     author = "* author(s): Samuel 'teer' Neal-Blim"

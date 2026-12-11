@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                decomp_dbl.h
+* djinterp [math]                                                   decomp_dbl.h
 *
 * One part of decomp.h (S436): the double family's LU, QR, SVD, symmetric
 * eigensolver and Cholesky.

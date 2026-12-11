@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                     atomic_counter.hpp
+* djinterp [utility]                                          atomic_counter.hpp
 *
 * A lock-free bounded counter.
 *   DAtomicCounter keeps DCounter's bounds without a mutex: every operation is

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][net]                                                    tls.hpp
+* djinterp [net]                                                         tls.hpp
 *
 * TLS for net.hpp: the TLS kernel's contexts and sessions as C++ classes.
 *   DTlsContext is a configuration of tls.h's kernel, made live in an engine

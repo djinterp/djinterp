@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                        tls.c
+* djinterp [net]                                                           tls.c
 *
 * Implementation of the shared TLS kernel declared in tls.h.
 *   Pure computation over caller-owned memory - names, ALPN lists, PEM,

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                          color_hsl.hpp
+* djinterp [utility]                                               color_hsl.hpp
 *
 * C++ ergonomic layer for the HSL color model.
 *   `DHsl` derives from the shared-kernel POD (color_hsl.h) without adding

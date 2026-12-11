@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                              linux_ioctl.c
+* djinterp [tools]                                                 linux_ioctl.c
 *
 * The ioctl example against the kernel's headers: the fields, the
 * directions, the commands and the _IOC family, compared with the

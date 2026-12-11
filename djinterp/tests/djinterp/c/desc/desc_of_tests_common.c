@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                      desc_of_tests_common.c
+* djinterp [desc]                                         desc_of_tests_common.c
 *
 *   The helpers the suites of desc's describers share (desc_of_tests.h): the
 * keeping machine and its finders, a put into a buffer, and a module's

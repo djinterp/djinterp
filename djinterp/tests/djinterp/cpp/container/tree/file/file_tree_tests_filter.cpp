@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                           file_tree_tests_filter.cpp
+* djinterp [container]                                file_tree_tests_filter.cpp
 *
 *   file_tree_filter.hpp: the predicates and the query, over a tree built by
 * hand on the null scanner.

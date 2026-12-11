@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                 table_tests_base.cpp
+* djinterp [container]                                      table_tests_base.cpp
 *
 * table_base.hpp: the row and column views, the cursors, and the CRTP
 * read-only rank-2 surface.  The surface is driven through tb_grid, a minimal

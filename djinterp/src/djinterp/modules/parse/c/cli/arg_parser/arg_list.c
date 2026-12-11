@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse.cli]                                             arg_list.c
+* djinterp [parse.cli]                                                arg_list.c
 *
 * The growable arrays the parser's records keep, declared in arg_internal.h
 * (section 6).

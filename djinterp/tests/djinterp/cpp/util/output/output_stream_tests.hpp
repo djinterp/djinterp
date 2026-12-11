@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                output_stream_tests.hpp
+* djinterp [utility]                                     output_stream_tests.hpp
 *
 * The output stream's C++ suite, in DTest's C face
 * (modules/test/c/test_suite.h), which compiles at every C++ level from C++98.

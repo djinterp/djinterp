@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                       sequence_tests_construction.cpp
+* djinterp [paradigm]                            sequence_tests_construction.cpp
 *
 *   Construction. The interesting part of this section is not any individual
 * overload but the RESOLUTION BETWEEN them: sequence offers a variadic ctor, an

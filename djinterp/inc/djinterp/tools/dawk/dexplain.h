@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                 dexplain.h
+* djinterp [tools]                                                    dexplain.h
 *
 *   What an awk program does, in plain words.
 *     An explanation is made from the program's text by dawk's own scanner and

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][binary]                                      encode_options.hpp
+* djinterp [binary]                                           encode_options.hpp
 *
 * The configurable face of the leaf encoder.
 *   encode.hpp fixes one encoding (big-endian scalars, an 8-byte length prefix)

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                   daudio.h
+* djinterp [tools]                                                      daudio.h
 *
 * What an audio file is, read from its bytes: its format, its sample rate,
 * its channels, how many samples it holds, and how long it plays.

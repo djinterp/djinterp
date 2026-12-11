@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][crypto]                                              crypto_env.h
+* djinterp [crypto]                                                 crypto_env.h
 *
 *   What cryptographic tools the machine a program runs on has: the run-time
 * half of env_crypto.h, which says only what a build can try. A probe opens

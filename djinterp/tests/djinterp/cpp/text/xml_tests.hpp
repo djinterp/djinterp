@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][text]                                             xml_tests.hpp
+* djinterp [text]                                                  xml_tests.hpp
 *
 * text's XML headers - xml/xml.hpp, xml/xml_dialect.hpp and
 * xml/xml_template.hpp - in DTest's C face (modules/test/c/test_suite.h).

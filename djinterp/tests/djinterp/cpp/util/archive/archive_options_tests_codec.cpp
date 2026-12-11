@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                        archive_options_tests_codec.cpp
+* djinterp [utility]                             archive_options_tests_codec.cpp
 *
 *   Tests for the embedded codec (DArchiveOptions HAS-A DCompressOptions):
 * its fifty-one knobs are pristine until set; resolution tunes only the format's

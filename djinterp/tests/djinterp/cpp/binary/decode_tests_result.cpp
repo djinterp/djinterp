@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][binary]                                 decode_tests_result.cpp
+* djinterp [binary]                                      decode_tests_result.cpp
 *
 * The decode.hpp suite's tests of DDecodeResult, decode_success and
 * decode_failure, and of the member-decode probe (sections 3 and 4).

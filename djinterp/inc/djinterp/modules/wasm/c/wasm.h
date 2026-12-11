@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][wasm]                                                      wasm.h
+* djinterp [wasm]                                                         wasm.h
 *
 *   The wasm module: what djinterp's C needs where it is built as a
 * WebAssembly module. It says whether the build is one (by env's names,

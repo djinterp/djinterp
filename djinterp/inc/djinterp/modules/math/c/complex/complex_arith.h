@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                             complex_arith.h
+* djinterp [math]                                                complex_arith.h
 *
 * One part of complex_number.h (S436): the complex types and their
 * arithmetic, every family.

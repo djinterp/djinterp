@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                     table_tests_option_partition.cpp
+* djinterp [container]                          table_tests_option_partition.cpp
 *
 * table_options.hpp: how an option pack partitions into table and container
 * options.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][option]                                     option_override.hpp
+* djinterp [option]                                          option_override.hpp
 *
 *   The option-aware override engine, and the option-specific policies
 * built on the abstract override foundation. The engine,

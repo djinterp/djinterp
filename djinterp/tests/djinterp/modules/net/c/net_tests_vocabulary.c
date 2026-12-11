@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                       net_tests_vocabulary.c
+* djinterp [net]                                          net_tests_vocabulary.c
 *
 * Tests of the net foundation's pure functions.
 *   Error phrases, result helpers, port and endpoint parsing and formatting,

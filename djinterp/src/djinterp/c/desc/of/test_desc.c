@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                                 test_desc.c
+* djinterp [desc]                                                    test_desc.c
 *
 *   desc's describers of DTest's C types: a run's summary and options, and
 * a module's, a block's and a test's spec. For each, its plan, its reader,

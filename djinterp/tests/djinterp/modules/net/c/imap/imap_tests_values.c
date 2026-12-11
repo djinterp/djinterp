@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                          imap_tests_values.c
+* djinterp [net]                                             imap_tests_values.c
 *
 * Tests of the IMAP kernel's sequence sets and dates.
 *   Sequence sets are written and parsed back, measured, refused where RFC

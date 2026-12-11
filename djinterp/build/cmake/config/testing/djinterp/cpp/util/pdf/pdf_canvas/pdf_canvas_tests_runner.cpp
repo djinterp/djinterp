@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                            pdf_canvas_tests_runner.cpp
+* djinterp [utility]                                 pdf_canvas_tests_runner.cpp
 *
 * The runner for pdf_canvas's suite: options, then the module.
 *

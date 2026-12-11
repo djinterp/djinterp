@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                        test_container.hpp
+* djinterp [test]                                             test_container.hpp
 *
 * The test container contract.
 *   A test container is not a type: it is the traits and concepts that say

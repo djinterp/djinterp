@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                               dext_cmake.h
+* djinterp [tools]                                                  dext_cmake.h
 *
 * The CMake extension: binds a CMake file to a DSS node tree.
 *   A sheet that names `file[lang=cmake]` reads what dcmake reads, as nodes:

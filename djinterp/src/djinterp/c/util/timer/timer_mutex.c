@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                            timer_mutex.c
+* djinterp [utility]                                               timer_mutex.c
 *
 * The guarded timers: each function locks, calls timer.h's function of the
 * same name, and unlocks. A form without _at reads the clock under the lock,

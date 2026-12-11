@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                             ftp_tests_fake.c
+* djinterp [net]                                                ftp_tests_fake.c
 *
 * The scripted transport of net's FTP and FTPS suites: a dj_net_connection
 * whose reads deliver a script and whose writes keep what they are sent,

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][math]                                  test_interval_traits.cpp
+* djinterp [math]                                       test_interval_traits.cpp
 *
 *
 * path:      /tests/djinterp/modules/math/cpp/test_interval_traits.cpp

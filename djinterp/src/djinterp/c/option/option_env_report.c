@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][option]                                       option_env_report.c
+* djinterp [option]                                          option_env_report.c
 *
 *   The stock report (option_env.h): one line through djinterp's stream for
 * each value an import could not bind, "DJINTERP_X=maybe: not a bool",

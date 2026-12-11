@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                           publisher_tests_message.cpp
+* djinterp [paradigm]                                publisher_tests_message.cpp
 *
 *   Tests of publisher.hpp's message envelope (section 4): pubsub_message's
 * constructors and type aliases.

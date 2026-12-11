@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                                       predicate.hpp
+* djinterp [functional]                                            predicate.hpp
 *
 * Template predicate combinators for the functional module (C++).
 *   Provides type-safe, SFINAE-constrained predicate combinators that compose

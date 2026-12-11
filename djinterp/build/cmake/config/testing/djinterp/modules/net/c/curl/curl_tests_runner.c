@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                          curl_tests_runner.c
+* djinterp [net]                                             curl_tests_runner.c
 *
 * The runner for the libcurl binding: options, then its one section,
 * d_tests_curl, which opens its module and builds it call by call

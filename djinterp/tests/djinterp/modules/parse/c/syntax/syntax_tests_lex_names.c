@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse.syntax]                            syntax_tests_lex_names.c
+* djinterp [parse.syntax]                               syntax_tests_lex_names.c
 *
 * Parse's syntax suite, block "lex", in a unit of its own: the token kinds'
 * header read where a platform's header has defined the lists' names as

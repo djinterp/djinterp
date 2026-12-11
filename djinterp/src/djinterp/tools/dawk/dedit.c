@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                    dedit.c
+* djinterp [tools]                                                       dedit.c
 *
 * Line editing:
 *   The whole of the write path.  A line's own terminator is reproduced, so a

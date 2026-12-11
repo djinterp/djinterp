@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][text]                                 markdown_tests_tables.cpp
+* djinterp [text]                                      markdown_tests_tables.cpp
 *
 *   The group for how markdown_template.hpp's render_to_markdown writes a
 * table: a pipe table where the document's flavour has tables, an HTML table

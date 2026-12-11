@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                      math_tests_wrap_refs.h
+* djinterp [math]                                         math_tests_wrap_refs.h
 *
 *   The wraps' hardest angles (S558, S560), for t_circular.c: for each
 * binade of x from 2^-60 to 2^1023, the argument whose angle lies nearest a

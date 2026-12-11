@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                       test_callable_tests_composition.cpp
+* djinterp [test]                            test_callable_tests_composition.cpp
 *
 *   The boolean algebra over thunks.  compose_and / compose_or fold a clause
 * onto the thunk already bound to an id under short-circuit and / or, replacing

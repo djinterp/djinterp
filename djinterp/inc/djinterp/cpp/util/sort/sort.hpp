@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                               sort.hpp
+* djinterp [utility]                                                    sort.hpp
 *
 * The sort subsystem in one include, with its seams into the functional layer.
 *   It brings in:

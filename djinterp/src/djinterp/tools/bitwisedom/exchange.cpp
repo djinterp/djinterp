@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                             exchange.cpp
+* djinterp [tools]                                                  exchange.cpp
 *
 * A bitfield as JSON for other programs, and from them.
 *   Reading a bitfield is two passes. The first makes every row, in order,

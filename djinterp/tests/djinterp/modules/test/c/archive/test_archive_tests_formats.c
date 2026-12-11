@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test.archive]                        test_archive_tests_formats.c
+* djinterp [test.archive]                           test_archive_tests_formats.c
 *
 * The formats block: the sniffers over containers the kernel wrote, and the
 * round trip. A format the build cannot write is passed over.

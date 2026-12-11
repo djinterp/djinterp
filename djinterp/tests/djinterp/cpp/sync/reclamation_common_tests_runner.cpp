@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][sync]                       reclamation_common_tests_runner.cpp
+* djinterp [sync]                            reclamation_common_tests_runner.cpp
 *
 *
 * path:      /tests/djinterp/cpp/sync/reclamation_common_tests_runner.cpp

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                  insertion_sort_common.c
+* djinterp [utility]                                     insertion_sort_common.c
 *
 * TBA
 *

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                  cli.hpp
+* djinterp [tools]                                                       cli.hpp
 *
 * vparse's command line: the program `vparse`, as a function.
 *   The command line is djinterp's command-line kit (tools/cli) over its

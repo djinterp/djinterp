@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                      template_tests_parse_outcome.cpp
+* djinterp [paradigm]                           template_tests_parse_outcome.cpp
 *
 *   Section IV.i-v: the parser sink.  Nothing in the schema changes for parsers
 * - only the choice of sigma, which is pinned to the sum

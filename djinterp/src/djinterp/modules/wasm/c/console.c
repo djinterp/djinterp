@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][wasm]                                                   console.c
+* djinterp [wasm]                                                      console.c
 *
 * The exports every module shares, where its only system is its host: memory
 * a host writes a line into, the interface's form, and the console, which

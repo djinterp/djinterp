@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                             dstring_tests_token.c
+* djinterp [core]                                          dstring_tests_token.c
 *
 *
 * path:      /tests/djinterp/c/dstring_tests_token.c

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                  ops.cpp
+* djinterp [tools]                                                       ops.cpp
 *
 * Operations on symbols: the arithmetic, the bit flow, and the rewrites.
 *   preview_op and apply_op_to share one view of a target: its value before,

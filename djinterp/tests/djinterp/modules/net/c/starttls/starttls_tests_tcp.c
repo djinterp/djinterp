@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                         starttls_tests_tcp.c
+* djinterp [net]                                            starttls_tests_tcp.c
 *
 * Tests of a session over TCP: one end of an AF_UNIX stream pair
 * is adopted by tcp.c and handed to the session, and the test plays the peer

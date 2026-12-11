@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                    registry_config.h
+* djinterp [container]                                         registry_config.h
 *
 * TBA
 *

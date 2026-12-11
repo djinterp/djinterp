@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                  dbanner.c
+* djinterp [tools]                                                     dbanner.c
 *
 * Banner extension:
 *   The reference extension.  It supplies node types, attributes and source

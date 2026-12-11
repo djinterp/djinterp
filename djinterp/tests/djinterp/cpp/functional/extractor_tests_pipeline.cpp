@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                        extractor_tests_pipeline.cpp
+* djinterp [functional]                             extractor_tests_pipeline.cpp
 *
 *
 * path:      /tests/djinterp/cpp/functional/extractor_tests_pipeline.cpp

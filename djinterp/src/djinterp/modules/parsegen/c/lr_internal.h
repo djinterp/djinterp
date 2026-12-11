@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parsegen]                                           lr_internal.h
+* djinterp [parsegen]                                              lr_internal.h
 *
 * What the LR generator's sources share, and nothing else includes.
 *   THE CANONICAL GRAMMAR. The generator never works on the lowered grammar's

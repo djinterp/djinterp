@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                    dawk_host_tests_frame.c
+* djinterp [tools]                                       dawk_host_tests_frame.c
 *
 * The dawk host suite's variables and frame: d_awk_interp_set_variable, and
 * the awk frame with d_awk_frame_apply, which gives a run its rows through it.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                          test_pack_tests_availability.cpp
+* djinterp [test]                               test_pack_tests_availability.cpp
 *
 *   Section II.  pack_enabled reports whether the option set asks for any
 * packaging.  report_codec_available / report_format_available map a runtime

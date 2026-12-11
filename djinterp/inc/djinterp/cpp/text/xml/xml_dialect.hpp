@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][text]                                           xml_dialect.hpp
+* djinterp [text]                                                xml_dialect.hpp
 *
 * Compile-time policy template that captures an XML dialect / profile via a
 * single enum-parameterized template.

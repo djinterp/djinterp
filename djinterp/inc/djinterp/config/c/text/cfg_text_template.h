@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                         cfg_text_template.h
+* djinterp [text]                                            cfg_text_template.h
 *
 * Configuration for text templates (c/text/text_template.h): the four values a
 * new template starts with, and the first size of str_interp's table.

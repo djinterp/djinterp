@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                 t_complex.c
+* djinterp [math]                                                    t_complex.c
 *
 *   Conformance harness for c/math/complex_number.h, all three families and both
 * bodies. First, against references: every function at the points of

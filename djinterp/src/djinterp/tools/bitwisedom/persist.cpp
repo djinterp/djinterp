@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                              persist.cpp
+* djinterp [tools]                                                   persist.cpp
 *
 * Saving and loading sheets.
 *   Each enumeration has one table of words, used both ways, so a value

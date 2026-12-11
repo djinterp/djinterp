@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][filesys]                                        file_tests_lock.c
+* djinterp [filesys]                                           file_tests_lock.c
 *
 *   VII. Locking (file_lock) - advisory whole-file locks. Descriptor-based, so
 * ENOSYS on the ISO C backend. Elsewhere a process takes and releases its own

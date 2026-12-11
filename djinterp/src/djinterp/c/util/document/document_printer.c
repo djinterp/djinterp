@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                       document_printer.c
+* djinterp [utility]                                          document_printer.c
 *
 * DDocumentPrinter's walk over the node array: the same bytes in the same
 * order, written into the sink as they are made where the C++ builds each

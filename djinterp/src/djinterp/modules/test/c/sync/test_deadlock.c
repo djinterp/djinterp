@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test.sync]                                        test_deadlock.c
+* djinterp [test.sync]                                           test_deadlock.c
 *
 * The report, watchdog and lock-order tracker of test_deadlock.h.
 *   The watchdog's thread waits on the disarmer gate until the deadline; a

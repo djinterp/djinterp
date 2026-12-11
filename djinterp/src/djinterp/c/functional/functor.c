@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][functional]                                             functor.c
+* djinterp [functional]                                                functor.c
 *
 * TBA
 *

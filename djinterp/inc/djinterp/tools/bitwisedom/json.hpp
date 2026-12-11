@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                 json.hpp
+* djinterp [tools]                                                      json.hpp
 *
 * A small JSON value, reader and writer - enough for a sheet file.
 *   Numbers are kept as the text they were read from, not as doubles: a

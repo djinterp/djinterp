@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                              filter_tests_typed.cpp
+* djinterp [functional]                                   filter_tests_typed.cpp
 *
 *
 * path:      /tests/djinterp/cpp/functional/filter_tests_typed.cpp

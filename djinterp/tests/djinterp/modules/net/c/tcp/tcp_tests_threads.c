@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                          tcp_tests_threads.c
+* djinterp [net]                                             tcp_tests_threads.c
 *
 * Tests of the TCP transport that need a second party.
 *   A POSIX thread plays the peer: blocked in accept while the listener

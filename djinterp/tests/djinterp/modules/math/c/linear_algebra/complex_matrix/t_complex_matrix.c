@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                          t_complex_matrix.c
+* djinterp [math]                                             t_complex_matrix.c
 *
 *   Conformance harness for c/math/complex_matrix.h, all three families and both
 * bodies where a function has two. First, the systems of

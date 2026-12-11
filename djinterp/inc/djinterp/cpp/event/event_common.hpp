@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][event]                                         event_common.hpp
+* djinterp [event]                                              event_common.hpp
 *
 *   The event system's foundations, its alphabet, formalized after the
 * companion note "Definition of an Event": event-type introspection

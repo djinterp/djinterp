@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][sync]                                     lock_policy_tests.hpp
+* djinterp [sync]                                          lock_policy_tests.hpp
 *
 *   Declarations for the lock_policy.hpp unit-test suite.
 *

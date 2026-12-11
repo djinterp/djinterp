@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                         test_dhost_story.c
+* djinterp [tools]                                            test_dhost_story.c
 *
 * Exercises `ext/story/dhost_story.h`, the Articulate driver behind it, and
 * the audio it measures with (daudio.h).

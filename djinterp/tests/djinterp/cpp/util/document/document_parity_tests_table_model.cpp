@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                  document_parity_tests_table_model.cpp
+* djinterp [utility]                       document_parity_tests_table_model.cpp
 *
 *   The table model's rendering in C, table_model_render.h and
 * table_model_dialect.h, against the C++ it ports. Models made at random from

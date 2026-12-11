@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test.sync]                              test_sync_tests_threads.c
+* djinterp [test.sync]                                 test_sync_tests_threads.c
 *
 *
 * path:      /tests/djinterp/modules/test/c/sync/test_sync_tests_threads.c

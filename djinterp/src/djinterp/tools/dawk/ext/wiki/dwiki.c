@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                    dwiki.c
+* djinterp [tools]                                                       dwiki.c
 *
 * Definitions for the declarations in dwiki.h and dwiki_driver.h.
 *   Reading is the same for every dialect but its middle: the lines are

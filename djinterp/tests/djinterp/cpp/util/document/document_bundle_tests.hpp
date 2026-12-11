@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                              document_bundle_tests.hpp
+* djinterp [utility]                                   document_bundle_tests.hpp
 *
 * The suite for cpp/util/document/document_bundle.hpp and the packaging it
 * writes through, output_packaging.hpp, in DTest's C spec form: a bundle

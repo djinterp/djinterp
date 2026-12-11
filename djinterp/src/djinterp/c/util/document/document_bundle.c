@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                        document_bundle.c
+* djinterp [utility]                                           document_bundle.c
 *
 * The bundle and its write, as the C++'s: each document named before it is
 * made, made once, then packed and handed on.

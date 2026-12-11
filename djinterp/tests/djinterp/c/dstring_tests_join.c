@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                              dstring_tests_join.c
+* djinterp [core]                                           dstring_tests_join.c
 *
 *
 * path:      /tests/djinterp/c/dstring_tests_join.c

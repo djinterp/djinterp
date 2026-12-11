@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                     complex_kernels_lib_f.h
+* djinterp [math]                                        complex_kernels_lib_f.h
 *
 * One part of complex_number.h (S436): the functions' kernels on the C
 * library, in float.

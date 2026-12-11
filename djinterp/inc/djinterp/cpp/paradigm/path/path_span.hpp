@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                                         path_span.hpp
+* djinterp [paradigm]                                              path_span.hpp
 *
 * The C++ face of c/text/path_span.h: a generic path read from its rendering.
 *   path_span wraps a dj_path_span - it copies no text and allocates nothing

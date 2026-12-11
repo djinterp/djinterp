@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][env]                                                env_dynload.h
+* djinterp [env]                                                   env_dynload.h
 *
 * djinterp dynamic-loading environment detection.
 *   Compile-time detection of what the dynload module needs from a platform,

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                          linked_node.h
+* djinterp [container]                                             linked_node.h
 *
 *   The module contains common building blocks for various graph data
 * structures

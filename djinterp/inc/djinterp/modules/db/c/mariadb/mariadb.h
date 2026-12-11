@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][db]                                                     mariadb.h
+* djinterp [db]                                                        mariadb.h
 *
 * Umbrella for djinterp's MariaDB/MySQL convenience layer - includes every
 * module.

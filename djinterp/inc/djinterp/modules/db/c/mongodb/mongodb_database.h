@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][db]                                            mongodb_database.h
+* djinterp [db]                                               mongodb_database.h
 *
 * The databases of a deployment, and the handle's current one.
 *   A MongoDB database exists from its first collection and goes with its

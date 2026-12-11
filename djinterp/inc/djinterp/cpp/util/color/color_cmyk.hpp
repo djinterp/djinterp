@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                         color_cmyk.hpp
+* djinterp [utility]                                              color_cmyk.hpp
 *
 * C++ ergonomic layer for the CMYK color model.
 *   `DCmyk` derives from the shared-kernel POD (color_cmyk.h) without adding

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                 dsection.h
+* djinterp [tools]                                                    dsection.h
 *
 * Section-delimiter extension:
 *   Emits one `delimiter` node for every full-line rule that separates the

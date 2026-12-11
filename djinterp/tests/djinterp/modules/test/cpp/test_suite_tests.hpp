@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                      test_suite_tests.hpp
+* djinterp [test]                                           test_suite_tests.hpp
 *
 * DTest's C face, test_suite.h, as C++ suites use it: its check macros in C++
 * test functions, and D_TEST_CASE writing rows of C++'s tables as well as C's.

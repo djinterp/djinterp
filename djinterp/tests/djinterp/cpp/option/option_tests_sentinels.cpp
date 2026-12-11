@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][option]                              option_tests_sentinels.cpp
+* djinterp [option]                                   option_tests_sentinels.cpp
 *
 *   Section I of the option.hpp suite: the reserved arg-search sentinels.
 *

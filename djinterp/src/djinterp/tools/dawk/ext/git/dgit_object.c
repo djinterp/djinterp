@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                              dgit_object.c
+* djinterp [tools]                                                 dgit_object.c
 *
 * Definitions for the objects of dgit_repo.h: reading, naming and parsing.
 *   An object is looked for in each store in turn - the repository's own

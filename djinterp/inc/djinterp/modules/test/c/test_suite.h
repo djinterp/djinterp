@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                                test_suite.h
+* djinterp [test]                                                   test_suite.h
 *
 * DTest's C face: the surface a C suite is written in.
 *   A suite is a tree of modules, blocks and tests, and a test is a run of

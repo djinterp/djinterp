@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                                git.cpp
+* djinterp [utility]                                                     git.cpp
 *
 *
 * path:      /src/djinterp/cpp/util/git.cpp

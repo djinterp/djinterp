@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                     dvalue_alloc_tests.h
+* djinterp [utility]                                        dvalue_alloc_tests.h
 *
 * The white-box suite for c/util/dvalue.c: every allocation an operation makes
 * is failed in turn, and the operation must report it and leave its value as

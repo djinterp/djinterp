@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                    decomp_ldbl_hessenberg.h
+* djinterp [math]                                       decomp_ldbl_hessenberg.h
 *
 * One part of decomp.h (S436): the long double family's balancing and
 * Hessenberg form on the C library, and their names.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                             dmacro_tests_member.c
+* djinterp [core]                                          dmacro_tests_member.c
 *
 *
 * path:      /tests/djinterp/c/dmacro_tests_member.c

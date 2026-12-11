@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                          imap_tests_runner.c
+* djinterp [net]                                             imap_tests_runner.c
 *
 * The runner for net's IMAP client: options, then its one section,
 * d_tests_imap, which opens its module and builds it call by call

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][config]                                              cfg_re_std.h
+* djinterp [config]                                                 cfg_re_std.h
 *
 * djinterp's settings for re_std.
 *   re_std is djinterp-agnostic and reads only its own switches (config.h,

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                    document_format.hpp
+* djinterp [utility]                                         document_format.hpp
 *
 * The catalogue of the framework's built-in document formats - the one enum
 * every layer selects an output format with.

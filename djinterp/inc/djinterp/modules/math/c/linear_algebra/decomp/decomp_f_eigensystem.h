@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                      decomp_f_eigensystem.h
+* djinterp [math]                                         decomp_f_eigensystem.h
 *
 * One part of decomp.h (S436): the float family's general eigensolver on
 * the C library, and its names.

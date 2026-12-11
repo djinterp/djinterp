@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                 dexplain.c
+* djinterp [tools]                                                    dexplain.c
 *
 *   Definitions for the non-inline declarations in dexplain.h.
 *     The explanation is built in four passes over what dawk itself reads:

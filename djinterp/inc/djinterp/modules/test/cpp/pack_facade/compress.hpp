@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                              compress.hpp
+* djinterp [test]                                                   compress.hpp
 *
 * An instrumented stand-in for cpp/util/compress/compress.hpp, for test_pack.
 *   It stands in for the production compression facade when a test build

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                        traversable_tests_runner.cpp
+* djinterp [functional]                             traversable_tests_runner.cpp
 *
 *   Runner (the main() entry point) for the traversable.hpp unit suite.  Per the
 * DTest authoring guide a runner is thin: main() only chooses a few options and

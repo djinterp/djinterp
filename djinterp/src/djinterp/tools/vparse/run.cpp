@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                  run.cpp
+* djinterp [tools]                                                       run.cpp
 *
 * Executing a run and describing what it did.
 *   Reading notation is done the way notation::parse_grammar does it -

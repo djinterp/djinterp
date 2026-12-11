@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][filesys]                                        file_tests_path.c
+* djinterp [filesys]                                           file_tests_path.c
 *
 *   IX. Paths (file_path) - purely lexical, zero syscalls, so every case here
 * is deterministic on a machine with no filesystem at all. The documented

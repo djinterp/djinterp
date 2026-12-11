@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                          test_timer_event.h
+* djinterp [test]                                             test_timer_event.h
 *
 * The event tie-in for DTest's timer: a start and a stop handler on one test
 * timer, so the span between two events is timed. It couples the event core's

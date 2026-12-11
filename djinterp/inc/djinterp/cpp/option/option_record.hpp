@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][option]                                       option_record.hpp
+* djinterp [option]                                            option_record.hpp
 *
 *   A run-time option record: string keys, scalar values, and a cascade.
 * DOptionSet (option_set.hpp) is the compile-time face of options: a typed

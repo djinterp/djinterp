@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse.cli]                                        arg_validator.c
+* djinterp [parse.cli]                                           arg_validator.c
 *
 * Validators, declared in arg_validator.h.
 *   A value's validation - its replacement and its rejection - then the

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                           test_common.hpp
+* djinterp [test]                                                test_common.hpp
 *
 * The vocabulary every DTest C++ header shares.
 *   This header gives the types the rest of DTest's C++ face is written in: a

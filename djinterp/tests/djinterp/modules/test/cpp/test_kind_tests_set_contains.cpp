@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                          test_kind_tests_set_contains.cpp
+* djinterp [test]                               test_kind_tests_set_contains.cpp
 *
 *
 * path:      /tests/djinterp/modules/test/cpp/test_kind_tests_set_contains.cpp

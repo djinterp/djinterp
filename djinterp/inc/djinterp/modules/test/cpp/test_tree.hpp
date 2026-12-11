@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                             test_tree.hpp
+* djinterp [test]                                                  test_tree.hpp
 *
 * DTestTree, the framework's default test container.
 *   DTestTree is one implementation of the test container contract

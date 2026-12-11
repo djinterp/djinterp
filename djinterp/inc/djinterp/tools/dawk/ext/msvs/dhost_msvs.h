@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                               dhost_msvs.h
+* djinterp [tools]                                                  dhost_msvs.h
 *
 * The msvs extension: Visual Studio's files, all of them, from awk.
 *   An umbrella over two parts: sln, for solutions, and vcxproj, for MSBuild's

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][meta]                      memory_discipline_tests_taxonomy.cpp
+* djinterp [meta]                           memory_discipline_tests_taxonomy.cpp
 *
 *
 * path:      /tests/djinterp/cpp/meta/memory_discipline_tests_taxonomy.cpp

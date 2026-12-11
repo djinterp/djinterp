@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                   dvalue_tests_scalars.c
+* djinterp [utility]                                      dvalue_tests_scalars.c
 *
 * The dvalue suite's scalars: nothing, truth values, integers, reals, text and
 * its UTF-8 rule, bytes, and hosts' objects.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                      publisher_tests_subscription.cpp
+* djinterp [paradigm]                           publisher_tests_subscription.cpp
 *
 *   Tests of publisher.hpp's subscription handles (section 3) and their
 * revocation model.

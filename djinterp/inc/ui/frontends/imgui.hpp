@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                imgui.hpp
+* djinterp [tools]                                                     imgui.hpp
 *
 *   The Dear ImGui binding: the interactive frontend.  It translates the
 * framework-agnostic DDrawList (draw.hpp) into ImGui draw-list calls and offers

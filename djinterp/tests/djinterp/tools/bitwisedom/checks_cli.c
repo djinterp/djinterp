@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                               checks_cli.c
+* djinterp [tools]                                                  checks_cli.c
 *
 * The command line, by transcript: each command a transcript holds is run in
 * a work directory of its own, with what it reads on standard input, and

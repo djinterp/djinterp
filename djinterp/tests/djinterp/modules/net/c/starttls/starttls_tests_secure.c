@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                      starttls_tests_secure.c
+* djinterp [net]                                         starttls_tests_secure.c
 *
 * Tests of a STARTTLS session once it is secure, against a
 * scripted peer and the TLS kernel's toy engine: how each way its connection

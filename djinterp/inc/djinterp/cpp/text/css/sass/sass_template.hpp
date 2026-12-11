@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][text]                                         sass_template.hpp
+* djinterp [text]                                              sass_template.hpp
 *
 * Templated Sass / SCSS rule and stylesheet facades and the bundled default
 * backend.

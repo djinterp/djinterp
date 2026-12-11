@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                        document_parity_tests_model.cpp
+* djinterp [utility]                             document_parity_tests_model.cpp
 *
 *   The document model in C (c/util/document) against the C++ it ports. Hint
 * bags made at random from a fixed seed, with keys set more than once, keep

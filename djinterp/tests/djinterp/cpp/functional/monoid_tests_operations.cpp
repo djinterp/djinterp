@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                         monoid_tests_operations.cpp
+* djinterp [functional]                              monoid_tests_operations.cpp
 *
 *
 * path:      /tests/djinterp/cpp/functional/monoid_tests_operations.cpp

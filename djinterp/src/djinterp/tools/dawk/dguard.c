@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                   dguard.c
+* djinterp [tools]                                                      dguard.c
 *
 * Include-guard extension:
 *   Scans a header for its guard and emits three nodes carrying the symbol

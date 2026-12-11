@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                    dmake.c
+* djinterp [tools]                                                       dmake.c
 *
 * Reads a makefile into records, as its make reads it: see dmake.h.
 *   The logical lines first, in one pass over the text: each physical line

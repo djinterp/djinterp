@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                            min_stack.c
+* djinterp [container]                                               min_stack.c
 *
 * TBA
 *

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                 cenv.hpp
+* djinterp [tools]                                                      cenv.hpp
 *
 * The define environment: macros, as the preprocessor expands them, and
 * integer constant expressions, as C and C++ evaluate them.

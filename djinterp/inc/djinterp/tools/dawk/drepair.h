@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                  drepair.h
+* djinterp [tools]                                                     drepair.h
 *
 * Repairs a rule states for its own findings.
 *   A rule whose every match is a finding declares `violation`. That names no

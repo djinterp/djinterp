@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                              table_tests_builder.cpp
+* djinterp [container]                                   table_tests_builder.cpp
 *
 * table_builder.hpp: the declaration grammar (columns, rows, merges, splits,
 * cell wrappers, val_t) and the shape it folds to.

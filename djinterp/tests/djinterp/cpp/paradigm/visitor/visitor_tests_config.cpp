@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                              visitor_tests_config.cpp
+* djinterp [paradigm]                                   visitor_tests_config.cpp
 *
 *   Section I: the feature gates and the default return type.
 *

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                  metadata_concepts.hpp
+* djinterp [utility]                                       metadata_concepts.hpp
 *
 * Concepts that ask whether a type carries metadata: metadata_traits.hpp's
 * questions, as C++20 concepts.

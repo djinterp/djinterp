@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][interp]                               skeleton_tests_runner.cpp
+* djinterp [interp]                                    skeleton_tests_runner.cpp
 *
 * The runner of the interpreter's skeleton's suite: its module handed to
 * DTest's C face, and nothing else.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                           path_span_tests.h
+* djinterp [text]                                              path_span_tests.h
 *
 * The suite for c/text/path_span.h, in DTest's C spec form. The generic path
 * is read through four grammars a caller might write, none of which ships

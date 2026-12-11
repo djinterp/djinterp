@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                                          sequence.hpp
+* djinterp [paradigm]                                               sequence.hpp
 *
 * An ordered, linear sequence of elements.
 *   A sequence is the simplest composite type in the container framework: a

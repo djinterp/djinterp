@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                               cfg_desc_of.h
+* djinterp [desc]                                                  cfg_desc_of.h
 *
 * Configuration for desc's describers of other modules' types, the library
 * djinterp_c_desc_of (desc's decision 82): a unit and a header a module,

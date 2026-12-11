@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                           graph_algo.h
+* djinterp [container]                                              graph_algo.h
 *
 *   What a `dj_graph`'s shape says: an order of its vertices that every edge
 * respects, whether it has a cycle and where, and how its vertices fall into

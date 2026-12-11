@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][sync]                                  condvar_tests_header.cpp
+* djinterp [sync]                                       condvar_tests_header.cpp
 *
 *
 * path:      /tests/djinterp/cpp/sync/condvar_tests_header.cpp

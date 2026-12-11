@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                   dawk_host_tests_output.c
+* djinterp [tools]                                      dawk_host_tests_output.c
 *
 * The dawk host suite's output: the sink, what reaches it and what does not,
 * its flushes, and its refusals.

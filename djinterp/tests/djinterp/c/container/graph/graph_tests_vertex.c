@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                   graph_tests_vertex.c
+* djinterp [container]                                      graph_tests_vertex.c
 *
 * The graph suite, block "vertex": adding and removing vertices, their
 * payloads, their slots, their degrees, and finding one by a test.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse.lex]                                          lex_dialect.h
+* djinterp [parse.lex]                                             lex_dialect.h
 *
 * The description of a language that the scanner is driven by.
 *   A dialect is data.  It names the standard level to scan at, a feature

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][functional]                                            foldable.c
+* djinterp [functional]                                               foldable.c
 *
 * TBA
 *

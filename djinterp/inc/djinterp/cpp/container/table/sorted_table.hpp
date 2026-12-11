@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                     sorted_table.hpp
+* djinterp [container]                                          sorted_table.hpp
 *
 *   sorted_table - the first OVERLAY on the table backing (Overlays:
 * containers

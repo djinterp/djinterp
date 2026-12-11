@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                        pdf_backend.hpp
+* djinterp [utility]                                             pdf_backend.hpp
 *
 * The backend protocol of the PDF subsystem: the capabilities a backend reports,
 * and the abstract DPdfBackend a backend implements.

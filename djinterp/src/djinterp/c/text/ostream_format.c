@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                            ostream_format.c
+* djinterp [text]                                               ostream_format.c
 *
 *   The locale-independent double, the double in a caller's locale, and
 * printf, onto a stream; and the grouping record a number for people is

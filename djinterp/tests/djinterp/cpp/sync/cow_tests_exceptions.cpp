@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][sync]                                  cow_tests_exceptions.cpp
+* djinterp [sync]                                       cow_tests_exceptions.cpp
 *
 *
 * path:      /tests/djinterp/cpp/sync/cow_tests_exceptions.cpp

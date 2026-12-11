@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][text]                                          sass_printer.hpp
+* djinterp [text]                                               sass_printer.hpp
 *
 * Sink-based output for Sass / SCSS stylesheets - the Sass analogue of
 * DCssPrinter / pdf_printer.

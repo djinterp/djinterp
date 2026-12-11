@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                              resolve.hpp
+* djinterp [tools]                                                   resolve.hpp
 *
 * Resolving a sheet: every row's macro name, value, colour and issues.
 *   A sheet says what each symbol is defined as; its resolution says what

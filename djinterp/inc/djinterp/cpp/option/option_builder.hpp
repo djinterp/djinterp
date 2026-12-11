@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][option]                                      option_builder.hpp
+* djinterp [option]                                           option_builder.hpp
 *
 *   The pipeline from a flat schema to an option_set. It takes a flat
 * typename pack of key carriers and opaque args, with optional passthroughs

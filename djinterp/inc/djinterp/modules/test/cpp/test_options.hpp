@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                          test_options.hpp
+* djinterp [test]                                               test_options.hpp
 *
 * DTest's configuration vocabulary.
 *   A configuration is a DTestOptionSet: one type at every level from the

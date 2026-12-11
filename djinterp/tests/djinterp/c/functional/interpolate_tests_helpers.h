@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][functional]                           interpolate_tests_helpers.h
+* djinterp [functional]                              interpolate_tests_helpers.h
 *
 *   Bindings, a resolver over them, and the scan and render helpers the
 * sections share; static inline, so each translation unit has its own.

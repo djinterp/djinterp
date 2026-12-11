@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                             text_template.c
+* djinterp [text]                                                text_template.c
 *
 * The marker-aware template engine.
 *   Every function text_template.h declares is defined here. A render builds a

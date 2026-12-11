@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][memory]                                               cfg_arena.h
+* djinterp [memory]                                                  cfg_arena.h
 *
 * Configuration for the monotonic bump arena (c/memory/arena.h): whether an
 * arena may chain regions, how a chained arena sizes each next region,

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][event]                            event_common_tests_traits.cpp
+* djinterp [event]                                 event_common_tests_traits.cpp
 *
 *   Section IV - EVENT TRAITS.  Covers event_traits<_Event>: the payload_type
 * it exposes, the arity drawn from the payload tuple (0 through 4), the

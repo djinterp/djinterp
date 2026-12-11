@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][wasm]                                               probe_clock.c
+* djinterp [wasm]                                                  probe_clock.c
 *
 * The clocks, through the host's d_host_clock. With a clock (main): time()
 * is past 2026-01-01, clock_gettime's real time agrees with it, the

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                       document_bundle_tests_bundle.cpp
+* djinterp [utility]                            document_bundle_tests_bundle.cpp
 *
 * The document_bundle suite: every block. A recording sink keeps each name and
 * each document's bytes in the order they come, and each producer counts how

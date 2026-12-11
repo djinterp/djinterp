@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                            archive.hpp
+* djinterp [utility]                                                 archive.hpp
 *
 * The portable archive facade: one interface, from C++98 to C++23 and on every
 * OS, for creating and extracting archives.

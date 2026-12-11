@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                              document_parity_tests.cpp
+* djinterp [utility]                                   document_parity_tests.cpp
 *
 * The document parity suite's entry point: the module, then its blocks.
 *

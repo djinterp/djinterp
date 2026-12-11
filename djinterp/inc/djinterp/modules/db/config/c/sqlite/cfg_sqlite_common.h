@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][db]                                           cfg_sqlite_common.h
+* djinterp [db]                                              cfg_sqlite_common.h
 *
 * Build-time configuration shared by every module of djinterp's SQLite layer
 * (modules/db/c/sqlite/sqlite_*.h).

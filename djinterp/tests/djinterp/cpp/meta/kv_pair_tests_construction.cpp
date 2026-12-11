@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][meta]                            kv_pair_tests_construction.cpp
+* djinterp [meta]                                 kv_pair_tests_construction.cpp
 *
 *   Construction tests: the member typedefs, the value, default and rvalue
 * constructors, make_kv's decayed types, and constexpr construction.

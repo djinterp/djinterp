@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                         document_parity_tests_tree.cpp
+* djinterp [utility]                              document_parity_tests_tree.cpp
 *
 *   The document tree in C against the C++ it ports. Trees built at random
 * from a fixed seed - children, siblings of any node and of the root, second

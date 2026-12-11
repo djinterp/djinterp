@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                             cli_io_tests.c
+* djinterp [tools]                                                cli_io_tests.c
 *
 * The suite of the command-line kit's streams and files, declared in
 * cli_io_tests.h.

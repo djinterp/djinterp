@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                            counter.hpp
+* djinterp [utility]                                                 counter.hpp
 *
 * A bounded, nestable counter of any integer type.
 *   DCounter holds a value within [min, max], and gives the five operations

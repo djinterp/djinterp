@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                 reduction.h
+* djinterp [math]                                                    reduction.h
 *
 * One part of circular.h (S436): the double reduction by pi/2: Payne and
 * Hanek's in fixed point and in doubles, Cody and Waite's, the fixed path

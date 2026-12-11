@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse.syntax]                                       syntax_item.h
+* djinterp [parse.syntax]                                          syntax_item.h
 *
 * Declarations, statements, labels and parameters: the items a scope is
 * made of, recognized over tokens and their grouping.

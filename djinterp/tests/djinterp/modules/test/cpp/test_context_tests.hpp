@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                    test_context_tests.hpp
+* djinterp [test]                                         test_context_tests.hpp
 *
 *   Declarations for the unit-test suite covering test_context.hpp.  Each free
 * function exercises one facet of the DTest document layer's focus type and

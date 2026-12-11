@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                         text_region_tests.h
+* djinterp [text]                                            text_region_tests.h
 *
 * The suite for c/text/text_region.h, in DTest's C spec form: the name rule,
 * pinned byte by byte with one refusal for each thing it refuses; the two

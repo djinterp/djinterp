@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][dynload]                                            dynload_sig.h
+* djinterp [dynload]                                               dynload_sig.h
 *
 *   A module's signature: the file beside it, "x.so.djsig" for "x.so", that
 * says what the module is and who vouches for it. It is text, nine lines,

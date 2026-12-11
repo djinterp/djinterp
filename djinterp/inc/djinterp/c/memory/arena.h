@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][memory]                                                   arena.h
+* djinterp [memory]                                                      arena.h
 *
 * The monotonic bump arena, the shared C core of the memory subframework: a
 * pointer that moves forward. An allocation aligns the cursor, returns it and

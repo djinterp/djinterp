@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]              read_write_container_tests_mutation.cpp
+* djinterp [container]                   read_write_container_tests_mutation.cpp
 *
 *
 * path:      /tests/djinterp/cpp/container/read_write_container_tests_mutation.cpp

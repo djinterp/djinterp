@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                   dframe.c
+* djinterp [tools]                                                      dframe.c
 *
 *   The awk frame, declared by its initialiser so that it is ready before the
 * program runs, and d_awk_frame_apply, which gives a run its values.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                            pdf_stream_tests_parity.cpp
+* djinterp [utility]                                 pdf_stream_tests_parity.cpp
 *
 *   The two built-in PDF writers, C's (c/util/pdf/pdf_builtin_writer.h) and
 * C++'s (DBuiltinPdfBackend), give one file. The compression suite's scene,

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                         buffer_common_tests_ordering.c
+* djinterp [container]                            buffer_common_tests_ordering.c
 *
 *
 * path:      /tests/djinterp/c/container/buffer/buffer_common_tests_ordering.c

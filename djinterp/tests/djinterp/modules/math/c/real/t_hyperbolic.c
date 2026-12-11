@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                              t_hyperbolic.c
+* djinterp [math]                                                 t_hyperbolic.c
 *
 *   Conformance harness for c/math/hyperbolic.h. For float, sinh_pure, cosh_pure
 * and tanh_pure must be the correctly rounded result - the long double

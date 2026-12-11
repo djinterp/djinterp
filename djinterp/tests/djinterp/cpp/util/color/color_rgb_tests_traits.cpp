@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                             color_rgb_tests_traits.cpp
+* djinterp [utility]                                  color_rgb_tests_traits.cpp
 *
 *
 * path:      /tests/djinterp/cpp/util/color/color_rgb_tests_traits.cpp

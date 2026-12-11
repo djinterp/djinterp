@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                                pdf.hpp
+* djinterp [utility]                                                     pdf.hpp
 *
 * The PDF subsystem's foundation: its value types, its backend protocol, and a
 * built-in backend with no dependency.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse.expr]                                              render.c
+* djinterp [parse.expr]                                                 render.c
 *
 * Expression core v2: definitions for render.h, the renderer.
 *   A TASK STACK holds what is still to be written: a node, or a piece of

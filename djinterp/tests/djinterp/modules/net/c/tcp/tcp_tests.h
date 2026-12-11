@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                  tcp_tests.h
+* djinterp [net]                                                     tcp_tests.h
 *
 * Tests of the TCP transport.
 *   Real sockets over loopback: every test listens on an ephemeral port or a

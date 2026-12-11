@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][crypto]                                           crypto_sodium.c
+* djinterp [crypto]                                              crypto_sodium.c
 *
 *   libsodium as a provider (crypto_internal.h, 2.3), opened at run time, so
 * a build needs neither its headers nor its library. sodium_init is called

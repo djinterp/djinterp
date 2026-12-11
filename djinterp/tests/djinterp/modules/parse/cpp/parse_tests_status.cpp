@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][parse]                                   parse_tests_status.cpp
+* djinterp [parse]                                        parse_tests_status.cpp
 *
 *
 * path:      /tests/djinterp/modules/parse/cpp/parse_tests_status.cpp

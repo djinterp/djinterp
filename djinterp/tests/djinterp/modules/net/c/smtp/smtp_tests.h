@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                 smtp_tests.h
+* djinterp [net]                                                    smtp_tests.h
 *
 * djinterp SMTP kernel tests, in DTest's C face.
 *   Declarations for the tests of the C SMTP kernel: the protocol

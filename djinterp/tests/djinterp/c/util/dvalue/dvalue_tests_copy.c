@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                      dvalue_tests_copy.c
+* djinterp [utility]                                         dvalue_tests_copy.c
 *
 * The dvalue suite's copies, moves and comparisons: deep and apart, onto
 * themselves, two hundred thousand levels down, and by a language's rule.

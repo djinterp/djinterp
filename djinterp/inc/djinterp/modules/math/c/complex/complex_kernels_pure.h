@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                      complex_kernels_pure.h
+* djinterp [math]                                         complex_kernels_pure.h
 *
 * One part of complex_number.h (S436): the functions' kernels in pure
 * arithmetic, in long double: exp, log, sqrt and pow.

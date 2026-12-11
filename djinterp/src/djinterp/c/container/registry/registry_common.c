@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                      registry_common.c
+* djinterp [container]                                         registry_common.c
 *
 * TBA
 *

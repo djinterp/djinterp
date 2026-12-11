@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                           foldable_tests_parity.cpp
+* djinterp [functional]                                foldable_tests_parity.cpp
 *
 * Parity tests: the C++ face against the C kernel.
 *   test_parity_c_kernel - one table of carriers (arrays, maybes and results),

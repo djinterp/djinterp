@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                          counter_mutex.h
+* djinterp [utility]                                             counter_mutex.h
 *
 * The guarded counters: counter.h's counters, of every type and both forms,
 * each behind a mutex. Every function takes the lock, calls counter.h's

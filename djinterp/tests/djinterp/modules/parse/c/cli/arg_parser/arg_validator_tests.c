@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse.cli]                                  arg_validator_tests.c
+* djinterp [parse.cli]                                     arg_validator_tests.c
 *
 * The suite of the argument parser's validators, declared in
 * arg_validator_tests.h.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                         document_table.h
+* djinterp [utility]                                            document_table.h
 *
 * A table for documents, in any dialect: columns and rows of text, streamed
 * through a renderer that decides how it looks.

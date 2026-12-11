@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                             pattern_tests_capture.cpp
+* djinterp [paradigm]                                  pattern_tests_capture.cpp
 *
 *   Status codes (section 1) and the capture map (section 2): the
 * DPatternCapture binding and DPatternCaptureMap's capacity, lookup, mutation

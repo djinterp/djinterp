@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                           complex_matrix_ldbl_eigensystem.h
+* djinterp [math]                              complex_matrix_ldbl_eigensystem.h
 *
 * One part of complex_matrix.h (S436): the long double family's general
 * eigensolver on the C library, and its names.

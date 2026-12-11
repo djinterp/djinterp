@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                    dscan.c
+* djinterp [tools]                                                       dscan.c
 *
 *   The block-end scanner: dawk's lexer over the block's text, counting the
 * braces the program opens, until one closes the block, the text ends, or

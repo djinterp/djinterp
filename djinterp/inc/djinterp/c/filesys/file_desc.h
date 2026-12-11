@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][filesys]                                              file_desc.h
+* djinterp [filesys]                                                 file_desc.h
 *
 * Descriptor lifecycle - getting one, copying one, giving one back - and
 * whether one is a terminal.

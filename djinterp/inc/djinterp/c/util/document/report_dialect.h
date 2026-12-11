@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                         report_dialect.h
+* djinterp [utility]                                            report_dialect.h
 *
 * The report dialect: a document of a cover, a table of contents, numbered
 * sections and page breaks, its constructs' lowerings and its signature,

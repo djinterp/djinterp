@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][net]                                                   lmtp.cpp
+* djinterp [net]                                                        lmtp.cpp
 *
 * djinterp LMTP - C++ facade implementation.
 *   Each opening copies its options with LMTP's dialect set, whatever the

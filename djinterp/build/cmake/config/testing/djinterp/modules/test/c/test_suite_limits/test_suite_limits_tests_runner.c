@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                            test_suite_limits_tests_runner.c
+* djinterp [test]                               test_suite_limits_tests_runner.c
 *
 * The runner for the suite of DTest's built time limits, the watchdog and
 * isolation: one module spec, the suite's own.

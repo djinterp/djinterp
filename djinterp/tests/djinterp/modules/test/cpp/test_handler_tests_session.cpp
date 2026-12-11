@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                            test_handler_tests_session.cpp
+* djinterp [test]                                 test_handler_tests_session.cpp
 *
 *   Section IV (session / printer / sink).  start_session zeroes the counters
 * and fires DOnSessionStart; end_session fires DOnSessionEnd carrying the

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.sync]                    test_race_tests_linearization.cpp
+* djinterp [test.sync]                         test_race_tests_linearization.cpp
 *
 *   Section TU: DLinearizationEvent and DLinearizationLog - the append-only
 * timestamped operation log.

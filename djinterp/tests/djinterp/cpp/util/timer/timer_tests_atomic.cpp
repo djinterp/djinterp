@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                 timer_tests_atomic.cpp
+* djinterp [utility]                                      timer_tests_atomic.cpp
 *
 * The timer suite's tests for DAtomicTimer: its operations on the
 * hand-advanced test clock, and the order in which start and stop read the

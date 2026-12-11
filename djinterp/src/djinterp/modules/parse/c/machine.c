@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse]                                                  machine.c
+* djinterp [parse]                                                     machine.c
 *
 *   Definitions for the non-inline declarations in machine.h.
 *

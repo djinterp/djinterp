@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parsegen]                                                    lr.h
+* djinterp [parsegen]                                                       lr.h
 *
 * LR table generation: LR(0), SLR(1), LALR(1) and IELR(1), with exact conflict
 * reports.

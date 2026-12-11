@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                       document_parity_tests_layout.cpp
+* djinterp [utility]                            document_parity_tests_layout.cpp
 *
 *   The layout language and the report dialect in C against the C++ they
 * port. Texts made at random from a fixed seed - keywords known and not,

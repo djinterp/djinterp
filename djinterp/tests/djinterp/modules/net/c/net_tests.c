@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                  net_tests.c
+* djinterp [net]                                                     net_tests.c
 *
 * The section of net's foundation suite, in DTest's C face: every test, in
 * the order run, each a test of its own in module net. The tests are in

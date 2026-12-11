@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                  dtokens.c
+* djinterp [tools]                                                     dtokens.c
 *
 * A file's tokens as the fixer reads them, and the fixer's two safety checks:
 * definitions for dtokens.h.

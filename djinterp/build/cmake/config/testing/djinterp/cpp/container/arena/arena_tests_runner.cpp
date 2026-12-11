@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                               arena_tests_runner.cpp
+* djinterp [container]                                    arena_tests_runner.cpp
 *
 * The runner for the container arena suite (arena_tests.hpp): the suite's
 * spec, run by DTest's C++ face, its report written to arena_tests.pdf.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                  text_region_tests_region.c
+* djinterp [text]                                     text_region_tests_region.c
 *
 * The text_region suite: every block. A helper checks a region written
 * against what is expected, byte for byte with its length, freeing it

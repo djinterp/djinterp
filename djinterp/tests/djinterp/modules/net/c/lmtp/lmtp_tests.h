@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                 lmtp_tests.h
+* djinterp [net]                                                    lmtp_tests.h
 *
 * djinterp LMTP tests, in DTest's C face.
 *   Declarations for the tests of net/lmtp and of the SMTP kernel's LMTP

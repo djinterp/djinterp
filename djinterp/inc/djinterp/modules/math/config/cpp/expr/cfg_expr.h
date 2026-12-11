@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][math]                                                cfg_expr.h
+* djinterp [math]                                                     cfg_expr.h
 *
 *   Build-time configuration of the run-time expression language
 * (modules/math/cpp/expr/): how many operands a compiled term keeps in the

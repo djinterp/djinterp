@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                dregistry.c
+* djinterp [tools]                                                   dregistry.c
 *
 * Property registry:
 *   Evaluation, derivation and repair for every property a sheet may name.  A

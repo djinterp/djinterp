@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][env]                                                 env_crypto.h
+* djinterp [env]                                                    env_crypto.h
 *
 * djinterp cryptography environment detection.
 *   Compile-time detection of the cryptographic tools a platform can offer the

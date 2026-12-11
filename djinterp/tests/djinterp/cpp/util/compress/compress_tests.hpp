@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                     compress_tests.hpp
+* djinterp [utility]                                          compress_tests.hpp
 *
 * Unit-test header for compress.hpp / compress.cpp - the djinterp portable
 * compression facade.

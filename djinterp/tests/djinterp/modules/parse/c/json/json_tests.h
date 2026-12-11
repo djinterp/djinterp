@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse.json]                                          json_tests.h
+* djinterp [parse.json]                                             json_tests.h
 *
 * The JSON reader's suite in DTest's C face (modules/test/c/test_suite.h):
 * the events a text is read as, with their spans; strings and their escapes;

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                        container_memory_strategy.hpp
+* djinterp [container]                             container_memory_strategy.hpp
 *
 * Container-side binding for the memory-strategy axis  (Sub-option A).
 *   This is the ONLY module on the axis that is container-aware, and the

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                        complex_matrix_dbl.h
+* djinterp [math]                                           complex_matrix_dbl.h
 *
 * One part of complex_matrix.h (S436): the double family's products, LU,
 * determinant, inverse, solution and Hermitian eigensystems.

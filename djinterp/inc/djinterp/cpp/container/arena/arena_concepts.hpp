@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                   arena_concepts.hpp
+* djinterp [container]                                        arena_concepts.hpp
 *
 * The arena concepts: C++20 concepts over the arena traits (arena_traits.hpp),
 * for readable requires-clauses on payloads, link policies, arena nodes,

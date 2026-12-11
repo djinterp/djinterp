@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                 number_to_string_tests_en.c
+* djinterp [text]                                    number_to_string_tests_en.c
 *
 * The number_to_string suite's English block: number_to_string_en.h's cardinals,
 * ordinals and abbreviated ordinals, each a table of values, flags and the text

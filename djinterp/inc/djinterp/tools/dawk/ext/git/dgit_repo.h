@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                dgit_repo.h
+* djinterp [tools]                                                   dgit_repo.h
 *
 * A git repository, read directly.
 *   Everything is read from the repository's files, as git itself would read

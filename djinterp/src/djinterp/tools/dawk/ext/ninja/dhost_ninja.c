@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                              dhost_ninja.c
+* djinterp [tools]                                                 dhost_ninja.c
 *
 * Definitions for the declarations in dhost_ninja.h.
 *   Each file open is a dninja document, and each build loaded a dninja_eval

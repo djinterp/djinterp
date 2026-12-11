@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][filesys]                                    file_tests_temp.cpp
+* djinterp [filesys]                                         file_tests_temp.cpp
 *
 *   VIII. Temporaries (file_temp.hpp) - the one temp query that returns a path
 * rather than a handle.

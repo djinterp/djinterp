@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][option]                               option_set_tests_core.cpp
+* djinterp [option]                                    option_set_tests_core.cpp
 *
 *   Section IV of the option_set.hpp suite: the DOptionSet pack surface that
 * DOptionSet inherits from internal::DOptionSetPack.

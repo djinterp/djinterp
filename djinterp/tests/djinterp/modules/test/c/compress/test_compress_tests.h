@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test.compress]                              test_compress_tests.h
+* djinterp [test.compress]                                 test_compress_tests.h
 *
 * The suite of DTest's C compression helpers, test_compress.h: the fills and
 * the corpus, the framing by codec, the round trip and its verdicts, the two

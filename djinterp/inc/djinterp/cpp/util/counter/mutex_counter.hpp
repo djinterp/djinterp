@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                      mutex_counter.hpp
+* djinterp [utility]                                           mutex_counter.hpp
 *
 * A thread-safe counter behind a lock policy.
 *   DMutexCounter holds a DCounter behind a lock policy from the sync module.

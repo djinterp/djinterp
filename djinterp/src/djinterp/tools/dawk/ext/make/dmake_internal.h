@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                           dmake_internal.h
+* djinterp [tools]                                              dmake_internal.h
 *
 * What the Makefile reader's units share, and no other unit sees.
 *   The reader's state as each dialect's reader grows the records: a

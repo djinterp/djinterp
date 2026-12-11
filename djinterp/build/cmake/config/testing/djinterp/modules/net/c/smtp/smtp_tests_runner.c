@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                          smtp_tests_runner.c
+* djinterp [net]                                             smtp_tests_runner.c
 *
 * The runner for net's SMTP kernel: options, then its one section,
 * d_tests_smtp, which opens its module and builds it call by call

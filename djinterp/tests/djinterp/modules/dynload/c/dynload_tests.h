@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][dynload]                                          dynload_tests.h
+* djinterp [dynload]                                             dynload_tests.h
 *
 *   The suite of modules/dynload, on DTest's C face: signatures read
 * strictly and never accepted once changed, and made by a signer elsewhere

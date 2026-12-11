@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse.json]                                          json_value.c
+* djinterp [parse.json]                                             json_value.c
 *
 * The JSON reader's values: decoding a checked string, and a number's exact
 * integer.

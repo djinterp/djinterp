@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                     publisher_tests_customization.cpp
+* djinterp [paradigm]                          publisher_tests_customization.cpp
 *
 *   Tests of publisher.hpp's customization points (section 6) and the
 * concrete bus (section 7).

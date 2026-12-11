@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][parse]                                              command.hpp
+* djinterp [parse]                                                   command.hpp
 *
 *
 * path:      /inc/djinterp/modules/parse/cpp/command/command.hpp

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][event]                                     event_dispatcher.hpp
+* djinterp [event]                                          event_dispatcher.hpp
 *
 *   The facade: the event system's one front end, and the type most callers
 * name. DEventDispatcher composes a DEventRegistry - typed subscription and

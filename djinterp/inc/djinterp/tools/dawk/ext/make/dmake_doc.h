@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                dmake_doc.h
+* djinterp [tools]                                                   dmake_doc.h
 *
 * A makefile held for change.
 *   A document is a file's text, the make it is read as, and its records, read

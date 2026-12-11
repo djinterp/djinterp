@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                          test_context.hpp
+* djinterp [test]                                               test_context.hpp
 *
 * The focus type for DTest's document layer.
 *   DTestContext is the _Ctx that binding_env<DTestContext> and

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                dgit_hash.c
+* djinterp [tools]                                                   dgit_hash.c
 *
 * Definitions for the hashes of dgit_internal.h: SHA-1 and SHA-256.
 *   Both as FIPS 180-4 has them, on 64-byte blocks: bytes wait in the block

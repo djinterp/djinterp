@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][filesys]                                            dfile_tests.h
+* djinterp [filesys]                                               dfile_tests.h
 *
 *   Unit tests for the dfile module (cross-platform file I/O).
 *   Tests cover secure file opening, large file support, file descriptors,

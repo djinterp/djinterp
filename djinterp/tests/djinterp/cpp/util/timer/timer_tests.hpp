@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                        timer_tests.hpp
+* djinterp [utility]                                             timer_tests.hpp
 *
 * djinterp timer unit-test header:
 *   Declarations, helper types, and helper macros for the timer.hpp unit

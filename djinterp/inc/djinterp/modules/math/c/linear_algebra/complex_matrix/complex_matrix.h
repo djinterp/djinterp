@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                            complex_matrix.h
+* djinterp [math]                                               complex_matrix.h
 *
 * Complex matrices: the C core of complex linear algebra (S269) - LU
 * with partial pivoting and its solve and determinant, a complex

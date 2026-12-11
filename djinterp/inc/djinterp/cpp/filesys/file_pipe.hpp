@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][filesys]                                          file_pipe.hpp
+* djinterp [filesys]                                               file_pipe.hpp
 *
 * djinterp::DProcess - a child process run through the shell, its standard
 * input or output connected to this handle by a pipe (the popen model,

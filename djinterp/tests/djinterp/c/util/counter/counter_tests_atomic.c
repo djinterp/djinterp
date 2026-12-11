@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                   counter_tests_atomic.c
+* djinterp [utility]                                      counter_tests_atomic.c
 *
 * The counter suite, block "atomic": counter_atomic.h's lock-free counters,
 * each test once per type this build has an atomic for, alone and under

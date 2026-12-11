@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                        pci_config_header.c
+* djinterp [tools]                                           pci_config_header.c
 *
 * The PCI example against linux/pci_regs.h: every register where Linux puts
 * it, every bit and field as the mask Linux gives it in its register, and

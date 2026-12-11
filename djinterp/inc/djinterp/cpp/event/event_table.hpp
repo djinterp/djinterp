@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][event]                                          event_table.hpp
+* djinterp [event]                                               event_table.hpp
 *
 *   The erased store: type-erased handler storage, the realization of
 * erasure. An injection kappa : T_e -> K presents each event type as a

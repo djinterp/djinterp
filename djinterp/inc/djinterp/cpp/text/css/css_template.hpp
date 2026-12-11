@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][text]                                          css_template.hpp
+* djinterp [text]                                               css_template.hpp
 *
 * Templated CSS declaration / rule / stylesheet facades and the bundled default
 * backend.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][sync]                                                   datomic.h
+* djinterp [sync]                                                      datomic.h
 *
 * Atomic operations, the same on every platform and in both languages: a
 * type for each integer width, a pointer and a flag, and the operations C11

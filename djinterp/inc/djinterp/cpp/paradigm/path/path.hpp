@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                                              path.hpp
+* djinterp [paradigm]                                                   path.hpp
 *
 * Generic path manipulation: string paths as addresses.
 *   This header provides container-agnostic, string-based path operations. It

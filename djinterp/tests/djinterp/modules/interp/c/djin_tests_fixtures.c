@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][interp]                                     djin_tests_fixtures.c
+* djinterp [interp]                                        djin_tests_fixtures.c
 *
 *   The suite's fixtures (djin_tests_fixtures.h).
 *

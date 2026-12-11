@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                            for_each512.h
+* djinterp [utility]                                               for_each512.h
 *
 * TBA
 *

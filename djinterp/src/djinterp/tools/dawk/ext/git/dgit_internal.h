@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                            dgit_internal.h
+* djinterp [tools]                                               dgit_internal.h
 *
 * What the git extension's units share, and no other unit sees.
 *   Files: a file read whole, written beside its target and renamed over it,

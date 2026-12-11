@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][interp]                                            language.hpp
+* djinterp [interp]                                                 language.hpp
 *
 * The command language read: a line or a command line into tokens, and the
 * tokens into a term, on expression core v2's C API (docs/djinterp/interp/

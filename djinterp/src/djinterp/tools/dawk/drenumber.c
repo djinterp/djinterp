@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                drenumber.c
+* djinterp [tools]                                                   drenumber.c
 *
 * Headings made decimal, and the tables of contents that agree with them:
 * definitions for drenumber.h. Replaces tools/renumber_headings.py, which was

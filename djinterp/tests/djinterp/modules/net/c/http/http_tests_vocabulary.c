@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                      http_tests_vocabulary.c
+* djinterp [net]                                         http_tests_vocabulary.c
 *
 * Tests of http.h: methods, versions, status codes, reason
 * phrases, field syntax, common names, and errors.

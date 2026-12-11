@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                 sftp_tests.h
+* djinterp [net]                                                    sftp_tests.h
 *
 * net's SFTP suite, in DTest's C face, module sftp: its section, which
 * records its checks into the suite it is given, a test of its own per

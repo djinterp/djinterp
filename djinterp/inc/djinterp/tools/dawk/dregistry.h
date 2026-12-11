@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                dregistry.h
+* djinterp [tools]                                                   dregistry.h
 *
 * Property registry:
 *   Evaluates one declaration against one matched node, and computes the

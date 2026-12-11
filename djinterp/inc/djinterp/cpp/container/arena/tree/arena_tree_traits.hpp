@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                arena_tree_traits.hpp
+* djinterp [container]                                     arena_tree_traits.hpp
 *
 * The arena tree traits: compile-time detection and classification of arena
 * trees, DArenaTree (arena_tree.hpp) and any other type with the arena tree

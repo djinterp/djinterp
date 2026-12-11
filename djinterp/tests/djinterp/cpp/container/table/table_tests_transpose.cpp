@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                            table_tests_transpose.cpp
+* djinterp [container]                                 table_tests_transpose.cpp
 *
 * table_builder.hpp: the inverse (row-major) declaration and its fold to the
 * column-wise normal form.

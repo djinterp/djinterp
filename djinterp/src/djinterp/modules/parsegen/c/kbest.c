@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parsegen]                                                 kbest.c
+* djinterp [parsegen]                                                    kbest.c
 *
 *   Lazy k-best over an acyclic forest: Huang and Chiang's third
 * algorithm. Each node's derivations are found in order only as far as they

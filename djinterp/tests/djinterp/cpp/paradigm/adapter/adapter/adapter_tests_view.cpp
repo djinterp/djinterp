@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                                adapter_tests_view.cpp
+* djinterp [paradigm]                                     adapter_tests_view.cpp
 *
 *   The non-owning view adapters (section 9): adapted_ref (mutable reference
 * view), adapted_const_ref (read-only view), and adapted_view (a projecting

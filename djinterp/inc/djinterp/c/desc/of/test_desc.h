@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                                 test_desc.h
+* djinterp [desc]                                                    test_desc.h
 *
 *   desc's describers of DTest's C types (desc's decisions 34, 68 and 82): a
 * run's summary (struct dj_test_summary) and options (dj_test_suite_options),

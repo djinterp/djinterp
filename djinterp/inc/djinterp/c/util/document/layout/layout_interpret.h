@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                       layout_interpret.h
+* djinterp [utility]                                          layout_interpret.h
 *
 * The interpreter for a layout tree: how one becomes a rendered document,
 * driving a document renderer.

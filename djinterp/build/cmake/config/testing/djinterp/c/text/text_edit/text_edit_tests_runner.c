@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                    text_edit_tests_runner.c
+* djinterp [text]                                       text_edit_tests_runner.c
 *
 * The runner for c/text/text_edit's suite: one module spec, the suite's own.
 *

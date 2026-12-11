@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                             dwiki_driver.h
+* djinterp [tools]                                                dwiki_driver.h
 *
 * What a dialect's driver gives the wiki reader, and what the reader gives
 * its drivers.

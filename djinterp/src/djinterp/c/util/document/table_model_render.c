@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                     table_model_render.c
+* djinterp [utility]                                        table_model_render.c
 *
 * A table model streamed through a renderer, call for call as the C++'s
 * render_table_model: the same header row, grouping rows and body, with the

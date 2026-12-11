@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                               number_to_string_tests_djin.c
+* djinterp [text]                                  number_to_string_tests_djin.c
 *
 * The number_to_string suite's djin block: number_to_string_djin.h's six
 * djins, registered in the program's registry, set by full name as a settings

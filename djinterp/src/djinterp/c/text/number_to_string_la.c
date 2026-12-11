@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                       number_to_string_la.c
+* djinterp [text]                                          number_to_string_la.c
 *
 * Latin number words: the word tables, the Roman numerals, and the writers
 * behind number_to_string_la.h.

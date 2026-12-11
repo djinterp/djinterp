@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                    counter_tests_event.c
+* djinterp [utility]                                       counter_tests_event.c
 *
 * The counter suite, block "event": counter_event.h's bindings, fired through
 * a real dispatcher from the event core, on counters of several types and

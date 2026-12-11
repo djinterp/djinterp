@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                      path_span_tests_span.c
+* djinterp [text]                                         path_span_tests_span.c
 *
 * The path_span suite: every block. Four grammars, written here as a caller
 * would write them, and helpers that render a span or a join and compare the

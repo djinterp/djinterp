@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][math]                                matrix_kind_arithmetic.hpp
+* djinterp [math]                                     matrix_kind_arithmetic.hpp
 *
 * One part of matrix_kind.hpp (S437), its section 3.2: the arithmetic of
 * matrix values - element by element, the product, the square algebra,

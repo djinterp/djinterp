@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                test_timer_tests_event.cpp
+* djinterp [test]                                     test_timer_tests_event.cpp
 *
 * The test_timer suite, block "event": test_timer_event.hpp's start and stop
 * handlers, bound on a dispatcher, timing the span between two events.

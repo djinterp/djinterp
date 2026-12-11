@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                      graph_tests.hpp
+* djinterp [container]                                           graph_tests.hpp
 *
 * The C++ graph's suite, in DTest's C face (modules/test/c/test_suite.h), so
 * that it runs at every level from strict C++98: graph.hpp's handles, kinds,

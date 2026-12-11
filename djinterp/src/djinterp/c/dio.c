@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                                             dio.c
+* djinterp [core]                                                          dio.c
 *
 * Definitions for the declarations in `dio.h`.
 *   The printf and gets wrappers defer to the C library, choosing the Annex K

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                tls_openssl.c
+* djinterp [net]                                                   tls_openssl.c
 *
 *   Definitions for tls_openssl.h: the OpenSSL-family engine, an adapter from
 * the kernel's sans-I/O engine interface to libssl running over memory BIOs.

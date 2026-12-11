@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                            arena.hpp
+* djinterp [container]                                                 arena.hpp
 *
 * The node arena: contiguous, index-addressed storage for linked nodes, with
 * the topology chosen by a link policy. A node carries the links its policy

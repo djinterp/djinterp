@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][interp]                                              djin_tests.c
+* djinterp [interp]                                                 djin_tests.c
 *
 *   The suite's aggregation: the set's tests, the text's, then the call's.
 *

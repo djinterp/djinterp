@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                       document_printer.h
+* djinterp [utility]                                          document_printer.h
 *
 * Prints a document tree (document_writer.h) as markup, indented or not,
 * into any sink: a string, a FILE, or a caller's.

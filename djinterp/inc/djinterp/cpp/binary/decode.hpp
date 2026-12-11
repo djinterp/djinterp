@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][binary]                                              decode.hpp
+* djinterp [binary]                                                   decode.hpp
 *
 * The decoder: the read side of the serialization axis.
 *   Where encode.hpp casts a value out to the flat medium B* (containers.tex,

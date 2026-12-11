@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                              ptr_array_tests_storage.c
+* djinterp [container]                                 ptr_array_tests_storage.c
 *
 *   Unit tests for `ptr_array.h` without storage: a pointer array made with a
 * size of 0 has no storage until it grows, and answers every call as an empty

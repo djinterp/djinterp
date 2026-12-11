@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test.compress]                                    test_compress.h
+* djinterp [test.compress]                                       test_compress.h
 *
 * Checks of compressed output, for any C suite.
 *   The C face of DTest's compression helpers: not the unit tests of any one

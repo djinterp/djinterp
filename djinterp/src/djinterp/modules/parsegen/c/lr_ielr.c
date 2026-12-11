@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parsegen]                                               lr_ielr.c
+* djinterp [parsegen]                                                  lr_ielr.c
 *
 *   IELR(1) (Denny and Malloy; Bison's lr.type ielr), over the LR(0)
 * automaton and its LALR(1) lookaheads.

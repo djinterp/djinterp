@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][memory]                                                   arena.c
+* djinterp [memory]                                                      arena.c
 *
 * The monotonic bump arena (arena.h): the regions' geometry and chain, the
 * growth policy, the bump and the reuse of the regions a reset or a rewind

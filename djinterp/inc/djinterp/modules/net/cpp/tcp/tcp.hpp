@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][net]                                                    tcp.hpp
+* djinterp [net]                                                         tcp.hpp
 *
 * The TCP transport for net.hpp: tcp.h's sockets as C++ connections.
 *   DSocketConnection is a net::DConnection over a dj_tcp_connection it holds

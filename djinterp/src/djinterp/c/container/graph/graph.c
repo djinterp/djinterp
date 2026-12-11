@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                                graph.c
+* djinterp [container]                                                   graph.c
 *
 *   The graph of graph.h: its two pools of slots, the edge lists each vertex
 * keeps, and the checks a simple or acyclic graph makes before it takes an

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                    coordinate_mapper.hpp
+* djinterp [tools]                                         coordinate_mapper.hpp
 *
 *   The runtime bridge between the configuration's DCoordinateSystem enum and
 * the compile-time maths coordinate systems.  The lens layer is chosen at

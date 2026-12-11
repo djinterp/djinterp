@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                functional_common_tests_callable.cpp
+* djinterp [functional]                     functional_common_tests_callable.cpp
 *
 *
 * path:      /tests/djinterp/cpp/functional/functional_common_tests_callable.cpp

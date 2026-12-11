@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parsegen]                                               termset.c
+* djinterp [parsegen]                                                  termset.c
 *
 *   Definitions for the non-inline declarations in termset.h.
 *

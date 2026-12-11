@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][math]                                   matrix_kind_storage.hpp
+* djinterp [math]                                        matrix_kind_storage.hpp
 *
 * One part of matrix_kind.hpp (S437), its sections 1, 2 and 3.1: the
 * shape, the matrix kind's storage, entries and table, and making and

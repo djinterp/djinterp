@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][memory]                                 memory_tests_parity.cpp
+* djinterp [memory]                                      memory_tests_parity.cpp
 *
 * The memory suite, block "parity": the cost law at run time (every face is
 * its kernel, at the same address) and the faces computing what the C

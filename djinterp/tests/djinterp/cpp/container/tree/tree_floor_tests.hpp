@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                 tree_floor_tests.hpp
+* djinterp [container]                                      tree_floor_tests.hpp
 *
 *   Declarations, the per-suite assertion macro and the spec for the rest of
 * the tree floor: tree_path.hpp, avl/AVLtree.hpp, nary/nary_tree_traits.hpp

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                         array_tests_construction.cpp
+* djinterp [container]                              array_tests_construction.cpp
 *
 *   Construction tests: value-initialization, the element-list constructor
 * and its constraints, explicitness and noexcept, copy and move, the

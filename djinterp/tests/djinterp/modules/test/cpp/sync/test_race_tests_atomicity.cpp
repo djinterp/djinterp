@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.sync]                        test_race_tests_atomicity.cpp
+* djinterp [test.sync]                             test_race_tests_atomicity.cpp
 *
 *   Section TU: DAtomicityObserverReport and DAtomicityObserver<T>.
 *

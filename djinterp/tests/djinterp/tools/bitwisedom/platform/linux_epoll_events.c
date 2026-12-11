@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                       linux_epoll_events.c
+* djinterp [tools]                                          linux_epoll_events.c
 *
 * The epoll example against sys/epoll.h: every event and mode,
 * compared with the platform's own at compile time. Built where the

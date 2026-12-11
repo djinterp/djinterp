@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][text]                                     font_tests_runner.cpp
+* djinterp [text]                                          font_tests_runner.cpp
 *
 *   The runner for font.hpp's suite: registers every section's tests with
 * DReportBuilder, one module per like-group section of the header, and writes

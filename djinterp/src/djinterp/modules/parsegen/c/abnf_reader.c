@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parsegen]                                           abnf_reader.c
+* djinterp [parsegen]                                              abnf_reader.c
 *
 *   Readers: a spec lowered and made into tables, then run by
 * the generalized parser over an input's bytes.

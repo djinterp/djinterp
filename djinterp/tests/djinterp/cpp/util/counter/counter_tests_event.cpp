@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                counter_tests_event.cpp
+* djinterp [utility]                                     counter_tests_event.cpp
 *
 * The counter suite's event tests: DCounterHandler, bound on a real
 * DEventDispatcher, for each operation and each of the three counters.

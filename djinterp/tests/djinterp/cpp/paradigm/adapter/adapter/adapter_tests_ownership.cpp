@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                           adapter_tests_ownership.cpp
+* djinterp [paradigm]                                adapter_tests_ownership.cpp
 *
 *   Feature gates (section 1) and the five ownership storage policies
 * (section 2): by_reference, by_pointer, by_value, by_shared_ptr,

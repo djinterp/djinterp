@@ -27,7 +27,7 @@
 # path:      /scripts/macro_frame.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-#                                                            revised: 2026.11.18
+#                                                            revised: 2026.12.11
 #*******************************************************************************
 
 import datetime
@@ -91,7 +91,7 @@ def split_banner(text):
 
 def derived_tag(name):
     """The tag check_style.py derives for a table, read from the tree this
-    script is in; [c][utility] where that can't be loaded."""
+    script is in; [utility] where that can't be loaded."""
     here = os.path.dirname(os.path.abspath(__file__))
     checker = os.path.join(here, 'ci', 'check_style.py')
     try:
@@ -103,7 +103,7 @@ def derived_tag(name):
             return tag
     except Exception:
         pass
-    return '[c][utility]'
+    return '[utility]'
 
 
 def right(left, right_text):

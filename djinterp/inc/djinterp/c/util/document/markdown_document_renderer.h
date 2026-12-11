@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                             markdown_document_renderer.h
+* djinterp [utility]                                markdown_document_renderer.h
 *
 * The renderer that writes GitHub-flavoured Markdown.
 *   This is the C++ DMarkdownDocumentRenderer

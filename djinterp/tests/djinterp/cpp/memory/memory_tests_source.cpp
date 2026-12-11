@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][memory]                                 memory_tests_source.cpp
+* djinterp [memory]                                      memory_tests_source.cpp
 *
 * The memory suite, block "source": mem_source.hpp's DMemorySource and its
 * three named sources, DBufferSource and DCountingSource.

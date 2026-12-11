@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                    decomp.h
+* djinterp [math]                                                       decomp.h
 *
 * Decompositions: the C core of linear_algebra/decomposition.hpp,
 * solve.hpp, svd.hpp and eigen.hpp - LU with partial pivoting and its

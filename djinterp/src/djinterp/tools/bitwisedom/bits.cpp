@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                 bits.cpp
+* djinterp [tools]                                                      bits.cpp
 *
 * Bits within a width: the definitions behind bits.hpp.
 *   All arithmetic is unsigned, so a 64-bit width never shifts by 64 or

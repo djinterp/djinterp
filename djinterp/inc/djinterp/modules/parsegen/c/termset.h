@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parsegen]                                               termset.h
+* djinterp [parsegen]                                                  termset.h
 *
 * Sets of terminals of any width: the second facts representation.
 *   analysis.h's first sets are 256-bit charsets, because a byte grammar's

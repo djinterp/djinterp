@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                  app.cpp
+* djinterp [tools]                                                       app.cpp
 *
 * The bitwisedom window: the frame loop and the reducer.
 *   apply() is a dispatch on the event's kind. Kinds are grouped by their

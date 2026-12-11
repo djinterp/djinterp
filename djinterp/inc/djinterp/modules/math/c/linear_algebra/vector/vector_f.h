@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                  vector_f.h
+* djinterp [math]                                                     vector_f.h
 *
 * One part of vector.h (S436): the compensated sums' arithmetic and the
 * float family.

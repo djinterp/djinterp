@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                  dlayout.c
+* djinterp [tools]                                                     dlayout.c
 *
 * Layout:
 *   The computed-value lookup is first match wins, in sheet order, which is

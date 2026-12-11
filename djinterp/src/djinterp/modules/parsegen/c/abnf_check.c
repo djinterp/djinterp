@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parsegen]                                            abnf_check.c
+* djinterp [parsegen]                                               abnf_check.c
 *
 *   What is checked once every spec of a grammar is read: the core rules
 * the specs named are added; every rule named must be defined, and every

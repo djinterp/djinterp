@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                             result_tests_parity.cpp
+* djinterp [functional]                                  result_tests_parity.cpp
 *
 * Parity tests: the C++ face against the C kernel.
 *   test_parity_c_kernel - one table of cases, run through c/functional/result.h

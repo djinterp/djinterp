@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.output]                                 test_packaging.hpp
+* djinterp [test.output]                                      test_packaging.hpp
 *
 * DTest's packaging knobs, on the framework's packaging vocabulary.
 *   The one place DTest's packaging knobs meet the framework's packaging

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                             test_object_tests_factory.cpp
+* djinterp [test]                                  test_object_tests_factory.cpp
 *
 *
 * path:      /tests/djinterp/modules/test/cpp/test_object_tests_factory.cpp

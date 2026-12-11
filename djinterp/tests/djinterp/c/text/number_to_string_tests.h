@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                    number_to_string_tests.h
+* djinterp [text]                                       number_to_string_tests.h
 *
 * The suite for c/text's numbers in words, number_to_string_en.h to
 * number_to_string_pt.h, in DTest's C spec form: a block per language, each

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                test_dext.c
+* djinterp [tools]                                                   test_dext.c
 *
 * The extensions end to end: which files each claims, the shape of the trees
 * they build and their file node's attributes, and the findings a sheet makes

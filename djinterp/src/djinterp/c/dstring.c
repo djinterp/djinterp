@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                                         dstring.c
+* djinterp [core]                                                      dstring.c
 *
 * Definitions for the declarations in `dstring.h`.
 *   Implements the `dj_string` safe string type and its operations, building on

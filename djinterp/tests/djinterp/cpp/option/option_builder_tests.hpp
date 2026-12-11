@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][option]                                option_builder_tests.hpp
+* djinterp [option]                                     option_builder_tests.hpp
 *
 *   Declarations, fixtures, and section block-providers for the
 * option_builder.hpp unit suite.

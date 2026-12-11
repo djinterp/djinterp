@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                        timer_event.hpp
+* djinterp [utility]                                             timer_event.hpp
 *
 * The event tie-in for timers.
 *   DTimerHandler is an event handler that starts, stops, moves or resets a

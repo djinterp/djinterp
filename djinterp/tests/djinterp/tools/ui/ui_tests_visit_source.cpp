@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                ui_tests_visit_source.cpp
+* djinterp [tools]                                     ui_tests_visit_source.cpp
 *
 * Unit tests for ui::DVisitSource, alone and under the heatmap lens.
 *

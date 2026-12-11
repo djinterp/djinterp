@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][filesys]                                     file_tests_ops.cpp
+* djinterp [filesys]                                          file_tests_ops.cpp
 *
 *   VI. Operations (file_ops.hpp) - remove, rename, copy over whole paths.
 *

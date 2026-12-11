@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                                str_interp.c
+* djinterp [text]                                                   str_interp.c
 *
 * The named-specifier interpolation engine.
 *   Every function str_interp.h declares is defined here; a name is found by a

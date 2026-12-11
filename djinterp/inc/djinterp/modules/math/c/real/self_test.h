@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                 self_test.h
+* djinterp [math]                                                    self_test.h
 *
 * The double family's start-up self-test: whether this translation
 * unit's build keeps the family's guarantees, and whether it fuses the

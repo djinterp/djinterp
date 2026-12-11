@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][text]                                                cfg_text.h
+* djinterp [text]                                                     cfg_text.h
 *
 *   Feature configuration for the djinterp text module (cpp/text): how
 * Markdown writes a table.

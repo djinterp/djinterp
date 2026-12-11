@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                           test_context_tests_builders.cpp
+* djinterp [test]                                test_context_tests_builders.cpp
 *
 *   Section II of the DTestContext suite: the focus builders.  at_run,
 * at_module, at_unit and at_check each name a common focus shape by populating

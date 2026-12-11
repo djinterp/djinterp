@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                      counter_tests_ref.c
+* djinterp [utility]                                         counter_tests_ref.c
 *
 * The counter suite, block "ref": counter.h's interface over any counter, on
 * every type and kind.

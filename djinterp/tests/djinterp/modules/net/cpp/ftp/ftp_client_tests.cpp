@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][net]                                       ftp_client_tests.cpp
+* djinterp [net]                                            ftp_client_tests.cpp
 *
 * C++ tests for net/ftp/ftp_client.hpp and net/ftps/ftps.hpp: the interfaces
 * over the C clients, against the threaded FTP and FTPS server of

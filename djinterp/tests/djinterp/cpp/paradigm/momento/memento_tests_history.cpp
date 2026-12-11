@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                             memento_tests_history.cpp
+* djinterp [paradigm]                                  memento_tests_history.cpp
 *
 *   The history eviction policies (section 4): unlimited_history,
 * bounded_history (with its compile-time cap), and coalescing_history. Each is

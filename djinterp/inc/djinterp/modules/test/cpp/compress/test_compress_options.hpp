@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.compress]                        test_compress_options.hpp
+* djinterp [test.compress]                             test_compress_options.hpp
 *
 * The compression options' comparisons, under DTest's namespace.
 *   The comparison, pristine and diff surfaces this header once defined live on

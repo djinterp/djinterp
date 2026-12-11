@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.output]                      test_report_tests_verdict.cpp
+* djinterp [test.output]                           test_report_tests_verdict.cpp
 *
 *   Section I of the DTestReport suite: the verdict.
 *

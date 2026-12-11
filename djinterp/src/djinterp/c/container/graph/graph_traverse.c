@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                       graph_traverse.c
+* djinterp [container]                                          graph_traverse.c
 *
 *   The searches of graph_traverse.h. Each keeps its own queue or stack, sized
 * to the vertices the graph has made, and a colour for each vertex: white not

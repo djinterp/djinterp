@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][math]                                      t_transform_face.cpp
+* djinterp [math]                                           t_transform_face.cpp
 *
 *   Tests for linear_algebra/transform.hpp, at every level from C++98: each
 * rotation's entries are the module's plain cosine and sine of the angle,

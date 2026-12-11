@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                              dhost_story.h
+* djinterp [tools]                                                 dhost_story.h
 *
 * Storyline: the host extension for e-learning stories.
 *   A story is slides in order, each holding media - audio, video, images -

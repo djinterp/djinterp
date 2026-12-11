@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][filesys]                                        file_tests_desc.c
+* djinterp [filesys]                                           file_tests_desc.c
 *
 *   III. Descriptors (file_desc) - acquiring, duplicating, and releasing raw
 * descriptors. The module is descriptor-based to its core, so on the ISO C

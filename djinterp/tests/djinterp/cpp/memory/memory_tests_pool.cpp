@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][memory]                                   memory_tests_pool.cpp
+* djinterp [memory]                                        memory_tests_pool.cpp
 *
 * The memory suite, block "pool": pool.hpp's DRawPool, the typed DPool<T>,
 * and the generational policy's DPoolHandle<T>.

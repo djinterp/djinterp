@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][text]                                     markdown_template.hpp
+* djinterp [text]                                          markdown_template.hpp
 *
 * Templated Markdown block / inline / document facades and the bundled default
 * backend.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                              dhost_cmake.h
+* djinterp [tools]                                                 dhost_cmake.h
 *
 * The CMake extension: CMake files, read and changed from awk.
 *   A file is opened from disk, or made from text, and named by a handle, a

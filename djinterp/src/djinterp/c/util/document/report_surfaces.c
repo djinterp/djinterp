@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                        report_surfaces.c
+* djinterp [utility]                                           report_surfaces.c
 *
 * DReportDocument's calls over the layout cursor, and report_grammar's
 * keywords as static tables.

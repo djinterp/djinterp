@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][interp]                                            evaluate.cpp
+* djinterp [interp]                                                 evaluate.cpp
 *
 * The command language run, declared in evaluate.hpp: the value, over the
 * tagged value (c/util/dvalue.h), the commands' table, what the operators

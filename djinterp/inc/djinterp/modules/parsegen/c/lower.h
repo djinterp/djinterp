@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parsegen]                                                 lower.h
+* djinterp [parsegen]                                                    lower.h
 *
 * Lowering from EBNF to BNF, as a pass, and its rendering.
 *   Every LR family reads productions - a left-hand side and a string of

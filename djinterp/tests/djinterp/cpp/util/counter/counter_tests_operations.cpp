@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                           counter_tests_operations.cpp
+* djinterp [utility]                                counter_tests_operations.cpp
 *
 *
 * path:      /tests/djinterp/cpp/util/counter/counter_tests_operations.cpp

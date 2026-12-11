@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                       bitwisedom_gen.cpp
+* djinterp [tools]                                            bitwisedom_gen.cpp
 *
 * bitwisedom-gen: a sheet to a header, as build scripts have always called
 * it.

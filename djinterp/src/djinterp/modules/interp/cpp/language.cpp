@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][interp]                                            language.cpp
+* djinterp [interp]                                                 language.cpp
 *
 * The command language read, declared in language.hpp: the two readers,
 * the separators made tidy, and the parse on expression core v2.

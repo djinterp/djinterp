@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                            hierarchical_iterator.hpp
+* djinterp [container]                                 hierarchical_iterator.hpp
 *
 *   The foundational HIERARCHICAL iterator: a flattening traversal that
 * unfolds

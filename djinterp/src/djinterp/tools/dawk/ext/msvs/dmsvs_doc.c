@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                dmsvs_doc.c
+* djinterp [tools]                                                   dmsvs_doc.c
 *
 * A Visual Studio file held for change: see dmsvs_doc.h.
 *   Every change is one splice, read again whole. Handles follow the

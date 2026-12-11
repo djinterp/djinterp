@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][dstdlib]                                   dstdlib_tests_runner.c
+* djinterp [dstdlib]                                      dstdlib_tests_runner.c
 *
 * The runner for dstdlib.h's suite: options, and the spec.
 *   It defines DTEST_SPEC_MODE before the suite header, which then gives it

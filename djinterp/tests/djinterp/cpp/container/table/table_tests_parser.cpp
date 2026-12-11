@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                               table_tests_parser.cpp
+* djinterp [container]                                    table_tests_parser.cpp
 *
 * table_parser.hpp: parsing text tables into the runtime model.
 *

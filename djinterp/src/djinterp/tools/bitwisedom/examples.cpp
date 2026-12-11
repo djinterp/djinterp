@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                             examples.cpp
+* djinterp [tools]                                                  examples.cpp
 *
 * Twenty-one sheets that show what a sheet can hold.
 *   uart_cr is a control register: flags, ranges with named values,

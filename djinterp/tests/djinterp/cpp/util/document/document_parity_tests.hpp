@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                              document_parity_tests.hpp
+* djinterp [utility]                                   document_parity_tests.hpp
 *
 * The document model's parity suite, in DTest's C face
 * (modules/test/c/test_suite.h).

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][math]                                              interval.cpp
+* djinterp [math]                                                   interval.cpp
 *
 *
 * path:      /src/djinterp/modules/math/cpp/interval.cpp

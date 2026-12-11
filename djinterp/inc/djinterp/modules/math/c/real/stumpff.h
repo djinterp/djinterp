@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                   stumpff.h
+* djinterp [math]                                                      stumpff.h
 *
 * The double family's Stumpff functions c0 to c7 (step 55, T4, ruling
 * 15), the last part of the sine and cosine's work in 6a (chunk 77).

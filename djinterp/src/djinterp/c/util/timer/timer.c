@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                                  timer.c
+* djinterp [utility]                                                     timer.c
 *
 * The default clocks, the plain timers' table, and the functions that work on
 * any timer through a struct dj_timer_ref. The clocks read dtime.h's monotonic

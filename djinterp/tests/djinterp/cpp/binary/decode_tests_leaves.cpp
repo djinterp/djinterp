@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][binary]                                 decode_tests_leaves.cpp
+* djinterp [binary]                                      decode_tests_leaves.cpp
 *
 *
 * path:      /tests/djinterp/cpp/binary/decode_tests_leaves.cpp

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                              visitor_tests_static.cpp
+* djinterp [paradigm]                                   visitor_tests_static.cpp
 *
 *   Section IV: the static visitor.  CRTP, and no vtable anywhere.
 *

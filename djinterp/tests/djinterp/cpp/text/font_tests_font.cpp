@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][text]                                       font_tests_font.cpp
+* djinterp [text]                                            font_tests_font.cpp
 *
 *
 * path:      /tests/djinterp/cpp/text/font_tests_font.cpp

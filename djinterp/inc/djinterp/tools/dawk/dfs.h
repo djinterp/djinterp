@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                      dfs.h
+* djinterp [tools]                                                         dfs.h
 *
 * What the tools ask of a file system that ISO C cannot answer.
 *   Three questions: what a path names, what a directory holds, and what the

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                            ostream_template_tests_choices.c
+* djinterp [text]                               ostream_template_tests_choices.c
 *
 *   The template engine's choices made at run time, through the helpers in
 * ostream_template_tests.h: what JSON and XML do with invalid UTF-8 - the

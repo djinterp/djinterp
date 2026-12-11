@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][functional]                                         test_interp.c
+* djinterp [functional]                                            test_interp.c
 *
 *   Conformance for interpolation and extraction: brace and sigil templates
 * through resolver chains, first-hit chaining and its associativity, malformed

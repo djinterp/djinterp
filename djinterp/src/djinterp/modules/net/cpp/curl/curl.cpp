@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][net]                                                   curl.cpp
+* djinterp [net]                                                        curl.cpp
 *
 * djinterp curl - C++ face implementation.
 *   The two members of DCaughtException that throw, which the guides keep out

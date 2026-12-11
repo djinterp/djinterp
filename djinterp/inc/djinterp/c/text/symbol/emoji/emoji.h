@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                                     emoji.h
+* djinterp [text]                                                        emoji.h
 *
 * Emoji as UTF-8 string literals, and encoders for code points and sequences.
 *   About a thousand named emoji in groups by subject, each a string literal of

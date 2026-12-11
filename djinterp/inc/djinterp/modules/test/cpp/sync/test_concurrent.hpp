@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.sync]                                  test_concurrent.hpp
+* djinterp [test.sync]                                       test_concurrent.hpp
 *
 * DTest's concurrent runner: one callable, run from N threads at once.
 *   The runner takes on the four awkward parts of writing a concurrent test by

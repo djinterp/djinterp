@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                                  timer.h
+* djinterp [utility]                                                     timer.h
 *
 * The timers: they add up a clock's ticks over the intervals they run, and come
 * in two widths, each named by its unit. A struct dj_timer_ns64 counts

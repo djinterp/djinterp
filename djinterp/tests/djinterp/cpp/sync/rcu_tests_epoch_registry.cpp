@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][sync]                              rcu_tests_epoch_registry.cpp
+* djinterp [sync]                                   rcu_tests_epoch_registry.cpp
 *
 *
 * path:      /tests/djinterp/cpp/sync/rcu_tests_epoch_registry.cpp

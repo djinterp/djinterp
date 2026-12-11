@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                               rename.cpp
+* djinterp [tools]                                                    rename.cpp
 *
 * Renaming a row, and everything that refers to it.
 *   The sheet is resolved once, before the rename, and every reference is

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                        pdf_metrics.hpp
+* djinterp [utility]                                             pdf_metrics.hpp
 *
 * Text metrics for the standard-14 PDF fonts: glyph and string widths, fitting
 * and wrapping.

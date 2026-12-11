@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                             layout.hpp
+* djinterp [utility]                                                  layout.hpp
 *
 * The platform-agnostic document-structure term, and nothing that names a
 * specific construct.

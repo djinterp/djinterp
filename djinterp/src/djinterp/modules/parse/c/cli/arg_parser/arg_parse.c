@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse.cli]                                            arg_parse.c
+* djinterp [parse.cli]                                               arg_parse.c
 *
 * The parse, declared in arg_parser.h (4.1.1 and 4.1.2) and arg_internal.h
 * (8.1, 8.3 and 8.4).

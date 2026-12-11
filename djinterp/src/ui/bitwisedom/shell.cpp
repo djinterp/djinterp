@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                shell.cpp
+* djinterp [tools]                                                     shell.cpp
 *
 * The tool windows' table, and the keys windows are known by.
 *   Every tool window has a title, a key that names its window within a

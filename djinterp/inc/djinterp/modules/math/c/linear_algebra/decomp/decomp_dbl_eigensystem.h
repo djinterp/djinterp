@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                    decomp_dbl_eigensystem.h
+* djinterp [math]                                       decomp_dbl_eigensystem.h
 *
 * One part of decomp.h (S436): the double family's general eigensolver on
 * the C library, and its names.

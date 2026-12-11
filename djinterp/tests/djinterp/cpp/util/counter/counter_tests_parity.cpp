@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                               counter_tests_parity.cpp
+* djinterp [utility]                                    counter_tests_parity.cpp
 *
 * The counter suite's parity tests. The C++ counter is the C counter's
 * counterpart, not a face over it (the owner's ruling of 2026-11-12), so the two

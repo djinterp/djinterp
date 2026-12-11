@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                           compress.hpp
+* djinterp [utility]                                                compress.hpp
 *
 * The portable compression facade: one interface, from C++98 to C++23 and on
 * every OS, for compressing and decompressing buffers.

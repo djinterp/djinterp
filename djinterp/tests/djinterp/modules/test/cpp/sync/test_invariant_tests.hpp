@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.sync]                             test_invariant_tests.hpp
+* djinterp [test.sync]                                  test_invariant_tests.hpp
 *
 *   DTest suite header for inc/djinterp/modules/test/cpp/sync/test_invariant.hpp
 * - the invariant monitoring toolkit (a polling background monitor, monotonic

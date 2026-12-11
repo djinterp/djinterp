@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                       output_packaging.c
+* djinterp [utility]                                          output_packaging.c
 *
 * Output packaging's names, configuration and sinks, as the C++'s are.
 *

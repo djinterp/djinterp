@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][meta]                         member_types_tests_extraction.cpp
+* djinterp [meta]                              member_types_tests_extraction.cpp
 *
 *
 * path:      /tests/djinterp/cpp/meta/member_types_tests_extraction.cpp

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][sync]                                   atomic_tests_traits.cpp
+* djinterp [sync]                                        atomic_tests_traits.cpp
 *
 *   Section V - the compile-time type / trait surface every atomic wrapper
 * advertises.  These are the guarantees generic code (and the concurrency

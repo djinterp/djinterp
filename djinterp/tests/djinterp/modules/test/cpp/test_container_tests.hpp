@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                  test_container_tests.hpp
+* djinterp [test]                                       test_container_tests.hpp
 *
 *   Declarations for the unit-test suite covering test_container.hpp.  Each
 * free function exercises one facet of the test_container contract - the

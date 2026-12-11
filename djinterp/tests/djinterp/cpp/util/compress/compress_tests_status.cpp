@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                              compress_tests_status.cpp
+* djinterp [utility]                                   compress_tests_status.cpp
 *
 *   Tests for the shared status vocabulary of the compression facade: the
 * status enum and the status_message() lookup (compress.hpp section 1).  These

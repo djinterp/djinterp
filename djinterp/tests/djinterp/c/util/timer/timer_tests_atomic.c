@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                     timer_tests_atomic.c
+* djinterp [utility]                                        timer_tests_atomic.c
 *
 * The timer suite, block "atomic": timer_atomic.h's lock-free timers, each
 * test once per width this build has an atomic for, alone and under eight

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                            publisher_tests_broker.cpp
+* djinterp [paradigm]                                 publisher_tests_broker.cpp
 *
 *   Tests of publisher.hpp's broker CRTP base (section 6): subscribe, publish
 * and unsubscribe, and the bookkeeping it inherits from the registry,

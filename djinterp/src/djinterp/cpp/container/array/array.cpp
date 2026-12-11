@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                            array.cpp
+* djinterp [container]                                                 array.cpp
 *
 *
 * path:      /src/djinterp/cpp/container/array/array.cpp

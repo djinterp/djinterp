@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][text]                                       html_tests_tree.cpp
+* djinterp [text]                                            html_tests_tree.cpp
 *
 *   The groups for html/html_template.hpp, on its default backend: elements,
 * documents, the text write() produces, and the tree's own types against

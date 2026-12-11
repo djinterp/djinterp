@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                      counter_event.hpp
+* djinterp [utility]                                           counter_event.hpp
 *
 * The event tie-in for counters.
 *   DCounterHandler is an event handler that increments, decrements, adds to

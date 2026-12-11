@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                               emoji_tests.h
+* djinterp [text]                                                  emoji_tests.h
 *
 * The suite for c/text/symbol/emoji/emoji.h's UTF-8 encoders, in DTest's C
 * spec form: d_text_emoji_utf8_encode at both ends of every UTF-8 length and

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                   test_callable_tests.hpp
+* djinterp [test]                                        test_callable_tests.hpp
 *
 *   Declarations for the unit-test suite covering test_callable.hpp.  Each free
 * function exercises one facet of DTestCallableTable - the out-of-line store

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                          test_container_tests_element.cpp
+* djinterp [test]                               test_container_tests_element.cpp
 *
 *   Section II of the test_container suite: the guarded element protocol.  The
 * internal container_element_evaluable trait has two arms - a primary (for a

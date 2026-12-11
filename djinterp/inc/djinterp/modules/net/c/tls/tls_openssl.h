@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                tls_openssl.h
+* djinterp [net]                                                   tls_openssl.h
 *
 * The built-in OpenSSL-family engine.
 *   Binds the TLS kernel of tls.h to OpenSSL 1.1.0 or later, LibreSSL, or

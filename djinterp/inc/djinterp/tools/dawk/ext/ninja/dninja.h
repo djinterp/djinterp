@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                   dninja.h
+* djinterp [tools]                                                      dninja.h
 *
 * The Ninja build language, read without loss.
 *   A file of Ninja's - a build.ninja, a rules.ninja, any file it includes -

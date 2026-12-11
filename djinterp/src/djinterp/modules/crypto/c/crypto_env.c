@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][crypto]                                              crypto_env.c
+* djinterp [crypto]                                                 crypto_env.c
 *
 *   The run-time probe of crypto_env.h: djinterp's own provider and each
 * system tool, opened, self-tested, recorded and closed; and the table a

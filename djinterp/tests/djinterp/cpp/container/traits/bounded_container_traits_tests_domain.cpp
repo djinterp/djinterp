@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]            bounded_container_traits_tests_domain.cpp
+* djinterp [container]                 bounded_container_traits_tests_domain.cpp
 *
 *
 * path:      /tests/djinterp/cpp/container/traits/bounded_container_traits_tests_domain.cpp

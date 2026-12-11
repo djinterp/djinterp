@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.archive]                    test_archive_options_tests.hpp
+* djinterp [test.archive]                         test_archive_options_tests.hpp
 *
 *   Suite header for test_archive_options.hpp - the comparison, pristine and
 * diff surface for the archive option vocabulary.  Declares every test body,

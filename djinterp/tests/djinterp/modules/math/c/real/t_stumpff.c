@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                 t_stumpff.c
+* djinterp [math]                                                    t_stumpff.c
 *
 *   Conformance harness for c/math/stumpff.h, the double family's Stumpff
 * functions c0 to c7 (chunk 77, step 55):

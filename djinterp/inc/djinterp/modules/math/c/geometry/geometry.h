@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                  geometry.h
+* djinterp [math]                                                     geometry.h
 *
 * Every header of geometry: coordinate systems, planes and ray intersections:
 * one include for all of it.

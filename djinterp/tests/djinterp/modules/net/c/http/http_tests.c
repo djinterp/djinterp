@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                 http_tests.c
+* djinterp [net]                                                    http_tests.c
 *
 * The section of net's HTTP suite, in DTest's C face: every test, in the
 * order run, each a test of its own in module http.

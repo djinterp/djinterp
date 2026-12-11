@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                        test_counter_event.c
+* djinterp [test]                                           test_counter_event.c
 *
 * DTest's counter tie-in: the tally binding's handler records through
 * test_counter.h, and a test counter's binding is counter_event.h's.

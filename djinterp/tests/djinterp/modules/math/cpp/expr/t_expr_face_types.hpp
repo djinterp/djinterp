@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][math]                                     t_expr_face_types.hpp
+* djinterp [math]                                          t_expr_face_types.hpp
 *
 * One part of t_expr_face.cpp, the expression language's face test (S438), its
 * sections 3 to 7: errors and syntax, tokens, operators, atoms and terms, and

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parsegen]                                                  abnf.c
+* djinterp [parsegen]                                                     abnf.c
 *
 *   The ABNF frontend's reader: RFC 5234's grammar of rules, read
 * by recursive descent into the neutral grammar, with RFC 7405's %s and %i.

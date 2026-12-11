@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                             commands.cpp
+* djinterp [tools]                                                  commands.cpp
 *
 * Definitions for commands.hpp: what the subcommands over one grammar and
 * over saved runs do; bench, corpus and compare are measures.cpp's, and the

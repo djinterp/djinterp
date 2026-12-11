@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][meta]                          fixed_string_tests_accessors.cpp
+* djinterp [meta]                               fixed_string_tests_accessors.cpp
 *
 *
 * path:      /tests/djinterp/cpp/meta/fixed_string_tests_accessors.cpp

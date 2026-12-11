@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                     test_runner_tests.hpp
+* djinterp [test]                                          test_runner_tests.hpp
 *
 *   Declarations for the unit-test suite covering test_runner.hpp - the
 *   top-level

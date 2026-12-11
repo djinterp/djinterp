@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                    document_parity_tests_templates.cpp
+* djinterp [utility]                         document_parity_tests_templates.cpp
 *
 *   The document templates in C, document_table.h and title_page.h, against
 * the C++ they port. Tables and covers made at random from a fixed seed -

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                                test_event.h
+* djinterp [test]                                                   test_event.h
 *
 *   The DTest event module: the observation record, the lifecycle alphabet,
 * each summand's payload signature, and a dispatch table over both.  Compiled

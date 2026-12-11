@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                       document_parity_tests_format.cpp
+* djinterp [utility]                            document_parity_tests_format.cpp
 *
 *   The document formats in C, document_format.h, against the C++ they port,
 * document_format.hpp. Every value in the catalogue gives one name, one

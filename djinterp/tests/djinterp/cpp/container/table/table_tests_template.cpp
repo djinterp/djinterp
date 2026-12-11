@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                             table_tests_template.cpp
+* djinterp [container]                                  table_tests_template.cpp
 *
 * table_template.hpp: table templates and their interpolation.
 *

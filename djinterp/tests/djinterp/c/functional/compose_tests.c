@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][functional]                                       compose_tests.c
+* djinterp [functional]                                          compose_tests.c
 *
 *
 * path:      /tests/djinterp/c/functional/compose_tests.c

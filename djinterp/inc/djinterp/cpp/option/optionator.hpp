@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][option]                                          optionator.hpp
+* djinterp [option]                                               optionator.hpp
 *
 *   The bridge between the option subframework and the functional dataflow
 * subframework: a pipeline configured by options and joined by operator|.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                               fixed_point.h
+* djinterp [math]                                                  fixed_point.h
 *
 * One part of exponential.h (S436): the double family's fixed point, 2^e
 * exact and a double times 2^e, which the big float and the circular

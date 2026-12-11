@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                       freebsd_file_flags.c
+* djinterp [tools]                                          freebsd_file_flags.c
 *
 * The file-flags example against sys/stat.h: both halves and every
 * flag, compared with the platform's own at compile time. Built where

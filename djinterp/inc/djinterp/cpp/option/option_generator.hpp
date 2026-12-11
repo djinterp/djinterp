@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][option]                                    option_generator.hpp
+* djinterp [option]                                         option_generator.hpp
 *
 *   The one-statement authoring front end for DOptionSet: a flat,
 * interleaved stream of keys and values, non-type template arguments, is

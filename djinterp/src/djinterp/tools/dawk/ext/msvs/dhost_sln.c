@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                dhost_sln.c
+* djinterp [tools]                                                   dhost_sln.c
 *
 * Definitions for the declarations in dhost_sln.h.
 *   Each solution open is a dmsvs document. A .slnx is changed through its

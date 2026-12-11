@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][memory]                                  memory_tests_arena.cpp
+* djinterp [memory]                                       memory_tests_arena.cpp
 *
 * The memory suite, block "arena": arena.hpp's arena, over a buffer and over
 * a source, its typed allocation, its marks, DArenaScope, the reuse of the

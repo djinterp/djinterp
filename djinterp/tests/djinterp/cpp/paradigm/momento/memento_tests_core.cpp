@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                                memento_tests_core.cpp
+* djinterp [paradigm]                                     memento_tests_core.cpp
 *
 *   The memento core (section 5): memento_metadata, the memento snapshot
 * wrapper, and the CRTP memento_originator. The originator tests cover state

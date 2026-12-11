@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][text]                                     font_tests_mixins.cpp
+* djinterp [text]                                          font_tests_mixins.cpp
 *
 *
 * path:      /tests/djinterp/cpp/text/font_tests_mixins.cpp

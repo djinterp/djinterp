@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                              dmake_nmake.c
+* djinterp [tools]                                                 dmake_nmake.c
 *
 * Reads a makefile's statements as Microsoft's NMake reads one, as its
 * documentation describes it: see dmake.h.

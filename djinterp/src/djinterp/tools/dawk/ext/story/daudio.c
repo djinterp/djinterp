@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                   daudio.c
+* djinterp [tools]                                                      daudio.c
 *
 * Definitions for the declarations in daudio.h.
 *   An MP3 is walked frame by frame from its first frame, which is the first

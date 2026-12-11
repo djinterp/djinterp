@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                               plugin.cpp
+* djinterp [tools]                                                    plugin.cpp
 *
 * The window's module: what `bitwisedom gui` loads (GRAMMAR.html, section 7).
 *   The module is a program of its own, made from the host that runs it -

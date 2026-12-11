@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                           markup_document_renderer.hpp
+* djinterp [utility]                                markup_document_renderer.hpp
 *
 * The XML / HTML realisation of DDocumentRenderer - the angle-bracket half of
 * the dialect set.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                fonts.cpp
+* djinterp [tools]                                                     fonts.cpp
 *
 * The two fonts bitwisedom draws with, compressed into the program.
 *   MACHINE-GENERATED, and so exempt from the style guide's formatting: the

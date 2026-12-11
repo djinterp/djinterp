@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                             settings.hpp
+* djinterp [tools]                                                  settings.hpp
 *
 * The settings registries: every sheet-wide setting, and every one of the
 * window's own, by path.

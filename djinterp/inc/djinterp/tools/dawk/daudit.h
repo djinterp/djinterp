@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                   daudit.h
+* djinterp [tools]                                                      daudit.h
 *
 * Repair audit:
 *   Every repair states what it claims to change, and this file checks the

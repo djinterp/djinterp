@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][render]                                         projections.hpp
+* djinterp [render]                                              projections.hpp
 *
 * The projective and view transforms a camera needs, built as 4x4 linalg
 * matrices.

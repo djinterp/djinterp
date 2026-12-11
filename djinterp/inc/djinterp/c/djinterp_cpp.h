@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                                    djinterp_cpp.h
+* djinterp [core]                                                 djinterp_cpp.h
 *
 * The C++ spellings of djinterp's keywords, namespace macros and qualifier
 * kit, in a header C can include: it defines them only when the unit is

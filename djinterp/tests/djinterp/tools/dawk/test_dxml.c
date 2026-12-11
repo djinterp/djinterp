@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                test_dxml.c
+* djinterp [tools]                                                   test_dxml.c
 *
 * Exercises `dxml.h`: the tokens of a slide part in the shape a .story holds,
 * names with and without prefixes, attributes as written, the decoding of

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                dmake_bsd.c
+* djinterp [tools]                                                   dmake_bsd.c
 *
 * Reads a makefile's statements as BSD make, as bmake reads one: see
 * dmake.h.

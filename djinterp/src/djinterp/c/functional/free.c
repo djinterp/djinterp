@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][functional]                                                free.c
+* djinterp [functional]                                                   free.c
 *
 * TBA
 *

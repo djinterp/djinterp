@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                  document_renderer.hpp
+* djinterp [utility]                                       document_renderer.hpp
 *
 * The dialect boundary of the document-template subframework.
 *   A document template (table, title page, table of contents, update section)

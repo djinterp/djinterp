@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][text]                                   writer_stream_tests.hpp
+* djinterp [text]                                        writer_stream_tests.hpp
 *
 * text's writers on the output stream, in DTest's C face
 * (modules/test/c/test_suite.h).

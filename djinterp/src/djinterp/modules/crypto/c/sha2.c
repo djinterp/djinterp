@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][crypto]                                                    sha2.c
+* djinterp [crypto]                                                       sha2.c
 *
 *   djinterp's own SHA-256 and SHA-512 (sha2.h), written from FIPS 180-4.
 * The round constants and initial values below are the fractional parts of

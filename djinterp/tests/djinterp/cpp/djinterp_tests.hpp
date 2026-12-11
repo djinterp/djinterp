@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp]                                              djinterp_tests.hpp
+* djinterp [core]                                             djinterp_tests.hpp
 *
 *   Unit-test declarations and shared helpers for inc/cpp/djinterp.hpp.
 * Every test entry point is a flat `bool tests_*()` in `djinterp::testing`;

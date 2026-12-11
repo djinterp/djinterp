@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                      dfs.c
+* djinterp [tools]                                                         dfs.c
 *
 * What the tools ask of a file system that ISO C cannot answer.
 *   Each question is answered twice, once for Windows and once for POSIX, and

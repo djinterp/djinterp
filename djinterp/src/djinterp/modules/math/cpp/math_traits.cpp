@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][math]                                           math_traits.cpp
+* djinterp [math]                                                math_traits.cpp
 *
 *
 * path:      /src/djinterp/modules/math/cpp/math_traits.cpp

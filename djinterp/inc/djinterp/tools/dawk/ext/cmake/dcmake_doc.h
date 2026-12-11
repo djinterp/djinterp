@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                               dcmake_doc.h
+* djinterp [tools]                                                  dcmake_doc.h
 *
 * A CMake file held for change.
 *   A document is a file's text and its records, read by dcmake. A change is

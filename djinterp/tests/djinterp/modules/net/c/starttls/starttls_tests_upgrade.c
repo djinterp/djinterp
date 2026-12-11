@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                     starttls_tests_upgrade.c
+* djinterp [net]                                        starttls_tests_upgrade.c
 *
 * Tests of STARTTLS negotiation and the upgrade, against a
 * scripted peer and the TLS kernel's toy engine: the policies at the two

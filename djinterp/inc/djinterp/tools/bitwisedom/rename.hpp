@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                               rename.hpp
+* djinterp [tools]                                                    rename.hpp
 *
 * Renaming a row, and everything that refers to it.
 *   A symbol is referred to by name in three places: an expression's text,

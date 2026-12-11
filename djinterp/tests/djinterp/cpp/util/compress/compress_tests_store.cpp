@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                               compress_tests_store.cpp
+* djinterp [utility]                                    compress_tests_store.cpp
 *
 *   Tests for the store codec - the built-in, always-available verbatim copy -
 * reached through the facade for both directions.  Because store is

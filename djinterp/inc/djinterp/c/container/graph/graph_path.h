@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                           graph_path.h
+* djinterp [container]                                              graph_path.h
 *
 *   Shortest paths over a `dj_graph` (graph.h) from one vertex to every vertex
 * it reaches: by edge count, or by weight. Weights come from a function of

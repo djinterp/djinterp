@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][net]                                        lmtp_live_tests.cpp
+* djinterp [net]                                             lmtp_live_tests.cpp
 *
 * The test of the LMTP C++ facade against a real LMTP server, as the C
 * program c_net_lmtp_live_tests does: one session to each transport the

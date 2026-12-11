@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                  iterator_traits.hpp
+* djinterp [container]                                       iterator_traits.hpp
 *
 * djinterp iterator_traits.hpp
 *

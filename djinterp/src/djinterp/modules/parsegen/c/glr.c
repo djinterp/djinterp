@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parsegen]                                                   glr.c
+* djinterp [parsegen]                                                      glr.c
 *
 *   RNGLR over a lattice, as Scott and Johnstone give
 * it, with these extensions, each kept to the place it changes:

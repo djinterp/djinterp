@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                              dninja_eval.c
+* djinterp [tools]                                                 dninja_eval.c
 *
 * Definitions for the declarations in dninja_eval.h.
 *   Each file is read whole by dninja, then its statements taken in order,

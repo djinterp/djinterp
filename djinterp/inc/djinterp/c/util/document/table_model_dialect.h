@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                    table_model_dialect.h
+* djinterp [utility]                                       table_model_dialect.h
 *
 * A table model rendered as a whole document in a format, with that format's
 * span and header defaults.

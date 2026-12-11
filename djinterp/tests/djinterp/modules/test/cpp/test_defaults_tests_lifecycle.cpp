@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                         test_defaults_tests_lifecycle.cpp
+* djinterp [test]                              test_defaults_tests_lifecycle.cpp
 *
 *   The lifecycle tier - what the C++ face's runs do around their tests, as
 * the C face's suites do: the listeners and what they are told, the hooks

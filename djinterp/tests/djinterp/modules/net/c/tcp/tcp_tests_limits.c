@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                           tcp_tests_limits.c
+* djinterp [net]                                              tcp_tests_limits.c
 *
 * Tests of the TCP transport's limits and counts.
 *   Each wait a caller can bound - a read, a write, an accept - is made to

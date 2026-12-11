@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                              dhost_story.c
+* djinterp [tools]                                                 dhost_story.c
 *
 * Definitions for the declarations in dhost_story.h.
 *   The model owns its strings and a driver owns its format: the driver is

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                          pdf_canvas_tests_document.cpp
+* djinterp [utility]                               pdf_canvas_tests_document.cpp
 *
 *   The canvas's document renderer in C (pdf_canvas_document_renderer.h)
 * against DPdfCanvasDocumentRenderer. Documents made at random from a fixed

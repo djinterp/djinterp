@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][log]                                            container_codes.h
+* djinterp [log]                                               container_codes.h
 *
 *   The log's table for the C containers, the module "container" (the
 * log's decision 87). The rows are c/container's own, beside its enum

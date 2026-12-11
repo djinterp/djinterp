@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                   pdf_canvas_tests.cpp
+* djinterp [utility]                                        pdf_canvas_tests.cpp
 *
 * The PDF canvas suite's entry point: the module, then its blocks.
 *

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                           array_tests_threadsafe.cpp
+* djinterp [container]                                array_tests_threadsafe.cpp
 *
 *   DThreadsafeArray tests: construction, the lock-free queries, locked
 * single operations, bulk operations, locked handles, snapshots, copy

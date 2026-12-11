@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                    dmsvs.c
+* djinterp [tools]                                                       dmsvs.c
 *
 * Reads Visual Studio's files into records: see dmsvs.h.
 *   An XML file is read with dxml's scanner into an element tree, each

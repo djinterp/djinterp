@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                        compress_options_tests_gzip.cpp
+* djinterp [utility]                             compress_options_tests_gzip.cpp
 *
 *   Tests for the gzip block (DGzipOptions): the header's OS byte, its choices
 * and its equality helper (compress_options.hpp section 2).  The block is the

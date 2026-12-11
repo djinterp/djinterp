@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                               common.cpp
+* djinterp [tools]                                                    common.cpp
 *
 * Definitions for common.hpp: the steps the subcommands share.
 *   A file is read whole, in binary, so a grammar or an input is run byte for

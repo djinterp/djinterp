@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parsegen]                                             lr_tables.c
+* djinterp [parsegen]                                                lr_tables.c
 *
 *   d_parsegen_lr_build: the canonical grammar, the automaton and its
 * lookaheads, made into tables; conflicts found, matched against the

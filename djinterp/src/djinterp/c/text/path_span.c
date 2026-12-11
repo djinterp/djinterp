@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                                 path_span.c
+* djinterp [text]                                                    path_span.c
 *
 * A generic path, read from its rendering (path_span.h).
 *   Every operation walks the text with a cursor, so nothing is copied or

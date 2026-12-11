@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                        timer_tests_ref.c
+* djinterp [utility]                                           timer_tests_ref.c
 *
 * The timer suite, block "ref": timer.h's interface over any timer, on both
 * widths and every kind.

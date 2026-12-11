@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                  run.hpp
+* djinterp [tools]                                                       run.hpp
 *
 * One vparse run, kept whole: every stage, its trace, and what the trace says.
 *   A run takes a grammar text and an input through vparse's three stages and

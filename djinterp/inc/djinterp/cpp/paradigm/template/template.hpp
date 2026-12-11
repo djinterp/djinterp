@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                                          template.hpp
+* djinterp [paradigm]                                               template.hpp
 *
 * The template-source-sink algebra, rendered in C++.
 *   A programming-agnostic formalization. A *system* is a carrier type tau, a

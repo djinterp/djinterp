@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                             commands.hpp
+* djinterp [tools]                                                  commands.hpp
 *
 * The command line's subcommands: the options each one reads, and the
 * function that does what it asks. The handlers of check, compile, match,

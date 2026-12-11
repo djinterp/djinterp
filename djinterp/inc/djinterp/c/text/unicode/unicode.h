@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                                   unicode.h
+* djinterp [text]                                                      unicode.h
 *
 * Unicode code points that emoji and other sequences are built from, as UTF-8
 * string literals.

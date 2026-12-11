@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                 edit.cpp
+* djinterp [tools]                                                      edit.cpp
 *
 * Edits as the window and the command line make them alike.
 *   A trial is the whole sheet copied, the row inserted or changed, and the

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                       win32_window_style.c
+* djinterp [tools]                                          win32_window_style.c
 *
 * The window-style example against winuser.h: every style, its second
 * names and its combinations, compared with the platform's own at

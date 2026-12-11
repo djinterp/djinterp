@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                     number_to_string_djin.c
+* djinterp [text]                                        number_to_string_djin.c
 *
 * The number modules' six djins, and the calls behind number_to_string_djin.h.
 *   The djins are declared by their initialisers, so they are ready before the

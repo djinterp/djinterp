@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                              codegen.cpp
+* djinterp [tools]                                                   codegen.cpp
 *
 * The C/C++ header generator.
 *   The header is built as a list of lines. A first walk over the tree

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse.lex]                                          lex_unicode.h
+* djinterp [parse.lex]                                             lex_unicode.h
 *
 * UTF-8 decoding and the identifier character classes of C and C++.
 *   Which code points may appear in an identifier is a fact about the

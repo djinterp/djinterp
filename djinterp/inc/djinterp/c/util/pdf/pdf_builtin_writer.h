@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                     pdf_builtin_writer.h
+* djinterp [utility]                                        pdf_builtin_writer.h
 *
 * The built-in PDF backend: a struct dj_pdf_backend that writes PDF 1.4 with the
 * standard-14 fonts, through the facade or on its own.

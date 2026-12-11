@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][text]                                less_template_concepts.hpp
+* djinterp [text]                                     less_template_concepts.hpp
 *
 * C++20 concepts for the Less rule / stylesheet / backend protocols.
 *   Mirrors the structural traits in `less_template_traits.hpp` but exposes them

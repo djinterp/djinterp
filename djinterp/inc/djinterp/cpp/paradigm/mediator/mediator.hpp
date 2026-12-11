@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                                          mediator.hpp
+* djinterp [paradigm]                                               mediator.hpp
 *
 * The mediator pattern: colleagues that talk through one coordinator.
 *   A comprehensive, abstract, version-portable foundation for the mediator

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                          lmtp_tests_server.c
+* djinterp [net]                                             lmtp_tests_server.c
 *
 * LMTP's server over a scripted peer that plays the client: a reply for each
 * recipient, from `deliver`; EHLO and HELO refused, and LHLO taken; DATA

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                               dhost_wiki.c
+* djinterp [tools]                                                  dhost_wiki.c
 *
 * Definitions for the declarations in dhost_wiki.h.
 *   Each page open is a dwiki document; its handle is its place in the list

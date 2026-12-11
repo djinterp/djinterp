@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][option]                         option_compose_tests_defopt.cpp
+* djinterp [option]                              option_compose_tests_defopt.cpp
 *
 *   Section I of the option_compose.hpp suite: defopt.
 *

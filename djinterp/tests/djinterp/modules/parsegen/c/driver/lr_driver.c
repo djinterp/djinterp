@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parsegen]                                             lr_driver.c
+* djinterp [parsegen]                                                lr_driver.c
 *
 *   A grammar in, each kind of LR table out, as text: a program for checking
 * parsegen's tables from outside it, by comparing the kinds with each other

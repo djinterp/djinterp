@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                              filesys_desc.c
+* djinterp [desc]                                                 filesys_desc.c
 *
 *   desc's describers of filesys's types: a file's status and a directory
 * entry, each read at either width into one wide view that a plan and a

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][functional]                                   interpolate_tests.h
+* djinterp [functional]                                      interpolate_tests.h
 *
 *   Unit test declarations for `interpolate.h`: the brace and sigil scanners
 * (pieces, escapes, padded keys, malformed text) and the engine (hits,

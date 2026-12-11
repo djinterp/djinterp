@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                    timer_tests_limited.c
+* djinterp [utility]                                       timer_tests_limited.c
 *
 * The timer suite, block "limited": timer.h's limited timers, each test once
 * per width, with the tests' own readings.

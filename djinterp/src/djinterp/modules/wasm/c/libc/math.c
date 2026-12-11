@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][wasm]                                                      math.c
+* djinterp [wasm]                                                         math.c
 *
 * What IEEE 754 itself defines exactly, each lowered to its instruction, and
 * fmod, which is exact too.

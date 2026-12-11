@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                          circular_array_tests_search.c
+* djinterp [container]                             circular_array_tests_search.c
 *
 *
 * path:      /tests/djinterp/c/container/array/circular_array_tests_search.c

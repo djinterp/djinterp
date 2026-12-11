@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                 arena_tests_node.cpp
+* djinterp [container]                                      arena_tests_node.cpp
 *
 * arena.hpp's section 3: DArenaNode's default and constructed state, its links
 * by index and by name, has_children and is_leaf, reset_links, its equality,

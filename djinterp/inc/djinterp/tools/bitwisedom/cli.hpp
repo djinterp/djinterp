@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                  cli.hpp
+* djinterp [tools]                                                       cli.hpp
 *
 * bitwisedom's command line.
 *   `bitwisedom COMMAND ...` reads, writes and changes sheets without the

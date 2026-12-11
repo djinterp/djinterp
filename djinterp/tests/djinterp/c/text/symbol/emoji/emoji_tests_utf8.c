@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                          emoji_tests_utf8.c
+* djinterp [text]                                             emoji_tests_utf8.c
 *
 * The emoji suite: its one block. d_text_emoji_utf8 and d_text_emoji_utf8_seq
 * write into a thread-local buffer each, so where the build has no

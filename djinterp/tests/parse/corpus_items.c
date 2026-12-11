@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse]                                             corpus_items.c
+* djinterp [parse]                                                corpus_items.c
 *
 * Items over a corpus: counts, recognizer failures, and the indentation.
 *

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                             template_tests_traits.cpp
+* djinterp [paradigm]                                  template_tests_traits.cpp
 *
 *   Section I: the transformation traits.  A source and a template are both
 * inhabitants of tau - they are roles, not types - so there is nothing to detect

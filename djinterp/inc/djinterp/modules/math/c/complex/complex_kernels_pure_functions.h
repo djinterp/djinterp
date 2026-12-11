@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                            complex_kernels_pure_functions.h
+* djinterp [math]                               complex_kernels_pure_functions.h
 *
 * One part of complex_number.h (S436): the functions' kernels in pure
 * arithmetic, in long double: the hyperbolic functions, the inverse

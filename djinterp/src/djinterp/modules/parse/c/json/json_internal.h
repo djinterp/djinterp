@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse.json]                                       json_internal.h
+* djinterp [parse.json]                                          json_internal.h
 *
 * The JSON reader's internals, shared by json.c, json_value.c and
 * json_tree.c: the machine's states, a position, a number's scan, and the

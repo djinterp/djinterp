@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][sync]                                     atomic_tests_size.cpp
+* djinterp [sync]                                          atomic_tests_size.cpp
 *
 *   Section I - DAtomicSize.  A single-threaded, exhaustive pass over the
 * semantic element-count wrapper: construction, load/store (default and

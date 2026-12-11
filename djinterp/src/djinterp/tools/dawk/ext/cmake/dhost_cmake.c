@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                              dhost_cmake.c
+* djinterp [tools]                                                 dhost_cmake.c
 *
 * Definitions for the declarations in dhost_cmake.h.
 *   Each file open is a dcmake document; its handle is its place in the list

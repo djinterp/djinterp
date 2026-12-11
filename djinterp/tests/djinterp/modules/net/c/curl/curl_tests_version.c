@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                         curl_tests_version.c
+* djinterp [net]                                            curl_tests_version.c
 *
 * Tests of the HTTP version a transfer asks for, and the one its response
 * came in.

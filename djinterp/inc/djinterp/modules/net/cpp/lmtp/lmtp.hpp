@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][net]                                                   lmtp.hpp
+* djinterp [net]                                                        lmtp.hpp
 *
 * djinterp LMTP - C++ facade.
 *   LMTP (RFC 2033) in C++: the SMTP face, net/smtp/smtp.hpp, held to LMTP's

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                             list.cpp
+* djinterp [container]                                                  list.cpp
 *
 *
 * path:      /src/djinterp/cpp/container/list/list.cpp

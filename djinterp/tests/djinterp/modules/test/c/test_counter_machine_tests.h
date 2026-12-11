@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                test_counter_machine_tests.h
+* djinterp [test]                                   test_counter_machine_tests.h
 *
 * DTest's suite for its C counters' opt-in abstract machine, section 4 of
 * test_counter.h: the option_env schema of the counters' settings, and the

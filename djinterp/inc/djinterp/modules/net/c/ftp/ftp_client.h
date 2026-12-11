@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                 ftp_client.h
+* djinterp [net]                                                    ftp_client.h
 *
 * An FTP client, plain, or secured by a layer it is given: FTPS (RFC 4217)
 * with module ftps.

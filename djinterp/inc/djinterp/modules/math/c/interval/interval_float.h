@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                            interval_float.h
+* djinterp [math]                                               interval_float.h
 *
 * Floating-point intervals: the C core of math/interval for float,
 * double and long double.

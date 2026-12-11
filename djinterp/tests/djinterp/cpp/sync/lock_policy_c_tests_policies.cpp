@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][sync]                          lock_policy_c_tests_policies.cpp
+* djinterp [sync]                               lock_policy_c_tests_policies.cpp
 *
 *
 * path:      /tests/djinterp/cpp/sync/lock_policy_c_tests_policies.cpp

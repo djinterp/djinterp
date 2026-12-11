@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                 radix_tree_tests.hpp
+* djinterp [container]                                      radix_tree_tests.hpp
 *
 *   Declarations, the per-suite assertion macro and the spec for the
 * container/tree/radix/ unit tests, part of the tree floor: the key traits

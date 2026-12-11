@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                           test_dsettings.c
+* djinterp [tools]                                              test_dsettings.c
 *
 * Exercises `dsettings.h`: the settings registry's promises.  Registration
 * refuses a name or alias that is already taken; aliases resolve; values

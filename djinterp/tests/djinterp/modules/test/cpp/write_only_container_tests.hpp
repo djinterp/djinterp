@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                            write_only_container_tests.hpp
+* djinterp [test]                                 write_only_container_tests.hpp
 *
 *   Suite header for write_only_container.hpp - the append-only sink, the
 * strictest member of the access trio.  Declares every test body, supplies the

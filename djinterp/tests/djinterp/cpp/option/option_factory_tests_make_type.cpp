@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][option]                      option_factory_tests_make_type.cpp
+* djinterp [option]                           option_factory_tests_make_type.cpp
 *
 *   Section II - make_option_t, the compile-time option factory.  It is a thin
 * alias for DOption<_Key, _Args...>, so the tests confirm it forwards the key

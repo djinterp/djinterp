@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][text]                                                writer.hpp
+* djinterp [text]                                                     writer.hpp
 *
 * Generic, type-agnostic IO foundation: output sinks plus the `printer` and
 * `writer` functors.

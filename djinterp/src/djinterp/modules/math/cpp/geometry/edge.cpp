@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][math]                                                  edge.cpp
+* djinterp [math]                                                       edge.cpp
 *
 *
 * path:      /src/djinterp/modules/math/cpp/geometry/edge.cpp

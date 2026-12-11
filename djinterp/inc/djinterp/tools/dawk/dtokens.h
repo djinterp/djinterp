@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                  dtokens.h
+* djinterp [tools]                                                     dtokens.h
 *
 * A file's tokens as the fixer reads them, and the fixer's two safety checks
 * over a file before and after a repair (dawk's decision 45).

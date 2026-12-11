@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                              dhost_ninja.h
+* djinterp [tools]                                                 dhost_ninja.h
 *
 * The Ninja extension: Ninja's files, read and changed from awk, and Ninja
 * builds loaded as ninja loads them.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][math]                                   t_expr_face_algebra.hpp
+* djinterp [math]                                        t_expr_face_algebra.hpp
 *
 * One part of t_expr_face.cpp, the expression language's face test (S438), its
 * section 11's last third: linear algebra's functions, eigenvalues, negative

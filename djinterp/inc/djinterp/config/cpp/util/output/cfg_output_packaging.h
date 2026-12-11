@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                 cfg_output_packaging.h
+* djinterp [utility]                                      cfg_output_packaging.h
 *
 *   Build-time defaults for output packaging: what DOutputConfig does with a
 * document when its caller does not say - write it as it is, compress it, or put

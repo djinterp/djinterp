@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                    document_attributes.h
+* djinterp [utility]                                       document_attributes.h
 *
 * The hint bag every document node carries, and the vocabulary its keys share.
 *   A document template (a table, a title page, a table of contents) names its

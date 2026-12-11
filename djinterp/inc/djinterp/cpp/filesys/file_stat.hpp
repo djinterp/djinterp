@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][filesys]                                          file_stat.hpp
+* djinterp [filesys]                                               file_stat.hpp
 *
 * djinterp::DFileStatus - what the filesystem knows about a path, captured
 * once (roadmap Phase 5).

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                              cli_operand.h
+* djinterp [tools]                                                 cli_operand.h
 *
 * The command-line kit's operands that name something other than a file
 * (GRAMMAR.html, R13).

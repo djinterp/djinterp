@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                             number_to_string_tests_runner.c
+* djinterp [text]                                number_to_string_tests_runner.c
 *
 * The runner for c/text's numbers in words: one module spec, the suite's own.
 *

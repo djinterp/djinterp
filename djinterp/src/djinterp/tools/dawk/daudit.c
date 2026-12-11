@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                   daudit.c
+* djinterp [tools]                                                      daudit.c
 *
 * Repair audit:
 *   Each check restates what a repair kind may do in the simplest form that
