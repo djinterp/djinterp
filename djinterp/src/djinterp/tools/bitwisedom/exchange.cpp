@@ -14,7 +14,7 @@
 * path:      /src/djinterp/tools/bitwisedom/exchange.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/bitwisedom/exchange.hpp"  // corresponding header
 
@@ -203,8 +203,8 @@ public:
      */
     bool run()
     {
-        const DJsonValue* width = m_in.find("width");
-        DI64              bits  = 0;
+        const DJsonValue* const width = m_in.find("width");
+        DI64                    bits  = 0;
 
         // no width, or not 1 to the widest
         if ( (width == nullptr) ||
@@ -243,7 +243,7 @@ public:
         read_generator(m_in.find("generator"),
                        m_sheet.gen);
 
-        const DJsonValue* rows = m_in.find("rows");
+        const DJsonValue* const rows = m_in.find("rows");
 
         // rows that do not read
         if ( (rows != nullptr) &&
@@ -536,8 +536,8 @@ private:
         int&               _out
     )
     {
-        const DJsonValue* found = _object.find(_key);
-        DI64              value = 0;
+        const DJsonValue* const found = _object.find(_key);
+        DI64                    value = 0;
 
         // not there
         if (found == nullptr)
@@ -911,11 +911,11 @@ private:
             return false;
         }
 
-        const int         id   = insert_row(m_sheet,
-                                            _parent,
-                                            -1,
-                                            made);
-        const DJsonValue* rows = _entry.find("rows");
+        const int               id   = insert_row(m_sheet,
+                                                  _parent,
+                                                  -1,
+                                                  made);
+        const DJsonValue* const rows = _entry.find("rows");
 
         return ( (rows == nullptr) ||
                  (m_read_rows(*rows,
@@ -1012,7 +1012,7 @@ private:
                                               ""), where });
         }
 
-        const DJsonValue* values = _entry.find("values");
+        const DJsonValue* const values = _entry.find("values");
 
         // its values do not read
         if ( (values != nullptr) &&
@@ -1024,7 +1024,7 @@ private:
             return false;
         }
 
-        const DJsonValue* children = _entry.find("rows");
+        const DJsonValue* const children = _entry.find("rows");
 
         return ( (children == nullptr) ||
                  (m_read_rows(*children,
@@ -1364,7 +1364,7 @@ private:
             return false;
         }
 
-        const DJsonValue* bias = _entry.find("bias");
+        const DJsonValue* const bias = _entry.find("bias");
 
         // a bias that is not an integer
         if ( (bias != nullptr) &&
@@ -1664,7 +1664,7 @@ differences(
     // each member
     for (const DJsonMember& each : _object.members)
     {
-        const DJsonValue* was = _default.find(each.key);
+        const DJsonValue* const was = _default.find(each.key);
 
         // the default lacks it, or has it otherwise
         if ( (was == nullptr) ||
@@ -2610,7 +2610,7 @@ symbols_array(
     walk(_sheet,
          [&](const DRow& _row, const DRow&, int _depth)
          {
-             const DResolvedRow* resolved = _resolution.find(_row.id);
+             const DResolvedRow* const resolved = _resolution.find(_row.id);
 
              path.resize(static_cast<std::size_t>(_depth));
 
@@ -2798,7 +2798,7 @@ read_json_sheet(
     // an export: the sheet it holds
     if (format == EXPORT_FORMAT)
     {
-        const DJsonValue* held = in.find("sheet");
+        const DJsonValue* const held = in.find("sheet");
 
         out.shape = DJsonShape::everything;
 

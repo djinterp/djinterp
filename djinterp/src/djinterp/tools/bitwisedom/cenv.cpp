@@ -18,7 +18,7 @@
 * path:      /src/djinterp/tools/bitwisedom/cenv.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.09
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/bitwisedom/cenv.hpp"  // corresponding header
 
@@ -685,7 +685,7 @@ standard_text(
     const bool        llp64    = (_settings.model == DDataModel::llp64);
     const bool        ilp32    = (_settings.model == DDataModel::ilp32);
     const bool        cpp      = cpp_level(_settings.level);
-    const char*       l64      = lp64 ? "L" : "LL";
+    const char* const l64      = lp64 ? "L" : "LL";
     const std::string s64      = l64;
     const std::string ptr_max  = lp64  ? "9223372036854775807L"
                                : ilp32 ? "2147483647"
@@ -770,7 +770,7 @@ standard_text(
     // <stddef.h>, <stdbool.h> and the version, by language
     if (cpp)
     {
-        const char* version =
+        const char* const version =
             (_settings.level == DStandard::cpp98) ? "199711L"
           : (_settings.level == DStandard::cpp11) ? "201103L"
           : (_settings.level == DStandard::cpp14) ? "201402L"
@@ -783,7 +783,7 @@ standard_text(
     }
     else
     {
-        const char* version =
+        const char* const version =
             (_settings.level == DStandard::c99) ? "199901L"
           : (_settings.level == DStandard::c11) ? "201112L"
           : (_settings.level == DStandard::c17) ? "201710L"
@@ -2599,7 +2599,7 @@ private:
         const char* _spelling
     ) const
     {
-        const DXtok* next = m_peek_token();
+        const DXtok* const next = m_peek_token();
 
         return ( (next != nullptr) &&
                  (m_punct(*next,
@@ -2660,7 +2660,7 @@ private:
      */
     const DXtok* m_next()
     {
-        const DXtok* at = m_peek_token();
+        const DXtok* const at = m_peek_token();
 
         // not at the end
         if (at != nullptr)
@@ -3197,7 +3197,7 @@ private:
         // no type at all
         if (!any)
         {
-            const DXtok* at = m_peek_token();
+            const DXtok* const at = m_peek_token();
 
             m_fail(DCProblem::syntax,
                    "a type was expected",
@@ -3341,7 +3341,7 @@ private:
         while ( (!m_failed) &&
                 (m_peek(",")) )
         {
-            const DXtok* comma = m_next();
+            const DXtok* const comma = m_next();
 
             // C
             if (!m_cpp)
@@ -3397,8 +3397,8 @@ private:
             return condition;
         }
 
-        const DXtok* question = m_next();
-        const bool   truth    = (condition.value.bits != 0);
+        const DXtok* const question = m_next();
+        const bool         truth    = (condition.value.bits != 0);
 
         // the arm not taken is typed, not evaluated
         if (!truth)
@@ -3583,7 +3583,7 @@ private:
                 (m_peek("|")) &&
                 (!m_peek("||")) )
         {
-            const DXtok* op = m_next();
+            const DXtok* const op = m_next();
             left = m_arithmetic(*op,
                                 '|',
                                 left,
@@ -3608,7 +3608,7 @@ private:
         while ( (!m_failed) &&
                 (m_peek("^")) )
         {
-            const DXtok* op = m_next();
+            const DXtok* const op = m_next();
             left = m_arithmetic(*op,
                                 '^',
                                 left,
@@ -3633,7 +3633,7 @@ private:
         while ( (!m_failed) &&
                 (m_peek("&")) )
         {
-            const DXtok* op = m_next();
+            const DXtok* const op = m_next();
             left = m_arithmetic(*op,
                                 '&',
                                 left,
@@ -3663,9 +3663,9 @@ private:
                 break;
             }
 
-            const char* which = m_peek("==") ? "=="
-                              : m_peek("!=") ? "!="
-                              : nullptr;
+            const char* const which = m_peek("==") ? "=="
+                                    : m_peek("!=") ? "!="
+                                    : nullptr;
 
             // neither
             if (which == nullptr)
@@ -3673,7 +3673,7 @@ private:
                 break;
             }
 
-            const DXtok* op = m_next();
+            const DXtok* const op = m_next();
             left = m_compare(*op,
                              which,
                              left,
@@ -3703,11 +3703,11 @@ private:
                 break;
             }
 
-            const char* which = m_peek("<")  ? "<"
-                              : m_peek(">")  ? ">"
-                              : m_peek("<=") ? "<="
-                              : m_peek(">=") ? ">="
-                                           : nullptr;
+            const char* const which = m_peek("<")  ? "<"
+                                    : m_peek(">")  ? ">"
+                                    : m_peek("<=") ? "<="
+                                    : m_peek(">=") ? ">="
+                                                 : nullptr;
 
             // none
             if (which == nullptr)
@@ -3715,7 +3715,7 @@ private:
                 break;
             }
 
-            const DXtok* op = m_next();
+            const DXtok* const op = m_next();
             left = m_compare(*op,
                              which,
                              left,
@@ -3755,7 +3755,7 @@ private:
                 break;
             }
 
-            const DXtok* op = m_next();
+            const DXtok* const op = m_next();
             left = m_shifted(*op,
                              to_left,
                              left,
@@ -3793,7 +3793,7 @@ private:
                 break;
             }
 
-            const DXtok* op = m_next();
+            const DXtok* const op = m_next();
             left = m_arithmetic(*op,
                                 which,
                                 left,
@@ -3834,7 +3834,7 @@ private:
                 break;
             }
 
-            const DXtok* op = m_next();
+            const DXtok* const op = m_next();
             left = m_arithmetic(*op,
                                 which,
                                 left,
@@ -3863,9 +3863,9 @@ private:
             return m_unary();
         }
 
-        const DXtok* open    = m_next();
-        DCType       target;
-        bool         pointer = false;
+        const DXtok* const open    = m_next();
+        DCType             target;
+        bool               pointer = false;
 
         // the type, or its ), does not read
         if ( (!m_type_name(target,
@@ -4538,9 +4538,9 @@ private:
      */
     DOperand m_functional_cast()
     {
-        const DXtok* start   = m_peek_token();
-        DCType       target;
-        bool         pointer = false;
+        const DXtok* const start   = m_peek_token();
+        DCType             target;
+        bool               pointer = false;
 
         // the type does not read
         if (!m_type_name(target,

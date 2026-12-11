@@ -29,7 +29,7 @@
 * path:      /src/djinterp/tools/cli/c/cli_program.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../inc/djinterp/tools/cli/c/cli_program.h"  // corresponding header
 // std
@@ -2044,8 +2044,8 @@ d_cli_internal_help_format(
     const struct dj_pack_text**  _word
 )
 {
-    size_t                     count  = 0u;
-    const struct dj_pack_text* values =
+    size_t                           count  = 0u;
+    const struct dj_pack_text* const values =
         d_arg_option_values(d_arg_command_option(_command,
                                                  "--format"),
                             &count);

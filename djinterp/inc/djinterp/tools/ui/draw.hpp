@@ -335,15 +335,15 @@ NS_INTERNAL
         const DVec<3, DScalar>&   _hi
     )
     {
-        std::size_t d = _dec.axis_index;
+        const std::size_t d = _dec.axis_index;
 
-        DScalar tick = (_hi - _lo).length() * static_cast<DScalar>(0.02);
+        const DScalar tick = (_hi - _lo).length() * static_cast<DScalar>(0.02);
 
         DRgba label_color = DRgba(_config.gridlines.color.to_rgb(),
                                   static_cast<channel_t>(1));
 
         // the dimension the ticks extend along
-        std::size_t perp = (d + 1) % 3;
+        const std::size_t perp = (d + 1) % 3;
 
         // the axis runs along dimension d, at the minimum of the others
         DScalar a0 = _lo[d];
@@ -528,16 +528,16 @@ NS_INTERNAL
             color = _config.interaction.selection_color;
         }
 
-        bool marked = ( (_cell.highlighted) ||
-                        (_index == _hover)  ||
-                        (_index == _selected) );
+        const bool marked = ( (_cell.highlighted) ||
+                              (_index == _hover)  ||
+                              (_index == _selected) );
 
         // unmarked, and a fade asked for: fade with distance behind the focal
         // point
         if ( (fade_span > static_cast<DScalar>(0)) &&
              (!marked) )
         {
-            DScalar dist = (_cell.position - _eye).length();
+            const DScalar dist = (_cell.position - _eye).length();
 
             DScalar fade = static_cast<DScalar>(1) -
                           (dist - _camera.m_distance) / fade_span;
@@ -672,7 +672,7 @@ NS_INTERNAL
                                          s[1]);
         }
 
-        DScalar front = -std::numeric_limits<DScalar>::infinity();
+        const DScalar front = -std::numeric_limits<DScalar>::infinity();
 
         // a segment between each pair of nodes
         for (std::size_t i = 0; (i + 1) < _path.nodes.size(); ++i)
@@ -819,7 +819,7 @@ pick_cell(
     for (std::size_t c = 0; c < _scene.cells.size(); ++c)
     {
         const DRenderCell& cell = _scene.cells[c];
-        DScalar            half = cell.size * static_cast<DScalar>(0.5);
+        const DScalar      half = cell.size * static_cast<DScalar>(0.5);
 
         DVec<3, DScalar> lo(cell.position[0] - half,
                             cell.position[1] - half,
@@ -839,7 +839,7 @@ pick_cell(
                                  tf))
         {
             // nearest forward entry (or exit, if the origin is inside the box)
-            DScalar t = (tn >= static_cast<DScalar>(0)) ? tn : tf;
+            const DScalar t = (tn >= static_cast<DScalar>(0)) ? tn : tf;
 
             // nearer than the best so far
             if ( (t >= static_cast<DScalar>(0)) &&
@@ -940,12 +940,12 @@ project_field(
     for (re_std::uint32_t row = 0; row < _field.height; ++row)
     {
         // flip vertically: field row 0 sits at the bottom of the panel
-        re_std::uint32_t srow = _field.height - 1u - row;
+        const re_std::uint32_t srow = _field.height - 1u - row;
 
         // each sample of the row
         for (re_std::uint32_t col = 0; col < _field.width; ++col)
         {
-            DScalar v = _field.values[row * _field.width + col];
+            const DScalar v = _field.values[row * _field.width + col];
 
             // NaN marks an absent sample
             if (v != v)
@@ -953,9 +953,9 @@ project_field(
                 continue;
             }
 
-            DScalar t = (span > static_cast<DScalar>(0))
-                           ? (v - _scale.low) / span
-                           : static_cast<DScalar>(0.5);
+            const DScalar t = (span > static_cast<DScalar>(0))
+                                 ? (v - _scale.low) / span
+                                 : static_cast<DScalar>(0.5);
 
             DDrawRect r;
             r.min   = DVec<2, DScalar>(static_cast<DScalar>(col)      * cw,
@@ -1671,11 +1671,13 @@ layout_field(
         return out;
     }
 
-    const DScalarField&    field = _scene.field.value();
-    const DAxisDecoration* xd    = (_scene.axes.size() > 0) ? &_scene.axes[0]
-                                                            : nullptr;
-    const DAxisDecoration* yd    = (_scene.axes.size() > 1) ? &_scene.axes[1]
-                                                            : nullptr;
+    const DScalarField&          field = _scene.field.value();
+    const DAxisDecoration* const xd    = (_scene.axes.size() > 0)
+                                            ? &_scene.axes[0]
+                                            : nullptr;
+    const DAxisDecoration* const yd    = (_scene.axes.size() > 1)
+                                            ? &_scene.axes[1]
+                                            : nullptr;
 
     // captions along the top, and margins for the tick labels
     const DScalar top      = internal::append_captions(out.list,

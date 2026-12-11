@@ -15,7 +15,7 @@
 * path:      /src/djinterp/tools/bitwisedom/bits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/bitwisedom/bits.hpp"  // corresponding header
 
@@ -1709,10 +1709,10 @@ format_hex(
     bool _upper
 )
 {
-    const char* table = _upper ? "0123456789ABCDEF"
-                               : "0123456789abcdef";
-    std::string out;
-    DU64        value = _value;
+    const char* const table = _upper ? "0123456789ABCDEF"
+                                     : "0123456789abcdef";
+    std::string       out;
+    DU64              value = _value;
 
     // at least one digit, and as many as asked
     do

@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/tools/ui/lod.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_UI_LOD_HPP
@@ -89,7 +89,7 @@ struct DLodScheme
         // the scheme gives the level a factor
         if (_level < branching.size())
         {
-            std::size_t b = static_cast<std::size_t>(branching[_level]);
+            const std::size_t b = static_cast<std::size_t>(branching[_level]);
 
             return (b == 0) ? default_branching : b;
         }
@@ -261,8 +261,9 @@ generate_lod_cells(
         // each axis's window
         for (std::size_t a = 0; a < _dim; ++a)
         {
-            DScalar focus = (a < _focus.size()) ? _focus[a]
-                                                : static_cast<DScalar>(0.5);
+            const DScalar focus = (a < _focus.size())
+                                     ? _focus[a]
+                                     : static_cast<DScalar>(0.5);
 
             internal::lod_window(level,
                                  divisions,
@@ -299,7 +300,7 @@ generate_lod_cells(
             // the cell's index and centre on each axis
             for (std::size_t a = 0; a < _dim; ++a)
             {
-                std::size_t idx = lo[a] + (rem % counts[a]);
+                const std::size_t idx = lo[a] + (rem % counts[a]);
                 rem /= counts[a];
 
                 cell.indices[a] = idx;

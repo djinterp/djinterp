@@ -11,7 +11,7 @@
 * path:      /src/djinterp/tools/bitwisedom/sheet.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/bitwisedom/sheet.hpp"  // corresponding header
 
@@ -163,9 +163,9 @@ find_in(
             return &child;
         }
 
-        DRow* found = find_in(child,
-                              _id,
-                              _parent);
+        DRow* const found = find_in(child,
+                                    _id,
+                                    _parent);
 
         // below the child
         if (found != nullptr)
@@ -1520,10 +1520,10 @@ move_row(
     int     _index
 )
 {
-    const DRow* moving = find_row(_sheet,
-                                  _id);
-    const DRow* target = find_row(_sheet,
-                                  _parent);
+    const DRow* const moving = find_row(_sheet,
+                                        _id);
+    const DRow* const target = find_row(_sheet,
+                                        _parent);
 
     // nothing moves into itself, nor into its own subtree
     if ( (moving == nullptr)     ||
@@ -2307,8 +2307,8 @@ settle_specials(
         // a group or range it is in
         if (one.parent != 0)
         {
-            const DRow* holder = find_row(_sheet,
-                                          one.parent);
+            const DRow* const holder = find_row(_sheet,
+                                                one.parent);
 
             // gone, or no longer one that holds rows
             if ( (holder == nullptr) ||

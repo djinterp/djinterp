@@ -22,7 +22,7 @@
 * path:      /src/djinterp/tools/bitwisedom/cli/cli_rows.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "./cli_internal.hpp"  // corresponding header
 
@@ -182,7 +182,7 @@ run_duplicate(
     // each copy, by its name
     for (const int each : copies)
     {
-        const DResolvedRow* copy = after.find(each);
+        const DResolvedRow* const copy = after.find(each);
 
         named += (named.empty() ? "" : ", ") +
                  ((copy != nullptr) ? shown_name(*copy) : std::string("?"));
@@ -315,8 +315,8 @@ run_rename(
         return D_CLI_EXIT_TROUBLE;
     }
 
-    const DResolution   after = resolve(read.doc);
-    const DResolvedRow* now   = after.find(id);
+    const DResolution         after = resolve(read.doc);
+    const DResolvedRow* const now   = after.find(id);
 
     return store(_program,
                  _command,
@@ -1455,13 +1455,14 @@ op_table(
     // each row the operation reaches
     for (const DOpRow& each : _preview.rows)
     {
-        const DResolvedRow* found = _resolution.find(each.id);
-        const std::string   lost  = (each.lost > 0)
-                                    ? "lost " + std::to_string(each.lost)
-                                    : std::string();
-        const std::string   added = (each.gained > 0)
-                                    ? "gained " + std::to_string(each.gained)
-                                    : std::string();
+        const DResolvedRow* const found = _resolution.find(each.id);
+        const std::string         lost  = (each.lost > 0)
+                                          ? "lost " + std::to_string(each.lost)
+                                          : std::string();
+        const std::string         added = (each.gained > 0)
+                                          ? "gained " +
+                                            std::to_string(each.gained)
+                                          : std::string();
 
         cells.push_back({ (found != nullptr) ? shown_name(*found)
                                              : std::string("?"),

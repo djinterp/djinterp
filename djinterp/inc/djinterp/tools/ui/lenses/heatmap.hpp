@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/tools/ui/lenses/heatmap.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_UI_LENSES_HEATMAP_HPP
@@ -133,8 +133,8 @@ public:
         std::unique_ptr<DCoordinateMapper> mapper =
             make_coordinate_mapper(_config.layout.coords);
 
-        DScalar spacing = _config.layout.spacing;
-        DGrid   grid;
+        const DScalar spacing = _config.layout.spacing;
+        DGrid         grid;
 
         grid.axis_n = _state.axis_count();
         grid.two_d  = (display.size() >= 2);
@@ -250,7 +250,7 @@ private:
         field.width  = static_cast<re_std::uint32_t>(_grid.width);
         field.height = static_cast<re_std::uint32_t>(_grid.height);
 
-        DScalar nan = std::numeric_limits<DScalar>::quiet_NaN();
+        const DScalar nan = std::numeric_limits<DScalar>::quiet_NaN();
 
         field.values.assign(_grid.width * _grid.height,
                             nan);
@@ -276,7 +276,7 @@ private:
                     continue;
                 }
 
-                DScalar val = v.value();
+                const DScalar val = v.value();
 
                 field.values[j * _grid.width + i] = val;
 
@@ -331,8 +331,8 @@ private:
         const DConfig&           _config
     )
     {
-        DScalar span    = _field.max_value - _field.min_value;
-        DScalar spacing = _config.layout.spacing;
+        const DScalar span    = _field.max_value - _field.min_value;
+        const DScalar spacing = _config.layout.spacing;
 
         // each row of the grid
         for (std::size_t j = 0; j < _grid.height; ++j)
@@ -373,9 +373,9 @@ private:
 
                 DVec<3, DScalar> pos = _mapper.to_cartesian(coords);
 
-                DScalar t = (span > static_cast<DScalar>(0))
-                               ? (val - _field.min_value) / span
-                               : static_cast<DScalar>(0.5);
+                const DScalar t = (span > static_cast<DScalar>(0))
+                                     ? (val - _field.min_value) / span
+                                     : static_cast<DScalar>(0.5);
 
                 DRenderCell cell;
 

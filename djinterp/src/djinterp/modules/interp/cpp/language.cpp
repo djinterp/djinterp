@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/interp/cpp/language.cpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/interp/cpp/language.hpp"  // corresponding header
 
@@ -1029,9 +1029,9 @@ parse_tokens(
     std::vector<DDiagnostic>&& _errors
 )
 {
-    DScript                               out;
-    DScript::DHeld&                       held = *out.m_held;
-    const struct dj_parse_expr_signature* s    = signature();
+    DScript                                     out;
+    DScript::DHeld&                             held = *out.m_held;
+    const struct dj_parse_expr_signature* const s    = signature();
 
     held.tokens = tidy(std::move(_tokens));
     held.text   = std::move(_text);

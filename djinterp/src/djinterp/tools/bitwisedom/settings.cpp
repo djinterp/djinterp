@@ -17,7 +17,7 @@
 * path:      /src/djinterp/tools/bitwisedom/settings.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/bitwisedom/settings.hpp"  // corresponding header
 
@@ -1348,13 +1348,13 @@ read_whole(
         return false;
     }
 
-    long        magnitude = 0;
-    const char* first     = digits.data();
-    const char* end       = digits.data() + digits.size();
-    const auto  result    = std::from_chars(first,
-                                            end,
-                                            magnitude,
-                                            base);
+    long              magnitude = 0;
+    const char* const first     = digits.data();
+    const char* const end       = digits.data() + digits.size();
+    const auto        result    = std::from_chars(first,
+                                                  end,
+                                                  magnitude,
+                                                  base);
 
     // every digit read, none of another base
     if ( (digits.empty())           ||
@@ -2131,9 +2131,9 @@ sheet_file_value(
     DJsonValue&        _value
 )
 {
-    DJsonValue        file  = sheet_object(_sheet);
-    const DJsonValue* found = value_at(file,
-                                       _path);
+    DJsonValue              file  = sheet_object(_sheet);
+    const DJsonValue* const found = value_at(file,
+                                             _path);
 
     // the path names a value
     if (found != nullptr)
@@ -2157,10 +2157,10 @@ set_sheet_file_value(
     std::string&       _error
 )
 {
-    DJsonValue  file = sheet_object(_sheet);
-    DJsonValue* at   = value_at(file,
-                                _path);
-    DJsonValue  given;
+    DJsonValue        file = sheet_object(_sheet);
+    DJsonValue* const at   = value_at(file,
+                                      _path);
+    DJsonValue        given;
 
     // no such path
     if (at == nullptr)
@@ -2194,9 +2194,9 @@ set_sheet_file_value(
         return false;
     }
 
-    DJsonValue        back = sheet_object(made);
-    const DJsonValue* kept = value_at(back,
-                                      _path);
+    DJsonValue              back = sheet_object(made);
+    const DJsonValue* const kept = value_at(back,
+                                            _path);
 
     // the sheet did not keep it
     if ( (kept == nullptr) ||

@@ -90,9 +90,9 @@ NS_INTERNAL
         // no request: the space's first axes
         if (_requested.empty())
         {
-            std::size_t take = (_axis_count < _max_axes)
-                                   ? _axis_count
-                                   : _max_axes;
+            const std::size_t take = (_axis_count < _max_axes)
+                                         ? _axis_count
+                                         : _max_axes;
 
             // each of them
             for (std::size_t i = 0; i < take; ++i)
@@ -106,7 +106,7 @@ NS_INTERNAL
         // each requested axis
         for (std::size_t i = 0; i < _requested.size(); ++i)
         {
-            std::size_t a = _requested[i];
+            const std::size_t a = _requested[i];
 
             // out of range: left out
             if (a >= _axis_count)
@@ -213,7 +213,7 @@ NS_INTERNAL
         // a discrete axis: one cell for each state, at least one
         if (_axis.kind == DAxisKind::discrete)
         {
-            std::size_t n = _axis.count();
+            const std::size_t n = _axis.count();
 
             return (n == 0) ? 1 : n;
         }
@@ -251,8 +251,8 @@ NS_INTERNAL
             return _axis.min;
         }
 
-        DScalar t = static_cast<DScalar>(_index) /
-                   static_cast<DScalar>(_divisions - 1);
+        const DScalar t = static_cast<DScalar>(_index) /
+                         static_cast<DScalar>(_divisions - 1);
 
         return _axis.min + (_axis.max - _axis.min) * t;
     }
@@ -308,7 +308,7 @@ NS_INTERNAL
         // a discrete axis: across its placed states
         if (_axis.kind == DAxisKind::discrete)
         {
-            std::size_t n = _axis.count();
+            const std::size_t n = _axis.count();
 
             // one state or none: at 0
             if (n <= 1)
@@ -344,7 +344,7 @@ NS_INTERNAL
         // a discrete axis: by its states
         if (_axis.kind == DAxisKind::discrete)
         {
-            std::size_t n = _axis.count();
+            const std::size_t n = _axis.count();
 
             p = (n <= 1)
                     ? static_cast<DScalar>(0)
@@ -352,7 +352,7 @@ NS_INTERNAL
         }
         else
         {
-            DScalar span = _axis.max - _axis.min;
+            const DScalar span = _axis.max - _axis.min;
 
             p = (span == static_cast<DScalar>(0))
                     ? static_cast<DScalar>(0)
@@ -427,7 +427,7 @@ NS_INTERNAL
                 continue;
             }
 
-            DScalar v = _path.nodes[i].value.value();
+            const DScalar v = _path.nodes[i].value.value();
 
             // the first metric: the range so far
             if (!any)
@@ -452,7 +452,7 @@ NS_INTERNAL
             }
         }
 
-        DScalar span = vmax - vmin;
+        const DScalar span = vmax - vmin;
 
         // each vertex, placed and coloured
         for (std::size_t i = 0; i < _path.nodes.size(); ++i)
@@ -467,12 +467,12 @@ NS_INTERNAL
                    (d < 3) );
                  ++d)
             {
-                std::size_t  ax = _display[d];
-                const DAxis& a  = _state.axis_at(ax);
+                const std::size_t ax = _display[d];
+                const DAxis&      a  = _state.axis_at(ax);
 
-                DScalar cv = (ax < node.coords.size())
-                                ? node.coords[ax]
-                                : static_cast<DScalar>(0);
+                const DScalar cv = (ax < node.coords.size())
+                                      ? node.coords[ax]
+                                      : static_cast<DScalar>(0);
 
                 coords[d] = place(a,
                                   cv,
@@ -490,7 +490,7 @@ NS_INTERNAL
                  (any)                    &&
                  (span > static_cast<DScalar>(0)) )
             {
-                DScalar t = (node.value.value() - vmin) / span;
+                const DScalar t = (node.value.value() - vmin) / span;
 
                 rn.color = _config.colors.sample(t,
                                                  _config.line.color.a);
@@ -553,9 +553,9 @@ NS_INTERNAL
             // each division
             for (std::size_t i = 0; i < _divisions; ++i)
             {
-                DScalar v = grid_value(_axis,
-                                       i,
-                                       _divisions);
+                const DScalar v = grid_value(_axis,
+                                             i,
+                                             _divisions);
 
                 dec.tick_positions.push_back(place(_axis,
                                                    v,
@@ -603,14 +603,14 @@ NS_INTERNAL
 
         const DAxis& a0 = _state.axis_at(_display[0]);
 
-        DScalar lo = denormalize(a0,
-                                 static_cast<DScalar>(0),
-                                 _spacing);
-        DScalar hi = denormalize(a0,
-                                 static_cast<DScalar>(1),
-                                 _spacing);
+        const DScalar lo = denormalize(a0,
+                                       static_cast<DScalar>(0),
+                                       _spacing);
+        const DScalar hi = denormalize(a0,
+                                       static_cast<DScalar>(1),
+                                       _spacing);
 
-        DScalar extent = hi - lo;
+        const DScalar extent = hi - lo;
 
         return (extent <= static_cast<DScalar>(0)) ? static_cast<DScalar>(1)
                                                    : extent;
@@ -637,8 +637,8 @@ NS_INTERNAL
         DScalar                         _spacing
     )
     {
-        std::size_t dim     = _display.size();
-        std::size_t corners = (static_cast<std::size_t>(1) << dim);
+        const std::size_t dim     = _display.size();
+        const std::size_t corners = (static_cast<std::size_t>(1) << dim);
 
         // each corner of the displayed box, to grow the bounds by
         for (std::size_t m = 0; m < corners; ++m)
@@ -651,8 +651,8 @@ NS_INTERNAL
                    (d < 3) );
                  ++d)
             {
-                DScalar p = ((m >> d) & 1u) ? static_cast<DScalar>(1)
-                                            : static_cast<DScalar>(0);
+                const DScalar p = ((m >> d) & 1u) ? static_cast<DScalar>(1)
+                                                  : static_cast<DScalar>(0);
 
                 cc[d] = denormalize(_state.axis_at(_display[d]),
                                     p,
@@ -695,11 +695,11 @@ NS_INTERNAL
         std::size_t                     _axis_count
     )
     {
-        DScalar     spacing    = _config.layout.spacing;
-        std::size_t dim        = _display.size();
-        DScalar     ref_extent = first_axis_extent(_display,
-                                                   _state,
-                                                   spacing);
+        const DScalar     spacing    = _config.layout.spacing;
+        const std::size_t dim        = _display.size();
+        const DScalar     ref_extent = first_axis_extent(_display,
+                                                         _state,
+                                                         spacing);
 
         include_displayed_box(_out,
                               _display,
@@ -722,9 +722,9 @@ NS_INTERNAL
             {
                 const DAxis& a = _state.axis_at(_display[d]);
 
-                DScalar cn = (d < lc.center.size())
-                                ? lc.center[d]
-                                : static_cast<DScalar>(0.5);
+                const DScalar cn = (d < lc.center.size())
+                                      ? lc.center[d]
+                                      : static_cast<DScalar>(0.5);
 
                 coords[d] = denormalize(a,
                                         cn,

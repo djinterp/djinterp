@@ -12,7 +12,7 @@
 * path:      /src/djinterp/tools/bitwisedom/ops.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/bitwisedom/ops.hpp"  // corresponding header
 
@@ -81,8 +81,8 @@ collect_symbols(
     // each target
     for (int id : _targets)
     {
-        const DRow* found = find_row(_sheet,
-                                     id);
+        const DRow* const found = find_row(_sheet,
+                                           id);
 
         // a row the sheet has
         if (found != nullptr)
@@ -679,11 +679,11 @@ rehearse_rewrites(
     // each row, with the rehearsal's rewrite
     for (DOpRow& made : _rows)
     {
-        const DRow*         before   = find_row(_sheet,
-                                                made.id);
-        const DRow*         after    = find_row(rehearsal,
-                                                made.id);
-        const DResolvedRow* resolved = _resolution.find(made.id);
+        const DRow* const         before   = find_row(_sheet,
+                                                      made.id);
+        const DRow* const         after    = find_row(rehearsal,
+                                                      made.id);
+        const DResolvedRow* const resolved = _resolution.find(made.id);
 
         made.rewrite = describe_change(*before,
                                        *after,
@@ -1136,7 +1136,7 @@ preview_op(
                                   _targets))
     {
         const DResolvedRow* resolved = _resolution.find(id);
-        const DRow*         source   = find_row(_sheet,
+        const DRow* const   source   = find_row(_sheet,
                                                 id);
 
         // nothing an operation can act on

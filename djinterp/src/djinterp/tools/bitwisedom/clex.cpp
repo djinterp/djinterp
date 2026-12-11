@@ -12,7 +12,7 @@
 * path:      /src/djinterp/tools/bitwisedom/clex.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.09
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/bitwisedom/clex.hpp"  // corresponding header
 
@@ -364,9 +364,9 @@ lex_c(
                   "bitwisedom");
 
     // offsets are the source's, which starts past a byte-order mark
-    const std::size_t skipped =
+    const std::size_t      skipped =
         static_cast<std::size_t>(source.text - _text.data());
-    struct dj_lexer*  lexer   =
+    struct dj_lexer* const lexer   =
         lexer_for(&source,
                   _level,
                   _comments ? D_LEX_OPT_EMIT_COMMENTS : D_LEX_OPT_NONE);
@@ -409,7 +409,7 @@ lex_c(
         made.end_line   = static_cast<int>(token.end_line);
         made.end_column = static_cast<int>(token.end_column);
 
-        const char* primary = d_token_spelling(token.kind);
+        const char* const primary = d_token_spelling(token.kind);
 
         // a punctuator, spelled as the lexer spells it
         if ( (made.kind == DCClass::punctuator) &&

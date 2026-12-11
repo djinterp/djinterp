@@ -19,7 +19,7 @@
 * path:      /src/djinterp/tools/bitwisedom/codegen.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/bitwisedom/codegen.hpp"  // corresponding header
 
@@ -1837,7 +1837,7 @@ private:
         // C++ constants, not macros
         if (m_constants)
         {
-            const char* qualifier =
+            const char* const qualifier =
                 (m_gen.level >= DStandard::cpp17) ? "inline constexpr "
               : (m_gen.level >= DStandard::cpp11) ? "constexpr "
                                                  : "const ";
@@ -2231,7 +2231,7 @@ private:
         std::size_t _column
     )
     {
-        const DResolvedRow* found = m_res.find(_source.id);
+        const DResolvedRow* const found = m_res.find(_source.id);
 
         // not resolved
         if (found == nullptr)
@@ -2688,7 +2688,7 @@ private:
                 continue;
             }
 
-            const DHeading* found = m_heading_for(child.id);
+            const DHeading* const found = m_heading_for(child.id);
 
             // numbered: its heading
             if ( (numbered) &&

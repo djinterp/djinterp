@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/tools/ui/lenses/slice.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_UI_LENSES_SLICE_HPP
@@ -117,14 +117,14 @@ public:
             return err<DScene, DLensError>(checked.error());
         }
 
-        std::size_t                     axis_n  = _state.axis_count();
+        const std::size_t               axis_n  = _state.axis_count();
         const std::vector<std::size_t>& display = checked.value();
 
         // set up
         std::unique_ptr<DCoordinateMapper> mapper =
             make_coordinate_mapper(_config.layout.coords);
 
-        DScalar spacing = _config.layout.spacing;
+        const DScalar spacing = _config.layout.spacing;
 
         // data-resolution divisions per display axis
         // (decorations, flat grid)
@@ -374,7 +374,7 @@ private:
         // each displayed axis, from the path's last vertex
         for (std::size_t d = 0; d < _display.size(); ++d)
         {
-            std::size_t ax = _display[d];
+            const std::size_t ax = _display[d];
 
             // the vertex reaches the axis
             if (ax < node.coords.size())
