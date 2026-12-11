@@ -3,7 +3,7 @@
 *
 *   Shared surface for the optionator.hpp unit suite.  optionator is the bridge
 * from the options subframework to the functional dataflow trio: an
-* option_set carried as a COMPILE-TIME environment, with operator|-pluggable
+* DOptionSet carried as a COMPILE-TIME environment, with operator|-pluggable
 * stages that read that environment and contribute a source (producer<>), a
 * transform (transducer), or a configured sink (consumer).  Testing it end to
 * end therefore needs concrete stages, so this header supplies a small set of
@@ -18,28 +18,28 @@
 *     - DTestOver         a filter transducer (keep value > threshold); same.
 *     - configures<...>   Pattern-C adapters binding each stage tag to the
 *                         above, READING their parameter out of the carried
-*                         option_set at compile time (env_int over field<>),
+*                         DOptionSet at compile time (env_int over field<>),
 *                         which is exactly how a real adapter draws config from
 *                         the environment.  src/scale/over read the environment;
 *                         count reads a runtime arg (exercising stage()'s
 *                         argument capture); sink reads a runtime pointer arg
 *                         (a configured terminal draining into it).
 *
-*   The environment carries its compile-time values in the option_set's own
+*   The environment carries its compile-time values in the DOptionSet's own
 * field<> slot vocabulary (field<std::integral_constant<int,N>>), so the set is
-* the ordinary kind option_set already forms; optionator only ever uses it as a
+* the ordinary kind DOptionSet already forms; optionator only ever uses it as a
 * TYPE (find/contains), never instantiating it.
 *
-*   optionator.hpp requires C++17 (the transducer layer + the option<> auto-NTTP
-* pack form) and self-suppresses below it, so the stand-ins, the adapters, and
-* every section body are gated to C++17 and emit empty below it; the block
-* declarations and same/same_v stay standard-agnostic.
+*   optionator.hpp requires C++17 (the transducer layer + the DOption<>
+* auto-NTTP pack form) and self-suppresses below it, so the stand-ins, the
+* adapters, and every section body are gated to C++17 and emit empty below it;
+* the block declarations and same/same_v stay standard-agnostic.
 *
 *
 * path:      /tests/djinterp/cpp/option/optionator_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 #ifndef DJINTERP_OPTIONATOR_TESTS_
@@ -56,7 +56,8 @@
 // djinterp [functional] - producer / transducer contracts the stand-ins model
 #include "../../../../inc/djinterp/cpp/functional/producer.hpp"
 #include "../../../../inc/djinterp/cpp/functional/transducer.hpp"
-// djinterp [option] - option_set (field<> slots + queries) and the header under test
+// djinterp [option] - DOptionSet (field<> slots + queries) and the header under
+// test
 #include "../../../../inc/djinterp/cpp/option/option_set.hpp"
 #include <djinterp/modules/test/cpp/test_defaults.hpp>
 #ifndef DTEST_SPEC_MODE
@@ -70,7 +71,7 @@ NS_TESTING
 
 // same
 //   trait: ORDER-SENSITIVE type identity, for asserting exact descriptor,
-// DOptionChain, and option_set types.  Standard-agnostic.
+// DOptionChain, and DOptionSet types.  Standard-agnostic.
 template<typename _Lhs,
          typename _Rhs>
 struct same
@@ -91,7 +92,7 @@ D_CONSTEXPR_INLINE bool same_v = same<_Lhs, _Rhs>::value;
 // ---- environment vocabulary ---------------------------------------------
 
 // cfg
-//   enum: the configuration keys the environment option_set carries.
+//   enum: the configuration keys the environment DOptionSet carries.
 enum class cfg
 {
     count,
@@ -107,7 +108,7 @@ template<int _N>
 using DEnvVal = ::djinterp::field<std::integral_constant<int, _N>>;
 
 // env_int
-//   trait: pull the compile-time int back out of an option<key, DEnvVal<N>>.
+//   trait: pull the compile-time int back out of a DOption<key, DEnvVal<N>>.
 // The stand-in adapters use this to read their parameter from the environment
 // (option_set_find_t locates the option; env_int decodes its value).
 template<typename _Option>
@@ -116,17 +117,17 @@ struct env_int;
 template<auto        _Key,
          typename    _IntConst,
          typename... _Rest>
-struct env_int< ::djinterp::option<_Key, ::djinterp::field<_IntConst>, _Rest...> >
+struct env_int< ::djinterp::DOption<_Key, ::djinterp::field<_IntConst>, _Rest...> >
 {
     static constexpr int value = _IntConst::value;
 };
 
 // env
 //   type: the canonical environment - count=5, factor=10, threshold=3.
-using env = ::djinterp::option_set<
-    ::djinterp::option<cfg::count,     DEnvVal<5>>,
-    ::djinterp::option<cfg::factor,    DEnvVal<10>>,
-    ::djinterp::option<cfg::threshold, DEnvVal<3>> >;
+using env = ::djinterp::DOptionSet<
+    ::djinterp::DOption<cfg::count,     DEnvVal<5>>,
+    ::djinterp::DOption<cfg::factor,    DEnvVal<10>>,
+    ::djinterp::DOption<cfg::threshold, DEnvVal<3>> >;
 
 // ---- stand-in pipeline stages (built against the real contracts) ---------
 
@@ -269,16 +270,20 @@ struct DUnconfiguredTag {};   // no adapter
 //   Each returns the section's DBlockSpec; the runner assembles them into a
 // single DModuleSpec.  Names mirror the header's own section grouping.
 
-// I.        configures / is_configurable_stage   (optionator_tests_configures.cpp)
+// I.        configures / is_configurable_stage
+// (optionator_tests_configures.cpp)
 ::djinterp::test::DBlockSpec optionator_configures_block();
 
-// II + III. descriptors + factories              (optionator_tests_descriptors.cpp)
+// II + III. descriptors + factories
+// (optionator_tests_descriptors.cpp)
 ::djinterp::test::DBlockSpec optionator_descriptors_block();
 
-// IV.       pipeline internals                   (optionator_tests_internals.cpp)
+// IV.       pipeline internals
+// (optionator_tests_internals.cpp)
 ::djinterp::test::DBlockSpec optionator_internals_block();
 
-// V + VI.   assembly + operator| execution       (optionator_tests_pipeline.cpp)
+// V + VI.   assembly + operator| execution
+// (optionator_tests_pipeline.cpp)
 ::djinterp::test::DBlockSpec optionator_pipeline_block();
 
 // VII.      traits & concepts                    (optionator_tests_traits.cpp)

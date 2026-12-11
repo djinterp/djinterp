@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/cpp/option/option_set_compare_tests_congruity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // std
@@ -38,13 +38,13 @@ NS_TESTING
 bool congruity_key()
 {
     constexpr bool ok =
-        option_set_key_congruent_v<option_set<option<cmp_key::a>, option<cmp_key::b>>,
-                                   option_set<option<cmp_key::b>, option<cmp_key::a>>>  &&
-        !option_set_key_congruent_v<option_set<option<cmp_key::a>, option<cmp_key::b>>,
-                                    option_set<option<cmp_key::a>, option<cmp_key::c>>> &&
-        option_set_key_congruent_v<option_set<DCmpExpanderAb>,
-                                   option_set<option<cmp_key::a>, option<cmp_key::b>>>  &&
-        option_set_key_congruent_v<option_set<>, option_set<>>;
+        option_set_key_congruent_v<DOptionSet<DOption<cmp_key::a>, DOption<cmp_key::b>>,
+                                   DOptionSet<DOption<cmp_key::b>, DOption<cmp_key::a>>>  &&
+        !option_set_key_congruent_v<DOptionSet<DOption<cmp_key::a>, DOption<cmp_key::b>>,
+                                    DOptionSet<DOption<cmp_key::a>, DOption<cmp_key::c>>> &&
+        option_set_key_congruent_v<DOptionSet<DCmpExpanderAb>,
+                                   DOptionSet<DOption<cmp_key::a>, DOption<cmp_key::b>>>  &&
+        option_set_key_congruent_v<DOptionSet<>, DOptionSet<>>;
 
     static_assert(ok, "option_set_key_congruent: same key set (reorder / expander congruent; empty congruent)");
     return ok;
@@ -58,14 +58,14 @@ bool congruity_key()
 bool congruity_type()
 {
     constexpr bool ok =
-        option_set_type_congruent_v<option_set<option<cmp_key::a>, option<cmp_key::b>>,
-                                    option_set<option<cmp_key::b>, option<cmp_key::a>>>       &&
-        !option_set_type_congruent_v<option_set<option<cmp_key::a>, option<cmp_key::b>>,
-                                     option_set<option<cmp_key::a, int>, option<cmp_key::b>>> &&
-        option_set_type_congruent_v<option_set<option<cmp_key::a, int>>,
-                                    option_set<option<cmp_key::a, int>>>                      &&
-        !option_set_type_congruent_v<option_set<option<cmp_key::a>>,
-                                     option_set<option<cmp_key::b>>>;
+        option_set_type_congruent_v<DOptionSet<DOption<cmp_key::a>, DOption<cmp_key::b>>,
+                                    DOptionSet<DOption<cmp_key::b>, DOption<cmp_key::a>>>       &&
+        !option_set_type_congruent_v<DOptionSet<DOption<cmp_key::a>, DOption<cmp_key::b>>,
+                                     DOptionSet<DOption<cmp_key::a, int>, DOption<cmp_key::b>>> &&
+        option_set_type_congruent_v<DOptionSet<DOption<cmp_key::a, int>>,
+                                    DOptionSet<DOption<cmp_key::a, int>>>                      &&
+        !option_set_type_congruent_v<DOptionSet<DOption<cmp_key::a>>,
+                                     DOptionSet<DOption<cmp_key::b>>>;
 
     static_assert(ok, "option_set_type_congruent: identical option type at each key");
     return ok;
@@ -76,8 +76,8 @@ bool congruity_type()
 // option type at that key is key-congruent yet NOT type-congruent.
 bool congruity_type_stronger_than_key()
 {
-    using unary = option_set<option<cmp_key::a>>;
-    using typed = option_set<option<cmp_key::a, int>>;
+    using unary = DOptionSet<DOption<cmp_key::a>>;
+    using typed = DOptionSet<DOption<cmp_key::a, int>>;
 
     constexpr bool ok =
         option_set_key_congruent_v<unary, typed>                               &&

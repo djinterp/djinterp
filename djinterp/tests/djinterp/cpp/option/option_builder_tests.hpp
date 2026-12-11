@@ -4,7 +4,7 @@
 *   Declarations, fixtures, and section block-providers for the
 * option_builder.hpp unit suite.
 *
-*   option_builder.hpp is the flat-schema-to-option_set pipeline, entirely
+*   option_builder.hpp is the flat-schema-to-DOptionSet pipeline, entirely
 * type-level and available at the framework's base standard (std::void_t,
 * std::tuple; no concepts, no value face), so the suite is UNCONDITIONAL - every
 * test compiles and runs at both C++17 and C++20 with no gating.
@@ -42,7 +42,7 @@
 * path:      /tests/djinterp/cpp/option/option_builder_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -85,7 +85,7 @@ NS_TESTING
 // (they carry no ::value and no meaning to the pipeline).  DObPass is a
 // passthrough: it inherits DPassthroughMarker (so the partition engine skips it
 // at chunk boundaries) AND defines expanded_t == tuple<> (so the final
-// option_set flattens it away, per option_builder's contract).  DObNotKey has
+// DOptionSet flattens it away, per option_builder's contract).  DObNotKey has
 // no ::value and drives the has_value_member false case.
 
 template<auto _V>
@@ -104,7 +104,7 @@ template<int _N>
 struct DObDesc           // opaque distinguishing slot
 {};
 
-struct DObPass           // passthrough: skipped by the engine, flattened by option_set
+struct DObPass           // passthrough: skipped by the engine, flattened by DOptionSet
     : DPassthroughMarker
 {
     using expanded_t = std::tuple<>;

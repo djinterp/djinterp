@@ -4,12 +4,12 @@
 *   Section I of the option_compose.hpp suite: defopt.
 *
 *     defopt<_Key, _Args...>   - an intention-revealing alias for
-*                                option<_Key, _Args...>; the "surface" being
+*                                DOption<_Key, _Args...>; the "surface" being
 *                                described.  Carries no semantics of its own -
 *                                it must be exactly the option type.
 *
 *   There is nothing to compute here beyond alias identity, so the tests pin
-* defopt against the corresponding option<> for a unary key, a key with one
+* defopt against the corresponding DOption<> for a unary key, a key with one
 * opaque arg, and a key with several - confirming the args are carried through
 * verbatim and in order.
 *
@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/cpp/option/option_compose_tests_defopt.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // std
@@ -37,19 +37,19 @@ NS_TESTING
 //   a key-only surface is exactly the unary option.
 bool defopt_unary()
 {
-    constexpr bool ok = std::is_same<DDefopt<oc_key::a>, option<oc_key::a>>::value;
+    constexpr bool ok = std::is_same<DDefopt<oc_key::a>, DOption<oc_key::a>>::value;
 
     static_assert(ok, "defopt<K> == option<K>");
     return ok;
 }
 
 // defopt_with_args
-//   a surface with one opaque arg is exactly option<K, arg>.
+//   a surface with one opaque arg is exactly DOption<K, arg>.
 bool defopt_with_args()
 {
     constexpr bool ok =
         std::is_same<DDefopt<oc_key::a, DOcVal<5>>,
-                     option<oc_key::a, DOcVal<5>>>::value;
+                     DOption<oc_key::a, DOcVal<5>>>::value;
 
     static_assert(ok, "defopt<K, A> == option<K, A>");
     return ok;
@@ -61,7 +61,7 @@ bool defopt_multi_arg()
 {
     constexpr bool ok =
         std::is_same<DDefopt<oc_key::a, DOcVal<5>, DOcVal<6>>,
-                     option<oc_key::a, DOcVal<5>, DOcVal<6>>>::value;
+                     DOption<oc_key::a, DOcVal<5>, DOcVal<6>>>::value;
 
     static_assert(ok, "defopt<K, A, B> == option<K, A, B> (args verbatim, in order)");
     return ok;

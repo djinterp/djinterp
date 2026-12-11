@@ -4,11 +4,11 @@
 *   The option-aware override engine, and the option-specific policies
 * built on the abstract override foundation. The engine,
 * option_set_override, walks two flat option tuples, A the base and B the
-* delta, and emits a new option_set under a policy the caller names: for
+* delta, and emits a new DOptionSet under a policy the caller names: for
 * each option in A, policy::on_both<A_opt, B_opt> where its key is in B,
 * else policy::on_base_only<A_opt>; then for each option in B whose key is
 * not in A, policy::on_delta_only<B_opt>. A policy may return `dropped` to
-* filter a position out; otherwise it returns an option<>-shaped type,
+* filter a position out; otherwise it returns a DOption<>-shaped type,
 * appended to the accumulator.
 *
 *   on_delta_only is reached through a lazy SFINAE wrapper, instantiated
@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/cpp/option/option_override.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.25
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -110,8 +110,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "../djinterp.hpp"       // framework root
 #include "../meta/override.hpp"  // the override paradigm
-#include "./option.hpp"          // option<>, is_option_v
-#include "./option_set.hpp"      // option_set<>, its queries
+#include "./option.hpp"          // DOption<>, is_option_v
+#include "./option_set.hpp"      // DOptionSet<>, its queries
 
 
 NS_DJINTERP
@@ -141,7 +141,7 @@ NS_INTERNAL
     template<auto        Key,
              typename    First,
              typename... Rest>
-    struct option_args_as_tuple<option<Key, First, Rest...>>
+    struct option_args_as_tuple<DOption<Key, First, Rest...>>
     {
         using type = std::tuple<First, Rest...>;
     };
@@ -155,7 +155,7 @@ NS_INTERNAL
 
     // 1.1.3
     // rebuild_option_from_tuple
-    //   trait: rebuilds option<Key, args...> from a std::tuple
+    //   trait: rebuilds DOption<Key, args...> from a std::tuple
     // of arg types.  Inverse of option_args_as_tuple for a known key.
     template<auto     Key,
              typename Tup>
@@ -163,21 +163,21 @@ NS_INTERNAL
 
     // 1.1.4
     // rebuild_option_from_tuple<...>
-    //   trait: no args: the unary option<Key>.
+    //   trait: no args: the unary DOption<Key>.
     template<auto Key>
     struct rebuild_option_from_tuple<Key, std::tuple<>>
     {
-        using type = option<Key>;
+        using type = DOption<Key>;
     };
 
     // 1.1.5
     // rebuild_option_from_tuple<...>
-    //   trait: args: option<Key, Args...>.
+    //   trait: args: DOption<Key, Args...>.
     template<auto        Key,
              typename... Args>
     struct rebuild_option_from_tuple<Key, std::tuple<Args...>>
     {
-        using type = option<Key, Args...>;
+        using type = DOption<Key, Args...>;
     };
 
     // 1.1.6
@@ -236,7 +236,7 @@ NS_INTERNAL
 
     // 1.1.7
     // option_swap_arg
-    //   trait: produce a new option<Key, ...> with the same args as
+    //   trait: produce a new DOption<Key, ...> with the same args as
     // Opt except that any arg matching Predicate is replaced by
     // NewArg.  If no arg matched, NewArg is appended.
     template<typename                  Opt,
@@ -252,7 +252,7 @@ NS_INTERNAL
              typename...               Args,
              template<typename> typename  Predicate,
              typename                  NewArg>
-    struct option_swap_arg<option<Key, Args...>, Predicate, NewArg>
+    struct option_swap_arg<DOption<Key, Args...>, Predicate, NewArg>
     {
     private:
         using new_args_tuple = typename replace_or_append_arg<
@@ -271,9 +271,9 @@ NS_INTERNAL
     template<auto                      Key,
              template<typename> typename  Predicate,
              typename                  NewArg>
-    struct option_swap_arg<option<Key>, Predicate, NewArg>
+    struct option_swap_arg<DOption<Key>, Predicate, NewArg>
     {
-        using type = option<Key, NewArg>;
+        using type = DOption<Key, NewArg>;
     };
 
 NS_END  // internal
@@ -326,9 +326,9 @@ struct merge_args_union
 template<auto        Key,
          typename... BaseArgs,
          typename... DeltaArgs>
-struct merge_args_union<option<Key, BaseArgs...>, option<Key, DeltaArgs...>>
+struct merge_args_union<DOption<Key, BaseArgs...>, DOption<Key, DeltaArgs...>>
 {
-    using type = option<Key, DeltaArgs..., BaseArgs...>;
+    using type = DOption<Key, DeltaArgs..., BaseArgs...>;
 };
 
 // 2.1.3
@@ -336,9 +336,9 @@ struct merge_args_union<option<Key, BaseArgs...>, option<Key, DeltaArgs...>>
 //   trait: only the delta with args: the delta's.
 template<auto        Key,
          typename... DeltaArgs>
-struct merge_args_union<option<Key>, option<Key, DeltaArgs...>>
+struct merge_args_union<DOption<Key>, DOption<Key, DeltaArgs...>>
 {
-    using type = option<Key, DeltaArgs...>;
+    using type = DOption<Key, DeltaArgs...>;
 };
 
 // 2.1.4
@@ -346,18 +346,18 @@ struct merge_args_union<option<Key>, option<Key, DeltaArgs...>>
 //   trait: only the base with args: the base's.
 template<auto        Key,
          typename... BaseArgs>
-struct merge_args_union<option<Key, BaseArgs...>, option<Key>>
+struct merge_args_union<DOption<Key, BaseArgs...>, DOption<Key>>
 {
-    using type = option<Key, BaseArgs...>;
+    using type = DOption<Key, BaseArgs...>;
 };
 
 // 2.1.5
 // merge_args_union<...>
 //   trait: neither with args: the unary option.
 template<auto Key>
-struct merge_args_union<option<Key>, option<Key>>
+struct merge_args_union<DOption<Key>, DOption<Key>>
 {
-    using type = option<Key>;
+    using type = DOption<Key>;
 };
 
 
@@ -542,7 +542,7 @@ NS_INTERNAL
 
     // 4.1.7
     // tuple_to_option_set
-    //   trait: lift a std::tuple<options...> back into option_set<...>.
+    //   trait: lift a std::tuple<options...> back into DOptionSet<...>.
     template<typename Tup>
     struct tuple_to_option_set;
 
@@ -552,17 +552,17 @@ NS_INTERNAL
     template<typename... Opts>
     struct tuple_to_option_set<std::tuple<Opts...>>
     {
-        using type = option_set<Opts...>;
+        using type = DOptionSet<Opts...>;
     };
 
 NS_END  // internal
 
 // 4.1.9
 // option_set_override
-//   trait: yields option_set<...> = A overridden by B under Policy.
+//   trait: yields DOptionSet<...> = A overridden by B under Policy.
 //   The result preserves A's ordering for keys present in A, with
 // B-only extensions (if the policy allows them) appended in B's
-// order.  Duplicate keys are caught by option_set's own checks at
+// order.  Duplicate keys are caught by DOptionSet's own checks at
 // final instantiation - so a policy that produces a colliding key
 // is a hard error at the right moment.
 template<typename                        A,
@@ -576,8 +576,8 @@ struct option_set_override;
 template<typename...                     AOpts,
          typename...                     BOpts,
          D_CONCEPT_PARAM(OverridePolicy) Policy>
-struct option_set_override<option_set<AOpts...>,
-                           option_set<BOpts...>,
+struct option_set_override<DOptionSet<AOpts...>,
+                           DOptionSet<BOpts...>,
                            Policy>
 {
     //   THE CONTRACT, restored below C++20. D_CONCEPT_PARAM elides the
@@ -592,8 +592,8 @@ struct option_set_override<option_set<AOpts...>,
         "core/meta/override.hpp.");
 
 private:
-    using a_flat = typename option_set<AOpts...>::flat_options_t;
-    using b_flat = typename option_set<BOpts...>::flat_options_t;
+    using a_flat = typename DOptionSet<AOpts...>::flat_options_t;
+    using b_flat = typename DOptionSet<BOpts...>::flat_options_t;
 
     // unpack_a<...>
     //   trait: the base's flat options unpacked into the walk.
@@ -606,7 +606,7 @@ private:
     struct unpack_a<std::tuple<O...>>
     {
         using type = typename internal::override_walk_a<
-            Policy, option_set<BOpts...>, std::tuple<>, O...>::type;
+            Policy, DOptionSet<BOpts...>, std::tuple<>, O...>::type;
     };
 
     using after_a = typename unpack_a<a_flat>::type;
@@ -622,7 +622,7 @@ private:
     struct unpack_b<std::tuple<O...>>
     {
         using type = typename internal::override_walk_b_extras<
-            Policy, option_set<AOpts...>, after_a, O...>::type;
+            Policy, DOptionSet<AOpts...>, after_a, O...>::type;
     };
 
     using merged_tuple = typename unpack_b<b_flat>::type;

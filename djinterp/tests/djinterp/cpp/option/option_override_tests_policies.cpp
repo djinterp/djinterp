@@ -24,7 +24,7 @@
 * template (so DArgUnionDelta satisfies the container-agnostic OverridePolicy
 * concept, whose probe forms on_both<int,int> == merge_args_union<int,int>);
 * the corrected option_override.hpp provides that primary.  If a build uses a
-* merge_args_union with only the option<> partial specializations (the original
+* merge_args_union with only the DOption<> partial specializations (the original
 * forward-declared-only primary), DArgUnionDelta will not satisfy
 * OverridePolicy and only the hook-level test below is applicable - drop
 * policy_arg_union_delta_engine in that case.  The hook-level test pins the
@@ -34,7 +34,7 @@
 * path:      /tests/djinterp/cpp/option/option_override_tests_policies.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // std
@@ -51,10 +51,10 @@ NS_TESTING
 
 namespace  // the shared base/delta scenario, local to this TU
 {
-    using DScenarioBase  = option_set<option<ov_key::a, DOvP>,
-                                       option<ov_key::b, DOvQ>>;
-    using DScenarioDelta = option_set<option<ov_key::b, DOvR>,
-                                       option<ov_key::c, DOvS>>;
+    using DScenarioBase  = DOptionSet<DOption<ov_key::a, DOvP>,
+                                       DOption<ov_key::b, DOvQ>>;
+    using DScenarioDelta = DOptionSet<DOption<ov_key::b, DOvR>,
+                                       DOption<ov_key::c, DOvS>>;
 }
 
 // policy_override_replace
@@ -64,9 +64,9 @@ bool policy_override_replace()
     constexpr bool ok =
         std::is_same<
             option_set_override_t<DScenarioBase, DScenarioDelta, DOverrideReplace>,
-            option_set<option<ov_key::a, DOvP>,
-                       option<ov_key::b, DOvR>,
-                       option<ov_key::c, DOvS>>>::value;
+            DOptionSet<DOption<ov_key::a, DOvP>,
+                       DOption<ov_key::b, DOvR>,
+                       DOption<ov_key::c, DOvS>>>::value;
 
     static_assert(ok, "override_replace: keep a, replace b with delta, add c");
     return ok;
@@ -79,8 +79,8 @@ bool policy_override_keep()
     constexpr bool ok =
         std::is_same<
             option_set_override_t<DScenarioBase, DScenarioDelta, DOverrideKeep>,
-            option_set<option<ov_key::a, DOvP>,
-                       option<ov_key::b, DOvQ>>>::value;
+            DOptionSet<DOption<ov_key::a, DOvP>,
+                       DOption<ov_key::b, DOvQ>>>::value;
 
     static_assert(ok, "override_keep: base wins on b, delta-only c dropped");
     return ok;
@@ -94,8 +94,8 @@ bool policy_override_subset()
     constexpr bool ok =
         std::is_same<
             option_set_override_t<DScenarioBase, DScenarioDelta, DOverrideSubset>,
-            option_set<option<ov_key::a, DOvP>,
-                       option<ov_key::b, DOvR>>>::value;
+            DOptionSet<DOption<ov_key::a, DOvP>,
+                       DOption<ov_key::b, DOvR>>>::value;
 
     static_assert(ok, "override_subset: delta wins on b, delta-only c dropped");
     return ok;
@@ -109,8 +109,8 @@ bool policy_override_filter()
     constexpr bool ok =
         std::is_same<
             option_set_override_t<DScenarioBase, DScenarioDelta, DOverrideFilter>,
-            option_set<option<ov_key::b, DOvR>,
-                       option<ov_key::c, DOvS>>>::value;
+            DOptionSet<DOption<ov_key::b, DOvR>,
+                       DOption<ov_key::c, DOvS>>>::value;
 
     static_assert(ok, "override_filter: keep only delta's keys (b then c)");
     return ok;
@@ -122,13 +122,13 @@ bool policy_override_filter()
 // introduced a new key would be a hard compile error by design.)
 bool policy_override_strict_accepts_subset()
 {
-    using subset_delta = option_set<option<ov_key::b, DOvR>>;  // subset of base's keys
+    using subset_delta = DOptionSet<DOption<ov_key::b, DOvR>>;  // subset of base's keys
 
     constexpr bool ok =
         std::is_same<
             option_set_override_t<DScenarioBase, subset_delta, DOverrideStrict>,
-            option_set<option<ov_key::a, DOvP>,
-                       option<ov_key::b, DOvR>>>::value;
+            DOptionSet<DOption<ov_key::a, DOvP>,
+                       DOption<ov_key::b, DOvR>>>::value;
 
     static_assert(ok, "override_strict: subset delta accepted; b replaced, a kept");
     return ok;
@@ -142,29 +142,29 @@ bool policy_override_strict_accepts_subset()
 bool policy_arg_union_delta_hooks()
 {
     constexpr bool ok =
-        // on_both: option<K,base...> + option<K,delta...> -> option<K,delta...,base...>
+        // on_both: DOption<K,base...> + DOption<K,delta...> -> DOption<K,delta...,base...>
         std::is_same<
             typename DArgUnionDelta::template on_both<
-                option<ov_key::b, DOvQ>, option<ov_key::b, DOvR>>,
-            option<ov_key::b, DOvR, DOvQ>>::value                               &&
+                DOption<ov_key::b, DOvQ>, DOption<ov_key::b, DOvR>>,
+            DOption<ov_key::b, DOvR, DOvQ>>::value                               &&
         // on_base_only: inherited DKeepDelta -> the base option unchanged
         std::is_same<
-            typename DArgUnionDelta::template on_base_only<option<ov_key::a, DOvP>>,
-            option<ov_key::a, DOvP>>::value                                      &&
+            typename DArgUnionDelta::template on_base_only<DOption<ov_key::a, DOvP>>,
+            DOption<ov_key::a, DOvP>>::value                                      &&
         // on_delta_only: inherited DKeepDelta -> the delta option unchanged
         std::is_same<
-            typename DArgUnionDelta::template on_delta_only<option<ov_key::c, DOvS>>,
-            option<ov_key::c, DOvS>>::value                                      &&
+            typename DArgUnionDelta::template on_delta_only<DOption<ov_key::c, DOvS>>,
+            DOption<ov_key::c, DOvS>>::value                                      &&
         // unary base: merge yields the delta args
         std::is_same<
             typename DArgUnionDelta::template on_both<
-                option<ov_key::b>, option<ov_key::b, DOvR>>,
-            option<ov_key::b, DOvR>>::value                                      &&
+                DOption<ov_key::b>, DOption<ov_key::b, DOvR>>,
+            DOption<ov_key::b, DOvR>>::value                                      &&
         // unary delta: merge yields the base args
         std::is_same<
             typename DArgUnionDelta::template on_both<
-                option<ov_key::b, DOvQ>, option<ov_key::b>>,
-            option<ov_key::b, DOvQ>>::value;
+                DOption<ov_key::b, DOvQ>, DOption<ov_key::b>>,
+            DOption<ov_key::b, DOvQ>>::value;
 
     static_assert(ok, "arg_union_delta hooks: on_both merges (delta-first); base/delta hooks identity");
     return ok;
@@ -175,16 +175,16 @@ bool policy_arg_union_delta_hooks()
 // corrected merge_args_union primary; see the file header).  On the shared
 // scenario: base-only a is kept as-is (its args are NOT merged against a
 // missing delta - the engine's lazy branch guards that); shared b MERGES args
-// delta-first then base (option<b, DOvR, DOvQ>); delta-only c is kept.
+// delta-first then base (DOption<b, DOvR, DOvQ>); delta-only c is kept.
 bool policy_arg_union_delta_engine()
 {
     constexpr bool ok =
         OverridePolicy<DArgUnionDelta>                                         &&
         std::is_same<
             option_set_override_t<DScenarioBase, DScenarioDelta, DArgUnionDelta>,
-            option_set<option<ov_key::a, DOvP>,
-                       option<ov_key::b, DOvR, DOvQ>,
-                       option<ov_key::c, DOvS>>>::value;
+            DOptionSet<DOption<ov_key::a, DOvP>,
+                       DOption<ov_key::b, DOvR, DOvQ>,
+                       DOption<ov_key::c, DOvS>>>::value;
 
     static_assert(ok, "arg_union_delta via engine: keep a, merge b (delta-first), add c");
     return ok;

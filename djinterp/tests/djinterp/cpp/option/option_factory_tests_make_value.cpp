@@ -2,7 +2,7 @@
 * djinterp [cpp][option]                     option_factory_tests_make_value.cpp
 *
 *   Section III - make_option(), the runtime option factory.  It returns a
-* value-initialized option<_Key, _Args...>, so the tests pin down its return
+* value-initialized DOption<_Key, _Args...>, so the tests pin down its return
 * type (via decltype, and cross-checked against make_option_t), its noexcept
 * guarantee, its advertised constexpr usability, and a genuine runtime
 * construct-and-read - across arities, key types, and arg order.
@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/option/option_factory_tests_make_value.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // djinterp
@@ -36,7 +36,7 @@ NS_TESTING
         {
             constexpr bool ok = same_v<
                 decltype(::djinterp::make_option<DFkey::alpha>()),
-                ::djinterp::option<DFkey::alpha> >;
+                ::djinterp::DOption<DFkey::alpha> >;
             static_assert(ok, "decltype == option<k>");
             return ok;
         } });
@@ -48,7 +48,7 @@ NS_TESTING
         {
             constexpr bool ok = same_v<
                 decltype(::djinterp::make_option<DFkey::alpha, DArgA, DArgB>()),
-                ::djinterp::option<DFkey::alpha, DArgA, DArgB> >;
+                ::djinterp::DOption<DFkey::alpha, DArgA, DArgB> >;
             static_assert(ok, "decltype == option<k,a,b>");
             return ok;
         } });
@@ -72,7 +72,7 @@ NS_TESTING
         {
             constexpr bool ok = !same_v<
                 decltype(::djinterp::make_option<DFkey::alpha, DArgA, DArgB>()),
-                ::djinterp::option<DFkey::alpha, DArgB, DArgA> >;
+                ::djinterp::DOption<DFkey::alpha, DArgB, DArgA> >;
             static_assert(ok, "returned <...,a,b> != option<...,b,a>");
             return ok;
         } });
@@ -84,10 +84,10 @@ NS_TESTING
         {
             constexpr bool int_ok = same_v<
                 decltype(::djinterp::make_option<42>()),
-                ::djinterp::option<42> >;
+                ::djinterp::DOption<42> >;
             constexpr bool char_ok = same_v<
                 decltype(::djinterp::make_option<'c', DArgA>()),
-                ::djinterp::option<'c', DArgA> >;
+                ::djinterp::DOption<'c', DArgA> >;
             static_assert(int_ok && char_ok, "non-enum key return types");
             return (int_ok && char_ok);
         } });
@@ -104,7 +104,7 @@ NS_TESTING
             return ok;
         } });
 
-    // ---- return-type surface reaches through to option<> -----------------
+    // ---- return-type surface reaches through to DOption<> -----------------
 
     block.tests.push_back({
         "make_value_return_key_surface",
@@ -140,7 +140,7 @@ NS_TESTING
             constexpr bool ok =
                 ( opt.key == DFkey::gamma ) &&
                 same_v< std::remove_const_t<decltype(opt)>,
-                        ::djinterp::option<DFkey::gamma, DArgA> >;
+                        ::djinterp::DOption<DFkey::gamma, DArgA> >;
             static_assert(ok, "constexpr auto opt = make_option<...>()");
             return ok;
         } });

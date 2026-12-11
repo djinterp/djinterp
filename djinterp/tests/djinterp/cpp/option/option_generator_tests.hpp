@@ -12,7 +12,7 @@
 *                           none of which is `setting`, keeping keys and values
 *                           type-distinguishable as the header requires.
 *     - same / same_v       order-sensitive type identity, for asserting exact
-*                           spec tuples, emitted option_set<...> types, and slot
+*                           spec tuples, emitted DOptionSet<...> types, and slot
 *                           value tuples.
 *
 *   Everything in option_generator.hpp lives behind D_ENV_LANG_IS_CPP20_OR_HIGHER
@@ -29,7 +29,7 @@
 * path:      /tests/djinterp/cpp/option/option_generator_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 #ifndef DJINTERP_OPTION_GENERATOR_TESTS_
@@ -76,7 +76,7 @@ enum class setting
 
 // same
 //   trait: ORDER-SENSITIVE type identity.  Parse results are exact
-// std::tuple<spec...> types and emitted sets are exact option_set<...> types,
+// std::tuple<spec...> types and emitted sets are exact DOptionSet<...> types,
 // both order- and count-sensitive, so the assertions check identity.
 template<typename _Lhs,
          typename _Rhs>

@@ -7,7 +7,7 @@
 *                                    ::value member (validates a chunk's first
 *                                    slot is a key carrier).
 *     option_partition_wrap<_Key, _Rest...>
-*                                  - rebuilds a chunk as option<_Key::value,
+*                                  - rebuilds a chunk as DOption<_Key::value,
 *                                    _Rest...>: the first slot's ::value becomes
 *                                    the key NTTP, the rest are stored verbatim
 *                                    as opaque option args.
@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/cpp/option/option_builder_tests_wrap.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // std
@@ -65,7 +65,7 @@ bool wrap_key_and_args()
 {
     constexpr bool ok =
         std::is_same<option_partition_wrap<ob_key<ob_enum::a>, DObSlot<5>, DObDesc<1>>,
-                     option<ob_enum::a, DObSlot<5>, DObDesc<1>>>::value;
+                     DOption<ob_enum::a, DObSlot<5>, DObDesc<1>>>::value;
 
     static_assert(ok, "option_partition_wrap: option<first::value, rest...> (rest kept verbatim)");
     return ok;
@@ -77,7 +77,7 @@ bool wrap_key_only()
 {
     constexpr bool ok =
         std::is_same<option_partition_wrap<ob_key<ob_enum::b>>,
-                     option<ob_enum::b>>::value;
+                     DOption<ob_enum::b>>::value;
 
     static_assert(ok, "option_partition_wrap: a lone key carrier -> unary option");
     return ok;

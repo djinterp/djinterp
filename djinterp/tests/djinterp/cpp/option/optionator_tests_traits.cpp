@@ -4,16 +4,17 @@
 *   Section VII - the public identification surface.  is_optionator recognizes
 * an unsourced optionator<...> head; is_option_chain recognizes a sourced
 * pipeline; both strip cv / reference via clean_t in their _v forms.  On C++20
-* with concepts, Optionator / OptionChain / ConfigurableStage restate those
-* verdicts as concepts.  These tests cover the positive and negative cases and
-* the cv/ref stripping, with the concept checks nested behind the same double
-* gate the header uses.  C++17-gated overall (optionator self-suppresses below).
+* with concepts, optionator_type / option_chain_type / configurable_stage_type
+* restate those verdicts as concepts.  These tests cover the positive and
+* negative cases and the cv/ref stripping, with the concept checks nested behind
+* the same double gate the header uses.  C++17-gated overall (optionator
+* self-suppresses below).
 *
 *
 * path:      /tests/djinterp/cpp/option/optionator_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // djinterp
@@ -53,7 +54,7 @@ NS_TESTING
         {
             auto ch = ::djinterp::DOptionator<env>{} | stage<DSrcTag>();
             constexpr bool a = ::djinterp::is_optionator_v<int>;
-            constexpr bool b = ::djinterp::is_optionator_v<env>;   // an option_set
+            constexpr bool b = ::djinterp::is_optionator_v<env>;   // a DOptionSet
             bool           c = ::djinterp::is_optionator_v<decltype(ch)>;
             static_assert(!a && !b, "non-optionators rejected");
             return (!a && !b && !c);
@@ -126,8 +127,8 @@ NS_TESTING
         "Optionator is satisfied by a head and by nothing else",
         []() -> bool
         {
-            constexpr bool yes = ::djinterp::Optionator< ::djinterp::DOptionator<env> >;
-            constexpr bool no  = ::djinterp::Optionator< int >;
+            constexpr bool yes = ::djinterp::optionator_type< ::djinterp::DOptionator<env> >;
+            constexpr bool no  = ::djinterp::optionator_type< int >;
             static_assert(yes && !no, "Optionator concept");
             return (yes && !no);
         } });
@@ -138,8 +139,8 @@ NS_TESTING
         []() -> bool
         {
             auto ch = ::djinterp::DOptionator<env>{} | stage<DSrcTag>();
-            constexpr bool yes = ::djinterp::OptionChain< decltype(ch) >;
-            constexpr bool no  = ::djinterp::OptionChain< ::djinterp::DOptionator<env> >;
+            constexpr bool yes = ::djinterp::option_chain_type< decltype(ch) >;
+            constexpr bool no  = ::djinterp::option_chain_type< ::djinterp::DOptionator<env> >;
             static_assert(yes && !no, "OptionChain concept");
             (void)ch;
             return (yes && !no);
@@ -150,8 +151,8 @@ NS_TESTING
         "ConfigurableStage tracks adapter presence",
         []() -> bool
         {
-            constexpr bool yes = ::djinterp::ConfigurableStage< DSrcTag >;
-            constexpr bool no  = ::djinterp::ConfigurableStage< DUnconfiguredTag >;
+            constexpr bool yes = ::djinterp::configurable_stage_type< DSrcTag >;
+            constexpr bool no  = ::djinterp::configurable_stage_type< DUnconfiguredTag >;
             static_assert(yes && !no, "ConfigurableStage concept");
             return (yes && !no);
         } });

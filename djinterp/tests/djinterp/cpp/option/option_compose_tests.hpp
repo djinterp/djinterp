@@ -4,7 +4,7 @@
 *   Declarations, fixtures, and section block-providers for the
 * option_compose.hpp unit suite.
 *
-*   option_compose.hpp is the "declare + add" sugar over option_set and the
+*   option_compose.hpp is the "declare + add" sugar over DOptionSet and the
 * override engine.  It is C++20-ONLY: every fold routes through
 * option_set_override and its template parameters are constrained by the
 * OverridePolicy concept (meta/override.hpp), so the header does not compile
@@ -15,12 +15,12 @@
 * reports a clean 0/0 rather than failing to build.
 *
 *   Only Section I (defopt) is concept-free in principle - it is a bare alias
-* for option<> - but it lives in this header, which as a whole needs C++20, so
+* for DOption<> - but it lives in this header, which as a whole needs C++20, so
 * it is gated with the rest.
 *
 *   VERIFICATION MODEL:
 *   Every idiom yields a TYPE, so each facet is pinned with a `static_assert`
-* on a `constexpr bool` (an exact std::is_same on the produced option_set) that
+* on a `constexpr bool` (an exact std::is_same on the produced DOptionSet) that
 * is then returned for the runner to record.
 *
 *   LAYOUT:
@@ -38,7 +38,7 @@
 * path:      /tests/djinterp/cpp/option/option_compose_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*

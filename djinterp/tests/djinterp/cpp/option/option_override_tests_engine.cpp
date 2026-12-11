@@ -5,7 +5,7 @@
 * (and its internal tuple_to_option_set lift).
 *
 *   The engine walks two option_sets - A (base) and B (delta) - and produces a
-* new option_set:
+* new DOptionSet:
 *     - for each option in A: on_both<A_opt, B_opt> if its key is in B, else
 *       on_base_only<A_opt>;
 *     - for each option in B whose key is NOT in A: on_delta_only<B_opt>;
@@ -13,21 +13,21 @@
 * A's keys, then appends B-only keys in B's order.
 *
 *   This section fixes the POLICY at DOverrideReplace (DKeepDelta) and probes
-* the ENGINE's structural behavior: the tuple<->option_set lift, empty-operand
+* the ENGINE's structural behavior: the tuple<->DOptionSet lift, empty-operand
 * handling on both sides, disjoint-vs-overlapping ordering, whole-option
 * replacement on an overlap, and the _t / ::type equivalence.  Per-policy
 * decision tables live in section V.
 *
-*   Result verification is by exact type identity: option_set<Opts...> is a
+*   Result verification is by exact type identity: DOptionSet<Opts...> is a
 * class template whose identity is its ordered entry pack, and the engine
-* yields option_set<...> via tuple_to_option_set, so std::is_same against a
-* hand-written option_set<...> is a precise check of both contents and order.
+* yields DOptionSet<...> via tuple_to_option_set, so std::is_same against a
+* hand-written DOptionSet<...> is a precise check of both contents and order.
 *
 *
 * path:      /tests/djinterp/cpp/option/option_override_tests_engine.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // std
@@ -44,29 +44,29 @@ NS_TESTING
 
 // engine_tuple_to_option_set
 //   internal::tuple_to_option_set lifts a std::tuple<options...> back to
-// option_set<options...>, including the empty tuple -> option_set<>.
+// DOptionSet<options...>, including the empty tuple -> DOptionSet<>.
 bool engine_tuple_to_option_set()
 {
     constexpr bool ok =
         std::is_same<
             typename ::djinterp::internal::tuple_to_option_set<
-                std::tuple<option<ov_key::a>, option<ov_key::b, DOvP>>>::type,
-            option_set<option<ov_key::a>, option<ov_key::b, DOvP>>>::value       &&
+                std::tuple<DOption<ov_key::a>, DOption<ov_key::b, DOvP>>>::type,
+            DOptionSet<DOption<ov_key::a>, DOption<ov_key::b, DOvP>>>::value       &&
         std::is_same<
             typename ::djinterp::internal::tuple_to_option_set<std::tuple<>>::type,
-            option_set<>>::value;
+            DOptionSet<>>::value;
 
     static_assert(ok, "tuple_to_option_set: tuple<opts...> -> option_set<opts...> (incl. empty)");
     return ok;
 }
 
 // engine_result_is_option_set
-//   whatever the operands, the engine yields an option_set<...> specialization.
+//   whatever the operands, the engine yields a DOptionSet<...> specialization.
 bool engine_result_is_option_set()
 {
     using result = option_set_override_t<
-        option_set<option<ov_key::a, DOvP>>,
-        option_set<option<ov_key::a, DOvQ>>,
+        DOptionSet<DOption<ov_key::a, DOvP>>,
+        DOptionSet<DOption<ov_key::a, DOvQ>>,
         DOverrideReplace>;
 
     constexpr bool ok = is_option_set_v<result>;
@@ -82,11 +82,11 @@ bool engine_empty_base()
 {
     constexpr bool ok =
         std::is_same<
-            option_set_override_t<option_set<>,
-                                  option_set<option<ov_key::a, DOvP>,
-                                             option<ov_key::b, DOvQ>>,
+            option_set_override_t<DOptionSet<>,
+                                  DOptionSet<DOption<ov_key::a, DOvP>,
+                                             DOption<ov_key::b, DOvQ>>,
                                   DOverrideReplace>,
-            option_set<option<ov_key::a, DOvP>, option<ov_key::b, DOvQ>>>::value;
+            DOptionSet<DOption<ov_key::a, DOvP>, DOption<ov_key::b, DOvQ>>>::value;
 
     static_assert(ok, "empty base: all delta keys kept as B-only extensions (B order)");
     return ok;
@@ -99,11 +99,11 @@ bool engine_empty_delta()
 {
     constexpr bool ok =
         std::is_same<
-            option_set_override_t<option_set<option<ov_key::a>,
-                                             option<ov_key::b, DOvP>>,
-                                  option_set<>,
+            option_set_override_t<DOptionSet<DOption<ov_key::a>,
+                                             DOption<ov_key::b, DOvP>>,
+                                  DOptionSet<>,
                                   DOverrideReplace>,
-            option_set<option<ov_key::a>, option<ov_key::b, DOvP>>>::value;
+            DOptionSet<DOption<ov_key::a>, DOption<ov_key::b, DOvP>>>::value;
 
     static_assert(ok, "empty delta: base passes through unchanged (A order)");
     return ok;
@@ -115,8 +115,8 @@ bool engine_both_empty()
 {
     constexpr bool ok =
         std::is_same<
-            option_set_override_t<option_set<>, option_set<>, DOverrideReplace>,
-            option_set<>>::value;
+            option_set_override_t<DOptionSet<>, DOptionSet<>, DOverrideReplace>,
+            DOptionSet<>>::value;
 
     static_assert(ok, "empty base + empty delta -> option_set<>");
     return ok;
@@ -129,10 +129,10 @@ bool engine_disjoint_preserves_order()
 {
     constexpr bool ok =
         std::is_same<
-            option_set_override_t<option_set<option<ov_key::a, DOvP>>,
-                                  option_set<option<ov_key::c, DOvR>>,
+            option_set_override_t<DOptionSet<DOption<ov_key::a, DOvP>>,
+                                  DOptionSet<DOption<ov_key::c, DOvR>>,
                                   DOverrideReplace>,
-            option_set<option<ov_key::a, DOvP>, option<ov_key::c, DOvR>>>::value;
+            DOptionSet<DOption<ov_key::a, DOvP>, DOption<ov_key::c, DOvR>>>::value;
 
     static_assert(ok, "disjoint keys: [A base-only...] then [B delta-only...]");
     return ok;
@@ -145,10 +145,10 @@ bool engine_overlap_replaces_whole_option()
 {
     constexpr bool ok =
         std::is_same<
-            option_set_override_t<option_set<option<ov_key::b, DOvP, DOvQ>>,
-                                  option_set<option<ov_key::b, DOvR>>,
+            option_set_override_t<DOptionSet<DOption<ov_key::b, DOvP, DOvQ>>,
+                                  DOptionSet<DOption<ov_key::b, DOvR>>,
                                   DOverrideReplace>,
-            option_set<option<ov_key::b, DOvR>>>::value;
+            DOptionSet<DOption<ov_key::b, DOvR>>>::value;
 
     static_assert(ok, "overlap under keep_delta: whole delta option replaces base (args dropped)");
     return ok;
@@ -162,14 +162,14 @@ bool engine_overlap_preserves_base_order()
     constexpr bool ok =
         std::is_same<
             option_set_override_t<
-                option_set<option<ov_key::a, DOvP>,
-                           option<ov_key::b, DOvQ>,
-                           option<ov_key::c, DOvR>>,
-                option_set<option<ov_key::b, DOvS>>,
+                DOptionSet<DOption<ov_key::a, DOvP>,
+                           DOption<ov_key::b, DOvQ>,
+                           DOption<ov_key::c, DOvR>>,
+                DOptionSet<DOption<ov_key::b, DOvS>>,
                 DOverrideReplace>,
-            option_set<option<ov_key::a, DOvP>,
-                       option<ov_key::b, DOvS>,
-                       option<ov_key::c, DOvR>>>::value;
+            DOptionSet<DOption<ov_key::a, DOvP>,
+                       DOption<ov_key::b, DOvS>,
+                       DOption<ov_key::c, DOvR>>>::value;
 
     static_assert(ok, "overridden key keeps its base position; only its value changes");
     return ok;
@@ -179,8 +179,8 @@ bool engine_overlap_preserves_base_order()
 //   the _t alias is exactly option_set_override<...>::type.
 bool engine_t_alias_matches_struct()
 {
-    using a = option_set<option<ov_key::a, DOvP>, option<ov_key::b, DOvQ>>;
-    using b = option_set<option<ov_key::b, DOvR>, option<ov_key::c, DOvS>>;
+    using a = DOptionSet<DOption<ov_key::a, DOvP>, DOption<ov_key::b, DOvQ>>;
+    using b = DOptionSet<DOption<ov_key::b, DOvR>, DOption<ov_key::c, DOvS>>;
 
     constexpr bool ok =
         std::is_same<

@@ -1,11 +1,11 @@
 /*******************************************************************************
 * djinterp [cpp][option]                          optionator_tests_internals.cpp
 *
-*   Section IV - the pipeline's pure internals.  identity_xform is the seed
+*   Section IV - the pipeline's pure internals.  DIdentityXform is the seed
 * transform a fresh chain carries: it is a genuine transducer (so operator|
 * composition and the through() compose branch accept it) whose reducer is the
 * downstream reducer unchanged.  normalize_options canonicalizes optionator's
-* variadic argument into a single option_set: a lone option_set passes through
+* variadic argument into a single DOptionSet: a lone DOptionSet passes through
 * untouched, while a multi-surface pack is delegated to compose_options_t.
 * (drive_into_consumer - the loop that threads a producer through a transducer
 * into a consumer - is exercised end to end by the pipeline section.)  C++17-gated.
@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/option/optionator_tests_internals.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // djinterp
@@ -34,14 +34,14 @@ NS_TESTING
 
     namespace osi = ::djinterp::internal;
 
-    // ---- identity_xform ---------------------------------------------------
+    // ---- DIdentityXform ---------------------------------------------------
 
     block.tests.push_back({
         "identity_is_transducer",
         "the seed transform is a real transducer",
         []() -> bool
         {
-            constexpr bool ok = ::djinterp::is_transducer<osi::identity_xform>::value;
+            constexpr bool ok = ::djinterp::is_transducer<osi::DIdentityXform>::value;
             static_assert(ok, "identity_xform is a transducer");
             return ok;
         } });
@@ -54,7 +54,7 @@ NS_TESTING
             auto reducer = [](auto&, const auto&) {};
             // operator()(R down) const -> R : the reducer type is preserved
             constexpr bool ok = same_v<
-                decltype(osi::identity_xform{}(reducer)),
+                decltype(osi::DIdentityXform{}(reducer)),
                 decltype(reducer) >;
             static_assert(ok, "identity is type-preserving");
             (void)reducer;
@@ -79,8 +79,8 @@ NS_TESTING
         "the passthrough holds for any single option_set, not just env",
         []() -> bool
         {
-            using one = ::djinterp::option_set<
-                ::djinterp::option<cfg::count, DEnvVal<9>> >;
+            using one = ::djinterp::DOptionSet<
+                ::djinterp::DOption<cfg::count, DEnvVal<9>> >;
             constexpr bool ok = same_v<
                 typename osi::normalize_options<one>::type, one >;
             static_assert(ok, "generic single set passes through");
@@ -92,8 +92,8 @@ NS_TESTING
         "a multi-surface pack is composed, not passed through",
         []() -> bool
         {
-            using a = ::djinterp::option_set< ::djinterp::option<cfg::count,  DEnvVal<1>> >;
-            using b = ::djinterp::option_set< ::djinterp::option<cfg::factor, DEnvVal<2>> >;
+            using a = ::djinterp::DOptionSet< ::djinterp::DOption<cfg::count,  DEnvVal<1>> >;
+            using b = ::djinterp::DOptionSet< ::djinterp::DOption<cfg::factor, DEnvVal<2>> >;
             // two surfaces -> the primary template -> compose_options_t
             constexpr bool ok = same_v<
                 typename osi::normalize_options<a, b>::type,

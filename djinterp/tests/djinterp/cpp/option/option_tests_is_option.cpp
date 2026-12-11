@@ -4,23 +4,23 @@
 *   Section III of the option.hpp suite: the is_option detection trait.
 *
 *     is_option<_Type>     - std::false_type, except the partial
-*                            specialization is_option<option<_Key,_Args...>>
+*                            specialization is_option<DOption<_Key,_Args...>>
 *                            which is std::true_type.  Catches BOTH the unary
 *                            and the args form via one (possibly empty) pack.
 *     is_option_v<_Type>   - is_option<clean_t<_Type>>::value: the variable
 *                            template first STRIPS cv-qualifiers and references.
 *
 *   The load-bearing distinctions verified here:
-*     - the raw STRUCT does not clean (is_option<option<K>&>::value is false),
-*       while the _v shorthand does (is_option_v<option<K>&> is true);
+*     - the raw STRUCT does not clean (is_option<DOption<K>&>::value is false),
+*       while the _v shorthand does (is_option_v<DOption<K>&> is true);
 *     - detection is by TEMPLATE IDENTITY, so a type that duck-types the whole
-*       option<> surface is still rejected.
+*       DOption<> surface is still rejected.
 *
 *
 * path:      /tests/djinterp/cpp/option/option_tests_is_option.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // std
@@ -41,19 +41,19 @@ NS_TESTING
 bool isopt_true_forms()
 {
     constexpr bool ok =
-        is_option<option<opt_key::alpha>>::value                       &&
-        is_option<option<opt_key::alpha, DArgA>>::value                &&
-        is_option<option<opt_key::alpha, DArgA, DArgB, DArgC>>::value  &&
-        is_option_v<option<opt_key::alpha>>                            &&
-        is_option_v<option<opt_key::alpha, DArgA>>                     &&
-        is_option_v<option<42, int, char>>;
+        is_option<DOption<opt_key::alpha>>::value                       &&
+        is_option<DOption<opt_key::alpha, DArgA>>::value                &&
+        is_option<DOption<opt_key::alpha, DArgA, DArgB, DArgC>>::value  &&
+        is_option_v<DOption<opt_key::alpha>>                            &&
+        is_option_v<DOption<opt_key::alpha, DArgA>>                     &&
+        is_option_v<DOption<42, int, char>>;
 
     static_assert(ok, "is_option true for unary and all args forms");
     return ok;
 }
 
 // isopt_false_nonoptions
-//   is_option is false for types that are not option<> specializations,
+//   is_option is false for types that are not DOption<> specializations,
 // including the framework's own DArgNotFound sentinel and a bare std::tuple
 // (the args container, but not an option itself).
 bool isopt_false_nonoptions()
@@ -64,7 +64,7 @@ bool isopt_false_nonoptions()
         !is_option<opt_key>::value                      &&
         !is_option<std::tuple<int, char>>::value        &&
         !is_option<DArgNotFound>::value                &&
-        !is_option<option<opt_key::alpha>*>::value      &&   // pointer-to-option is not an option
+        !is_option<DOption<opt_key::alpha>*>::value      &&   // pointer-to-option is not an option
         !is_option_v<int>                               &&
         !is_option_v<void>                              &&
         !is_option_v<std::tuple<DArgA>>;
@@ -74,17 +74,17 @@ bool isopt_false_nonoptions()
 }
 
 // isopt_struct_does_not_clean
-//   the raw is_option<> STRUCT matches option<...> exactly and does NOT strip
+//   the raw is_option<> STRUCT matches DOption<...> exactly and does NOT strip
 // cv / references: a reference or const-qualified option is not the option
 // template itself, so the struct reports false.
 bool isopt_struct_does_not_clean()
 {
     constexpr bool ok =
-        !is_option<option<opt_key::alpha>&>::value               &&
-        !is_option<option<opt_key::alpha>&&>::value              &&
-        !is_option<const option<opt_key::alpha>>::value          &&
-        !is_option<const option<opt_key::alpha>&>::value         &&
-        !is_option<volatile option<opt_key::alpha>>::value;
+        !is_option<DOption<opt_key::alpha>&>::value               &&
+        !is_option<DOption<opt_key::alpha>&&>::value              &&
+        !is_option<const DOption<opt_key::alpha>>::value          &&
+        !is_option<const DOption<opt_key::alpha>&>::value         &&
+        !is_option<volatile DOption<opt_key::alpha>>::value;
 
     static_assert(ok, "is_option<> struct does not strip cv/ref");
     return ok;
@@ -96,13 +96,13 @@ bool isopt_struct_does_not_clean()
 bool isopt_v_cleans_cvref()
 {
     constexpr bool ok =
-        is_option_v<option<opt_key::alpha>&>                    &&
-        is_option_v<option<opt_key::alpha>&&>                   &&
-        is_option_v<const option<opt_key::alpha>>              &&
-        is_option_v<const option<opt_key::alpha>&>             &&
-        is_option_v<volatile option<opt_key::alpha>>           &&
-        is_option_v<const volatile option<opt_key::alpha>&>    &&
-        is_option_v<const option<opt_key::alpha, DArgA>&>      &&
+        is_option_v<DOption<opt_key::alpha>&>                    &&
+        is_option_v<DOption<opt_key::alpha>&&>                   &&
+        is_option_v<const DOption<opt_key::alpha>>              &&
+        is_option_v<const DOption<opt_key::alpha>&>             &&
+        is_option_v<volatile DOption<opt_key::alpha>>           &&
+        is_option_v<const volatile DOption<opt_key::alpha>&>    &&
+        is_option_v<const DOption<opt_key::alpha, DArgA>&>      &&
         !is_option_v<const int&>                               &&
         !is_option_v<volatile std::tuple<int>&>;
 
@@ -111,7 +111,7 @@ bool isopt_v_cleans_cvref()
 }
 
 // isopt_decoy_rejected
-//   a type that reproduces the ENTIRE option<> member surface (key_type,
+//   a type that reproduces the ENTIRE DOption<> member surface (key_type,
 // args_type, key, has_args, arg_count) is still rejected - detection is by
 // template identity, not structural shape.
 bool isopt_decoy_rejected()
@@ -132,9 +132,9 @@ bool isopt_decoy_rejected()
 bool isopt_trait_shape()
 {
     constexpr bool ok =
-        std::is_base_of<std::true_type,  is_option<option<opt_key::alpha>>>::value  &&
+        std::is_base_of<std::true_type,  is_option<DOption<opt_key::alpha>>>::value  &&
         std::is_base_of<std::false_type, is_option<int>>::value                     &&
-        std::is_same<is_option<option<opt_key::alpha>>::value_type, bool>::value    &&
+        std::is_same<is_option<DOption<opt_key::alpha>>::value_type, bool>::value    &&
         std::is_same<is_option<int>::value_type, bool>::value;
 
     static_assert(ok, "is_option is a bool integral_constant");

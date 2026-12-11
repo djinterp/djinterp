@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][option]                                      option_factory.hpp
 *
-*   Factories for assembling option<> values, at the type level
+*   Factories for assembling DOption<> values, at the type level
 * (make_option_t) and at the value level (make_option()), and key_carrier<>,
 * the least bridge that brings a non-type key into a typename pack - for
 * option_builder.hpp's partition wrapper, say.
@@ -12,7 +12,7 @@
 * only; key_carrier<auto> is the framework's bridge, and any type of the
 * same shape, a static constexpr ::value member, serves as well. Call sites
 * that make an option read like the rest of the framework where the built-in
-* option<> is the type. And a custom option type, any type meeting
+* DOption<> is the type. And a custom option type, any type meeting
 * option.hpp's contract, may follow the same naming - make_my_option_t,
 * make_my_option() - with no scaffolding per type: no central customization
 * point is needed, because no central caller needs polymorphism over option
@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/cpp/option/option_factory.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.27
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -66,7 +66,7 @@ TABLE OF CONTENTS
 
 // djinterp
 #include "../djinterp.hpp"  // framework root
-#include "./option.hpp"     // option<>
+#include "./option.hpp"     // DOption<>
 
 
 NS_DJINTERP
@@ -86,7 +86,7 @@ NS_DJINTERP
 //   This is the ONLY framework-provided helper that bridges
 // "key as NTTP" and "key as typename slot".  It is NOT an
 // option tag - it carries no relationship to the args that
-// follow the key in an option<>, and the framework never
+// follow the key in a DOption<>, and the framework never
 // inspects what an option carries beyond the key.  Any user-
 // defined type exposing the same `static constexpr ::value`
 // shape is interchangeable with key_carrier at every call site
@@ -112,15 +112,15 @@ struct key_carrier
 // 2.1.1
 // make_option_t
 //   type: compile-time option factory.  Yields
-// option<Key, Args...>.  Stylistic counterpart to the
+// DOption<Key, Args...>.  Stylistic counterpart to the
 // runtime factory below; the args are taken verbatim and
-// passed straight through to the option<> template.
+// passed straight through to the DOption<> template.
 //
 //   The framework imposes no shape on Args.  See option.hpp
-// for the option<> type itself.
+// for the DOption<> type itself.
 template<auto        Key,
          typename... Args>
-using make_option_t = option<Key, Args...>;
+using make_option_t = DOption<Key, Args...>;
 
 
 //==============================================================================
@@ -132,7 +132,7 @@ using make_option_t = option<Key, Args...>;
 // 3.1.1
 /**
  * @brief The runtime option factory: a value-initialized
- *        option<Key, Args...>. The built-in option<> is stateless, so this
+ *        DOption<Key, Args...>. The built-in DOption<> is stateless, so this
  *        is mostly a shorthand, and a naming convention's anchor: an option
  *        type that does carry state, a valued_option say, may ship its own
  *        make_X<...>(value) factory, and call sites read alike across option
@@ -144,10 +144,10 @@ using make_option_t = option<Key, Args...>;
 template<auto        Key,
          typename... Args>
 D_CONSTEXPR
-option<Key, Args...>
+DOption<Key, Args...>
 make_option() noexcept
 {
-    return option<Key, Args...>{};
+    return DOption<Key, Args...>{};
 }
 
 NS_END  // djinterp

@@ -3,11 +3,11 @@
 *
 *   The bridge between the option subframework and the functional dataflow
 * subframework: a pipeline configured by options and joined by operator|.
-* A DOptionator<...> carries an option_set as a compile-time environment;
+* A DOptionator<...> carries a DOptionSet as a compile-time environment;
 * the stages piped into it take their configuration from it and contribute
 * a source (a producer<>) or a transform (a transducer); a terminal drives
 * the assembled pipeline into a sink. It is the Reader idiom in djinterp's
-* vocabulary: the option_set is the environment, each stage a Reader action
+* vocabulary: the DOptionSet is the environment, each stage a Reader action
 * over it, and into() runs the Reader against the concrete options for a
 * driver from producer to consumer.
 *
@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/option/optionator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.18
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -83,7 +83,7 @@ TABLE OF CONTENTS
 4.  PIPELINE INTERNALS
     ------------------
     1.  Pipeline internals
-         1.  identity_xform
+         1.  DIdentityXform
          2.  drive_into_consumer
          3.  normalize_options
          4.  normalize_options<...>
@@ -129,14 +129,14 @@ TABLE OF CONTENTS
 // djinterp
 #include "../djinterp.hpp"               // framework root
 #include "../meta/type_utility.hpp"      // clean_t
-#include "./option_set.hpp"              // option_set<> + queries
+#include "./option_set.hpp"              // DOptionSet<> + queries
 #include "./option_compose.hpp"          // compose_options_t
 #include "../functional/producer.hpp"    // producer<>, is_producer
 #include "../functional/transducer.hpp"  // DTransducerBase, is_transducer,
                                          // DReducingState, transducer operator|
 
 
-//   optionator leans on the transducer layer (C++14+) and the option<>
+//   optionator leans on the transducer layer (C++14+) and the DOption<>
 // pack form (auto NTTP, C++17), so the bridge as a whole requires C++17.
 // Below that it is suppressed; the options and functional subframeworks
 // remain independently usable.
@@ -163,7 +163,7 @@ NS_DJINTERP
 //       template<typename Options, typename... Args>
 //       static D_CONSTEXPR auto apply(Args&&... _args);
 //
-// reading whatever it needs from the carried option_set Options at COMPILE
+// reading whatever it needs from the carried DOptionSet Options at COMPILE
 // TIME (e.g. via option_set_find_t + the extractors in
 // option_set_compare.hpp) and returning either a producer<> (a SOURCE
 // stage) or a transducer (a TRANSFORM stage).  _args are the runtime
@@ -226,7 +226,7 @@ NS_INTERNAL
     //   class: an UNCONFIGURED stage descriptor.  Carries the stage tag
     // and the call-site arguments by value; it acquires its configuration
     // only when piped into an optionator, at which point operator| reads
-    // the optionator's option_set and calls configures<Tag>::apply.
+    // the optionator's DOptionSet and calls configures<Tag>::apply.
     template<typename    Tag,
              typename... Args>
     class DPendingStage
@@ -235,7 +235,7 @@ NS_INTERNAL
         using tag_type = Tag;
 
         /**
-         * @brief Holds a stage's arguments until the option_set it is
+         * @brief Holds a stage's arguments until the DOptionSet it is
          *        configured against is known.
          *
          * @param[in] _args  the stage's arguments, moved in.
@@ -249,7 +249,7 @@ NS_INTERNAL
         {}
 
         /**
-         * @brief Configure this stage against the option_set Options and
+         * @brief Configure this stage against the DOptionSet Options and
          *        materialize it (a producer<> or a transducer).
          *
          * @return the materialized stage: a producer<> or a transducer.
@@ -258,7 +258,7 @@ NS_INTERNAL
         D_CONSTEXPR
         auto build() const
         {
-            return build_impl<Options>(std::index_sequence_for<Args...>{});
+            return m_build_impl<Options>(std::index_sequence_for<Args...>{});
         }
 
     private:
@@ -271,7 +271,7 @@ NS_INTERNAL
         template<typename       Options,
                  std::size_t... I>
         D_CONSTEXPR
-        auto build_impl(
+        auto m_build_impl(
             std::index_sequence<I...>
         ) const
         {
@@ -376,12 +376,12 @@ NS_INTERNAL
     // sink counterpart of DPendingStage.  Carries a terminal tag and the
     // call-site arguments by value; it acquires its consumer only when piped
     // onto an DOptionChain, at which point operator| reads the carried
-    // option_set and calls configures<Tag>::apply.  For a terminal that adapter
+    // DOptionSet and calls configures<Tag>::apply.  For a terminal that adapter
     // returns a CONSUMER (a callable of shape void(const A&)) rather than a
     // producer or a transducer, and the assembled pipeline is then driven into
     // it.  This is what lets a sink derive itself from the environment - the
     // report's destinations, document type, and per-node routing all read from
-    // the same option_set the rest of the pipeline draws on.
+    // the same DOptionSet the rest of the pipeline draws on.
     template<typename    Tag,
              typename... Args>
     class DPendingTerminal
@@ -390,7 +390,7 @@ NS_INTERNAL
         using tag_type = Tag;
 
         /**
-         * @brief Holds a terminal's arguments until the option_set it is
+         * @brief Holds a terminal's arguments until the DOptionSet it is
          *        configured against is known.
          *
          * @param[in] _args  the terminal's arguments, moved in.
@@ -404,7 +404,7 @@ NS_INTERNAL
         {}
 
         /**
-         * @brief Configure this terminal against the option_set Options and
+         * @brief Configure this terminal against the DOptionSet Options and
          *        materialize its consumer.
          *
          * @return the materialized stage: a producer<> or a transducer.
@@ -413,7 +413,7 @@ NS_INTERNAL
         D_CONSTEXPR
         auto build() const
         {
-            return build_impl<Options>(std::index_sequence_for<Args...>{});
+            return m_build_impl<Options>(std::index_sequence_for<Args...>{});
         }
 
     private:
@@ -426,7 +426,7 @@ NS_INTERNAL
         template<typename       Options,
                  std::size_t... I>
         D_CONSTEXPR
-        auto build_impl(
+        auto m_build_impl(
             std::index_sequence<I...>
         ) const
         {
@@ -479,7 +479,7 @@ collect()
  * @brief Build an unconfigured, option-configured terminal descriptor for Tag,
  *        capturing _args by value.  The sink counterpart of stage(): where
  *        into()/collect() name a concrete sink, terminal() names a tag whose
- *        configures<> adapter READS the optionator's option_set to construct
+ *        configures<> adapter READS the optionator's DOptionSet to construct
  *        the consumer.  A per-functor surface (e.g. a report emitter) is a thin
  *        wrapper over this living in the adapter header, exactly as a source
  *        surface wraps stage().
@@ -510,12 +510,12 @@ NS_INTERNAL
 // 4.1    Pipeline internals
 //------------------------------------------------------------------------------
     // 4.1.1
-    // identity_xform
+    // DIdentityXform
     //   trait: the seed transducer of an optionator chain - returns the
     // downstream reducer unchanged.  Lets the first transform stage be
     // handled uniformly; it is special-cased away in DOptionChain::through so
     // no trivial pass survives into the composed chain.
-    struct identity_xform : DTransducerBase<identity_xform>
+    struct DIdentityXform : DTransducerBase<DIdentityXform>
     {
         /**
          * @brief The identity transform: the downstream reducer, unchanged.
@@ -597,8 +597,8 @@ NS_INTERNAL
     // 4.1.3
     // normalize_options
     //   trait: canonicalize an optionator's option arguments.  A single
-    // option_set passes through unchanged; any other pack of surfaces
-    // (option<>/defopt<>, sub-sets, or none) is folded into one set via
+    // DOptionSet passes through unchanged; any other pack of surfaces
+    // (DOption<>/defopt<>, sub-sets, or none) is folded into one set via
     // the compose layer, so optionator<my_set> and
     // optionator<defopt<...>, ...> share one canonical environment type.
     template<typename... Options>
@@ -609,11 +609,11 @@ NS_INTERNAL
 
     // 4.1.4
     // normalize_options<...>
-    //   trait: an option_set: as it is.
+    //   trait: a DOptionSet: as it is.
     template<typename... Os>
-    struct normalize_options<option_set<Os...>>
+    struct normalize_options<DOptionSet<Os...>>
     {
-        using type = option_set<Os...>;
+        using type = DOptionSet<Os...>;
     };
 
 NS_END  // internal
@@ -633,7 +633,7 @@ NS_END  // internal
 // pipeline (DOptionChain); pipe further TRANSFORM stages to extend it; finish
 // with into() / collect().
 //
-//   Options may be a single option_set or a pack of surfaces (option<> /
+//   Options may be a single DOptionSet or a pack of surfaces (DOption<> /
 // defopt<>); either way it is normalized to one canonical set, exposed as
 // ::options_t.
 //
@@ -646,7 +646,7 @@ template<typename... Options>
 struct DOptionator
 {
     // options_t
-    //   type: the canonical option_set this optionator carries (its
+    //   type: the canonical DOptionSet this optionator carries (its
     // compile-time environment).
     using options_t = typename internal::normalize_options<Options...>::type;
 };
@@ -657,7 +657,7 @@ NS_INTERNAL
     // DOptionChain
     //   class: a SOURCED option-configured pipeline.  Holds the source
     // producer and the accumulated transducer by value (fully inlinable);
-    // Set is the carried option_set, threaded unchanged across every
+    // Set is the carried DOptionSet, threaded unchanged across every
     // extension.  Built by operator|(optionator, source-stage), extended
     // by operator|(DOptionChain, transform-stage), run by into() / collect().
     template<typename Set,
@@ -687,7 +687,7 @@ NS_INTERNAL
 
         /**
          * @brief Extend the chain with an already-configured transducer _stage,
-         *        returning the new DOptionChain type.  The identity_xform seed
+         *        returning the new DOptionChain type.  The DIdentityXform seed
          *        is special-cased away so the first real transform composes
          *        alone.
          *
@@ -702,7 +702,7 @@ NS_INTERNAL
         ) const
         {
             if constexpr (std::is_same<Xform,
-                          identity_xform>::value)
+                          DIdentityXform>::value)
             {
                 // first transform: replace the identity seed outright
                 return DOptionChain<Set, Producer, Stage>(
@@ -811,7 +811,7 @@ NS_END  // internal
 // 6.1.1
 /**
  * @brief An optionator piped into a stage: configures the stage against the
- *        optionator's option_set and requires it to be a source, a
+ *        optionator's DOptionSet and requires it to be a source, a
  *        producer<>.
  *
  * @param[in] _stage  the stage, unconfigured.
@@ -845,15 +845,15 @@ operator|(
 
     return internal::DOptionChain<set_t,
                                decltype(first),
-                               internal::identity_xform>(
+                               internal::DIdentityXform>(
         std::move(first),
-        internal::identity_xform{});
+        internal::DIdentityXform{});
 }
 
 // 6.1.2
 /**
  * @brief A chain piped into a stage: configures the stage against the
- *        carried option_set and composes it. It must be a transform, a
+ *        carried DOptionSet and composes it. It must be a transform, a
  *        transducer; a second source, or anything else, is a named hard
  *        error.
  *
@@ -922,11 +922,11 @@ operator|(
 
 /**
  * @brief A chain piped into a configured terminal: configures the terminal
- *        against the carried option_set to obtain a consumer,
+ *        against the carried DOptionSet to obtain a consumer,
  *        void(const A&), then drives the assembled pipeline into it. Where
  *        the into() form is given its sink, this one builds it from the
  *        environment, so the whole pipeline - source, transforms and sink -
- *        is driven by the one option_set the optionator carries.
+ *        is driven by the one DOptionSet the optionator carries.
  *
  * @param[in] _chain     the chain.
  * @param[in] _terminal  the terminal, unconfigured.
@@ -1031,19 +1031,19 @@ D_CONSTEXPR bool is_option_chain_v = is_option_chain<clean_t<Type>>::value;
     // optionator_c
     //   concept: satisfied by an unsourced optionator<...> head.
     template<typename Type>
-    concept Optionator = is_optionator_v<Type>;
+    concept optionator_type = is_optionator_v<Type>;
 
     // 7.1.6
     // opt_chain_c
     //   concept: satisfied by a sourced DOptionChain pipeline.
     template<typename Type>
-    concept OptionChain = is_option_chain_v<Type>;
+    concept option_chain_type = is_option_chain_v<Type>;
 
     // 7.1.7
     // configurable_stage_c
     //   concept: satisfied iff a configures<Tag> adapter exists for Tag.
     template<typename Tag>
-    concept ConfigurableStage = is_configurable_stage<Tag>::value;
+    concept configurable_stage_type = is_configurable_stage<Tag>::value;
 
 #endif  // C++20 concepts available
 

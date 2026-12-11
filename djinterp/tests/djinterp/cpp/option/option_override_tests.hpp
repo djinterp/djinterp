@@ -43,7 +43,7 @@
 * path:      /tests/djinterp/cpp/option/option_override_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -88,9 +88,9 @@ NS_TESTING
 // ===========================================================================
 // I.   FIXTURES
 // ===========================================================================
-//   option<> / option_set<> impose no meaning on keys or args, so the
+//   DOption<> / DOptionSet<> impose no meaning on keys or args, so the
 // fixtures are the most neutral shapes that still exercise every axis.  A
-// SINGLE scoped key enum is used throughout because option_set enforces a
+// SINGLE scoped key enum is used throughout because DOptionSet enforces a
 // uniform key_type across a set; distinct enumerators give distinct,
 // order-comparable keys.  The arg tags are opaque (the engine and the merge
 // metafn store them verbatim and never inspect them).

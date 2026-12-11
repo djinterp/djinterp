@@ -6,13 +6,13 @@
 *
 *   option_set.hpp has three tiers, and the suite tracks them:
 *     - a TYPE-LEVEL core available down to the header's base standard
-*       (expansion, flattening, the construction checks, the option_set pack
+*       (expansion, flattening, the construction checks, the DOptionSet pack
 *       surface: size / empty / flat_options_t / option_at, and the query
 *       traits is_option_set / option_set_contains / option_set_find);
 *     - a C++20 VALUE-CARRYING face (values_type, the values constructor, and
 *       key-addressed get / set / contains / values);
-*     - C++20 CONCEPTS (Keyed / OptionSet / ...) plus the one constrained query
-*       trait option_set_key_type.
+*     - C++20 CONCEPTS (keyed_type / option_set_type / ...) plus the one
+*       constrained query trait option_set_key_type.
 *
 *   Gating therefore is NOT wholesale: most tests compile at the header's base
 * level and run everywhere; the value-face tests are gated on C++20; the
@@ -34,7 +34,7 @@
 *     - one .cpp per section group of option_set.hpp:
 *         option_set_tests_expand.cpp    (I + II. expansion + flattening)
 *         option_set_tests_checks.cpp    (III.   construction checks)
-*         option_set_tests_core.cpp      (IV.    option_set pack surface)
+*         option_set_tests_core.cpp      (IV.    DOptionSet pack surface)
 *         option_set_tests_values.cpp    (V.     field marker + value face)
 *         option_set_tests_queries.cpp   (VI.    is_option_set / contains / find)
 *         option_set_tests_concepts.cpp  (VII.   C++20 concepts)
@@ -49,7 +49,7 @@
 * path:      /tests/djinterp/cpp/option/option_set_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -75,7 +75,7 @@ III.  BLOCK PROVIDERS        (one DBlockSpec per section group)
 // djinterp
 #include <djinterp/modules/test/cpp/test_defaults.hpp>      // DModuleSpec / DBlockSpec / DTestSpec, run_module
 #ifndef DTEST_SPEC_MODE
-#include <djinterp/cpp/option/option_set.hpp>  // option_set<>, expand_option, field, queries, concepts
+#include <djinterp/cpp/option/option_set.hpp>  // DOptionSet<>, expand_option, field, queries, concepts
 #endif  // !DTEST_SPEC_MODE
 
 
@@ -86,7 +86,7 @@ NS_TESTING
 // ===========================================================================
 // I.   FIXTURES
 // ===========================================================================
-//   A single scoped key enum is used for members of any one set (option_set
+//   A single scoped key enum is used for members of any one set (DOptionSet
 // enforces a uniform key_type); a second enum exists only to exercise the
 // key_type-uniformity check at the trait level.  The expander / passthrough
 // fixtures drive the ::expanded_t customization point, and DOsNotOption is a
@@ -101,13 +101,13 @@ struct DOsNotOption {};
 // multi-expander: contributes two options (keys b, c) through ::expanded_t
 struct DOsExpanderBc
 {
-    using expanded_t = std::tuple<option<os_key::b>, option<os_key::c>>;
+    using expanded_t = std::tuple<DOption<os_key::b>, DOption<os_key::c>>;
 };
 
 // multi-expander that contributes a single option (key d)
 struct DOsExpanderD
 {
-    using expanded_t = std::tuple<option<os_key::d>>;
+    using expanded_t = std::tuple<DOption<os_key::d>>;
 };
 
 // passthrough marker: expands to nothing (empty tuple) - contributes no key
@@ -134,7 +134,7 @@ bool checks_are_all_options();
 bool checks_all_same_type();
 bool checks_run_set_checks_pass();
 
-// - IV.  option_set pack surface -
+// - IV.  DOptionSet pack surface -
 bool core_empty_set();
 bool core_single_option();
 bool core_multi_preserves_order();

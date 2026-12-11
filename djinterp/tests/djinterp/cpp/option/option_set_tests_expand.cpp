@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/cpp/option/option_set_tests_expand.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // std
@@ -42,10 +42,10 @@ NS_TESTING
 bool expand_option_default_wraps()
 {
     constexpr bool ok =
-        std::is_same<expand_option_t<option<os_key::a>>,
-                     std::tuple<option<os_key::a>>>::value                       &&
-        std::is_same<expand_option_t<option<os_key::a, int>>,
-                     std::tuple<option<os_key::a, int>>>::value                  &&
+        std::is_same<expand_option_t<DOption<os_key::a>>,
+                     std::tuple<DOption<os_key::a>>>::value                       &&
+        std::is_same<expand_option_t<DOption<os_key::a, int>>,
+                     std::tuple<DOption<os_key::a, int>>>::value                  &&
         std::is_same<expand_option_t<DOsNotOption>,
                      std::tuple<DOsNotOption>>::value;
 
@@ -60,9 +60,9 @@ bool expand_option_multi_expander()
 {
     constexpr bool ok =
         std::is_same<expand_option_t<DOsExpanderBc>,
-                     std::tuple<option<os_key::b>, option<os_key::c>>>::value    &&
+                     std::tuple<DOption<os_key::b>, DOption<os_key::c>>>::value    &&
         std::is_same<expand_option_t<DOsExpanderD>,
-                     std::tuple<option<os_key::d>>>::value;
+                     std::tuple<DOption<os_key::d>>>::value;
 
     static_assert(ok, "expand_option: ::expanded_t entry expands to that tuple verbatim");
     return ok;

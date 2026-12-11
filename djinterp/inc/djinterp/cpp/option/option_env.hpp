@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/cpp/option/option_env.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -148,8 +148,8 @@ public:
         const char* _name
     ) const
     {
-        return (_name != D_NULLPTR) ? find_n(_name,
-                                             std::strlen(_name))
+        return (_name != D_NULLPTR) ? m_find_n(_name,
+                                               std::strlen(_name))
                                     : D_OPTION_ENV_NONE;
     }
 
@@ -164,8 +164,8 @@ public:
         const std::string& _name
     ) const
     {
-        return find_n(_name.data(),
-                      _name.size());
+        return m_find_n(_name.data(),
+                        _name.size());
     }
 
     /**
@@ -329,9 +329,9 @@ public:
         uint32_t _scope = D_OPTION_ENV_GLOBAL
     ) const
     {
-        return written(_var,
-                       _scope,
-                       false);
+        return m_written(_var,
+                         _scope,
+                         false);
     }
 
     /**
@@ -349,9 +349,9 @@ public:
         uint32_t _scope = D_OPTION_ENV_GLOBAL
     ) const
     {
-        return written(_var,
-                       _scope,
-                       true);
+        return m_written(_var,
+                         _scope,
+                         true);
     }
 
     /**
@@ -626,18 +626,18 @@ private:
      * @param[in] _quoted  whether a TEXT value is quoted where it must be.
      * @return the text; empty for a variable that is not one.
      */
-    std::string written(
+    std::string m_written(
         uint32_t _var,
         uint32_t _scope,
         bool     _quoted
     ) const
     {
         char              small[64];
-        const std::size_t length = write(_var,
-                                         _scope,
-                                         _quoted,
-                                         small,
-                                         sizeof(small));
+        const std::size_t length = m_write(_var,
+                                           _scope,
+                                           _quoted,
+                                           small,
+                                           sizeof(small));
 
         if (length == static_cast<std::size_t>(-1))
         {
@@ -653,11 +653,11 @@ private:
         std::string whole(length + 1u,
                           '\0');
 
-        (void)write(_var,
-                    _scope,
-                    _quoted,
-                    &whole[0],
-                    whole.size());
+        (void)m_write(_var,
+                      _scope,
+                      _quoted,
+                      &whole[0],
+                      whole.size());
         whole.resize(length);
 
         return whole;
@@ -673,7 +673,7 @@ private:
      * @param[in]  _capacity  its size.
      * @return the whole text's length, or (std::size_t)-1.
      */
-    std::size_t write(
+    std::size_t m_write(
         uint32_t    _var,
         uint32_t    _scope,
         bool        _quoted,
@@ -701,7 +701,7 @@ private:
      * @param[in] _size  its length.
      * @return the id, or D_OPTION_ENV_NONE.
      */
-    uint32_t find_n(
+    uint32_t m_find_n(
         const char* _name,
         std::size_t _size
     ) const
@@ -742,7 +742,7 @@ public:
     DOptionEnv()
         : DOptionEnvView(&m_frame)
     {
-        init(D_NULLPTR);
+        m_init(D_NULLPTR);
     }
 
     /**
@@ -757,7 +757,7 @@ public:
     )
         : DOptionEnvView(&m_frame)
     {
-        init(&_parent);
+        m_init(&_parent);
     }
 
     /**
@@ -859,7 +859,7 @@ private:
      *
      * @param[in,out] _parent  the parent, or null.
      */
-    void init(
+    void m_init(
         struct dj_option_env* _parent
     )
     {

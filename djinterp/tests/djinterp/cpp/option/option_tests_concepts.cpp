@@ -3,28 +3,29 @@
 *
 *   Section IV of the option.hpp suite: the C++20 concept analogs.
 *
-*     Option<_Type>        - satisfied iff is_option_v<_Type> (so it strips
+*     option_type<_Type>        - satisfied iff is_option_v<_Type> (so it strips
 *                            cv/ref, exactly like the trait it parallels).
-*     UnaryOption<_Type>   - Option<_Type> AND _Type::has_args == false.
-*     ArgsOption<_Type>    - Option<_Type> AND _Type::has_args == true, with a
-*                            reachable _Type::args_type.
+*     unary_option_type<_Type> - option_type<_Type> AND _Type::has_args ==
+*                            false.
+*     args_option_type<_Type>  - option_type<_Type> AND _Type::has_args ==
+*                            true, with a reachable _Type::args_type.
 *
 *   These exist only where the toolchain provides concepts; below C++20 the
 * whole section is gated out and the block provider yields an empty block, so
 * the runner needs no version gate at its call site.
 *
 *   The concepts are exercised three ways for rigor: as constexpr booleans
-* (tracking the trait, including the cv/ref asymmetry between Option, which
-* cleans, and UnaryOption/ArgsOption, which read the member directly and so
-* soft-fail on a reference), as mutually-exclusive / jointly-exhaustive
-* classifiers over option<> types, and as actual OVERLOAD CONSTRAINTS that
-* steer template selection.
+* (tracking the trait, including the cv/ref asymmetry between option_type,
+* which cleans, and unary_option_type/args_option_type, which read the member
+* directly and so soft-fail on a reference), as mutually-exclusive /
+* jointly-exhaustive classifiers over DOption<> types, and as actual OVERLOAD
+* CONSTRAINTS that steer template selection.
 *
 *
 * path:      /tests/djinterp/cpp/option/option_tests_concepts.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // std
@@ -43,107 +44,107 @@ namespace
     // constrained-overload probe: two classify() overloads, each accepting a
     // different concept, so which one is viable proves the concept steers
     // selection (not merely that it evaluates to a bool).
-    template<UnaryOption _T>
+    template<unary_option_type _T>
     constexpr int classify(_T) { return 1; }
 
-    template<ArgsOption _T>
+    template<args_option_type _T>
     constexpr int classify(_T) { return 2; }
 }
 
 // concept_option_tracks_trait
-//   Option is exactly the concept face of is_option_v: true for options
+//   option_type is exactly the concept face of is_option_v: true for options
 // (including cv/ref-decorated ones, since it cleans), false for non-options
 // and for the duck-typed decoy.
 bool concept_option_tracks_trait()
 {
     constexpr bool ok =
-        Option<option<opt_key::alpha>>                &&
-        Option<option<opt_key::alpha, DArgA>>         &&
-        Option<option<opt_key::alpha>&>               &&   // Option cleans
-        Option<const option<opt_key::alpha>>          &&
-        Option<const option<opt_key::alpha, DArgA>&>  &&
-        !Option<int>                                  &&
-        !Option<void>                                 &&
-        !Option<DOptionDecoy>;
+        option_type<DOption<opt_key::alpha>>                &&
+        option_type<DOption<opt_key::alpha, DArgA>>         &&
+        option_type<DOption<opt_key::alpha>&>               &&   // cleans
+        option_type<const DOption<opt_key::alpha>>          &&
+        option_type<const DOption<opt_key::alpha, DArgA>&>  &&
+        !option_type<int>                                  &&
+        !option_type<void>                                 &&
+        !option_type<DOptionDecoy>;
 
     static_assert(ok, "Option tracks is_option_v (cleans cv/ref)");
     return ok;
 }
 
 // concept_unary_positive_negative
-//   UnaryOption holds for a unary option and fails for an args option and for
-// a non-option.
+//   unary_option_type holds for a unary option and fails for an args option and
+// for a non-option.
 bool concept_unary_positive_negative()
 {
     constexpr bool ok =
-        UnaryOption<option<opt_key::alpha>>       &&
-        UnaryOption<option<nullptr>>              &&
-        !UnaryOption<option<opt_key::alpha, DArgA>>   &&
-        !UnaryOption<int>;
+        unary_option_type<DOption<opt_key::alpha>>       &&
+        unary_option_type<DOption<nullptr>>              &&
+        !unary_option_type<DOption<opt_key::alpha, DArgA>>   &&
+        !unary_option_type<int>;
 
     static_assert(ok, "UnaryOption: true for unary, false otherwise");
     return ok;
 }
 
 // concept_args_positive_negative
-//   ArgsOption holds for an args option of any arity and fails for a unary
-// option and for a non-option.
+//   args_option_type holds for an args option of any arity and fails for a
+// unary option and for a non-option.
 bool concept_args_positive_negative()
 {
     constexpr bool ok =
-        ArgsOption<option<opt_key::alpha, DArgA>>            &&
-        ArgsOption<option<opt_key::alpha, DArgA, DArgB>>     &&
-        !ArgsOption<option<opt_key::alpha>>                  &&
-        !ArgsOption<int>;
+        args_option_type<DOption<opt_key::alpha, DArgA>>            &&
+        args_option_type<DOption<opt_key::alpha, DArgA, DArgB>>     &&
+        !args_option_type<DOption<opt_key::alpha>>                  &&
+        !args_option_type<int>;
 
     static_assert(ok, "ArgsOption: true for args form, false otherwise");
     return ok;
 }
 
 // concept_unary_args_exclusive
-//   over option<> types the two shape concepts partition the space: exactly
-// one of UnaryOption / ArgsOption holds (their values differ), and neither
-// holds for a non-option.
+//   over DOption<> types the two shape concepts partition the space: exactly
+// one of unary_option_type / args_option_type holds (their values differ), and
+// neither holds for a non-option.
 bool concept_unary_args_exclusive()
 {
     constexpr bool ok =
-        (UnaryOption<option<opt_key::alpha>>
-             != ArgsOption<option<opt_key::alpha>>)                 &&
-        (UnaryOption<option<opt_key::alpha, DArgA>>
-             != ArgsOption<option<opt_key::alpha, DArgA>>)          &&
-        (!UnaryOption<int> && !ArgsOption<int>);
+        (unary_option_type<DOption<opt_key::alpha>>
+             != args_option_type<DOption<opt_key::alpha>>)                 &&
+        (unary_option_type<DOption<opt_key::alpha, DArgA>>
+             != args_option_type<DOption<opt_key::alpha, DArgA>>)          &&
+        (!unary_option_type<int> && !args_option_type<int>);
 
     static_assert(ok, "UnaryOption and ArgsOption partition option<> types");
     return ok;
 }
 
 // concept_reference_edge
-//   the documented cv/ref asymmetry: Option cleans (so Option<option<K>&> is
-// true), but UnaryOption / ArgsOption read _Type::has_args directly, so on a
-// reference type the nested requirement is unsatisfied - a well-formed false,
-// not a hard error.
+//   the documented cv/ref asymmetry: option_type cleans (so
+// option_type<DOption<K>&> is true), but unary_option_type / args_option_type
+// read _Type::has_args directly, so on a reference type the nested requirement
+// is unsatisfied - a well-formed false, not a hard error.
 bool concept_reference_edge()
 {
     constexpr bool ok =
-        Option<option<opt_key::alpha>&>            &&   // cleans -> true
-        !UnaryOption<option<opt_key::alpha>&>      &&   // member access on ref -> false
-        !ArgsOption<option<opt_key::alpha, DArgA>&>;    // member access on ref -> false
+        option_type<DOption<opt_key::alpha>&>            &&   // cleans -> true
+        !unary_option_type<DOption<opt_key::alpha>&>      &&   // member access on ref -> false
+        !args_option_type<DOption<opt_key::alpha, DArgA>&>;    // member access on ref -> false
 
     static_assert(ok, "Option cleans; UnaryOption/ArgsOption soft-fail on references");
     return ok;
 }
 
 // concept_constrains_overloads
-//   the concepts actually CONSTRAIN: a unary option selects the UnaryOption
-// overload (1), an args option selects the ArgsOption overload (2), resolved
-// entirely at compile time.
+//   the concepts actually CONSTRAIN: a unary option selects the
+// unary_option_type overload (1), an args option selects the args_option_type
+// overload (2), resolved entirely at compile time.
 bool concept_constrains_overloads()
 {
     constexpr bool ok =
-        (classify(option<opt_key::alpha>{})        == 1)  &&
-        (classify(option<nullptr>{})               == 1)  &&
-        (classify(option<opt_key::alpha, DArgA>{}) == 2)  &&
-        (classify(option<opt_key::alpha, DArgA, DArgB>{}) == 2);
+        (classify(DOption<opt_key::alpha>{})        == 1)  &&
+        (classify(DOption<nullptr>{})               == 1)  &&
+        (classify(DOption<opt_key::alpha, DArgA>{}) == 2)  &&
+        (classify(DOption<opt_key::alpha, DArgA, DArgB>{}) == 2);
 
     static_assert(ok, "UnaryOption/ArgsOption steer overload resolution");
     return ok;

@@ -1,14 +1,14 @@
 /*******************************************************************************
 * djinterp [cpp][option]                                   option_tests_core.cpp
 *
-*   Section II of the option.hpp suite: the core option<> type.
+*   Section II of the option.hpp suite: the core DOption<> type.
 *
-*     option<_Key, _Args...>
+*     DOption<_Key, _Args...>
 *
 *   Two partial specializations of an only-declared primary:
-*     - unary form  option<_Key>            : key_type, key, has_args=false,
+*     - unary form  DOption<_Key>            : key_type, key, has_args=false,
 *                                             arg_count=0  (NO args_type).
-*     - args  form  option<_Key,_F,_Rest...>: key_type, args_type=tuple<...>,
+*     - args  form  DOption<_Key,_F,_Rest...>: key_type, args_type=tuple<...>,
 *                                             key, has_args=true, arg_count>=1.
 *
 *   Coverage walks every member of both forms, the full member SURFACE of each
@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/option/option_tests_core.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // std
@@ -37,7 +37,7 @@ NS_DJINTERP
 NS_TESTING
 
 // ===========================================================================
-// unary form  option<_Key>
+// unary form  DOption<_Key>
 // ===========================================================================
 
 // core_unary_members
@@ -45,7 +45,7 @@ NS_TESTING
 // key_type == decltype(_Key), key == _Key, has_args == false, arg_count == 0.
 bool core_unary_members()
 {
-    using opt = option<opt_key::alpha>;
+    using opt = DOption<opt_key::alpha>;
 
     constexpr bool ok =
         std::is_same<opt::key_type, opt_key>::value  &&
@@ -62,7 +62,7 @@ bool core_unary_members()
 // args_type - the unary specialization deliberately omits it.
 bool core_unary_member_surface()
 {
-    using opt = option<opt_key::alpha>;
+    using opt = DOption<opt_key::alpha>;
 
     constexpr bool ok =
          has_key_type_member<opt>::value   &&
@@ -76,7 +76,7 @@ bool core_unary_member_surface()
 }
 
 // ===========================================================================
-// args form  option<_Key, _First, _Rest...>
+// args form  DOption<_Key, _First, _Rest...>
 // ===========================================================================
 
 // core_args_single_members
@@ -84,7 +84,7 @@ bool core_unary_member_surface()
 // arg_count == 1, args_type == std::tuple<DArgA>, key/key_type intact.
 bool core_args_single_members()
 {
-    using opt = option<opt_key::beta, DArgA>;
+    using opt = DOption<opt_key::beta, DArgA>;
 
     constexpr bool ok =
         std::is_same<opt::key_type, opt_key>::value          &&
@@ -102,7 +102,7 @@ bool core_args_single_members()
 // present).
 bool core_args_single_member_surface()
 {
-    using opt = option<opt_key::beta, DArgA>;
+    using opt = DOption<opt_key::beta, DArgA>;
 
     constexpr bool ok =
         has_key_type_member<opt>::value   &&
@@ -120,8 +120,8 @@ bool core_args_single_member_surface()
 // order-preserving tuple for two- and three-arg options.
 bool core_args_multi_counts()
 {
-    using o2 = option<opt_key::alpha, DArgA, DArgB>;
-    using o3 = option<opt_key::alpha, DArgA, DArgB, DArgC>;
+    using o2 = DOption<opt_key::alpha, DArgA, DArgB>;
+    using o3 = DOption<opt_key::alpha, DArgA, DArgB, DArgC>;
 
     constexpr bool ok =
         (o2::arg_count == 2)                                              &&
@@ -138,7 +138,7 @@ bool core_args_multi_counts()
 // fundamentals coexist in order with the correct arity.
 bool core_args_many()
 {
-    using big = option<opt_key::gamma, DArgA, DArgB, DArgC, int, char, bool, long, double>;
+    using big = DOption<opt_key::gamma, DArgA, DArgB, DArgC, int, char, bool, long, double>;
 
     constexpr bool ok =
         (big::arg_count == 8)                                            &&
@@ -156,9 +156,9 @@ bool core_args_many()
 // scalar count and the tuple width never disagree.
 bool core_arg_count_matches_tuple_size()
 {
-    using o1 = option<opt_key::alpha, DArgA>;
-    using o2 = option<opt_key::alpha, DArgA, DArgB>;
-    using o5 = option<opt_key::alpha, int, int, int, int, int>;
+    using o1 = DOption<opt_key::alpha, DArgA>;
+    using o2 = DOption<opt_key::alpha, DArgA, DArgB>;
+    using o5 = DOption<opt_key::alpha, int, int, int, int, int>;
 
     constexpr bool ok =
         (o1::arg_count == std::tuple_size<o1::args_type>::value)  &&
@@ -180,14 +180,14 @@ bool core_arg_count_matches_tuple_size()
 bool core_key_type_variety()
 {
     constexpr bool ok =
-        std::is_same<option<opt_key::alpha>::key_type,   opt_key>::value       &&
-        std::is_same<option<opt_key2::red>::key_type,    opt_key2>::value      &&
-        std::is_same<option<opk_one>::key_type,          opt_plain_key>::value &&
-        std::is_same<option<42>::key_type,               int>::value          &&
-        std::is_same<option<'x'>::key_type,              char>::value          &&
-        std::is_same<option<true>::key_type,             bool>::value          &&
-        std::is_same<option<7u>::key_type,               unsigned>::value      &&
-        std::is_same<option<9L>::key_type,               long>::value;
+        std::is_same<DOption<opt_key::alpha>::key_type, opt_key>::value       &&
+        std::is_same<DOption<opt_key2::red>::key_type,  opt_key2>::value      &&
+        std::is_same<DOption<opk_one>::key_type,        opt_plain_key>::value &&
+        std::is_same<DOption<42>::key_type,             int>::value           &&
+        std::is_same<DOption<'x'>::key_type,            char>::value          &&
+        std::is_same<DOption<true>::key_type,           bool>::value          &&
+        std::is_same<DOption<7u>::key_type,             unsigned>::value      &&
+        std::is_same<DOption<9L>::key_type,             long>::value;
 
     static_assert(ok, "key_type == decltype(_Key) across NTTP kinds");
     return ok;
@@ -199,12 +199,12 @@ bool core_key_type_variety()
 bool core_key_value_variety()
 {
     constexpr bool ok =
-        (option<opt_key::alpha>::key == opt_key::alpha)  &&
-        (option<opt_key::beta>::key  == opt_key::beta)   &&
-        (option<42>::key             == 42)              &&
-        (option<'x'>::key            == 'x')             &&
-        (option<true>::key           == true)            &&
-        (option<opt_key::alpha>::key != opt_key::beta);
+        (DOption<opt_key::alpha>::key == opt_key::alpha)  &&
+        (DOption<opt_key::beta>::key  == opt_key::beta)   &&
+        (DOption<42>::key             == 42)              &&
+        (DOption<'x'>::key            == 'x')             &&
+        (DOption<true>::key           == true)            &&
+        (DOption<opt_key::alpha>::key != opt_key::beta);
 
     static_assert(ok, "key preserves the exact NTTP value");
     return ok;
@@ -215,7 +215,7 @@ bool core_key_value_variety()
 // is unary, and the stored key compares equal to nullptr.
 bool core_key_nullptr()
 {
-    using opt = option<nullptr>;
+    using opt = DOption<nullptr>;
 
     constexpr bool ok =
         std::is_same<opt::key_type, std::nullptr_t>::value  &&
@@ -232,7 +232,7 @@ bool core_key_nullptr()
 // representable: key_type is the pointer type and key is that address.
 bool core_key_pointer()
 {
-    using opt = option<&opt_nttp_object>;
+    using opt = DOption<&opt_nttp_object>;
 
     constexpr bool ok =
         std::is_same<opt::key_type, const int*>::value  &&
@@ -249,11 +249,11 @@ bool core_key_pointer()
 
 // core_args_not_flattened
 //   a single std::tuple arg is stored AS a nested tuple, not flattened:
-// option<K, tuple<int,char>> has arg_count 1 and args_type
+// DOption<K, tuple<int,char>> has arg_count 1 and args_type
 // tuple<tuple<int,char>>.
 bool core_args_not_flattened()
 {
-    using opt = option<opt_key::alpha, std::tuple<int, char>>;
+    using opt = DOption<opt_key::alpha, std::tuple<int, char>>;
 
     constexpr bool ok =
         (opt::arg_count == 1)                                                    &&
@@ -269,7 +269,7 @@ bool core_args_not_flattened()
 // give arg_count 3 and tuple<DArgA,DArgA,DArgA>.
 bool core_args_duplicates_preserved()
 {
-    using opt = option<opt_key::alpha, DArgA, DArgA, DArgA>;
+    using opt = DOption<opt_key::alpha, DArgA, DArgA, DArgA>;
 
     constexpr bool ok =
         (opt::arg_count == 3)                                                    &&
@@ -285,13 +285,13 @@ bool core_args_duplicates_preserved()
 bool core_args_ref_cv_ptr()
 {
     constexpr bool ok =
-        std::is_same<option<opt_key::alpha, int&>::args_type,
+        std::is_same<DOption<opt_key::alpha, int&>::args_type,
                      std::tuple<int&>>::value                                    &&
-        std::is_same<option<opt_key::alpha, const int>::args_type,
+        std::is_same<DOption<opt_key::alpha, const int>::args_type,
                      std::tuple<const int>>::value                               &&
-        std::is_same<option<opt_key::alpha, int*>::args_type,
+        std::is_same<DOption<opt_key::alpha, int*>::args_type,
                      std::tuple<int*>>::value                                    &&
-        std::is_same<option<opt_key::alpha, const DArgA&>::args_type,
+        std::is_same<DOption<opt_key::alpha, const DArgA&>::args_type,
                      std::tuple<const DArgA&>>::value;
 
     static_assert(ok, "reference / cv / pointer args stored verbatim (no decay)");
@@ -308,11 +308,11 @@ bool core_args_ref_cv_ptr()
 bool core_type_identity_same()
 {
     constexpr bool ok =
-        std::is_same<option<opt_key::alpha>, option<opt_key::alpha>>::value          &&
-        std::is_same<option<opt_key::alpha, DArgA>,
-                     option<opt_key::alpha, DArgA>>::value                           &&
-        std::is_same<option<opt_key::alpha, DArgA, DArgB>,
-                     option<opt_key::alpha, DArgA, DArgB>>::value;
+        std::is_same<DOption<opt_key::alpha>, DOption<opt_key::alpha>>::value          &&
+        std::is_same<DOption<opt_key::alpha, DArgA>,
+                     DOption<opt_key::alpha, DArgA>>::value                           &&
+        std::is_same<DOption<opt_key::alpha, DArgA, DArgB>,
+                     DOption<opt_key::alpha, DArgA, DArgB>>::value;
 
     static_assert(ok, "same key + same args => same type");
     return ok;
@@ -324,14 +324,14 @@ bool core_type_identity_same()
 bool core_type_identity_distinct()
 {
     constexpr bool ok =
-        !std::is_same<option<opt_key::alpha>, option<opt_key::beta>>::value          &&  // key
-        !std::is_same<option<opt_key::alpha, DArgA>,
-                      option<opt_key::alpha, DArgB>>::value                          &&  // arg set
-        !std::is_same<option<opt_key::alpha, DArgA, DArgB>,
-                      option<opt_key::alpha, DArgB, DArgA>>::value                   &&  // arg order
-        !std::is_same<option<opt_key::alpha, DArgA>,
-                      option<opt_key::alpha>>::value                                 &&  // args vs unary
-        !std::is_same<option<opt_key::alpha>, option<opt_key2::red>>::value;             // key type
+        !std::is_same<DOption<opt_key::alpha>, DOption<opt_key::beta>>::value          &&  // key
+        !std::is_same<DOption<opt_key::alpha, DArgA>,
+                      DOption<opt_key::alpha, DArgB>>::value                          &&  // arg set
+        !std::is_same<DOption<opt_key::alpha, DArgA, DArgB>,
+                      DOption<opt_key::alpha, DArgB, DArgA>>::value                   &&  // arg order
+        !std::is_same<DOption<opt_key::alpha, DArgA>,
+                      DOption<opt_key::alpha>>::value                                 &&  // args vs unary
+        !std::is_same<DOption<opt_key::alpha>, DOption<opt_key2::red>>::value;             // key type
 
     static_assert(ok, "any key/arg/order difference => distinct type");
     return ok;

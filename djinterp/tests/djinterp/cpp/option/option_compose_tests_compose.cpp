@@ -4,10 +4,10 @@
 *   Section IV of the option_compose.hpp suite: build a set from empty.
 *
 *     compose_options_as_t<_Policy, _Surfaces...> / compose_options_t<...>
-*         - fold _Surfaces... into option_set<> under _Policy (default
+*         - fold _Surfaces... into DOptionSet<> under _Policy (default
 *           DOverrideReplace) - the from-scratch counterpart to with_options.
 *
-*   Since compose is with_options anchored at option_set<>, the tests focus on
+*   Since compose is with_options anchored at DOptionSet<>, the tests focus on
 * that anchoring: building a set from several surfaces; the empty pack (which
 * yields the empty set); a same-key collision within the pack (later wins); the
 * explicit-policy form; and the header's worked example (three defopt surfaces
@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/cpp/option/option_compose_tests_compose.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // std
@@ -39,8 +39,8 @@ NS_TESTING
 bool compose_build_from_empty()
 {
     constexpr bool ok =
-        std::is_same<compose_options_t<option<oc_key::a>, option<oc_key::b, DOcVal<5>>>,
-                     option_set<option<oc_key::a>, option<oc_key::b, DOcVal<5>>>>::value;
+        std::is_same<compose_options_t<DOption<oc_key::a>, DOption<oc_key::b, DOcVal<5>>>,
+                     DOptionSet<DOption<oc_key::a>, DOption<oc_key::b, DOcVal<5>>>>::value;
 
     static_assert(ok, "compose_options: build a set from surfaces");
     return ok;
@@ -51,7 +51,7 @@ bool compose_build_from_empty()
 bool compose_empty()
 {
     constexpr bool ok =
-        std::is_same<compose_options_t<>, option_set<>>::value;
+        std::is_same<compose_options_t<>, DOptionSet<>>::value;
 
     static_assert(ok, "compose_options<> == option_set<>");
     return ok;
@@ -62,8 +62,8 @@ bool compose_empty()
 bool compose_collision_later_wins()
 {
     constexpr bool ok =
-        std::is_same<compose_options_t<option<oc_key::a, DOcVal<1>>, option<oc_key::a, DOcVal<2>>>,
-                     option_set<option<oc_key::a, DOcVal<2>>>>::value;
+        std::is_same<compose_options_t<DOption<oc_key::a, DOcVal<1>>, DOption<oc_key::a, DOcVal<2>>>,
+                     DOptionSet<DOption<oc_key::a, DOcVal<2>>>>::value;
 
     static_assert(ok, "compose_options: same-key collision - last wins");
     return ok;
@@ -74,8 +74,8 @@ bool compose_collision_later_wins()
 bool compose_as_explicit_policy()
 {
     constexpr bool ok =
-        std::is_same<compose_options_as_t<DOverrideReplace, option<oc_key::a>, option<oc_key::b>>,
-                     option_set<option<oc_key::a>, option<oc_key::b>>>::value;
+        std::is_same<compose_options_as_t<DOverrideReplace, DOption<oc_key::a>, DOption<oc_key::b>>,
+                     DOptionSet<DOption<oc_key::a>, DOption<oc_key::b>>>::value;
 
     static_assert(ok, "compose_options_as<override_replace>: matches the default form");
     return ok;
@@ -93,9 +93,9 @@ bool compose_doc_example()
 
     constexpr bool ok =
         std::is_same<result,
-            option_set<option<oc_key::a, DOcVal<1>>,
-                       option<oc_key::b, DOcVal<2>>,
-                       option<oc_key::c, DOcVal<3>>>>::value;
+            DOptionSet<DOption<oc_key::a, DOcVal<1>>,
+                       DOption<oc_key::b, DOcVal<2>>,
+                       DOption<oc_key::c, DOcVal<3>>>>::value;
 
     static_assert(ok, "compose_options: documented three-defopt example");
     return ok;

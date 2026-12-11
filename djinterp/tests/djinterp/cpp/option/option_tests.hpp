@@ -2,10 +2,10 @@
 * djinterp [cpp][option]                                        option_tests.hpp
 *
 *   Declarations, fixtures, and section block-providers for the option.hpp
-* unit suite.  option.hpp is a purely TYPE-LEVEL header (the core option<>
-* aggregate, the is_option detection trait, and the C++20 Option /
-* UnaryOption / ArgsOption concept analogs), so the suite verifies its
-* contract at COMPILE TIME.
+* unit suite.  option.hpp is a purely TYPE-LEVEL header (the core DOption<>
+* aggregate, the is_option detection trait, and the C++20 option_type /
+* unary_option_type / args_option_type concept analogs), so the suite
+* verifies its contract at COMPILE TIME.
 *
 *   VERIFICATION MODEL (why static_assert AND a returned bool):
 *   Every test function pins its facet with a `static_assert` on a
@@ -13,7 +13,7 @@
 * header: a regression fails the build at the exact assertion, with a message.
 * The very same `constexpr bool` is then RETURNED so the framework's runtime
 * runner (run_module) has a verdict to record and a report to print, and so
-* every option<> specialization named here is actually instantiated (that is
+* every DOption<> specialization named here is actually instantiated (that is
 * the coverage).  When the header is correct the asserts hold and the report
 * is green; if it ever regresses, the offending translation unit stops
 * compiling at the precise facet - which for a type-level header is the ideal
@@ -23,9 +23,10 @@
 *     - one .hpp (this file): declarations + fixtures + block-providers,
 *     - one .cpp per section of option.hpp:
 *         option_sentinels_tests.cpp   (I.   DArgNotFound / arg_npos)
-*         option_core_tests.cpp        (II.  option<> core type)
+*         option_core_tests.cpp        (II.  DOption<> core type)
 *         option_is_option_tests.cpp   (III. is_option / is_option_v)
-*         option_tests_concepts.cpp    (IV.  Option / UnaryOption / ArgsOption)
+*         option_tests_concepts.cpp    (IV.  option_type / unary_option_type /
+*                                            args_option_type)
 *     - one runner (option_tests_runner.cpp) with main().
 *
 *   All unit tests live FLAT in namespace djinterp::testing (no nesting).
@@ -38,7 +39,7 @@
 * path:      /tests/djinterp/cpp/option/option_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -47,7 +48,7 @@ TABLE OF CONTENTS
 I.    FIXTURES              (sample keys / arg tags / decoy / NTTP source)
       --------------------------------------------------------------------
 
-II.   MEMBER DETECTORS      (SFINAE presence probes for the option<> surface)
+II.   MEMBER DETECTORS      (SFINAE presence probes for the DOption<> surface)
       -----------------------------------------------------------------------
 
 III.  TEST DECLARATIONS     (per section, flat in djinterp::testing)
@@ -79,7 +80,7 @@ NS_TESTING
 // ===========================================================================
 // I.   FIXTURES
 // ===========================================================================
-//   option<> imposes NO meaning on its key or args, so the fixtures are the
+//   DOption<> imposes NO meaning on its key or args, so the fixtures are the
 // most neutral shapes that still exercise every axis: a scoped key enum, a
 // second scoped enum (for key-type distinctness), an unscoped enum, a few
 // opaque arg tags, a duck-typed "looks like an option but is not" decoy, and
@@ -92,14 +93,14 @@ enum class opt_key2 { red, green };
 // unscoped (plain) key enum
 enum opt_plain_key { opk_zero, opk_one };
 
-// opaque arg tags (args are stored verbatim; option<> never inspects them)
+// opaque arg tags (args are stored verbatim; DOption<> never inspects them)
 struct DArgA {};
 struct DArgB {};
 struct DArgC {};
 
 // DOptionDecoy
-//   fixture: a type that duck-types the entire option<> member surface yet is
-// NOT an option<...> specialization.  is_option must reject it - detection is
+//   fixture: a type that duck-types the entire DOption<> member surface yet is
+// NOT a DOption<...> specialization.  is_option must reject it - detection is
 // by template identity, never by structural shape.
 struct DOptionDecoy
 {
@@ -113,13 +114,13 @@ struct DOptionDecoy
 
 // opt_nttp_object
 //   fixture: a constexpr object with linkage, usable as the referent of a
-// pointer-valued non-type template parameter (option<&opt_nttp_object>).
+// pointer-valued non-type template parameter (DOption<&opt_nttp_object>).
 inline constexpr int opt_nttp_object = 7;
 
 // ===========================================================================
 // II.  MEMBER DETECTORS
 // ===========================================================================
-//   SFINAE presence probes for each member of the option<> surface.  Needed
+//   SFINAE presence probes for each member of the DOption<> surface.  Needed
 // because the unary form deliberately OMITS args_type: naming it directly on
 // a unary option would be a hard error, so absence is asserted through a
 // probe, not an access.  Each yields a plain constexpr bool via ::value.
@@ -163,7 +164,7 @@ bool sentinel_arg_not_found_distinct();
 bool sentinel_arg_npos_value();
 bool sentinel_arg_npos_type();
 
-// - II.  option<> core type -
+// - II.  DOption<> core type -
 bool core_unary_members();
 bool core_unary_member_surface();
 bool core_args_single_members();
@@ -189,7 +190,7 @@ bool isopt_v_cleans_cvref();
 bool isopt_decoy_rejected();
 bool isopt_trait_shape();
 
-// - IV.  Option / UnaryOption / ArgsOption (C++20 concepts) -
+// - IV.  option_type / unary_option_type / args_option_type (C++20 concepts) -
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 bool concept_option_tracks_trait();
 bool concept_unary_positive_negative();
@@ -228,7 +229,7 @@ inline
     mod.descriptor = "Core option<> type, is_option detection trait, and the "
                      "Option/UnaryOption/ArgsOption concept analogs.";
     mod.blocks.push_back(tt::option_sentinels_block());   // I.   sentinels
-    mod.blocks.push_back(tt::option_core_block());        // II.  option<> core
+    mod.blocks.push_back(tt::option_core_block());        // II.  DOption<> core
     mod.blocks.push_back(tt::option_is_option_block());   // III. is_option
     mod.blocks.push_back(tt::option_concepts_block());    // IV.  concepts (C++20)
 

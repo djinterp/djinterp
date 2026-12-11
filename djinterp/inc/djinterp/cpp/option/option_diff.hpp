@@ -1,10 +1,10 @@
 /*******************************************************************************
 * djinterp [cpp][option]                                         option_diff.hpp
 *
-*   Diff and merge utilities for option_set<>, in both of the shapes
-* option_set itself dispatches over (option_set.hpp): the type-level pack
-* form, option_set<opt0, opt1, ...>, an immutable compile-time aggregate of
-* option<> types; and the run-time map form, option_set<Key, Value>, a
+*   Diff and merge utilities for DOptionSet<>, in both of the shapes
+* DOptionSet itself dispatches over (option_set.hpp): the type-level pack
+* form, DOptionSet<opt0, opt1, ...>, an immutable compile-time aggregate of
+* DOption<> types; and the run-time map form, DOptionSet<Key, Value>, a
 * container from keys to values with begin, end, contains, find and insert.
 * The header is two self-contained halves that never refer to each other.
 *
@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/cpp/option/option_diff.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -90,7 +90,7 @@ TABLE OF CONTENTS
     ------------
     1.  Merge bridge
          1.  DMergeMode
-         2.  merge_keep_extend
+         2.  DMergeKeepExtend
          3.  merge_mode_policy
          4.  merge_mode_policy<...>
          5.  merge_mode_policy<...>
@@ -130,8 +130,8 @@ TABLE OF CONTENTS
 #include <vector>       // std::vector
 // djinterp
 #include "../djinterp.hpp"           // framework root
-#include "./option.hpp"              // option<>
-#include "./option_set.hpp"          // option_set<>, its queries
+#include "./option.hpp"              // DOption<>
+#include "./option_set.hpp"          // DOptionSet<>, its queries
 #include "./option_set_compare.hpp"  // DKeyList, keys, congruity, extractors
 #include "./option_override.hpp"     // option_set_override_t + policies
 
@@ -146,7 +146,7 @@ NS_DJINTERP
 //==============================================================================
 // 1.  KEY-LIST SET OPERATIONS
 //==============================================================================
-// Compile time, over option_set<opt...>: added, removed and common keys.
+// Compile time, over DOptionSet<opt...>: added, removed and common keys.
 //
 //   These operate on the DKeyList<...> packs produced by
 // option_set_keys_t (option_set_compare.hpp).  They are the type-level
@@ -178,7 +178,7 @@ NS_INTERNAL
     //   trait: walk Source keys, keep those whose presence in Other
     // equals Want.  With Want == true  this yields the intersection of
     // Source with Other; with Want == false it yields Source minus
-    // Other.  Other is an option_set queried via option_set_contains_v.
+    // Other.  Other is a DOptionSet queried via option_set_contains_v.
     template<typename Other,
              bool     Want,
              typename Acc,
@@ -532,18 +532,18 @@ enum class DMergeMode
 NS_INTERNAL
 
     // 5.1.2
-    // merge_keep_extend
+    // DMergeKeepExtend
     //   type: the base wins on a shared key, and a key only the delta
     // has is added. DOverrideKeep alone drops such a key, which the
     // runtime option_merge never does.
-    using merge_keep_extend = DWithOnDeltaOnly<DKeepBase, identity_t>;
+    using DMergeKeepExtend = DWithOnDeltaOnly<DKeepBase, identity_t>;
 
     // 5.1.3
     // merge_mode_policy
     //   trait: map a DMergeMode to the override policy that realizes
     // it at the type level.
     //     overwrite                  -> DOverrideReplace   (delta wins)
-    //     add_new_only/keep_existing -> merge_keep_extend  (base wins)
+    //     add_new_only/keep_existing -> DMergeKeepExtend  (base wins)
     // In every case delta-only keys are added (extension is allowed),
     // matching the runtime option_merge, which always inserts new keys.
     template<DMergeMode Mode>
@@ -559,7 +559,7 @@ NS_INTERNAL
     template<>
     struct merge_mode_policy<DMergeMode::add_new_only>
     {
-        using type = merge_keep_extend;
+        using type = DMergeKeepExtend;
     };
 
     // 5.1.5
@@ -568,7 +568,7 @@ NS_INTERNAL
     template<>
     struct merge_mode_policy<DMergeMode::keep_existing>
     {
-        using type = merge_keep_extend;
+        using type = DMergeKeepExtend;
     };
 
 NS_END  // internal
@@ -599,7 +599,7 @@ using diff_merge_t = option_set_override_t<Base,
 // ###########################################################################
 //
 //   Functions over any value exposing the runtime option_set_map surface
-// (the option_set<Key, Value> form, or any type with the same shape):
+// (the DOptionSet<Key, Value> form, or any type with the same shape):
 //     ::key_type, ::mapped_type,
 //     begin()/end() over entries with public .key / .value,
 //     contains(key), find(key), insert(k,v), insert_or_assign(k,v).

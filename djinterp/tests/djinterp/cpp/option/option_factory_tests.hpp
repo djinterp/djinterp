@@ -8,7 +8,7 @@
 *
 *     - fkey                a small enum-class key vocabulary for the fixtures.
 *     - DArgA / DArgB / DArgC
-*                           opaque empty tag types used as option<> args.  The
+*                           opaque empty tag types used as DOption<> args.  The
 *                           factory imposes no meaning on args, so any distinct
 *                           typenames serve; these prove the args pass through
 *                           verbatim (identity, order, and count).
@@ -16,7 +16,7 @@
 *                           key_carrier<> occupying a typename position - the
 *                           very role (NTTP-as-typename bridge) it exists for.
 *     - same / same_v       order-sensitive type identity, for asserting exact
-*                           option<...> / tuple<...> results.
+*                           DOption<...> / tuple<...> results.
 *
 *   No default-extractor shim is needed (unlike the option_diff suite):
 * option_factory.hpp depends only on djinterp.hpp and option.hpp and compiles
@@ -29,7 +29,7 @@
 * path:      /tests/djinterp/cpp/option/option_factory_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 #ifndef DJINTERP_OPTION_FACTORY_TESTS_
@@ -67,7 +67,7 @@ enum class DFkey
 };
 
 // DArgA / DArgB / DArgC
-//   type: opaque, distinct empty tags used as option<> args.  option_factory
+//   type: opaque, distinct empty tags used as DOption<> args.  option_factory
 // treats args as an uninterpreted typename pack, so these only need to be
 // distinct types to exercise pass-through identity, order, and count.
 struct DArgA
@@ -88,7 +88,7 @@ struct DTypePack
 
 // same
 //   trait: ORDER-SENSITIVE type equality.  The factory results are exact
-// option<...> (and, for the args form, std::tuple<...>) types whose argument
+// DOption<...> (and, for the args form, std::tuple<...>) types whose argument
 // order and count matter, so the assertions check identity, not similarity.
 template<typename _Lhs,
          typename _Rhs>

@@ -2,7 +2,7 @@
 * djinterp [cpp][option]                         option_generator_tests_emit.cpp
 *
 *   Section III - the emitter.  emit_set maps a spec tuple to the populated
-* option_set: ::type is option_set< each spec's option_t... > and make()
+* DOptionSet: ::type is DOptionSet< each spec's option_t... > and make()
 * constructs it from the specs' initial() values in slot order.  These tests
 * pin the type mapping (valued, unary, mixed, and the empty edge) and verify
 * make() seeds each key's slot with the right value (ints and a fixed_string),
@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/option/option_generator_tests_emit.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.11.30
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // djinterp
@@ -50,7 +50,7 @@ NS_TESTING
     using specs_str = std::tuple<
         osi::DKvSpec<setting::name, ::djinterp::DFixedString("box")> >;
 
-    // ---- ::type : specs mapped to option_set< option_t... > --------------
+    // ---- ::type : specs mapped to DOptionSet< option_t... > --------------
 
     block.tests.push_back({
         "emit_type_valued",
@@ -59,9 +59,11 @@ NS_TESTING
         {
             constexpr bool ok = same_v<
                 osi::emit_set<specs_two>::type,
-                ::djinterp::option_set<
-                    ::djinterp::option<setting::width,  ::djinterp::field<int>>,
-                    ::djinterp::option<setting::height, ::djinterp::field<int>> > >;
+                ::djinterp::DOptionSet<
+                    ::djinterp::DOption<setting::width,
+                                        ::djinterp::field<int>>,
+                    ::djinterp::DOption<setting::height,
+                                        ::djinterp::field<int>> > >;
             static_assert(ok, "emit valued type");
             return ok;
         } });
@@ -73,10 +75,10 @@ NS_TESTING
         {
             constexpr bool ok = same_v<
                 osi::emit_set<specs_mixed>::type,
-                ::djinterp::option_set<
-                    ::djinterp::option<setting::width, ::djinterp::field<int>>,
+                ::djinterp::DOptionSet<
+                    ::djinterp::DOption<setting::width, ::djinterp::field<int>>,
                     ::djinterp::DUnaryOption<setting::visible>,
-                    ::djinterp::option<setting::name,
+                    ::djinterp::DOption<setting::name,
                         ::djinterp::field< ::djinterp::DFixedString<4> >> > >;
             static_assert(ok, "emit mixed type");
             return ok;
@@ -89,7 +91,7 @@ NS_TESTING
         {
             constexpr bool ok = same_v<
                 osi::emit_set<specs_unary>::type,
-                ::djinterp::option_set<
+                ::djinterp::DOptionSet<
                     ::djinterp::DUnaryOption<setting::visible>,
                     ::djinterp::DUnaryOption<setting::mode> > >;
             static_assert(ok, "emit all-unary type");
@@ -103,7 +105,7 @@ NS_TESTING
         {
             constexpr bool ok = same_v<
                 osi::emit_set<std::tuple<>>::type,
-                ::djinterp::option_set<> >;
+                ::djinterp::DOptionSet<> >;
             static_assert(ok, "emit empty type");
             return ok;
         } });
@@ -117,7 +119,7 @@ NS_TESTING
         {
             constexpr bool ok = same_v<
                 osi::emit_set<specs_mixed>::type::values_type,
-                std::tuple<int, ::djinterp::unit, ::djinterp::DFixedString<4>> >;
+                std::tuple<int, ::djinterp::DUnit, ::djinterp::DFixedString<4>> >;
             static_assert(ok, "emit values_type");
             return ok;
         } });

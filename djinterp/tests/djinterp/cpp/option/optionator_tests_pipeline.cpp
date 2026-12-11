@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/cpp/option/optionator_tests_pipeline.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // djinterp
@@ -57,8 +57,8 @@ NS_TESTING
         "optionator composes a multi-surface pack",
         []() -> bool
         {
-            using a = ::djinterp::option_set< ::djinterp::option<cfg::count,  DEnvVal<1>> >;
-            using b = ::djinterp::option_set< ::djinterp::option<cfg::factor, DEnvVal<2>> >;
+            using a = ::djinterp::DOptionSet< ::djinterp::DOption<cfg::count,  DEnvVal<1>> >;
+            using b = ::djinterp::DOptionSet< ::djinterp::DOption<cfg::factor, DEnvVal<2>> >;
             constexpr bool ok = same_v<
                 ::djinterp::DOptionator<a, b>::options_t,
                 ::djinterp::compose_options_t<a, b> >;
@@ -87,7 +87,7 @@ NS_TESTING
             constexpr bool ok =
                 same_v< typename chain::options_t,  env >           &&
                 same_v< typename chain::producer_t, DTestProducer > &&
-                same_v< typename chain::xform_t,    osi::identity_xform >;
+                same_v< typename chain::xform_t,    osi::DIdentityXform >;
             static_assert(ok, "seeded chain typedefs");
             (void)ch;
             return ok;
@@ -226,9 +226,9 @@ NS_TESTING
         []() -> bool
         {
             // a different environment (count=3, factor=100) drives a different run
-            using env2 = ::djinterp::option_set<
-                ::djinterp::option<cfg::count,  DEnvVal<3>>,
-                ::djinterp::option<cfg::factor, DEnvVal<100>> >;
+            using env2 = ::djinterp::DOptionSet<
+                ::djinterp::DOption<cfg::count,  DEnvVal<3>>,
+                ::djinterp::DOption<cfg::factor, DEnvVal<100>> >;
 
             ivec v = ::djinterp::DOptionator<env2>{}
                    | stage<DSrcTag>()      // count=3 -> 1,2,3

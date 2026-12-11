@@ -6,8 +6,8 @@
 *     internal::as_set          - wrap a lone surface as a one-element set for
 *                                 the merge engine.
 *     with_option_as_t<_Policy, _Set, _Key, _Args...>
-*                               - define option<_Key, _Args...> and fold it into
-*                                 _Set as the DELTA under _Policy.
+*                               - define DOption<_Key, _Args...> and fold it
+*                                 into _Set as the DELTA under _Policy.
 *     with_option_t<_Set, _Key, _Args...>
 *                               - the same under the default DOverrideReplace.
 *
@@ -25,7 +25,7 @@
 * path:      /tests/djinterp/cpp/option/option_compose_tests_with_option.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // std
@@ -49,8 +49,8 @@ namespace  // internal-helper alias, local to this TU
 bool with_option_as_set_internal()
 {
     constexpr bool ok =
-        std::is_same<ic::as_set_t<option<oc_key::a>>,
-                     option_set<option<oc_key::a>>>::value;
+        std::is_same<ic::as_set_t<DOption<oc_key::a>>,
+                     DOptionSet<DOption<oc_key::a>>>::value;
 
     static_assert(ok, "as_set: a surface -> a one-element option_set");
     return ok;
@@ -61,8 +61,8 @@ bool with_option_as_set_internal()
 bool with_option_add_to_empty()
 {
     constexpr bool ok =
-        std::is_same<with_option_t<option_set<>, oc_key::a>,
-                     option_set<option<oc_key::a>>>::value;
+        std::is_same<with_option_t<DOptionSet<>, oc_key::a>,
+                     DOptionSet<DOption<oc_key::a>>>::value;
 
     static_assert(ok, "with_option: add to option_set<> -> option_set<option<K>>");
     return ok;
@@ -73,8 +73,8 @@ bool with_option_add_to_empty()
 bool with_option_add_new_key()
 {
     constexpr bool ok =
-        std::is_same<with_option_t<option_set<option<oc_key::a>>, oc_key::b, DOcVal<5>>,
-                     option_set<option<oc_key::a>, option<oc_key::b, DOcVal<5>>>>::value;
+        std::is_same<with_option_t<DOptionSet<DOption<oc_key::a>>, oc_key::b, DOcVal<5>>,
+                     DOptionSet<DOption<oc_key::a>, DOption<oc_key::b, DOcVal<5>>>>::value;
 
     static_assert(ok, "with_option: a fresh key extends the set");
     return ok;
@@ -86,8 +86,8 @@ bool with_option_add_new_key()
 bool with_option_collision_replaces()
 {
     constexpr bool ok =
-        std::is_same<with_option_t<option_set<option<oc_key::a, DOcVal<1>>>, oc_key::a, DOcVal<2>>,
-                     option_set<option<oc_key::a, DOcVal<2>>>>::value;
+        std::is_same<with_option_t<DOptionSet<DOption<oc_key::a, DOcVal<1>>>, oc_key::a, DOcVal<2>>,
+                     DOptionSet<DOption<oc_key::a, DOcVal<2>>>>::value;
 
     static_assert(ok, "with_option: colliding key -> new args replace old (override_replace)");
     return ok;
@@ -98,8 +98,8 @@ bool with_option_collision_replaces()
 bool with_option_as_explicit_policy()
 {
     constexpr bool ok =
-        std::is_same<with_option_as_t<DOverrideReplace, option_set<>, oc_key::a, DOcVal<5>>,
-                     option_set<option<oc_key::a, DOcVal<5>>>>::value;
+        std::is_same<with_option_as_t<DOverrideReplace, DOptionSet<>, oc_key::a, DOcVal<5>>,
+                     DOptionSet<DOption<oc_key::a, DOcVal<5>>>>::value;
 
     static_assert(ok, "with_option_as<override_replace>: matches the default form");
     return ok;
@@ -112,8 +112,8 @@ bool with_option_as_strict_same_key()
 {
     constexpr bool ok =
         std::is_same<with_option_as_t<DOverrideStrict,
-                                      option_set<option<oc_key::a, DOcVal<1>>>, oc_key::a, DOcVal<2>>,
-                     option_set<option<oc_key::a, DOcVal<2>>>>::value;
+                                      DOptionSet<DOption<oc_key::a, DOcVal<1>>>, oc_key::a, DOcVal<2>>,
+                     DOptionSet<DOption<oc_key::a, DOcVal<2>>>>::value;
 
     static_assert(ok, "with_option_as<override_strict>: an existing key may be overridden");
     return ok;

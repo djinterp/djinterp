@@ -1,19 +1,19 @@
 /*******************************************************************************
 * djinterp [cpp][option]                                              option.hpp
 *
-*   The core option<> type, its detection trait, and the C++20 concept
-* analogs: everything that speaks about a single option<>, in one header.
-* An option<Key, Args...> has a key that is a value, a non-type template
+*   The core DOption<> type, its detection trait, and the C++20 concept
+* analogs: everything that speaks about a single DOption<>, in one header.
+* A DOption<Key, Args...> has a key that is a value, a non-type template
 * parameter, and after it any number of "arg" types, context-less by
-* default: option<> imposes no meaning on what an arg represents. Meaning is
+* default: DOption<> imposes no meaning on what an arg represents. Meaning is
 * layered on by the consumer - the context tags of option_tags.hpp, say -
-* never by option<> itself.
+* never by DOption<> itself.
 *
 *   In order, it gives DArgNotFound and arg_npos, the reserved sentinels of
-* an arg search; option<>, the core type, in its unary and its args forms;
-* is_option and is_option_v, the test of "is this some option<...>?"; and
-* Option, UnaryOption and ArgsOption, the concept analogs, compiled only
-* where the toolchain has concepts.
+* an arg search; DOption<>, the core type, in its unary and its args forms;
+* is_option and is_option_v, the test of "is this some DOption<...>?"; and
+* option_type, unary_option_type and args_option_type, the concept analogs,
+* compiled only where the toolchain has concepts.
 *
 *   Before 2026.05.27 a separate option_traits.hpp shipped a tag-driven
 * search of the args (find_arg, option_find_arg, option_has_arg, value<>,
@@ -25,8 +25,8 @@
 *
 * HOW TO USE
 * ----------
-*   option<my_key::width, slot_a> names an option; is_option_v<T> tests a
-* type; under C++20, Option<T> constrains a template to options.
+*   DOption<my_key::width, slot_a> names an option; is_option_v<T> tests a
+* type; under C++20, option_type<T> constrains a template to options.
 *
 * OPTIONS
 * -------
@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/cpp/option/option.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.24
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -56,7 +56,7 @@ TABLE OF CONTENTS
 2.  THE OPTION TYPE
     ---------------
     1.  The option type
-         1.  option
+         1.  DOption
 3.  DETECTION
     ---------
     1.  Detection
@@ -66,9 +66,9 @@ TABLE OF CONTENTS
 4.  CONCEPTS
     --------
     1.  Concepts
-         1.  Option
-         2.  UnaryOption
-         3.  ArgsOption
+         1.  option_type
+         2.  unary_option_type
+         3.  args_option_type
 */
 
 #ifndef DJINTERP_OPTION_HPP
@@ -77,7 +77,7 @@ TABLE OF CONTENTS
 //   THE MODULE FLOOR.
 //
 //   C++17 rather than the framework floor of C++11, and it is not a preference.
-// option<> is declared `template<auto Key, typename... Args>` (below, four
+// DOption<> is declared `template<auto Key, typename... Args>` (below, four
 // times) and a deduced non-type template parameter is a C++17 feature. There is
 // no C++11 or C++14 spelling of this type to fall back to, so the floor is
 // stated rather than worked around - by the tiers' rule, a fallback here would
@@ -90,7 +90,7 @@ TABLE OF CONTENTS
 // floor, gated on D_ENV_LANG_IS_CPP20_OR_HIGHER, which is D1 working as
 // intended: a higher tier adds capability, it does not change behaviour.
 //
-//   This is the option subframework's root - option_set, option_diff,
+//   This is the option subframework's root - DOptionSet, option_diff,
 // option_compose, option_factory, DOptionGenerator, option_override,
 // option_set_compare, option_builder and optionator all reach it before any
 // C++17 construct of their own, so stating it here covers the family.
@@ -141,23 +141,23 @@ D_CONSTEXPR_INLINE_VAR std::size_t arg_npos = static_cast<std::size_t>(-1);
 // 2.1    The option type
 //------------------------------------------------------------------------------
 // 2.1.1
-// option
-//   type: a key (NTTP) plus an opaque pack of "arg" types.  option<>
+// DOption
+//   type: a key (NTTP) plus an opaque pack of "arg" types.  DOption<>
 // itself imposes no meaning on the args; consumers attach meaning via
 // their own context tags.
 //
 // Example:
-//   option<window_opt::title>
-//   option<window_opt::title, value<"Untitled">>
-//   option<window_opt::title, value<"Untitled">, verifier<&fn>>
+//   DOption<window_opt::title>
+//   DOption<window_opt::title, value<"Untitled">>
+//   DOption<window_opt::title, value<"Untitled">, verifier<&fn>>
 template<auto        Key,
          typename... Args>
-struct option;
+struct DOption;
 
-// option<Key>
+// DOption<Key>
 //   type: the unary form: a key and no args.
 template<auto Key>
-struct option<Key>
+struct DOption<Key>
 {
     using key_type = decltype(Key);
 
@@ -166,7 +166,7 @@ struct option<Key>
     static constexpr std::size_t arg_count = 0;
 };
 
-// option<Key, First, Rest...>
+// DOption<Key, First, Rest...>
 //   type: the args form, one arg or more. It is written <Key, First,
 // Rest...> so that it is strictly more specialized than the primary
 // template.  <Key, Args...> would be
@@ -175,7 +175,7 @@ struct option<Key>
 template<auto        Key,
          typename    First,
          typename... Rest>
-struct option<Key, First, Rest...>
+struct DOption<Key, First, Rest...>
 {
     using key_type  = decltype(Key);
     using args_type = std::tuple<First, Rest...>;
@@ -194,9 +194,9 @@ struct option<Key, First, Rest...>
 //------------------------------------------------------------------------------
 // 3.1.1
 // is_option
-//   trait: true iff Type is some option<Key, Args...>
-// specialization.  Catches both the unary form (option<K>)
-// and the args form (option<K, A, B, ...>) via a single
+//   trait: true iff Type is some DOption<Key, Args...>
+// specialization.  Catches both the unary form (DOption<K>)
+// and the args form (DOption<K, A, B, ...>) via a single
 // Args... pack that may be empty.
 template<typename Type>
 struct is_option : std::false_type
@@ -204,10 +204,10 @@ struct is_option : std::false_type
 
 // 3.1.2
 // is_option<...>
-//   trait: the case of an option<>: true.
+//   trait: the case of a DOption<>: true.
 template<auto        Key,
          typename... Args>
-struct is_option<option<Key, Args...>> : std::true_type
+struct is_option<DOption<Key, Args...>> : std::true_type
 {};
 
 // 3.1.2.1
@@ -235,34 +235,34 @@ D_CONSTEXPR bool is_option_v = is_option<clean_t<Type>>::value;
 // 4.1    Concepts
 //------------------------------------------------------------------------------
 // 4.1.1
-// Option
-//   concept: satisfied iff Type is some option<...> specialization.
+// option_type
+//   concept: satisfied iff Type is some DOption<...> specialization.
 // Parallels is_option_v<Type>.
 template<typename Type>
-concept Option = is_option_v<Type>;
+concept option_type = is_option_v<Type>;
 
 // 4.1.2
-// UnaryOption
-//   concept: satisfied iff Type is a unary option - option<K> with no
-// args.  Composite over Option + ::has_args == false.  A SHAPE
+// unary_option_type
+//   concept: satisfied iff Type is a unary option - DOption<K> with no
+// args.  Composite over option_type + ::has_args == false.  A SHAPE
 // classifier only ("this option carries no extra storage"); carries no
 // semantic about the option's role.
 template<typename Type>
-concept UnaryOption =
-    Option<Type> &&
+concept unary_option_type =
+    option_type<Type> &&
     requires
     {
         requires (Type::has_args == false);
     };
 
 // 4.1.3
-// ArgsOption
+// args_option_type
 //   concept: satisfied iff Type is an option with at least one arg.
-// Complementary to UnaryOption.  Reports only that there ARE args, not
+// Complementary to unary_option_type.  Reports only that there ARE args, not
 // anything about their shape.
 template<typename Type>
-concept ArgsOption =
-    Option<Type> &&
+concept args_option_type =
+    option_type<Type> &&
     requires
     {
         requires (Type::has_args == true);

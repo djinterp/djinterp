@@ -18,7 +18,7 @@
 *                         level traits (changed / unchanged / diff_count /
 *                         value_equal), all of which take an extractor.
 *     - opt / DKeyOpt / oset / diff_key
-*                         terse spellings for building the option_set<>
+*                         terse spellings for building the DOptionSet<>
 *                         fixtures the compile-time sections diff.
 *
 *   NOTE - option_diff.hpp default-extractor SHIM:
@@ -36,7 +36,7 @@
 * extract_actual); it is compatible with either fix.
 *
 *   Standard tiering: PART A (the compile-time traits) is gated behind
-* D_ENV_LANG_IS_CPP20_OR_HIGHER in each section, mirroring the option_set
+* D_ENV_LANG_IS_CPP20_OR_HIGHER in each section, mirroring the DOptionSet
 * suite - A.V's diff_merge_t rides the concept-constrained option_set_override
 * engine, so the trait half is effectively C++20-only.  Below that tier the
 * PART A blocks emit empty.  PART B is standard-agnostic and ungated.
@@ -45,7 +45,7 @@
 * path:      /tests/djinterp/cpp/option/option_diff_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 #ifndef DJINTERP_OPTION_DIFF_TESTS_
@@ -88,14 +88,14 @@ NS_TESTING
 // ===========================================================================
 
 // tval
-//   type: a value-carrying option arg.  option<key, tval<v>> is the fixture
+//   type: a value-carrying option arg.  DOption<key, tval<v>> is the fixture
 // shape the compile-time value-level tests diff; extract_tval pulls the v.
 template<auto _Value>
 struct DTval
 {};
 
 // extract_tval
-//   trait: unary extractor over option<>.  Yields DValuePresent<v> for an
+//   trait: unary extractor over DOption<>.  Yields DValuePresent<v> for an
 // option whose first arg is tval<v>, else DValueAbsent.  Models the
 // {DValueAbsent | DValuePresent<V>} carrier interface option_diff.hpp's
 // value-level traits compare through internal::carrier_eq.
@@ -108,13 +108,13 @@ struct extract_tval
 template<auto        _Key,
          auto        _Value,
          typename... _Rest>
-struct extract_tval< ::djinterp::option<_Key, DTval<_Value>, _Rest...> >
+struct extract_tval< ::djinterp::DOption<_Key, DTval<_Value>, _Rest...> >
 {
     using type = ::djinterp::DValuePresent<_Value>;
 };
 
 // diff_key
-//   enum: the key vocabulary the option_set<> fixtures are keyed on.
+//   enum: the key vocabulary the DOptionSet<> fixtures are keyed on.
 enum class diff_key
 {
     alpha,
@@ -125,21 +125,21 @@ enum class diff_key
 };
 
 // opt
-//   type: terse spelling of a value-carrying option<key, tval<value>>.
+//   type: terse spelling of a value-carrying DOption<key, tval<value>>.
 template<auto _Key,
          auto _Value>
-using opt = ::djinterp::option<_Key, DTval<_Value>>;
+using opt = ::djinterp::DOption<_Key, DTval<_Value>>;
 
 // DKeyOpt
-//   type: terse spelling of a value-ABSENT option<key> (no arg pack); used
+//   type: terse spelling of a value-ABSENT DOption<key> (no arg pack); used
 // to test the DValueAbsent branch of the extractor / carrier comparison.
 template<auto _Key>
-using DKeyOpt = ::djinterp::option<_Key>;
+using DKeyOpt = ::djinterp::DOption<_Key>;
 
 // oset
-//   type: terse spelling of option_set<...>.
+//   type: terse spelling of DOptionSet<...>.
 template<typename... _Options>
-using DOset = ::djinterp::option_set<_Options...>;
+using DOset = ::djinterp::DOptionSet<_Options...>;
 
 // same
 //   trait: ORDER-SENSITIVE type equality.  DKeyList<...> results carry

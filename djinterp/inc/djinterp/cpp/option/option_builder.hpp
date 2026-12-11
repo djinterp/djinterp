@@ -3,14 +3,14 @@
 *
 *   The pipeline from a flat schema to an option_set. It takes a flat
 * typename pack of key carriers and opaque args, with optional passthroughs
-* between chunks of length N, and yields an option_set<...>, in three steps.
+* between chunks of length N, and yields a DOptionSet<...>, in three steps.
 * First, partition_wrap_except (meta/dtuple_wrap_partition.hpp) groups the
 * flat schema into chunks of exactly N consecutive types that are not
 * passthroughs, wrapping each in option_partition_wrap, which takes ::value
 * from the first slot as the option's key and keeps the remaining slots as
 * its opaque args; passthroughs, the types is_passthrough accepts, sit
 * unwrapped at the chunks' boundaries. Then tuple_to_option_set lifts the
-* resulting std::tuple<...> into an option_set<...>. Last, option_set's own
+* resulting std::tuple<...> into a DOptionSet<...>. Last, DOptionSet's own
 * strict contract - is_option_v on every entry of the flattened tuple, after
 * expansion through ::expanded_t - validates the result.
 *
@@ -19,7 +19,7 @@
 * The framework gives key_carrier<auto> (option_factory.hpp) for this; any
 * type of the same shape serves as well. The remaining slots are opaque:
 * the framework imposes nothing on the args after the key, and stores them
-* in the option<> as they are. Any meaning - default values, descriptions,
+* in the DOption<> as they are. Any meaning - default values, descriptions,
 * verifiers - is the schema's owner's, not the option family's.
 *
 * HOW TO USE
@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/cpp/option/option_builder.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.27
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -86,8 +86,8 @@ TABLE OF CONTENTS
 // so line 196's use of the engine had no declaration in scope at any tier.
 #include "../meta/dtuple_wrap_partition.hpp"  // partition_wrap_except
 #include "../meta/passthrough.hpp"            // is_passthrough
-#include "./option.hpp"                       // option<>
-#include "./option_set.hpp"                   // option_set<>
+#include "./option.hpp"                       // DOption<>
+#include "./option_set.hpp"                   // DOptionSet<>
 
 NS_DJINTERP
 
@@ -104,7 +104,7 @@ NS_INTERNAL
     // has_value_member
     //   trait: SFINAE probe for a static constexpr ::value
     // member.  Used to validate the first slot of every
-    // partition chunk before forwarding to option<>.
+    // partition chunk before forwarding to DOption<>.
     template<typename Type,
              typename = void>
     struct has_value_member : std::false_type
@@ -120,11 +120,11 @@ NS_INTERNAL
 
     // 1.1.3
     // option_partition_wrap_impl
-    //   trait: rebuild as option<Key::value, Rest...>.
+    //   trait: rebuild as DOption<Key::value, Rest...>.
     // Errors with a clear diagnostic if the first slot does
     // not expose a static constexpr ::value member.  No tag
     // semantics are imposed on Rest...; the engine simply
-    // hands them to option<> verbatim.
+    // hands them to DOption<> verbatim.
     template<typename... Args>
     struct option_partition_wrap_impl;
 
@@ -142,7 +142,7 @@ NS_INTERNAL
                         "Use `key_carrier<auto>` (option_factory.hpp) or "
                         "any user-defined type with the same shape.");
 
-        using type = option<Key::value, Rest...>;
+        using type = DOption<Key::value, Rest...>;
     };
 
 NS_END  // internal
@@ -152,7 +152,7 @@ NS_END  // internal
 //   type: typename-only wrapper for `partition_wrap_except`.
 // Treats its first parameter as a key carrier (must expose
 // ::value), the rest as opaque option args, and yields
-// option<Key::value, Rest...>.
+// DOption<Key::value, Rest...>.
 //
 //   This is the wrapper passed to partition_wrap_except's
 // Wrap slot, NOT a tag-detection facility.  The framework
@@ -171,10 +171,10 @@ using option_partition_wrap =
 // 2.1.1
 // tuple_to_option_set
 //   trait: lift std::tuple<Entries...> into
-// option_set<Entries...>.
+// DOptionSet<Entries...>.
 //
-//   The tuple may contain a mix of option<>s and passthrough
-// markers; option_set itself runs the strict-option contract
+//   The tuple may contain a mix of DOption<>s and passthrough
+// markers; DOptionSet itself runs the strict-option contract
 // after expanding every entry through ::expanded_t (so
 // passthroughs with `using expanded_t = std::tuple<>` flatten
 // to nothing and pass the contract trivially).
@@ -187,7 +187,7 @@ struct tuple_to_option_set;
 template<typename... Entries>
 struct tuple_to_option_set<std::tuple<Entries...>>
 {
-    using type = option_set<Entries...>;
+    using type = DOptionSet<Entries...>;
 };
 
 // 2.1.2.1
@@ -208,7 +208,7 @@ using tuple_to_option_set_t =
 // option_set_from_flat_t
 //   type: end-to-end pipeline.  Partitions Schema... into
 // chunks of exactly N consecutive non-passthrough types,
-// wraps each chunk in an option<>, leaves passthroughs at
+// wraps each chunk in a DOption<>, leaves passthroughs at
 // their original positions, and lifts the result into an
 // option_set.
 //
@@ -218,10 +218,10 @@ using tuple_to_option_set_t =
 //
 //   Slot semantics are entirely the schema author's domain.
 // The framework guarantees only that:
-//     - chunks of length N become option<> instantiations,
+//     - chunks of length N become DOption<> instantiations,
 //       with the first slot's ::value used as the key NTTP;
 //     - passthroughs survive the partition unchanged;
-//     - the resulting option_set's contract (is_option_v on
+//     - the resulting DOptionSet's contract (is_option_v on
 //       every flattened entry) is enforced.
 //
 // Example (N = 3 in the schema author's project; the slots
@@ -231,9 +231,9 @@ using tuple_to_option_set_t =
 //       key_carrier<my_enum::a>, slot_def<5>,    desc<"A">,
 //       key_carrier<my_enum::b>, slot_def<true>, desc<"B">>;
 //
-//   // == option_set<
-//   //        option<my_enum::a, slot_def<5>,    desc<"A">>,
-//   //        option<my_enum::b, slot_def<true>, desc<"B">>>
+//   // == DOptionSet<
+//   //        DOption<my_enum::a, slot_def<5>,    desc<"A">>,
+//   //        DOption<my_enum::b, slot_def<true>, desc<"B">>>
 //
 //   `slot_def<>` and `desc<>` here are USER-DEFINED in the
 // schema's owning project; the framework treats them as

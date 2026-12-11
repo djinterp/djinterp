@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/option/option_set_compare_tests_keylist.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // std
@@ -60,14 +60,14 @@ bool keylist_key_list_size()
 bool keylist_option_set_keys()
 {
     constexpr bool ok =
-        std::is_same<option_set_keys_t<option_set<option<cmp_key::a>,
-                                                  option<cmp_key::b>>>,
+        std::is_same<option_set_keys_t<DOptionSet<DOption<cmp_key::a>,
+                                                  DOption<cmp_key::b>>>,
                      DKeyList<cmp_key::a, cmp_key::b>>::value                   &&
-        std::is_same<option_set_keys_t<option_set<>>, DKeyList<>>::value       &&
-        std::is_same<option_set_keys_t<option_set<DCmpExpanderAb>>,
+        std::is_same<option_set_keys_t<DOptionSet<>>, DKeyList<>>::value       &&
+        std::is_same<option_set_keys_t<DOptionSet<DCmpExpanderAb>>,
                      DKeyList<cmp_key::a, cmp_key::b>>::value                   &&
-        std::is_same<option_set_keys_t<option_set<option<cmp_key::a>,
-                                                  option<cmp_key::b, int>>>,
+        std::is_same<option_set_keys_t<DOptionSet<DOption<cmp_key::a>,
+                                                  DOption<cmp_key::b, int>>>,
                      DKeyList<cmp_key::a, cmp_key::b>>::value;
 
     static_assert(ok, "option_set_keys: flat-order key_list (direct / empty / expander / args-ignored)");

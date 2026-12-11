@@ -4,7 +4,7 @@
 *   Declarations, fixtures, and section block-providers for the
 * option_set_compare.hpp unit suite.
 *
-*   The header is a set of compile-time comparison traits over option_set<>,
+*   The header is a set of compile-time comparison traits over DOptionSet<>,
 * entirely type-level and available at the framework's base standard (fold
 * expressions and inline-variable shorthands; no concepts, no value face), so
 * the suite is UNCONDITIONAL - every test compiles and runs at both C++17 and
@@ -43,7 +43,7 @@
 * path:      /tests/djinterp/cpp/option/option_set_compare_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -80,9 +80,9 @@ NS_TESTING
 // ===========================================================================
 // I.   FIXTURES
 // ===========================================================================
-//   One scoped key enum for the members of any one set (option_set enforces a
+//   One scoped key enum for the members of any one set (DOptionSet enforces a
 // uniform key_type, and the congruity traits compare within that type).  The
-// expander drives option_set's flat view so the "flat-view aware" claim can be
+// expander drives DOptionSet's flat view so the "flat-view aware" claim can be
 // checked.  DCmpVal is a local stand-in for a compile-time value carried in an
 // option's args, and extract_cmp_val is a self-contained extractor over it -
 // this is what exercises option_set_value_eq without the retired actual<> /
@@ -93,12 +93,12 @@ enum class cmp_key { a, b, c, d };
 // multi-expander: contributes options for keys a and b through ::expanded_t
 struct DCmpExpanderAb
 {
-    using expanded_t = std::tuple<option<cmp_key::a>, option<cmp_key::b>>;
+    using expanded_t = std::tuple<DOption<cmp_key::a>, DOption<cmp_key::b>>;
 };
 
 // DCmpVal
 //   a local compile-time value carrier, meant to sit in an option's args as
-// option<K, DCmpVal<V>>.  Stands in for whatever value carrier a real caller
+// DOption<K, DCmpVal<V>>.  Stands in for whatever value carrier a real caller
 // would use now that actual<> / default_ are gone.
 template<auto _V>
 struct DCmpVal
@@ -118,7 +118,7 @@ struct extract_cmp_val
 template<auto _Key,
          auto _V,
          typename... _Rest>
-struct extract_cmp_val<option<_Key, DCmpVal<_V>, _Rest...>>
+struct extract_cmp_val<DOption<_Key, DCmpVal<_V>, _Rest...>>
 {
     using type = DValuePresent<_V>;
 };

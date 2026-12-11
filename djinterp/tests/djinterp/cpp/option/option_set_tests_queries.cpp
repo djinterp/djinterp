@@ -2,9 +2,9 @@
 * djinterp [cpp][option]                            option_set_tests_queries.cpp
 *
 *   Section VI of the option_set.hpp suite: the trait machinery that queries an
-* already-instantiated option_set<>.
+* already-instantiated DOptionSet<>.
 *
-*     is_option_set / is_option_set_v   - is _Type some option_set<...>?  The _v
+*     is_option_set / is_option_set_v   - is _Type some DOptionSet<...>?  The _v
 *         form cleans cv / ref first.
 *     option_set_contains / _v          - does the set have an option with key
 *         _Key?  Walks the flat (post-expansion) tuple.
@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/cpp/option/option_set_tests_queries.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // std
@@ -38,15 +38,15 @@ NS_DJINTERP
 NS_TESTING
 
 // queries_is_option_set
-//   is_option_set is true only for an option_set<...> specialization - not for
+//   is_option_set is true only for a DOptionSet<...> specialization - not for
 // an unrelated type, and not for a bare option (an option is not a set).
 bool queries_is_option_set()
 {
     constexpr bool ok =
-        is_option_set_v<option_set<option<os_key::a>>>                          &&
-        is_option_set_v<option_set<>>                                          &&
+        is_option_set_v<DOptionSet<DOption<os_key::a>>>                          &&
+        is_option_set_v<DOptionSet<>>                                          &&
         !is_option_set_v<int>                                                   &&
-        !is_option_set_v<option<os_key::a>>;
+        !is_option_set_v<DOption<os_key::a>>;
 
     static_assert(ok, "is_option_set: true only for option_set<...> (an option is not a set)");
     return ok;
@@ -54,13 +54,13 @@ bool queries_is_option_set()
 
 // queries_is_option_set_cleans_cvref
 //   the _v form strips cv / ref before testing, so a reference or cv-qualified
-// option_set still reports true.
+// DOptionSet still reports true.
 bool queries_is_option_set_cleans_cvref()
 {
     constexpr bool ok =
-        is_option_set_v<const option_set<option<os_key::a>>&>                   &&
-        is_option_set_v<option_set<option<os_key::a>>&&>                        &&
-        is_option_set_v<volatile option_set<option<os_key::a>>>;
+        is_option_set_v<const DOptionSet<DOption<os_key::a>>&>                   &&
+        is_option_set_v<DOptionSet<DOption<os_key::a>>&&>                        &&
+        is_option_set_v<volatile DOptionSet<DOption<os_key::a>>>;
 
     static_assert(ok, "is_option_set_v: cleans cv / ref before testing");
     return ok;
@@ -70,7 +70,7 @@ bool queries_is_option_set_cleans_cvref()
 //   option_set_contains is true for a declared key and false for an absent one.
 bool queries_option_set_contains()
 {
-    using set = option_set<option<os_key::a>, option<os_key::b, int>>;
+    using set = DOptionSet<DOption<os_key::a>, DOption<os_key::b, int>>;
 
     constexpr bool ok =
         option_set_contains_v<set, os_key::a>                                   &&
@@ -86,11 +86,11 @@ bool queries_option_set_contains()
 // and gives its slot index.
 bool queries_option_set_find_hit()
 {
-    using set = option_set<option<os_key::a>, option<os_key::b, int>>;
+    using set = DOptionSet<DOption<os_key::a>, DOption<os_key::b, int>>;
 
     constexpr bool ok =
         std::is_same<option_set_find_t<set, os_key::b>,
-                     option<os_key::b, int>>::value                             &&
+                     DOption<os_key::b, int>>::value                             &&
         option_set_find<set, os_key::b>::found                                  &&
         (option_set_find<set, os_key::b>::index == 1u);
 
@@ -103,7 +103,7 @@ bool queries_option_set_find_hit()
 // found, and gives the lookup_npos index sentinel.
 bool queries_option_set_find_miss()
 {
-    using set = option_set<option<os_key::a>>;
+    using set = DOptionSet<DOption<os_key::a>>;
 
     constexpr bool ok =
         std::is_same<option_set_find_t<set, os_key::c>, DLookupNotFound>::value &&
@@ -120,14 +120,14 @@ bool queries_option_set_find_miss()
 // appears, and find returns the expanded option.
 bool queries_find_and_contains_via_expansion()
 {
-    using set = option_set<DOsExpanderBc>;   // -> option<b>, option<c>
+    using set = DOptionSet<DOsExpanderBc>;   // -> DOption<b>, DOption<c>
 
     constexpr bool ok =
         option_set_contains_v<set, os_key::b>                                   &&
         option_set_contains_v<set, os_key::c>                                   &&
         !option_set_contains_v<set, os_key::a>                                  &&
         std::is_same<option_set_find_t<set, os_key::c>,
-                     option<os_key::c>>::value;
+                     DOption<os_key::c>>::value;
 
     static_assert(ok, "contains / find see expander-contributed keys (walk the flat tuple)");
     return ok;
@@ -141,8 +141,8 @@ bool queries_option_set_key_type()
 {
     constexpr bool ok =
         std::is_same<
-            option_set_key_type_t<option_set<option<os_key::a>,
-                                             option<os_key::b>>>,
+            option_set_key_type_t<DOptionSet<DOption<os_key::a>,
+                                             DOption<os_key::b>>>,
             os_key>::value;
 
     static_assert(ok, "option_set_key_type: head option's key_type of a non-empty set");

@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/cpp/option/option_override_tests_lazy.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // std
@@ -51,7 +51,7 @@ bool lazy_drop_true_yields_dropped()
 {
     constexpr bool ok =
         std::is_same<
-            typename ih::lazy_delta_only<true, DKeepDelta, option<ov_key::a, DOvP>>::type,
+            typename ih::lazy_delta_only<true, DKeepDelta, DOption<ov_key::a, DOvP>>::type,
             dropped>::value;
 
     static_assert(ok, "lazy_delta_only<true, ...> -> dropped (policy hook untouched)");
@@ -64,8 +64,8 @@ bool lazy_false_keep_delta_keeps()
 {
     constexpr bool ok =
         std::is_same<
-            typename ih::lazy_delta_only<false, DKeepDelta, option<ov_key::a, DOvP>>::type,
-            option<ov_key::a, DOvP>>::value;
+            typename ih::lazy_delta_only<false, DKeepDelta, DOption<ov_key::a, DOvP>>::type,
+            DOption<ov_key::a, DOvP>>::value;
 
     static_assert(ok, "lazy_delta_only<false, keep_delta, D> -> D");
     return ok;
@@ -77,7 +77,7 @@ bool lazy_false_keep_base_drops()
 {
     constexpr bool ok =
         std::is_same<
-            typename ih::lazy_delta_only<false, keep_base, option<ov_key::a, DOvP>>::type,
+            typename ih::lazy_delta_only<false, keep_base, DOption<ov_key::a, DOvP>>::type,
             dropped>::value;
 
     static_assert(ok, "lazy_delta_only<false, keep_base, D> -> dropped");
@@ -90,7 +90,7 @@ bool lazy_false_drop_extras_drops()
 {
     constexpr bool ok =
         std::is_same<
-            typename ih::lazy_delta_only<false, DDropExtras, option<ov_key::a, DOvP>>::type,
+            typename ih::lazy_delta_only<false, DDropExtras, DOption<ov_key::a, DOvP>>::type,
             dropped>::value;
 
     static_assert(ok, "lazy_delta_only<false, drop_extras, D> -> dropped");
@@ -103,8 +103,8 @@ bool lazy_false_drop_unmatched_base_keeps()
 {
     constexpr bool ok =
         std::is_same<
-            typename ih::lazy_delta_only<false, DDropUnmatchedBase, option<ov_key::a, DOvP>>::type,
-            option<ov_key::a, DOvP>>::value;
+            typename ih::lazy_delta_only<false, DDropUnmatchedBase, DOption<ov_key::a, DOvP>>::type,
+            DOption<ov_key::a, DOvP>>::value;
 
     static_assert(ok, "lazy_delta_only<false, drop_unmatched_base, D> -> D");
     return ok;
@@ -120,7 +120,7 @@ bool lazy_true_guards_strict_assert()
 {
     constexpr bool ok =
         std::is_same<
-            typename ih::lazy_delta_only<true, DStrictSubset, option<ov_key::a, DOvP>>::type,
+            typename ih::lazy_delta_only<true, DStrictSubset, DOption<ov_key::a, DOvP>>::type,
             dropped>::value;
 
     static_assert(ok, "lazy_delta_only<true, strict_subset, D> -> dropped without firing the assert");

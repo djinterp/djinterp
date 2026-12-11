@@ -2,16 +2,16 @@
 * djinterp [cpp][option]                                      option_compose.hpp
 *
 *   Fluent idioms for defining an option's surface and folding it into an
-* option_set in one expression: the "declare and add" layer over option<>
-* (option.hpp), option_set<> (option_set.hpp) and the merge engine
-* (option_override.hpp). The framework is purely type-level: an option_set
-* is an immutable aggregate of option<> types, not a mutable container, so
+* DOptionSet in one expression: the "declare and add" layer over DOption<>
+* (option.hpp), DOptionSet<> (option_set.hpp) and the merge engine
+* (option_override.hpp). The framework is purely type-level: a DOptionSet
+* is an immutable aggregate of DOption<> types, not a mutable container, so
 * adding an option in one statement means producing a new set type, the old
 * set extended by a newly described option, all at compile time. Nothing
 * here mutates; every idiom yields a type.
 *
 *   It has three layers, each more fluent than the last. defopt<Key,
-* Args...> defines an option's surface: a thin alias for option<Key,
+* Args...> defines an option's surface: a thin alias for DOption<Key,
 * Args...>, so a call site reads as a declaration rather than a raw
 * template instantiation. with_option_t<Set, Key, Args...> defines the
 * surface and adds it in one statement, folding defopt<Key, Args...> into
@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/cpp/option/option_compose.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.03
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -89,8 +89,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "../djinterp.hpp"        // framework root
 #include "../meta/override.hpp"   // OverridePolicy
-#include "./option.hpp"           // option<>
-#include "./option_set.hpp"       // option_set<>
+#include "./option.hpp"           // DOption<>
+#include "./option_set.hpp"       // DOptionSet<>
 #include "./option_override.hpp"  // option_set_override_t, the policies
 
 
@@ -106,7 +106,7 @@ NS_DJINTERP
 // 1.1.1
 // defopt
 //   type: defines an option SURFACE.  An intention-revealing alias for
-// option<Key, Args...> so call sites read as a declaration of the
+// DOption<Key, Args...> so call sites read as a declaration of the
 // surface being described rather than a bare template instantiation.
 // Carries no semantics of its own; args remain opaque per option.hpp.
 //
@@ -114,7 +114,7 @@ NS_DJINTERP
 //   using title_surface = defopt<window_opt::title, value<"Untitled">>;
 template<auto        Key,
          typename... Args>
-using DDefopt = option<Key, Args...>;
+using DDefopt = DOption<Key, Args...>;
 
 
 //==============================================================================
@@ -127,12 +127,12 @@ NS_INTERNAL
 //------------------------------------------------------------------------------
     // 2.1.1
     // as_set
-    //   trait: wrap a single surface as a one-element option_set so it
+    //   trait: wrap a single surface as a one-element DOptionSet so it
     // can be fed to the merge engine, which speaks only in sets.
     template<typename Surface>
     struct as_set
     {
-        using type = option_set<Surface>;
+        using type = DOptionSet<Surface>;
     };
 
     // 2.1.1.1
@@ -145,7 +145,7 @@ NS_END  // internal
 
 // 2.1.2
 // with_option_as_t
-//   trait: define the surface option<Key, Args...> AND add it to Set
+//   trait: define the surface DOption<Key, Args...> AND add it to Set
 // under an explicit Policy, in one statement.  Yields a new option_set.
 // The new surface is the DELTA, so policy hooks (on_both / on_delta_only)
 // fire with the fresh surface as the override candidate.
@@ -188,22 +188,22 @@ NS_INTERNAL
     // 3.1.1
     // as_delta_set
     //   trait: normalize one fold input to an option_set.  A surface
-    // (option<>) becomes a one-element set; an already-formed
-    // option_set passes through unchanged.  Lets with_options_fold
+    // (DOption<>) becomes a one-element set; an already-formed
+    // DOptionSet passes through unchanged.  Lets with_options_fold
     // accept a mixed pack of surfaces and sub-sets uniformly.
     template<typename Entry>
     struct as_delta_set
     {
-        using type = option_set<Entry>;
+        using type = DOptionSet<Entry>;
     };
 
     // 3.1.2
     // as_delta_set<...>
     //   trait: a set, already a delta set, as it is.
     template<typename... Opts>
-    struct as_delta_set<option_set<Opts...>>
+    struct as_delta_set<DOptionSet<Opts...>>
     {
-        using type = option_set<Opts...>;
+        using type = DOptionSet<Opts...>;
     };
 
     // 3.1.2.1
@@ -275,16 +275,16 @@ using with_options_t = with_options_as_t<DOverrideReplace, Base, Surfaces...>;
 //------------------------------------------------------------------------------
 // 4.1.1
 // compose_options_as_t
-//   trait: build an option_set from EMPTY by folding Surfaces... under
+//   trait: build a DOptionSet from EMPTY by folding Surfaces... under
 // an explicit Policy.  The from-scratch counterpart to with_options_as_t.
 template<D_CONCEPT_PARAM(OverridePolicy) Policy,
          typename...                     Surfaces>
 using compose_options_as_t =
-    with_options_as_t<Policy, option_set<>, Surfaces...>;
+    with_options_as_t<Policy, DOptionSet<>, Surfaces...>;
 
 // 4.1.2
 // compose_options_t
-//   trait: build an option_set from EMPTY by folding Surfaces... under
+//   trait: build a DOptionSet from EMPTY by folding Surfaces... under
 // the default policy (DOverrideReplace) - define every surface and add
 // each one, in a single declaration.
 //

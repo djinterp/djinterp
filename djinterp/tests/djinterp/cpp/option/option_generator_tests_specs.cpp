@@ -2,8 +2,8 @@
 * djinterp [cpp][option]                        option_generator_tests_specs.cpp
 *
 *   Section I - the spec carriers.  Each parsed token becomes one spec that
-* knows the option<> it emits (::option_t) and the runtime value that seeds its
-* slot (::initial()).  Covers DKvSpec (valued: option<key, field<T>> seeded
+* knows the DOption<> it emits (::option_t) and the runtime value that seeds its
+* slot (::initial()).  Covers DKvSpec (valued: DOption<key, field<T>> seeded
 * with the value, T taken through remove_cvref - int, char, and a class-type
 * fixed_string NTTP), DKSpec (presence-only: DUnaryOption<key> seeded with
 * unit{}), and first_arg_type (the inferred key type = decay of the first
@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/option/option_generator_tests_specs.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.11.30
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // djinterp
@@ -33,7 +33,7 @@ NS_TESTING
 
     namespace osi = ::djinterp::internal;
 
-    // ---- DKvSpec::option_t : option<key, field<decayed value type>> ------
+    // ---- DKvSpec::option_t : DOption<key, field<decayed value type>> ------
 
     block.tests.push_back({
         "kv_spec_option_t_int",
@@ -42,7 +42,7 @@ NS_TESTING
         {
             constexpr bool ok = same_v<
                 osi::DKvSpec<setting::width, 1024>::option_t,
-                ::djinterp::option<setting::width, ::djinterp::field<int>> >;
+                ::djinterp::DOption<setting::width, ::djinterp::field<int>> >;
             static_assert(ok, "kv_spec<width,1024>::option_t");
             return ok;
         } });
@@ -54,7 +54,7 @@ NS_TESTING
         {
             constexpr bool ok = same_v<
                 osi::DKvSpec<setting::width, 'c'>::option_t,
-                ::djinterp::option<setting::width, ::djinterp::field<char>> >;
+                ::djinterp::DOption<setting::width, ::djinterp::field<char>> >;
             static_assert(ok, "kv_spec<width,'c'>::option_t");
             return ok;
         } });
@@ -66,7 +66,7 @@ NS_TESTING
         {
             constexpr bool ok = same_v<
                 osi::DKvSpec<setting::name, ::djinterp::DFixedString("box")>::option_t,
-                ::djinterp::option<setting::name,
+                ::djinterp::DOption<setting::name,
                     ::djinterp::field< ::djinterp::DFixedString<4> >> >;
             static_assert(ok, "kv_spec<name,\"box\">::option_t");
             return ok;
@@ -121,8 +121,8 @@ NS_TESTING
                 same_v< osi::DKSpec<setting::visible>::option_t,
                         ::djinterp::DUnaryOption<setting::visible> > &&
                 same_v< osi::DKSpec<setting::visible>::option_t,
-                        ::djinterp::option<setting::visible,
-                            ::djinterp::field< ::djinterp::unit >> >;
+                        ::djinterp::DOption<setting::visible,
+                            ::djinterp::field< ::djinterp::DUnit >> >;
             static_assert(ok, "k_spec<visible>::option_t");
             return ok;
         } });
@@ -134,7 +134,7 @@ NS_TESTING
         {
             constexpr bool ok = same_v<
                 decltype(osi::DKSpec<setting::visible>::initial()),
-                ::djinterp::unit >;
+                ::djinterp::DUnit >;
             static_assert(ok, "decltype(k_spec::initial()) == unit");
             return ok;
         } });

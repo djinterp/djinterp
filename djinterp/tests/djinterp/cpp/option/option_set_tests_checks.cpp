@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/cpp/option/option_set_tests_checks.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // std
@@ -50,8 +50,8 @@ bool checks_are_all_options()
 {
     constexpr bool ok =
         ic::are_all_options<>::value                                            &&
-        ic::are_all_options<option<os_key::a>, option<os_key::b, int>>::value   &&
-        !ic::are_all_options<option<os_key::a>, DOsNotOption>::value           &&
+        ic::are_all_options<DOption<os_key::a>, DOption<os_key::b, int>>::value   &&
+        !ic::are_all_options<DOption<os_key::a>, DOsNotOption>::value           &&
         !ic::are_all_options<int>::value;
 
     static_assert(ok, "are_all_options: true iff every entry satisfies is_option_v");
@@ -85,8 +85,8 @@ bool checks_run_set_checks_pass()
 {
     constexpr bool ok =
         ic::run_set_checks<std::tuple<>>::value                                 &&
-        ic::run_set_checks<std::tuple<option<os_key::a>,
-                                      option<os_key::b>>>::value;
+        ic::run_set_checks<std::tuple<DOption<os_key::a>,
+                                      DOption<os_key::b>>>::value;
 
     static_assert(ok, "run_set_checks: ::value == true for empty and valid flat tuples");
     return ok;

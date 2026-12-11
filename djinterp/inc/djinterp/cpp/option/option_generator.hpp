@@ -1,12 +1,12 @@
 /*******************************************************************************
 * djinterp [cpp][option]                                    option_generator.hpp
 *
-*   The one-statement authoring front end for option_set: a flat,
+*   The one-statement authoring front end for DOptionSet: a flat,
 * interleaved stream of keys and values, non-type template arguments, is
-* parsed once, at compile time, and emitted as an option_set instance with
+* parsed once, at compile time, and emitted as a DOptionSet instance with
 * its values in place. It is a construction layer on the engine, beside
 * option_builder and option_compose, and adds no core machinery: the result
-* is an ordinary option_set carrying field<T> slots.
+* is an ordinary DOptionSet carrying field<T> slots.
 *
 *   It detects a unary key by the stream's structure. Keys are values of
 * the one key enum; everything else is a value, told apart by its type,
@@ -15,13 +15,13 @@
 * No predicate of "which keys are flags" is kept: the absence of a value
 * after it is the signal.
 *
-*   The emitted option_set is the value-carrying face (option_set.hpp):
+*   The emitted DOptionSet is the value-carrying face (option_set.hpp):
 * field<T> options become typed run-time slots, and unary keys unit slots,
 * for contains<> only. key_type is inferred from each option's key. Keys
 * must be told from values by their type, as in the usual case, a value
 * never of the key enum's type; where a value can itself be a key enum's
 * value, its position is ambiguous and the flat form does not apply - spell
-* the option<> out there.
+* the DOption<> out there.
 *
 * HOW TO USE
 * ----------
@@ -33,9 +33,9 @@
 *         setting::name,   DFixedString("box") >();
 *     cfg.set<setting::width>(1280);              // mutable, exact-typed
 *
-*   decltype(cfg) is option_set<option<setting::width, field<int>>,
-* option<setting::height, field<int>>, DUnaryOption<setting::visible>,
-* option<setting::name, field<DFixedString<4>>>>.
+*   decltype(cfg) is DOptionSet<DOption<setting::width, field<int>>,
+* DOption<setting::height, field<int>>, DUnaryOption<setting::visible>,
+* DOption<setting::name, field<DFixedString<4>>>>.
 *
 * OPTIONS
 * -------
@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/option/option_generator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.25
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -100,8 +100,8 @@ TABLE OF CONTENTS
 #include <utility>      // kept for includers
 // djinterp
 #include "../djinterp.hpp"   // framework root
-#include "./option.hpp"      // option<>
-#include "./option_set.hpp"  // option_set<>, field<>, unit, DUnaryOption<>
+#include "./option.hpp"      // DOption<>
+#include "./option_set.hpp"  // DOptionSet<>, field<>, DUnit, DUnaryOption<>
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
 
@@ -114,7 +114,7 @@ NS_INTERNAL
 //==============================================================================
 // 1.  SPEC CARRIERS
 //==============================================================================
-// One spec per parsed token.  Each yields the option<> it becomes and
+// One spec per parsed token.  Each yields the DOption<> it becomes and
 // the runtime value to seed its slot, so the emitter is a trivial pack-map
 // and the parse is the only place that reasons about key/value structure.
 
@@ -122,14 +122,14 @@ NS_INTERNAL
 //------------------------------------------------------------------------------
     // 1.1.1
     // DKvSpec
-    //   struct: a key bound to a value.  option<key, field<decltype V> >,
+    //   struct: a key bound to a value.  DOption<key, field<decltype V> >,
     // seeded with V.
     template<auto Key,
              auto Value>
     struct DKvSpec
     {
         using option_t =
-            option<Key, field<std::remove_cvref_t<decltype(Value)> > >;
+            DOption<Key, field<std::remove_cvref_t<decltype(Value)> > >;
 
         /**
          * @brief The slot's seed: the spec's value.
@@ -147,22 +147,22 @@ NS_INTERNAL
     // 1.1.2
     // DKSpec
     //   struct: a presence-only key.  DUnaryOption<key> (a unit slot), seeded
-    // with unit{}.
+    // with DUnit{}.
     template<auto Key>
     struct DKSpec
     {
         using option_t = DUnaryOption<Key>;
 
         /**
-         * @brief The slot's seed: unit, the key being presence-only.
+         * @brief The slot's seed: DUnit, the key being presence-only.
          *
-         * @return unit{}.
+         * @return DUnit{}.
          */
         static
         D_CONSTEXPR
-        unit initial()
+        DUnit initial()
         {
-            return unit{};
+            return DUnit{};
         }
     };
 
@@ -261,9 +261,9 @@ NS_INTERNAL
 //------------------------------------------------------------------------------
     // 3.1.1
     // emit_set
-    //   trait: specs -> option_set< each spec's option_t > plus make(), which
+    //   trait: specs -> DOptionSet< each spec's option_t > plus make(), which
     // constructs the set from the specs' initial values (in slot order,
-    // matching option_set's values-constructor).
+    // matching DOptionSet's values-constructor).
     template<typename Specs>
     struct emit_set;
 
@@ -273,10 +273,10 @@ NS_INTERNAL
     template<typename... Specs>
     struct emit_set<std::tuple<Specs...> >
     {
-        using type = option_set<typename Specs::option_t...>;
+        using type = DOptionSet<typename Specs::option_t...>;
 
         /**
-         * @brief Builds the option_set, each slot seeded by its spec.
+         * @brief Builds the DOptionSet, each slot seeded by its spec.
          *
          * @return the set.
          */
@@ -300,7 +300,7 @@ NS_END  // internal
 // 4.1.1
 // DOptionGenerator
 //   class: parse a flat key/value NTTP stream once and expose the resulting
-// option_set type and a constructed instance.  Args is the interleaved stream
+// DOptionSet type and a constructed instance.  Args is the interleaved stream
 // (key, value, key, value, unary_key, ...).
 template<auto... Args>
 struct DOptionGenerator
@@ -316,12 +316,12 @@ struct DOptionGenerator
     using specs =
         typename internal::parse_stream<key_type, std::tuple<>, Args...>::type;
 
-    // type: the populated option_set's TYPE - option_set< option<key,
+    // type: the populated DOptionSet's TYPE - DOptionSet< DOption<key,
     // field<T>>..., DUnaryOption<unary_key>... >.
     using type = typename internal::emit_set<specs>::type;
 
     /**
-     * @brief Builds the populated option_set the stream describes.
+     * @brief Builds the populated DOptionSet the stream describes.
      *
      * @return the set.
      */
@@ -335,15 +335,15 @@ struct DOptionGenerator
 
 // 4.1.2
 // option_set_t
-//   type: the option_set a flat stream produces (the type face).
+//   type: the DOptionSet a flat stream produces (the type face).
 template<auto... Args>
 using option_set_t = typename DOptionGenerator<Args...>::type;
 
 // 4.1.3
 /**
- * @brief Build the option_set instance, seeded with the stream's values.
+ * @brief Build the DOptionSet instance, seeded with the stream's values.
  *
- * @return the option_set, its slots seeded with the stream's values.
+ * @return the DOptionSet, its slots seeded with the stream's values.
  */
 template<auto... Args>
 D_NODISCARD

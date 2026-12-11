@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/cpp/option/option_tests_sentinels.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // std
@@ -50,7 +50,7 @@ bool sentinel_arg_not_found_shape()
 }
 
 // sentinel_arg_not_found_distinct
-//   DArgNotFound is its own distinct type - not void, not an option<>, and
+//   DArgNotFound is its own distinct type - not void, not a DOption<>, and
 // not confusable with the numeric sentinel's type.  A miss tag that collided
 // with a real type would defeat its purpose.
 bool sentinel_arg_not_found_distinct()
@@ -58,7 +58,7 @@ bool sentinel_arg_not_found_distinct()
     constexpr bool ok =
         !std::is_same<DArgNotFound, void>::value                        &&
         !std::is_same<DArgNotFound, std::size_t>::value                 &&
-        !std::is_same<DArgNotFound, option<opt_key::alpha>>::value      &&
+        !std::is_same<DArgNotFound, DOption<opt_key::alpha>>::value      &&
         !is_option_v<DArgNotFound>;
 
     static_assert(ok, "arg_not_found must be a distinct, non-option sentinel type");

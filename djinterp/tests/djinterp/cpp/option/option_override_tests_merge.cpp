@@ -6,7 +6,7 @@
 *
 *   Semantics (from the header): given a base option and a delta option that
 * share a key, produce one option whose args are the DELTA's args first, then
-* the BASE's args - option<_Key, _DArgs..., _BArgs...>.  Because the option
+* the BASE's args - DOption<_Key, _DArgs..., _BArgs...>.  Because the option
 * arg-query helpers return the FIRST match, "delta first" means delta wins any
 * tag-role lookup without merge_args_union having to know any predicate, and
 * it deliberately does NOT deduplicate (duplicate roles are skipped downstream
@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/option/option_override_tests_merge.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // std
@@ -42,9 +42,9 @@ bool merge_both_have_args()
 {
     constexpr bool ok =
         std::is_same<
-            typename merge_args_union<option<ov_key::a, DOvP, DOvQ>,
-                                      option<ov_key::a, DOvR>>::type,
-            option<ov_key::a, DOvR, DOvP, DOvQ>>::value;
+            typename merge_args_union<DOption<ov_key::a, DOvP, DOvQ>,
+                                      DOption<ov_key::a, DOvR>>::type,
+            DOption<ov_key::a, DOvR, DOvP, DOvQ>>::value;
 
     static_assert(ok, "merge_args_union: option<K,B...> + option<K,D...> -> option<K,D...,B...>");
     return ok;
@@ -56,9 +56,9 @@ bool merge_base_unary()
 {
     constexpr bool ok =
         std::is_same<
-            typename merge_args_union<option<ov_key::a>,
-                                      option<ov_key::a, DOvR, DOvS>>::type,
-            option<ov_key::a, DOvR, DOvS>>::value;
+            typename merge_args_union<DOption<ov_key::a>,
+                                      DOption<ov_key::a, DOvR, DOvS>>::type,
+            DOption<ov_key::a, DOvR, DOvS>>::value;
 
     static_assert(ok, "merge_args_union: option<K> + option<K,D...> -> option<K,D...>");
     return ok;
@@ -70,9 +70,9 @@ bool merge_delta_unary()
 {
     constexpr bool ok =
         std::is_same<
-            typename merge_args_union<option<ov_key::a, DOvP, DOvQ>,
-                                      option<ov_key::a>>::type,
-            option<ov_key::a, DOvP, DOvQ>>::value;
+            typename merge_args_union<DOption<ov_key::a, DOvP, DOvQ>,
+                                      DOption<ov_key::a>>::type,
+            DOption<ov_key::a, DOvP, DOvQ>>::value;
 
     static_assert(ok, "merge_args_union: option<K,B...> + option<K> -> option<K,B...>");
     return ok;
@@ -84,8 +84,8 @@ bool merge_both_unary()
 {
     constexpr bool ok =
         std::is_same<
-            typename merge_args_union<option<ov_key::a>, option<ov_key::a>>::type,
-            option<ov_key::a>>::value;
+            typename merge_args_union<DOption<ov_key::a>, DOption<ov_key::a>>::type,
+            DOption<ov_key::a>>::value;
 
     static_assert(ok, "merge_args_union: option<K> + option<K> -> option<K>");
     return ok;
@@ -98,9 +98,9 @@ bool merge_delta_wins_order()
 {
     constexpr bool ok =
         std::is_same<
-            typename merge_args_union<option<ov_key::a, DOvP>,
-                                      option<ov_key::a, DOvR>>::type,
-            option<ov_key::a, DOvR, DOvP>>::value;
+            typename merge_args_union<DOption<ov_key::a, DOvP>,
+                                      DOption<ov_key::a, DOvR>>::type,
+            DOption<ov_key::a, DOvR, DOvP>>::value;
 
     static_assert(ok, "merge_args_union: delta arg precedes base arg (delta-wins order)");
     return ok;
@@ -113,9 +113,9 @@ bool merge_no_dedupe()
 {
     constexpr bool ok =
         std::is_same<
-            typename merge_args_union<option<ov_key::a, DOvP>,
-                                      option<ov_key::a, DOvP>>::type,
-            option<ov_key::a, DOvP, DOvP>>::value;
+            typename merge_args_union<DOption<ov_key::a, DOvP>,
+                                      DOption<ov_key::a, DOvP>>::type,
+            DOption<ov_key::a, DOvP, DOvP>>::value;
 
     static_assert(ok, "merge_args_union: duplicate args are preserved, not deduplicated");
     return ok;
@@ -128,9 +128,9 @@ bool merge_preserves_arg_qualifiers()
 {
     constexpr bool ok =
         std::is_same<
-            typename merge_args_union<option<ov_key::a, const int>,
-                                      option<ov_key::a, int&>>::type,
-            option<ov_key::a, int&, const int>>::value;
+            typename merge_args_union<DOption<ov_key::a, const int>,
+                                      DOption<ov_key::a, int&>>::type,
+            DOption<ov_key::a, int&, const int>>::value;
 
     static_assert(ok, "merge_args_union: cv/ref-qualified args concatenated verbatim (D then B)");
     return ok;

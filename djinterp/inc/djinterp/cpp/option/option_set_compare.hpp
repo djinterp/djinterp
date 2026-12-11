@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][option]                                  option_set_compare.hpp
 *
-*   Compile-time comparison traits for option_set<>: three kinds of
+*   Compile-time comparison traits for DOptionSet<>: three kinds of
 * congruity, from weakest to strongest, and a value-equality trait with
 * the value's extractor a parameter. Key congruity is the same set of keys,
 * their order aside; type congruity the same option type at every key, the
@@ -16,7 +16,7 @@
 * retired with the actual<> option carrier, so Extract is a required
 * template parameter, with no default.
 *
-*   Every trait goes through option_set's normalized, flat tuple, so
+*   Every trait goes through DOptionSet's normalized, flat tuple, so
 * opposing_unary_pair and any other multi-expander take part as they
 * should.
 *
@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/cpp/option/option_set_compare.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.25
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -98,8 +98,8 @@ TABLE OF CONTENTS
                         // std::true_type
 // djinterp
 #include "../djinterp.hpp"   // framework root
-#include "./option.hpp"      // option<>, is_option_v
-#include "./option_set.hpp"  // option_set<>, its queries
+#include "./option.hpp"      // DOption<>, is_option_v
+#include "./option_set.hpp"  // DOptionSet<>, its queries
 
 
 NS_DJINTERP
@@ -130,12 +130,12 @@ struct option_set_keys;
 
 // 1.1.3
 // option_set_keys<...>
-//   trait: an option_set: its keys as a DKeyList.
+//   trait: a DOptionSet: its keys as a DKeyList.
 template<typename... Options>
-struct option_set_keys<option_set<Options...>>
+struct option_set_keys<DOptionSet<Options...>>
 {
 private:
-    using flat = typename option_set<Options...>::flat_options_t;
+    using flat = typename DOptionSet<Options...>::flat_options_t;
 
     // apply<...>
     //   trait: the flat options unpacked.
@@ -264,10 +264,10 @@ struct option_set_type_congruent;
 
 // 3.1.3
 // option_set_type_congruent<...>
-//   trait: an option_set: the same option type at every key.
+//   trait: a DOptionSet: the same option type at every key.
 template<typename... AOpts,
          typename    B>
-struct option_set_type_congruent<option_set<AOpts...>, B>
+struct option_set_type_congruent<DOptionSet<AOpts...>, B>
 {
 private:
     template<typename Opt>
@@ -277,7 +277,7 @@ private:
 
 public:
     static constexpr bool value =
-        ( (option_set_key_congruent_v<option_set<AOpts...>, B>) &&
+        ( (option_set_key_congruent_v<DOptionSet<AOpts...>, B>) &&
           ((matches_in_b<AOpts> && ...)) );
 };
 
@@ -367,11 +367,11 @@ struct option_set_value_eq;
 
 // 5.1.2
 // option_set_value_eq<...>
-//   trait: an option_set: key-congruent, and equal under Extract at every key.
+//   trait: a DOptionSet: key-congruent, and equal under Extract at every key.
 template<typename... AOpts,
          typename     B,
          template<typename> typename Extract>
-struct option_set_value_eq<option_set<AOpts...>, B, Extract>
+struct option_set_value_eq<DOptionSet<AOpts...>, B, Extract>
 {
 private:
     template<typename AOpt>
@@ -385,7 +385,7 @@ private:
 
 public:
     static constexpr bool value =
-        ( (option_set_key_congruent_v<option_set<AOpts...>, B>) &&
+        ( (option_set_key_congruent_v<DOptionSet<AOpts...>, B>) &&
           (at_key<AOpts> && ...) );
 };
 

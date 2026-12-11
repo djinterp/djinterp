@@ -2,7 +2,7 @@
 * djinterp [cpp][option]                                       option_record.hpp
 *
 *   A run-time option record: string keys, scalar values, and a cascade.
-* option_set (option_set.hpp) is the compile-time face of options: a typed
+* DOptionSet (option_set.hpp) is the compile-time face of options: a typed
 * schema whose keys and value types are fixed when it is instantiated. Some
 * consumers need the dynamic face instead - a record assembled at run time
 * from several modules that do not know each other's keys, as a user
@@ -14,7 +14,7 @@
 *
 * HOW TO USE
 * ----------
-*   option_record r{ {{"width", 80L}, {"title", std::string("box")}} };
+*   DOptionRecord r{ {{"width", 80L}, {"title", std::string("box")}} };
 * r.set("width", 120); r.as_long("width", 0) reads 120; overlay(defaults,
 * r) cascades.
 *
@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/cpp/option/option_record.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -38,12 +38,12 @@ TABLE OF CONTENTS
 =================
 1.  VALUES
     ------
-    1.  option_value
-         1.  option_value
+    1.  DOptionValue
+         1.  DOptionValue
 2.  THE RECORD
     ----------
-    1.  option_record
-         1.  option_record
+    1.  DOptionRecord
+         1.  DOptionRecord
     2.  overlay
          1.  overlay
 */
@@ -74,30 +74,30 @@ NS_DJINTERP
 // 1.  VALUES
 //==============================================================================
 
-// 1.1    option_value
+// 1.1    DOptionValue
 //------------------------------------------------------------------------------
 // 1.1.1
-// option_value
+// DOptionValue
 //   type: one value in a record. Integers are held as long and reals as double,
 // so a record never has to ask which integer width a writer used.
-using option_value = std::variant<bool, long, double, std::string>;
+using DOptionValue = std::variant<bool, long, double, std::string>;
 
 
 //==============================================================================
 // 2.  THE RECORD
 //==============================================================================
 
-// 2.1    option_record
+// 2.1    DOptionRecord
 //------------------------------------------------------------------------------
 // 2.1.1
-// option_record
+// DOptionRecord
 //   struct: a string-keyed record of option_values. An aggregate: its one data
 // member is public so a record can be brace-initialized from key/value pairs.
 // The typed readers return the caller's fallback when the key is absent or
 // holds a different type, so reading never throws.
-struct option_record
+struct DOptionRecord
 {
-    std::map<std::string, option_value> entries;
+    std::map<std::string, DOptionValue> m_entries;
 
     /**
      * @brief Stores _value under _key, replacing any previous value. Every
@@ -114,7 +114,7 @@ struct option_record
         Value&&            _value
     )
     {
-        entries[_key] = to_value(std::forward<Value>(_value));
+        m_entries[_key] = m_to_value(std::forward<Value>(_value));
 
         return;
     }
@@ -130,7 +130,7 @@ struct option_record
         const std::string& _key
     ) const
     {
-        return (entries.find(_key) != entries.end());
+        return (m_entries.find(_key) != m_entries.end());
     }
 
     /**
@@ -140,13 +140,13 @@ struct option_record
      * @return the value, or nullptr where the key is absent.
      */
     D_NODISCARD
-    const option_value* find(
+    const DOptionValue* find(
         const std::string& _key
     ) const
     {
-        const auto found = entries.find(_key);
+        const auto found = m_entries.find(_key);
 
-        return (found == entries.end()) ? nullptr
+        return (found == m_entries.end()) ? nullptr
                                         : &found->second;
     }
 
@@ -165,7 +165,7 @@ struct option_record
         bool               _fallback
     ) const
     {
-        return read<bool>(_key, _fallback);
+        return m_read<bool>(_key, _fallback);
     }
 
     /**
@@ -183,7 +183,7 @@ struct option_record
         long               _fallback
     ) const
     {
-        return read<long>(_key, _fallback);
+        return m_read<long>(_key, _fallback);
     }
 
     /**
@@ -201,7 +201,7 @@ struct option_record
         double             _fallback
     ) const
     {
-        return read<double>(_key, _fallback);
+        return m_read<double>(_key, _fallback);
     }
 
     /**
@@ -219,7 +219,7 @@ struct option_record
         const std::string& _fallback
     ) const
     {
-        return read<std::string>(_key, _fallback);
+        return m_read<std::string>(_key, _fallback);
     }
 
     /**
@@ -230,7 +230,7 @@ struct option_record
     D_NODISCARD
     std::size_t size() const
     {
-        return entries.size();
+        return m_entries.size();
     }
 
     /**
@@ -241,7 +241,7 @@ struct option_record
     D_NODISCARD
     bool empty() const
     {
-        return entries.empty();
+        return m_entries.empty();
     }
 
 private:
@@ -254,12 +254,12 @@ private:
      * @return the value, or _fallback.
      */
     template<typename Type>
-    Type read(
+    Type m_read(
         const std::string& _key,
         const Type&        _fallback
     ) const
     {
-        const option_value* value = find(_key);
+        const DOptionValue* value = find(_key);
 
         // absent key or a value of another type both read as the fallback
         if (!value)
@@ -279,82 +279,82 @@ private:
      *        conversion for an integer.
      *
      * @param[in] _value  the value.
-     * @return the value as an option_value.
+     * @return the value as a DOptionValue.
      */
     static
-    option_value to_value(
+    DOptionValue m_to_value(
         bool _value
     )
     {
-        return option_value(_value);
+        return DOptionValue(_value);
     }
 
     /**
-     * @brief A text as an option_value: a string, null being the empty string.
+     * @brief A text as a DOptionValue: a string, null being the empty string.
      *
      * @param[in] _value  the text, or null.
-     * @return the value as an option_value.
+     * @return the value as a DOptionValue.
      */
     static
-    option_value to_value(
+    DOptionValue m_to_value(
         const char* _value
     )
     {
-        return option_value(std::string(_value ? _value : ""));
+        return DOptionValue(std::string(_value ? _value : ""));
     }
 
     /**
-     * @brief A string as an option_value, copied.
+     * @brief A string as a DOptionValue, copied.
      *
      * @param[in] _value  the string.
-     * @return the value as an option_value.
+     * @return the value as a DOptionValue.
      */
     static
-    option_value to_value(
+    DOptionValue m_to_value(
         const std::string& _value
     )
     {
-        return option_value(_value);
+        return DOptionValue(_value);
     }
 
     /**
-     * @brief A string as an option_value, moved in.
+     * @brief A string as a DOptionValue, moved in.
      *
      * @param[in] _value  the string, moved from.
-     * @return the value as an option_value.
+     * @return the value as a DOptionValue.
      */
     static
-    option_value to_value(
+    DOptionValue m_to_value(
         std::string&& _value
     )
     {
-        return option_value(std::move(_value));
+        return DOptionValue(std::move(_value));
     }
 
     /**
-     * @brief An option_value as itself.
+     * @brief A DOptionValue as itself.
      *
      * @param[in] _value  the value.
      * @return a copy of _value.
      */
     static
-    option_value to_value(
-        const option_value& _value
+    DOptionValue m_to_value(
+        const DOptionValue& _value
     )
     {
         return _value;
     }
 
     /**
-     * @brief A number as an option_value: an integer as a long, a
+     * @brief A number as a DOptionValue: an integer as a long, a
      *        floating-point number as a double.
      *
      * @param[in] _value  the number.
-     * @return the value as an option_value.
+     * @return the value as a DOptionValue.
      */
     template<typename Number>
     static
-    option_value to_value(
+    DOptionValue m_to_value(
         Number _value
     )
     {
@@ -365,11 +365,11 @@ private:
 
         if constexpr (std::is_integral<Number>::value)
         {
-            return option_value(static_cast<long>(_value));
+            return DOptionValue(static_cast<long>(_value));
         }
         else
         {
-            return option_value(static_cast<double>(_value));
+            return DOptionValue(static_cast<double>(_value));
         }
     }
 };
@@ -387,18 +387,18 @@ private:
  */
 D_NODISCARD
 inline
-option_record
+DOptionRecord
 overlay(
-    const option_record& _base,
-    const option_record& _over
+    const DOptionRecord& _base,
+    const DOptionRecord& _over
 )
 {
-    option_record result = _base;
+    DOptionRecord result = _base;
 
     // later layers win, key by key
-    for (const auto& entry : _over.entries)
+    for (const auto& entry : _over.m_entries)
     {
-        result.entries[entry.first] = entry.second;
+        result.m_entries[entry.first] = entry.second;
     }
 
     return result;

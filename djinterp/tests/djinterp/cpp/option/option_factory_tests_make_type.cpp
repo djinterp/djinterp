@@ -2,9 +2,9 @@
 * djinterp [cpp][option]                      option_factory_tests_make_type.cpp
 *
 *   Section II - make_option_t, the compile-time option factory.  It is a thin
-* alias for option<_Key, _Args...>, so the tests confirm it forwards the key
+* alias for DOption<_Key, _Args...>, so the tests confirm it forwards the key
 * and the arg pack verbatim - identity, order, and count - all the way through
-* to option<>'s observable surface (::key, ::key_type, ::has_args, ::arg_count,
+* to DOption<>'s observable surface (::key, ::key_type, ::has_args, ::arg_count,
 * ::args_type), including the empty-pack (unary) edge and non-enum key types.
 * All compile-time.
 *
@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/option/option_factory_tests_make_type.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // djinterp
@@ -28,7 +28,7 @@ NS_TESTING
     block.name       = "II.  make_option_t";
     block.descriptor = "compile-time factory: option<_Key, _Args...> forwarding";
 
-    // ---- forwarding to option<>, by arity --------------------------------
+    // ---- forwarding to DOption<>, by arity --------------------------------
 
     block.tests.push_back({
         "make_type_no_args",
@@ -37,7 +37,7 @@ NS_TESTING
         {
             constexpr bool ok = same_v<
                 ::djinterp::make_option_t<DFkey::alpha>,
-                ::djinterp::option<DFkey::alpha> >;
+                ::djinterp::DOption<DFkey::alpha> >;
             static_assert(ok, "make_option_t<k> == option<k>");
             return ok;
         } });
@@ -49,7 +49,7 @@ NS_TESTING
         {
             constexpr bool ok = same_v<
                 ::djinterp::make_option_t<DFkey::alpha, DArgA>,
-                ::djinterp::option<DFkey::alpha, DArgA> >;
+                ::djinterp::DOption<DFkey::alpha, DArgA> >;
             static_assert(ok, "make_option_t<k,a> == option<k,a>");
             return ok;
         } });
@@ -61,7 +61,7 @@ NS_TESTING
         {
             constexpr bool ok = same_v<
                 ::djinterp::make_option_t<DFkey::alpha, DArgA, DArgB, DArgC>,
-                ::djinterp::option<DFkey::alpha, DArgA, DArgB, DArgC> >;
+                ::djinterp::DOption<DFkey::alpha, DArgA, DArgB, DArgC> >;
             static_assert(ok, "make_option_t<k,a,b,c> == option<k,a,b,c>");
             return ok;
         } });
@@ -73,7 +73,7 @@ NS_TESTING
         {
             constexpr bool ok = !same_v<
                 ::djinterp::make_option_t<DFkey::alpha, DArgA, DArgB>,
-                ::djinterp::option<DFkey::alpha, DArgB, DArgA> >;
+                ::djinterp::DOption<DFkey::alpha, DArgB, DArgA> >;
             static_assert(ok, "<...,a,b> != option<...,b,a>");
             return ok;
         } });
@@ -85,15 +85,15 @@ NS_TESTING
         {
             constexpr bool int_ok = same_v<
                 ::djinterp::make_option_t<42, DArgA>,
-                ::djinterp::option<42, DArgA> >;
+                ::djinterp::DOption<42, DArgA> >;
             constexpr bool char_ok = same_v<
                 ::djinterp::make_option_t<'c'>,
-                ::djinterp::option<'c'> >;
+                ::djinterp::DOption<'c'> >;
             static_assert(int_ok && char_ok, "non-enum key forwarding");
             return (int_ok && char_ok);
         } });
 
-    // ---- forwarding reaches option<>'s observable surface ----------------
+    // ---- forwarding reaches DOption<>'s observable surface ----------------
 
     block.tests.push_back({
         "make_type_key_surface",
@@ -152,7 +152,7 @@ NS_TESTING
         {
             constexpr bool ok = same_v<
                 ::djinterp::make_option_t<DFkey::alpha, ::djinterp::key_carrier<DFkey::beta>>,
-                ::djinterp::option<DFkey::alpha, ::djinterp::key_carrier<DFkey::beta>> >;
+                ::djinterp::DOption<DFkey::alpha, ::djinterp::key_carrier<DFkey::beta>> >;
             static_assert(ok, "arbitrary types pass through untouched");
             return ok;
         } });

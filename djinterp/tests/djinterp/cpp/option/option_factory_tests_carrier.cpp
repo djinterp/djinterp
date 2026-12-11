@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/option/option_factory_tests_carrier.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // djinterp
@@ -98,10 +98,10 @@ NS_TESTING
         "::value can be fed straight back as an NTTP",
         []() -> bool
         {
-            // option<key_carrier<k>::value> must name the very same type as option<k>
+            // DOption<key_carrier<k>::value> must name the very same type as DOption<k>
             constexpr bool ok = same_v<
-                ::djinterp::option< ::djinterp::key_carrier<DFkey::beta>::value >,
-                ::djinterp::option<DFkey::beta> >;
+                ::djinterp::DOption< ::djinterp::key_carrier<DFkey::beta>::value >,
+                ::djinterp::DOption<DFkey::beta> >;
             static_assert(ok, "option<carrier::value> == option<key>");
             return ok;
         } });

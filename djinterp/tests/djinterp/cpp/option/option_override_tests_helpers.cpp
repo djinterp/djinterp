@@ -4,9 +4,9 @@
 *   Section I of the option_override.hpp suite: the internal option
 * (re)construction helpers.
 *
-*     internal::option_args_as_tuple<_Opt>   - option<>'s args as a tuple
+*     internal::option_args_as_tuple<_Opt>   - DOption<>'s args as a tuple
 *                                               (empty tuple for a unary option)
-*     internal::rebuild_option_from_tuple     - inverse: option<_Key, Args...>
+*     internal::rebuild_option_from_tuple     - inverse: DOption<_Key, Args...>
 *                                               from a key + a tuple of args
 *     internal::replace_or_append_arg          - walk args, replace each match
 *                                               with _New; append _New if none
@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/cpp/option/option_override_tests_helpers.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // std
@@ -46,17 +46,17 @@ namespace  // internal-helper alias, local to this TU
 
 // helper_args_as_tuple
 //   option_args_as_tuple_t yields the option's args as a std::tuple: an empty
-// tuple for a unary option (the primary template, which a unary option<K>
+// tuple for a unary option (the primary template, which a unary DOption<K>
 // falls through to since it lacks a _First), and the exact ordered arg tuple
 // for an args option.
 bool helper_args_as_tuple()
 {
     constexpr bool ok =
-        std::is_same<ih::option_args_as_tuple_t<option<ov_key::a>>,
+        std::is_same<ih::option_args_as_tuple_t<DOption<ov_key::a>>,
                      std::tuple<>>::value                                        &&
-        std::is_same<ih::option_args_as_tuple_t<option<ov_key::a, DOvP>>,
+        std::is_same<ih::option_args_as_tuple_t<DOption<ov_key::a, DOvP>>,
                      std::tuple<DOvP>>::value                                    &&
-        std::is_same<ih::option_args_as_tuple_t<option<ov_key::a, DOvP, DOvQ>>,
+        std::is_same<ih::option_args_as_tuple_t<DOption<ov_key::a, DOvP, DOvQ>>,
                      std::tuple<DOvP, DOvQ>>::value;
 
     static_assert(ok, "option_args_as_tuple: unary -> tuple<>, args -> ordered tuple");
@@ -64,18 +64,18 @@ bool helper_args_as_tuple()
 }
 
 // helper_rebuild_option
-//   rebuild_option_from_tuple reconstructs option<_Key, Args...> from a key
+//   rebuild_option_from_tuple reconstructs DOption<_Key, Args...> from a key
 // and a tuple of arg types: the empty-tuple specialization gives the unary
 // option; the general specialization spreads the tuple into the arg pack.
 bool helper_rebuild_option()
 {
     constexpr bool ok =
         std::is_same<typename ih::rebuild_option_from_tuple<ov_key::a, std::tuple<>>::type,
-                     option<ov_key::a>>::value                                   &&
+                     DOption<ov_key::a>>::value                                   &&
         std::is_same<typename ih::rebuild_option_from_tuple<ov_key::a, std::tuple<DOvP>>::type,
-                     option<ov_key::a, DOvP>>::value                             &&
+                     DOption<ov_key::a, DOvP>>::value                             &&
         std::is_same<typename ih::rebuild_option_from_tuple<ov_key::a, std::tuple<DOvP, DOvQ>>::type,
-                     option<ov_key::a, DOvP, DOvQ>>::value;
+                     DOption<ov_key::a, DOvP, DOvQ>>::value;
 
     static_assert(ok, "rebuild_option_from_tuple: key + arg tuple -> option<key, args...>");
     return ok;
@@ -86,7 +86,7 @@ bool helper_rebuild_option()
 // args and rebuilding from them recovers the original option type.
 bool helper_args_rebuild_roundtrip()
 {
-    using opt = option<ov_key::b, DOvP, DOvQ, DOvR>;
+    using opt = DOption<ov_key::b, DOvP, DOvQ, DOvR>;
 
     constexpr bool ok =
         std::is_same<
@@ -158,19 +158,19 @@ bool helper_option_swap_arg()
     constexpr bool ok =
         std::is_same<
             typename ih::option_swap_arg<
-                option<ov_key::a, DOvP, DOvSwapTarget, DOvQ>,
+                DOption<ov_key::a, DOvP, DOvSwapTarget, DOvQ>,
                 ov_is_swap_target, DOvSwapNew>::type,
-            option<ov_key::a, DOvP, DOvSwapNew, DOvQ>>::value                  &&
+            DOption<ov_key::a, DOvP, DOvSwapNew, DOvQ>>::value                  &&
         std::is_same<
             typename ih::option_swap_arg<
-                option<ov_key::a, DOvP, DOvQ>,
+                DOption<ov_key::a, DOvP, DOvQ>,
                 ov_is_swap_target, DOvSwapNew>::type,
-            option<ov_key::a, DOvP, DOvQ, DOvSwapNew>>::value                  &&
+            DOption<ov_key::a, DOvP, DOvQ, DOvSwapNew>>::value                  &&
         std::is_same<
             typename ih::option_swap_arg<
-                option<ov_key::a>,
+                DOption<ov_key::a>,
                 ov_is_swap_target, DOvSwapNew>::type,
-            option<ov_key::a, DOvSwapNew>>::value;
+            DOption<ov_key::a, DOvSwapNew>>::value;
 
     static_assert(ok, "option_swap_arg: swap matching arg, else append; unary -> option<key,new>");
     return ok;

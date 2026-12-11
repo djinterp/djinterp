@@ -4,7 +4,7 @@
 *   Section III of the option_compose.hpp suite: fold a whole pack of surfaces.
 *
 *     internal::as_delta_set    - normalize one fold input: a surface becomes a
-*                                 one-element set; an option_set passes through.
+*                                 one-element set; a DOptionSet passes through.
 *     internal::with_options_fold - the left fold of the deltas into an
 *                                 accumulator under a policy.
 *     with_options_as_t<_Policy, _Base, _Surfaces...>  / with_options_t<...>
@@ -12,7 +12,7 @@
 *                                 _Base, left to right (default DOverrideReplace).
 *
 *   Coverage: the internal as_delta_set for both input kinds; folding several
-* surfaces onto a base; a MIXED pack of a surface and an option_set sub-set
+* surfaces onto a base; a MIXED pack of a surface and a DOptionSet sub-set
 * (uniformly normalized); a collision against the base (later wins); two
 * same-key surfaces WITHIN the pack (the last wins, confirming true left-to-right
 * order); the empty pack (the base is returned unchanged - the fold's identity
@@ -25,7 +25,7 @@
 * path:      /tests/djinterp/cpp/option/option_compose_tests_with_options.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // std
@@ -46,14 +46,14 @@ namespace  // internal-helper alias, local to this TU
 
 // with_options_as_delta_set_internal
 //   as_delta_set normalizes a surface to a one-element set and leaves an
-// existing option_set untouched.
+// existing DOptionSet untouched.
 bool with_options_as_delta_set_internal()
 {
     constexpr bool ok =
-        std::is_same<ic::as_delta_set_t<option<oc_key::a>>,
-                     option_set<option<oc_key::a>>>::value                      &&
-        std::is_same<ic::as_delta_set_t<option_set<option<oc_key::a>, option<oc_key::b>>>,
-                     option_set<option<oc_key::a>, option<oc_key::b>>>::value;
+        std::is_same<ic::as_delta_set_t<DOption<oc_key::a>>,
+                     DOptionSet<DOption<oc_key::a>>>::value                      &&
+        std::is_same<ic::as_delta_set_t<DOptionSet<DOption<oc_key::a>, DOption<oc_key::b>>>,
+                     DOptionSet<DOption<oc_key::a>, DOption<oc_key::b>>>::value;
 
     static_assert(ok, "as_delta_set: surface -> one-element set; option_set passes through");
     return ok;
@@ -64,23 +64,23 @@ bool with_options_as_delta_set_internal()
 bool with_options_fold_surfaces()
 {
     constexpr bool ok =
-        std::is_same<with_options_t<option_set<>, option<oc_key::a>, option<oc_key::b, DOcVal<5>>>,
-                     option_set<option<oc_key::a>, option<oc_key::b, DOcVal<5>>>>::value;
+        std::is_same<with_options_t<DOptionSet<>, DOption<oc_key::a>, DOption<oc_key::b, DOcVal<5>>>,
+                     DOptionSet<DOption<oc_key::a>, DOption<oc_key::b, DOcVal<5>>>>::value;
 
     static_assert(ok, "with_options: fold several surfaces onto a base");
     return ok;
 }
 
 // with_options_mixed_surface_and_subset
-//   a pack mixing a surface with an option_set sub-set is normalized uniformly:
+//   a pack mixing a surface with a DOptionSet sub-set is normalized uniformly:
 // the sub-set's options are merged in.
 bool with_options_mixed_surface_and_subset()
 {
     constexpr bool ok =
         std::is_same<
-            with_options_t<option_set<>, option<oc_key::a>,
-                           option_set<option<oc_key::b>, option<oc_key::c>>>,
-            option_set<option<oc_key::a>, option<oc_key::b>, option<oc_key::c>>>::value;
+            with_options_t<DOptionSet<>, DOption<oc_key::a>,
+                           DOptionSet<DOption<oc_key::b>, DOption<oc_key::c>>>,
+            DOptionSet<DOption<oc_key::a>, DOption<oc_key::b>, DOption<oc_key::c>>>::value;
 
     static_assert(ok, "with_options: a mixed pack of a surface and a sub-set merges uniformly");
     return ok;
@@ -91,8 +91,8 @@ bool with_options_mixed_surface_and_subset()
 bool with_options_collision_later_wins()
 {
     constexpr bool ok =
-        std::is_same<with_options_t<option_set<option<oc_key::a, DOcVal<1>>>, option<oc_key::a, DOcVal<2>>>,
-                     option_set<option<oc_key::a, DOcVal<2>>>>::value;
+        std::is_same<with_options_t<DOptionSet<DOption<oc_key::a, DOcVal<1>>>, DOption<oc_key::a, DOcVal<2>>>,
+                     DOptionSet<DOption<oc_key::a, DOcVal<2>>>>::value;
 
     static_assert(ok, "with_options: a colliding surface overrides the base");
     return ok;
@@ -104,8 +104,8 @@ bool with_options_collision_later_wins()
 bool with_options_pack_same_key_last_wins()
 {
     constexpr bool ok =
-        std::is_same<with_options_t<option_set<>, option<oc_key::a, DOcVal<1>>, option<oc_key::a, DOcVal<2>>>,
-                     option_set<option<oc_key::a, DOcVal<2>>>>::value;
+        std::is_same<with_options_t<DOptionSet<>, DOption<oc_key::a, DOcVal<1>>, DOption<oc_key::a, DOcVal<2>>>,
+                     DOptionSet<DOption<oc_key::a, DOcVal<2>>>>::value;
 
     static_assert(ok, "with_options: two same-key surfaces in the pack - last wins (left-to-right)");
     return ok;
@@ -116,8 +116,8 @@ bool with_options_pack_same_key_last_wins()
 bool with_options_empty_pack_is_base()
 {
     constexpr bool ok =
-        std::is_same<with_options_t<option_set<option<oc_key::a>>>,
-                     option_set<option<oc_key::a>>>::value;
+        std::is_same<with_options_t<DOptionSet<DOption<oc_key::a>>>,
+                     DOptionSet<DOption<oc_key::a>>>::value;
 
     static_assert(ok, "with_options: an empty pack yields the base unchanged");
     return ok;
@@ -129,8 +129,8 @@ bool with_options_as_explicit_policy()
 {
     constexpr bool ok =
         std::is_same<
-            with_options_as_t<DOverrideReplace, option_set<>, option<oc_key::a>, option<oc_key::b>>,
-            option_set<option<oc_key::a>, option<oc_key::b>>>::value;
+            with_options_as_t<DOverrideReplace, DOptionSet<>, DOption<oc_key::a>, DOption<oc_key::b>>,
+            DOptionSet<DOption<oc_key::a>, DOption<oc_key::b>>>::value;
 
     static_assert(ok, "with_options_as<override_replace>: matches the default form");
     return ok;

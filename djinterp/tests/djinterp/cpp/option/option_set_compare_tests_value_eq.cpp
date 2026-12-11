@@ -25,7 +25,7 @@
 * path:      /tests/djinterp/cpp/option/option_set_compare_tests_value_eq.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // std
@@ -39,16 +39,16 @@ NS_TESTING
 
 namespace  // section-local set aliases (built on the fixtures)
 {
-    using DSetAb   = option_set<option<cmp_key::a, DCmpVal<5>>,
-                                option<cmp_key::b, DCmpVal<10>>>;
-    using DSetAbR = option_set<option<cmp_key::b, DCmpVal<10>>,   // reordered
-                                option<cmp_key::a, DCmpVal<5>>>;
-    using DSetAbX = option_set<option<cmp_key::a, DCmpVal<5>>,    // b differs
-                                option<cmp_key::b, DCmpVal<99>>>;
-    using DSetAc   = option_set<option<cmp_key::a, DCmpVal<5>>,    // key c, not b
-                                option<cmp_key::c, DCmpVal<10>>>;
-    using DSetBare = option_set<option<cmp_key::a>,                // no carriers
-                                option<cmp_key::b>>;
+    using DSetAb   = DOptionSet<DOption<cmp_key::a, DCmpVal<5>>,
+                                DOption<cmp_key::b, DCmpVal<10>>>;
+    using DSetAbR = DOptionSet<DOption<cmp_key::b, DCmpVal<10>>,   // reordered
+                                DOption<cmp_key::a, DCmpVal<5>>>;
+    using DSetAbX = DOptionSet<DOption<cmp_key::a, DCmpVal<5>>,    // b differs
+                                DOption<cmp_key::b, DCmpVal<99>>>;
+    using DSetAc   = DOptionSet<DOption<cmp_key::a, DCmpVal<5>>,    // key c, not b
+                                DOption<cmp_key::c, DCmpVal<10>>>;
+    using DSetBare = DOptionSet<DOption<cmp_key::a>,                // no carriers
+                                DOption<cmp_key::b>>;
 }
 
 // value_eq_equal
@@ -94,7 +94,7 @@ bool value_eq_absent_carrier()
 {
     constexpr bool ok =
         option_set_value_eq_v<DSetBare,
-                              option_set<option<cmp_key::a>, option<cmp_key::b>>,
+                              DOptionSet<DOption<cmp_key::a>, DOption<cmp_key::b>>,
                               extract_cmp_val>                                  &&
         !option_set_value_eq_v<DSetAb, DSetBare, extract_cmp_val>;
 
@@ -108,7 +108,7 @@ bool value_eq_absent_carrier()
 bool value_eq_empty()
 {
     constexpr bool ok =
-        option_set_value_eq_v<option_set<>, option_set<>, extract_cmp_val>;
+        option_set_value_eq_v<DOptionSet<>, DOptionSet<>, extract_cmp_val>;
 
     static_assert(ok, "value_eq: two empty sets are (vacuously) equal");
     return ok;

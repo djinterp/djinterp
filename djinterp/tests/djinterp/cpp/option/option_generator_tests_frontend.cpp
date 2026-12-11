@@ -2,7 +2,7 @@
 * djinterp [cpp][option]                     option_generator_tests_frontend.cpp
 *
 *   Section IV - the public front-end.  DOptionGenerator parses a flat stream
-* and exposes the key type, the spec list, the populated option_set type, and
+* and exposes the key type, the spec list, the populated DOptionSet type, and
 * a constructed instance; option_set_t is the type face and make_option_set the
 * value face.  These tests run the whole pipeline end to end: the emitted type
 * (identity, size, is_option_set, contains, find, values_type) and the built
@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/option/option_generator_tests_frontend.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.11.30
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // djinterp
@@ -34,12 +34,12 @@ using DGenFull = ::djinterp::DOptionGenerator<
     setting::name,   ::djinterp::DFixedString("box") >;
 
 // DFullSet
-//   the option_set type DGenFull produces, spelled out once for identity tests.
-using DFullSet = ::djinterp::option_set<
-    ::djinterp::option<setting::width,  ::djinterp::field<int>>,
-    ::djinterp::option<setting::height, ::djinterp::field<int>>,
+//   the DOptionSet type DGenFull produces, spelled out once for identity tests.
+using DFullSet = ::djinterp::DOptionSet<
+    ::djinterp::DOption<setting::width,  ::djinterp::field<int>>,
+    ::djinterp::DOption<setting::height, ::djinterp::field<int>>,
     ::djinterp::DUnaryOption<setting::visible>,
-    ::djinterp::option<setting::name,   ::djinterp::field< ::djinterp::DFixedString<4> >> >;
+    ::djinterp::DOption<setting::name,   ::djinterp::field< ::djinterp::DFixedString<4> >> >;
 #endif
 
 ::djinterp::test::DBlockSpec option_generator_frontend_block()
@@ -93,8 +93,8 @@ using DFullSet = ::djinterp::option_set<
         {
             constexpr bool ok =
                 same_v< ::djinterp::option_set_t<setting::width, 1024, setting::visible>,
-                        ::djinterp::option_set<
-                            ::djinterp::option<setting::width, ::djinterp::field<int>>,
+                        ::djinterp::DOptionSet<
+                            ::djinterp::DOption<setting::width, ::djinterp::field<int>>,
                             ::djinterp::DUnaryOption<setting::visible> > > &&
                 same_v< ::djinterp::option_set_t<setting::width, 1024, setting::visible>,
                         ::djinterp::DOptionGenerator<setting::width, 1024, setting::visible>::type >;
@@ -134,7 +134,7 @@ using DFullSet = ::djinterp::option_set<
         {
             constexpr bool ok =
                 same_v< ::djinterp::option_set_find_t<DGenFull::type, setting::width>,
-                        ::djinterp::option<setting::width, ::djinterp::field<int>> > &&
+                        ::djinterp::DOption<setting::width, ::djinterp::field<int>> > &&
                 same_v< ::djinterp::option_set_find_t<DGenFull::type, setting::visible>,
                         ::djinterp::DUnaryOption<setting::visible> >;
             static_assert(ok, "find width (valued) / visible (unary)");
@@ -148,7 +148,7 @@ using DFullSet = ::djinterp::option_set<
         {
             constexpr bool ok = same_v<
                 DGenFull::type::values_type,
-                std::tuple<int, int, ::djinterp::unit, ::djinterp::DFixedString<4>> >;
+                std::tuple<int, int, ::djinterp::DUnit, ::djinterp::DFixedString<4>> >;
             static_assert(ok, "values_type == <int,int,unit,fixed_string<4>>");
             return ok;
         } });
