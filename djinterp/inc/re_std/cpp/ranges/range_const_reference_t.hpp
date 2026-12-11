@@ -53,10 +53,14 @@ namespace re_std
 template<typename R>
 struct range_const_reference
 {
+    // type
+    //   type: the result of range_const_reference.
     typedef typename iter_const_reference<iterator_t<R> >::type type;
 };
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
+// range_const_reference_t
+//   type: the reference type of the range seen through a const iterator.
 template<typename R>
 using range_const_reference_t = typename range_const_reference<R>::type;
 #endif

@@ -45,11 +45,11 @@
 /*
 TABLE OF CONTENTS
 =================
-0.  INTERNAL DETECTION
+1.  INTERNAL DETECTION
     ------------------
-1.  RANGE (concept-trait)
+2.  RANGE (CONCEPT-TRAIT)
     ---------------------
-2.  RANGE_V (variable template, C++14+)
+3.  RANGE_V (VARIABLE TEMPLATE, C++14+)
     -----------------------------------
 */
 
@@ -71,7 +71,7 @@ namespace re_std
 
 
 //==============================================================================
-// 0.  INTERNAL DETECTION
+// 1.  INTERNAL DETECTION
 //==============================================================================
 
 namespace internal
@@ -86,6 +86,9 @@ struct range_impl
     : false_type
 {};
 
+// range_impl<Type>
+//   struct: true where iterator_t<Type> and sentinel_t<Type> are both well
+// formed.
 template<typename Type>
 struct range_impl<Type,
                   void_t<iterator_t<Type>,
@@ -97,7 +100,7 @@ struct range_impl<Type,
 
 
 //==============================================================================
-// 1.  RANGE (concept-trait)
+// 2.  RANGE (CONCEPT-TRAIT)
 //==============================================================================
 
 // range
@@ -110,7 +113,7 @@ struct range
 
 
 //==============================================================================
-// 2.  RANGE_V (variable template, C++14+)
+// 3.  RANGE_V (VARIABLE TEMPLATE, C++14+)
 //==============================================================================
 
 #if RE_STD_LANG_HAS_VARIABLE_TEMPLATES

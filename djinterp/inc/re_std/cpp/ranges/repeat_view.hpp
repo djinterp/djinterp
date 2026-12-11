@@ -51,6 +51,20 @@
 *                                                            revised: 2026.12.11
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+1.  REPEAT_VIEW (PRIMARY TEMPLATE — BOUNDED FORM)
+    ---------------------------------------------
+    1.  Nested iterator
+2.  REPEAT_VIEW<T, UNREACHABLE_SENTINEL_T>  (UNBOUNDED SPECIALISATION)
+    ------------------------------------------------------------------
+3.  ENABLE_BORROWED_RANGE OPT-IN
+    ----------------------------
+4.  VIEWS::REPEAT
+    -------------
+*/
+
 #ifndef RE_STD_RANGES_REPEAT_VIEW_HPP
 #define RE_STD_RANGES_REPEAT_VIEW_HPP 1
 
@@ -74,9 +88,10 @@
 namespace re_std
 {
 
-// ===========================================================================
-// I.   REPEAT_VIEW (primary template — bounded form)
-// ===========================================================================
+
+//==============================================================================
+// 1.  REPEAT_VIEW (PRIMARY TEMPLATE — BOUNDED FORM)
+//==============================================================================
 
 // repeat_view<T, Bound>
 //   class: the bounded form. Bound defaults to std::ptrdiff_t.
@@ -85,21 +100,40 @@ template<typename T,
 class repeat_view : public view_interface<repeat_view<T, Bound> >
 {
 public:
-    typedef T      value_type;
-    typedef Bound  bound_type;
+    // value_type
+    //   type: the type of the view's elements.
+    typedef T value_type;
 
-    // =======================================================
-    // I.A   NESTED ITERATOR
-    // =======================================================
+    // bound_type
+    //   type: the type of the bound.
+    typedef Bound bound_type;
 
+    // 1.1  Nested iterator
+    //--------------------------------------------------------------------------
+    // iterator
+    //   class: the repeat_view's iterator.
     class iterator
     {
     public:
-        typedef random_access_iterator_tag                  iterator_category;
-        typedef T                                          value_type;
-        typedef Bound                                      difference_type;
-        typedef T const*                                   pointer;
-        typedef T const&                                   reference;
+        // iterator_category
+        //   type: the iterator's category tag.
+        typedef random_access_iterator_tag iterator_category;
+
+        // value_type
+        //   type: the type of an element.
+        typedef T value_type;
+
+        // difference_type
+        //   type: the signed distance between two iterators.
+        typedef Bound difference_type;
+
+        // pointer
+        //   type: what operator-> gives.
+        typedef T const* pointer;
+
+        // reference
+        //   type: what dereferencing an iterator gives.
+        typedef T const& reference;
 
         /**
          * @brief Constructs an iterator that refers to no element.
@@ -107,7 +141,7 @@ public:
         RE_STD_CONSTEXPR
         iterator()
             : m_value(RE_STD_NULLPTR),
-              
+
               m_pos(0)
         {}
 
@@ -123,7 +157,7 @@ public:
             Bound    _p
         )
             : m_value(_v),
-              
+
               m_pos(_p)
         {}
 
@@ -380,8 +414,8 @@ public:
         }
 
     private:
-        T const*       m_value;
-        Bound          m_pos;
+        T const* m_value;
+        Bound    m_pos;
     };
 
     /**
@@ -390,7 +424,7 @@ public:
     RE_STD_CONSTEXPR
     repeat_view()
         : m_value(),
-          
+
           m_bound(0)
     {}
 
@@ -406,7 +440,7 @@ public:
         Bound _bound
     )
         : m_value(static_cast<T&&>(_value)),
-          
+
           m_bound(_bound)
     {}
 
@@ -444,20 +478,25 @@ public:
     }
 
 private:
-    internal::movable_box<T>   m_value;
-    Bound                      m_bound;
+    internal::movable_box<T> m_value;
+    Bound                    m_bound;
 };
 
-// ===========================================================================
-// II.  REPEAT_VIEW<T, unreachable_sentinel_t>  (unbounded specialisation)
-// ===========================================================================
 
+//==============================================================================
+// 2.  REPEAT_VIEW<T, UNREACHABLE_SENTINEL_T>  (UNBOUNDED SPECIALISATION)
+//==============================================================================
+
+// repeat_view<T, unreachable_sentinel_t>
+//   class: the endless form: no bound, its end the unreachable sentinel.
 template<typename T>
 class repeat_view<T, unreachable_sentinel_t>
     : public view_interface<repeat_view<T, unreachable_sentinel_t> >
 {
 public:
-    typedef T  value_type;
+    // value_type
+    //   type: the type of the view's elements.
+    typedef T value_type;
 
     // iterator
     //   class: identical surface to the bounded form's iterator,
@@ -466,11 +505,25 @@ public:
     class iterator
     {
     public:
-        typedef random_access_iterator_tag                  iterator_category;
-        typedef T                                          value_type;
-        typedef std::ptrdiff_t                              difference_type;
-        typedef T const*                                   pointer;
-        typedef T const&                                   reference;
+        // iterator_category
+        //   type: the iterator's category tag.
+        typedef random_access_iterator_tag iterator_category;
+
+        // value_type
+        //   type: the type of an element.
+        typedef T value_type;
+
+        // difference_type
+        //   type: the signed distance between two iterators.
+        typedef std::ptrdiff_t difference_type;
+
+        // pointer
+        //   type: what operator-> gives.
+        typedef T const* pointer;
+
+        // reference
+        //   type: what dereferencing an iterator gives.
+        typedef T const& reference;
 
         /**
          * @brief Constructs an iterator that refers to no element.
@@ -478,7 +531,7 @@ public:
         RE_STD_CONSTEXPR
         iterator()
             : m_value(RE_STD_NULLPTR),
-              
+
               m_pos(0)
         {}
 
@@ -494,7 +547,7 @@ public:
             std::ptrdiff_t _p
         )
             : m_value(_v),
-              
+
               m_pos(_p)
         {}
 
@@ -664,8 +717,8 @@ public:
         }
 
     private:
-        T const*               m_value;
-        std::ptrdiff_t          m_pos;
+        T const*       m_value;
+        std::ptrdiff_t m_pos;
     };
 
     /**
@@ -713,21 +766,23 @@ public:
     // size and empty deliberately omitted — infinite.
 
 private:
-    internal::movable_box<T>   m_value;
+    internal::movable_box<T> m_value;
 };
 
-// ===========================================================================
-// III. ENABLE_BORROWED_RANGE OPT-IN
-// ===========================================================================
+
+//==============================================================================
+// 3.  ENABLE_BORROWED_RANGE OPT-IN
+//==============================================================================
 
 // repeat_view is technically NOT borrowed in the std sense — the
 // iterators hold a pointer to the view's stored T. We do NOT
 // specialise enable_borrowed_range so the default (false) applies.
 // Users who need iterators that survive the view must materialise.
 
-// ===========================================================================
-// IV.  VIEWS::REPEAT
-// ===========================================================================
+
+//==============================================================================
+// 4.  VIEWS::REPEAT
+//==============================================================================
 
 namespace views
 {

@@ -53,10 +53,14 @@ namespace re_std
 template<typename R>
 struct range_rvalue_reference
 {
+    // type
+    //   type: the result of range_rvalue_reference.
     typedef typename iter_rvalue_reference<iterator_t<R> >::type type;
 };
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
+// range_rvalue_reference_t
+//   type: the type iter_move gives for the range's iterator.
 template<typename R>
 using range_rvalue_reference_t = typename range_rvalue_reference<R>::type;
 #endif

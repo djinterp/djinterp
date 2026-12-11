@@ -122,6 +122,9 @@ namespace internal
         }
     };
 
+    // zip_ops<Count, Count>
+    //   struct: the recursion's end: past the last iterator, nothing is left to
+    // do.
     template<size_t Count>
     struct zip_ops<Count, Count>
     {
@@ -162,12 +165,26 @@ namespace internal
 template<typename... Views>
 class zip_view : public view_interface<zip_view<Views...> >
 {
+private:
+    // iterator_tuple
+    //   type: a tuple of each range's iterator type.
     typedef tuple<iterator_t<Views>...> iterator_tuple;
+
+    // sentinel_tuple
+    //   type: a tuple of each range's sentinel type.
     typedef tuple<sentinel_t<Views>...> sentinel_tuple;
+
+    // ops
+    //   type: the lockstep operations over the tuple of iterators.
     typedef internal::zip_ops<0, sizeof...(Views)> ops;
-    typedef make_index_sequence<sizeof...(Views)>  indices;
+
+    // indices
+    //   type: the index sequence over the ranges.
+    typedef make_index_sequence<sizeof...(Views)> indices;
 
 public:
+    // sentinel
+    //   class: the zip_view's sentinel, which the iterator meets at the end.
     class sentinel
     {
     public:
@@ -204,19 +221,33 @@ public:
         sentinel_tuple m_ends;
     };
 
+    // iterator
+    //   class: the zip_view's iterator.
     class iterator
     {
     public:
-        //   value_type and reference DIFFER - tuple of values versus tuple of
-        // references. Declaring both is what lets algorithms copy an element
-        // out while still writing through the iterator.
+        // value_type
+        //   type: a tuple of the ranges' value types. It differs from
+        // reference, a tuple of references: an algorithm can copy an element
+        // out, and write through one.
         typedef tuple<typename remove_reference<
                     range_reference_t<Views> >::type...> value_type;
 
-        typedef tuple<range_reference_t<Views>...>       reference;
-        typedef ptrdiff_t                                 difference_type;
-        typedef void                                      pointer;
-        typedef input_iterator_tag                        iterator_category;
+        // reference
+        //   type: what dereferencing an iterator gives.
+        typedef tuple<range_reference_t<Views>...> reference;
+
+        // difference_type
+        //   type: the signed distance between two iterators.
+        typedef ptrdiff_t difference_type;
+
+        // pointer
+        //   type: void: the iterator has no operator->.
+        typedef void pointer;
+
+        // iterator_category
+        //   type: the iterator's category tag.
+        typedef input_iterator_tag iterator_category;
 
         /**
          * @brief Constructs an iterator that refers to no element.

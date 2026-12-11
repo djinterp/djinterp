@@ -47,6 +47,19 @@
 *                                                            revised: 2026.12.11
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+1.  AS_RVALUE_VIEW
+    --------------
+    1.  Nested iterator
+    2.  Nested sentinel
+2.  ENABLE_BORROWED_RANGE OPT-IN
+    ----------------------------
+3.  VIEWS::AS_RVALUE (PIPE-ENABLED CLOSURE-FN)
+    ------------------------------------------
+*/
+
 #ifndef RE_STD_RANGES_AS_RVALUE_VIEW_HPP
 #define RE_STD_RANGES_AS_RVALUE_VIEW_HPP 1
 
@@ -70,9 +83,10 @@
 namespace re_std
 {
 
-// ===========================================================================
-// I.   AS_RVALUE_VIEW
-// ===========================================================================
+
+//==============================================================================
+// 1.  AS_RVALUE_VIEW
+//==============================================================================
 
 // as_rvalue_view<View>
 //   class: lazy rvalue-projection of View. Dereferencing an
@@ -81,7 +95,10 @@ namespace re_std
 template<typename View>
 class as_rvalue_view : public view_interface<as_rvalue_view<View> >
 {
-    // ---- compute the rvalue reference type ----
+private:
+    // underlying_reference
+    //   type: the underlying view's reference type, from which the rvalue
+    // reference type is worked out.
     typedef typename iterator_traits<
                           iterator_t<View>
                       >::reference                       underlying_reference;
@@ -93,36 +110,46 @@ class as_rvalue_view : public view_interface<as_rvalue_view<View> >
     // iter_move via ADL on the iterator type and gives us a single
     // point of truth for the rvalue projection (the same one used
     // by ranges-aware algorithms).
-    typedef iter_rvalue_reference_t<iterator_t<View> >  rvalue_ref_t;
+    typedef iter_rvalue_reference_t<iterator_t<View> > rvalue_ref_t;
 
 public:
-    typedef View   base_view;
+    // base_view
+    //   type: the type of the view adapted.
+    typedef View base_view;
 
-    // =======================================================
-    // I.A   NESTED ITERATOR
-    // =======================================================
-
+    // 1.1  Nested iterator
+    //--------------------------------------------------------------------------
     // iterator
     //   class: wraps iterator_t<View>. operator* applies static_cast
     // to rvalue_ref_t on the underlying dereference.
     class iterator
     {
     public:
+        // iterator_category
+        //   type: the iterator's category tag.
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::iterator_category   iterator_category;
 
+        // value_type
+        //   type: the type of an element.
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::value_type          value_type;
 
+        // difference_type
+        //   type: the signed distance between two iterators.
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::difference_type     difference_type;
 
-        typedef rvalue_ref_t                     reference;
+        // reference
+        //   type: what dereferencing an iterator gives.
+        typedef rvalue_ref_t reference;
 
-        typedef void                             pointer;
+        // pointer
+        //   type: void: the iterator has no operator->.
+        typedef void pointer;
 
         /**
          * @brief Constructs an iterator that refers to no element.
@@ -399,13 +426,14 @@ public:
         }
 
     private:
-        iterator_t<View>  m_it;
+        iterator_t<View> m_it;
     };
 
-    // =======================================================
-    // I.B   NESTED SENTINEL
-    // =======================================================
-
+    // 1.2  Nested sentinel
+    //--------------------------------------------------------------------------
+    // sentinel
+    //   class: the as_rvalue_view's sentinel, which the iterator meets at the
+    // end.
     class sentinel
     {
     public:
@@ -505,7 +533,7 @@ public:
         }
 
     private:
-        sentinel_t<View>  m_end;
+        sentinel_t<View> m_end;
     };
 
     /**
@@ -606,12 +634,13 @@ public:
     }
 
 private:
-    View  m_base;
+    View m_base;
 };
 
-// ===========================================================================
-// II.  ENABLE_BORROWED_RANGE OPT-IN
-// ===========================================================================
+
+//==============================================================================
+// 2.  ENABLE_BORROWED_RANGE OPT-IN
+//==============================================================================
 
 // enable_borrowed_range<as_rvalue_view<V>>
 //   trait: borrowed iff the underlying View is itself borrowed.
@@ -621,9 +650,10 @@ struct enable_borrowed_range<as_rvalue_view<View> >
     : enable_borrowed_range<View>
 {};
 
-// ===========================================================================
-// III. VIEWS::AS_RVALUE (pipe-enabled closure-fn)
-// ===========================================================================
+
+//==============================================================================
+// 3.  VIEWS::AS_RVALUE (PIPE-ENABLED CLOSURE-FN)
+//==============================================================================
 
 namespace views
 {
@@ -645,7 +675,7 @@ namespace views
             R&& _r
         ) const
         {
-            typedef typename internal::all_dispatch<R>::type  view_type;
+            typedef typename internal::all_dispatch<R>::type view_type;
             return as_rvalue_view<view_type>(
                 internal::all_dispatch<R>::call(static_cast<R&&>(_r))
             );

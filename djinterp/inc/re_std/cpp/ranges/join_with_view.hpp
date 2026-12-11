@@ -51,6 +51,19 @@
 *                                                            revised: 2026.12.11
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+1.  JOIN_WITH_VIEW
+    --------------
+    1.  Nested iterator
+    2.  Nested sentinel
+2.  JOIN_WITH_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
+    ----------------------------------------------
+3.  VIEWS::JOIN_WITH
+    ----------------
+*/
+
 #ifndef RE_STD_RANGES_JOIN_WITH_VIEW_HPP
 #define RE_STD_RANGES_JOIN_WITH_VIEW_HPP 1
 
@@ -75,9 +88,10 @@
 namespace re_std
 {
 
-// ===========================================================================
-// I.   JOIN_WITH_VIEW
-// ===========================================================================
+
+//==============================================================================
+// 1.  JOIN_WITH_VIEW
+//==============================================================================
 
 // join_with_view<View, Sep>
 //   class: flattens a range-of-ranges, inserting Sep between each
@@ -86,10 +100,15 @@ template<typename View,
          typename Sep>
 class join_with_view : public view_interface<join_with_view<View, Sep> >
 {
+private:
+    // inner_range
+    //   type: the inner range type, references removed.
     typedef typename remove_reference<
                           range_reference_t<View>
                       >::type                              inner_range;
 
+    // outer_reference
+    //   type: what dereferencing the outer iterator gives: an inner range.
     typedef typename iterator_traits<
                           iterator_t<View>
                       >::reference                         outer_reference;
@@ -103,13 +122,16 @@ class join_with_view : public view_interface<join_with_view<View, Sep> >
     );
 
 public:
-    typedef View   base_view;
-    typedef Sep    separator_type;
+    // base_view
+    //   type: the type of the view adapted.
+    typedef View base_view;
 
-    // =======================================================
-    // I.A   NESTED ITERATOR
-    // =======================================================
+    // separator_type
+    //   type: the type of the separator.
+    typedef Sep separator_type;
 
+    // 1.1  Nested iterator
+    //--------------------------------------------------------------------------
     // iterator
     //   class: alternates between yielding inner-range elements and
     // yielding the separator. State 'in_sep' toggles. Outer
@@ -117,20 +139,29 @@ public:
     // the C++23 interleave semantics.
     class iterator
     {
-        // _bidi_clamp — clamps RA to bidi (R28 pattern).
+    private:
+        // bidi_clamp
+        //   struct: the iterator category, clamped: a random-access or stronger
+        // one comes out bidirectional.
         template<typename Cat>
-        struct _bidi_clamp
+        struct bidi_clamp
         {
+            // type
+            //   type: the result of bidi_clamp.
             typedef Cat type;
         };
 
     public:
-        typedef typename _bidi_clamp<
+        // iterator_category
+        //   type: the iterator's category tag.
+        typedef typename bidi_clamp<
                               typename iterator_traits<
                                             iterator_t<View>
                                         >::iterator_category
                           >::type                              iterator_category;
 
+        // value_type
+        //   type: the type of an element.
         typedef typename common_type<
                               typename iterator_traits<
                                             iterator_t<inner_range>
@@ -138,12 +169,19 @@ public:
                               Sep
                           >::type                              value_type;
 
+        // difference_type
+        //   type: the signed distance between two iterators.
         typedef typename iterator_traits<
                               iterator_t<inner_range>
                           >::difference_type                   difference_type;
 
-        typedef value_type                                     reference;
-        typedef void                                           pointer;
+        // reference
+        //   type: what dereferencing an iterator gives.
+        typedef value_type reference;
+
+        // pointer
+        //   type: void: the iterator has no operator->.
+        typedef void pointer;
 
         /**
          * @brief Constructs an iterator that refers to no element.
@@ -151,7 +189,7 @@ public:
         RE_STD_CONSTEXPR
         iterator()
             : m_outer(),
-              
+
               m_inner(),
               m_in_sep(false),
               m_parent(RE_STD_NULLPTR)
@@ -168,7 +206,7 @@ public:
             join_with_view const* _parent
         )
             : m_outer(re_std::begin(_parent->m_base)),
-              
+
               m_inner(),
               m_in_sep(false),
               m_parent(_parent)
@@ -230,7 +268,8 @@ public:
                 if (m_inner == re_std::end(inner))
                 {
                     ++m_outer;
-                    m_satisfy_outer();  // skip empties; positions m_inner if found
+                    // skip empties; positions m_inner if found
+                    m_satisfy_outer();
                     if (m_outer != outer_end)
                     {
                         m_in_sep = true;
@@ -396,16 +435,17 @@ public:
             }
         }
 
-        iterator_t<View>           m_outer;
-        iterator_t<inner_range>     m_inner;
-        bool                        m_in_sep;
-        join_with_view const*       m_parent;
+        iterator_t<View>        m_outer;
+        iterator_t<inner_range> m_inner;
+        bool                    m_in_sep;
+        join_with_view const*   m_parent;
     };
 
-    // =======================================================
-    // I.B   NESTED SENTINEL
-    // =======================================================
-
+    // 1.2  Nested sentinel
+    //--------------------------------------------------------------------------
+    // sentinel
+    //   class: the join_with_view's sentinel, which the iterator meets at the
+    // end.
     class sentinel
     {
     public:
@@ -496,7 +536,7 @@ public:
         }
 
     private:
-        sentinel_t<View>  m_outer_end;
+        sentinel_t<View> m_outer_end;
     };
 
     /**
@@ -505,7 +545,7 @@ public:
     RE_STD_CONSTEXPR
     join_with_view()
         : m_base(),
-          
+
           m_sep()
     {}
 
@@ -522,7 +562,7 @@ public:
         Sep  _sep
     )
         : m_base(static_cast<View&&>(_base)),
-          
+
           m_sep(static_cast<Sep&&>(_sep))
     {}
 
@@ -570,17 +610,21 @@ public:
     }
 
 private:
-    View   m_base;
-    Sep    m_sep;
+    View m_base;
+    Sep  m_sep;
 };
 
-// ===========================================================================
-// II.  JOIN_WITH_CLOSURE (bound form for pipe syntax)
-// ===========================================================================
+
+//==============================================================================
+// 2.  JOIN_WITH_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
+//==============================================================================
 
 namespace internal
 {
 
+// join_with_closure
+//   struct: the closure views::join_with(_sep) returns, holding the separator
+// for a pipe.
 template<typename Sep>
 struct join_with_closure : range_adaptor_closure<join_with_closure<Sep> >
 {
@@ -629,9 +673,10 @@ struct join_with_closure : range_adaptor_closure<join_with_closure<Sep> >
 
 }  // internal
 
-// ===========================================================================
-// III. VIEWS::JOIN_WITH
-// ===========================================================================
+
+//==============================================================================
+// 3.  VIEWS::JOIN_WITH
+//==============================================================================
 
 namespace views
 {
@@ -653,8 +698,8 @@ namespace views
         Sep&& _sep
     )
     {
-        typedef typename internal::all_dispatch<R>::type  view_type;
-        typedef typename decay<Sep>::type                 sep_type;
+        typedef typename internal::all_dispatch<R>::type view_type;
+        typedef typename decay<Sep>::type sep_type;
         return join_with_view<view_type, sep_type>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
             static_cast<Sep&&>(_sep)

@@ -49,6 +49,19 @@
 *                                                            revised: 2026.12.11
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+1.  CHUNK_VIEW
+    ----------
+    1.  Nested iterator
+    2.  Nested sentinel
+2.  CHUNK_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
+    ------------------------------------------
+3.  VIEWS::CHUNK
+    ------------
+*/
+
 #ifndef RE_STD_RANGES_CHUNK_VIEW_HPP
 #define RE_STD_RANGES_CHUNK_VIEW_HPP 1
 
@@ -72,9 +85,10 @@
 namespace re_std
 {
 
-// ===========================================================================
-// I.   CHUNK_VIEW
-// ===========================================================================
+
+//==============================================================================
+// 1.  CHUNK_VIEW
+//==============================================================================
 
 // chunk_view<View>
 //   class: partitions View into N-element subranges. Chunks of N
@@ -84,16 +98,18 @@ template<typename View>
 class chunk_view : public view_interface<chunk_view<View> >
 {
 public:
-    typedef View                                       base_view;
+    // base_view
+    //   type: the type of the view adapted.
+    typedef View base_view;
 
+    // difference_type
+    //   type: the signed distance between two of the view's iterators.
     typedef typename iterator_traits<
                           iterator_t<View>
                       >::difference_type                difference_type;
 
-    // =======================================================
-    // I.A   NESTED ITERATOR
-    // =======================================================
-
+    // 1.1  Nested iterator
+    //--------------------------------------------------------------------------
     // iterator
     //   class: holds (chunk_start, chunk_end, base_end, n). On
     // operator*, returns subrange(chunk_start, chunk_end) — O(1).
@@ -101,32 +117,46 @@ public:
     // a new chunk_end by advancing n times (clamped) — O(N).
     class iterator
     {
-        // _bidi_clamp — passthrough; R28 promoted from forward-only,
-        // R29 lifted the clamp to allow RA underlyings to yield an
-        // RA chunk iterator (O(1) advance to chunk K via m_start +=
-        // K * m_n).
+    private:
+        // bidi_clamp
+        //   struct: the iterator category, passed through: a random-access
+        // underlying view gives a random-access chunk iterator, which jumps a
+        // whole chunk in constant time.
         template<typename Cat>
-        struct _bidi_clamp
+        struct bidi_clamp
         {
+            // type
+            //   type: the result of bidi_clamp.
             typedef Cat type;
         };
 
     public:
-        typedef typename _bidi_clamp<
+        // iterator_category
+        //   type: the iterator's category tag.
+        typedef typename bidi_clamp<
                               typename iterator_traits<
                                             iterator_t<View>
                                         >::iterator_category
                           >::type                       iterator_category;
 
+        // value_type
+        //   type: the type of an element.
         typedef subrange<iterator_t<View>,
                          iterator_t<View> >            value_type;
 
+        // difference_type
+        //   type: the signed distance between two iterators.
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::difference_type            difference_type;
 
-        typedef value_type                              reference;
-        typedef void                                    pointer;
+        // reference
+        //   type: what dereferencing an iterator gives.
+        typedef value_type reference;
+
+        // pointer
+        //   type: void: the iterator has no operator->.
+        typedef void pointer;
 
         /**
          * @brief Constructs an iterator that refers to no element.
@@ -134,7 +164,7 @@ public:
         RE_STD_CONSTEXPR
         iterator()
             : m_start(),
-              
+
               m_chunk_end(),
               m_base_end(),
               m_n(1)
@@ -154,7 +184,7 @@ public:
             difference_type  _n
         )
             : m_start(_start),
-              
+
               m_chunk_end(),
               m_base_end(_base_end),
               m_n(_n)
@@ -483,16 +513,16 @@ public:
             }
         }
 
-        iterator_t<View>   m_start;
-        iterator_t<View>   m_chunk_end;
-        sentinel_t<View>   m_base_end;
-        difference_type     m_n;
+        iterator_t<View> m_start;
+        iterator_t<View> m_chunk_end;
+        sentinel_t<View> m_base_end;
+        difference_type  m_n;
     };
 
-    // =======================================================
-    // I.B   NESTED SENTINEL
-    // =======================================================
-
+    // 1.2  Nested sentinel
+    //--------------------------------------------------------------------------
+    // sentinel
+    //   class: the chunk_view's sentinel, which the iterator meets at the end.
     class sentinel
     {
     public:
@@ -592,7 +622,7 @@ public:
         }
 
     private:
-        sentinel_t<View>  m_end;
+        sentinel_t<View> m_end;
     };
 
     /**
@@ -601,7 +631,7 @@ public:
     RE_STD_CONSTEXPR
     chunk_view()
         : m_base(),
-          
+
           m_n(1)
     {}
 
@@ -620,7 +650,7 @@ public:
         difference_type _n
     )
         : m_base(static_cast<View&&>(_base)),
-          
+
           m_n(_n)
     {}
 
@@ -687,16 +717,20 @@ public:
 
 private:
     View            m_base;
-    difference_type  m_n;
+    difference_type m_n;
 };
 
-// ===========================================================================
-// II.  CHUNK_CLOSURE (bound form for pipe syntax)
-// ===========================================================================
+
+//==============================================================================
+// 2.  CHUNK_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
+//==============================================================================
 
 namespace internal
 {
 
+// chunk_closure
+//   struct: the closure views::chunk(_n) returns, holding the chunk size for a
+// pipe.
 template<typename N>
 struct chunk_closure : range_adaptor_closure<chunk_closure<N> >
 {
@@ -748,9 +782,10 @@ struct chunk_closure : range_adaptor_closure<chunk_closure<N> >
 
 }  // internal
 
-// ===========================================================================
-// III. VIEWS::CHUNK
-// ===========================================================================
+
+//==============================================================================
+// 3.  VIEWS::CHUNK
+//==============================================================================
 
 namespace views
 {

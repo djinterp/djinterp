@@ -62,6 +62,21 @@
 *                                                            revised: 2026.12.11
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+1.  LAZY_SPLIT_VIEW
+    ---------------
+    1.  outer_iterator
+    2.  outer_sentinel
+    3.  inner_iterator + inner_sentinel
+    4.  inner_view
+2.  LAZY_SPLIT_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
+    -----------------------------------------------
+3.  VIEWS::LAZY_SPLIT
+    -----------------
+*/
+
 #ifndef RE_STD_RANGES_LAZY_SPLIT_VIEW_HPP
 #define RE_STD_RANGES_LAZY_SPLIT_VIEW_HPP 1
 
@@ -82,9 +97,10 @@
 namespace re_std
 {
 
-// ===========================================================================
-// I.   LAZY_SPLIT_VIEW
-// ===========================================================================
+
+//==============================================================================
+// 1.  LAZY_SPLIT_VIEW
+//==============================================================================
 
 // lazy_split_view<View, Delim>
 //   class: input-range-friendly split. Each outer iteration yields
@@ -94,18 +110,21 @@ template<typename View,
 class lazy_split_view : public view_interface<lazy_split_view<View, Delim> >
 {
 public:
-    typedef View   base_view;
-    typedef Delim  delimiter_type;
+    // base_view
+    //   type: the type of the view adapted.
+    typedef View base_view;
+
+    // delimiter_type
+    //   type: the type of the delimiter.
+    typedef Delim delimiter_type;
 
     class outer_iterator;
     class inner_view;
     class inner_iterator;
     class inner_sentinel;
 
-    // =======================================================
-    // I.A   OUTER_ITERATOR
-    // =======================================================
-
+    // 1.1  outer_iterator
+    //--------------------------------------------------------------------------
     // outer_iterator
     //   class: tracks the "current position" in the underlying view.
     // Iterators returned by *outer share this state through a
@@ -113,15 +132,27 @@ public:
     class outer_iterator
     {
     public:
-        typedef forward_iterator_tag                            iterator_category;
-        typedef inner_view                                      value_type;
+        // iterator_category
+        //   type: the iterator's category tag.
+        typedef forward_iterator_tag iterator_category;
 
+        // value_type
+        //   type: the type of an element.
+        typedef inner_view value_type;
+
+        // difference_type
+        //   type: the signed distance between two iterators.
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::difference_type                    difference_type;
 
-        typedef inner_view                                      reference;
-        typedef void                                            pointer;
+        // reference
+        //   type: what dereferencing an iterator gives.
+        typedef inner_view reference;
+
+        // pointer
+        //   type: void: the iterator has no operator->.
+        typedef void pointer;
 
         friend class inner_iterator;
 
@@ -135,7 +166,7 @@ public:
         RE_STD_CONSTEXPR
         outer_iterator()
             : m_current(),
-              
+
               m_base_end(),
               m_trailing(false),
               m_parent(RE_STD_NULLPTR)
@@ -156,7 +187,7 @@ public:
             sentinel_t<View>       _end
         )
             : m_current(_begin),
-              
+
               m_base_end(_end),
               m_trailing(false),
               m_parent(_parent)
@@ -283,16 +314,17 @@ public:
         }
 
     private:
-        iterator_t<View>           m_current;
-        sentinel_t<View>           m_base_end;
-        bool                        m_trailing;
-        lazy_split_view const*      m_parent;
+        iterator_t<View>       m_current;
+        sentinel_t<View>       m_base_end;
+        bool                   m_trailing;
+        lazy_split_view const* m_parent;
     };
 
-    // =======================================================
-    // I.B   OUTER_SENTINEL
-    // =======================================================
-
+    // 1.2  outer_sentinel
+    //--------------------------------------------------------------------------
+    // outer_sentinel
+    //   class: the end of the walk over the chunks, which the outer iterator
+    // meets past the last.
     class outer_sentinel
     {
     public:
@@ -367,10 +399,8 @@ public:
         }
     };
 
-    // =======================================================
-    // I.C   INNER_ITERATOR + INNER_SENTINEL
-    // =======================================================
-
+    // 1.3  inner_iterator + inner_sentinel
+    //--------------------------------------------------------------------------
     // inner_iterator
     //   class: shares state with an outer_iterator via pointer-back.
     // operator* dereferences the outer's underlying iterator;
@@ -378,20 +408,30 @@ public:
     class inner_iterator
     {
     public:
-        typedef forward_iterator_tag                            iterator_category;
+        // iterator_category
+        //   type: the iterator's category tag.
+        typedef forward_iterator_tag iterator_category;
 
+        // value_type
+        //   type: the type of an element.
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::value_type                         value_type;
 
+        // difference_type
+        //   type: the signed distance between two iterators.
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::difference_type                    difference_type;
 
+        // reference
+        //   type: what dereferencing an iterator gives.
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::reference                          reference;
 
+        // pointer
+        //   type: what operator-> gives.
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::pointer                            pointer;
@@ -494,9 +534,12 @@ public:
         }
 
     private:
-        outer_iterator*  m_outer;
+        outer_iterator* m_outer;
     };
 
+    // inner_sentinel
+    //   class: the end of one chunk, which the inner iterator meets at a
+    // delimiter or the end.
     class inner_sentinel
     {
     public:
@@ -571,10 +614,8 @@ public:
         }
     };
 
-    // =======================================================
-    // I.D   INNER_VIEW
-    // =======================================================
-
+    // 1.4  inner_view
+    //--------------------------------------------------------------------------
     // inner_view
     //   class: a single chunk. Iterators are pointer-coupled to the
     // outer_iterator that produced this inner_view. The inner_view
@@ -627,7 +668,7 @@ public:
         }
 
     private:
-        outer_iterator*  m_outer;
+        outer_iterator* m_outer;
     };
 
     /**
@@ -636,7 +677,7 @@ public:
     RE_STD_CONSTEXPR
     lazy_split_view()
         : m_base(),
-          
+
           m_delim()
     {}
 
@@ -653,7 +694,7 @@ public:
         Delim _delim
     )
         : m_base(static_cast<View&&>(_base)),
-          
+
           m_delim(static_cast<Delim&&>(_delim))
     {}
 
@@ -709,17 +750,21 @@ public:
     }
 
 private:
-    View   m_base;
-    Delim  m_delim;
+    View  m_base;
+    Delim m_delim;
 };
 
-// ===========================================================================
-// II.  LAZY_SPLIT_CLOSURE (bound form for pipe syntax)
-// ===========================================================================
+
+//==============================================================================
+// 2.  LAZY_SPLIT_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
+//==============================================================================
 
 namespace internal
 {
 
+// lazy_split_closure
+//   struct: the closure views::lazy_split(_delim) returns, holding the
+// delimiter for a pipe.
 template<typename Delim>
 struct lazy_split_closure : range_adaptor_closure<lazy_split_closure<Delim> >
 {
@@ -767,9 +812,10 @@ struct lazy_split_closure : range_adaptor_closure<lazy_split_closure<Delim> >
 
 }  // internal
 
-// ===========================================================================
-// III. VIEWS::LAZY_SPLIT
-// ===========================================================================
+
+//==============================================================================
+// 3.  VIEWS::LAZY_SPLIT
+//==============================================================================
 
 namespace views
 {
@@ -791,8 +837,8 @@ namespace views
         Delim&& _delim
     )
     {
-        typedef typename internal::all_dispatch<R>::type  view_type;
-        typedef typename decay<Delim>::type               delim_type;
+        typedef typename internal::all_dispatch<R>::type view_type;
+        typedef typename decay<Delim>::type delim_type;
         return lazy_split_view<view_type, delim_type>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
             static_cast<Delim&&>(_delim)

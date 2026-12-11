@@ -44,6 +44,18 @@
 *                                                            revised: 2026.12.11
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+1.  TAKE_WHILE_VIEW
+    ---------------
+    1.  Nested sentinel
+2.  TAKE_WHILE_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
+    -----------------------------------------------
+3.  VIEWS::TAKE_WHILE
+    -----------------
+*/
+
 #ifndef RE_STD_RANGES_TAKE_WHILE_VIEW_HPP
 #define RE_STD_RANGES_TAKE_WHILE_VIEW_HPP 1
 
@@ -65,9 +77,10 @@
 namespace re_std
 {
 
-// ===========================================================================
-// I.   TAKE_WHILE_VIEW
-// ===========================================================================
+
+//==============================================================================
+// 1.  TAKE_WHILE_VIEW
+//==============================================================================
 
 // take_while_view<View, Pred>
 //   class: stops at the first element of View where Pred returns
@@ -77,13 +90,16 @@ template<typename View,
 class take_while_view : public view_interface<take_while_view<View, Pred> >
 {
 public:
-    typedef View   base_view;
-    typedef Pred   predicate_type;
+    // base_view
+    //   type: the type of the view adapted.
+    typedef View base_view;
 
-    // =======================================================
-    // I.A   NESTED SENTINEL
-    // =======================================================
+    // predicate_type
+    //   type: the type of the predicate.
+    typedef Pred predicate_type;
 
+    // 1.1  Nested sentinel
+    //--------------------------------------------------------------------------
     // sentinel
     //   class: holds the underlying end sentinel and a back-pointer
     // to the parent take_while_view. Compares equal to iterator_t<View>
@@ -98,7 +114,7 @@ public:
         RE_STD_CONSTEXPR
         sentinel()
             : m_end(),
-              
+
               m_parent(RE_STD_NULLPTR)
         {}
 
@@ -115,7 +131,7 @@ public:
             take_while_view const* _p
         )
             : m_end(_e),
-              
+
               m_parent(_p)
         {}
 
@@ -203,8 +219,8 @@ public:
         }
 
     private:
-        sentinel_t<View>          m_end;
-        take_while_view const*     m_parent;
+        sentinel_t<View>       m_end;
+        take_while_view const* m_parent;
     };
 
     /**
@@ -213,7 +229,7 @@ public:
     RE_STD_CONSTEXPR
     take_while_view()
         : m_base(),
-          
+
           m_pred()
     {}
 
@@ -230,7 +246,7 @@ public:
         Pred _pred
     )
         : m_base(static_cast<View&&>(_base)),
-          
+
           m_pred(static_cast<Pred&&>(_pred))
     {}
 
@@ -304,17 +320,21 @@ public:
     }
 
 private:
-    View                           m_base;
-    internal::movable_box<Pred>    m_pred;
+    View                        m_base;
+    internal::movable_box<Pred> m_pred;
 };
 
-// ===========================================================================
-// II.  TAKE_WHILE_CLOSURE (bound form for pipe syntax)
-// ===========================================================================
+
+//==============================================================================
+// 2.  TAKE_WHILE_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
+//==============================================================================
 
 namespace internal
 {
 
+// take_while_closure
+//   struct: the closure views::take_while(_pred) returns, holding the predicate
+// for a pipe.
 template<typename Pred>
 struct take_while_closure : range_adaptor_closure<take_while_closure<Pred> >
 {
@@ -362,9 +382,10 @@ struct take_while_closure : range_adaptor_closure<take_while_closure<Pred> >
 
 }  // internal
 
-// ===========================================================================
-// III. VIEWS::TAKE_WHILE
-// ===========================================================================
+
+//==============================================================================
+// 3.  VIEWS::TAKE_WHILE
+//==============================================================================
 
 namespace views
 {
@@ -386,8 +407,8 @@ namespace views
         Pred&& _pred
     )
     {
-        typedef typename internal::all_dispatch<R>::type  view_type;
-        typedef typename decay<Pred>::type                pred_type;
+        typedef typename internal::all_dispatch<R>::type view_type;
+        typedef typename decay<Pred>::type pred_type;
         return take_while_view<view_type, pred_type>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
             static_cast<Pred&&>(_pred)

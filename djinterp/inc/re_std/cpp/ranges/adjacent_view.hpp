@@ -84,8 +84,14 @@ namespace internal
     template<typename Type, size_t Count, typename... Acc>
     struct repeat_tuple : repeat_tuple<Type, Count - 1, Type, Acc...> {};
 
+    // repeat_tuple<Type, 0, Acc...>
+    //   struct: the recursion's end: a tuple of the Count copies of Type
+    // gathered in Acc.
     template<typename Type, typename... Acc>
     struct repeat_tuple<Type, 0, Acc...>
+
+    // type
+    //   type: the result of repeat_tuple.
     { typedef tuple<Acc...> type; };
 
     // adjacent_result
@@ -97,9 +103,14 @@ namespace internal
     struct adjacent_result
         : adjacent_result<Func, Ref, Count - 1, Ref, Acc...> {};
 
+    // adjacent_result<Func, Ref, 0, Acc...>
+    //   struct: the recursion's end: the type of Func called with the Count
+    // references gathered in Acc.
     template<typename Func, typename Ref, typename... Acc>
     struct adjacent_result<Func, Ref, 0, Acc...>
     {
+        // type
+        //   type: the result of adjacent_result.
         typedef decltype(re_std::invoke(declval<const Func&>(),
                                         declval<Acc>()...)) type;
     };
@@ -111,13 +122,24 @@ namespace internal
 template<typename View, size_t Count>
 class adjacent_view : public view_interface<adjacent_view<View, Count> >
 {
+private:
+    // base_iterator
+    //   type: the underlying view's iterator type.
     typedef iterator_t<View> base_iterator;
+
+    // base_sentinel
+    //   type: the underlying view's sentinel type.
     typedef sentinel_t<View> base_sentinel;
 
 public:
+    // window_type
+    //   type: a tuple of Count references to the view's elements: one window.
     typedef typename internal::repeat_tuple<
         range_reference_t<View>, Count>::type window_type;
 
+    // sentinel
+    //   class: the adjacent_view's sentinel, which the iterator meets at the
+    // end.
     class sentinel
     {
     public:
@@ -154,13 +176,29 @@ public:
         base_sentinel m_end;
     };
 
+    // iterator
+    //   class: the adjacent_view's iterator.
     class iterator
     {
     public:
-        typedef window_type        reference;
-        typedef window_type        value_type;
-        typedef ptrdiff_t          difference_type;
-        typedef void               pointer;
+        // reference
+        //   type: what dereferencing an iterator gives.
+        typedef window_type reference;
+
+        // value_type
+        //   type: the type of an element.
+        typedef window_type value_type;
+
+        // difference_type
+        //   type: the signed distance between two iterators.
+        typedef ptrdiff_t difference_type;
+
+        // pointer
+        //   type: void: the iterator has no operator->.
+        typedef void pointer;
+
+        // iterator_category
+        //   type: the iterator's category tag.
         typedef input_iterator_tag iterator_category;
 
         /**
@@ -368,7 +406,7 @@ public:
         }
 
         base_iterator m_its[Count];
-        bool      m_valid;
+        bool          m_valid;
     };
 
     /**
@@ -421,25 +459,44 @@ template<typename View, typename Func, size_t Count>
 class adjacent_transform_view
     : public view_interface<adjacent_transform_view<View, Func, Count> >
 {
+private:
+    // adjacent_type
+    //   type: the adjacent_view the iterator walks underneath.
     typedef adjacent_view<View, Count> adjacent_type;
 
 public:
+    // sentinel
+    //   type: the adjacent_view's sentinel, which the iterator meets at the
+    // end.
     typedef typename adjacent_type::sentinel sentinel;
 
+    // iterator
+    //   class: the adjacent_transform_view's iterator.
     class iterator
     {
     public:
-        //   computed from the trait, not from decltype of a member function -
-        // naming call() here would make the typedef refer to the class being
-        // defined.
+        // reference
+        //   type: what the function returns for a window, worked out by
+        // adjacent_result: decltype of a member call here would name the class
+        // still being defined.
         typedef typename internal::adjacent_result<
             Func, range_reference_t<View>, Count>::type reference;
 
+        // value_type
+        //   type: the type of an element.
         typedef typename remove_cv<
             typename remove_reference<reference>::type>::type value_type;
 
-        typedef ptrdiff_t          difference_type;
-        typedef void               pointer;
+        // difference_type
+        //   type: the signed distance between two iterators.
+        typedef ptrdiff_t difference_type;
+
+        // pointer
+        //   type: void: the iterator has no operator->.
+        typedef void pointer;
+
+        // iterator_category
+        //   type: the iterator's category tag.
         typedef input_iterator_tag iterator_category;
 
         /**
@@ -612,8 +669,8 @@ public:
             return re_std::invoke(*m_func, re_std::get<I>(w)...);
         }
 
-        const Func*                    m_func;
-        typename adjacent_type::iterator    m_it;
+        const Func*                      m_func;
+        typename adjacent_type::iterator m_it;
     };
 
     /**
@@ -636,7 +693,6 @@ public:
         Func _f
     )
         : m_func(static_cast<Func&&>(_f)),
-          
           m_adjacent(static_cast<View&&>(_base))
     {}
 
@@ -661,7 +717,7 @@ public:
     }
 
 private:
-    Func     m_func;
+    Func          m_func;
     adjacent_type m_adjacent;
 };
 

@@ -73,12 +73,27 @@ template<typename Func, typename... Views>
 class zip_transform_view
     : public view_interface<zip_transform_view<Func, Views...> >
 {
+private:
+    // iterator_tuple
+    //   type: a tuple of each range's iterator type.
     typedef tuple<iterator_t<Views>...> iterator_tuple;
+
+    // sentinel_tuple
+    //   type: a tuple of each range's sentinel type.
     typedef tuple<sentinel_t<Views>...> sentinel_tuple;
+
+    // ops
+    //   type: the lockstep operations over the tuple of iterators.
     typedef internal::zip_ops<0, sizeof...(Views)> ops;
-    typedef make_index_sequence<sizeof...(Views)>  indices;
+
+    // indices
+    //   type: the index sequence over the ranges.
+    typedef make_index_sequence<sizeof...(Views)> indices;
 
 public:
+    // sentinel
+    //   class: the zip_transform_view's sentinel, which the iterator meets at
+    // the end.
     class sentinel
     {
     public:
@@ -115,19 +130,33 @@ public:
         sentinel_tuple m_ends;
     };
 
+    // iterator
+    //   class: the zip_transform_view's iterator.
     class iterator
     {
     public:
-        //   elements as SEPARATE arguments, not one tuple - see the header.
+        // reference
+        //   type: what the function returns for the ranges' current elements,
+        // passed as separate arguments, not one tuple.
         typedef decltype(re_std::invoke(
             declval<const Func&>(),
             declval<range_reference_t<Views> >()...)) reference;
 
+        // value_type
+        //   type: the type of an element.
         typedef typename remove_cv<
             typename remove_reference<reference>::type>::type value_type;
 
-        typedef ptrdiff_t          difference_type;
-        typedef void               pointer;
+        // difference_type
+        //   type: the signed distance between two iterators.
+        typedef ptrdiff_t difference_type;
+
+        // pointer
+        //   type: void: the iterator has no operator->.
+        typedef void pointer;
+
+        // iterator_category
+        //   type: the iterator's category tag.
         typedef input_iterator_tag iterator_category;
 
         /**
@@ -313,8 +342,8 @@ public:
             return re_std::invoke(*m_func, *re_std::get<I>(m_its)...);
         }
 
-        const Func* m_func;
-        iterator_tuple   m_its;
+        const Func*    m_func;
+        iterator_tuple m_its;
     };
 
     /**
@@ -337,7 +366,6 @@ public:
         Views... _views
     )
         : m_func(static_cast<Func&&>(_f)),
-          
           m_views(static_cast<Views&&>(_views)...)
     {}
 
@@ -388,7 +416,7 @@ private:
         return sentinel_tuple(ranges::end(re_std::get<I>(m_views))...);
     }
 
-    Func            m_func;
+    Func m_func;
     tuple<Views...> m_views;
 };
 

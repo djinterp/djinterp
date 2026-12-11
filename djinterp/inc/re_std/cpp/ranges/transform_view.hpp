@@ -53,6 +53,19 @@
 *                                                            revised: 2026.12.11
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+1.  TRANSFORM_VIEW
+    --------------
+    1.  Nested iterator
+    2.  Nested sentinel
+2.  TRANSFORM_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
+    ----------------------------------------------
+3.  VIEWS::TRANSFORM
+    ----------------
+*/
+
 #ifndef RE_STD_RANGES_TRANSFORM_VIEW_HPP
 #define RE_STD_RANGES_TRANSFORM_VIEW_HPP 1
 
@@ -75,9 +88,10 @@
 namespace re_std
 {
 
-// ===========================================================================
-// I.   TRANSFORM_VIEW
-// ===========================================================================
+
+//==============================================================================
+// 1.  TRANSFORM_VIEW
+//==============================================================================
 
 // transform_view<View, Fn>
 //   class: lazy projection of View through Fn. Fn is invoked on
@@ -87,13 +101,16 @@ template<typename View,
 class transform_view : public view_interface<transform_view<View, Fn> >
 {
 public:
-    typedef View   base_view;
-    typedef Fn     function_type;
+    // base_view
+    //   type: the type of the view adapted.
+    typedef View base_view;
 
-    // =======================================================
-    // I.A   NESTED ITERATOR
-    // =======================================================
+    // function_type
+    //   type: the type of the function applied.
+    typedef Fn function_type;
 
+    // 1.1  Nested iterator
+    //--------------------------------------------------------------------------
     // iterator
     //   class: wraps iterator_t<View> + a back-pointer to the
     // parent transform_view. Operator* applies the parent's stored
@@ -101,27 +118,35 @@ public:
     class iterator
     {
     public:
+        // iterator_category
+        //   type: the iterator's category tag.
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::iterator_category   iterator_category;
 
+        // difference_type
+        //   type: the signed distance between two iterators.
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::difference_type     difference_type;
 
-        // reference: result of m_fn(*m_it). Captured via decltype.
-        // value_type strips refs/cv from reference.
+        // reference
+        //   type: what the function returns for an element, by decltype;
+        // value_type is it without reference or cv.
         typedef decltype(
                     declval<Fn const&>()(
                         *declval<iterator_t<View>&>()
                     )
                 )                                  reference;
 
-        typedef typename decay<reference>::type    value_type;
+        // value_type
+        //   type: the type of an element.
+        typedef typename decay<reference>::type value_type;
 
-        // pointer: void — the transformed reference may be a
-        // prvalue, so there is no meaningful pointer-to-element.
-        typedef void                               pointer;
+        // pointer
+        //   type: void: the function may return a prvalue, so there is no
+        // element to point to.
+        typedef void pointer;
 
         /**
          * @brief Constructs an iterator that refers to no element.
@@ -129,7 +154,7 @@ public:
         RE_STD_CONSTEXPR
         iterator()
             : m_it(),
-              
+
               m_parent(RE_STD_NULLPTR)
         {}
 
@@ -146,7 +171,7 @@ public:
             iterator_t<View>      _it
         )
             : m_it(_it),
-              
+
               m_parent(_parent)
         {}
 
@@ -405,14 +430,12 @@ public:
         }
 
     private:
-        iterator_t<View>          m_it;
-        transform_view const*      m_parent;
+        iterator_t<View>      m_it;
+        transform_view const* m_parent;
     };
 
-    // =======================================================
-    // I.B   NESTED SENTINEL
-    // =======================================================
-
+    // 1.2  Nested sentinel
+    //--------------------------------------------------------------------------
     // sentinel
     //   class: thin wrapper over sentinel_t<View>. Compares equal
     // to iterator when the underlying iterators compare equal.
@@ -515,7 +538,7 @@ public:
         }
 
     private:
-        sentinel_t<View>  m_end;
+        sentinel_t<View> m_end;
     };
 
     /**
@@ -524,7 +547,7 @@ public:
     RE_STD_CONSTEXPR
     transform_view()
         : m_base(),
-          
+
           m_fn()
     {}
 
@@ -542,7 +565,7 @@ public:
         Fn   _fn
     )
         : m_base(static_cast<View&&>(_base)),
-          
+
           m_fn(static_cast<Fn&&>(_fn))
     {}
 
@@ -591,13 +614,14 @@ public:
     }
 
 private:
-    View                       m_base;
-    internal::movable_box<Fn>  m_fn;
+    View                      m_base;
+    internal::movable_box<Fn> m_fn;
 };
 
-// ===========================================================================
-// II.  TRANSFORM_CLOSURE (bound form for pipe syntax)
-// ===========================================================================
+
+//==============================================================================
+// 2.  TRANSFORM_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
+//==============================================================================
 
 namespace internal
 {
@@ -653,9 +677,10 @@ struct transform_closure : range_adaptor_closure<transform_closure<Fn> >
 
 }  // internal
 
-// ===========================================================================
-// III. VIEWS::TRANSFORM
-// ===========================================================================
+
+//==============================================================================
+// 3.  VIEWS::TRANSFORM
+//==============================================================================
 
 namespace views
 {
@@ -676,8 +701,8 @@ namespace views
         Fn&& _fn
     )
     {
-        typedef typename internal::all_dispatch<R>::type  view_type;
-        typedef typename decay<Fn>::type                  fn_type;
+        typedef typename internal::all_dispatch<R>::type view_type;
+        typedef typename decay<Fn>::type fn_type;
         return transform_view<view_type, fn_type>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
             static_cast<Fn&&>(_fn)

@@ -50,6 +50,21 @@
 *                                                            revised: 2026.12.11
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+1.  INTERNAL: ITERATOR-CATEGORY CLAMP
+    ---------------------------------
+2.  FILTER_VIEW
+    -----------
+    1.  Nested iterator
+    2.  Nested sentinel
+3.  FILTER_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
+    -------------------------------------------
+4.  VIEWS::FILTER
+    -------------
+*/
+
 #ifndef RE_STD_RANGES_FILTER_VIEW_HPP
 #define RE_STD_RANGES_FILTER_VIEW_HPP 1
 
@@ -71,9 +86,10 @@
 namespace re_std
 {
 
-// ===========================================================================
-// 0.   INTERNAL: ITERATOR-CATEGORY CLAMP
-// ===========================================================================
+
+//==============================================================================
+// 1.  INTERNAL: ITERATOR-CATEGORY CLAMP
+//==============================================================================
 
 namespace internal
 {
@@ -87,8 +103,9 @@ namespace internal
 template<typename UnderlyingCat>
 struct filter_iter_cat
 {
-    // forward / input / output unchanged; bidi or stronger clamps to
-    // bidirectional_iterator_tag.
+    // type
+    //   type: the category the underlying one gives a filter iterator: input,
+    // forward and output unchanged; bidirectional and stronger, bidirectional.
     typedef typename conditional<
                          is_base_of<bidirectional_iterator_tag,
                                     UnderlyingCat>::value,
@@ -99,9 +116,10 @@ struct filter_iter_cat
 
 }  // internal
 
-// ===========================================================================
-// I.   FILTER_VIEW
-// ===========================================================================
+
+//==============================================================================
+// 2.  FILTER_VIEW
+//==============================================================================
 
 // filter_view<View, Pred>
 //   class: lazy filter of View by predicate Pred. Only elements
@@ -111,13 +129,16 @@ template<typename View,
 class filter_view : public view_interface<filter_view<View, Pred> >
 {
 public:
-    typedef View   base_view;
-    typedef Pred   predicate_type;
+    // base_view
+    //   type: the type of the view filtered.
+    typedef View base_view;
 
-    // =======================================================
-    // I.A   NESTED ITERATOR
-    // =======================================================
+    // predicate_type
+    //   type: the type of the predicate.
+    typedef Pred predicate_type;
 
+    // 2.1  Nested iterator
+    //--------------------------------------------------------------------------
     // iterator
     //   class: wraps iterator_t<View> + parent back-pointer.
     // operator++ scans forward past failing elements; operator--
@@ -125,24 +146,34 @@ public:
     class iterator
     {
     public:
+        // iterator_category
+        //   type: the iterator's category tag.
         typedef typename internal::filter_iter_cat<
                     typename iterator_traits<
                                   iterator_t<View>
                               >::iterator_category
                 >::type                            iterator_category;
 
+        // value_type
+        //   type: the type of an element.
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::value_type            value_type;
 
+        // difference_type
+        //   type: the signed distance between two iterators.
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::difference_type       difference_type;
 
+        // pointer
+        //   type: what operator-> gives.
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::pointer               pointer;
 
+        // reference
+        //   type: what dereferencing an iterator gives.
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::reference             reference;
@@ -153,7 +184,7 @@ public:
         RE_STD_CONSTEXPR
         iterator()
             : m_it(),
-              
+
               m_parent(RE_STD_NULLPTR)
         {}
 
@@ -171,7 +202,7 @@ public:
             iterator_t<View>   _it
         )
             : m_it(_it),
-              
+
               m_parent(_parent)
         {}
 
@@ -288,14 +319,15 @@ public:
         }
 
     private:
-        iterator_t<View>           m_it;
-        filter_view const*          m_parent;
+        iterator_t<View>   m_it;
+        filter_view const* m_parent;
     };
 
-    // =======================================================
-    // I.B   NESTED SENTINEL
-    // =======================================================
-
+    // 2.2  Nested sentinel
+    //--------------------------------------------------------------------------
+    // sentinel
+    //   class: the end of a filter_view: the underlying view's sentinel,
+    // compared with an iterator's position.
     class sentinel
     {
     public:
@@ -395,7 +427,7 @@ public:
         }
 
     private:
-        sentinel_t<View>  m_end;
+        sentinel_t<View> m_end;
     };
 
     /**
@@ -404,7 +436,7 @@ public:
     RE_STD_CONSTEXPR
     filter_view()
         : m_base(),
-          
+
           m_pred(),
           m_cache_init(false),
           m_cache()
@@ -423,7 +455,7 @@ public:
         Pred _pred
     )
         : m_base(static_cast<View&&>(_base)),
-          
+
           m_pred(static_cast<Pred&&>(_pred)),
           m_cache_init(false),
           m_cache()
@@ -497,15 +529,16 @@ private:
         m_cache_init = true;
     }
 
-    View                           m_base;
-    internal::movable_box<Pred>    m_pred;
+    View                        m_base;
+    internal::movable_box<Pred> m_pred;
     mutable bool                m_cache_init;
-    mutable iterator_t<View>   m_cache;
+    mutable iterator_t<View>    m_cache;
 };
 
-// ===========================================================================
-// II.  FILTER_CLOSURE (bound form for pipe syntax)
-// ===========================================================================
+
+//==============================================================================
+// 3.  FILTER_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
+//==============================================================================
 
 namespace internal
 {
@@ -561,9 +594,10 @@ struct filter_closure : range_adaptor_closure<filter_closure<Pred> >
 
 }  // internal
 
-// ===========================================================================
-// III. VIEWS::FILTER
-// ===========================================================================
+
+//==============================================================================
+// 4.  VIEWS::FILTER
+//==============================================================================
 
 namespace views
 {
@@ -586,8 +620,8 @@ namespace views
         Pred&& _pred
     )
     {
-        typedef typename internal::all_dispatch<R>::type  view_type;
-        typedef typename decay<Pred>::type                pred_type;
+        typedef typename internal::all_dispatch<R>::type view_type;
+        typedef typename decay<Pred>::type pred_type;
         return filter_view<view_type, pred_type>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
             static_cast<Pred&&>(_pred)

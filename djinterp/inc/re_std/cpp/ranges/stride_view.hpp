@@ -47,6 +47,19 @@
 *                                                            revised: 2026.12.11
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+1.  STRIDE_VIEW
+    -----------
+    1.  Nested iterator
+    2.  Nested sentinel
+2.  STRIDE_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
+    -------------------------------------------
+3.  VIEWS::STRIDE
+    -------------
+*/
+
 #ifndef RE_STD_RANGES_STRIDE_VIEW_HPP
 #define RE_STD_RANGES_STRIDE_VIEW_HPP 1
 
@@ -68,9 +81,10 @@
 namespace re_std
 {
 
-// ===========================================================================
-// I.   STRIDE_VIEW
-// ===========================================================================
+
+//==============================================================================
+// 1.  STRIDE_VIEW
+//==============================================================================
 
 // stride_view<View>
 //   class: every Nth element of View. The N value is set at
@@ -79,16 +93,18 @@ template<typename View>
 class stride_view : public view_interface<stride_view<View> >
 {
 public:
-    typedef View                                       base_view;
+    // base_view
+    //   type: the type of the view adapted.
+    typedef View base_view;
 
+    // difference_type
+    //   type: the signed distance between two of the view's iterators.
     typedef typename iterator_traits<
                           iterator_t<View>
                       >::difference_type                difference_type;
 
-    // =======================================================
-    // I.A   NESTED ITERATOR
-    // =======================================================
-
+    // 1.1  Nested iterator
+    //--------------------------------------------------------------------------
     // iterator
     //   class: wraps the underlying iterator. operator++ advances
     // by step, clamping at the underlying end. operator-- retreats
@@ -97,40 +113,52 @@ public:
     // bidirectional or stronger.
     class iterator
     {
-        // _bidi_clamp
+    private:
+        // bidi_clamp
         //   trait: passthrough — R29 lifted the previous bidi
         // clamp so RA underlyings yield an RA stride iterator.
         // Retained as a single seam should a future re_std version
         // need to clamp again (e.g. for spec compliance on a
         // contiguous-only underlying).
         template<typename Cat>
-        struct _bidi_clamp
+        struct bidi_clamp
         {
+            // type
+            //   type: the result of bidi_clamp.
             typedef Cat type;
         };
 
     public:
-        // iterator_category: promoted from the underlying when the
-        // underlying is forward / bidirectional, clamped at bidi
-        // when the underlying is RA (see _bidi_clamp).
-        typedef typename _bidi_clamp<
+        // iterator_category
+        //   type: the underlying iterator's category where it is forward or
+        // bidirectional; bidirectional where it is random-access, through
+        // bidi_clamp.
+        typedef typename bidi_clamp<
                               typename iterator_traits<
                                             iterator_t<View>
                                         >::iterator_category
                           >::type                               iterator_category;
 
+        // value_type
+        //   type: the type of an element.
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::value_type                         value_type;
 
+        // difference_type
+        //   type: the signed distance between two iterators.
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::difference_type                    difference_type;
 
+        // reference
+        //   type: what dereferencing an iterator gives.
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::reference                          reference;
 
+        // pointer
+        //   type: what operator-> gives.
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::pointer                            pointer;
@@ -141,7 +169,7 @@ public:
         RE_STD_CONSTEXPR
         iterator()
             : m_it(),
-              
+
               m_end(),
               m_step(1),
               m_missing(0)
@@ -161,7 +189,7 @@ public:
             difference_type  _step
         )
             : m_it(_it),
-              
+
               m_end(_end),
               m_step(_step),
               m_missing(0)
@@ -205,7 +233,8 @@ public:
                 ++m_it;
                 --_n;
             }
-            m_missing = _n;  // 0 normally; positive iff we hit end short
+            // 0 normally; positive iff we hit end short
+            m_missing = _n;
             return *this;
         }
 
@@ -483,9 +512,9 @@ public:
         }
 
     private:
-        iterator_t<View>           m_it;
-        sentinel_t<View>           m_end;
-        difference_type             m_step;
+        iterator_t<View> m_it;
+        sentinel_t<View> m_end;
+        difference_type  m_step;
 
         // m_missing
         //   variable: the number of positions short of a full stride
@@ -501,13 +530,13 @@ public:
         // - retreats 3 - 1 = 2 positions, landing back at position
         // 6 (the last valid stride boundary). Without m_missing the
         // retreat would be a full 3, landing at the wrong position.
-        difference_type             m_missing;
+        difference_type m_missing;
     };
 
-    // =======================================================
-    // I.B   NESTED SENTINEL
-    // =======================================================
-
+    // 1.2  Nested sentinel
+    //--------------------------------------------------------------------------
+    // sentinel
+    //   class: the stride_view's sentinel, which the iterator meets at the end.
     class sentinel
     {
     public:
@@ -607,7 +636,7 @@ public:
         }
 
     private:
-        sentinel_t<View>  m_end;
+        sentinel_t<View> m_end;
     };
 
     /**
@@ -616,7 +645,7 @@ public:
     RE_STD_CONSTEXPR
     stride_view()
         : m_base(),
-          
+
           m_step(1)
     {}
 
@@ -635,7 +664,7 @@ public:
         difference_type _step
     )
         : m_base(static_cast<View&&>(_base)),
-          
+
           m_step(_step)
     {}
 
@@ -698,21 +727,25 @@ public:
         typedef decltype(re_std::size(m_base)) size_type;
         size_type s    = re_std::size(m_base);
         size_type step = static_cast<size_type>(m_step);
-        return (s + step - 1) / step;  // ceiling division
+        // ceiling division
+        return (s + step - 1) / step;
     }
 
 private:
     View            m_base;
-    difference_type  m_step;
+    difference_type m_step;
 };
 
-// ===========================================================================
-// II.  STRIDE_CLOSURE (bound form for pipe syntax)
-// ===========================================================================
+
+//==============================================================================
+// 2.  STRIDE_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
+//==============================================================================
 
 namespace internal
 {
 
+// stride_closure
+//   struct: the closure views::stride(_n) returns, holding the step for a pipe.
 template<typename N>
 struct stride_closure : range_adaptor_closure<stride_closure<N> >
 {
@@ -764,9 +797,10 @@ struct stride_closure : range_adaptor_closure<stride_closure<N> >
 
 }  // internal
 
-// ===========================================================================
-// III. VIEWS::STRIDE
-// ===========================================================================
+
+//==============================================================================
+// 3.  VIEWS::STRIDE
+//==============================================================================
 
 namespace views
 {

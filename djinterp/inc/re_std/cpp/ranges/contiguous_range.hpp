@@ -74,16 +74,20 @@ namespace re_std
 namespace internal
 {
 
+// contiguous_range_impl
+//   struct: false: the answer where Type is not a range.
 template<typename Type,
          bool IsRange = range<Type>::value>
 struct contiguous_range_impl
     : false_type
 {};
 
+// contiguous_range_impl<Type, true>
+//   struct: whether a range's iterator category derives from
+// contiguous_iterator_tag.
 template<typename Type>
 struct contiguous_range_impl<Type, true>
     : is_base_of<contiguous_iterator_tag,
-      
                  typename iterator_traits<iterator_t<Type> >::iterator_category>
 {};
 
@@ -94,6 +98,9 @@ struct contiguous_range_impl<Type, true>
 // 1.  CONTIGUOUS_RANGE
 //==============================================================================
 
+// contiguous_range
+//   struct: whether Type is a range whose elements are contiguous in memory, as
+// C++20 std::ranges::contiguous_range.
 template<typename Type>
 struct contiguous_range
     : internal::contiguous_range_impl<Type>

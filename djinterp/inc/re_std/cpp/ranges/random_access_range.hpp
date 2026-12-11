@@ -60,16 +60,20 @@ namespace re_std
 namespace internal
 {
 
+// random_access_range_impl
+//   struct: false: the answer where Type is not a range.
 template<typename Type,
          bool IsRange = range<Type>::value>
 struct random_access_range_impl
     : false_type
 {};
 
+// random_access_range_impl<Type, true>
+//   struct: whether a range's iterator category derives from
+// random_access_iterator_tag.
 template<typename Type>
 struct random_access_range_impl<Type, true>
     : is_base_of<random_access_iterator_tag,
-      
                  typename iterator_traits<iterator_t<Type> >::iterator_category>
 {};
 
@@ -80,6 +84,9 @@ struct random_access_range_impl<Type, true>
 // 1.  RANDOM_ACCESS_RANGE
 //==============================================================================
 
+// random_access_range
+//   struct: whether Type is a range whose iterator jumps in constant time, as
+// C++20 std::ranges::random_access_range.
 template<typename Type>
 struct random_access_range
     : internal::random_access_range_impl<Type>

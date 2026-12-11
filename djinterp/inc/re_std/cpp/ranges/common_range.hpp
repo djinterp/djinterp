@@ -72,6 +72,8 @@ struct common_range_impl
     : false_type
 {};
 
+// common_range_impl<Type, true>
+//   struct: whether a range's iterator and sentinel are one type.
 template<typename Type>
 struct common_range_impl<Type, true>
     : is_same<iterator_t<Type>, sentinel_t<Type> >

@@ -69,6 +69,8 @@ struct has_size
     : false_type
 {};
 
+// has_size<Type>
+//   struct: true where re_std::size can be called on a Type lvalue.
 template<typename Type>
 struct has_size<Type,
                 void_t<decltype(re_std::size(declval<Type&>()))> >
@@ -88,7 +90,6 @@ struct has_size<Type,
 template<typename Type>
 struct sized_range
     : integral_constant<bool,
-      
                         range<Type>::value &&
                         internal::has_size<Type>::value>
 {};

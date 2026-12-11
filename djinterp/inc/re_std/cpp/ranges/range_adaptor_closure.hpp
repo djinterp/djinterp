@@ -51,13 +51,13 @@
 /*
 TABLE OF CONTENTS
 =================
-1.  RANGE_ADAPTOR_CLOSURE  (CRTP marker base)
+1.  RANGE_ADAPTOR_CLOSURE  (CRTP MARKER BASE)
     -----------------------------------------
-2.  IS_RANGE_ADAPTOR_CLOSURE  (SFINAE detection trait)
+2.  IS_RANGE_ADAPTOR_CLOSURE  (SFINAE DETECTION TRAIT)
     --------------------------------------------------
-3.  PIPE_COMPOSITION  (itself a closure)
+3.  PIPE_COMPOSITION  (ITSELF A CLOSURE)
     ------------------------------------
-4.  OPERATOR|  (the two pipe overloads)
+4.  OPERATOR|  (THE TWO PIPE OVERLOADS)
     -----------------------------------
 */
 
@@ -78,7 +78,7 @@ namespace re_std
 
 
 //==============================================================================
-// 1.  RANGE_ADAPTOR_CLOSURE  (CRTP marker base)
+// 1.  RANGE_ADAPTOR_CLOSURE  (CRTP MARKER BASE)
 //==============================================================================
 
 // range_adaptor_closure<Derived>
@@ -95,7 +95,7 @@ struct range_adaptor_closure
 
 
 //==============================================================================
-// 2.  IS_RANGE_ADAPTOR_CLOSURE  (SFINAE detection trait)
+// 2.  IS_RANGE_ADAPTOR_CLOSURE  (SFINAE DETECTION TRAIT)
 //==============================================================================
 
 namespace internal
@@ -157,7 +157,7 @@ RE_STD_CONSTEXPR bool is_range_adaptor_closure_v =
 
 
 //==============================================================================
-// 3.  PIPE_COMPOSITION  (itself a closure)
+// 3.  PIPE_COMPOSITION  (ITSELF A CLOSURE)
 //==============================================================================
 
 // pipe_composition<C1, C2>
@@ -176,7 +176,6 @@ struct pipe_composition : range_adaptor_closure<pipe_composition<C1, C2> >
     RE_STD_CONSTEXPR
     pipe_composition()
         : m_first(),
-          
           m_second()
     {}
 
@@ -192,7 +191,6 @@ struct pipe_composition : range_adaptor_closure<pipe_composition<C1, C2> >
         C2 _c2
     )
         : m_first(static_cast<C1&&>(_c1)),
-          
           m_second(static_cast<C2&&>(_c2))
     {}
 
@@ -222,7 +220,7 @@ struct pipe_composition : range_adaptor_closure<pipe_composition<C1, C2> >
 
 
 //==============================================================================
-// 4.  OPERATOR|  (the two pipe overloads)
+// 4.  OPERATOR|  (THE TWO PIPE OVERLOADS)
 //==============================================================================
 
 /**

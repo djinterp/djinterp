@@ -45,6 +45,19 @@
 *                                                            revised: 2026.12.11
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+1.  CHUNK_BY_VIEW
+    -------------
+    1.  Nested iterator
+    2.  Nested sentinel
+2.  CHUNK_BY_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
+    ---------------------------------------------
+3.  VIEWS::CHUNK_BY
+    ---------------
+*/
+
 #ifndef RE_STD_RANGES_CHUNK_BY_VIEW_HPP
 #define RE_STD_RANGES_CHUNK_BY_VIEW_HPP 1
 
@@ -67,9 +80,10 @@
 namespace re_std
 {
 
-// ===========================================================================
-// I.   CHUNK_BY_VIEW
-// ===========================================================================
+
+//==============================================================================
+// 1.  CHUNK_BY_VIEW
+//==============================================================================
 
 // chunk_by_view<View, Pred>
 //   class: groups adjacent elements of View whose pairwise
@@ -79,42 +93,61 @@ template<typename View,
 class chunk_by_view : public view_interface<chunk_by_view<View, Pred> >
 {
 public:
-    typedef View   base_view;
-    typedef Pred   predicate_type;
+    // base_view
+    //   type: the type of the view adapted.
+    typedef View base_view;
 
-    // =======================================================
-    // I.A   NESTED ITERATOR
-    // =======================================================
+    // predicate_type
+    //   type: the type of the predicate.
+    typedef Pred predicate_type;
 
+    // 1.1  Nested iterator
+    //--------------------------------------------------------------------------
     // iterator
     //   class: holds (chunk_start, chunk_end, parent). Each chunk
     // is the maximal prefix from chunk_start where every adjacent
     // pair satisfies the predicate.
     class iterator
     {
-        // _bidi_clamp — clamps RA underlyings to bidi (R28 pattern).
+    private:
+        // bidi_clamp
+        //   struct: the iterator category, clamped: a random-access or stronger
+        // one comes out bidirectional, as a chunk_by iterator cannot jump.
         template<typename Cat>
-        struct _bidi_clamp
+        struct bidi_clamp
         {
+            // type
+            //   type: the result of bidi_clamp.
             typedef Cat type;
         };
 
     public:
-        typedef typename _bidi_clamp<
+        // iterator_category
+        //   type: the iterator's category tag.
+        typedef typename bidi_clamp<
                               typename iterator_traits<
                                             iterator_t<View>
                                         >::iterator_category
                           >::type                       iterator_category;
 
+        // value_type
+        //   type: the type of an element.
         typedef subrange<iterator_t<View>,
                          iterator_t<View> >            value_type;
 
+        // difference_type
+        //   type: the signed distance between two iterators.
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::difference_type            difference_type;
 
-        typedef value_type                              reference;
-        typedef void                                    pointer;
+        // reference
+        //   type: what dereferencing an iterator gives.
+        typedef value_type reference;
+
+        // pointer
+        //   type: void: the iterator has no operator->.
+        typedef void pointer;
 
         /**
          * @brief Constructs an iterator that refers to no element.
@@ -122,7 +155,7 @@ public:
         RE_STD_CONSTEXPR
         iterator()
             : m_start(),
-              
+
               m_chunk_end(),
               m_base_begin(),
               m_parent(RE_STD_NULLPTR)
@@ -144,7 +177,7 @@ public:
             iterator_t<View>     _base_begin
         )
             : m_start(_start),
-              
+
               m_chunk_end(),
               m_base_begin(_base_begin),
               m_parent(_parent)
@@ -311,19 +344,22 @@ public:
                 prev = cur;
                 ++cur;
             }
-            m_chunk_end = cur;  // reached base_end
+            // reached base_end
+            m_chunk_end = cur;
         }
 
-        iterator_t<View>           m_start;
-        iterator_t<View>           m_chunk_end;
-        iterator_t<View>           m_base_begin;  // R28: enables operator-- to stop at the very first chunk
-        chunk_by_view const*        m_parent;
+        iterator_t<View> m_start;
+        iterator_t<View> m_chunk_end;
+        // the first position, where operator-- stops
+        iterator_t<View>     m_base_begin;
+        chunk_by_view const* m_parent;
     };
 
-    // =======================================================
-    // I.B   NESTED SENTINEL
-    // =======================================================
-
+    // 1.2  Nested sentinel
+    //--------------------------------------------------------------------------
+    // sentinel
+    //   class: the chunk_by_view's sentinel, which the iterator meets at the
+    // end.
     class sentinel
     {
     public:
@@ -423,7 +459,7 @@ public:
         }
 
     private:
-        sentinel_t<View>  m_end;
+        sentinel_t<View> m_end;
     };
 
     /**
@@ -432,7 +468,7 @@ public:
     RE_STD_CONSTEXPR
     chunk_by_view()
         : m_base(),
-          
+
           m_pred()
     {}
 
@@ -450,7 +486,7 @@ public:
         Pred _pred
     )
         : m_base(static_cast<View&&>(_base)),
-          
+
           m_pred(static_cast<Pred&&>(_pred))
     {}
 
@@ -498,17 +534,21 @@ public:
     }
 
 private:
-    View                           m_base;
-    internal::movable_box<Pred>    m_pred;
+    View                        m_base;
+    internal::movable_box<Pred> m_pred;
 };
 
-// ===========================================================================
-// II.  CHUNK_BY_CLOSURE (bound form for pipe syntax)
-// ===========================================================================
+
+//==============================================================================
+// 2.  CHUNK_BY_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
+//==============================================================================
 
 namespace internal
 {
 
+// chunk_by_closure
+//   struct: the closure views::chunk_by(_pred) returns, holding the predicate
+// for a pipe.
 template<typename Pred>
 struct chunk_by_closure : range_adaptor_closure<chunk_by_closure<Pred> >
 {
@@ -557,9 +597,10 @@ struct chunk_by_closure : range_adaptor_closure<chunk_by_closure<Pred> >
 
 }  // internal
 
-// ===========================================================================
-// III. VIEWS::CHUNK_BY
-// ===========================================================================
+
+//==============================================================================
+// 3.  VIEWS::CHUNK_BY
+//==============================================================================
 
 namespace views
 {
@@ -582,8 +623,8 @@ namespace views
         Pred&& _pred
     )
     {
-        typedef typename internal::all_dispatch<R>::type  view_type;
-        typedef typename decay<Pred>::type                pred_type;
+        typedef typename internal::all_dispatch<R>::type view_type;
+        typedef typename decay<Pred>::type pred_type;
         return chunk_by_view<view_type, pred_type>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
             static_cast<Pred&&>(_pred)

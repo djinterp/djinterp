@@ -43,9 +43,9 @@
 /*
 TABLE OF CONTENTS
 =================
-1.  SUBRANGE (primary template)
+1.  SUBRANGE (PRIMARY TEMPLATE)
     ---------------------------
-2.  SUBRANGE (sized specialisation)
+2.  SUBRANGE (SIZED SPECIALISATION)
     -------------------------------
 3.  BORROWED_RANGE OPT-IN
     ---------------------
@@ -71,7 +71,7 @@ namespace re_std
 
 
 //==============================================================================
-// 1.  SUBRANGE (primary template)
+// 1.  SUBRANGE (PRIMARY TEMPLATE)
 //==============================================================================
 
 // subrange
@@ -85,17 +85,20 @@ template<typename Iter,
 class subrange
     : public view_interface<subrange<Iter, Sent, Kind> >
 {
-    // size type derived from iterator_traits. Used only when sized.
+private:
+    // difference_type
+    //   type: the iterator's difference type, from iterator_traits; the sized
+    // subrange keeps its size in it.
     typedef typename iterator_traits<Iter>::difference_type difference_type;
 
 public:
     // iterator
     //   alias: re-export of the iterator template parameter.
-    typedef Iter   iterator;
+    typedef Iter iterator;
 
     // sentinel
     //   alias: re-export of the sentinel template parameter.
-    typedef Sent   sentinel;
+    typedef Sent sentinel;
 
     /**
      * @brief Constructs a subrange of a value-initialized iterator and
@@ -104,7 +107,6 @@ public:
     RE_STD_CONSTEXPR
     subrange()
         : m_begin(),
-          
           m_end()
     {}
 
@@ -123,7 +125,6 @@ public:
         Sent _e
     )
         : m_begin(static_cast<Iter&&>(_b)),
-          
           m_end(static_cast<Sent&&>(_e))
     {}
 
@@ -145,7 +146,6 @@ public:
         difference_type
     )
         : m_begin(static_cast<Iter&&>(_b)),
-          
           m_end(static_cast<Sent&&>(_e))
     {}
 
@@ -267,7 +267,7 @@ private:
 
 
 //==============================================================================
-// 2.  SUBRANGE (sized specialisation)
+// 2.  SUBRANGE (SIZED SPECIALISATION)
 //==============================================================================
 
 // subrange<Iter, Sent, sized>
@@ -280,11 +280,20 @@ template<typename Iter,
 class subrange<Iter, Sent, subrange_kind::sized>
     : public view_interface<subrange<Iter, Sent, subrange_kind::sized> >
 {
+private:
+    // difference_type
+    //   type: the iterator's difference type, from iterator_traits; the sized
+    // subrange keeps its size in it.
     typedef typename iterator_traits<Iter>::difference_type difference_type;
 
 public:
-    typedef Iter   iterator;
-    typedef Sent   sentinel;
+    // iterator
+    //   type: the iterator type, Iter.
+    typedef Iter iterator;
+
+    // sentinel
+    //   type: the sentinel type, Sent.
+    typedef Sent sentinel;
 
     /**
      * @brief Constructs a sized subrange of a value-initialized iterator and
@@ -293,7 +302,6 @@ public:
     RE_STD_CONSTEXPR
     subrange()
         : m_begin(),
-          
           m_end(),
           m_size(0)
     {}
@@ -315,7 +323,6 @@ public:
         difference_type _n
     )
         : m_begin(static_cast<Iter&&>(_b)),
-          
           m_end(static_cast<Sent&&>(_e)),
           m_size(_n)
     {}
@@ -336,7 +343,6 @@ public:
         Sent _e
     )
         : m_begin(static_cast<Iter&&>(_b)),
-          
           m_end(static_cast<Sent&&>(_e)),
           m_size(_e - _b)
     {}
@@ -444,8 +450,8 @@ public:
     }
 
 private:
-    Iter           m_begin;
-    Sent           m_end;
+    Iter            m_begin;
+    Sent            m_end;
     difference_type m_size;
 };
 

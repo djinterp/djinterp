@@ -39,11 +39,11 @@
 /*
 TABLE OF CONTENTS
 =================
-0.  DETECTION MACRO
+1.  DETECTION MACRO
     ---------------
-1.  ENABLE_BORROWED_RANGE (primary trait)
+2.  ENABLE_BORROWED_RANGE (PRIMARY TRAIT)
     -------------------------------------
-2.  ENABLE_BORROWED_RANGE_V (variable template, C++14+)
+3.  ENABLE_BORROWED_RANGE_V (VARIABLE TEMPLATE, C++14+)
     ---------------------------------------------------
 */
 
@@ -65,7 +65,7 @@ namespace re_std
 
 
 //==============================================================================
-// 0.  DETECTION MACRO
+// 1.  DETECTION MACRO
 //==============================================================================
 
 // RE_STD_HAS_ENABLE_BORROWED_VAR
@@ -82,7 +82,7 @@ namespace re_std
 
 
 //==============================================================================
-// 1.  ENABLE_BORROWED_RANGE (primary trait)
+// 2.  ENABLE_BORROWED_RANGE (PRIMARY TRAIT)
 //==============================================================================
 
 // enable_borrowed_range (trait)
@@ -100,7 +100,7 @@ struct enable_borrowed_range
 
 
 //==============================================================================
-// 2.  ENABLE_BORROWED_RANGE_V (variable template, C++14+)
+// 3.  ENABLE_BORROWED_RANGE_V (VARIABLE TEMPLATE, C++14+)
 //==============================================================================
 
 #if RE_STD_HAS_ENABLE_BORROWED_VAR

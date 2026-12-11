@@ -82,7 +82,6 @@ namespace re_std
 template<typename Type>
 struct view
     : integral_constant<bool,
-      
                         range<Type>::value
                           && is_move_constructible<Type>::value
                           && is_default_constructible<Type>::value

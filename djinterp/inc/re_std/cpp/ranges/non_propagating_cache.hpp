@@ -248,7 +248,7 @@ public:
     }
 
 private:
-    optional<T>    m_value;
+    optional<T> m_value;
 };
 
 }  // internal

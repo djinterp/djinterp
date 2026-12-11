@@ -92,9 +92,17 @@ template<typename View>
 class reverse_view : public view_interface<reverse_view<View> >
 {
 public:
-    typedef View                                       base_view;
-    typedef reverse_iterator<iterator_t<View> >        iterator;
-    typedef iterator                                    sentinel;
+    // base_view
+    //   type: the type of the view adapted.
+    typedef View base_view;
+
+    // iterator
+    //   type: a reverse_iterator over the underlying view's iterator.
+    typedef reverse_iterator<iterator_t<View> > iterator;
+
+    // sentinel
+    //   type: the iterator type again: a reversed view is a common range.
+    typedef iterator sentinel;
 
     /**
      * @brief Constructs the view over a value-initialized base.
@@ -197,7 +205,7 @@ public:
     }
 
 private:
-    View  m_base;
+    View m_base;
 };
 
 
@@ -239,7 +247,7 @@ namespace views
             R&& _r
         ) const
         {
-            typedef typename internal::all_dispatch<R>::type  view_type;
+            typedef typename internal::all_dispatch<R>::type view_type;
             return reverse_view<view_type>(
                 internal::all_dispatch<R>::call(static_cast<R&&>(_r))
             );

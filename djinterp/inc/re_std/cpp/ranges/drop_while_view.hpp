@@ -46,7 +46,7 @@ TABLE OF CONTENTS
 =================
 1.  DROP_WHILE_VIEW
     ---------------
-2.  DROP_WHILE_CLOSURE (bound form for pipe syntax)
+2.  DROP_WHILE_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
     -----------------------------------------------
 3.  VIEWS::DROP_WHILE
     -----------------
@@ -86,8 +86,13 @@ template<typename View,
 class drop_while_view : public view_interface<drop_while_view<View, Pred> >
 {
 public:
-    typedef View   base_view;
-    typedef Pred   predicate_type;
+    // base_view
+    //   type: the type of the view adapted.
+    typedef View base_view;
+
+    // predicate_type
+    //   type: the type of the predicate.
+    typedef Pred predicate_type;
 
     /**
      * @brief Constructs the view over a value-initialized base.
@@ -95,7 +100,6 @@ public:
     RE_STD_CONSTEXPR
     drop_while_view()
         : m_base(),
-          
           m_pred(),
           m_cache_init(false),
           m_cache()
@@ -113,7 +117,6 @@ public:
         Pred _pred
     )
         : m_base(static_cast<View&&>(_base)),
-          
           m_pred(static_cast<Pred&&>(_pred)),
           m_cache_init(false),
           m_cache()
@@ -188,20 +191,23 @@ private:
         m_cache_init = true;
     }
 
-    View                           m_base;
-    internal::movable_box<Pred>    m_pred;
+    View                        m_base;
+    internal::movable_box<Pred> m_pred;
     mutable bool                m_cache_init;
-    mutable iterator_t<View>   m_cache;
+    mutable iterator_t<View>    m_cache;
 };
 
 
 //==============================================================================
-// 2.  DROP_WHILE_CLOSURE (bound form for pipe syntax)
+// 2.  DROP_WHILE_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
 //==============================================================================
 
 namespace internal
 {
 
+// drop_while_closure
+//   struct: the closure views::drop_while(_pred) returns, holding the predicate
+// for a pipe.
 template<typename Pred>
 struct drop_while_closure : range_adaptor_closure<drop_while_closure<Pred> >
 {
@@ -274,8 +280,8 @@ namespace views
         Pred&& _pred
     )
     {
-        typedef typename internal::all_dispatch<R>::type  view_type;
-        typedef typename decay<Pred>::type                pred_type;
+        typedef typename internal::all_dispatch<R>::type view_type;
+        typedef typename decay<Pred>::type pred_type;
         return drop_while_view<view_type, pred_type>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
             static_cast<Pred&&>(_pred)

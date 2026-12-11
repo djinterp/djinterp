@@ -50,7 +50,7 @@ TABLE OF CONTENTS
     ----------
 2.  ENABLE_BORROWED_RANGE OPT-IN
     ----------------------------
-3.  VIEWS::EMPTY (colocated CPO-like helper)
+3.  VIEWS::EMPTY (COLOCATED CPO-LIKE HELPER)
     ----------------------------------------
 */
 
@@ -158,7 +158,7 @@ struct enable_borrowed_range<empty_view<Type> >
 
 
 //==============================================================================
-// 3.  VIEWS::EMPTY (colocated CPO-like helper)
+// 3.  VIEWS::EMPTY (COLOCATED CPO-LIKE HELPER)
 //==============================================================================
 
 namespace views

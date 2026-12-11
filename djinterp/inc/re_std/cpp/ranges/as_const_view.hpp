@@ -53,7 +53,7 @@ TABLE OF CONTENTS
     -------------
 2.  ENABLE_BORROWED_RANGE OPT-IN
     ----------------------------
-3.  VIEWS::AS_CONST (pipe-enabled closure-fn)
+3.  VIEWS::AS_CONST (PIPE-ENABLED CLOSURE-FN)
     -----------------------------------------
 */
 
@@ -91,9 +91,18 @@ template<typename View>
 class as_const_view : public view_interface<as_const_view<View> >
 {
 public:
-    typedef View                                           base_view;
-    typedef basic_const_iterator<iterator_t<View> >        iterator;
-    typedef sentinel_t<View>                               sentinel;
+    // base_view
+    //   type: the type of the view adapted.
+    typedef View base_view;
+
+    // iterator
+    //   type: a basic_const_iterator over the underlying view's iterator.
+    typedef basic_const_iterator<iterator_t<View> > iterator;
+
+    // sentinel
+    //   type: the underlying view's sentinel, which basic_const_iterator
+    // compares with.
+    typedef sentinel_t<View> sentinel;
 
     /**
      * @brief Constructs the view over a value-initialized base.
@@ -199,7 +208,7 @@ public:
     }
 
 private:
-    View   m_base;
+    View m_base;
 };
 
 
@@ -207,6 +216,8 @@ private:
 // 2.  ENABLE_BORROWED_RANGE OPT-IN
 //==============================================================================
 
+// enable_borrowed_range<as_const_view<View> >
+//   struct: an as_const_view is a borrowed range where its view is.
 template<typename View>
 struct enable_borrowed_range<as_const_view<View> >
     : enable_borrowed_range<View>
@@ -214,11 +225,13 @@ struct enable_borrowed_range<as_const_view<View> >
 
 
 //==============================================================================
-// 3.  VIEWS::AS_CONST (pipe-enabled closure-fn)
+// 3.  VIEWS::AS_CONST (PIPE-ENABLED CLOSURE-FN)
 //==============================================================================
 
 namespace views
 {
+    // as_const_fn
+    //   struct: the function object behind views::as_const.
     struct as_const_fn : range_adaptor_closure<as_const_fn>
     {
         /**

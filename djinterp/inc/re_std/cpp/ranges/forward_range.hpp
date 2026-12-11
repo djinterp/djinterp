@@ -64,16 +64,20 @@ namespace re_std
 namespace internal
 {
 
+// forward_range_helper
+//   struct: false: the answer where Type is not a range.
 template<typename Type,
          bool     IsRange = range<Type>::value>
 struct forward_range_helper
     : false_type
 {};
 
+// forward_range_helper<Type, true>
+//   struct: whether a range's iterator category derives from
+// forward_iterator_tag.
 template<typename Type>
 struct forward_range_helper<Type, true>
     : is_base_of<forward_iterator_tag,
-      
                  typename iterator_traits<iterator_t<Type> >::iterator_category>
 {};
 
@@ -84,6 +88,9 @@ struct forward_range_helper<Type, true>
 // 1.  FORWARD_RANGE
 //==============================================================================
 
+// forward_range
+//   struct: whether Type is a range that can be walked more than once, as C++20
+// std::ranges::forward_range.
 template<typename Type>
 struct forward_range
     : internal::forward_range_helper<Type>

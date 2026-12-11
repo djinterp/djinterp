@@ -45,11 +45,11 @@
 /*
 TABLE OF CONTENTS
 =================
-0.  INTERNAL: ALL_DISPATCH
+1.  INTERNAL: ALL_DISPATCH
     ----------------------
-1.  VIEWS::ALL
+2.  VIEWS::ALL
     ----------
-2.  ALL_T (alias)
+3.  ALL_T (ALIAS)
     -------------
 */
 
@@ -74,7 +74,7 @@ namespace re_std
 
 
 //==============================================================================
-// 0.  INTERNAL: ALL_DISPATCH
+// 1.  INTERNAL: ALL_DISPATCH
 //==============================================================================
 
 namespace internal
@@ -90,12 +90,14 @@ template<typename R,
          bool IsLvalueRef = is_lvalue_reference<R>::value>
 struct all_dispatch;
 
-// case A: R is already a view (lvalue or rvalue). Forward as a
-// decay_t<R> — copy from lvalue (requires copyable view), move
-// from rvalue.
+// all_dispatch<R, true, IsLvalueRef>
+//   struct: R is a view: passed through as its decayed type, copied from an
+// lvalue, moved from an rvalue.
 template<typename R, bool IsLvalueRef>
 struct all_dispatch<R, true, IsLvalueRef>
 {
+    // type
+    //   type: the result of all_dispatch.
     typedef typename decay<R>::type type;
 
     /**
@@ -114,10 +116,13 @@ struct all_dispatch<R, true, IsLvalueRef>
     }
 };
 
-// case B: R is an lvalue non-view range. Wrap in ref_view.
+// all_dispatch<R, false, true>
+//   struct: R is an lvalue range that is not a view: wrapped in a ref_view.
 template<typename R>
 struct all_dispatch<R, false, true>
 {
+    // type
+    //   type: the result of all_dispatch.
     typedef ref_view<typename remove_reference<R>::type> type;
 
     /**
@@ -135,11 +140,13 @@ struct all_dispatch<R, false, true>
     }
 };
 
-// case C: R is an rvalue non-view range. Wrap in owning_view via
-// move.
+// all_dispatch<R, false, false>
+//   struct: R is an rvalue range that is not a view: moved into an owning_view.
 template<typename R>
 struct all_dispatch<R, false, false>
 {
+    // type
+    //   type: the result of all_dispatch.
     typedef owning_view<typename decay<R>::type> type;
 
     /**
@@ -161,7 +168,7 @@ struct all_dispatch<R, false, false>
 
 
 //==============================================================================
-// 1.  VIEWS::ALL
+// 2.  VIEWS::ALL
 //==============================================================================
 
 namespace views
@@ -204,7 +211,7 @@ namespace views
 
 
 //==============================================================================
-// 2.  ALL_T (alias)
+// 3.  ALL_T (ALIAS)
 //==============================================================================
 
 #if RE_STD_LANG_HAS_ALIAS_TEMPLATES

@@ -18,7 +18,7 @@
 *   SCOPE LIMITATIONS RELATIVE TO C++20:
 *   - The R25 upgrade lifts the original prvalue-inner restriction.
 *     Both lvalue-reference AND prvalue inner ranges are now
-*     supported. Tag-dispatched _get_inner switches between direct-
+*     supported. Tag-dispatched m_current_inner switches between direct-
 *     access (reference) and cache-materialisation (prvalue) paths.
 *   - Iterator category is clamped at most to forward_iterator_tag.
 *     C++20 allows bidirectional under specific conditions (both
@@ -56,6 +56,17 @@
 *                                                            revised: 2026.12.11
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+1.  JOIN_VIEW
+    ---------
+    1.  Nested iterator
+    2.  Nested sentinel
+2.  VIEWS::JOIN
+    -----------
+*/
+
 #ifndef RE_STD_RANGES_JOIN_VIEW_HPP
 #define RE_STD_RANGES_JOIN_VIEW_HPP 1
 
@@ -80,9 +91,10 @@
 namespace re_std
 {
 
-// ===========================================================================
-// I.   JOIN_VIEW
-// ===========================================================================
+
+//==============================================================================
+// 1.  JOIN_VIEW
+//==============================================================================
 
 // join_view<View>
 //   class: flattens a range-of-ranges View by one level. View's
@@ -90,11 +102,16 @@ namespace re_std
 template<typename View>
 class join_view : public view_interface<join_view<View> >
 {
-    // ---- inner-range plumbing ----
+private:
+    // inner_range
+    //   type: the inner range type: what the outer iterator gives, references
+    // removed.
     typedef typename remove_reference<
                           range_reference_t<View>
                       >::type                              inner_range;
 
+    // outer_reference
+    //   type: what dereferencing the outer iterator gives: an inner range.
     typedef typename iterator_traits<
                           iterator_t<View>
                       >::reference                         outer_reference;
@@ -112,12 +129,12 @@ class join_view : public view_interface<join_view<View> >
                       >::type                              is_ref_inner_t;
 
 public:
-    typedef View   base_view;
+    // base_view
+    //   type: the type of the view adapted.
+    typedef View base_view;
 
-    // =======================================================
-    // I.A   NESTED ITERATOR
-    // =======================================================
-
+    // 1.1  Nested iterator
+    //--------------------------------------------------------------------------
     // iterator
     //   class: pairs an outer iterator with the current inner
     // iterator. operator++ advances the inner; when the inner
@@ -125,39 +142,48 @@ public:
     // non-empty inner runs.
     class iterator
     {
-        // _bidi_clamp — clamps RA underlyings to bidi (R28 pattern).
-        // For join_view, the category is also constrained by the
-        // inner range's category; here we use the outer's and rely
-        // on SFINAE-lazy operator-- to refuse to compile when the
-        // inner iterator lacks --. Practical implication: bidi
-        // join_view requires both outer AND inner to be bidirectional
-        // AND outer to be a common_range (so iterator_t<V> can step
-        // back from end).
+    private:
+        // bidi_clamp
+        //   struct: the iterator category, clamped: a random-access or stronger
+        // one comes out bidirectional. The inner range's category limits it
+        // further, in iterator_category.
         template<typename Cat>
-        struct _bidi_clamp
+        struct bidi_clamp
         {
+            // type
+            //   type: the result of bidi_clamp.
             typedef Cat type;
         };
 
     public:
-        typedef typename _bidi_clamp<
+        // iterator_category
+        //   type: the iterator's category tag.
+        typedef typename bidi_clamp<
                               typename iterator_traits<
                                             iterator_t<View>
                                         >::iterator_category
                           >::type                               iterator_category;
 
+        // value_type
+        //   type: the type of an element.
         typedef typename iterator_traits<
                               iterator_t<inner_range>
                           >::value_type                         value_type;
 
+        // difference_type
+        //   type: the signed distance between two iterators.
         typedef typename iterator_traits<
                               iterator_t<inner_range>
                           >::difference_type                    difference_type;
 
+        // reference
+        //   type: what dereferencing an iterator gives.
         typedef typename iterator_traits<
                               iterator_t<inner_range>
                           >::reference                          reference;
 
+        // pointer
+        //   type: what operator-> gives.
         typedef typename iterator_traits<
                               iterator_t<inner_range>
                           >::pointer                            pointer;
@@ -168,7 +194,7 @@ public:
         RE_STD_CONSTEXPR
         iterator()
             : m_outer(),
-              
+
               m_inner(),
               m_parent(RE_STD_NULLPTR)
         {}
@@ -187,7 +213,7 @@ public:
             join_view const* _parent
         )
             : m_outer(re_std::begin(_parent->m_base)),
-              
+
               m_inner(),
               m_parent(_parent)
         {
@@ -460,15 +486,13 @@ public:
             }
         }
 
-        iterator_t<View>           m_outer;
-        iterator_t<inner_range>     m_inner;
-        join_view const*            m_parent;
+        iterator_t<View>        m_outer;
+        iterator_t<inner_range> m_inner;
+        join_view const*        m_parent;
     };
 
-    // =======================================================
-    // I.B   NESTED SENTINEL
-    // =======================================================
-
+    // 1.2  Nested sentinel
+    //--------------------------------------------------------------------------
     // sentinel
     //   class: wraps the outer end. Iterator-vs-sentinel comparison
     // checks only the outer position; the inner iterator is
@@ -574,7 +598,7 @@ public:
         }
 
     private:
-        sentinel_t<View>  m_outer_end;
+        sentinel_t<View> m_outer_end;
     };
 
     /**
@@ -653,18 +677,19 @@ public:
     }
 
 private:
-    View                                                  m_base;
+    View m_base;
 
     // m_inner_cache
     //   variable: mutable cache for prvalue inner ranges. Unused (left
     // empty) for the reference-inner case. Mutable so that const
     // iterators (via const join_view* back-pointer) can populate it.
-    mutable internal::non_propagating_cache<inner_range>   m_inner_cache;
+    mutable internal::non_propagating_cache<inner_range> m_inner_cache;
 };
 
-// ===========================================================================
-// II.  VIEWS::JOIN
-// ===========================================================================
+
+//==============================================================================
+// 2.  VIEWS::JOIN
+//==============================================================================
 
 namespace views
 {
@@ -686,7 +711,7 @@ namespace views
             R&& _r
         ) const
         {
-            typedef typename internal::all_dispatch<R>::type  view_type;
+            typedef typename internal::all_dispatch<R>::type view_type;
             return join_view<view_type>(
                 internal::all_dispatch<R>::call(static_cast<R&&>(_r))
             );

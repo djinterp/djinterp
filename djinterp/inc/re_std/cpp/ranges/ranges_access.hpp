@@ -60,7 +60,7 @@
 /*
 TABLE OF CONTENTS
 =================
-1.  PRIORITY HIERARCHY (shared)
+1.  PRIORITY HIERARCHY (SHARED)
     ---------------------------
 2.  RANGES::BEGIN
     -------------
@@ -68,8 +68,8 @@ TABLE OF CONTENTS
     -----------
 4.  RANGES::SIZE
     ------------
-5.  RANGES::SSIGNED-SIZE (ssize)
-    ----------------------------
+5.  RANGES::SSIZE (SIGNED SIZE)
+    ---------------------------
 6.  RANGES::EMPTY
     -------------
 7.  RANGES::DATA
@@ -78,8 +78,8 @@ TABLE OF CONTENTS
     -------------------------------
 9.  RANGES::RBEGIN  /  RANGES::REND
     -------------------------------
-10. RANGES::CRBEGIN  /  RANGES::CREND  /  RANGES::CDATA
-    ---------------------------------------------------
+10.  RANGES::CRBEGIN  /  RANGES::CREND  /  RANGES::CDATA
+     ---------------------------------------------------
 */
 
 #ifndef RE_STD_RANGES_ACCESS_HPP
@@ -107,16 +107,21 @@ namespace ranges
 
 
 //==============================================================================
-// 1.  PRIORITY HIERARCHY (shared)
+// 1.  PRIORITY HIERARCHY (SHARED)
 //==============================================================================
 
 namespace internal
 {
 
+    // priority<N>
+    //   struct: an overload rank: priority<N> converts to every lower one, so
+    // the overload taking the highest rank wins.
     template<int N>
     struct priority : priority<N - 1>
     {};
 
+    // priority<0>
+    //   struct: the lowest rank, which every priority<N> converts to.
     template<>
     struct priority<0>
     {};
@@ -129,11 +134,10 @@ namespace internal
 
 namespace begin_fn
 {
-    void begin() = delete;  // poison pill — ensures the unqualified
-                            // begin(r) call below uses ADL augmentation
-                            // and does NOT pick up the ranges::begin
-                            // CPO itself (which lives in an outer
-                            // namespace).
+    // a poison pill: the unqualified begin(_r) call below finds a begin
+    // by argument-dependent lookup only, never the ranges::begin object
+    // in the namespace around this one
+    void begin() = delete;
 
     /**
      * @brief Gives an array's first element's address. The overload taken
@@ -189,6 +193,8 @@ namespace begin_fn
         return begin(static_cast<R&&>(_r));
     }
 
+    // fn
+    //   struct: the function object behind ranges::begin.
     struct fn
     {
         /**
@@ -222,6 +228,7 @@ static RE_STD_CONSTEXPR begin_fn::fn begin = begin_fn::fn();
 
 namespace end_fn
 {
+    // the poison pill, as in begin_fn
     void end() = delete;
 
     /**
@@ -278,6 +285,8 @@ namespace end_fn
         return end(static_cast<R&&>(_r));
     }
 
+    // fn
+    //   struct: the function object behind ranges::end.
     struct fn
     {
         /**
@@ -311,6 +320,7 @@ static RE_STD_CONSTEXPR end_fn::fn end = end_fn::fn();
 
 namespace size_fn
 {
+    // the poison pill, as in begin_fn
     void size() = delete;
 
     /**
@@ -382,6 +392,8 @@ namespace size_fn
         return ranges::end(_r) - ranges::begin(_r);
     }
 
+    // fn
+    //   struct: the function object behind ranges::size.
     struct fn
     {
         /**
@@ -410,11 +422,13 @@ static RE_STD_CONSTEXPR size_fn::fn size = size_fn::fn();
 
 
 //==============================================================================
-// 5.  RANGES::SSIGNED-SIZE (ssize)
+// 5.  RANGES::SSIZE (SIGNED SIZE)
 //==============================================================================
 
 namespace ssize_fn
 {
+    // fn
+    //   struct: the function object behind ranges::ssize.
     struct fn
     {
         /**
@@ -506,6 +520,8 @@ namespace empty_fn
         return static_cast<bool>(ranges::begin(_r) == ranges::end(_r));
     }
 
+    // fn
+    //   struct: the function object behind ranges::empty.
     struct fn
     {
         /**
@@ -593,6 +609,8 @@ namespace data_fn
         return &(*ranges::begin(_r));
     }
 
+    // fn
+    //   struct: the function object behind ranges::data.
     struct fn
     {
         /**
@@ -626,6 +644,8 @@ static RE_STD_CONSTEXPR data_fn::fn data = data_fn::fn();
 
 namespace cbegin_fn
 {
+    // fn
+    //   struct: the function object behind ranges::cbegin.
     struct fn
     {
         /**
@@ -720,6 +740,8 @@ namespace cend_fn
         return ranges::end(_r);
     }
 
+    // fn
+    //   struct: the function object behind ranges::cend.
     struct fn
     {
         /**
@@ -753,6 +775,7 @@ static RE_STD_CONSTEXPR cend_fn::fn cend = cend_fn::fn();
 
 namespace rbegin_fn
 {
+    // the poison pill, as in begin_fn
     void rbegin() = delete;
 
     /**
@@ -809,6 +832,8 @@ namespace rbegin_fn
         return rev_t(ranges::end(_r));
     }
 
+    // fn
+    //   struct: the function object behind ranges::rbegin.
     struct fn
     {
         /**
@@ -838,6 +863,7 @@ static RE_STD_CONSTEXPR rbegin_fn::fn rbegin = rbegin_fn::fn();
 
 namespace rend_fn
 {
+    // the poison pill, as in begin_fn
     void rend() = delete;
 
     /**
@@ -894,6 +920,8 @@ namespace rend_fn
         return rev_t(ranges::begin(_r));
     }
 
+    // fn
+    //   struct: the function object behind ranges::rend.
     struct fn
     {
         /**
@@ -922,11 +950,13 @@ static RE_STD_CONSTEXPR rend_fn::fn rend = rend_fn::fn();
 
 
 //==============================================================================
-// 10. RANGES::CRBEGIN  /  RANGES::CREND  /  RANGES::CDATA
+// 10.  RANGES::CRBEGIN  /  RANGES::CREND  /  RANGES::CDATA
 //==============================================================================
 
 namespace crbegin_fn
 {
+    // fn
+    //   struct: the function object behind ranges::crbegin.
     struct fn
     {
         /**
@@ -961,6 +991,8 @@ static RE_STD_CONSTEXPR crbegin_fn::fn crbegin = crbegin_fn::fn();
 
 namespace crend_fn
 {
+    // fn
+    //   struct: the function object behind ranges::crend.
     struct fn
     {
         /**
@@ -995,6 +1027,8 @@ static RE_STD_CONSTEXPR crend_fn::fn crend = crend_fn::fn();
 
 namespace cdata_fn
 {
+    // fn
+    //   struct: the function object behind ranges::cdata.
     struct fn
     {
         /**

@@ -51,7 +51,7 @@
 /*
 TABLE OF CONTENTS
 =================
-1.  IS_INITIALIZER_LIST (internal)
+1.  IS_INITIALIZER_LIST (INTERNAL)
     ------------------------------
 2.  VIEWABLE_RANGE
     --------------
@@ -77,16 +77,20 @@ TABLE OF CONTENTS
 namespace re_std
 {
 //==============================================================================
-// 1.  IS_INITIALIZER_LIST (internal)
+// 1.  IS_INITIALIZER_LIST (INTERNAL)
 //==============================================================================
 
 namespace internal
 {
 
+// is_initializer_list_raw
+//   trait: false: T is not a std::initializer_list.
 template<typename T>
 struct is_initializer_list_raw : false_type
 {};
 
+// is_initializer_list_raw<std::initializer_list<U> >
+//   trait: true: T is a std::initializer_list.
 template<typename U>
 struct is_initializer_list_raw<std::initializer_list<U> > : true_type
 {};
@@ -117,10 +121,15 @@ namespace internal
     struct viewable_range_compute
     {
     private:
+        // cvref_stripped
+        //   type: T without its reference and cv-qualifiers.
         typedef typename remove_cv<
                               typename remove_reference<T>::type
                           >::type                                cvref_stripped;
-        typedef typename remove_reference<T>::type              ref_stripped;
+
+        // ref_stripped
+        //   type: T without its reference.
+        typedef typename remove_reference<T>::type ref_stripped;
 
     public:
         static const bool value =

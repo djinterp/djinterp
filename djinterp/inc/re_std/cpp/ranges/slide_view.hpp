@@ -52,6 +52,19 @@
 *                                                            revised: 2026.12.11
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+1.  SLIDE_VIEW
+    ----------
+    1.  Nested iterator
+    2.  Nested sentinel
+2.  SLIDE_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
+    ------------------------------------------
+3.  VIEWS::SLIDE
+    ------------
+*/
+
 #ifndef RE_STD_RANGES_SLIDE_VIEW_HPP
 #define RE_STD_RANGES_SLIDE_VIEW_HPP 1
 
@@ -74,9 +87,10 @@
 namespace re_std
 {
 
-// ===========================================================================
-// I.   SLIDE_VIEW
-// ===========================================================================
+
+//==============================================================================
+// 1.  SLIDE_VIEW
+//==============================================================================
 
 // slide_view<View>
 //   class: yields all length-N windows of View. Never yields a
@@ -85,16 +99,18 @@ template<typename View>
 class slide_view : public view_interface<slide_view<View> >
 {
 public:
-    typedef View                                       base_view;
+    // base_view
+    //   type: the type of the view adapted.
+    typedef View base_view;
 
+    // difference_type
+    //   type: the signed distance between two of the view's iterators.
     typedef typename iterator_traits<
                           iterator_t<View>
                       >::difference_type                difference_type;
 
-    // =======================================================
-    // I.A   NESTED ITERATOR
-    // =======================================================
-
+    // 1.1  Nested iterator
+    //--------------------------------------------------------------------------
     // iterator
     //   class: holds (window_start, window_end, base_end, exhausted).
     // operator* returns subrange(window_start, window_end);
@@ -102,31 +118,46 @@ public:
     // previous-yielded window was the last fittable one.
     class iterator
     {
-        // _bidi_clamp — passthrough; R28 promoted from forward-only,
-        // R29 lifted the clamp to allow RA underlyings to yield an
-        // RA slide iterator (O(1) window shift).
+    private:
+        // bidi_clamp
+        //   struct: the iterator category, passed through: a random-access
+        // underlying view gives a random-access slide iterator, which shifts
+        // the window in constant time.
         template<typename Cat>
-        struct _bidi_clamp
+        struct bidi_clamp
         {
+            // type
+            //   type: the result of bidi_clamp.
             typedef Cat type;
         };
 
     public:
-        typedef typename _bidi_clamp<
+        // iterator_category
+        //   type: the iterator's category tag.
+        typedef typename bidi_clamp<
                               typename iterator_traits<
                                             iterator_t<View>
                                         >::iterator_category
                           >::type                       iterator_category;
 
+        // value_type
+        //   type: the type of an element.
         typedef subrange<iterator_t<View>,
                          iterator_t<View> >            value_type;
 
+        // difference_type
+        //   type: the signed distance between two iterators.
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::difference_type            difference_type;
 
-        typedef value_type                              reference;
-        typedef void                                    pointer;
+        // reference
+        //   type: what dereferencing an iterator gives.
+        typedef value_type reference;
+
+        // pointer
+        //   type: void: the iterator has no operator->.
+        typedef void pointer;
 
         /**
          * @brief Constructs an iterator that refers to no element.
@@ -134,7 +165,7 @@ public:
         RE_STD_CONSTEXPR
         iterator()
             : m_start(),
-              
+
               m_window_end(),
               m_base_end(),
               m_exhausted(true)
@@ -157,7 +188,7 @@ public:
             difference_type  _n
         )
             : m_start(_begin),
-              
+
               m_window_end(_begin),
               m_base_end(_base_end),
               m_exhausted(false)
@@ -328,7 +359,8 @@ public:
                 }
                 else
                 {
-                    return *this;  // can't go further forward
+                    // can't go further forward
+                    return *this;
                 }
             }
 
@@ -432,9 +464,9 @@ public:
             iterator const& _rhs
         ) const
         {
-            difference_type _lhs_offset = m_exhausted ? 1 : 0;
-            difference_type _rhs_offset = _rhs.m_exhausted ? 1 : 0;
-            return (m_start - _rhs.m_start) + _lhs_offset - _rhs_offset;
+            const difference_type lhs_offset = m_exhausted ? 1 : 0;
+            const difference_type rhs_offset = _rhs.m_exhausted ? 1 : 0;
+            return (m_start - _rhs.m_start) + lhs_offset - rhs_offset;
         }
 
         /**
@@ -540,16 +572,14 @@ public:
         }
 
     private:
-        iterator_t<View>   m_start;
-        iterator_t<View>   m_window_end;
-        sentinel_t<View>   m_base_end;
-        bool                m_exhausted;
+        iterator_t<View> m_start;
+        iterator_t<View> m_window_end;
+        sentinel_t<View> m_base_end;
+        bool             m_exhausted;
     };
 
-    // =======================================================
-    // I.B   NESTED SENTINEL
-    // =======================================================
-
+    // 1.2  Nested sentinel
+    //--------------------------------------------------------------------------
     // sentinel
     //   class: empty tag. Iterator-vs-sentinel comparison reads the
     // iterator's exhausted flag.
@@ -633,7 +663,7 @@ public:
     RE_STD_CONSTEXPR
     slide_view()
         : m_base(),
-          
+
           m_n(1)
     {}
 
@@ -650,7 +680,7 @@ public:
         difference_type _n
     )
         : m_base(static_cast<View&&>(_base)),
-          
+
           m_n(_n)
     {}
 
@@ -717,16 +747,20 @@ public:
 
 private:
     View            m_base;
-    difference_type  m_n;
+    difference_type m_n;
 };
 
-// ===========================================================================
-// II.  SLIDE_CLOSURE (bound form for pipe syntax)
-// ===========================================================================
+
+//==============================================================================
+// 2.  SLIDE_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
+//==============================================================================
 
 namespace internal
 {
 
+// slide_closure
+//   struct: the closure views::slide(_n) returns, holding the window size for a
+// pipe.
 template<typename N>
 struct slide_closure : range_adaptor_closure<slide_closure<N> >
 {
@@ -778,9 +812,10 @@ struct slide_closure : range_adaptor_closure<slide_closure<N> >
 
 }  // internal
 
-// ===========================================================================
-// III. VIEWS::SLIDE
-// ===========================================================================
+
+//==============================================================================
+// 3.  VIEWS::SLIDE
+//==============================================================================
 
 namespace views
 {

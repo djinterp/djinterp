@@ -61,6 +61,9 @@ template<typename R, typename = void>
 struct constant_range : false_type
 {};
 
+// constant_range<R>
+//   struct: true where R is an input range whose reference type is its const
+// reference type: its elements cannot be written through it.
 template<typename R>
 struct constant_range<
     R,

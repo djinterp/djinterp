@@ -37,13 +37,13 @@
 /*
 TABLE OF CONTENTS
 =================
-0.  DETECTION MACRO
+1.  DETECTION MACRO
     ---------------
-1.  DETECTION HELPER (derived-from-view_base test)
+2.  DETECTION HELPER (DERIVED-FROM-VIEW_BASE TEST)
     ----------------------------------------------
-2.  ENABLE_VIEW (primary trait)
+3.  ENABLE_VIEW (PRIMARY TRAIT)
     ---------------------------
-3.  ENABLE_VIEW_V (variable template, C++14+)
+4.  ENABLE_VIEW_V (VARIABLE TEMPLATE, C++14+)
     -----------------------------------------
 */
 
@@ -66,7 +66,7 @@ namespace re_std
 
 
 //==============================================================================
-// 0.  DETECTION MACRO
+// 1.  DETECTION MACRO
 //==============================================================================
 
 // RE_STD_HAS_ENABLE_VIEW_VAR
@@ -85,7 +85,7 @@ namespace internal
 
 
 //==============================================================================
-// 1.  DETECTION HELPER (derived-from-view_base test)
+// 2.  DETECTION HELPER (DERIVED-FROM-VIEW_BASE TEST)
 //==============================================================================
 
 // enable_view_base
@@ -99,7 +99,12 @@ template<typename Type>
 class enable_view_base
 {
 private:
+    // yes_type
+    //   type: the probe's answer for a view, one char in size.
     typedef char yes_type;
+
+    // no_type
+    //   struct: the probe's answer for anything else, two chars in size.
     struct       no_type { char m_pad[2]; };
 
 public:
@@ -130,7 +135,7 @@ public:
 
 
 //==============================================================================
-// 2.  ENABLE_VIEW (primary trait)
+// 3.  ENABLE_VIEW (PRIMARY TRAIT)
 //==============================================================================
 
 // enable_view (trait)
@@ -142,7 +147,6 @@ public:
 template<typename Type>
 struct enable_view
     : integral_constant<bool,
-      
                         internal::enable_view_base<
                             typename remove_cv<Type>::type
                         >::value>
@@ -150,7 +154,7 @@ struct enable_view
 
 
 //==============================================================================
-// 3.  ENABLE_VIEW_V (variable template, C++14+)
+// 4.  ENABLE_VIEW_V (VARIABLE TEMPLATE, C++14+)
 //==============================================================================
 
 #if RE_STD_HAS_ENABLE_VIEW_VAR

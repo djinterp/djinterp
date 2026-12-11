@@ -55,6 +55,20 @@
 *                                                            revised: 2026.12.11
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+1.  IOTA_VIEW
+    ---------
+    1.  Nested iterator
+2.  IOTA_VIEW<W, UNREACHABLE_SENTINEL_T>  (UNBOUNDED SPECIALISATION)
+    ----------------------------------------------------------------
+3.  ENABLE_BORROWED_RANGE OPT-IN
+    ----------------------------
+4.  VIEWS::IOTA (COLOCATED CPO-LIKE HELPER)
+    ---------------------------------------
+*/
+
 #ifndef RE_STD_RANGES_IOTA_VIEW_HPP
 #define RE_STD_RANGES_IOTA_VIEW_HPP 1
 
@@ -75,9 +89,10 @@
 namespace re_std
 {
 
-// ===========================================================================
-// I.   IOTA_VIEW
-// ===========================================================================
+
+//==============================================================================
+// 1.  IOTA_VIEW
+//==============================================================================
 
 // iota_view<W, Bound>
 //   class: half-open interval [start, bound) over W. Only the
@@ -87,10 +102,8 @@ template<typename W,
 class iota_view : public view_interface<iota_view<W, Bound> >
 {
 public:
-    // ===========================================================
-    // I.A   NESTED ITERATOR
-    // ===========================================================
-
+    // 1.1  Nested iterator
+    //--------------------------------------------------------------------------
     // iterator
     //   class: counts W via operator++ / --. random-access by
     // default — the underlying W is assumed to support +, -, <
@@ -98,11 +111,25 @@ public:
     class iterator
     {
     public:
-        typedef random_access_iterator_tag  iterator_category;
-        typedef W                          value_type;
-        typedef std::ptrdiff_t              difference_type;
-        typedef W const*                   pointer;
-        typedef W                          reference;
+        // iterator_category
+        //   type: the iterator's category tag.
+        typedef random_access_iterator_tag iterator_category;
+
+        // value_type
+        //   type: the type of an element.
+        typedef W value_type;
+
+        // difference_type
+        //   type: the signed distance between two iterators.
+        typedef std::ptrdiff_t difference_type;
+
+        // pointer
+        //   type: what operator-> gives.
+        typedef W const* pointer;
+
+        // reference
+        //   type: what dereferencing an iterator gives.
+        typedef W reference;
 
         /**
          * @brief Constructs an iterator that refers to no element.
@@ -389,7 +416,7 @@ public:
     RE_STD_CONSTEXPR
     iota_view()
         : m_start(),
-          
+
           m_bound()
     {}
 
@@ -406,7 +433,7 @@ public:
         Bound _bound
     )
         : m_start(_start),
-          
+
           m_bound(_bound)
     {}
 
@@ -460,12 +487,13 @@ public:
 
 private:
     W      m_start;
-    Bound  m_bound;
+    Bound m_bound;
 };
 
-// ===========================================================================
-// II.  IOTA_VIEW<W, unreachable_sentinel_t>  (unbounded specialisation)
-// ===========================================================================
+
+//==============================================================================
+// 2.  IOTA_VIEW<W, UNREACHABLE_SENTINEL_T>  (UNBOUNDED SPECIALISATION)
+//==============================================================================
 
 // iota_view<W, unreachable_sentinel_t>
 //   class: unbounded arithmetic-sequence view. Counts from _start
@@ -485,11 +513,25 @@ public:
     class iterator
     {
     public:
-        typedef random_access_iterator_tag  iterator_category;
-        typedef W                          value_type;
-        typedef std::ptrdiff_t              difference_type;
-        typedef W const*                   pointer;
-        typedef W                          reference;
+        // iterator_category
+        //   type: the iterator's category tag.
+        typedef random_access_iterator_tag iterator_category;
+
+        // value_type
+        //   type: the type of an element.
+        typedef W value_type;
+
+        // difference_type
+        //   type: the signed distance between two iterators.
+        typedef std::ptrdiff_t difference_type;
+
+        // pointer
+        //   type: what operator-> gives.
+        typedef W const* pointer;
+
+        // reference
+        //   type: what dereferencing an iterator gives.
+        typedef W reference;
 
         /**
          * @brief Constructs an iterator that refers to no element.
@@ -822,9 +864,10 @@ private:
     W m_start;
 };
 
-// ===========================================================================
-// III. ENABLE_BORROWED_RANGE OPT-IN
-// ===========================================================================
+
+//==============================================================================
+// 3.  ENABLE_BORROWED_RANGE OPT-IN
+//==============================================================================
 
 // enable_borrowed_range<iota_view<W, B>>
 //   trait: iota_view's iterators hold their position by value, so
@@ -835,9 +878,10 @@ struct enable_borrowed_range<iota_view<W, Bound> >
     : true_type
 {};
 
-// ===========================================================================
-// IV.  VIEWS::IOTA (colocated CPO-like helper)
-// ===========================================================================
+
+//==============================================================================
+// 4.  VIEWS::IOTA (COLOCATED CPO-LIKE HELPER)
+//==============================================================================
 
 namespace views
 {

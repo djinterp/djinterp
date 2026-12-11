@@ -47,7 +47,7 @@
 /*
 TABLE OF CONTENTS
 =================
-1.  INDIRECTLY_WRITABLE-LIKE DETECTOR (internal)
+1.  INDIRECTLY_WRITABLE-LIKE DETECTOR (INTERNAL)
     --------------------------------------------
 2.  OUTPUT_RANGE
     ------------
@@ -72,7 +72,7 @@ namespace re_std
 
 
 //==============================================================================
-// 1.  INDIRECTLY_WRITABLE-LIKE DETECTOR (internal)
+// 1.  INDIRECTLY_WRITABLE-LIKE DETECTOR (INTERNAL)
 //==============================================================================
 
 namespace internal
@@ -86,6 +86,8 @@ template<typename I, typename T, typename = void>
 struct output_assignable : false_type
 {};
 
+// output_assignable<I, T>
+//   struct: true where a T can be assigned through *I.
 template<typename I, typename T>
 struct output_assignable<
     I, T,
@@ -109,6 +111,8 @@ template<typename R, typename T, typename = void>
 struct output_range : false_type
 {};
 
+// output_range<R, T>
+//   struct: true where R is a range a T can be written to through its iterator.
 template<typename R, typename T>
 struct output_range<
     R, T,

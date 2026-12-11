@@ -43,7 +43,7 @@ TABLE OF CONTENTS
 =================
 1.  UNREACHABLE_SENTINEL_T
     ----------------------
-2.  UNREACHABLE_SENTINEL (convenience constant)
+2.  UNREACHABLE_SENTINEL (CONVENIENCE CONSTANT)
     -------------------------------------------
 */
 
@@ -134,7 +134,7 @@ struct unreachable_sentinel_t
 
 
 //==============================================================================
-// 2.  UNREACHABLE_SENTINEL (convenience constant)
+// 2.  UNREACHABLE_SENTINEL (CONVENIENCE CONSTANT)
 //==============================================================================
 
 #if RE_STD_LANG_IS_CPP17_OR_HIGHER

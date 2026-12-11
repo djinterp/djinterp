@@ -50,7 +50,7 @@ TABLE OF CONTENTS
 =================
 1.  DROP_VIEW
     ---------
-2.  DROP_CLOSURE (bound form for pipe syntax)
+2.  DROP_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
     -----------------------------------------
 3.  VIEWS::DROP
     -----------
@@ -90,8 +90,12 @@ template<typename View>
 class drop_view : public view_interface<drop_view<View> >
 {
 public:
-    typedef View                                  base_view;
+    // base_view
+    //   type: the type of the view adapted.
+    typedef View base_view;
 
+    // difference_type
+    //   type: the signed distance between two of the view's iterators.
     typedef typename iterator_traits<
                           iterator_t<View>
                       >::difference_type           difference_type;
@@ -102,7 +106,6 @@ public:
     RE_STD_CONSTEXPR
     drop_view()
         : m_base(),
-          
           m_count(0),
           m_cache_init(false),
           m_cache()
@@ -120,7 +123,6 @@ public:
         difference_type _n
     )
         : m_base(static_cast<View&&>(_base)),
-          
           m_count(_n),
           m_cache_init(false),
           m_cache()
@@ -198,16 +200,16 @@ private:
     // we don't have re_std::optional yet, so we use a manual
     // initialised-flag + storage pair. The cache is mutable so
     // begin() const can populate it.
-    View                       m_base;
+    View m_base;
 
-    difference_type             m_count;
-    mutable bool                m_cache_init;
-    mutable iterator_t<View>   m_cache;
+    difference_type          m_count;
+    mutable bool             m_cache_init;
+    mutable iterator_t<View> m_cache;
 };
 
 
 //==============================================================================
-// 2.  DROP_CLOSURE (bound form for pipe syntax)
+// 2.  DROP_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
 //==============================================================================
 
 namespace internal

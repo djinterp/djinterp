@@ -73,10 +73,19 @@ namespace ranges
 template<typename View, size_t Index>
 class elements_view : public view_interface<elements_view<View, Index> >
 {
+private:
+    // base_iterator
+    //   type: the underlying view's iterator type.
     typedef iterator_t<View> base_iterator;
+
+    // base_sentinel
+    //   type: the underlying view's sentinel type.
     typedef sentinel_t<View> base_sentinel;
 
 public:
+    // sentinel
+    //   class: the elements_view's sentinel, which the iterator meets at the
+    // end.
     class sentinel
     {
     public:
@@ -113,18 +122,32 @@ public:
         base_sentinel m_end;
     };
 
+    // iterator
+    //   class: the elements_view's iterator.
     class iterator
     {
     public:
-        //   derived, not named: get<0> of a pair<const K,V>& is const K&
-        // while get<1> is V&, so no single spelling covers both.
+        // reference
+        //   type: re_std::get<Index> of the underlying reference, worked out,
+        // not named: of a pair<const K, V>&, the first member is const K& and
+        // the second V&.
         typedef decltype(re_std::get<Index>(*declval<base_iterator&>())) reference;
 
+        // value_type
+        //   type: the type of an element.
         typedef typename remove_cv<
             typename remove_reference<reference>::type>::type value_type;
 
-        typedef ptrdiff_t          difference_type;
-        typedef void               pointer;
+        // difference_type
+        //   type: the signed distance between two iterators.
+        typedef ptrdiff_t difference_type;
+
+        // pointer
+        //   type: void: the iterator has no operator->.
+        typedef void pointer;
+
+        // iterator_category
+        //   type: the iterator's category tag.
         typedef input_iterator_tag iterator_category;
 
         /**
@@ -336,8 +359,13 @@ private:
     View m_base;
 };
 
-//   keys_view / values_view are spellings, not separate types.
+// keys_view_of
+//   struct: the elements_view of the first members: what views::keys gives.
+// Like values_view_of, a spelling of elements_view, not a type of its own.
 template<typename View> struct keys_view_of   { typedef elements_view<View, 0> type; };
+
+// values_view_of
+//   struct: the elements_view of the second members: what views::values gives.
 template<typename View> struct values_view_of { typedef elements_view<View, 1> type; };
 
 }  // ranges

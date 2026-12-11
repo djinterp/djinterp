@@ -50,7 +50,7 @@ TABLE OF CONTENTS
 =================
 1.  SINGLE_VIEW
     -----------
-2.  VIEWS::SINGLE (colocated CPO-like helper)
+2.  VIEWS::SINGLE (COLOCATED CPO-LIKE HELPER)
     -----------------------------------------
 */
 
@@ -218,7 +218,7 @@ private:
 
 
 //==============================================================================
-// 2.  VIEWS::SINGLE (colocated CPO-like helper)
+// 2.  VIEWS::SINGLE (COLOCATED CPO-LIKE HELPER)
 //==============================================================================
 
 namespace views

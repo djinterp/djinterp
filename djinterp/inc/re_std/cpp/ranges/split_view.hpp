@@ -47,6 +47,19 @@
 *                                                            revised: 2026.12.11
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+1.  SPLIT_VIEW
+    ----------
+    1.  Nested iterator
+    2.  Nested sentinel
+2.  SPLIT_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
+    ------------------------------------------
+3.  VIEWS::SPLIT
+    ------------
+*/
+
 #ifndef RE_STD_RANGES_SPLIT_VIEW_HPP
 #define RE_STD_RANGES_SPLIT_VIEW_HPP 1
 
@@ -68,9 +81,10 @@
 namespace re_std
 {
 
-// ===========================================================================
-// I.   SPLIT_VIEW
-// ===========================================================================
+
+//==============================================================================
+// 1.  SPLIT_VIEW
+//==============================================================================
 
 // split_view<View, Delim>
 //   class: splits View on occurrences of a single delimiter value.
@@ -79,38 +93,59 @@ template<typename View,
 class split_view : public view_interface<split_view<View, Delim> >
 {
 public:
-    typedef View   base_view;
-    typedef Delim  delimiter_type;
+    // base_view
+    //   type: the type of the view adapted.
+    typedef View base_view;
 
-    // =======================================================
-    // I.A   NESTED ITERATOR
-    // =======================================================
+    // delimiter_type
+    //   type: the type of the delimiter.
+    typedef Delim delimiter_type;
 
+    // 1.1  Nested iterator
+    //--------------------------------------------------------------------------
+    // iterator
+    //   class: the split_view's iterator.
     class iterator
     {
-        // _bidi_clamp — clamps RA underlyings to bidi (R28 pattern).
+    private:
+        // bidi_clamp
+        //   struct: the iterator category, clamped: a random-access or stronger
+        // one comes out bidirectional, as a split iterator cannot jump.
         template<typename Cat>
-        struct _bidi_clamp
+        struct bidi_clamp
         {
+            // type
+            //   type: the result of bidi_clamp.
             typedef Cat type;
         };
 
     public:
-        typedef typename _bidi_clamp<
+        // iterator_category
+        //   type: the iterator's category tag.
+        typedef typename bidi_clamp<
                               typename iterator_traits<
                                             iterator_t<View>
                                         >::iterator_category
                           >::type                       iterator_category;
 
+        // value_type
+        //   type: the type of an element.
         typedef subrange<iterator_t<View>,
                          iterator_t<View> >            value_type;
 
+        // difference_type
+        //   type: the signed distance between two iterators.
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::difference_type            difference_type;
 
-        typedef value_type                              reference;
-        typedef void                                    pointer;
+        // reference
+        //   type: what dereferencing an iterator gives.
+        typedef value_type reference;
+
+        // pointer
+        //   type: void: the iterator has no operator->.
+        typedef void pointer;
 
         /**
          * @brief Constructs an iterator that refers to no element.
@@ -118,7 +153,7 @@ public:
         RE_STD_CONSTEXPR
         iterator()
             : m_chunk_start(),
-              
+
               m_chunk_end(),
               m_base_begin(),
               m_at_end(true),
@@ -141,7 +176,7 @@ public:
             iterator_t<View>  _base_begin
         )
             : m_chunk_start(_begin),
-              
+
               m_chunk_end(),
               m_base_begin(_base_begin),
               m_at_end(false),
@@ -199,7 +234,8 @@ public:
             else
             {
                 m_chunk_start = m_chunk_end;
-                ++m_chunk_start;  // skip the delimiter element
+                // skip the delimiter element
+                ++m_chunk_start;
                 m_find_chunk_end();
             }
 
@@ -328,17 +364,18 @@ public:
             }
         }
 
-        iterator_t<View>       m_chunk_start;
-        iterator_t<View>       m_chunk_end;
-        iterator_t<View>       m_base_begin;  // R28: enables operator-- termination
-        bool                    m_at_end;
-        split_view const*       m_parent;
+        iterator_t<View> m_chunk_start;
+        iterator_t<View> m_chunk_end;
+        // the first position, where operator-- stops
+        iterator_t<View>  m_base_begin;
+        bool              m_at_end;
+        split_view const* m_parent;
     };
 
-    // =======================================================
-    // I.B   NESTED SENTINEL
-    // =======================================================
-
+    // 1.2  Nested sentinel
+    //--------------------------------------------------------------------------
+    // sentinel
+    //   class: the split_view's sentinel, which the iterator meets at the end.
     class sentinel
     {
     public:
@@ -419,7 +456,7 @@ public:
     RE_STD_CONSTEXPR
     split_view()
         : m_base(),
-          
+
           m_delim()
     {}
 
@@ -436,7 +473,7 @@ public:
         Delim _delim
     )
         : m_base(static_cast<View&&>(_base)),
-          
+
           m_delim(static_cast<Delim&&>(_delim))
     {}
 
@@ -484,17 +521,21 @@ public:
     }
 
 private:
-    View   m_base;
-    Delim  m_delim;
+    View  m_base;
+    Delim m_delim;
 };
 
-// ===========================================================================
-// II.  SPLIT_CLOSURE (bound form for pipe syntax)
-// ===========================================================================
+
+//==============================================================================
+// 2.  SPLIT_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
+//==============================================================================
 
 namespace internal
 {
 
+// split_closure
+//   struct: the closure views::split(_delim) returns, holding the delimiter for
+// a pipe.
 template<typename Delim>
 struct split_closure : range_adaptor_closure<split_closure<Delim> >
 {
@@ -542,9 +583,10 @@ struct split_closure : range_adaptor_closure<split_closure<Delim> >
 
 }  // internal
 
-// ===========================================================================
-// III. VIEWS::SPLIT
-// ===========================================================================
+
+//==============================================================================
+// 3.  VIEWS::SPLIT
+//==============================================================================
 
 namespace views
 {
@@ -565,8 +607,8 @@ namespace views
         Delim&& _delim
     )
     {
-        typedef typename internal::all_dispatch<R>::type  view_type;
-        typedef typename decay<Delim>::type               delim_type;
+        typedef typename internal::all_dispatch<R>::type view_type;
+        typedef typename decay<Delim>::type delim_type;
         return split_view<view_type, delim_type>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
             static_cast<Delim&&>(_delim)

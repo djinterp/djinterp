@@ -47,6 +47,19 @@
 *                                                            revised: 2026.12.11
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+1.  TAKE_VIEW
+    ---------
+    1.  Nested iterator
+    2.  Nested sentinel
+2.  TAKE_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
+    -----------------------------------------
+3.  VIEWS::TAKE
+    -----------
+*/
+
 #ifndef RE_STD_RANGES_TAKE_VIEW_HPP
 #define RE_STD_RANGES_TAKE_VIEW_HPP 1
 
@@ -67,9 +80,10 @@
 namespace re_std
 {
 
-// ===========================================================================
-// I.   TAKE_VIEW
-// ===========================================================================
+
+//==============================================================================
+// 1.  TAKE_VIEW
+//==============================================================================
 
 // take_view<View>
 //   class: yields the first _n elements of View. If View has fewer
@@ -78,16 +92,18 @@ template<typename View>
 class take_view : public view_interface<take_view<View> >
 {
 public:
-    typedef View                                  base_view;
+    // base_view
+    //   type: the type of the view adapted.
+    typedef View base_view;
 
+    // difference_type
+    //   type: the signed distance between two of the view's iterators.
     typedef typename iterator_traits<
                           iterator_t<View>
                       >::difference_type           difference_type;
 
-    // =======================================================
-    // I.A   NESTED ITERATOR
-    // =======================================================
-
+    // 1.1  Nested iterator
+    //--------------------------------------------------------------------------
     // iterator
     //   class: pairs the underlying view's iterator with a remaining
     // count. Operator++ advances the underlying iterator and
@@ -95,22 +111,32 @@ public:
     class iterator
     {
     public:
+        // iterator_category
+        //   type: the iterator's category tag.
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::iterator_category   iterator_category;
 
+        // value_type
+        //   type: the type of an element.
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::value_type          value_type;
 
+        // difference_type
+        //   type: the signed distance between two iterators.
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::difference_type     difference_type;
 
+        // pointer
+        //   type: what operator-> gives.
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::pointer             pointer;
 
+        // reference
+        //   type: what dereferencing an iterator gives.
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::reference           reference;
@@ -121,7 +147,7 @@ public:
         RE_STD_CONSTEXPR
         iterator()
             : m_it(),
-              
+
               m_remaining(0)
         {}
 
@@ -139,7 +165,7 @@ public:
             difference_type  _remaining
         )
             : m_it(_it),
-              
+
               m_remaining(_remaining)
         {}
 
@@ -235,14 +261,12 @@ public:
         }
 
     private:
-        iterator_t<View>  m_it;
-        difference_type    m_remaining;
+        iterator_t<View> m_it;
+        difference_type  m_remaining;
     };
 
-    // =======================================================
-    // I.B   NESTED SENTINEL
-    // =======================================================
-
+    // 1.2  Nested sentinel
+    //--------------------------------------------------------------------------
     // sentinel
     //   class: holds the underlying view's end sentinel. Equality
     // with iterator triggers when EITHER the iterator has reached
@@ -349,7 +373,7 @@ public:
         }
 
     private:
-        sentinel_t<View>  m_end;
+        sentinel_t<View> m_end;
     };
 
     /**
@@ -358,7 +382,7 @@ public:
     RE_STD_CONSTEXPR
     take_view()
         : m_base(),
-          
+
           m_count(0)
     {}
 
@@ -374,7 +398,7 @@ public:
         difference_type _n
     )
         : m_base(static_cast<View&&>(_base)),
-          
+
           m_count(_n)
     {}
 
@@ -414,13 +438,14 @@ public:
     }
 
 private:
-    View           m_base;
+    View            m_base;
     difference_type m_count;
 };
 
-// ===========================================================================
-// II.  TAKE_CLOSURE (bound form for pipe syntax)
-// ===========================================================================
+
+//==============================================================================
+// 2.  TAKE_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
+//==============================================================================
 
 namespace internal
 {
@@ -481,9 +506,10 @@ struct take_closure : range_adaptor_closure<take_closure<N> >
 
 }  // internal
 
-// ===========================================================================
-// III. VIEWS::TAKE
-// ===========================================================================
+
+//==============================================================================
+// 3.  VIEWS::TAKE
+//==============================================================================
 
 namespace views
 {

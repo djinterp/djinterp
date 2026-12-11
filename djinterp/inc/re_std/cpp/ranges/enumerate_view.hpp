@@ -72,10 +72,19 @@ namespace ranges
 template<typename View>
 class enumerate_view : public view_interface<enumerate_view<View> >
 {
+private:
+    // base_iterator
+    //   type: the underlying view's iterator type.
     typedef iterator_t<View> base_iterator;
+
+    // base_sentinel
+    //   type: the underlying view's sentinel type.
     typedef sentinel_t<View> base_sentinel;
 
 public:
+    // sentinel
+    //   class: the enumerate_view's sentinel, which the iterator meets at the
+    // end.
     class sentinel
     {
     public:
@@ -112,17 +121,32 @@ public:
         base_sentinel m_end;
     };
 
+    // iterator
+    //   class: the enumerate_view's iterator.
     class iterator
     {
     public:
+        // value_type
+        //   type: the type of an element.
         typedef tuple<ptrdiff_t,
                       typename remove_reference<
                           range_reference_t<View> >::type> value_type;
 
+        // reference
+        //   type: what dereferencing an iterator gives.
         typedef tuple<ptrdiff_t, range_reference_t<View> > reference;
-        typedef ptrdiff_t                                   difference_type;
-        typedef void                                        pointer;
-        typedef input_iterator_tag                          iterator_category;
+
+        // difference_type
+        //   type: the signed distance between two iterators.
+        typedef ptrdiff_t difference_type;
+
+        // pointer
+        //   type: void: the iterator has no operator->.
+        typedef void pointer;
+
+        // iterator_category
+        //   type: the iterator's category tag.
+        typedef input_iterator_tag iterator_category;
 
         /**
          * @brief Constructs an iterator that refers to no element.
@@ -301,7 +325,7 @@ public:
 
     private:
         base_iterator m_it;
-        ptrdiff_t m_index;
+        ptrdiff_t     m_index;
     };
 
     /**

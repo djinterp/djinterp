@@ -71,6 +71,8 @@ template<typename View>
 class common_view : public view_interface<common_view<View> >
 {
 public:
+    // iterator
+    //   type: a common_iterator, of one type for the view's begin and end.
     typedef common_iterator<iterator_t<View>, sentinel_t<View> > iterator;
 
     /**

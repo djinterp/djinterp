@@ -314,7 +314,7 @@ private:
         m_default_init_impl<T>();
     }
 
-    optional<T>    m_value;
+    optional<T> m_value;
 };
 
 }  // internal

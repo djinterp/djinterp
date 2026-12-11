@@ -79,10 +79,12 @@ struct input_range_impl
     : false_type
 {};
 
+// input_range_impl<Type, true>
+//   struct: whether a range's iterator category derives from
+// input_iterator_tag.
 template<typename Type>
 struct input_range_impl<Type, true>
     : is_base_of<input_iterator_tag,
-      
                  typename iterator_traits<iterator_t<Type> >::iterator_category>
 {};
 
@@ -93,6 +95,9 @@ struct input_range_impl<Type, true>
 // 1.  INPUT_RANGE
 //==============================================================================
 
+// input_range
+//   struct: whether Type is a range whose elements can be read, as C++20
+// std::ranges::input_range.
 template<typename Type>
 struct input_range
     : internal::input_range_impl<Type>
