@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/modules/interp/cpp/language.hpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -92,10 +92,9 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>  // std::size_t
-#include <memory>   // std::shared_ptr
-#include <string>   // std::string
-#include <vector>   // std::vector
+#include <memory>  // std::shared_ptr
+#include <string>  // std::string
+#include <vector>  // std::vector
 // djinterp
 #include "../../../cpp/djinterp.hpp"  // framework root
 // re_std

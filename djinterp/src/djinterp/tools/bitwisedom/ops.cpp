@@ -14,7 +14,7 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
 *                                                            revised: 2026.12.07
 *******************************************************************************/
-#include <djinterp/tools/bitwisedom/ops.hpp>  // corresponding header
+#include "../../../../inc/djinterp/tools/bitwisedom/ops.hpp"  // corresponding header
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -22,7 +22,9 @@
 #include <algorithm>   // std::find, std::min
 #include <cstddef>     // std::size_t
 #include <functional>  // std::function
+#include <string>      // std::string
 #include <utility>     // std::move, std::pair
+#include <vector>      // std::vector
 
 
 namespace bitwisedom
@@ -809,8 +811,7 @@ shift_arithmetic(
 
 /*
 describe
-  A table: each operation's name, its C spelling, what its operand is called,
-and whether it moves bits rather than changing them.
+  A switch, one aggregate an operation.
 */
 DOpInfo
 describe(

@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/tools/bitwisedom/bits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.10.11
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -73,7 +73,7 @@ TABLE OF CONTENTS
 #define DJINTERP_TOOLS_BITWISEDOM_BITS_HPP 1
 
 // FLOOR: below C++17 this file is empty, rather than an error.
-#include "djinterp/env/env.h"  // D_ENV_LANG_*
+#include "../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
@@ -81,9 +81,10 @@ TABLE OF CONTENTS
 #include <string_view>  // std::string_view
 #include <vector>       // std::vector
 // djinterp
-#include "djinterp/cpp/djinterp.hpp"  // framework root
+#include "../../cpp/djinterp.hpp"  // framework root
 // re_std
-#include "re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t, re_std::int64_t
+#include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t,
+                                                    // re_std::int64_t
 
 
 namespace bitwisedom
@@ -349,9 +350,6 @@ public:
 
     /**
      * @brief Sets or clears a bit.
-     *
-     * @note Words are added only to set a bit, and the top ones dropped once
-     *       clear, so a value stays as short as it can.
      *
      * @param[in] _index  the bit; one out of range is not set.
      * @param[in] _on     whether it is set.

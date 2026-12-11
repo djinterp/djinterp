@@ -36,16 +36,16 @@
 #include <string>     // std::string
 #include <vector>     // std::vector
 // bitwisedom
-#include <djinterp/tools/bitwisedom/bits.hpp>      // format_hex
-#include <djinterp/tools/bitwisedom/cli.hpp>       // keys_setting
-#include <djinterp/tools/bitwisedom/edit.hpp>      // duplicate_rows
-#include <djinterp/tools/bitwisedom/json.hpp>      // DJsonValue
-#include <djinterp/tools/bitwisedom/ops.hpp>       // preview_op, apply_op_to
-#include <djinterp/tools/bitwisedom/rename.hpp>    // rename_row
-#include <djinterp/tools/bitwisedom/settings.hpp>  // sheet_settings,
-                                                   // sheet_file_value
+#include "../../../../../inc/djinterp/tools/bitwisedom/bits.hpp"  // format_hex
+#include "../../../../../inc/djinterp/tools/bitwisedom/cli.hpp"  // keys_setting
+#include "../../../../../inc/djinterp/tools/bitwisedom/edit.hpp"  // duplicate_rows
+#include "../../../../../inc/djinterp/tools/bitwisedom/json.hpp"  // DJsonValue
+#include "../../../../../inc/djinterp/tools/bitwisedom/ops.hpp"  // preview_op,
+                                                                 // apply_op_to
+#include "../../../../../inc/djinterp/tools/bitwisedom/rename.hpp"  // rename_row
+#include "../../../../../inc/djinterp/tools/bitwisedom/settings.hpp"  // sheet_settings, sheet_file_value
 // djinterp
-#include <djinterp/config/tools/bitwisedom/cfg_bitwisedom.h>  // D_INTERNAL_
+#include "../../../../../inc/djinterp/config/tools/bitwisedom/cfg_bitwisedom.h"  // D_INTERNAL_
 
 
                                                    // BITWISEDOM_KEYS

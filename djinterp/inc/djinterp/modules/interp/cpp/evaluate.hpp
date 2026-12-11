@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/modules/interp/cpp/evaluate.hpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -239,10 +239,6 @@ public:
 
     /**
      * @brief Makes UTF-8 text; text that is not UTF-8 comes in as bytes.
-     *
-     * @note d_value_set_text refuses text that is not UTF-8, and memory it
-     *       cannot get, with the same false; a refusal that leaves the value
-     *       nothing is retried as bytes, which only memory refuses.
      *
      * @param[in] _text  the text.
      * @return the value.

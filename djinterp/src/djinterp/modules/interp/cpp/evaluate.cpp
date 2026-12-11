@@ -22,9 +22,11 @@
 #if ( (D_ENV_LANG_IS_CPP11_OR_HIGHER) && (RE_STD_HAS_INT64) )
 
 // std
+#include <cstddef>    // std::size_t
 #include <cstdio>     // std::snprintf
 #include <cstdlib>    // std::strtod, std::strtoll
 #include <exception>  // std::exception
+#include <map>        // std::map
 #include <new>        // std::bad_alloc
 #include <string>     // std::string
 #include <utility>    // std::move, std::make_pair
@@ -32,6 +34,10 @@
 // djinterp
 #include "../../../../../inc/djinterp/modules/parse/c/expr/expr.h"  // core v2
 #include "../../../../../inc/djinterp/c/util/dregex.h"  // =~'s patterns
+// re_std
+#include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // int64_t,
+                                                              // uint8_t,
+                                                              // uint32_t
 
 
 NS_DJINTERP
@@ -65,7 +71,7 @@ value_must(
 
 /*
 DValue::DValue
-  A value of nothing.
+  d_value_init, which each of the constructors begins with.
 */
 DValue::DValue()
 {
@@ -88,7 +94,7 @@ DValue::DValue(
 
 /*
 DValue::DValue
-  The other's value moved in, leaving it nothing.
+  d_value_init, then d_value_move from the other.
 */
 DValue::DValue(
     DValue&& _other
@@ -313,7 +319,7 @@ DValue DValue::of(
 
 /*
 DValue::kind
-  The tag, as a kind; a host's object reads as nothing.
+  A switch over d_value_tag, its default taking every tag the kinds do not name.
 */
 DValue::kind_t DValue::kind() const
 {
@@ -333,7 +339,8 @@ DValue::kind_t DValue::kind() const
 
 /*
 DValue::as_truth
-  The truth value, or false for any other kind.
+  d_value_get_boolean into a false, its status set aside, so that a refusal
+leaves the false.
 */
 bool DValue::as_truth() const
 {
@@ -347,7 +354,8 @@ bool DValue::as_truth() const
 
 /*
 DValue::as_integer
-  The integer, or 0 for any other kind.
+  d_value_get_integer into a 0, its status set aside, so that a refusal leaves
+the 0.
 */
 re_std::int64_t DValue::as_integer() const
 {
@@ -361,7 +369,8 @@ re_std::int64_t DValue::as_integer() const
 
 /*
 DValue::as_real
-  The real, or 0 for any other kind.
+  d_value_get_real into a 0.0, its status set aside, so that a refusal leaves
+it.
 */
 double DValue::as_real() const
 {
@@ -384,20 +393,20 @@ std::string DValue::as_text() const
     // a text
     if (d_value_tag(&m_value) == D_VALUE_TEXT)
     {
-        const char* const text = d_value_text(&m_value,
-                                              &length);
+        const char* const chars = d_value_text(&m_value,
+                                               &length);
 
-        return std::string(text,
+        return std::string(chars,
                            length);
     }
 
     // bytes
     if (d_value_tag(&m_value) == D_VALUE_BYTES)
     {
-        const uint8_t* const bytes = d_value_bytes(&m_value,
-                                                   &length);
+        const uint8_t* const octets = d_value_bytes(&m_value,
+                                                    &length);
 
-        return std::string((const char*)bytes,
+        return std::string((const char*)octets,
                            length);
     }
 
@@ -471,7 +480,7 @@ std::vector<std::pair<std::string, DValue> > DValue::fields() const
 
 /*
 DValue::get
-  The tagged value itself.
+  The member's address: the value is never copied out.
 */
 const struct dj_value* DValue::get() const
 {
@@ -512,9 +521,9 @@ bool DValue::operator!=(
 
 /*
 DValue::show
-  Each kind as the suites write it: an integer in decimal, a real in 17
-significant digits, text quoted, bytes by their count, and lists and records
-their parts' shows in brackets and braces.
+  A switch over kind(): the numbers through snprintf into a buffer, and a list
+or a record through its parts' own show, a comma before each part after the
+first.
 */
 std::string DValue::show() const
 {
@@ -601,7 +610,7 @@ void DCommands::add(
 
 /*
 DCommands::find
-  The command of a name; none for a name not put, or put with an empty function.
+  std::map's find; an entry whose function is empty counts as none.
 */
 const DCommandFn* DCommands::find(
     const std::string& _name

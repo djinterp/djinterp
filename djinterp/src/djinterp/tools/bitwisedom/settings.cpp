@@ -19,7 +19,7 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
 *                                                            revised: 2026.12.07
 *******************************************************************************/
-#include <djinterp/tools/bitwisedom/settings.hpp>  // corresponding header
+#include "../../../../inc/djinterp/tools/bitwisedom/settings.hpp"  // corresponding header
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -28,17 +28,18 @@
 #include <cctype>        // std::tolower
 #include <charconv>      // std::from_chars, std::to_chars
 #include <cmath>         // std::lround, std::isfinite
+#include <cstddef>       // std::size_t
 #include <cstdio>        // std::snprintf
 #include <cstdlib>       // std::strtod
+#include <string>        // std::string, std::to_string
 #include <system_error>  // std::errc
 #include <utility>       // std::move
+#include <vector>        // std::vector
 // bitwisedom
-#include <djinterp/tools/bitwisedom/bits.hpp>     // format_dec
-#include <djinterp/tools/bitwisedom/codegen.hpp>  // standard_name, is_cpp
-#include <djinterp/tools/bitwisedom/persist.hpp>  // sheet_object,
+#include "../../../../inc/djinterp/tools/bitwisedom/bits.hpp"  // format_dec
+#include "../../../../inc/djinterp/tools/bitwisedom/codegen.hpp"  // standard_name, is_cpp
+#include "../../../../inc/djinterp/tools/bitwisedom/persist.hpp"  // sheet_object, sheet_from_object
 
-
-                                                  // sheet_from_object
 
 namespace bitwisedom
 {
@@ -1368,6 +1369,11 @@ read_whole(
     return true;
 }
 
+// __cpp_lib_to_chars comes from <charconv>, included above: the library's
+// own macro, which the environment layer cannot read, as it reads the
+// library's macros before any library header is included.
+#if defined(__cpp_lib_to_chars)
+
 /**
  * @brief Reads a real in the C locale's form, the whole text of it.
  *
@@ -1375,7 +1381,7 @@ read_whole(
  * @param[out] _value  the value.
  * @return `true` if the whole text is a finite real.
  *
- * Locale-independent where the library has from_chars for doubles.
+ * The library's from_chars, which no locale moves.
  */
 bool
 read_real(
@@ -1391,7 +1397,6 @@ read_real(
         return false;
     }
 
-#if defined(__cpp_lib_to_chars)
     const char* const first = _text.data() +
                               ((_text[0] == '+') ? 1 : 0);
     const char* const end   = _text.data() + _text.size();
@@ -1402,7 +1407,34 @@ read_real(
     return ( (found.ec == std::errc()) &&
              (found.ptr == end)        &&
              (std::isfinite(_value)) );
+}
+
 #else
+
+/**
+ * @brief Reads a real in the C locale's form, the whole text of it.
+ *
+ * @param[in]  _text   the text.
+ * @param[out] _value  the value.
+ * @return `true` if the whole text is a finite real.
+ *
+ * strtod, for a library without from_chars for doubles: it reads in the C
+ * library's current locale, the C locale's unless the program sets another.
+ */
+bool
+read_real(
+    const std::string& _text,
+    double&            _value
+)
+{
+    // nothing, or a sign alone
+    if ( (_text.empty()) ||
+         (_text == "+")  ||
+         (_text == "-") )
+    {
+        return false;
+    }
+
     char*        end   = nullptr;
     const double value = std::strtod(_text.c_str(),
                                      &end);
@@ -1418,14 +1450,19 @@ read_real(
     _value = value;
 
     return true;
-#endif
 }
 
+#endif  // __cpp_lib_to_chars
+
 /**
- * @brief Writes a float's value as the shortest text that reads back as it.
+ * @brief Writes a float's value as text: the shortest that reads back as it,
+ *        where the library has to_chars for floats.
  *
  * @param[in] _value  the value.
  * @return the text.
+ *
+ * A library without to_chars gets %g's six significant digits, which a float
+ * with more does not read back from.
  */
 std::string
 real_text(
@@ -1450,7 +1487,7 @@ real_text(
                         static_cast<double>(held));
 
     return std::string(buffer);
-#endif
+#endif  // __cpp_lib_to_chars
 }
 
 /**
@@ -1800,7 +1837,8 @@ set_setting(
 
 /*
 setting_values
-  The kind's words, and a choice's own, joined as English joins a list.
+  A switch over the kind: fixed words for a flag and a colour, bound_text's
+bounds for a number, and a choice's own words, each joined by place.
 */
 std::string
 setting_values(
@@ -2177,8 +2215,9 @@ set_sheet_file_value(
 
 /*
 compact_json
-  A scalar as write_json writes it, its line's end aside; an array or an
-object, its parts so, joined without blanks.
+  A scalar through write_json, its line's end trimmed; an array or an object
+part by part, recursively, a key through DJsonValue::string so that it is quoted
+as JSON quotes it.
 */
 std::string
 compact_json(

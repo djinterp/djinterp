@@ -21,7 +21,7 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
 *                                                            revised: 2026.12.07
 *******************************************************************************/
-#include <djinterp/tools/bitwisedom/codegen.hpp>  // corresponding header
+#include "../../../../inc/djinterp/tools/bitwisedom/codegen.hpp"  // corresponding header
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -29,9 +29,11 @@
 #include <algorithm>  // std::find, std::max, std::min
 #include <cctype>     // std::isalnum, std::isdigit, std::toupper
 #include <cstddef>    // std::size_t
+#include <string>     // std::string
 #include <utility>    // std::move
+#include <vector>     // std::vector
 // bitwisedom
-#include <djinterp/tools/bitwisedom/expr.hpp>  // parse_expression, print_c
+#include "../../../../inc/djinterp/tools/bitwisedom/expr.hpp"  // parse_expression, print_c
 
 
 namespace bitwisedom
@@ -3092,7 +3094,7 @@ is_cpp(
 
 /*
 has_binary_literals
-  C23, and C++14 on.
+  DStandard puts the C++ levels after C23, so C++14 on is one comparison.
 */
 bool
 has_binary_literals(
@@ -3105,7 +3107,7 @@ has_binary_literals(
 
 /*
 has_long_long
-  Every level but C++98.
+  One comparison: no other DStandard level lacks it.
 */
 bool
 has_long_long(
@@ -3202,8 +3204,9 @@ format_literal(
 
 /*
 derive_guard
-  Letters and digits upper-cased, every other run one underscore, none at the
-end; one that would start with a digit, or be empty, is put after BITWISEDOM_.
+  One pass over the name: a letter or a digit upper-cased, the first character
+of any other run an underscore. The underscores at the end are then dropped, and
+BITWISEDOM_ put before a guard that is empty or starts with a digit.
 */
 std::string
 derive_guard(
@@ -3466,9 +3469,9 @@ one_line(
 
 /*
 generate_simple_defines
-  One #define a symbol the sheet writes, on one line; a function-like macro
-with its parameters. A symbol in error, and one with nothing to define it
-as, is passed over.
+  Each resolved row, in order: a row that is no symbol, has no full name or has
+an error, or whose row is gone or not emitted, is passed over; the rest are
+simple_value, made one line.
 */
 std::string
 generate_simple_defines(

@@ -14,14 +14,19 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
 *                                                            revised: 2026.12.07
 *******************************************************************************/
-#include <djinterp/tools/bitwisedom/expr.hpp>  // corresponding header
+#include "../../../../inc/djinterp/tools/bitwisedom/expr.hpp"  // corresponding header
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <algorithm>  // std::min
-#include <cctype>     // std::isalnum, std::isalpha, std::isdigit, std::isspace
-#include <utility>    // std::move
+#include <algorithm>    // std::min
+#include <cctype>       // std::isalnum, std::isalpha, std::isdigit,
+                        // std::isspace
+#include <cstddef>      // std::size_t
+#include <string>       // std::string
+#include <string_view>  // std::string_view
+#include <utility>      // std::move
+#include <vector>       // std::vector
 
 
 namespace bitwisedom

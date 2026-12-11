@@ -15,7 +15,7 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
 *                                                            revised: 2026.12.07
 *******************************************************************************/
-#include <djinterp/tools/bitwisedom/persist.hpp>  // corresponding header
+#include "../../../../inc/djinterp/tools/bitwisedom/persist.hpp"  // corresponding header
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -28,10 +28,16 @@
 #include <fstream>           // std::ifstream, std::ofstream
 #include <initializer_list>  // std::initializer_list
 #include <iterator>          // std::istreambuf_iterator
+#include <string>            // std::string
+#include <string_view>       // std::string_view
 #include <utility>           // std::move
+#include <vector>            // std::vector
 // bitwisedom
-#include <djinterp/c/string_fn.h>              // d_strerror_r
-#include <djinterp/tools/bitwisedom/json.hpp>  // DJsonValue, parse_json
+#include "../../../../inc/djinterp/tools/bitwisedom/json.hpp"  // DJsonValue,
+                                                               // parse_json
+// djinterp
+#include "../../../../inc/djinterp/c/string_fn.h"  // d_strerror_r
+#include "../../../../inc/djinterp/env/cpp/env_cpp_features.h"  // D_ENV_CPP_FEATURE_*
 
 
 namespace bitwisedom
@@ -1587,12 +1593,12 @@ file_path(
     const std::string& _utf8
 )
 {
-#if defined(__cpp_char8_t)
+#if D_ENV_CPP_FEATURE_LANG_CHAR8_T
     return std::filesystem::path(std::u8string(_utf8.begin(),
                                                _utf8.end()));
 #else
     return std::filesystem::u8path(_utf8);
-#endif
+#endif  // D_ENV_CPP_FEATURE_LANG_CHAR8_T
 }
 
 /**
@@ -1782,9 +1788,8 @@ load_segments(
 
 /*
 sheet_object
-  The sheet as its file's top object: the format and version, then the sheet's
-own settings, its definitions' sources, its rows, its segments, and its look and
-generator.
+  Built member by member with DJsonValue::set, which keeps the order they are
+put in.
 */
 DJsonValue
 sheet_object(
@@ -1922,9 +1927,9 @@ load_sheet(
 
 /*
 sheet_from_object
-  The format and the version are checked first; a version past this build's is
-refused. Then each part the object has, its defaults where it has none, and the
-colours of a file from before themes forgotten, so they follow the theme.
+  readable_sheet checks the format and the version first. Then each part the
+object has, its defaults where it has none, and the colours of a file from
+before themes forgotten, so they follow the theme.
 */
 bool
 sheet_from_object(

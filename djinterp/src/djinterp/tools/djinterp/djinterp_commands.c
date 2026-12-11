@@ -38,7 +38,7 @@
 * path:      /src/djinterp/tools/djinterp/djinterp_commands.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./djinterp_commands.h"  // corresponding header
 // std
@@ -69,6 +69,10 @@
 #include "../../../../inc/djinterp/tools/cli/c/cli_help.h"  // the description
 #include "../../../../inc/djinterp/tools/cli/c/cli_io.h"  // files
 #include "../../../../inc/djinterp/tools/cli/c/cli_settings.h"  // the user's file
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, int64_t,
+                                                       // uint32_t, INT64_MAX,
+                                                       // INT64_MIN
 
 
 //==============================================================================

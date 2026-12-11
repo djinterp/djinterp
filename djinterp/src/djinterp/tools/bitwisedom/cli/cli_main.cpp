@@ -18,9 +18,9 @@
 * path:      /src/djinterp/tools/bitwisedom/cli/cli_main.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.07
 *******************************************************************************/
-#include <djinterp/tools/bitwisedom/cli.hpp>  // corresponding header
+#include "../../../../../inc/djinterp/tools/bitwisedom/cli.hpp"  // corresponding header
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -29,10 +29,10 @@
 #include <string>  // std::string
 #include <vector>  // std::vector
 // bitwisedom
-#include <djinterp/tools/bitwisedom/examples.hpp>  // example_list
-#include <djinterp/tools/bitwisedom/persist.hpp>   // save_sheet
-#include <djinterp/tools/bitwisedom/version.hpp>   // BITWISEDOM_VERSION
-#include "./cli_internal.hpp"                      // the commands
+#include "../../../../../inc/djinterp/tools/bitwisedom/examples.hpp"  // example_list
+#include "../../../../../inc/djinterp/tools/bitwisedom/persist.hpp"  // save_sheet
+#include "../../../../../inc/djinterp/tools/bitwisedom/version.hpp"  // BITWISEDOM_VERSION
+#include "./cli_internal.hpp"  // the commands
 
 
 namespace bitwisedom

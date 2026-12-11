@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/tools/ui/draw.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_UI_DRAW_HPP
@@ -65,6 +65,7 @@
 // std
 #include <algorithm>   // std::sort, std::max, std::min
 #include <cmath>       // std::ceil, std::floor
+#include <cstddef>     // std::size_t
 #include <cstdio>      // std::snprintf
 #include <functional>  // std::function
 #include <limits>      // std::numeric_limits

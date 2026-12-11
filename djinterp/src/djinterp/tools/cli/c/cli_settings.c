@@ -399,19 +399,20 @@ static
 bool
 d_internal_cli_settings_refusing(void)
 {
-#if (D_INTERNAL_CLI_PRIVILEGED_OPTION == 1)
-    // the program said refuse
-    if (d_internal_cli_settings_say == (int)D_CLI_PLUGIN_PRIVILEGED_REFUSE)
+    // the program said refuse, where the build declares the setting
+    if ( (D_INTERNAL_CLI_PRIVILEGED_OPTION == 1) &&
+         (d_internal_cli_settings_say ==
+          (int)D_CLI_PLUGIN_PRIVILEGED_REFUSE) )
     {
         return true;
     }
 
-    // the program said trust
-    if (d_internal_cli_settings_say == (int)D_CLI_PLUGIN_PRIVILEGED_TRUST)
+    // the program said trust, where the build declares the setting
+    if ( (D_INTERNAL_CLI_PRIVILEGED_OPTION == 1) &&
+         (d_internal_cli_settings_say == (int)D_CLI_PLUGIN_PRIVILEGED_TRUST) )
     {
         return false;
     }
-#endif
 
     return (D_INTERNAL_CLI_PRIVILEGED_REFUSE == 1);
 }
@@ -828,12 +829,18 @@ d_cli_settings_foreign(
 // 3.  THE USER'S FILE
 //==============================================================================
 
-/*
-d_cli_settings_file
-  The XDG directory, or the home's .config; APPDATA on Windows.
-*/
-size_t
-d_cli_settings_file(
+#if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
+
+/**
+ * @brief Writes the user's file's name: APPDATA's djinterp\\settings.
+ *
+ * @param[out] _buffer    receives the name.
+ * @param[in]  _capacity  its room, with the NUL.
+ * @return snprintf's count; -1 where APPDATA is unset or unread.
+ */
+static
+int
+d_internal_cli_settings_place(
     char*  _buffer,
     size_t _capacity
 )
@@ -841,7 +848,6 @@ d_cli_settings_file(
     char* base   = NULL;
     int   length = -1;
 
-#if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
     // APPDATA, where it is set
     if ( (d_cli_internal_getenv("APPDATA",
                                 &base) == 0) &&
@@ -853,7 +859,32 @@ d_cli_settings_file(
                           "%s\\djinterp\\settings",
                           base);
     }
+
+    D_INTERNAL_CLI_FREE(base);
+
+    return length;
+}
+
 #else
+
+/**
+ * @brief Writes the user's file's name: XDG_CONFIG_HOME's
+ *        djinterp/settings, or the home's .config/djinterp/settings.
+ *
+ * @param[out] _buffer    receives the name.
+ * @param[in]  _capacity  its room, with the NUL.
+ * @return snprintf's count; -1 where neither variable says.
+ */
+static
+int
+d_internal_cli_settings_place(
+    char*  _buffer,
+    size_t _capacity
+)
+{
+    char* base   = NULL;
+    int   length = -1;
+
     // XDG_CONFIG_HOME, where it is an absolute path
     if ( (d_cli_internal_getenv("XDG_CONFIG_HOME",
                                 &base) == 0) &&
@@ -882,9 +913,26 @@ d_cli_settings_file(
                               base);
         }
     }
-#endif
 
     D_INTERNAL_CLI_FREE(base);
+
+    return length;
+}
+
+#endif  // D_ENV_IS_OS_WINDOWS
+
+/*
+d_cli_settings_file
+  The XDG directory, or the home's .config; APPDATA on Windows.
+*/
+size_t
+d_cli_settings_file(
+    char*  _buffer,
+    size_t _capacity
+)
+{
+    const int length = d_internal_cli_settings_place(_buffer,
+                                                     _capacity);
 
     return (length > 0) ? (size_t)length : 0u;
 }
@@ -1702,9 +1750,11 @@ static
 void
 d_internal_cli_settings_privileged_said(void)
 {
-#if (D_INTERNAL_CLI_PRIVILEGED_OPTION == 1)
-    // the program's say, where it gave one
-    if (d_internal_cli_settings_say != (int)D_CLI_PLUGIN_PRIVILEGED_DEFAULT)
+    // the program's say, where it gave one and the build declares the
+    // setting
+    if ( (D_INTERNAL_CLI_PRIVILEGED_OPTION == 1) &&
+         (d_internal_cli_settings_say !=
+          (int)D_CLI_PLUGIN_PRIVILEGED_DEFAULT) )
     {
         (void)d_option_env_registry_load(d_option_env_registry(),
                                          (d_internal_cli_settings_say ==
@@ -1714,7 +1764,6 @@ d_internal_cli_settings_privileged_said(void)
                                          D_OPTION_ENV_SOURCE_PROGRAM,
                                          NULL);
     }
-#endif
 
     // the caller's sources cannot set cli.privileged_refuse here: it is
     // the program's say, or the build's

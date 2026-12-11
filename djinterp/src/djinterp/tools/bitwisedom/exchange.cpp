@@ -16,7 +16,7 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
 *                                                            revised: 2026.12.07
 *******************************************************************************/
-#include <djinterp/tools/bitwisedom/exchange.hpp>  // corresponding header
+#include "../../../../inc/djinterp/tools/bitwisedom/exchange.hpp"  // corresponding header
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -24,10 +24,14 @@
 #include <algorithm>         // std::min, std::max
 #include <cstddef>           // std::size_t
 #include <initializer_list>  // std::initializer_list
+#include <string>            // std::string
+#include <string_view>       // std::string_view
 #include <utility>           // std::move
+#include <vector>            // std::vector
 // bitwisedom
-#include <djinterp/tools/bitwisedom/json.hpp>     // DJsonValue, parse_json
-#include <djinterp/tools/bitwisedom/persist.hpp>  // sheet_object, read_enum
+#include "../../../../inc/djinterp/tools/bitwisedom/json.hpp"  // DJsonValue,
+                                                               // parse_json
+#include "../../../../inc/djinterp/tools/bitwisedom/persist.hpp"  // sheet_object, read_enum
 
 
 namespace bitwisedom

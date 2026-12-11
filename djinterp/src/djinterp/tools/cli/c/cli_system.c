@@ -26,15 +26,16 @@
 * path:      /src/djinterp/tools/cli/c/cli_system.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./cli_internal.h"  // corresponding header
 // std
-#include <errno.h>   // errno, EILSEQ, EINVAL, ENOENT, ENOMEM, ERANGE
-#include <stdio.h>   // stdin, stdout, stderr, fwrite, fflush
-#include <stdlib.h>  // __argc and __argv on Windows, and the hooks' malloc,
-                     // realloc and free
-#include <string.h>  // memcpy, strcmp, strlen, strchr
+#include <errno.h>    // errno, EILSEQ, EINVAL, ENOENT, ENOMEM, ERANGE
+#include <stdbool.h>  // bool
+#include <stdio.h>    // stdin, stdout, stderr, fwrite, fflush
+#include <stdlib.h>   // __argc and __argv on Windows, and the hooks' malloc,
+                      // realloc and free
+#include <string.h>   // memcpy, strcmp, strlen, strchr
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_copy
@@ -298,25 +299,26 @@ d_cli_internal_is_terminal(
 #endif
 }
 
+#if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
+
+// ENABLE_VIRTUAL_TERMINAL_PROCESSING
+//   constant: the console's mode for escape sequences, for an SDK too old
+// to name it.
+#ifndef ENABLE_VIRTUAL_TERMINAL_PROCESSING
+    #define ENABLE_VIRTUAL_TERMINAL_PROCESSING 0x0004
+#endif  // ENABLE_VIRTUAL_TERMINAL_PROCESSING
+
 /*
 d_cli_internal_take_sequences
-  A POSIX terminal takes ANSI sequences as it is. A Windows console takes
-them once ENABLE_VIRTUAL_TERMINAL_PROCESSING is on, which Windows 10 from
-1511 accepts and an older console refuses - the refusal is the answer.
+  A Windows console takes ANSI sequences once
+ENABLE_VIRTUAL_TERMINAL_PROCESSING is on, which Windows 10 from 1511 accepts
+and an older console refuses - the refusal is the answer.
 */
 bool
 d_cli_internal_take_sequences(
     int _stream
 )
 {
-#if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
-    // ENABLE_VIRTUAL_TERMINAL_PROCESSING
-    //   constant: the console's mode for escape sequences, for an SDK too
-    // old to name it.
-    #ifndef ENABLE_VIRTUAL_TERMINAL_PROCESSING
-        #define ENABLE_VIRTUAL_TERMINAL_PROCESSING 0x0004
-    #endif  // ENABLE_VIRTUAL_TERMINAL_PROCESSING
-
     const HANDLE console = d_cli_internal_console(_stream);
     DWORD        mode    = 0;
 
@@ -333,20 +335,16 @@ d_cli_internal_take_sequences(
              (SetConsoleMode(console,
                              mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING)
                   != 0) );
-#else
-    return d_cli_internal_is_terminal(_stream);
-#endif
 }
 
 /*
 d_cli_internal_terminal_columns
-  The console's window on Windows, TIOCGWINSZ on POSIX; 0 when standard
-output is no terminal, or the system will not say.
+  The console's window; 0 when standard output is no console, or the
+system will not say.
 */
 size_t
 d_cli_internal_terminal_columns(void)
 {
-#if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
     const HANDLE               console = d_cli_internal_console(
                                              (int)D_CLI_STREAM_OUTPUT);
     CONSOLE_SCREEN_BUFFER_INFO info;
@@ -360,8 +358,33 @@ d_cli_internal_terminal_columns(void)
     }
 
     return (size_t)(info.srWindow.Right - info.srWindow.Left + 1);
-#elif ( (D_ENV_CLI_CONSOLE == D_ENV_CLI_CONSOLE_POSIX) &&                     \
-        (defined(TIOCGWINSZ)) )
+}
+
+#else
+
+/*
+d_cli_internal_take_sequences
+  A terminal takes ANSI sequences as it is.
+*/
+bool
+d_cli_internal_take_sequences(
+    int _stream
+)
+{
+    return d_cli_internal_is_terminal(_stream);
+}
+
+#if ( (D_ENV_CLI_CONSOLE == D_ENV_CLI_CONSOLE_POSIX) &&                        \
+      (defined(TIOCGWINSZ)) )
+
+/*
+d_cli_internal_terminal_columns
+  TIOCGWINSZ's; 0 when standard output is no terminal, or the system will
+not say.
+*/
+size_t
+d_cli_internal_terminal_columns(void)
+{
     struct winsize size = {0};
 
     // no terminal, or one that will not say
@@ -374,13 +397,28 @@ d_cli_internal_terminal_columns(void)
     }
 
     return (size_t)size.ws_col;
-#else
-    return 0u;
-#endif
 }
+
+#else
+
+/*
+d_cli_internal_terminal_columns
+  0: the system has no way to say.
+*/
+size_t
+d_cli_internal_terminal_columns(void)
+{
+    return 0u;
+}
+
+#endif  // D_ENV_CLI_CONSOLE_POSIX && TIOCGWINSZ
+
+#endif  // D_ENV_IS_OS_WINDOWS
 
 // 1.2    The standard streams
 //------------------------------------------------------------------------------
+#if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
+
 /*
 d_cli_internal_binary_streams
   Windows' C runtime opens the standard streams in text mode, which writes
@@ -391,7 +429,6 @@ whether it has been done.
 void
 d_cli_internal_binary_streams(void)
 {
-#if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
     static int done = 0;
 
     // the first call only
@@ -407,10 +444,23 @@ d_cli_internal_binary_streams(void)
         (void)_setmode(_fileno(stderr),
                        _O_BINARY);
     }
-#endif
 
     return;
 }
+
+#else
+
+/*
+d_cli_internal_binary_streams
+  Nothing: the standard streams take the bytes as they are.
+*/
+void
+d_cli_internal_binary_streams(void)
+{
+    return;
+}
+
+#endif  // D_ENV_IS_OS_WINDOWS
 
 #if (D_INTERNAL_CLI_CONSOLE_WIDE == 1)
 
@@ -670,6 +720,75 @@ d_cli_internal_write_console(
            : 0u;
 }
 
+/**
+ * @brief Writes UTF-8 bound for a Windows console, where the stream is one:
+ *        what the C runtime buffered first, then the text.
+ *
+ * @param[in]  _stream   a dj_cli_stream.
+ * @param[in]  _file     its FILE.
+ * @param[in]  _data     the bytes.
+ * @param[in]  _size     their count.
+ * @param[out] _written  receives the count written, where it is a console.
+ * @return `true` if the stream is a console, the text then written to it.
+ */
+static
+bool
+d_cli_internal_write_if_console(
+    int         _stream,
+    FILE*       _file,
+    const void* _data,
+    size_t      _size,
+    size_t*     _written
+)
+{
+    const HANDLE console = d_cli_internal_console(_stream);
+
+    // no console: the bytes go to the stream
+    if (console == NULL)
+    {
+        return false;
+    }
+
+    (void)fflush(_file);
+    *_written = d_cli_internal_write_console(console,
+                                             _stream,
+                                             _data,
+                                             _size);
+
+    return true;
+}
+
+#else
+
+/**
+ * @brief Where no console takes UTF-16: none is a console.
+ *
+ * @param[in]  _stream   unused.
+ * @param[in]  _file     unused.
+ * @param[in]  _data     unused.
+ * @param[in]  _size     unused.
+ * @param[out] _written  unused.
+ * @return `false`.
+ */
+static
+bool
+d_cli_internal_write_if_console(
+    int         _stream,
+    FILE*       _file,
+    const void* _data,
+    size_t      _size,
+    size_t*     _written
+)
+{
+    (void)_stream;
+    (void)_file;
+    (void)_data;
+    (void)_size;
+    (void)_written;
+
+    return false;
+}
+
 #endif  // D_INTERNAL_CLI_CONSOLE_WIDE
 
 /*
@@ -699,21 +818,17 @@ d_cli_internal_write_stream(
     FILE* const stream = (_stream == (int)D_CLI_STREAM_ERROR)
                          ? stderr
                          : stdout;
-
-#if (D_INTERNAL_CLI_CONSOLE_WIDE == 1)
-    const HANDLE console = d_cli_internal_console(_stream);
+    size_t      held   = 0u;
 
     // a console: what the C runtime buffered first, then the text
-    if (console != NULL)
+    if (d_cli_internal_write_if_console(_stream,
+                                        stream,
+                                        _data,
+                                        _size,
+                                        &held))
     {
-        (void)fflush(stream);
-
-        return d_cli_internal_write_console(console,
-                                            _stream,
-                                            _data,
-                                            _size);
+        return held;
     }
-#endif
 
     const size_t written = fwrite(_data,
                                   1u,
@@ -732,36 +847,23 @@ d_cli_internal_write_stream(
 
 // 1.3    The environment
 //------------------------------------------------------------------------------
-/*
-d_cli_internal_getenv
-  _wgetenv on Windows, whose environment is UTF-16, converted; dstdlib's
-d_getenv_copy elsewhere, into a block of the kit's, so the caller frees
-either the same way. The name is ASCII, as every variable the kit reads is
-named. A value there and not copied is the want of memory, not a variable
-unset; a name the environment cannot hold is a variable unset, as getenv
-answers it.
-*/
+#if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
+
+/**
+ * @brief Reads a variable with _wgetenv, the environment being UTF-16: the
+ *        name widened, the value narrowed into a block of the kit's.
+ *
+ * @param[in]  _name   the variable's name, in ASCII.
+ * @param[out] _value  receives the value, or NULL when it is unset.
+ * @return 0; or ENOMEM, for the name or the value.
+ */
+static
 int
-d_cli_internal_getenv(
+d_cli_internal_getenv_system(
     const char* _name,
     char**      _value
 )
 {
-    // nowhere to put it, or no name
-    if (!_value)
-    {
-        return EINVAL;
-    }
-
-    *_value = NULL;
-
-    // no name: no value
-    if (!_name)
-    {
-        return 0;
-    }
-
-#if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
     wchar_t* const name = d_cli_internal_widen(_name,
                                                (size_t)-1,
                                                NULL);
@@ -779,7 +881,25 @@ d_cli_internal_getenv(
 
     return ( (value != NULL) &&
              (*_value == NULL) ) ? ENOMEM : 0;
+}
+
 #else
+
+/**
+ * @brief Reads a variable with dstdlib's d_getenv_copy, into a block of the
+ *        kit's.
+ *
+ * @param[in]  _name   the variable's name.
+ * @param[out] _value  receives the value, or NULL when it is unset.
+ * @return 0; or ENOMEM.
+ */
+static
+int
+d_cli_internal_getenv_system(
+    const char* _name,
+    char**      _value
+)
+{
     size_t length = 0u;
     int    result = d_getenv_copy(_name,
                                   NULL,
@@ -816,15 +936,51 @@ d_cli_internal_getenv(
 
     // unset, or a name no variable can have
     return 0;
-#endif
 }
+
+#endif  // D_ENV_IS_OS_WINDOWS
+
+/*
+d_cli_internal_getenv
+  _wgetenv on Windows, whose environment is UTF-16, converted; dstdlib's
+d_getenv_copy elsewhere, into a block of the kit's, so the caller frees
+either the same way. The name is ASCII, as every variable the kit reads is
+named. A value there and not copied is the want of memory, not a variable
+unset; a name the environment cannot hold is a variable unset, as getenv
+answers it.
+*/
+int
+d_cli_internal_getenv(
+    const char* _name,
+    char**      _value
+)
+{
+    // nowhere to put it, or no name
+    if (!_value)
+    {
+        return EINVAL;
+    }
+
+    *_value = NULL;
+
+    // no name: no value
+    if (!_name)
+    {
+        return 0;
+    }
+
+    return d_cli_internal_getenv_system(_name,
+                                        _value);
+}
+
+#if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
 
 /*
 d_cli_internal_main_arguments
-  On Windows, the runtime's own record of what it gave main, `__argc` and
-`__argv`, compared by text: MinGW's startup hands main a copy of `__argv`,
-not `__argv` itself, so an address says nothing. A program built on wmain
-has no `__argv`, and its arguments are its own to convert.
+  The runtime's own record of what it gave main, `__argc` and `__argv`,
+compared by text: MinGW's startup hands main a copy of `__argv`, not
+`__argv` itself, so an address says nothing. A program built on wmain has
+no `__argv`, and its arguments are its own to convert.
 */
 bool
 d_cli_internal_main_arguments(
@@ -832,7 +988,6 @@ d_cli_internal_main_arguments(
     const char* const* _argv
 )
 {
-#if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
     char** const given = __argv;
 
     // none to compare, or not as many
@@ -857,13 +1012,27 @@ d_cli_internal_main_arguments(
     }
 
     return true;
+}
+
 #else
+
+/*
+d_cli_internal_main_arguments
+  Never: main's arguments are converted only on Windows.
+*/
+bool
+d_cli_internal_main_arguments(
+    int                _argc,
+    const char* const* _argv
+)
+{
     (void)_argc;
     (void)_argv;
 
     return false;
-#endif
 }
+
+#endif  // D_ENV_IS_OS_WINDOWS
 
 // 1.4    The program's file
 //------------------------------------------------------------------------------
@@ -1391,31 +1560,31 @@ d_cli_internal_module_open(
                                       _why);
 }
 
+#if (D_ENV_CLI_MODULES == D_ENV_CLI_MODULES_DLOPEN)
+
 /*
 d_cli_internal_module_entry
-  dlsym gives an object pointer and GetProcAddress a FARPROC; either is
-copied into the function pointer it is, which POSIX guarantees can hold it
-and ISO C forbids casting to.
+  dlsym gives an object pointer, copied into the function pointer it is,
+which POSIX guarantees can hold it and ISO C forbids casting to.
 */
 dj_cli_plugin_entry_fn
 d_cli_internal_module_entry(
     void* _module
 )
 {
+    dj_cli_plugin_entry_fn entry = NULL;
+
+    D_STATIC_ASSERT(sizeof(void*) == sizeof(entry),
+                    "a data pointer must hold a function pointer for dlsym");
+
     // no module
     if (!_module)
     {
         return NULL;
     }
 
-    dj_cli_plugin_entry_fn entry = NULL;
-
-#if (D_ENV_CLI_MODULES == D_ENV_CLI_MODULES_DLOPEN)
     void* const symbol = dlsym(_module,
                                D_CLI_PLUGIN_ENTRY_NAME);
-
-    D_STATIC_ASSERT(sizeof(symbol) == sizeof(entry),
-                    "a data pointer must hold a function pointer for dlsym");
 
     // copied, since ISO C has no cast from one to the other
     if (symbol != NULL)
@@ -1424,12 +1593,34 @@ d_cli_internal_module_entry(
                &symbol,
                sizeof(entry));
     }
+
+    return entry;
+}
+
 #elif (D_ENV_CLI_MODULES == D_ENV_CLI_MODULES_WINDOWS)
+
+/*
+d_cli_internal_module_entry
+  GetProcAddress gives a FARPROC, copied into the function pointer it is.
+*/
+dj_cli_plugin_entry_fn
+d_cli_internal_module_entry(
+    void* _module
+)
+{
+    dj_cli_plugin_entry_fn entry = NULL;
+
+    D_STATIC_ASSERT(sizeof(FARPROC) == sizeof(entry),
+                    "FARPROC and the entry point must be one size");
+
+    // no module
+    if (!_module)
+    {
+        return NULL;
+    }
+
     const FARPROC symbol = GetProcAddress((HMODULE)_module,
                                           D_CLI_PLUGIN_ENTRY_NAME);
-
-    D_STATIC_ASSERT(sizeof(symbol) == sizeof(entry),
-                    "FARPROC and the entry point must be one size");
 
     // found
     if (symbol != NULL)
@@ -1438,10 +1629,27 @@ d_cli_internal_module_entry(
                &symbol,
                sizeof(entry));
     }
-#endif
 
     return entry;
 }
+
+#else
+
+/*
+d_cli_internal_module_entry
+  None: there are no modules.
+*/
+dj_cli_plugin_entry_fn
+d_cli_internal_module_entry(
+    void* _module
+)
+{
+    (void)_module;
+
+    return NULL;
+}
+
+#endif  // D_ENV_CLI_MODULES
 
 /*
 d_cli_internal_module_close
@@ -1542,40 +1750,93 @@ d_cli_internal_privileged_pretend(
 
     return;
 }
-#endif  // D_TESTING
-#endif  // defined(D_TESTING)
 
-/*
-d_cli_internal_privileged
-  AT_SECURE where the C library gives it, which counts capabilities too;
-issetugid on the BSDs and Apple's; else the real IDs against the effective
-ones; never on Windows, where no caller's elevation is inherited.
-*/
-bool
-d_cli_internal_privileged(void)
+/**
+ * @brief The test's pretence, where it set one.
+ *
+ * @return 0 or 1; -1 for the system's answer.
+ */
+static
+int
+d_internal_cli_system_pretence(void)
 {
-#if defined(D_TESTING)
-#if (D_TESTING == 1)
-    // a test's pretence, where it set one
-    if (d_internal_cli_system_pretend >= 0)
-    {
-        return (d_internal_cli_system_pretend == 1);
-    }
+    return d_internal_cli_system_pretend;
+}
+
+#else
+
+/**
+ * @brief Where no test can pretend: the system's answer.
+ *
+ * @return -1.
+ */
+static
+int
+d_internal_cli_system_pretence(void)
+{
+    return -1;
+}
+
 #endif  // D_TESTING
+
+#else
+
+/**
+ * @brief Where no test can pretend: the system's answer.
+ *
+ * @return -1.
+ */
+static
+int
+d_internal_cli_system_pretence(void)
+{
+    return -1;
+}
+
 #endif  // defined(D_TESTING)
 
+/**
+ * @brief Asks the system whether the run has privileges its caller lacks.
+ *
+ * @return `true` if it has.
+ *
+ * AT_SECURE where the C library gives it, which counts capabilities too;
+ * issetugid on the BSDs and Apple's; else the real IDs against the
+ * effective ones; never on Windows, where no caller's elevation is
+ * inherited.
+ */
+static
+bool
+d_internal_cli_system_privileged(void)
+{
 #if ( (D_ENV_CLI_PRIVILEGE == D_ENV_CLI_PRIVILEGE_AUXVAL) &&                  \
       (D_INTERNAL_CLI_SYSTEM_AUXVAL == 1) )
-
     return (getauxval(AT_SECURE) != 0ul);
 #elif (D_ENV_CLI_PRIVILEGE == D_ENV_CLI_PRIVILEGE_ISSETUGID)
     return (issetugid() != 0);
 #elif ( (D_ENV_CLI_PRIVILEGE == D_ENV_CLI_PRIVILEGE_IDS) ||                   \
         (D_ENV_CLI_PRIVILEGE == D_ENV_CLI_PRIVILEGE_AUXVAL) )
-
     return ( (getuid() != geteuid()) ||
              (getgid() != getegid()) );
 #else
     return false;
 #endif
+}
+
+/*
+d_cli_internal_privileged
+  A test's pretence, where it set one; else the system's answer.
+*/
+bool
+d_cli_internal_privileged(void)
+{
+    const int pretence = d_internal_cli_system_pretence();
+
+    // a test's pretence, where it set one
+    if (pretence >= 0)
+    {
+        return (pretence == 1);
+    }
+
+    return d_internal_cli_system_privileged();
 }

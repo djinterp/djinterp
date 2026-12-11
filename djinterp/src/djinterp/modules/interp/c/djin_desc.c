@@ -10,12 +10,17 @@
 * path:      /src/djinterp/modules/interp/c/djin_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.11.19
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/modules/interp/c/djin_desc.h"  // corresponding header
+// std
+#include <stddef.h>  // size_t, NULL
 // djinterp
 #include "../../../../../inc/djinterp/c/option/option_env_desc.h"  // d_option_env_describe
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t,
+                                                          // RE_STD_HAS_INT64
 
 #if RE_STD_HAS_INT64
 

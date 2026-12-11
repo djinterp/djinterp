@@ -32,21 +32,21 @@
 * path:      /inc/djinterp/tools/bitwisedom/persist.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.10.11
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_BITWISEDOM_PERSIST_HPP
 #define DJINTERP_TOOLS_BITWISEDOM_PERSIST_HPP 1
 
 // FLOOR: below C++17 this file is empty, rather than an error.
-#include "djinterp/env/env.h"  // D_ENV_LANG_*
+#include "../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
 #include <string>       // std::string
 #include <string_view>  // std::string_view
 // djinterp
-#include "djinterp/cpp/djinterp.hpp"  // framework root
+#include "../../cpp/djinterp.hpp"  // framework root
 // bitwisedom
 #include "./json.hpp"   // DJsonValue
 #include "./sheet.hpp"  // DSheet
@@ -65,7 +65,7 @@ const int         SHEET_VERSION = 1;
  * @brief Writes a sheet as a sheet file's text.
  *
  * @param[in] _sheet  the sheet.
- * @return the text: sheet_object, written by write_json.
+ * @return the text.
  */
 D_NODISCARD
 std::string
@@ -106,10 +106,6 @@ sheet_object(
 
 /**
  * @brief Reads a sheet from the JSON object a sheet file holds.
- *
- * @note The format and the version are checked first; then each part the object
- *       has, its defaults where it has none, and the colours of a file from
- *       before themes forgotten, so that they follow the theme.
  *
  * @param[in]  _object  the object.
  * @param[out] _sheet   receives the sheet.

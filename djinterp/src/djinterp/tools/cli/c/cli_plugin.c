@@ -21,7 +21,7 @@
 * path:      /src/djinterp/tools/cli/c/cli_plugin.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../inc/djinterp/tools/cli/c/cli_plugin.h"  // corresponding header
 // std
@@ -74,9 +74,11 @@ d_cli_executable_path(
 // 2.  FINDING
 //==============================================================================
 
+#if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
+
 /**
- * @brief Where the directory part of a path ends: its last `/` - or, on
- *        Windows, its last `\\`, whichever is later.
+ * @brief Where the directory part of a path ends: its last `/` or its last
+ *        `\\`, whichever is later.
  *
  * @param[in] _path  the path.
  * @return the separator, or NULL when the path has none.
@@ -87,21 +89,78 @@ d_cli_internal_directory_end(
     const char* _path
 )
 {
-    const char* slash = strrchr(_path,
-                                '/');
-#if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
-    const char* const back = strrchr(_path,
-                                     '\\');
+    const char* const slash = strrchr(_path,
+                                      '/');
+    const char* const back  = strrchr(_path,
+                                      '\\');
 
-    slash = ( (back != NULL) &&
-              ( (slash == NULL) ||
-                (back > slash) ) )
-            ? back
-            : slash;
-#endif
-
-    return slash;
+    return ( (back != NULL) &&
+             ( (slash == NULL) ||
+               (back > slash) ) )
+           ? back
+           : slash;
 }
+
+/**
+ * @brief How much of a program's file name the tag is taken from: all of
+ *        it, less `.exe` in any case.
+ *
+ * @param[in] _file  the file's name, without its directory.
+ * @return the length.
+ */
+static
+size_t
+d_cli_internal_stem_length(
+    const char* _file
+)
+{
+    const size_t length = strlen(_file);
+
+    // `.exe`, in any case, is not part of the tag
+    return ( (length > 4u)                          &&
+             (_file[length - 4u] == '.')            &&
+             ( (_file[length - 3u] | 0x20) == 'e' ) &&
+             ( (_file[length - 2u] | 0x20) == 'x' ) &&
+             ( (_file[length - 1u] | 0x20) == 'e' ) )
+           ? (length - 4u)
+           : length;
+}
+
+#else
+
+/**
+ * @brief Where the directory part of a path ends: its last `/`.
+ *
+ * @param[in] _path  the path.
+ * @return the separator, or NULL when the path has none.
+ */
+static
+const char*
+d_cli_internal_directory_end(
+    const char* _path
+)
+{
+    return strrchr(_path,
+                   '/');
+}
+
+/**
+ * @brief How much of a program's file name the tag is taken from: all of
+ *        it.
+ *
+ * @param[in] _file  the file's name, without its directory.
+ * @return the length.
+ */
+static
+size_t
+d_cli_internal_stem_length(
+    const char* _file
+)
+{
+    return strlen(_file);
+}
+
+#endif  // D_ENV_IS_OS_WINDOWS
 
 /**
  * @brief How much of a path names its directory: up to its last separator,
@@ -348,19 +407,7 @@ d_cli_internal_module_names(
                                ? (slash + 1)
                                : _executable;
     const size_t      own    = strlen(_program);
-    size_t            length = strlen(file);
-
-#if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
-    // `.exe`, in any case, is not part of the tag
-    if ( (length > 4u)                         &&
-         (file[length - 4u] == '.')            &&
-         ( (file[length - 3u] | 0x20) == 'e' ) &&
-         ( (file[length - 2u] | 0x20) == 'x' ) &&
-         ( (file[length - 1u] | 0x20) == 'e' ) )
-    {
-        length -= 4u;
-    }
-#endif
+    const size_t      length = d_cli_internal_stem_length(file);
 
     // the program's name, a `-`, and something after it
     if ( (length > own + 1u) &&
@@ -1894,6 +1941,56 @@ d_cli_program_set_plugin_privileged(
     return d_cli_settings_privileged(_privileged);
 }
 
+#if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
+
+/**
+ * @brief Where the host read the response files: the module's help says so,
+ *        and its parser reads none again.
+ *
+ * @param[in,out] _parser  the module's parser.
+ * @param[in]     _styles  the host's flags.
+ */
+static
+void
+d_cli_internal_host_responses(
+    struct dj_arg_parser* _parser,
+    uint32_t              _styles
+)
+{
+    // the host read them
+    if ((_styles & D_CLI_PROGRAM_RESPONSE_FILES) != 0u)
+    {
+        d_arg_parser_set_response_files(_parser,
+                                        false,
+                                        (int)D_ARG_QUOTING_NATIVE_RESPONSE);
+    }
+
+    return;
+}
+
+#else
+
+/**
+ * @brief Where the parser reads no response files: nothing to say.
+ *
+ * @param[in,out] _parser  unused.
+ * @param[in]     _styles  unused.
+ */
+static
+void
+d_cli_internal_host_responses(
+    struct dj_arg_parser* _parser,
+    uint32_t              _styles
+)
+{
+    (void)_parser;
+    (void)_styles;
+
+    return;
+}
+
+#endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
+
 /*
 d_cli_program_init_plugin
   d_cli_program_init under the host's name and version, with the host's
@@ -1929,17 +2026,12 @@ d_cli_program_init_plugin(
                                                _host->version,
                                                _flags | styles);
 
-#if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
-    // the host read the response files: the module's help says so, and its
-    // parser reads none again
-    if ( (status == D_ARG_OK) &&
-         ((styles & D_CLI_PROGRAM_RESPONSE_FILES) != 0u) )
+    // where the host read the response files, the module reads none again
+    if (status == D_ARG_OK)
     {
-        d_arg_parser_set_response_files(_parser,
-                                        false,
-                                        (int)D_ARG_QUOTING_NATIVE_RESPONSE);
+        d_cli_internal_host_responses(_parser,
+                                      styles);
     }
-#endif
 
     // the host's say on how much is said, and in what colour
     if (status == D_ARG_OK)

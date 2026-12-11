@@ -12,7 +12,7 @@
 * path:      /src/djinterp/tools/cli/c/cli_help.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.11.22
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../inc/djinterp/tools/cli/c/cli_help.h"  // corresponding header
 // std
@@ -639,7 +639,7 @@ d_cli_json_real(
 
 /*
 d_cli_json_bool
-  A truth value, as `true` or `false`.
+  d_internal_cli_json_value's check, then the literal and its length.
 */
 void
 d_cli_json_bool(
@@ -660,7 +660,7 @@ d_cli_json_bool(
 
 /*
 d_cli_json_null
-  `null`.
+  d_internal_cli_json_value's check, then the literal.
 */
 void
 d_cli_json_null(
@@ -1781,6 +1781,84 @@ d_internal_cli_help_setting(
     return;
 }
 
+/**
+ * @brief Writes each setting the program reads: the root's first, then each
+ *        djin's, in the order the registry lists them.
+ *
+ * @param[in,out] _json  the writer, inside `settings`'s array.
+ * @param[in]     _own   the program's own prefix; empty for none.
+ */
+static
+void
+d_internal_cli_help_each_setting(
+    struct dj_cli_json* _json,
+    const char*         _own
+)
+{
+    struct dj_option_env_registry* const registry =
+        d_option_env_registry();
+    const struct dj_option_env* const    root     =
+        d_option_env_registry_frame(registry);
+    const uint32_t                       count    =
+        d_option_env_registry_count(registry);
+
+    // each of the root's settings
+    for (uint32_t k = 0u;
+         ( (root != NULL) &&
+           (k < root->var_count) );
+         ++k)
+    {
+        d_internal_cli_help_setting(_json,
+                                    root->vars[k],
+                                    NULL,
+                                    _own);
+    }
+
+    // then each djin's frame
+    for (uint32_t i = 0u; i < count; ++i)
+    {
+        const struct dj_option_env* const frame =
+            d_option_env_registry_at(registry,
+                                     i);
+
+        // each of its settings
+        for (uint32_t k = 0u;
+             ( (frame != NULL)       &&
+               (frame->name != NULL) &&
+               (k < frame->var_count) );
+             ++k)
+        {
+            d_internal_cli_help_setting(_json,
+                                        frame->vars[k],
+                                        frame->name,
+                                        _own);
+        }
+    }
+
+    return;
+}
+
+#else
+
+/**
+ * @brief Writes no setting: there is no option core.
+ *
+ * @param[in,out] _json  unused.
+ * @param[in]     _own   unused.
+ */
+static
+void
+d_internal_cli_help_each_setting(
+    struct dj_cli_json* _json,
+    const char*         _own
+)
+{
+    (void)_json;
+    (void)_own;
+
+    return;
+}
+
 #endif  // RE_STD_HAS_INT64
 
 /**
@@ -1802,53 +1880,8 @@ d_internal_cli_help_settings(
     d_cli_json_member(_json,
                       "settings");
     d_cli_json_array(_json);
-
-#if RE_STD_HAS_INT64
-    {
-        struct dj_option_env_registry* const registry =
-            d_option_env_registry();
-        const struct dj_option_env* const    root     =
-            d_option_env_registry_frame(registry);
-        const uint32_t                       count    =
-            d_option_env_registry_count(registry);
-
-        // each of the root's settings
-        for (uint32_t k = 0u;
-             ( (root != NULL) &&
-               (k < root->var_count) );
-             ++k)
-        {
-            d_internal_cli_help_setting(_json,
-                                        root->vars[k],
-                                        NULL,
-                                        _own);
-        }
-
-        // then each djin's frame
-        for (uint32_t i = 0u; i < count; ++i)
-        {
-            const struct dj_option_env* const frame =
-                d_option_env_registry_at(registry,
-                                         i);
-
-            // each of its settings
-            for (uint32_t k = 0u;
-                 ( (frame != NULL)       &&
-                   (frame->name != NULL) &&
-                   (k < frame->var_count) );
-                 ++k)
-            {
-                d_internal_cli_help_setting(_json,
-                                            frame->vars[k],
-                                            frame->name,
-                                            _own);
-            }
-        }
-    }
-#else
-    (void)_own;
-#endif
-
+    d_internal_cli_help_each_setting(_json,
+                                     _own);
     d_cli_json_end(_json);
 
     return;

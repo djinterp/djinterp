@@ -17,19 +17,21 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
 *                                                            revised: 2026.12.07
 *******************************************************************************/
-#include <djinterp/tools/bitwisedom/bits.hpp>  // corresponding header
+#include "../../../../inc/djinterp/tools/bitwisedom/bits.hpp"  // corresponding header
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <algorithm>  // std::max, std::min
-#include <cctype>     // std::isspace, std::tolower
-#include <cstddef>    // std::size_t
-#include <string>     // std::string
+#include <algorithm>    // std::max, std::min
+#include <cctype>       // std::isspace, std::tolower
+#include <cstddef>      // std::size_t
+#include <string>       // std::string
+#include <string_view>  // std::string_view
+#include <vector>       // std::vector
 // re_std
-#include "re_std/cpp/bit/countl_zero.hpp"  // re_std::countl_zero
-#include "re_std/cpp/bit/countr_zero.hpp"  // re_std::countr_zero
-#include "re_std/cpp/bit/popcount.hpp"     // re_std::popcount
+#include "../../../../inc/re_std/cpp/bit/countl_zero.hpp"  // re_std::countl_zero
+#include "../../../../inc/re_std/cpp/bit/countr_zero.hpp"  // re_std::countr_zero
+#include "../../../../inc/re_std/cpp/bit/popcount.hpp"  // re_std::popcount
 
 
 namespace bitwisedom
@@ -213,8 +215,8 @@ width_mask(
 
 /*
 range_mask
-  width_mask, moved up; a range that starts below 0 or past the top, or has no
-width, holds nothing.
+  width_mask shifted up to the low bit. The ranges that hold nothing return
+before the shift, which past the top would be undefined.
 */
 DU64
 range_mask(
@@ -403,9 +405,8 @@ reverse_bits(
 
 /*
 reverse_bytes
-  A width that is not a whole number of bytes is treated as the bytes that
-cover it, with the top byte's missing bits as zeros; the result is cut back
-to the width, so the bits that were padding fall away.
+  The value masked to the width; each byte of the bytes that cover it moved to
+its mirror place; and the result masked again.
 */
 DU64
 reverse_bytes(
@@ -568,7 +569,7 @@ bool DWide::test(
 /*
 DWide::set
   Words are added only to set a bit, and the top ones dropped once clear, so a
-value stays as short as it can. A bit past the widest sheet is not set.
+value stays as short as it can.
 */
 void DWide::set(
     int  _index,
@@ -622,7 +623,7 @@ DU64 DWide::word(
 
 /*
 DWide::low
-  The first word.
+  word(0), which reads 0 for a value with no words.
 */
 DU64 DWide::low() const
 {
@@ -1422,8 +1423,9 @@ multiply(
 
 /*
 widen_signed
-  A non-negative value as it is; a negative one, its 64-bit pattern under every
-bit of the width set, as the sign extends.
+  Not negative: the value, trimmed to the width. Negative: a run of the width's
+bits, its low word then the value's own pattern, whose top bits are set, and
+trimmed.
 */
 DWide
 widen_signed(
@@ -1799,9 +1801,8 @@ format_signed(
 
 /*
 group_digits
-  Groups counted from the least significant end, so a short group is the
-first. The caller passes digits only, without a base prefix, so these spaces
-never enter a C literal or a number a file keeps.
+  A space before each digit but the first whose count from the end is a multiple
+of the group; the room for the spaces reserved first.
 */
 std::string
 group_digits(

@@ -9,10 +9,10 @@
 * path:      /src/djinterp/tools/bitwisedom/tools/bitwisedom_main.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.10.22
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 // bitwisedom
-#include <djinterp/tools/bitwisedom/cli.hpp>  // run_cli
+#include "../../../../../inc/djinterp/tools/bitwisedom/cli.hpp"  // run_cli
 
 
 /**

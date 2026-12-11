@@ -33,14 +33,16 @@
 #include <utility>    // std::move
 #include <vector>     // std::vector
 // bitwisedom
-#include <djinterp/tools/bitwisedom/bits.hpp>      // format_hex, runs_text
-#include <djinterp/tools/bitwisedom/codegen.hpp>   // generate
-#include <djinterp/tools/bitwisedom/examples.hpp>  // example_list
-#include <djinterp/tools/bitwisedom/exchange.hpp>  // write_bitfield
-#include <djinterp/tools/bitwisedom/expr.hpp>      // parse_expression
-#include <djinterp/tools/bitwisedom/json.hpp>      // DJsonValue, write_json
-#include <djinterp/tools/bitwisedom/resolve.hpp>   // resolve, wide_constant
-#include <djinterp/tools/bitwisedom/selftest.hpp>  // self_test
+#include "../../../../../inc/djinterp/tools/bitwisedom/bits.hpp"  // format_hex,
+                                                                  // runs_text
+#include "../../../../../inc/djinterp/tools/bitwisedom/codegen.hpp"  // generate
+#include "../../../../../inc/djinterp/tools/bitwisedom/examples.hpp"  // example_list
+#include "../../../../../inc/djinterp/tools/bitwisedom/exchange.hpp"  // write_bitfield
+#include "../../../../../inc/djinterp/tools/bitwisedom/expr.hpp"  // parse_expression
+#include "../../../../../inc/djinterp/tools/bitwisedom/json.hpp"  // DJsonValue,
+                                                                  // write_json
+#include "../../../../../inc/djinterp/tools/bitwisedom/resolve.hpp"  // resolve, wide_constant
+#include "../../../../../inc/djinterp/tools/bitwisedom/selftest.hpp"  // self_test
 
 
 namespace bitwisedom

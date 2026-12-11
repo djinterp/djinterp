@@ -14,21 +14,27 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.09
 *                                                            revised: 2026.12.07
 *******************************************************************************/
-#include <djinterp/tools/bitwisedom/clex.hpp>  // corresponding header
+#include "../../../../inc/djinterp/tools/bitwisedom/clex.hpp"  // corresponding header
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cctype>  // std::isdigit, std::isxdigit
-#include <vector>  // std::vector
+#include <cctype>       // std::isdigit, std::isxdigit
+#include <cstddef>      // std::size_t
+#include <string>       // std::string, std::to_string
+#include <string_view>  // std::string_view
+#include <utility>      // std::move
+#include <vector>       // std::vector
 // djinterp - C headers, without guards of their own
 extern "C"
 {
-#include "djinterp/modules/parse/c/lang/c/lex_c.h"      // d_lex_c_create
-#include "djinterp/modules/parse/c/lang/cpp/lex_cpp.h"  // d_lex_cpp_create
-#include "djinterp/modules/parse/c/lex/lex_literal.h"   // d_lex_literal_decode
-
+#include "../../../../inc/djinterp/modules/parse/c/lang/c/lex_c.h"  // d_lex_c_create
+#include "../../../../inc/djinterp/modules/parse/c/lang/cpp/lex_cpp.h"  // d_lex_cpp_create
+#include "../../../../inc/djinterp/modules/parse/c/lex/lex_literal.h"  // d_lex_literal_decode
 }
+
+// re_std
+#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
 
 namespace bitwisedom
 {

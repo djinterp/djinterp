@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/tools/bitwisedom/cenv.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.09
-*                                                            revised: 2026.10.10
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -92,20 +92,19 @@ TABLE OF CONTENTS
 #define DJINTERP_TOOLS_BITWISEDOM_CENV_HPP 1
 
 // FLOOR: below C++17 this file is empty, rather than an error.
-#include "djinterp/env/env.h"  // D_ENV_LANG_*
+#include "../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
 #include <cstddef>      // std::size_t
 #include <functional>   // std::function
 #include <map>          // std::map
-#include <memory>       // std::shared_ptr
 #include <string>       // std::string
 #include <string_view>  // std::string_view
 #include <utility>      // std::pair
 #include <vector>       // std::vector
 // djinterp
-#include "djinterp/cpp/djinterp.hpp"  // framework root
+#include "../../cpp/djinterp.hpp"  // framework root
 // bitwisedom
 #include "./bits.hpp"   // DU64, DI64
 #include "./clex.hpp"   // DCToken

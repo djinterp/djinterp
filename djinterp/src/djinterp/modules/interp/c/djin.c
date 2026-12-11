@@ -12,14 +12,19 @@
 * path:      /src/djinterp/modules/interp/c/djin.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/interp/c/djin.h"  // corresponding header
 // std
-#include <stdio.h>   // snprintf
-#include <string.h>  // memcmp, memcpy, strchr, strcmp, strlen
+#include <stdbool.h>  // bool
+#include <stdio.h>    // snprintf
+#include <string.h>   // memcmp, memcpy, strchr, strcmp, strlen
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, int64_t,
+                                                          // uint32_t,
+                                                          // RE_STD_HAS_INT64
 
 #if RE_STD_HAS_INT64
 
@@ -223,7 +228,8 @@ d_internal_djin_is_reserved(
 
 /*
 d_djin_set_init
-  An empty set over the caller's room.
+  The set's fields from the arguments, its count at 0; nothing is allocated or
+copied.
 */
 int32_t
 d_djin_set_init(

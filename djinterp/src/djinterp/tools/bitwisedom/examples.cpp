@@ -33,16 +33,18 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
 *                                                            revised: 2026.12.07
 *******************************************************************************/
-#include <djinterp/tools/bitwisedom/examples.hpp>  // corresponding header
+#include "../../../../inc/djinterp/tools/bitwisedom/examples.hpp"  // corresponding header
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
 #include <cstddef>      // std::size_t
+#include <string>       // std::string, std::to_string
 #include <string_view>  // std::string_view
 #include <utility>      // std::move
+#include <vector>       // std::vector
 // bitwisedom
-#include <djinterp/tools/bitwisedom/exchange.hpp>  // read_json_sheet
+#include "../../../../inc/djinterp/tools/bitwisedom/exchange.hpp"  // read_json_sheet
 
 
 namespace bitwisedom

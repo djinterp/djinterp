@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/tools/ui/colormap.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.20
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_UI_COLORMAP_HPP
@@ -50,7 +50,6 @@
 
 // std
 #include <cstddef>  // std::size_t
-#include <utility>  // std::move
 #include <vector>   // std::vector
 // djinterp [ui]
 #include "./types.hpp"  // DScalar, DRgb, DRgba, lerp, channel_t

@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/tools/bitwisedom/cli.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -79,13 +79,13 @@ TABLE OF CONTENTS
 #define DJINTERP_TOOLS_BITWISEDOM_CLI_HPP 1
 
 // FLOOR: below C++17 this file is empty, rather than an error.
-#include "djinterp/env/env.h"  // D_ENV_LANG_*
+#include "../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
 #include <string>  // std::string
 // djinterp
-#include "djinterp/cpp/djinterp.hpp"  // framework root
+#include "../../cpp/djinterp.hpp"  // framework root
 
 
 namespace djinterp

@@ -23,7 +23,7 @@
 * path:      /src/djinterp/tools/bitwisedom/cli/cli_internal.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.10.25
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -85,19 +85,20 @@ TABLE OF CONTENTS
 #define BITWISEDOM_CLI_CLI_INTERNAL_HPP 1
 
 // FLOOR: below C++17 this file is empty, rather than an error.
-#include "djinterp/env/env.h"  // D_ENV_LANG_*
+#include "../../../../../inc/djinterp/env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
 #include <string>  // std::string
 #include <vector>  // std::vector
 // djinterp
-#include "djinterp/cpp/djinterp.hpp"   // framework root
-#include "djinterp/tools/cli/cli.hpp"  // the command-line kit
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
+#include "../../../../../inc/djinterp/tools/cli/cli.hpp"  // the command-line kit
 // bitwisedom
-#include "djinterp/tools/bitwisedom/exchange.hpp"  // DJsonShape
-#include "djinterp/tools/bitwisedom/resolve.hpp"   // DResolution
-#include "djinterp/tools/bitwisedom/sheet.hpp"     // DSheet, DWide
+#include "../../../../../inc/djinterp/tools/bitwisedom/exchange.hpp"  // DJsonShape
+#include "../../../../../inc/djinterp/tools/bitwisedom/resolve.hpp"  // DResolution
+#include "../../../../../inc/djinterp/tools/bitwisedom/sheet.hpp"  // DSheet,
+                                                                   // DWide
 
 
 namespace bitwisedom

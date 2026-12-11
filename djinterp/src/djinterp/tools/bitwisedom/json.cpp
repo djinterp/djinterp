@@ -15,14 +15,19 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
 *                                                            revised: 2026.12.07
 *******************************************************************************/
-#include <djinterp/tools/bitwisedom/json.hpp>  // corresponding header
+#include "../../../../inc/djinterp/tools/bitwisedom/json.hpp"  // corresponding header
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstdio>   // std::snprintf
-#include <cstdlib>  // std::strtod
-#include <utility>  // std::move
+#include <cstddef>      // std::size_t
+#include <cstdio>       // std::snprintf
+#include <cstdlib>      // std::strtod
+#include <string>       // std::string
+#include <string_view>  // std::string_view
+#include <utility>      // std::move
+// re_std
+#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
 
 
 namespace bitwisedom
@@ -839,7 +844,7 @@ write_value(
 
 /*
 DJsonValue::boolean
-  A boolean value.
+  A value of nothing, its type and flag then set.
 */
 DJsonValue DJsonValue::boolean(
     bool _flag
@@ -854,7 +859,7 @@ DJsonValue DJsonValue::boolean(
 
 /*
 DJsonValue::number
-  A number, written in decimal.
+  format_signed's digits, kept as the text the number is written as.
 */
 DJsonValue DJsonValue::number(
     DI64 _number
@@ -869,7 +874,7 @@ DJsonValue DJsonValue::number(
 
 /*
 DJsonValue::real
-  A number, written in six significant digits.
+  snprintf's %.6g, kept as the text the number is written as.
 */
 DJsonValue DJsonValue::real(
     double _number
@@ -892,7 +897,7 @@ DJsonValue DJsonValue::real(
 
 /*
 DJsonValue::string
-  A string value.
+  A value of nothing, its type and text then set.
 */
 DJsonValue DJsonValue::string(
     const std::string& _text
@@ -907,7 +912,7 @@ DJsonValue DJsonValue::string(
 
 /*
 DJsonValue::array
-  An empty array.
+  A value of nothing, its type then set: it has no items.
 */
 DJsonValue DJsonValue::array()
 {
@@ -919,7 +924,7 @@ DJsonValue DJsonValue::array()
 
 /*
 DJsonValue::object
-  An empty object.
+  A value of nothing, its type then set: it has no members.
 */
 DJsonValue DJsonValue::object()
 {
@@ -958,8 +963,8 @@ const DJsonValue* DJsonValue::find(
 
 /*
 DJsonValue::set
-  A member put again keeps its place and takes the later value; a new one goes
-last.
+  The value is made an object first; then a linear search of the members by key,
+a hit overwritten in place and a miss appended.
 */
 void DJsonValue::set(
     const std::string& _key,

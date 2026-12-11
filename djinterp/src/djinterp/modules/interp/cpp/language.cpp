@@ -20,13 +20,17 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
+#include <cstddef>  // std::size_t
 #include <cstring>  // std::memset, std::strlen
+#include <memory>   // std::make_shared
 #include <string>   // std::string
 #include <utility>  // std::move, std::pair
 #include <vector>   // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/modules/parse/c/diagnostic.h"  // the sink
 #include "../../../../../inc/djinterp/modules/parse/c/expr/expr.h"   // core v2
+// re_std
+#include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
 
 
 NS_DJINTERP
@@ -78,8 +82,7 @@ struct DScript::DHeld
 
 /*
 DScript::DScript
-  A script read from nothing holds an empty term of its own, shared by its
-copies.
+  One DHeld, by make_shared: a copy of the script copies the pointer.
 */
 DScript::DScript()
     : m_held(std::make_shared<DHeld>())
@@ -106,7 +109,7 @@ const std::vector<DDiagnostic>& DScript::errors() const
 
 /*
 DScript::tokens
-  The held tokens.
+  m_held's, by reference.
 */
 const std::vector<DToken>& DScript::tokens() const
 {
@@ -115,7 +118,7 @@ const std::vector<DToken>& DScript::tokens() const
 
 /*
 DScript::text
-  The held text.
+  m_held's, by reference.
 */
 const std::string& DScript::text() const
 {
@@ -142,7 +145,9 @@ re_std::uint32_t DScript::root() const
 
 /*
 DScript::word
-  A leaf's token's text; an empty word for a node that is no leaf of the term.
+  The node from d_parse_expr_term_node; a leaf's word is the token its first
+index names, checked against the tokens held. Anything else answers a static
+empty string, so the reference outlives the call.
 */
 const std::string& DScript::word(
     re_std::uint32_t _node

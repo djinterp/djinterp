@@ -33,10 +33,11 @@
 #include <utility>  // std::move
 #include <vector>   // std::vector
 // bitwisedom
-#include <djinterp/tools/bitwisedom/bits.hpp>     // runs_text, default_bias
-#include <djinterp/tools/bitwisedom/cimport.hpp>  // import_code, merge_rows
-#include <djinterp/tools/bitwisedom/edit.hpp>     // try_insert, try_change
-#include <djinterp/tools/bitwisedom/persist.hpp>  // read_enum, enum_word
+#include "../../../../../inc/djinterp/tools/bitwisedom/bits.hpp"  // runs_text, default_bias
+#include "../../../../../inc/djinterp/tools/bitwisedom/cimport.hpp"  // import_code, merge_rows
+#include "../../../../../inc/djinterp/tools/bitwisedom/edit.hpp"  // try_insert,
+                                                                  // try_change
+#include "../../../../../inc/djinterp/tools/bitwisedom/persist.hpp"  // read_enum, enum_word
 
 
 namespace bitwisedom

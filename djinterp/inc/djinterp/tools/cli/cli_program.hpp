@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/tools/cli/cli_program.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -95,7 +95,6 @@ TABLE OF CONTENTS
 #define DJINTERP_TOOLS_CLI_PROGRAM_HPP 1
 
 // std
-#include <cstddef>    // std::size_t
 #include <exception>  // std::exception
 #include <ostream>    // std::ostream
 #include <string>     // std::string

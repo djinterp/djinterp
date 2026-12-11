@@ -19,22 +19,27 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.09
 *                                                            revised: 2026.12.07
 *******************************************************************************/
-#include <djinterp/tools/bitwisedom/cimport.hpp>  // corresponding header
+#include "../../../../inc/djinterp/tools/bitwisedom/cimport.hpp"  // corresponding header
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <algorithm>  // std::max, std::min, std::find
-#include <cctype>     // std::isdigit, std::isspace
-#include <cstddef>    // std::size_t
-#include <map>        // std::map
-#include <set>        // std::set
-#include <utility>    // std::move
+#include <algorithm>    // std::max, std::min, std::find
+#include <cctype>       // std::isdigit, std::isspace
+#include <cstddef>      // std::size_t
+#include <map>          // std::map
+#include <set>          // std::set
+#include <string>       // std::string, std::to_string
+#include <string_view>  // std::string_view
+#include <utility>      // std::move
+#include <vector>       // std::vector
 // bitwisedom
-#include <djinterp/tools/bitwisedom/cenv.hpp>     // DCEnv, DCBranches
-#include <djinterp/tools/bitwisedom/clex.hpp>     // lex_c, decode_literal
-#include <djinterp/tools/bitwisedom/codegen.hpp>  // format_literal, derive_guard
-#include <djinterp/tools/bitwisedom/resolve.hpp>  // resolve
+#include "../../../../inc/djinterp/tools/bitwisedom/cenv.hpp"  // DCEnv,
+                                                               // DCBranches
+#include "../../../../inc/djinterp/tools/bitwisedom/clex.hpp"  // lex_c,
+                                                               // decode_literal
+#include "../../../../inc/djinterp/tools/bitwisedom/codegen.hpp"  // format_literal, derive_guard
+#include "../../../../inc/djinterp/tools/bitwisedom/resolve.hpp"  // resolve
 
 
 namespace bitwisedom

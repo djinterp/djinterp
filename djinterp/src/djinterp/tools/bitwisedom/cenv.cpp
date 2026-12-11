@@ -20,17 +20,22 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.09
 *                                                            revised: 2026.12.07
 *******************************************************************************/
-#include <djinterp/tools/bitwisedom/cenv.hpp>  // corresponding header
+#include "../../../../inc/djinterp/tools/bitwisedom/cenv.hpp"  // corresponding header
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <algorithm>   // std::sort, std::find, std::min, std::max
-#include <cctype>      // std::isupper, std::isdigit, std::isspace
-#include <functional>  // std::function
-#include <iterator>    // std::back_inserter
-#include <set>         // std::set
-#include <utility>     // std::move
+#include <algorithm>    // std::sort, std::find, std::min, std::max
+#include <cctype>       // std::isupper, std::isdigit, std::isspace
+#include <cstddef>      // std::size_t
+#include <functional>   // std::function
+#include <iterator>     // std::back_inserter
+#include <map>          // std::map
+#include <set>          // std::set
+#include <string>       // std::string, std::to_string
+#include <string_view>  // std::string_view
+#include <utility>      // std::move
+#include <vector>       // std::vector
 
 
 namespace bitwisedom
@@ -5579,8 +5584,9 @@ read_params(
 
 /*
 params_text
-  The names joined with commas, the variadic part as ... or as its name followed
-by ...
+  Each parameter, a comma before each after the first; then the variadic part,
+which DCMacro keeps apart from them: `...` for __VA_ARGS__, its name before
+`...` otherwise.
 */
 std::string
 params_text(
@@ -5609,7 +5615,7 @@ params_text(
 
 /*
 type_text
-  The type's name, as the evaluation gave it.
+  The DCType's name, as it is.
 */
 std::string
 type_text(
@@ -5692,7 +5698,7 @@ DCEnv::DCEnv(
 
 /*
 DCEnv::settings
-  As given.
+  The member, by reference.
 */
 const DCSettings& DCEnv::settings() const
 {
@@ -6507,9 +6513,9 @@ bool DCBranches::feed(
 
 /*
 read_define
-  A #define's tokens, after the `#`, as a macro: its name, then - when a
-'(' follows the name with no space between - its parameters, then its
-body.
+  The name is the token after `define`. A `(` without C_LEADING_SPACE opens the
+parameter list, read up to its `)`, and the body begins after that; otherwise
+right after the name.
 */
 bool
 read_define(

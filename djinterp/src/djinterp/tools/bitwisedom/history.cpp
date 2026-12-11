@@ -7,13 +7,15 @@
 * path:      /src/djinterp/tools/bitwisedom/history.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.10.10
+*                                                            revised: 2026.12.07
 *******************************************************************************/
-#include <djinterp/tools/bitwisedom/history.hpp>  // corresponding header
+#include "../../../../inc/djinterp/tools/bitwisedom/history.hpp"  // corresponding header
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
 #include <utility>  // std::move
 
 
@@ -55,8 +57,9 @@ void DHistory::record(
 
 /*
 DHistory::undo
-  The current sheet goes onto the redo stack, moved, and the last step comes
-back in its place.
+  std::move both ways, so that no sheet is copied: the current one onto the redo
+stack, the last step into its place. The key is cleared, so the next edit starts
+a step.
 */
 bool DHistory::undo(
     DSheet& _current
@@ -78,8 +81,7 @@ bool DHistory::undo(
 
 /*
 DHistory::redo
-  The mirror of undo: the current sheet goes onto the undo stack, and the last
-step undone comes back.
+  undo's moves, with the stacks the other way round.
 */
 bool DHistory::redo(
     DSheet& _current
@@ -101,7 +103,7 @@ bool DHistory::redo(
 
 /*
 DHistory::seal
-  Forgets the key, so the next edit is a step of its own.
+  m_key cleared.
 */
 void DHistory::seal()
 {
@@ -112,7 +114,7 @@ void DHistory::seal()
 
 /*
 DHistory::clear
-  Both stacks, and the key.
+  Both stacks cleared, and m_key.
 */
 void DHistory::clear()
 {

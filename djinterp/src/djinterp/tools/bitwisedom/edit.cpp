@@ -14,9 +14,9 @@
 * path:      /src/djinterp/tools/bitwisedom/edit.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.10.22
+*                                                            revised: 2026.12.07
 *******************************************************************************/
-#include <djinterp/tools/bitwisedom/edit.hpp>  // corresponding header
+#include "../../../../inc/djinterp/tools/bitwisedom/edit.hpp"  // corresponding header
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -25,10 +25,12 @@
 #include <cstddef>     // std::size_t
 #include <functional>  // std::function
 #include <map>         // std::map
+#include <string>      // std::string
 #include <utility>     // std::move, std::swap
+#include <vector>      // std::vector
 // bitwisedom
-#include <djinterp/tools/bitwisedom/bits.hpp>     // format_dec
-#include <djinterp/tools/bitwisedom/resolve.hpp>  // resolve, is_identifier
+#include "../../../../inc/djinterp/tools/bitwisedom/bits.hpp"  // format_dec
+#include "../../../../inc/djinterp/tools/bitwisedom/resolve.hpp"  // resolve, is_identifier
 
 
 namespace bitwisedom

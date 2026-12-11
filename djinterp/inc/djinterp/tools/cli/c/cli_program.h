@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/tools/cli/c/cli_program.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.11.22
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -365,10 +365,10 @@ struct dj_cli_build
 
 // D_INTERNAL_CLI_BUILD_LANGUAGE
 //   constant: the language and level the kit is built as, or NULL.
-#if ( (defined(__cplusplus)) &&                                                \
+#if ( (D_ENV_LANG_USING_CPP) &&                                                \
       (defined(D_ENV_LANG_CPP_STANDARD_NAME)) )
     #define D_INTERNAL_CLI_BUILD_LANGUAGE D_ENV_LANG_CPP_STANDARD_NAME
-#elif ( (!defined(__cplusplus)) &&                                             \
+#elif ( (!D_ENV_LANG_USING_CPP) &&                                             \
         (defined(D_ENV_LANG_C_STANDARD_NAME)) )
     #define D_INTERNAL_CLI_BUILD_LANGUAGE D_ENV_LANG_C_STANDARD_NAME
 #else
