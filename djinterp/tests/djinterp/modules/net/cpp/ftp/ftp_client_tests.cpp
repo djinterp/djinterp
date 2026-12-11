@@ -69,6 +69,8 @@ checksum(
 )
 {
     unsigned long sum = 0u;
+
+    // fold each byte into the sum
     for (std::size_t i = 0u; i < _size; i++)
     {
         sum = sum * 31u + (unsigned char)_data[i];
@@ -92,6 +94,7 @@ struct DTally
         std::size_t _size
     )
     {
+        // fold each received byte into the running sum
         for (std::size_t i = 0u; i < _size; i++)
         {
             sum = sum * 31u + (unsigned char)_data[i];

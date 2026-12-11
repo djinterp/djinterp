@@ -81,6 +81,9 @@ spawn(
 )
 {
     int pair[2] = {};
+
+    // a connected pair: one end the server's standard input and output, the
+    // other the test's
     if (::socketpair(AF_UNIX,
                      SOCK_STREAM,
                      0,
@@ -90,6 +93,8 @@ spawn(
     }
 
     _child.pid = ::fork();
+
+    // the child: the server, reading and writing its end of the pair
     if (_child.pid == 0)
     {
         ::dup2(pair[1],
@@ -317,6 +322,8 @@ t_session(
     // a whole file up and back: 300 KB crosses many pipelined chunks
     std::string body(300000u,
                      '\0');
+
+    // a pattern no run of zeros could pass for
     for (std::size_t i = 0u; i < body.size(); i++)
     {
         body[i] = (char)(i * 131u + 17u);

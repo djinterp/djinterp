@@ -824,6 +824,7 @@ to_string(
     DTransportError::value _error
 )
 {
+    // each transport error by its name, as a message would read it
     switch (_error)
     {
         case DTransportError::none:
@@ -870,6 +871,7 @@ to_string(
     net::DHttpMethod::value _method
 )
 {
+    // each method by its token, as a request line spells it
     switch (_method)
     {
         case net::DHttpMethod::get:     return "GET";
@@ -898,6 +900,7 @@ to_string(
     net::DHttpVersion::value _version
 )
 {
+    // each version by its token, as a status line spells it
     switch (_version)
     {
         case net::DHttpVersion::http_1_0: return "HTTP/1.0";

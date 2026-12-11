@@ -139,6 +139,7 @@ tests_lmtp_live()
                                        ? 3u
                                        : envelope.recipients.size();
 
+    // a mailbox that refuses at RCPT, where the environment names one
     if (!refuses.empty())
     {
         envelope.recipients.push_back(refuses);
@@ -148,6 +149,7 @@ tests_lmtp_live()
                                     ? 3u
                                     : envelope.recipients.size();
 
+    // a mailbox that refuses after the data, where the environment names one
     if (!full.empty())
     {
         envelope.recipients.push_back(full);
