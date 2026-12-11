@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/digit_prism.hpp
 * link(s):   ch-parsing.tex, ch-recursion.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -200,13 +200,13 @@ struct corecursive_traits< ::djinterp::parse::example::digit_list, void>
 
         using carrier = ex::digit_list;
 
-        if (_layer.is_left)
+        if (_layer.m_is_left)
         {
             return carrier();
         }
 
-        char           head = _layer.right.first.content;
-        const carrier& rest = _layer.right.second.content;
+        char           head = _layer.m_right.m_first.m_content;
+        const carrier& rest = _layer.m_right.m_second.m_content;
 
         carrier out;
         out.reserve(rest.size() + 1);
@@ -242,13 +242,13 @@ struct compose_traits<example::digit_list, char>
         const recursive_traits<example::digit_list>::template base< std::string>& _layer
     )
     {
-        if (_layer.is_left)
+        if (_layer.m_is_left)
         {
             return std::string();
         }
 
-        char               head = _layer.right.first.content;
-        const std::string& tail = _layer.right.second.content;
+        char               head = _layer.m_right.m_first.m_content;
+        const std::string& tail = _layer.m_right.m_second.m_content;
 
         std::string out;
         out.reserve(tail.size() + 1);
@@ -373,13 +373,13 @@ NS_INTERNAL
         const recursive_traits<example::digit_list>::template base< eval_acc>& _layer
     )
     {
-        if (_layer.is_left)
+        if (_layer.m_is_left)
         {
             return eval_acc(0, 1);
         }
 
-        char            head = _layer.right.first.content;
-        const eval_acc& tail = _layer.right.second.content;
+        char            head = _layer.m_right.m_first.m_content;
+        const eval_acc& tail = _layer.m_right.m_second.m_content;
 
         long digit = static_cast<long>(head - '0');
 
