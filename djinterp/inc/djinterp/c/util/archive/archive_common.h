@@ -97,7 +97,7 @@
 * path:      /inc/djinterp/c/util/archive/archive_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.29
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 /*
@@ -1367,35 +1367,17 @@ d_archive_extract_entry(
 // `native`, the backend's own code. Grades as compress's: rejected for a
 // request refused before any byte was made; failed for one that ran and
 // could not finish.
-#define D_ARCHIVE_LOG_CODES(X, m)                                              \
-    X(m, 1, unavailable, OPERATION_UNSUPPORTED, REJECTED,                      \
-      "{?format}{format}: {/}this build was compiled without the format or "   \
-      "its codec", (format))                                                   \
-    X(m, 2, unsupported, FORMAT_UNSUPPORTED, REJECTED,                         \
-      "{?format}{format}: {/}the format cannot hold that"                      \
-      "{?member}: {member}{/}", (format, member))                              \
-    X(m, 3, invalid_argument, ARGUMENT_INVALID, REJECTED,                      \
-      "{?format}{format}: {/}the request is malformed"                         \
-      "{?member}: {member}{/}", (format, member))                              \
-    X(m, 4, corrupt_input, FORMAT_MALFORMED, FAILED,                           \
-      "{?format}{format}: {/}the input is not a valid archive"                 \
-      "{?member} at {member}{/}", (format, member))                            \
-    X(m, 5, truncated_input, FORMAT_TRUNCATED, FAILED,                         \
-      "{?format}{format}: {/}the input ends before the archive does"           \
-      "{?member} in {member}{/}", (format, member))                            \
-    X(m, 6, wrong_password, ACCESS_UNAUTHENTICATED, FAILED,                    \
-      "{?format}{format}: {/}the passphrase does not decrypt "                 \
-      "{?member}{member}{:}it{/}", (format, member))                           \
-    X(m, 256, buffer_too_small, QUANTITY_SIZE, FAILED,                         \
-      "{?format}{format}: {/}the output or its stage is smaller than the "     \
-      "result{?needed}, which needs {needed} bytes{/}", (format, needed))      \
-    X(m, 257, no_memory, RESOURCE_MEMORY, FAILED,                              \
-      "{?format}{format}: {/}the backend could not allocate", (format))        \
-    X(m, 258, sink_error, IO_FAILED, FAILED,                                   \
-      "{?format}{format}: {/}the sink refused bytes", (format))                \
-    X(m, 259, backend_error, GENERIC_CALLEE, FAILED,                           \
-      "{?format}{format}: {/}the codec's library failed"                       \
-      "{?native} (its code {native}){/}", (format, native))
+#define D_ARCHIVE_LOG_CODES(X, m)                                                                                                                                                               \
+    X(m, 1, unavailable, OPERATION_UNSUPPORTED, REJECTED, "{?format}{format}: {/}this build was compiled without the format or " "its codec", (format))                                         \
+    X(m, 2, unsupported, FORMAT_UNSUPPORTED, REJECTED, "{?format}{format}: {/}the format cannot hold that" "{?member}: {member}{/}", (format, member))                                          \
+    X(m, 3, invalid_argument, ARGUMENT_INVALID, REJECTED, "{?format}{format}: {/}the request is malformed" "{?member}: {member}{/}", (format, member))                                          \
+    X(m, 4, corrupt_input, FORMAT_MALFORMED, FAILED, "{?format}{format}: {/}the input is not a valid archive" "{?member} at {member}{/}", (format, member))                                     \
+    X(m, 5, truncated_input, FORMAT_TRUNCATED, FAILED, "{?format}{format}: {/}the input ends before the archive does" "{?member} in {member}{/}", (format, member))                             \
+    X(m, 6, wrong_password, ACCESS_UNAUTHENTICATED, FAILED, "{?format}{format}: {/}the passphrase does not decrypt " "{?member}{member}{:}it{/}", (format, member))                             \
+    X(m, 256, buffer_too_small, QUANTITY_SIZE, FAILED, "{?format}{format}: {/}the output or its stage is smaller than the " "result{?needed}, which needs {needed} bytes{/}", (format, needed)) \
+    X(m, 257, no_memory, RESOURCE_MEMORY, FAILED, "{?format}{format}: {/}the backend could not allocate", (format))                                                                             \
+    X(m, 258, sink_error, IO_FAILED, FAILED, "{?format}{format}: {/}the sink refused bytes", (format))                                                                                          \
+    X(m, 259, backend_error, GENERIC_CALLEE, FAILED, "{?format}{format}: {/}the codec's library failed" "{?native} (its code {native}){/}", (format, native))
 
 
 D_EXTERN_C_END

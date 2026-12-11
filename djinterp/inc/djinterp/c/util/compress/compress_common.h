@@ -114,7 +114,7 @@
 * path:      /inc/djinterp/c/util/compress/compress_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.29
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 /*
@@ -281,31 +281,17 @@ enum dj_pack_status
 // result needs; `native`, the backend's own code. Grades: rejected for a
 // request refused before any byte was made; failed for one that ran and
 // could not finish, a buffer that proved too small included.
-#define D_COMPRESS_LOG_CODES(X, m)                                             \
-    X(m, 1, unavailable, OPERATION_UNSUPPORTED, REJECTED,                      \
-      "{?codec}{codec}: {/}this build was compiled without the codec",         \
-      (codec))                                                                 \
-    X(m, 2, unsupported, OPERATION_UNSUPPORTED, REJECTED,                      \
-      "{?codec}{codec}: {/}the codec is present but cannot do that", (codec))  \
-    X(m, 3, invalid_argument, ARGUMENT_INVALID, REJECTED,                      \
-      "{?codec}{codec}: {/}the request is malformed", (codec))                 \
-    X(m, 4, corrupt_input, FORMAT_MALFORMED, FAILED,                           \
-      "{?codec}{codec}: {/}the input is not a valid stream of that kind",      \
-      (codec))                                                                 \
-    X(m, 5, truncated_input, FORMAT_TRUNCATED, FAILED,                         \
-      "{?codec}{codec}: {/}the input ends before the stream does", (codec))    \
-    X(m, 6, wrong_password, ACCESS_UNAUTHENTICATED, FAILED,                    \
-      "{?codec}{codec}: {/}the passphrase does not decrypt it", (codec))       \
-    X(m, 256, buffer_too_small, QUANTITY_SIZE, FAILED,                         \
-      "{?codec}{codec}: {/}the output buffer is smaller than the result"       \
-      "{?needed}, which needs {needed} bytes{/}", (codec, needed))             \
-    X(m, 257, no_memory, RESOURCE_MEMORY, FAILED,                              \
-      "{?codec}{codec}: {/}the backend could not allocate", (codec))           \
-    X(m, 258, sink_error, IO_FAILED, FAILED,                                   \
-      "{?codec}{codec}: {/}the sink refused bytes", (codec))                   \
-    X(m, 259, backend_error, GENERIC_CALLEE, FAILED,                           \
-      "{?codec}{codec}: {/}the codec's library failed"                         \
-      "{?native} (its code {native}){/}", (codec, native))
+#define D_COMPRESS_LOG_CODES(X, m)                                                                                                                                                     \
+    X(m, 1, unavailable, OPERATION_UNSUPPORTED, REJECTED, "{?codec}{codec}: {/}this build was compiled without the codec", (codec))                                                    \
+    X(m, 2, unsupported, OPERATION_UNSUPPORTED, REJECTED, "{?codec}{codec}: {/}the codec is present but cannot do that", (codec))                                                      \
+    X(m, 3, invalid_argument, ARGUMENT_INVALID, REJECTED, "{?codec}{codec}: {/}the request is malformed", (codec))                                                                     \
+    X(m, 4, corrupt_input, FORMAT_MALFORMED, FAILED, "{?codec}{codec}: {/}the input is not a valid stream of that kind", (codec))                                                      \
+    X(m, 5, truncated_input, FORMAT_TRUNCATED, FAILED, "{?codec}{codec}: {/}the input ends before the stream does", (codec))                                                           \
+    X(m, 6, wrong_password, ACCESS_UNAUTHENTICATED, FAILED, "{?codec}{codec}: {/}the passphrase does not decrypt it", (codec))                                                         \
+    X(m, 256, buffer_too_small, QUANTITY_SIZE, FAILED, "{?codec}{codec}: {/}the output buffer is smaller than the result" "{?needed}, which needs {needed} bytes{/}", (codec, needed)) \
+    X(m, 257, no_memory, RESOURCE_MEMORY, FAILED, "{?codec}{codec}: {/}the backend could not allocate", (codec))                                                                       \
+    X(m, 258, sink_error, IO_FAILED, FAILED, "{?codec}{codec}: {/}the sink refused bytes", (codec))                                                                                    \
+    X(m, 259, backend_error, GENERIC_CALLEE, FAILED, "{?codec}{codec}: {/}the codec's library failed" "{?native} (its code {native}){/}", (codec, native))
 
 // 1.2    Status descriptions
 //------------------------------------------------------------------------------

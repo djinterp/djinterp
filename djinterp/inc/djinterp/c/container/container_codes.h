@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/c/container/container_codes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.27
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 /*
@@ -298,51 +298,23 @@ d_container_yes(
 //   Grades: a note for a success that says more; soft for an empty pop, peek
 // or take, an expected miss; rejected for a call refused before it changed
 // anything; failed for one that tried and could not.
-#define D_CONTAINER_LOG_CODES(X, m)                                            \
-    X(m, -4, truncated, QUANTITY_COUNT, NOTE,                                  \
-      "{?operation}{operation}: {/}fewer elements were there than asked "      \
-      "for; all of them were taken", (operation))                              \
-    X(m, -3, clamped, POSITION_RANGE, NOTE,                                    \
-      "{?operation}{operation}: {/}a count or an index was brought into "      \
-      "range", (operation))                                                    \
-    X(m, -2, overwritten, RESOURCE_BUDGET, NOTE,                               \
-      "{?operation}{operation}: {/}an element was dropped to make room",       \
-      (operation))                                                             \
-    X(m, 1, null_argument, ARGUMENT_NULL, REJECTED,                            \
-      "{?operation}{operation}: {/}a required pointer is null", (operation))   \
-    X(m, 2, invalid_argument, ARGUMENT_INVALID, REJECTED,                      \
-      "{?operation}{operation}: {/}an argument is outside its domain",         \
-      (operation))                                                             \
-    X(m, 3, index_range, POSITION_RANGE, REJECTED,                             \
-      "{?operation}{operation}: {/}an index or a range is past the end",       \
-      (operation))                                                             \
-    X(m, 4, empty, SPAN_EMPTY, SOFT,                                           \
-      "{?operation}{operation}: {/}there is no element to give back",          \
-      (operation))                                                             \
-    X(m, 5, full, RESOURCE_BUDGET, REJECTED,                                   \
-      "{?operation}{operation}: {/}there is no room, and the capacity is "     \
-      "fixed", (operation))                                                    \
-    X(m, 6, no_memory, RESOURCE_MEMORY, FAILED,                                \
-      "{?operation}{operation}: {/}an allocation was refused", (operation))    \
-    X(m, 7, overflow, QUANTITY_SIZE, REJECTED,                                 \
-      "{?operation}{operation}: {/}a size computed from a count does not "     \
-      "fit", (operation))                                                      \
-    X(m, 8, duplicate, CONSTRAINT_VIOLATED, REJECTED,                          \
-      "{?operation}{operation}: {/}the key or alias is already there",         \
-      (operation))                                                             \
-    X(m, 9, frozen, LIFECYCLE_FROZEN, REJECTED,                                \
-      "{?operation}{operation}: {/}the container is frozen", (operation))      \
-    X(m, 10, depth, QUANTITY_DEPTH, REJECTED,                                  \
-      "{?operation}{operation}: {/}a path or a tree is too deep",              \
-      (operation))                                                             \
-    X(m, 11, lock, SYNC_BUSY, FAILED,                                          \
-      "{?operation}{operation}: {/}a lock could not be taken", (operation))    \
-    X(m, 12, io, IO_FAILED, FAILED,                                            \
-      "{?operation}{operation}: {/}the file system refused an operation",      \
-      (operation))                                                             \
-    X(m, 13, cycle, CONSTRAINT_VIOLATED, REJECTED,                             \
-      "{?operation}{operation}: {/}a cycle forbids it: the graph has one, "    \
-      "or the edge would close one", (operation))
+#define D_CONTAINER_LOG_CODES(X, m)                                                                                                                                  \
+    X(m, -4, truncated, QUANTITY_COUNT, NOTE, "{?operation}{operation}: {/}fewer elements were there than asked " "for; all of them were taken", (operation))        \
+    X(m, -3, clamped, POSITION_RANGE, NOTE, "{?operation}{operation}: {/}a count or an index was brought into " "range", (operation))                                \
+    X(m, -2, overwritten, RESOURCE_BUDGET, NOTE, "{?operation}{operation}: {/}an element was dropped to make room", (operation))                                     \
+    X(m, 1, null_argument, ARGUMENT_NULL, REJECTED, "{?operation}{operation}: {/}a required pointer is null", (operation))                                           \
+    X(m, 2, invalid_argument, ARGUMENT_INVALID, REJECTED, "{?operation}{operation}: {/}an argument is outside its domain", (operation))                              \
+    X(m, 3, index_range, POSITION_RANGE, REJECTED, "{?operation}{operation}: {/}an index or a range is past the end", (operation))                                   \
+    X(m, 4, empty, SPAN_EMPTY, SOFT, "{?operation}{operation}: {/}there is no element to give back", (operation))                                                    \
+    X(m, 5, full, RESOURCE_BUDGET, REJECTED, "{?operation}{operation}: {/}there is no room, and the capacity is " "fixed", (operation))                              \
+    X(m, 6, no_memory, RESOURCE_MEMORY, FAILED, "{?operation}{operation}: {/}an allocation was refused", (operation))                                                \
+    X(m, 7, overflow, QUANTITY_SIZE, REJECTED, "{?operation}{operation}: {/}a size computed from a count does not " "fit", (operation))                              \
+    X(m, 8, duplicate, CONSTRAINT_VIOLATED, REJECTED, "{?operation}{operation}: {/}the key or alias is already there", (operation))                                  \
+    X(m, 9, frozen, LIFECYCLE_FROZEN, REJECTED, "{?operation}{operation}: {/}the container is frozen", (operation))                                                  \
+    X(m, 10, depth, QUANTITY_DEPTH, REJECTED, "{?operation}{operation}: {/}a path or a tree is too deep", (operation))                                               \
+    X(m, 11, lock, SYNC_BUSY, FAILED, "{?operation}{operation}: {/}a lock could not be taken", (operation))                                                          \
+    X(m, 12, io, IO_FAILED, FAILED, "{?operation}{operation}: {/}the file system refused an operation", (operation))                                                 \
+    X(m, 13, cycle, CONSTRAINT_VIOLATED, REJECTED, "{?operation}{operation}: {/}a cycle forbids it: the graph has one, " "or the edge would close one", (operation))
 
 D_EXTERN_C_END
 

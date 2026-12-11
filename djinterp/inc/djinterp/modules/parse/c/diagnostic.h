@@ -62,7 +62,7 @@
 * path:      /inc/djinterp/modules/parse/c/diagnostic.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 /*
@@ -280,37 +280,17 @@ enum dj_parse_diag_code
 // machine's and the program's, until they move onto the table), a sink
 // stores those words, and the log writes the row's template with the
 // emitter's words as the fact `message`.
-#define D_PARSE_CORE_CODES(X, m)                                              \
-    X(m, 0, truncated,       FORMAT_TRUNCATED,   REJECTED,                    \
-      "the input ends before it is complete",                                 \
-      ())                                                                     \
-    X(m, 1, step_limit,      RESOURCE_BUDGET,    FAILED,                      \
-      "the run passed its step limit",                                        \
-      ())                                                                     \
-    X(m, 2, unknown_op,      LOOKUP_NOT_FOUND,   REJECTED,                    \
-      "no operator is registered for an opcode",                              \
-      ())                                                                     \
-    X(m, 3, bad_argument,    ARGUMENT_INVALID,   REJECTED,                    \
-      "an argument is not valid",                                             \
-      ())                                                                     \
-    X(m, 4, out_of_memory,   RESOURCE_MEMORY,    FAILED,                      \
-      "out of memory",                                                        \
-      ())                                                                     \
-    X(m, 5, family_mismatch, TYPE_MISMATCH,      REJECTED,                    \
-      "the program was built for another operator family",                   \
-      ())                                                                     \
-    X(m, 6, bad_target,      POSITION_RANGE,     REJECTED,                    \
-      "a target lies outside the program",                                    \
-      ())                                                                     \
-    X(m, 7, bad_operand,     LOOKUP_NOT_FOUND,   REJECTED,                    \
-      "an operand names nothing the program holds",                           \
-      ())                                                                     \
-    X(m, 8, bad_format,      FORMAT_UNSUPPORTED, REJECTED,                    \
-      "the buffer is not a program of a known format",                        \
-      ())                                                                     \
-    X(m, 9, capacity,        RESOURCE_BUDGET,    FAILED,                      \
-      "{?what}the {what}'s{:}the{/} storage is full",                         \
-      (what))
+#define D_PARSE_CORE_CODES(X, m)                                                                                    \
+    X(m, 0, truncated,       FORMAT_TRUNCATED,   REJECTED, "the input ends before it is complete", ())              \
+    X(m, 1, step_limit,      RESOURCE_BUDGET,    FAILED, "the run passed its step limit", ())                       \
+    X(m, 2, unknown_op,      LOOKUP_NOT_FOUND,   REJECTED, "no operator is registered for an opcode", ())           \
+    X(m, 3, bad_argument,    ARGUMENT_INVALID,   REJECTED, "an argument is not valid", ())                          \
+    X(m, 4, out_of_memory,   RESOURCE_MEMORY,    FAILED, "out of memory", ())                                       \
+    X(m, 5, family_mismatch, TYPE_MISMATCH,      REJECTED, "the program was built for another operator family", ()) \
+    X(m, 6, bad_target,      POSITION_RANGE,     REJECTED, "a target lies outside the program", ())                 \
+    X(m, 7, bad_operand,     LOOKUP_NOT_FOUND,   REJECTED, "an operand names nothing the program holds", ())        \
+    X(m, 8, bad_format,      FORMAT_UNSUPPORTED, REJECTED, "the buffer is not a program of a known format", ())     \
+    X(m, 9, capacity,        RESOURCE_BUDGET,    FAILED, "{?what}the {what}'s{:}the{/} storage is full", (what))
 
 
 //==============================================================================

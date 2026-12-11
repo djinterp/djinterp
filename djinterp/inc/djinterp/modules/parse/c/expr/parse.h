@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/modules/parse/c/expr/parse.h
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 /*
@@ -161,43 +161,17 @@ enum dj_parse_expr_diag
 // constraint.violated, a rule the language adds past its grammar. The table
 // needs no header: it is text until expanded. parse.c holds each row's m,
 // name and number to this header at compile time.
-#define D_PARSE_EXPR_CODES(X, m)                                              \
-    X(m, 0, unexpected,      SYNTAX_UNEXPECTED,   REJECTED,                   \
-      "unexpected {?token}'{token}'{:}a token{/}"                             \
-      "{?after_operand} after an operand{/}",                                 \
-      (token, after_operand))                                                 \
-    X(m, 1, missing_operand, SYNTAX_MISSING,      REJECTED,                   \
-      "an operand is missing before {?at_end}the end of the input"            \
-      "{:}{?token}'{token}'{:}a token{/}{/}",                                 \
-      (token, at_end))                                                        \
-    X(m, 2, unclosed,        SYNTAX_UNBALANCED,   REJECTED,                   \
-      "{?open}'{open}'{:}a token{/} is never closed",                         \
-      (open))                                                                 \
-    X(m, 3, unopened,        SYNTAX_UNBALANCED,   REJECTED,                   \
-      "{?token}'{token}'{:}a token{/} closes nothing that is open",           \
-      (token))                                                                \
-    X(m, 4, mismatched,      SYNTAX_UNBALANCED,   REJECTED,                   \
-      "{?token}'{token}'{:}a token{/} {?outer}closes '{outer}' while "        \
-      "{?open}'{open}'{:}a token{/} is open"                                  \
-      "{:}does not close {?open}'{open}'{:}a token{/}{/}",                    \
-      (token, open, outer))                                                   \
-    X(m, 5, non_associative, SYNTAX_AMBIGUOUS,    REJECTED,                   \
-      "{?second}'{second}'{:}a token{/} cannot follow "                       \
-      "{?first}'{first}'{:}a token{/} without brackets",                      \
-      (second, first))                                                        \
-    X(m, 6, arity,           SYNTAX_ARITY,        REJECTED,                   \
-      "{items} items, where {?unbounded}at least {min} are needed"            \
-      "{:}{min} to {max} are taken{/}",                                       \
-      (items, min, max, unbounded))                                           \
-    X(m, 7, too_deep,        QUANTITY_DEPTH,      REJECTED,                   \
-      "the expression nests deeper than its limit",                           \
-      (limit))                                                                \
-    X(m, 8, refused,         CONSTRAINT_VIOLATED, REJECTED,                   \
-      "the language refuses this",                                            \
-      ())                                                                     \
-    X(m, 9, bad_signature,   ARGUMENT_INVALID,    REJECTED,                   \
-      "{reason} ({id})",                                                      \
-      (reason, id))
+#define D_PARSE_EXPR_CODES(X, m)                                                                                                                                                                                                               \
+    X(m, 0, unexpected,      SYNTAX_UNEXPECTED,   REJECTED, "unexpected {?token}'{token}'{:}a token{/}" "{?after_operand} after an operand{/}", (token, after_operand))                                                                        \
+    X(m, 1, missing_operand, SYNTAX_MISSING,      REJECTED, "an operand is missing before {?at_end}the end of the input" "{:}{?token}'{token}'{:}a token{/}{/}", (token, at_end))                                                              \
+    X(m, 2, unclosed,        SYNTAX_UNBALANCED,   REJECTED, "{?open}'{open}'{:}a token{/} is never closed", (open))                                                                                                                            \
+    X(m, 3, unopened,        SYNTAX_UNBALANCED,   REJECTED, "{?token}'{token}'{:}a token{/} closes nothing that is open", (token))                                                                                                             \
+    X(m, 4, mismatched,      SYNTAX_UNBALANCED,   REJECTED, "{?token}'{token}'{:}a token{/} {?outer}closes '{outer}' while " "{?open}'{open}'{:}a token{/} is open" "{:}does not close {?open}'{open}'{:}a token{/}{/}", (token, open, outer)) \
+    X(m, 5, non_associative, SYNTAX_AMBIGUOUS,    REJECTED, "{?second}'{second}'{:}a token{/} cannot follow " "{?first}'{first}'{:}a token{/} without brackets", (second, first))                                                              \
+    X(m, 6, arity,           SYNTAX_ARITY,        REJECTED, "{items} items, where {?unbounded}at least {min} are needed" "{:}{min} to {max} are taken{/}", (items, min, max, unbounded))                                                       \
+    X(m, 7, too_deep,        QUANTITY_DEPTH,      REJECTED, "the expression nests deeper than its limit", (limit))                                                                                                                             \
+    X(m, 8, refused,         CONSTRAINT_VIOLATED, REJECTED, "the language refuses this", ())                                                                                                                                                   \
+    X(m, 9, bad_signature,   ARGUMENT_INVALID,    REJECTED, "{reason} ({id})", (reason, id))
 
 
 // 1.2    Tokens

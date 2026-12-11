@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/modules/parse/c/json/json.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 /*
@@ -164,60 +164,24 @@ enum dj_parse_json_diag
 // grades: a warning by default, an error under D_PARSE_JSON_OPT_IJSON. The
 // table needs no header: it is text until expanded. json.c holds each
 // row's name and number to the enum at compile time.
-#define D_PARSE_JSON_CODES(X, m)                                              \
-    X(m, 0, empty,             SYNTAX_MISSING,     REJECTED,                  \
-      "the text holds no value",                                              \
-      ())                                                                     \
-    X(m, 1, truncated,         FORMAT_TRUNCATED,   REJECTED,                  \
-      "the text ends inside {?inside}{inside}{:}a value{/}",                  \
-      (inside))                                                               \
-    X(m, 2, unexpected,        SYNTAX_UNEXPECTED,  REJECTED,                  \
-      "{found} stands where {expected} must{?why}: {why}{/}",                 \
-      (found, expected, why))                                                 \
-    X(m, 3, trailing,          SYNTAX_UNEXPECTED,  REJECTED,                  \
-      "{found} follows the value, and a JSON text is one value",              \
-      (found))                                                                \
-    X(m, 4, literal,           SYNTAX_UNEXPECTED,  REJECTED,                  \
-      "'{word}' is no JSON value: the words are true, false and null",        \
-      (word))                                                                 \
-    X(m, 5, number,            FORMAT_MALFORMED,   REJECTED,                  \
-      "a number {reason}",                                                    \
-      (reason))                                                               \
-    X(m, 6, escape,            FORMAT_MALFORMED,   REJECTED,                  \
-      "{escape} is no escape JSON has",                                       \
-      (escape))                                                               \
-    X(m, 7, control,           FORMAT_MALFORMED,   REJECTED,                  \
-      "a string holds the control character U+{code} unescaped",              \
-      (code))                                                                 \
-    X(m, 8, utf8,              FORMAT_MALFORMED,   REJECTED,                  \
-      "the bytes here are not UTF-8",                                         \
-      ())                                                                     \
-    X(m, 9, surrogate,         VALUE_RANGE,        CAVEAT,                    \
-      "{escape} is half of a surrogate pair, the other half missing; "        \
-      "U+FFFD stands in its place",                                           \
-      (escape))                                                               \
-    X(m, 10, surrogate_refused, VALUE_RANGE,       REJECTED,                  \
-      "{escape} is half of a surrogate pair, the other half missing, "        \
-      "which I-JSON refuses",                                                 \
-      (escape))                                                               \
-    X(m, 11, too_deep,         QUANTITY_DEPTH,     REJECTED,                  \
-      "the text nests deeper than {limit}",                                   \
-      (limit))                                                                \
-    X(m, 12, duplicate,        CONSTRAINT_VIOLATED, CAVEAT,                   \
-      "'{name}' names a second member of one object; both are kept",          \
-      (name))                                                                 \
-    X(m, 13, duplicate_refused, CONSTRAINT_VIOLATED, REJECTED,                \
-      "'{name}' names a second member of one object, which I-JSON refuses",   \
-      (name))                                                                 \
-    X(m, 14, first_named,      CONSTRAINT_VIOLATED, NOTE,                     \
-      "'{name}' named its first member here",                                 \
-      (name))                                                                 \
-    X(m, 15, too_large,        QUANTITY_SIZE,      REJECTED,                  \
-      "the text is larger than the 4 GiB a span can reach",                   \
-      ())                                                                     \
-    X(m, 16, storage,          RESOURCE_BUDGET,    FAILED,                    \
-      "the tree's storage for {what} is full",                                \
-      (what))
+#define D_PARSE_JSON_CODES(X, m)                                                                                                                                    \
+    X(m, 0, empty,             SYNTAX_MISSING,     REJECTED, "the text holds no value", ())                                                                         \
+    X(m, 1, truncated,         FORMAT_TRUNCATED,   REJECTED, "the text ends inside {?inside}{inside}{:}a value{/}", (inside))                                       \
+    X(m, 2, unexpected,        SYNTAX_UNEXPECTED,  REJECTED, "{found} stands where {expected} must{?why}: {why}{/}", (found, expected, why))                        \
+    X(m, 3, trailing,          SYNTAX_UNEXPECTED,  REJECTED, "{found} follows the value, and a JSON text is one value", (found))                                    \
+    X(m, 4, literal,           SYNTAX_UNEXPECTED,  REJECTED, "'{word}' is no JSON value: the words are true, false and null", (word))                               \
+    X(m, 5, number,            FORMAT_MALFORMED,   REJECTED, "a number {reason}", (reason))                                                                         \
+    X(m, 6, escape,            FORMAT_MALFORMED,   REJECTED, "{escape} is no escape JSON has", (escape))                                                            \
+    X(m, 7, control,           FORMAT_MALFORMED,   REJECTED, "a string holds the control character U+{code} unescaped", (code))                                     \
+    X(m, 8, utf8,              FORMAT_MALFORMED,   REJECTED, "the bytes here are not UTF-8", ())                                                                    \
+    X(m, 9, surrogate,         VALUE_RANGE,        CAVEAT, "{escape} is half of a surrogate pair, the other half missing; " "U+FFFD stands in its place", (escape)) \
+    X(m, 10, surrogate_refused, VALUE_RANGE,       REJECTED, "{escape} is half of a surrogate pair, the other half missing, " "which I-JSON refuses", (escape))     \
+    X(m, 11, too_deep,         QUANTITY_DEPTH,     REJECTED, "the text nests deeper than {limit}", (limit))                                                         \
+    X(m, 12, duplicate,        CONSTRAINT_VIOLATED, CAVEAT, "'{name}' names a second member of one object; both are kept", (name))                                  \
+    X(m, 13, duplicate_refused, CONSTRAINT_VIOLATED, REJECTED, "'{name}' names a second member of one object, which I-JSON refuses", (name))                        \
+    X(m, 14, first_named,      CONSTRAINT_VIOLATED, NOTE, "'{name}' named its first member here", (name))                                                           \
+    X(m, 15, too_large,        QUANTITY_SIZE,      REJECTED, "the text is larger than the 4 GiB a span can reach", ())                                              \
+    X(m, 16, storage,          RESOURCE_BUDGET,    FAILED, "the tree's storage for {what} is full", (what))
 
 
 // 1.2    Events
