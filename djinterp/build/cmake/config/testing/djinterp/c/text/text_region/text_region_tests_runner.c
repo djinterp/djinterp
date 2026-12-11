@@ -7,9 +7,12 @@
 * path:      /build/cmake/config/testing/djinterp/c/text/text_region/text_region_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.10
 *******************************************************************************/
-#define DTEST_SPEC_MODE  // the suite header's provider face
+// DTEST_SPEC_MODE
+//   constant: the suite header's provider face, chosen before it is
+// included.
+#define DTEST_SPEC_MODE
 // djinterp
 #include "text_region_tests.h"  // d_tests_text_region_spec
 #include "../../../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // dj_test_module_spec

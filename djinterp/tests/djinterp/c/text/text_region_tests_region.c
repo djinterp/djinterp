@@ -9,10 +9,9 @@
 * path:      /tests/djinterp/c/text/text_region_tests_region.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "./text_region_tests.h"  // corresponding header
-
 // std
 #include <stdlib.h>  // free
 #include <string.h>  // memcmp, memset, strcmp, strlen
@@ -156,7 +155,7 @@ d_tests_text_region_markers
 bool
 d_tests_text_region_markers(void)
 {
-    char out[64];
+    char out[64] = {0};
 
     memset(out,
            'x',
@@ -196,7 +195,7 @@ bool
 d_tests_text_region_marker_room(void)
 {
     const size_t n = strlen("<!-- dawk:begin gen -->\n");
-    char         out[64];
+    char         out[64] = {0};
 
     D_TEST_EXPECT(d_text_region_begin("gen",
                                       3u,
