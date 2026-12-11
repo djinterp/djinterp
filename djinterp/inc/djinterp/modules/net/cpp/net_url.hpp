@@ -177,6 +177,13 @@ struct DUrlPart
 //------------------------------------------------------------------------------
 // to_c / from_c - the same values under the other language's names; the
 // enumerators are defined as each other, so these are casts
+/**
+ * @brief A URL error under its C name.
+ *
+ * @param[in] _error  the error.
+ * @return the C value of the same number; the enumerators are defined as each
+ *         other's, so this is a cast.
+ */
 D_NODISCARD
 inline
 dj_net_url_error
@@ -187,6 +194,13 @@ to_c(
     return static_cast<dj_net_url_error>(_error);
 }
 
+/**
+ * @brief A C URL error under its C++ name.
+ *
+ * @param[in] _error  the error.
+ * @return the C++ value of the same number; the enumerators are defined as each
+ *         other's, so this is a cast.
+ */
 D_NODISCARD
 inline
 DUrlError::value
@@ -197,6 +211,13 @@ from_c(
     return static_cast<DUrlError::value>(_error);
 }
 
+/**
+ * @brief A host kind under its C name.
+ *
+ * @param[in] _host  the kind.
+ * @return the C value of the same number; the enumerators are defined as each
+ *         other's, so this is a cast.
+ */
 D_NODISCARD
 inline
 dj_net_url_host
@@ -207,6 +228,13 @@ to_c(
     return static_cast<dj_net_url_host>(_host);
 }
 
+/**
+ * @brief A C host kind under its C++ name.
+ *
+ * @param[in] _host  the kind.
+ * @return the C++ value of the same number; the enumerators are defined as each
+ *         other's, so this is a cast.
+ */
 D_NODISCARD
 inline
 DUrlHost::value
@@ -217,6 +245,13 @@ from_c(
     return static_cast<DUrlHost::value>(_host);
 }
 
+/**
+ * @brief A URL part under its C name.
+ *
+ * @param[in] _part  the part.
+ * @return the C value of the same number; the enumerators are defined as each
+ *         other's, so this is a cast.
+ */
 D_NODISCARD
 inline
 dj_net_url_part
@@ -227,6 +262,13 @@ to_c(
     return static_cast<dj_net_url_part>(_part);
 }
 
+/**
+ * @brief A C URL part under its C++ name.
+ *
+ * @param[in] _part  the part.
+ * @return the C++ value of the same number; the enumerators are defined as each
+ *         other's, so this is a cast.
+ */
 D_NODISCARD
 inline
 DUrlPart::value
@@ -237,7 +279,12 @@ from_c(
     return static_cast<DUrlPart::value>(_part);
 }
 
-// url_error_name - a short phrase for an error, for messages
+/**
+ * @brief A short phrase for an error, for messages.
+ *
+ * @param[in] _error  the error.
+ * @return the phrase; never NULL.
+ */
 D_NODISCARD
 inline
 const char*
@@ -248,8 +295,13 @@ url_error_name(
     return ::d_net_url_error_name(to_c(_error));
 }
 
-// url_error_to_net - the DIoError an error maps to, by the rules net.h
-// gives with dj_net_error
+/**
+ * @brief The DIoError an error maps to, by the rules net.h gives with
+ *        dj_net_error.
+ *
+ * @param[in] _error  the error.
+ * @return the DIoError.
+ */
 D_NODISCARD
 inline
 DIoError::value
@@ -262,8 +314,12 @@ url_error_to_net(
 
 NS_INTERNAL
 
-    // url_pack
-    //   function: a C view of a string's characters.
+    /**
+     * @brief A C view of a string's characters.
+     *
+     * @param[in] _text  the string.
+     * @return the view, valid while `_text` is unchanged.
+     */
     D_NODISCARD
     inline
     ::dj_pack_text
@@ -277,8 +333,12 @@ NS_INTERNAL
         return text;
     }
 
-    // url_view
-    //   function: a C++ view of a C view; an absent part is an empty view.
+    /**
+     * @brief A C++ view of a C view.
+     *
+     * @param[in] _text  the C view.
+     * @return the view; an empty one for an absent part.
+     */
     D_NODISCARD
     inline
     ::re_std::string_view
@@ -291,9 +351,16 @@ NS_INTERNAL
                             : ::re_std::string_view();
     }
 
-    // url_rebased
-    //   function: a view moved from one copy of a text to another, at the
-    // same offset; an absent part points nowhere in either.
+    /**
+     * @brief A view moved from one copy of a text to another, at the same
+     *        offset.
+     *
+     * @param[in] _view  the view, into the copy at `_from`.
+     * @param[in] _from  that copy's first character.
+     * @param[in] _to    the other copy's first character.
+     * @return the view into the copy at `_to`; an absent part points nowhere in
+     *         either.
+     */
     D_NODISCARD
     inline
     ::dj_pack_text
@@ -373,6 +440,13 @@ NS_INTERNAL
     // reference.
     struct DUrlResolver
     {
+        /**
+         * @brief Makes the producer for d_net_url_resolve over a base and a
+         *        reference.
+         *
+         * @param[in] _base       the base, borrowed.
+         * @param[in] _reference  the reference, borrowed.
+         */
         DUrlResolver(
             const ::dj_net_url* _base,
             const ::dj_net_url* _reference
@@ -381,6 +455,16 @@ NS_INTERNAL
               reference(_reference)
         {}
 
+        /**
+         * @brief Resolves the reference against the base into a buffer.
+         *
+         * @param[out] _buffer    receives the text and its terminator.
+         * @param[in]  _capacity  the buffer's capacity, in bytes.
+         * @param[out] _length    receives the length the text needs, without
+         *                        the terminator.
+         * @return the C call's error: D_NET_URL_OK when the text fit;
+         *         BUFFER_TOO_SMALL, the length set, when it did not.
+         */
         dj_net_url_error operator()(
             char*        _buffer,
             std::size_t  _capacity,
@@ -403,6 +487,11 @@ NS_INTERNAL
     // parts.
     struct DUrlNormalizer
     {
+        /**
+         * @brief Makes the producer for d_net_url_normalize over a URL's parse.
+         *
+         * @param[in] _parts  the parse, borrowed.
+         */
         explicit
         DUrlNormalizer(
             const ::dj_net_url* _parts
@@ -410,6 +499,16 @@ NS_INTERNAL
             : parts(_parts)
         {}
 
+        /**
+         * @brief Normalizes the URL into a buffer.
+         *
+         * @param[out] _buffer    receives the text and its terminator.
+         * @param[in]  _capacity  the buffer's capacity, in bytes.
+         * @param[out] _length    receives the length the text needs, without
+         *                        the terminator.
+         * @return the C call's error: D_NET_URL_OK when the text fit;
+         *         BUFFER_TOO_SMALL, the length set, when it did not.
+         */
         dj_net_url_error operator()(
             char*        _buffer,
             std::size_t  _capacity,
@@ -430,6 +529,13 @@ NS_INTERNAL
     // the part it is for.
     struct DUrlEncoder
     {
+        /**
+         * @brief Makes the producer for d_net_url_encode over raw bytes and a
+         *        part.
+         *
+         * @param[in] _raw   the raw bytes, borrowed.
+         * @param[in] _part  the part they are encoded for.
+         */
         DUrlEncoder(
             ::dj_pack_text  _raw,
             dj_net_url_part _part
@@ -438,6 +544,16 @@ NS_INTERNAL
               part(_part)
         {}
 
+        /**
+         * @brief Encodes the bytes for the part into a buffer.
+         *
+         * @param[out] _buffer    receives the text and its terminator.
+         * @param[in]  _capacity  the buffer's capacity, in bytes.
+         * @param[out] _length    receives the length the text needs, without
+         *                        the terminator.
+         * @return the C call's error: D_NET_URL_OK when the text fit;
+         *         BUFFER_TOO_SMALL, the length set, when it did not.
+         */
         dj_net_url_error operator()(
             char*        _buffer,
             std::size_t  _capacity,
@@ -459,6 +575,11 @@ NS_INTERNAL
     //   struct: url_produce's producer for d_net_url_decode, over encoded text.
     struct DUrlDecoder
     {
+        /**
+         * @brief Makes the producer for d_net_url_decode over encoded text.
+         *
+         * @param[in] _text  the text, borrowed.
+         */
         explicit
         DUrlDecoder(
             ::dj_pack_text _text
@@ -466,6 +587,16 @@ NS_INTERNAL
             : text(_text)
         {}
 
+        /**
+         * @brief Decodes the text into a buffer.
+         *
+         * @param[out] _buffer    receives the text and its terminator.
+         * @param[in]  _capacity  the buffer's capacity, in bytes.
+         * @param[out] _length    receives the length the text needs, without
+         *                        the terminator.
+         * @return the C call's error: D_NET_URL_OK when the text fit;
+         *         BUFFER_TOO_SMALL, the length set, when it did not.
+         */
         dj_net_url_error operator()(
             char*        _buffer,
             std::size_t  _capacity,
@@ -505,6 +636,9 @@ public:
     //   type: a view into the url's own text, as its accessors return.
     typedef ::re_std::string_view view_type;
 
+    /**
+     * @brief Makes the empty reference.
+     */
     DUrl()
         : m_text(),
           m_parts()
@@ -512,6 +646,11 @@ public:
         m_parse();
     }
 
+    /**
+     * @brief Copies a url, moving the copy's views onto its own text.
+     *
+     * @param[in] _other  the url to copy.
+     */
     DUrl(
         const DUrl& _other
     )
@@ -522,6 +661,12 @@ public:
     }
 
 #if (D_MOVE_ENABLED == 1)
+    /**
+     * @brief Takes another url's text and parse, rebased onto this one; the
+     *        other becomes the empty reference.
+     *
+     * @param[in,out] _other  the url to take from.
+     */
     DUrl(
         DUrl&& _other
     ) D_NOEXCEPT
@@ -536,6 +681,13 @@ public:
     }
 #endif  // D_MOVE_ENABLED
 
+    /**
+     * @brief Copies a url into this one. The text is copied first, so a failed
+     *        allocation leaves this url as it was.
+     *
+     * @param[in] _other  the url to copy.
+     * @return *this.
+     */
     DUrl& operator=(
         const DUrl& _other
     )
@@ -549,6 +701,14 @@ public:
     }
 
 #if (D_MOVE_ENABLED == 1)
+    /**
+     * @brief Takes another url's text and parse, rebased onto this one; the
+     *        other becomes the empty reference. Assigning a url to itself
+     *        leaves it unchanged.
+     *
+     * @param[in,out] _other  the url to take from.
+     * @return *this.
+     */
     DUrl& operator=(
         DUrl&& _other
     ) D_NOEXCEPT
@@ -568,6 +728,9 @@ public:
     }
 #endif  // D_MOVE_ENABLED
 
+    /**
+     * @brief Destroys the url; its views go with its text.
+     */
     ~DUrl()
     {}
 
@@ -599,48 +762,92 @@ public:
 
     // the text, whole and by component; absent components are empty views,
     // told from empty present ones by the has_ accessors
+    /**
+     * @brief The text, whole.
+     *
+     * @return the text.
+     */
     D_NODISCARD
     const std::string& str() const D_NOEXCEPT
     {
         return m_text;
     }
 
+    /**
+     * @brief The scheme, without its colon.
+     *
+     * @return a view of it; empty when it is absent.
+     */
     D_NODISCARD
     view_type scheme() const D_NOEXCEPT
     {
         return internal::url_view(m_parts.scheme);
     }
 
+    /**
+     * @brief The userinfo, without its "@".
+     *
+     * @return a view of it; empty when it is absent, which has_userinfo tells
+     *         from empty.
+     */
     D_NODISCARD
     view_type userinfo() const D_NOEXCEPT
     {
         return internal::url_view(m_parts.userinfo);
     }
 
+    /**
+     * @brief The host, an IP literal with its brackets.
+     *
+     * @return a view of it; empty when there is no authority.
+     */
     D_NODISCARD
     view_type host() const D_NOEXCEPT
     {
         return internal::url_view(m_parts.host);
     }
 
+    /**
+     * @brief The port as written, without its colon.
+     *
+     * @return a view of it; empty when it is absent, which has_port tells from
+     *         empty.
+     */
     D_NODISCARD
     view_type port_text() const D_NOEXCEPT
     {
         return internal::url_view(m_parts.port_text);
     }
 
+    /**
+     * @brief The path.
+     *
+     * @return a view of it; it may be empty.
+     */
     D_NODISCARD
     view_type path() const D_NOEXCEPT
     {
         return internal::url_view(m_parts.path);
     }
 
+    /**
+     * @brief The query, without its "?".
+     *
+     * @return a view of it; empty when it is absent, which has_query tells from
+     *         empty.
+     */
     D_NODISCARD
     view_type query() const D_NOEXCEPT
     {
         return internal::url_view(m_parts.query);
     }
 
+    /**
+     * @brief The fragment, without its "#".
+     *
+     * @return a view of it; empty when it is absent, which has_fragment tells
+     *         from empty.
+     */
     D_NODISCARD
     view_type fragment() const D_NOEXCEPT
     {
@@ -648,56 +855,99 @@ public:
     }
 
     // presence, kind, and port
+    /**
+     * @brief Whether the url has an authority, after "//".
+     *
+     * @return true when it does.
+     */
     D_NODISCARD
     bool has_authority() const D_NOEXCEPT
     {
         return m_parts.has_authority;
     }
 
+    /**
+     * @brief Whether the url has userinfo, even empty.
+     *
+     * @return true when it does.
+     */
     D_NODISCARD
     bool has_userinfo() const D_NOEXCEPT
     {
         return m_parts.has_userinfo;
     }
 
+    /**
+     * @brief Whether the url has a port, even empty.
+     *
+     * @return true when it does.
+     */
     D_NODISCARD
     bool has_port() const D_NOEXCEPT
     {
         return m_parts.has_port;
     }
 
+    /**
+     * @brief Whether the url has a query, even empty.
+     *
+     * @return true when it does.
+     */
     D_NODISCARD
     bool has_query() const D_NOEXCEPT
     {
         return m_parts.has_query;
     }
 
+    /**
+     * @brief Whether the url has a fragment, even empty.
+     *
+     * @return true when it does.
+     */
     D_NODISCARD
     bool has_fragment() const D_NOEXCEPT
     {
         return m_parts.has_fragment;
     }
 
+    /**
+     * @brief Whether the url is absolute: it has a scheme.
+     *
+     * @return true when it does.
+     */
     D_NODISCARD
     bool is_absolute() const D_NOEXCEPT
     {
         return ::d_net_url_is_absolute(&m_parts);
     }
 
+    /**
+     * @brief The kind of the url's host.
+     *
+     * @return the kind; none without one.
+     */
     D_NODISCARD
     DUrlHost::value host_kind() const D_NOEXCEPT
     {
         return from_c(m_parts.host_kind);
     }
 
-    // port - the explicit port, or 0; effective_port - that, or else the
-    // scheme's default; is_tls - whether the scheme begins with TLS
+    /**
+     * @brief The explicit port.
+     *
+     * @return the port; 0 when there is none.
+     */
     D_NODISCARD
     DPortType port() const D_NOEXCEPT
     {
         return m_parts.port;
     }
 
+    /**
+     * @brief The port the url names, or else its scheme's default.
+     *
+     * @return the port; 0 for a scheme with no default.
+     */
     D_NODISCARD
     DPortType effective_port() const D_NOEXCEPT
     {
@@ -707,13 +957,22 @@ public:
                    : ::d_net_url_default_port(m_parts.scheme);
     }
 
+    /**
+     * @brief Whether the scheme begins with TLS.
+     *
+     * @return true for https, wss, ftps, smtps, imaps, pop3s and ldaps.
+     */
     D_NODISCARD
     bool is_tls() const D_NOEXCEPT
     {
         return ::d_net_url_scheme_is_tls(m_parts.scheme);
     }
 
-    // the C parse, for calls into the C foundation
+    /**
+     * @brief The C parse, for calls into the C foundation.
+     *
+     * @return the parse, its views into this url's text.
+     */
     D_NODISCARD
     const ::dj_net_url& c_url() const D_NOEXCEPT
     {
@@ -753,7 +1012,9 @@ public:
     DUrlResult normalized() const;
 
 private:
-    // m_parse - parses the text in place; used only on text known to parse
+    /**
+     * @brief Parses the text in place; used only on text known to parse.
+     */
     void m_parse() D_NOEXCEPT
     {
         (void)::d_net_url_parse(internal::url_pack(m_text),
@@ -763,7 +1024,9 @@ private:
         return;
     }
 
-    // m_clear - becomes the empty reference
+    /**
+     * @brief Becomes the empty reference.
+     */
     void m_clear() D_NOEXCEPT
     {
         m_text.clear();
@@ -772,8 +1035,12 @@ private:
         return;
     }
 
-    // m_rebase - moves every view from a copy of the text at _from onto
-    // this url's own text, at the same offsets
+    /**
+     * @brief Moves every view from a copy of the text onto this url's own text,
+     *        at the same offsets.
+     *
+     * @param[in] _from  that copy's first character.
+     */
     void m_rebase(
         const char* _from
     ) D_NOEXCEPT
@@ -820,12 +1087,20 @@ private:
 // the first character refused. On failure the url is the empty reference.
 struct DUrlResult
 {
+    /**
+     * @brief Makes an empty result: the empty reference, no error, position 0.
+     */
     DUrlResult()
         : value(),
           error(DUrlError::none),
           position(0u)
     {}
 
+    /**
+     * @brief Whether the call succeeded.
+     *
+     * @return true when the error is none.
+     */
     D_NODISCARD
     bool ok() const D_NOEXCEPT
     {
@@ -842,11 +1117,19 @@ struct DUrlResult
 //   struct: text a call produced, or why it refused its input.
 struct DUrlTextResult
 {
+    /**
+     * @brief Makes an empty result: no text, no error.
+     */
     DUrlTextResult()
         : text(),
           error(DUrlError::none)
     {}
 
+    /**
+     * @brief Whether the call succeeded.
+     *
+     * @return true when the error is none.
+     */
     D_NODISCARD
     bool ok() const D_NOEXCEPT
     {
@@ -954,8 +1237,14 @@ DUrlResult DUrl::normalized() const
 
 // 3.3    Percent-encoding
 //------------------------------------------------------------------------------
-// url_encode - raw bytes encoded for a component; a DUrlPart is always a
-// valid part, so only the buffer's size can intervene, and never fatally
+/**
+ * @brief Raw bytes encoded for a component.
+ *
+ * @param[in] _raw   the raw bytes.
+ * @param[in] _part  the component; any DUrlPart is a valid one.
+ * @return the encoded text. Only the buffer's size can intervene, and never
+ *         fatally.
+ */
 D_NODISCARD
 inline
 std::string
@@ -1000,7 +1289,12 @@ url_decode(
 
 // 3.4    Schemes and endpoints
 //------------------------------------------------------------------------------
-// url_default_port, url_scheme_is_tls - net_url.h's, for a scheme string
+/**
+ * @brief The default port of a scheme, by net_url.h's table.
+ *
+ * @param[in] _scheme  the scheme, compared without case.
+ * @return the port; 0 for a scheme it does not know.
+ */
 D_NODISCARD
 inline
 DPortType
@@ -1011,6 +1305,12 @@ url_default_port(
     return ::d_net_url_default_port(internal::url_pack(_scheme));
 }
 
+/**
+ * @brief Whether a scheme runs over TLS, by net_url.h's table.
+ *
+ * @param[in] _scheme  the scheme, compared without case.
+ * @return true when it does.
+ */
 D_NODISCARD
 inline
 bool
@@ -1083,8 +1383,12 @@ struct DUrlScheme
 };
 
 // 4.1.2
-// to_string(DUrlScheme)
-//   function: the lowercase scheme token (e.g. "https"); "" when unknown.
+/**
+ * @brief A scheme's lowercase token.
+ *
+ * @param[in] _scheme  the scheme.
+ * @return the token, such as "https"; "" when it is unknown.
+ */
 D_NODISCARD
 inline
 D_CONSTEXPR_CPP14
@@ -1110,9 +1414,12 @@ to_string(
 }
 
 // 4.1.3
-// scheme_from_string
-//   function: maps a (case-insensitive) scheme token to a DUrlScheme, or
-// DUrlScheme::unknown when unrecognized.
+/**
+ * @brief Maps a scheme token, compared without case, to a DUrlScheme.
+ *
+ * @param[in] _scheme  the token.
+ * @return the scheme; DUrlScheme::unknown when it names none.
+ */
 D_NODISCARD
 inline
 DUrlScheme::value
@@ -1152,8 +1459,12 @@ scheme_from_string(
 }
 
 // 4.1.4
-// is_secure
-//   function: whether a scheme implies transport security (TLS).
+/**
+ * @brief Whether a scheme implies transport security, TLS.
+ *
+ * @param[in] _scheme  the scheme.
+ * @return true for https, wss and ftps.
+ */
 D_NODISCARD
 inline
 D_CONSTEXPR_CPP14
@@ -1168,9 +1479,13 @@ is_secure(
 }
 
 // 4.1.5
-// default_port
-//   function: the well-known default port for a scheme, or 0 when the scheme
-// has no network port (e.g. file/data) or is unknown.
+/**
+ * @brief A scheme's well-known default port.
+ *
+ * @param[in] _scheme  the scheme.
+ * @return the port; 0 for a scheme with no network port, such as file and data,
+ *         and for unknown.
+ */
 D_NODISCARD
 inline
 D_CONSTEXPR_CPP14
@@ -1198,9 +1513,13 @@ default_port(
 // 4.2    Percent-encoding and queries
 //------------------------------------------------------------------------------
 // 4.2.1
-// is_unreserved
-//   function: whether a byte is an RFC 3986 "unreserved" character
-// (ALPHA / DIGIT / '-' / '.' / '_' / '~') and thus never percent-encoded.
+/**
+ * @brief Whether a byte is an RFC 3986 unreserved character, ALPHA, DIGIT, "-",
+ *        ".", "_" or "~", and so never percent-encoded.
+ *
+ * @param[in] _c  the byte.
+ * @return true when it is.
+ */
 D_NODISCARD
 inline
 D_CONSTEXPR
@@ -1222,11 +1541,14 @@ is_unreserved(
 }
 
 // 4.2.2
-// percent_encode
-//   function: percent-encodes `_input` per RFC 3986, escaping every byte that
-// is not "unreserved" as %XX (uppercase): net_url.hpp's url_encode for a
-// component. Suitable for a single URL component (path segment, query
-// key/value).
+/**
+ * @brief Percent-encodes a string as RFC 3986 asks, escaping every byte that is
+ *        not unreserved as %XX in upper case: url_encode for a component, such
+ *        as a path segment or a query key or value.
+ *
+ * @param[in] _input  the bytes.
+ * @return the encoded text.
+ */
 D_NODISCARD
 inline
 std::string
@@ -1239,11 +1561,15 @@ percent_encode(
 }
 
 // 4.2.3
-// percent_decode
-//   function: reverses percent-encoding, turning each valid %XX into its byte.
-// A '+' becomes a space only when `_plus_as_space` is true (the
-// application/x-www-form-urlencoded convention). Malformed escapes are copied
-// through verbatim.
+/**
+ * @brief Reverses percent-encoding, turning each valid %XX into its byte; a
+ *        malformed escape is copied through as it is.
+ *
+ * @param[in] _input          the encoded text.
+ * @param[in] _plus_as_space  whether '+' becomes a space, as
+ *                            application/x-www-form-urlencoded has it.
+ * @return the decoded bytes.
+ */
 D_NODISCARD
 inline
 std::string
@@ -1306,9 +1632,13 @@ typedef std::pair<std::string, std::string> DQueryParam;
 typedef std::vector<DQueryParam> DQueryList;
 
 // 4.2.6
-// encode_query
-//   function: serializes query parameters into an encoded query string
-// ("k1=v1&k2=v2"), percent-encoding each key and value. No leading '?'.
+/**
+ * @brief Serializes query parameters into an encoded query string,
+ *        "k1=v1&k2=v2", each key and value percent-encoded; no leading "?".
+ *
+ * @param[in] _params  the parameters, in order.
+ * @return the query string.
+ */
 D_NODISCARD
 inline
 std::string
@@ -1335,10 +1665,14 @@ encode_query(
 }
 
 // 4.2.7
-// parse_query
-//   function: splits an encoded query string (with or without a leading '?')
-// into decoded key/value pairs. A parameter with no '=' yields an empty value;
-// '+' is decoded as space (form convention).
+/**
+ * @brief Splits an encoded query string, with or without a leading "?", into
+ *        decoded key and value pairs. A parameter with no "=" has an empty
+ *        value; '+' is decoded as a space, as forms have it.
+ *
+ * @param[in] _query  the query.
+ * @return the pairs, in order.
+ */
 D_NODISCARD
 inline
 DQueryList
@@ -1408,6 +1742,10 @@ parse_query(
 // `port` is 0 when the URL carried no explicit port.
 struct DUrlParts
 {
+    /**
+     * @brief Makes empty parts: no scheme, userinfo, host, path, query or
+     *        fragment, port 0.
+     */
     DUrlParts()
         : scheme(),
           userinfo(),
@@ -1432,6 +1770,12 @@ NS_INTERNAL
     // 4.3.2
     // internal::url_text
     //   function: a parsed URL's view as a string; an absent part is empty.
+    /**
+     * @brief A parsed URL's view as a string.
+     *
+     * @param[in] _view  the view.
+     * @return the string; empty for an absent part.
+     */
     D_NODISCARD
     inline
     std::string
@@ -1447,13 +1791,17 @@ NS_INTERNAL
 NS_END  // internal
 
 // 4.3.3
-// split_url
-//   function: an absolute URL with an authority - scheme "://" [userinfo
-// "@"] host [":" port] path ["?" query] ["#" fragment] - split into
-// DUrlParts by net_url.h's RFC 3986 parser, so IP literals, zones,
-// userinfo and ports read as the RFC has them. False, with `_out`
-// unchanged, for a text that does not parse, a relative reference, or a
-// URL without an authority.
+/**
+ * @brief Splits an absolute URL with an authority, scheme "://" [userinfo "@"]
+ *        host [":" port] path ["?" query] ["#" fragment], by net_url.h's RFC
+ *        3986 parser, so IP literals, zones, userinfo and ports read as the RFC
+ *        has them.
+ *
+ * @param[in]  _url  the URL.
+ * @param[out] _out  receives its parts; unchanged on failure.
+ * @return true when it split; false for a text that is not an absolute URL with
+ *         "//".
+ */
 D_NODISCARD
 inline
 bool

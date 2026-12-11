@@ -157,11 +157,16 @@ D_CONSTEXPR const char* const default_model   = model::opus;
 
 NS_INTERNAL
 
-    // append_json_escaped
-    //   function: appends `_in` to `_out`, escaping it for inclusion inside a
-    // JSON string literal (control characters below 0x20 become \u00XX; the
-    // standard short escapes are used where defined). Hex digits are net's
-    // codec's.
+    /**
+     * @brief Appends `_in` to `_out`, escaping it for inclusion inside a JSON
+     *        string literal (control characters below 0x20 become \u00XX; the
+     *        standard short escapes are used where defined).
+     *
+     * @param[in,out] _out  the string appended to.
+     * @param[in]     _in   the text to escape.
+     *
+     * Hex digits are net's codec's.
+     */
     inline
     void
     append_json_escaped(
@@ -211,12 +216,18 @@ NS_INTERNAL
     class DJsonWriter
     {
     public:
+        /**
+         * @brief Makes an empty writer: no output, no comma owed.
+         */
         DJsonWriter()
             : m_out(),
               m_need_comma(false)
         {}
 
         // begin_object / end_object
+        /**
+         * @brief Opens an object, after a comma where one is owed.
+         */
         void begin_object()
         {
             separate();
@@ -226,6 +237,9 @@ NS_INTERNAL
             return;
         }
 
+        /**
+         * @brief Closes an object; a comma is owed before its next sibling.
+         */
         void end_object()
         {
             m_out.push_back('}');
@@ -235,6 +249,9 @@ NS_INTERNAL
         }
 
         // begin_array / end_array
+        /**
+         * @brief Opens an array, after a comma where one is owed.
+         */
         void begin_array()
         {
             separate();
@@ -244,6 +261,9 @@ NS_INTERNAL
             return;
         }
 
+        /**
+         * @brief Closes an array; a comma is owed before its next sibling.
+         */
         void end_array()
         {
             m_out.push_back(']');
@@ -252,9 +272,12 @@ NS_INTERNAL
             return;
         }
 
-        // key
-        //   function: writes an object key; the next value follows without a
-        // separating comma.
+        /**
+         * @brief Writes an object key; the next value follows without a
+         *        separating comma.
+         *
+         * @param[in] _name  the key's name, escaped as it is written.
+         */
         void key(
             const std::string& _name
         )
@@ -270,7 +293,12 @@ NS_INTERNAL
             return;
         }
 
-        // value (string)
+        /**
+         * @brief Writes a string value, escaped, after a comma where one is
+         *        owed.
+         *
+         * @param[in] _string  the string.
+         */
         void value(
             const std::string& _string
         )
@@ -285,12 +313,17 @@ NS_INTERNAL
             return;
         }
 
-        // value_int
-        //   function: an integer, in decimal (std::to_string is C++11's).
-        // long, which every level has, holds what the API counts -
-        // max_tokens, top_k - so the writer needs no 64-bit type, which
-        // ISO strict C++98 wherever int64_t is `long long`: a 32-bit target,
-        // 64-bit Windows or macOS lacks.
+        /**
+         * @brief Writes an integer, in decimal, after a comma where one is
+         *        owed; std::to_string is C++11's.
+         *
+         * @param[in] _n  the integer.
+         *
+         * long, which every level has, holds what the API counts, max_tokens
+         * and top_k, so the writer needs no 64-bit type, which ISO strict C++98
+         * lacks wherever int64_t is `long long`: a 32-bit target, 64-bit
+         * Windows or macOS.
+         */
         void value_int(
             long _n
         )
@@ -306,8 +339,12 @@ NS_INTERNAL
             return;
         }
 
-        // value_double
-        //   function: a real, as std::to_string wrote it ("%f").
+        /**
+         * @brief Writes a real as std::to_string would, "%f", after a comma
+         *        where one is owed.
+         *
+         * @param[in] _d  the real.
+         */
         void value_double(
             double _d
         )
@@ -323,7 +360,11 @@ NS_INTERNAL
             return;
         }
 
-        // value_bool
+        /**
+         * @brief Writes true or false, after a comma where one is owed.
+         *
+         * @param[in] _b  the value.
+         */
         void value_bool(
             bool _b
         )
@@ -333,9 +374,14 @@ NS_INTERNAL
             return;
         }
 
-        // value_raw
-        //   function: emits pre-serialized JSON verbatim (numbers, literals, or
-        // a nested document). The caller is responsible for its validity.
+        /**
+         * @brief Emits pre-serialized JSON verbatim (numbers, literals, or a
+         *        nested document).
+         *
+         * @param[in] _raw  the JSON text, as it is.
+         *
+         * The caller is responsible for its validity.
+         */
         void value_raw(
             const std::string& _raw
         )
@@ -347,8 +393,11 @@ NS_INTERNAL
             return;
         }
 
-        // str
-        //   function: the accumulated JSON document.
+        /**
+         * @brief The accumulated JSON document.
+         *
+         * @return the document.
+         */
         D_NODISCARD
         const std::string& str() const
         {
@@ -356,9 +405,10 @@ NS_INTERNAL
         }
 
     private:
-        // separate
-        //   function: emits a comma when the previous token requires one before
-        // the next sibling.
+        /**
+         * @brief Emits a comma when the previous token requires one before the
+         *        next sibling.
+         */
         void separate()
         {
             if (m_need_comma)
@@ -373,9 +423,13 @@ NS_INTERNAL
         bool        m_need_comma;
     };
 
-    // append_utf8
-    //   function: appends the UTF-8 encoding of a code point of the Basic
-    // Multilingual Plane (below 0x10000): one, two or three octets.
+    /**
+     * @brief Appends the UTF-8 encoding of a code point of the Basic
+     *        Multilingual Plane (below 0x10000): one, two or three octets.
+     *
+     * @param[in,out] _out   the string appended to.
+     * @param[in]     _code  the code point, below 0x10000.
+     */
     inline
     void
     append_utf8(
@@ -403,10 +457,18 @@ NS_INTERNAL
         return;
     }
 
-    // read_unicode_escape
-    //   function: for a \u escape whose four hex digits start at `_i`,
-    // appends the code point as UTF-8 and moves `_i` past the digits. Without
-    // four hex digits the escape stands for a plain 'u', and `_i` stays.
+    /**
+     * @brief For a \u escape whose four hex digits start at `_i`, appends the
+     *        code point as UTF-8 and moves `_i` past the digits.
+     *
+     * @param[in]     _s      the text.
+     * @param[in,out] _i      where the four hex digits start; moved past them
+     *                        when there are four.
+     * @param[in,out] _value  the string the code point is appended to.
+     *
+     * Without four hex digits the escape stands for a plain 'u', and `_i`
+     * stays.
+     */
     inline
     void
     read_unicode_escape(
@@ -447,9 +509,14 @@ NS_INTERNAL
         return;
     }
 
-    // read_escape
-    //   function: decodes the escape whose letter is at `_i`, moving `_i`
-    // past it; a letter JSON does not define stands for itself.
+    /**
+     * @brief Decodes the escape whose letter is at `_i`, moving `_i` past it; a
+     *        letter JSON does not define stands for itself.
+     *
+     * @param[in]     _s      the text.
+     * @param[in,out] _i      where the escape's letter is; moved past it.
+     * @param[in,out] _value  the string the decoded character is appended to.
+     */
     inline
     void
     read_escape(
@@ -483,14 +550,22 @@ NS_INTERNAL
         return;
     }
 
-    // read_json_string
-    //   function: reads a JSON string literal from `_s` beginning at `_pos`
-    // (which must index the opening quote), decoding escapes into `_out` and
-    // setting `_end` to the index just past the closing quote. Returns false on
-    // a malformed / unterminated literal. \uXXXX escapes are decoded to UTF-8
-    // for the Basic Multilingual Plane (surrogate pairs are passed through as
-    // their raw code units, which is sufficient for the scalar fields read
-    // here).
+    /**
+     * @brief Reads a JSON string literal from `_s` beginning at `_pos` (which
+     *        must index the opening quote), decoding escapes into `_out` and
+     *        setting `_end` to the index just past the closing quote.
+     *
+     * @param[in]  _s    the text.
+     * @param[in]  _pos  the opening quote's index.
+     * @param[out] _out  receives the decoded string.
+     * @param[out] _end  receives the index just past the closing quote.
+     * @return true when a literal was read; false for a malformed or
+     *         unterminated one.
+     *
+     * \uXXXX escapes are decoded to UTF-8 for the Basic Multilingual Plane
+     * (surrogate pairs are passed through as their raw code units, which is
+     * sufficient for the scalar fields read here).
+     */
     inline
     bool
     read_json_string(
@@ -540,12 +615,19 @@ NS_INTERNAL
         return false;
     }
 
-    // string_value_at_key
-    //   function: from `_from`, finds the first occurrence of `"key"` used as a
-    // key (i.e. followed by ':') and reads its string value. Returns false when
-    // no such key/string pair is found. This is a targeted reader, not a full
-    // JSON parser; it is adequate for the unique top-level scalar fields the
-    // response surface exposes.
+    /**
+     * @brief From `_from`, finds the first occurrence of `"key"` used as a key
+     *        (i.e. followed by ':') and reads its string value.
+     *
+     * @param[in]  _s     the JSON text.
+     * @param[in]  _key   the key.
+     * @param[in]  _from  where the search starts.
+     * @param[out] _out   receives the value.
+     * @return true when a key and its string were found; false otherwise.
+     *
+     * This is a targeted reader, not a full JSON parser; it is adequate for the
+     * unique top-level scalar fields the response surface exposes.
+     */
     inline
     bool
     string_value_at_key(
@@ -606,8 +688,13 @@ NS_INTERNAL
         return false;
     }
 
-    // json_string
-    //   function: convenience - the first string value for `_key`, or "".
+    /**
+     * @brief The first string value for a key.
+     *
+     * @param[in] _s    the JSON text.
+     * @param[in] _key  the key.
+     * @return the value; "" when there is none.
+     */
     inline
     std::string
     json_string(
@@ -623,10 +710,17 @@ NS_INTERNAL
                                    out) ? out : std::string();
     }
 
-    // json_string_after
-    //   function: the first string value for `_key` occurring AFTER the first
-    // appearance of `"_anchor"` (used to reach a nested field such as the
-    // subtype inside an error object), or "".
+    /**
+     * @brief The first string value for `_key` occurring AFTER the first
+     *        appearance of `"_anchor"` (used to reach a nested field such as
+     *        the subtype inside an error object), or "".
+     *
+     * @param[in] _s       the JSON text.
+     * @param[in] _anchor  the key whose first appearance the search starts
+     *                     after.
+     * @param[in] _key     the key.
+     * @return the value; "" when there is none.
+     */
     inline
     std::string
     json_string_after(
@@ -651,10 +745,14 @@ NS_INTERNAL
                                    out) ? out : std::string();
     }
 
-    // concat_string_values
-    //   function: concatenates the string values of EVERY `"key":` occurrence
-    // (used to join the text of all response content blocks). Returns the
-    // concatenation, empty when the key never appears as a key.
+    /**
+     * @brief Concatenates the string values of EVERY `"key":` occurrence (used
+     *        to join the text of all response content blocks).
+     *
+     * @param[in] _s    the JSON text.
+     * @param[in] _key  the key.
+     * @return the values, joined; empty when the key never appears as a key.
+     */
     inline
     std::string
     concat_string_values(
@@ -742,8 +840,12 @@ struct DRoleType
     };
 };
 
-// to_string(DRoleType)
-//   function: the API token for a role ("user" / "assistant").
+/**
+ * @brief The API token for a role.
+ *
+ * @param[in] _role  the role.
+ * @return "user" or "assistant".
+ */
 D_NODISCARD
 inline
 const char*
@@ -765,11 +867,20 @@ to_string(
 // serialized as a JSON string (the API's shorthand for a single text block).
 struct DMessage
 {
+    /**
+     * @brief Makes an empty user message.
+     */
     DMessage()
         : role(DRoleType::user),
           content()
     {}
 
+    /**
+     * @brief Makes a message of a role and its text.
+     *
+     * @param[in] _role     the role.
+     * @param[in] _content  the text.
+     */
     DMessage(
         DRoleType::value   _role,
         const std::string& _content
@@ -782,8 +893,12 @@ struct DMessage
     std::string      content;
 };
 
-// user_message
-//   function: constructs a user-authored message.
+/**
+ * @brief Makes a user-authored message.
+ *
+ * @param[in] _content  its text.
+ * @return the message.
+ */
 D_NODISCARD
 inline
 DMessage
@@ -795,8 +910,12 @@ user_message(
                     _content);
 }
 
-// assistant_message
-//   function: constructs an assistant-authored message.
+/**
+ * @brief Makes an assistant-authored message.
+ *
+ * @param[in] _content  its text.
+ * @return the message.
+ */
 D_NODISCARD
 inline
 DMessage
@@ -815,6 +934,11 @@ assistant_message(
 // containers).
 struct DMessageRequest
 {
+    /**
+     * @brief Makes a request of default_model and 1024 tokens, with no
+     *        messages, no system prompt, the sampling controls and stop
+     *        sequences unset, and no streaming.
+     */
     DMessageRequest()
         : model(default_model),
           messages(),
@@ -827,8 +951,13 @@ struct DMessageRequest
           stream(false)
     {}
 
-    // add_message
-    //   function: appends a message; returns *this for chaining.
+    /**
+     * @brief Appends a message.
+     *
+     * @param[in] _role     its role.
+     * @param[in] _content  its text.
+     * @return *this, for chaining.
+     */
     DMessageRequest& add_message(
         DRoleType::value   _role,
         const std::string& _content
@@ -840,8 +969,12 @@ struct DMessageRequest
         return *this;
     }
 
-    // add_user / add_assistant
-    //   function: append a user / assistant turn; return *this for chaining.
+    /**
+     * @brief Appends a user turn.
+     *
+     * @param[in] _content  its text.
+     * @return *this, for chaining.
+     */
     DMessageRequest& add_user(
         const std::string& _content
     )
@@ -850,6 +983,12 @@ struct DMessageRequest
                            _content);
     }
 
+    /**
+     * @brief Appends an assistant turn.
+     *
+     * @param[in] _content  its text.
+     * @return *this, for chaining.
+     */
     DMessageRequest& add_assistant(
         const std::string& _content
     )
@@ -858,9 +997,11 @@ struct DMessageRequest
                            _content);
     }
 
-    // to_json
-    //   function: serializes this request to the JSON body the Messages API
-    // expects.
+    /**
+     * @brief Serializes this request to the JSON body the Messages API expects.
+     *
+     * @return the body.
+     */
     D_NODISCARD
     std::string to_json() const
     {
@@ -908,8 +1049,11 @@ struct DMessageRequest
     bool                     stream;
 
 private:
-    // write_messages
-    //   function: the conversation, as to_json's "messages" array.
+    /**
+     * @brief The conversation, as to_json's "messages" array.
+     *
+     * @param[in,out] _writer  the writer, inside the object.
+     */
     void write_messages(
         internal::DJsonWriter& _writer
     ) const
@@ -933,9 +1077,12 @@ private:
         return;
     }
 
-    // write_sampling
-    //   function: the optional sampling controls and stop sequences, each
-    // only when it is set.
+    /**
+     * @brief The optional sampling controls and stop sequences, each only when
+     *        it is set.
+     *
+     * @param[in,out] _writer  the writer, inside the object.
+     */
     void write_sampling(
         internal::DJsonWriter& _writer
     ) const
@@ -984,9 +1131,12 @@ private:
 // body is always available via raw() for full JSON parsing.
 struct DMessageResponse
 {
-    // ok
-    //   function: whether the call both completed transport-cleanly and
-    // returned a 2xx status.
+    /**
+     * @brief Whether the call both completed transport-cleanly and returned a
+     *        2xx status.
+     *
+     * @return true when both hold.
+     */
     D_NODISCARD
     bool ok() const
     {
@@ -994,34 +1144,48 @@ struct DMessageResponse
                  (http.ok()) );
     }
 
-    // status
-    //   function: the HTTP status code (0 if none was received).
+    /**
+     * @brief The HTTP status code.
+     *
+     * @return the code; 0 when none was received.
+     */
     D_NODISCARD
     int status() const
     {
         return http.status;
     }
 
-    // transport
-    //   function: the library-neutral transport error (none on success).
+    /**
+     * @brief The library-neutral transport error.
+     *
+     * @return the error; none on success.
+     */
     D_NODISCARD
     DTransportError::value transport() const
     {
         return http.error;
     }
 
-    // raw
-    //   function: the raw JSON response body.
+    /**
+     * @brief The raw JSON body of the response.
+     *
+     * @return the body.
+     */
     D_NODISCARD
     const std::string& raw() const
     {
         return http.body;
     }
 
-    // text
-    //   function: the assistant's reply as the concatenation of every text
-    // content block. Best-effort over the raw JSON; empty on an error response
-    // or when no text block is present.
+    /**
+     * @brief The assistant's reply as the concatenation of every text content
+     *        block.
+     *
+     * @return the text.
+     *
+     * Best-effort over the raw JSON; empty on an error response or when no text
+     * block is present.
+     */
     D_NODISCARD
     std::string text() const
     {
@@ -1029,8 +1193,11 @@ struct DMessageResponse
                                               "text");
     }
 
-    // id / model / stop_reason
-    //   function: the corresponding top-level response fields, or "".
+    /**
+     * @brief The response's top-level "id".
+     *
+     * @return the value; "" when there is none.
+     */
     D_NODISCARD
     std::string id() const
     {
@@ -1038,6 +1205,11 @@ struct DMessageResponse
                                      "id");
     }
 
+    /**
+     * @brief The response's top-level "model".
+     *
+     * @return the value; "" when there is none.
+     */
     D_NODISCARD
     std::string model() const
     {
@@ -1045,6 +1217,11 @@ struct DMessageResponse
                                      "model");
     }
 
+    /**
+     * @brief The response's top-level "stop_reason".
+     *
+     * @return the value; "" when there is none.
+     */
     D_NODISCARD
     std::string stop_reason() const
     {
@@ -1052,18 +1229,24 @@ struct DMessageResponse
                                      "stop_reason");
     }
 
-    // is_error
-    //   function: whether the call did not succeed (transport failure or a
-    // non-2xx status, which for this API carries an error document).
+    /**
+     * @brief Whether the call did not succeed (transport failure or a non-2xx
+     *        status, which for this API carries an error document).
+     *
+     * @return true when it did not.
+     */
     D_NODISCARD
     bool is_error() const
     {
         return !ok();
     }
 
-    // error_type
-    //   function: the API error subtype (e.g. "invalid_request_error") read
-    // from the error object, or "".
+    /**
+     * @brief The API error subtype (e.g. "invalid_request_error") read from the
+     *        error object, or "".
+     *
+     * @return the subtype; "" when there is none.
+     */
     D_NODISCARD
     std::string error_type() const
     {
@@ -1072,8 +1255,11 @@ struct DMessageResponse
                                            "type");
     }
 
-    // error_message
-    //   function: the API error message read from the error object, or "".
+    /**
+     * @brief The API error message read from the error object, or "".
+     *
+     * @return the message; "" when there is none.
+     */
     D_NODISCARD
     std::string error_message() const
     {
@@ -1104,6 +1290,12 @@ public:
     typedef re_std::function<bool(const std::string&,
                                   const std::string&)> event_fn;
 
+    /**
+     * @brief Makes a parser that hands each completed event to the consumer.
+     *
+     * @param[in] _on_event  the consumer, copied; it returns false to stop the
+     *                       stream.
+     */
     explicit
     DSseParser(
         event_fn _on_event
@@ -1115,10 +1307,14 @@ public:
           m_stopped(false)
     {}
 
-    // feed
-    //   function: consumes a chunk of stream bytes, dispatching any events it
-    // completes. Returns false once the consumer has asked to stop (after which
-    // further input is ignored).
+    /**
+     * @brief Consumes a chunk of stream bytes, dispatching any events it
+     *        completes.
+     *
+     * @param[in] _data    the chunk.
+     * @param[in] _length  the chunk's length, in bytes.
+     * @return true to go on; false once the consumer asked to stop.
+     */
     bool feed(
         const char* _data,
         std::size_t _length
@@ -1179,9 +1375,11 @@ public:
         return true;
     }
 
-    // finish
-    //   function: flushes any final unterminated event at end of stream.
-    // Returns false if the consumer asked to stop.
+    /**
+     * @brief Flushes any final unterminated event at end of stream.
+     *
+     * @return true to go on; false if the consumer asked to stop.
+     */
     bool finish()
     {
         if (m_stopped)
@@ -1192,8 +1390,11 @@ public:
         return dispatch();
     }
 
-    // stopped
-    //   function: whether the consumer has requested a stop.
+    /**
+     * @brief Whether the consumer has requested a stop.
+     *
+     * @return true once it has.
+     */
     D_NODISCARD
     bool stopped() const
     {
@@ -1201,8 +1402,11 @@ public:
     }
 
 private:
-    // handle_field
-    //   function: applies one "field: value" line to the pending event.
+    /**
+     * @brief Applies one "field: value" line to the pending event.
+     *
+     * @param[in] _line  the line, its line end removed.
+     */
     void handle_field(
         const std::string& _line
     )
@@ -1254,9 +1458,11 @@ private:
         return;
     }
 
-    // dispatch
-    //   function: delivers the pending event (if any) and resets the
-    // accumulators. Returns whether streaming should continue.
+    /**
+     * @brief Delivers the pending event (if any) and resets the accumulators.
+     *
+     * @return true to go on; false when the consumer asked to stop.
+     */
     bool dispatch()
     {
         // nothing pending -> nothing to do
@@ -1301,6 +1507,11 @@ private:
     //   struct: stream()'s sink: hands each body chunk to the SSE parser.
     struct DSseFeeder
     {
+        /**
+         * @brief Makes the sink over a parser.
+         *
+         * @param[in,out] _parser  the parser, borrowed.
+         */
         explicit
         DSseFeeder(
             DSseParser* _parser
@@ -1308,6 +1519,13 @@ private:
             : parser(_parser)
         {}
 
+        /**
+         * @brief Hands one body chunk to the parser.
+         *
+         * @param[in] _data    the chunk.
+         * @param[in] _length  the chunk's length, in bytes.
+         * @return the parser's answer: true to go on.
+         */
         bool operator()(
             const char* _data,
             std::size_t _length
@@ -1321,6 +1539,14 @@ private:
     };
 
 public:
+    /**
+     * @brief Makes a client of an API key, a base URL and an API version, with
+     *        the transport's default options and no beta or extra headers.
+     *
+     * @param[in] _api_key   the API key, sent as x-api-key.
+     * @param[in] _base_url  the base URL; api_base_url by default.
+     * @param[in] _version   the anthropic-version; default_version by default.
+     */
     explicit
     DClient(
         const std::string& _api_key,
@@ -1335,9 +1561,12 @@ public:
           m_extra_headers()
     {}
 
-    // set_beta
-    //   function: sets the anthropic-beta header value (empty to clear).
-    // Returns *this for chaining.
+    /**
+     * @brief Sets the anthropic-beta header value (empty to clear).
+     *
+     * @param[in] _beta  the value; empty clears it.
+     * @return *this, for chaining.
+     */
     DClient& set_beta(
         const std::string& _beta
     )
@@ -1347,9 +1576,13 @@ public:
         return *this;
     }
 
-    // add_header
-    //   function: adds/overrides a default request header applied to every
-    // call. Returns *this for chaining.
+    /**
+     * @brief Adds/overrides a default request header applied to every call.
+     *
+     * @param[in] _name   the header's name.
+     * @param[in] _value  its value.
+     * @return *this, for chaining.
+     */
     DClient& add_header(
         const std::string& _name,
         const std::string& _value
@@ -1362,9 +1595,12 @@ public:
         return *this;
     }
 
-    // options
-    //   function: mutable access to the transport options (timeouts, TLS
-    // verification, verbosity, ...).
+    /**
+     * @brief Mutable access to the transport options (timeouts, TLS
+     *        verification, verbosity, ...).
+     *
+     * @return the options.
+     */
     D_NODISCARD
     curl::DOptions& options()
     {
@@ -1373,16 +1609,25 @@ public:
 
     // options (const)
     //   function: read-only access to the transport options.
+    /**
+     * @brief
+     *
+     * @return the options.
+     */
     D_NODISCARD
     const curl::DOptions& options() const
     {
         return m_options;
     }
 
-    // build_request
-    //   function: assembles the neutral net::DRequest (URL,
-    // auth/version/content headers, any defaults, and the serialized body) for
-    // a DMessageRequest.
+    /**
+     * @brief Assembles the neutral net::DRequest (URL, auth/version/content
+     *        headers, any defaults, and the serialized body) for a
+     *        DMessageRequest.
+     *
+     * @param[in] _request  the request.
+     * @return the HTTP request.
+     */
     D_NODISCARD
     DRequest build_request(
         const DMessageRequest& _request
@@ -1420,9 +1665,13 @@ public:
         return req;
     }
 
-    // send
-    //   function: performs a buffered (non-streaming) Messages call and returns
-    // the wrapped response.
+    /**
+     * @brief Performs a buffered (non-streaming) Messages call and returns the
+     *        wrapped response.
+     *
+     * @param[in] _request  the request.
+     * @return the response, its transport error and status inside it.
+     */
     D_NODISCARD
     DMessageResponse send(
         const DMessageRequest& _request
@@ -1485,9 +1734,18 @@ private:
     DHeaderList    m_extra_headers;
 };
 
-// quick_message
-//   function: one-shot convenience - send a single user prompt with a default
-// client and return the response. `_model` defaults to default_model.
+/**
+ * @brief One-shot convenience - send a single user prompt with a default client
+ *        and return the response.
+ *
+ * @param[in] _api_key     the API key.
+ * @param[in] _prompt      the prompt.
+ * @param[in] _model       the model.
+ * @param[in] _max_tokens  the most tokens the reply may run to.
+ * @return the response.
+ *
+ * `_model` defaults to default_model.
+ */
 D_NODISCARD
 inline
 DMessageResponse

@@ -192,8 +192,12 @@ NS_INTERNAL
     }
 
     // 1.1.3
-    // internal::tls_share_retain
-    //   function: one more holder of `_share`, which it returns.
+    /**
+     * @brief Adds one holder to a share, under its lock.
+     *
+     * @param[in,out] _share  the share.
+     * @return `_share`.
+     */
     inline
     DTlsShare*
     tls_share_retain(
@@ -262,10 +266,18 @@ class DTlsContext;
 class DTlsLease
 {
 public:
+    /**
+     * @brief Makes an empty lease, lending no context.
+     */
     DTlsLease() D_NOEXCEPT
         : m_share(D_NULLPTR)
     {}
 
+    /**
+     * @brief Makes another holder of a lease's share.
+     *
+     * @param[in] _other  the lease to share; an empty one makes an empty lease.
+     */
     DTlsLease(
         const DTlsLease& _other
     ) D_NOEXCEPT
@@ -274,11 +286,22 @@ public:
                       : D_NULLPTR)
     {}
 
+    /**
+     * @brief Lets go of the share, destroying it, and its context, with the
+     *        last holder.
+     */
     ~DTlsLease()
     {
         internal::tls_share_release(m_share);
     }
 
+    /**
+     * @brief Holds another lease's share in place of this one's. Retained
+     *        first, so a lease assigned to itself keeps its share.
+     *
+     * @param[in] _other  the lease to share.
+     * @return *this.
+     */
     DTlsLease& operator=(
         const DTlsLease& _other
     ) D_NOEXCEPT
@@ -294,8 +317,11 @@ public:
         return *this;
     }
 
-    // get
-    //   function: the lent kernel context, or null for an empty lease.
+    /**
+     * @brief The lent kernel context.
+     *
+     * @return the context; NULL for an empty lease.
+     */
     D_NODISCARD
     const ::dj_tls_context* get() const D_NOEXCEPT
     {
@@ -305,6 +331,11 @@ public:
 private:
     friend class DTlsContext;
 
+    /**
+     * @brief Makes a lease of a share, taking a hold the caller already made.
+     *
+     * @param[in,out] _share  the share; NULL makes an empty lease.
+     */
     explicit
     DTlsLease(
         internal::DTlsShare* _share
@@ -365,6 +396,11 @@ public:
     // client / server
     //   function: named constructors for the two roles; they return the
     // context by value, which C++11 can move.
+    /**
+     * @brief Makes a client's context with the kernel's defaults.
+     *
+     * @return the context, by value, which C++11 can move.
+     */
     D_NODISCARD
     static
     DTlsContext client()
@@ -372,6 +408,11 @@ public:
         return DTlsContext(DRole::client);
     }
 
+    /**
+     * @brief Makes a server's context with the kernel's defaults.
+     *
+     * @return the context, by value, which C++11 can move.
+     */
     D_NODISCARD
     static
     DTlsContext server()
@@ -380,8 +421,14 @@ public:
     }
 #endif  // D_MOVE_ENABLED
 
-    // a context for `_role` with the kernel's defaults, made live in
-    // `_engine` when first needed
+    /**
+     * @brief Makes a context for a role with the kernel's defaults, made live
+     *        in the engine when it is first needed.
+     *
+     * @param[in] _role    the role: client or server.
+     * @param[in] _engine  the engine; OpenSSL's by default, and NULL where the
+     *                     build has none.
+     */
     explicit
     DTlsContext(
         DRole::value           _role,
@@ -400,12 +447,22 @@ public:
                                                     : D_TLS_ROLE_SERVER);
     }
 
+    /**
+     * @brief Lets go of the live context, which connections made with it keep
+     *        for as long as they last.
+     */
     ~DTlsContext()
     {
         internal::tls_share_release(m_share);
     }
 
 #if (D_MOVE_ENABLED == 1)
+    /**
+     * @brief Takes another context's configuration, files and live context; the
+     *        other is left with none.
+     *
+     * @param[in,out] _other  the context to take from.
+     */
     DTlsContext(
         DTlsContext&& _other
     ) D_NOEXCEPT
@@ -423,6 +480,14 @@ public:
         _other.m_share  = D_NULLPTR;
     }
 
+    /**
+     * @brief Lets go of this context's live context and takes another's
+     *        configuration, files and live context; the other is left with
+     *        none. Assigning a context to itself keeps it.
+     *
+     * @param[in,out] _other  the context to take from.
+     * @return *this.
+     */
     DTlsContext& operator=(
         DTlsContext&& _other
     ) D_NOEXCEPT
@@ -449,29 +514,40 @@ public:
     }
 #endif  // D_MOVE_ENABLED
 
-    // is_valid
-    //   function: whether there is an engine to make connections in.
+    /**
+     * @brief Whether there is an engine to make connections in.
+     *
+     * @return true when there is.
+     */
     D_NODISCARD
     bool is_valid() const
     {
         return (m_engine != D_NULLPTR);
     }
 
-    // engine
-    //   function: the engine connections are made in, or null.
+    /**
+     * @brief The engine connections are made in.
+     *
+     * @return the engine; NULL for none.
+     */
     D_NODISCARD
     const ::dj_tls_engine* engine() const
     {
         return m_engine;
     }
 
-    // config
-    //   function: the kernel configuration the context is made live from,
-    // for what no call here sets - ALPN, pins, cipher strings, PEM held in
-    // memory, a key log. Strings it is given must last until the context is
-    // next prepared; the files use_* name are kept here, and take the
-    // place of any set through config(). Asking for the configuration to
-    // change it lets go of the live context.
+    /**
+     * @brief The kernel configuration the context is made live from, for what
+     *        no call here sets: ALPN, pins, cipher strings, PEM held in memory,
+     *        a key log. Asking for it lets go of the live context, to be made
+     *        again from the configuration.
+     *
+     * @note Strings it is given must last until the context is next prepared;
+     *       the files use_* names are kept here, and take the place of any set
+     *       through it.
+     *
+     * @return the configuration, to change.
+     */
     D_NODISCARD
     ::dj_tls_config& config()
     {
@@ -480,14 +556,22 @@ public:
         return m_config;
     }
 
+    /**
+     * @brief The kernel configuration the context is made live from, read-only.
+     *
+     * @return the configuration.
+     */
     D_NODISCARD
     const ::dj_tls_config& config() const
     {
         return m_config;
     }
 
-    // set_min_version
-    //   function: the oldest version connections settle for.
+    /**
+     * @brief Sets the oldest version connections settle for.
+     *
+     * @param[in] _version  the version.
+     */
     void set_min_version(
         DVersion::value _version
     )
@@ -498,10 +582,13 @@ public:
         return;
     }
 
-    // set_verify_peer
-    //   function: whether the peer is verified. A client checks the server's
-    // chain and name; a server asks for a client's certificate, and checks
-    // one that is sent.
+    /**
+     * @brief Sets whether the peer is verified: a client checks the server's
+     *        chain and name; a server asks for a client's certificate, and
+     *        checks one that is sent.
+     *
+     * @param[in] _on  true to verify.
+     */
     void set_verify_peer(
         bool _on
     )
@@ -642,10 +729,13 @@ public:
                          : from_c(::d_tls_error_to_net(m_failure));
     }
 
-    // lease
-    //   function: a share of the live context for another facade's sessions,
-    // made live now if need be; an empty lease, the reason in failure(),
-    // when it cannot be.
+    /**
+     * @brief A share of the live context for another facade's sessions, made
+     *        live now if need be.
+     *
+     * @return the lease; an empty one, the reason in failure(), when it cannot
+     *         be made.
+     */
     D_NODISCARD
     DTlsLease lease()
     {
@@ -654,9 +744,11 @@ public:
         return DTlsLease(m_take(&error));
     }
 
-    // failure
-    //   function: the kernel's reason the last prepare failed, or D_TLS_OK;
-    // a change forgets it.
+    /**
+     * @brief The kernel's reason the last prepare failed.
+     *
+     * @return the reason; D_TLS_OK when it did not, and after a change.
+     */
     D_NODISCARD
     ::dj_tls_error failure() const
     {
@@ -666,9 +758,13 @@ public:
 private:
     friend class DTlsConnection;
 
-    // m_take
-    //   function: a share of the live context for a connection, made live
-    // now if need be; null, with the reason in *_out_error, without one.
+    /**
+     * @brief A share of the live context for a connection, made live now if
+     *        need be.
+     *
+     * @param[out] _out_error  receives DIoError::none, or why there is none.
+     * @return the share, one more hold on it; NULL when there is none.
+     */
     internal::DTlsShare* m_take(
         DIoError::value* _out_error
     )
@@ -680,9 +776,10 @@ private:
                    : D_NULLPTR;
     }
 
-    // m_drop
-    //   function: lets go of the live context, which connections made with
-    // it keep for as long as they last.
+    /**
+     * @brief Lets go of the live context, which connections made with it keep
+     *        for as long as they last, and forgets the last failure.
+     */
     void m_drop()
     {
         internal::tls_share_release(m_share);
@@ -755,8 +852,13 @@ private:
         return prepare();
     }
 
-    // m_file
-    //   function: the file a use_* call named, or else the configuration's.
+    /**
+     * @brief The file a use_* call named, or else the configuration's.
+     *
+     * @param[in] _named       the file named; empty for none.
+     * @param[in] _configured  the configuration's file; NULL for none.
+     * @return `_named`'s text; `_configured` when it is empty.
+     */
     static
     const char* m_file(
         const std::string& _named,
@@ -815,11 +917,18 @@ NS_INTERNAL
     }
 
     // 2.1.2
-    // internal::tls_host
-    //   function: the host a client's session made from `_config` names, in
-    // *_out: `_host`, unless it is neither a host name nor an address
-    // literal, when a session that checks no names goes without one, and
-    // without SNI, and one that does cannot be made: false.
+    /**
+     * @brief The host a client's session made from `_config` names: `_host`,
+     *        unless it is neither a host name nor an address literal.
+     *
+     * @param[in]  _config  the configuration, which says whether names are
+     *                      checked.
+     * @param[in]  _host    the host.
+     * @param[out] _out     receives the host to name; empty for none.
+     * @return true when there is a session to make: with `_host`, or, for a
+     *         session that checks no names, with none and no SNI; false when a
+     *         session that checks names has no name to check.
+     */
     D_NODISCARD
     inline
     bool
@@ -862,6 +971,12 @@ private:
     // session; they point into each other, so they never move.
     struct DState
     {
+        /**
+         * @brief Makes the adapter that shows the session its transport, and a
+         *        session not yet made.
+         *
+         * @param[in,out] _transport  the transport, borrowed.
+         */
         explicit
         DState(
             DConnection& _transport
@@ -943,12 +1058,22 @@ public:
         return DIoError::none;
     }
 
+    /**
+     * @brief Ends the session, its adapter, and the transport, and lets go of
+     *        the share of the context.
+     */
     ~DTlsConnection() D_OVERRIDE
     {
         m_release();
     }
 
 #if (D_MOVE_ENABLED == 1)
+    /**
+     * @brief Takes another connection's transport, session and share; the other
+     *        is left closed.
+     *
+     * @param[in,out] _other  the connection to take from.
+     */
     DTlsConnection(
         DTlsConnection&& _other
     ) D_NOEXCEPT
@@ -962,6 +1087,14 @@ public:
         _other.m_share     = D_NULLPTR;
     }
 
+    /**
+     * @brief Releases this connection's and takes another's transport, session
+     *        and share; the other is left closed. Assigning a connection to
+     *        itself keeps it.
+     *
+     * @param[in,out] _other  the connection to take from.
+     * @return *this.
+     */
     DTlsConnection& operator=(
         DTlsConnection&& _other
     ) D_NOEXCEPT
@@ -1052,8 +1185,11 @@ public:
                                      DIoError::closed);
     }
 
-    // is_open
-    //   function: whether the session and its transport are both live.
+    /**
+     * @brief Whether the session and its transport are both live.
+     *
+     * @return true while they are.
+     */
     D_NODISCARD
     bool is_open() const D_OVERRIDE
     {
@@ -1062,9 +1198,10 @@ public:
                  (m_transport->is_open()) );
     }
 
-    // close
-    //   function: close_notify where the session can still say it, then the
-    // transport closed; closing again does nothing more.
+    /**
+     * @brief Says close_notify where the session can still say it, then closes
+     *        the transport; closing again does nothing more.
+     */
     void close() D_OVERRIDE
     {
         // the session's view says close_notify, the transport closes after
@@ -1094,8 +1231,11 @@ public:
                          : DIoError::closed;
     }
 
-    // remote_endpoint / local_endpoint
-    //   function: the addresses of the transport.
+    /**
+     * @brief The transport's remote address.
+     *
+     * @return the endpoint; a default endpoint without a transport.
+     */
     D_NODISCARD
     DEndpoint remote_endpoint() const D_OVERRIDE
     {
@@ -1103,6 +1243,11 @@ public:
                              : DEndpoint();
     }
 
+    /**
+     * @brief The transport's local address.
+     *
+     * @return the endpoint; a default endpoint without a transport.
+     */
     D_NODISCARD
     DEndpoint local_endpoint() const D_OVERRIDE
     {
@@ -1110,9 +1255,12 @@ public:
                              : DEndpoint();
     }
 
-    // session
-    //   function: the kernel session, for what net.hpp's errors cannot
-    // say: its failure, state, and transport error; null once moved from.
+    /**
+     * @brief The kernel session, for what net.hpp's errors cannot say: its
+     *        failure, state and transport error.
+     *
+     * @return the session; NULL once moved from.
+     */
     D_NODISCARD
     const ::dj_tls_session* session() const
     {
@@ -1120,10 +1268,14 @@ public:
                          : D_NULLPTR;
     }
 
-    // info
-    //   function: what the session negotiated and learned - the version,
-    // the cipher, ALPN's protocol, the verification flags, the peer's
-    // certificate fingerprint - zeroed before the handshake.
+    /**
+     * @brief What the session negotiated and learned: the version, the cipher,
+     *        ALPN's protocol, the verification flags, the peer's certificate
+     *        fingerprint.
+     *
+     * @return the information; zeroed before the handshake, and without a
+     *         session.
+     */
     D_NODISCARD
     ::dj_tls_info info() const
     {
@@ -1140,6 +1292,15 @@ public:
     }
 
 private:
+    /**
+     * @brief Makes a connection of the parts connect and accept made, which it
+     *        adopts.
+     *
+     * @param[in,out] _transport  the transport, now owned here.
+     * @param[in,out] _state      the session and its adapter, now owned here.
+     * @param[in,out] _share      one hold on the context the session was made
+     *                            with, now this one's.
+     */
     DTlsConnection(
         DConnection*         _transport,
         DState*              _state,
@@ -1206,9 +1367,10 @@ private:
         return tls;
     }
 
-    // m_release
-    //   function: the session before the context it was made with, and the
-    // adapter before the transport it shows.
+    /**
+     * @brief Ends the session before the context it was made with, and the
+     *        adapter before the transport it shows.
+     */
     void m_release()
     {
         // a session to end, and its adapter
@@ -1255,12 +1417,22 @@ template<typename TransportConnector = DTcpConnector>
 class DTlsConnector
 {
 public:
+    /**
+     * @brief Makes a connector with a client's context of the kernel's defaults
+     *        and a default transport connector.
+     */
     DTlsConnector()
         : m_context(DTlsContext::DRole::client),
           m_transport(),
           m_server_name()
     {}
 
+    /**
+     * @brief Makes a connector over a copy of a transport connector, with a
+     *        client's context of the kernel's defaults.
+     *
+     * @param[in] _transport  the transport connector to copy.
+     */
     explicit
     DTlsConnector(
         const TransportConnector& _transport
@@ -1270,23 +1442,33 @@ public:
           m_server_name()
     {}
 
-    // context / transport
-    //   function: access to the TLS context and the transport connector for
-    // further configuration.
+    /**
+     * @brief The TLS context, for further configuration.
+     *
+     * @return the context.
+     */
     D_NODISCARD
     DTlsContext& context()
     {
         return m_context;
     }
 
+    /**
+     * @brief The transport connector, for further configuration.
+     *
+     * @return the connector.
+     */
     D_NODISCARD
     TransportConnector& transport()
     {
         return m_transport;
     }
 
-    // set_verify
-    //   function: whether connections made from here verify the server.
+    /**
+     * @brief Sets whether connections made from here verify the server.
+     *
+     * @param[in] _on  true to verify.
+     */
     void set_verify(
         bool _on
     )
@@ -1296,9 +1478,12 @@ public:
         return;
     }
 
-    // set_server_name
-    //   function: the name sent as SNI and checked against the certificate,
-    // in place of the endpoint's host; empty restores the host.
+    /**
+     * @brief Sets the name sent as SNI and checked against the certificate, in
+     *        place of the endpoint's host.
+     *
+     * @param[in] _name  the name; empty restores the host.
+     */
     void set_server_name(
         const std::string& _name
     )
@@ -1417,15 +1602,23 @@ template<typename TransportAcceptor = DTcpAcceptor>
 class DTlsAcceptor
 {
 public:
+    /**
+     * @brief Makes an acceptor with a server's context of the kernel's defaults
+     *        and a default transport acceptor.
+     */
     DTlsAcceptor()
         : m_context(DTlsContext::DRole::server),
           m_transport()
     {}
 
 #if (D_MOVE_ENABLED == 1)
-    // tls_acceptor(DTlsContext&&) - takes a configured context, which
-    // C++11 can move in; below C++11 configure the acceptor's own through
-    // context()
+    /**
+     * @brief Makes an acceptor that takes a configured context, which C++11 can
+     *        move in; below C++11 configure the acceptor's own through
+     *        context().
+     *
+     * @param[in,out] _context  the context to take.
+     */
     explicit
     DTlsAcceptor(
         DTlsContext&& _context
@@ -1435,15 +1628,22 @@ public:
     {}
 #endif  // D_MOVE_ENABLED
 
-    // context / transport
-    //   function: access to the TLS context (to load cert/key) and the
-    // transport acceptor.
+    /**
+     * @brief The TLS context, to load a certificate and key into.
+     *
+     * @return the context.
+     */
     D_NODISCARD
     DTlsContext& context()
     {
         return m_context;
     }
 
+    /**
+     * @brief The transport acceptor.
+     *
+     * @return the acceptor.
+     */
     D_NODISCARD
     TransportAcceptor& transport()
     {
@@ -1517,16 +1717,20 @@ public:
     }
 #endif  // D_MOVE_ENABLED
 
-    // is_open
-    //   function: whether the transport acceptor is open.
+    /**
+     * @brief Whether the transport acceptor is open.
+     *
+     * @return true while it is.
+     */
     D_NODISCARD
     bool is_open() const
     {
         return m_transport.is_open();
     }
 
-    // close
-    //   function: closes the transport acceptor (unblocks a pending accept).
+    /**
+     * @brief Closes the transport acceptor, which unblocks a pending accept.
+     */
     void close()
     {
         m_transport.close();
@@ -1534,8 +1738,11 @@ public:
         return;
     }
 
-    // local_endpoint
-    //   function: the transport acceptor's bound address.
+    /**
+     * @brief The transport acceptor's bound address.
+     *
+     * @return the endpoint; a default endpoint when nothing is bound.
+     */
     D_NODISCARD
     DEndpoint local_endpoint() const
     {

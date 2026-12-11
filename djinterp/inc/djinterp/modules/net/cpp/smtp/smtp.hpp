@@ -263,14 +263,27 @@ struct DDialect
     };
 };
 
-// to_string - a short label for an error; O(1), never null. to_net - the
-// DIoError an error maps to, by the rules net.h gives with dj_net_error
+/**
+ * @brief A short label for an error.
+ *
+ * @note O(1).
+ *
+ * @param[in] _error  the error.
+ * @return the kernel's phrase for it; never NULL.
+ */
 D_NODISCARD
 const char*
 to_string(
     DError::value _error
 ) D_NOEXCEPT;
 
+/**
+ * @brief The DIoError an error maps to, by the rules net.h gives with
+ *        dj_net_error.
+ *
+ * @param[in] _error  the error.
+ * @return net's value of the kernel's net error.
+ */
 D_NODISCARD
 DIoError::value
 to_net(
@@ -284,18 +297,35 @@ to_net(
 //   struct: an RFC 3463 enhanced status - the kernel's dj_smtp_status.
 struct DStatus : public ::dj_smtp_status
 {
+    /**
+     * @brief Makes no status: every field 0.
+     */
     DStatus() D_NOEXCEPT;
 
+    /**
+     * @brief Copies the kernel's status.
+     *
+     * @param[in] _status  the status.
+     */
     explicit
     DStatus(
         const ::dj_smtp_status& _status
     ) D_NOEXCEPT;
 
-    // present - whether the reply carried a status; to_string - "5.1.1",
-    // or "" when absent
+    /**
+     * @brief Whether the reply carried an enhanced status.
+     *
+     * @return true when it has a class.
+     */
     D_NODISCARD
     bool present() const D_NOEXCEPT;
 
+    /**
+     * @brief The status as text.
+     *
+     * @return "class.subject.detail" in decimal, such as "5.1.1"; "" when there
+     *         is none.
+     */
     D_NODISCARD
     std::string to_string() const;
 };
@@ -306,19 +336,43 @@ struct DStatus : public ::dj_smtp_status
 // dj_smtp_capabilities.
 struct DCapabilities : public ::dj_smtp_capabilities
 {
+    /**
+     * @brief Makes no capabilities: every field 0.
+     */
     DCapabilities() D_NOEXCEPT;
 
+    /**
+     * @brief Copies the kernel's capabilities.
+     *
+     * @param[in] _capabilities  the capabilities.
+     */
     explicit
     DCapabilities(
         const ::dj_smtp_capabilities& _capabilities
     ) D_NOEXCEPT;
 
     // queries - O(1), never fail
+    /**
+     * @brief Whether the server announced an extension.
+     *
+     * @note O(1); never fails.
+     *
+     * @param[in] _extension  the extension.
+     * @return true when its bit is in the server's set.
+     */
     D_NODISCARD
     bool supports(
         DExtension::value _extension
     ) const D_NOEXCEPT;
 
+    /**
+     * @brief Whether the server offers an AUTH mechanism.
+     *
+     * @note O(1); never fails.
+     *
+     * @param[in] _mechanism  the mechanism.
+     * @return true when its bit is in the server's AUTH set.
+     */
     D_NODISCARD
     bool offers(
         DMechanism::value _mechanism
@@ -332,23 +386,51 @@ struct DCapabilities : public ::dj_smtp_capabilities
 //   struct: an owning copy of a kernel reply, one string per line.
 struct DReply
 {
+    /**
+     * @brief Makes no reply: code 0, no status, no lines, not truncated.
+     */
     DReply();
 
+    /**
+     * @brief Copies the kernel's reply, line by line; a line lost to truncation
+     *        ends the copy, and `truncated` says so.
+     *
+     * @param[in] _reply  the reply.
+     */
     explicit
     DReply(
         const ::dj_smtp_reply& _reply
     );
 
-    // text - the lines joined by '\n'; classification by first digit
+    /**
+     * @brief The reply's lines.
+     *
+     * @return the lines, joined by '\n'.
+     */
     D_NODISCARD
     std::string text() const;
 
+    /**
+     * @brief Whether the code is positive: 2yz or 3yz.
+     *
+     * @return true when it is.
+     */
     D_NODISCARD
     bool positive() const D_NOEXCEPT;
 
+    /**
+     * @brief Whether the code is a transient failure: 4yz.
+     *
+     * @return true when it is.
+     */
     D_NODISCARD
     bool transient() const D_NOEXCEPT;
 
+    /**
+     * @brief Whether the code is a permanent failure: 5yz.
+     *
+     * @return true when it is.
+     */
     D_NODISCARD
     bool permanent() const D_NOEXCEPT;
 
@@ -364,6 +446,9 @@ struct DReply
 // one (`server_reply.code` is 0 otherwise).
 struct DFailure
 {
+    /**
+     * @brief Makes no failure: DError::none, with no reply.
+     */
     DFailure()
         : code(DError::none),
           server_reply()
@@ -426,6 +511,10 @@ using DResult = ::re_std::expected<Type, DFailure>;
 // `context` is used before it. Empty strings mean "not set".
 struct DTlsOptions
 {
+    /**
+     * @brief Makes the defaults: the peer verified against the system's trust,
+     *        with no files, no name of its own, and no context or lease.
+     */
     DTlsOptions()
         : server_name(),
           ca_file(),
@@ -454,6 +543,11 @@ struct DTlsOptions
 // server the context would verify is not attempted.
 struct DClientOptions
 {
+    /**
+     * @brief Makes the defaults: STARTTLS required, the dialect SMTP, no host
+     *        and the default port, the default timeouts, insecure AUTH refused,
+     *        over TCP.
+     */
     DClientOptions()
         : host(),
           port(0u),
@@ -486,6 +580,10 @@ struct DClientOptions
 // without TLS (decision 107 of the register), and the dialect.
 struct DAttachOptions
 {
+    /**
+     * @brief Makes the defaults: a plain connection, SMTP's dialect, insecure
+     *        AUTH refused.
+     */
     DAttachOptions()
         : secure(false),
           helo_domain(),
@@ -504,6 +602,10 @@ struct DAttachOptions
 //   struct: an identity, its secret, and the mechanism to use.
 struct DCredentials
 {
+    /**
+     * @brief Makes no credentials, the mechanism chosen from what the server
+     *        offers.
+     */
     DCredentials()
         : user(),
           secret(),
@@ -522,6 +624,10 @@ struct DCredentials
 //   struct: dj_smtp_envelope with owned strings.
 struct DEnvelope
 {
+    /**
+     * @brief Makes an empty envelope: no sender, no recipients, no 8BITMIME or
+     *        SMTPUTF8.
+     */
     DEnvelope()
         : sender(),
           recipients(),
@@ -540,6 +646,9 @@ struct DEnvelope
 //   struct: what the server said to one RCPT.
 struct DRecipientResult
 {
+    /**
+     * @brief Makes an empty result: no address, code 0, no status.
+     */
     DRecipientResult()
         : address(),
           code(0u),
@@ -561,6 +670,10 @@ struct DRecipientResult
 // `delivered` counts the 2yz among them.
 struct DSendReport
 {
+    /**
+     * @brief Makes an empty report: no recipients, none accepted, no data
+     *        reply, no deliveries.
+     */
     DSendReport()
         : recipients(),
           accepted(0u),
@@ -585,17 +698,35 @@ struct DSendReport
 class DClient
 {
 public:
-    // a closed client, for open() to open in place
+    /**
+     * @brief Makes a closed client, for open() to open in place.
+     */
     DClient() D_NOEXCEPT;
 #if (D_MOVE_ENABLED == 1)
+    /**
+     * @brief Takes another client's session; the other is left closed.
+     *
+     * @param[in,out] _other  the client to take from.
+     */
     DClient(
         DClient&& _other
     ) D_NOEXCEPT;
 
+    /**
+     * @brief Closes this client's session, if any, and takes another's; the
+     *        other is left closed.
+     *
+     * @param[in,out] _other  the client to take from.
+     * @return *this.
+     */
     DClient& operator=(
         DClient&& _other
     ) D_NOEXCEPT;
 #endif  // D_MOVE_ENABLED
+
+    /**
+     * @brief Closes the session, if any, without QUIT.
+     */
     ~DClient();
 
     /**
@@ -697,21 +828,51 @@ public:
     // that failed partway through LMTP's final replies, which recipients
     // the message was delivered to before it did. Like last_reply, it
     // outlives close(), until the next open()
+    /**
+     * @brief Whether a session is open.
+     *
+     * @return true until it closes; false for a closed client.
+     */
     D_NODISCARD
     bool is_open() const D_NOEXCEPT;
 
+    /**
+     * @brief Whether the session runs over TLS.
+     *
+     * @return true once it does.
+     */
     D_NODISCARD
     bool is_secure() const D_NOEXCEPT;
 
+    /**
+     * @brief Whether the session has authenticated.
+     *
+     * @return true once it has.
+     */
     D_NODISCARD
     bool is_authenticated() const D_NOEXCEPT;
 
+    /**
+     * @brief What the server announced.
+     *
+     * @return its capabilities; none for a closed client.
+     */
     D_NODISCARD
     smtp::DCapabilities features() const D_NOEXCEPT;
 
+    /**
+     * @brief The server's last reply.
+     *
+     * @return the reply; none for a client that never opened.
+     */
     D_NODISCARD
     smtp::DReply last_reply() const;
 
+    /**
+     * @brief The last send's report, whatever its outcome.
+     *
+     * @return the report; an empty one for a client that never opened.
+     */
     D_NODISCARD
     DSendReport last_report() const;
 
@@ -789,7 +950,11 @@ public:
     D_NODISCARD
     DReplyResult quit();
 
-    // close - releases the connection without QUIT; idempotent
+    /**
+     * @brief Releases the connection without QUIT.
+     *
+     * @note Idempotent.
+     */
     void close() D_NOEXCEPT;
 
 private:
@@ -837,6 +1002,12 @@ send(
 // offers no TLS at all. `dialect` is the one its sessions speak.
 struct DServerOptions
 {
+    /**
+     * @brief Makes the defaults: the domain "localhost", the default message
+     *        and recipient caps, no TLS, PLAIN and LOGIN offered, neither TLS
+     *        nor AUTH required, insecure AUTH refused, the default timeout,
+     *        SMTP's dialect.
+     */
     DServerOptions()
         : domain("localhost"),
           max_message_size(D_SMTP_SERVER_MESSAGE_MAX),
@@ -869,6 +1040,10 @@ struct DServerOptions
 //   struct: dj_smtp_session_info as owned values, for handlers.
 struct DSession
 {
+    /**
+     * @brief Makes an empty session: no domain, user, sender or recipients,
+     *        plain, no 8BITMIME or SMTPUTF8.
+     */
     DSession()
         : client_domain(),
           user(),
@@ -921,11 +1096,23 @@ struct DServerHandler
 class DServer
 {
 public:
+    /**
+     * @brief Makes a server of the options and the handler, configuring the
+     *        kernel's server from them.
+     *
+     * @param[in] _options  the options, copied.
+     * @param[in] _handler  the handler each session's transactions go to,
+     *                      copied.
+     */
     DServer(
         const DServerOptions& _options,
         const DServerHandler& _handler
     );
 
+    /**
+     * @brief Stops a running accept loop and lets it finish, its sessions with
+     *        it, before the listener is closed.
+     */
     ~DServer();
 
     /**
@@ -979,11 +1166,30 @@ public:
 
     // control and state - stop() is safe from any thread, including a
     // handler; the queries are O(1)
+    /**
+     * @brief Stops serving; the accept loop ends when it sees the mark.
+     *
+     * @note Safe from any thread, a handler's included.
+     */
     void stop() D_NOEXCEPT;
 
+    /**
+     * @brief The port listen bound.
+     *
+     * @note O(1).
+     *
+     * @return the port, as the listener reported it.
+     */
     D_NODISCARD
     unsigned int port() const D_NOEXCEPT;
 
+    /**
+     * @brief How many sessions are running.
+     *
+     * @note O(1).
+     *
+     * @return the count.
+     */
     D_NODISCARD
     std::size_t active_sessions() const D_NOEXCEPT;
 

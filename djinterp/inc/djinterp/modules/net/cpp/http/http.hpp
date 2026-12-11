@@ -284,6 +284,13 @@ struct DHttpError
 //------------------------------------------------------------------------------
 // to_c / from_c - the same values under the other language's names; the
 // enumerators are defined as each other, so these are casts
+/**
+ * @brief A method under its C name.
+ *
+ * @param[in] _method  the method.
+ * @return the C value of the same number; the enumerators are defined as each
+ *         other's, so this is a cast.
+ */
 D_NODISCARD
 inline
 dj_http_method
@@ -294,6 +301,13 @@ to_c(
     return static_cast<dj_http_method>(_method);
 }
 
+/**
+ * @brief A C method under its C++ name.
+ *
+ * @param[in] _method  the method.
+ * @return the C++ value of the same number; the enumerators are defined as each
+ *         other's, so this is a cast.
+ */
 D_NODISCARD
 inline
 DHttpMethod::value
@@ -304,6 +318,13 @@ from_c(
     return static_cast<DHttpMethod::value>(_method);
 }
 
+/**
+ * @brief A version under its C name.
+ *
+ * @param[in] _version  the version.
+ * @return the C value of the same number; the enumerators are defined as each
+ *         other's, so this is a cast.
+ */
 D_NODISCARD
 inline
 dj_http_version
@@ -314,6 +335,13 @@ to_c(
     return static_cast<dj_http_version>(_version);
 }
 
+/**
+ * @brief A C version under its C++ name.
+ *
+ * @param[in] _version  the version.
+ * @return the C++ value of the same number; the enumerators are defined as each
+ *         other's, so this is a cast.
+ */
 D_NODISCARD
 inline
 DHttpVersion::value
@@ -324,6 +352,13 @@ from_c(
     return static_cast<DHttpVersion::value>(_version);
 }
 
+/**
+ * @brief A status class under its C name.
+ *
+ * @param[in] _class  the class.
+ * @return the C value of the same number; the enumerators are defined as each
+ *         other's, so this is a cast.
+ */
 D_NODISCARD
 inline
 dj_http_status_class
@@ -334,6 +369,13 @@ to_c(
     return static_cast<dj_http_status_class>(_class);
 }
 
+/**
+ * @brief A C status class under its C++ name.
+ *
+ * @param[in] _class  the class.
+ * @return the C++ value of the same number; the enumerators are defined as each
+ *         other's, so this is a cast.
+ */
 D_NODISCARD
 inline
 DHttpStatusClass::value
@@ -344,6 +386,13 @@ from_c(
     return static_cast<DHttpStatusClass::value>(_class);
 }
 
+/**
+ * @brief An HTTP error under its C name.
+ *
+ * @param[in] _error  the error.
+ * @return the C value of the same number; the enumerators are defined as each
+ *         other's, so this is a cast.
+ */
 D_NODISCARD
 inline
 dj_http_error
@@ -354,6 +403,13 @@ to_c(
     return static_cast<dj_http_error>(_error);
 }
 
+/**
+ * @brief A C HTTP error under its C++ name.
+ *
+ * @param[in] _error  the error.
+ * @return the C++ value of the same number; the enumerators are defined as each
+ *         other's, so this is a cast.
+ */
 D_NODISCARD
 inline
 DHttpError::value
@@ -366,8 +422,12 @@ from_c(
 
 NS_INTERNAL
 
-    // http_pack
-    //   function: a C view of a string's characters.
+    /**
+     * @brief A C view of a string's characters.
+     *
+     * @param[in] _text  the string.
+     * @return the view, valid while `_text` is unchanged.
+     */
     D_NODISCARD
     inline
     ::dj_pack_text
@@ -381,9 +441,13 @@ NS_INTERNAL
         return text;
     }
 
-    // http_code
-    //   function: a status int as the C foundation takes it; a negative one
-    // becomes 0, which is no status code either.
+    /**
+     * @brief A status int as the C foundation takes it.
+     *
+     * @param[in] _status  the status.
+     * @return the status; 0, which is no status code either, for a negative
+     *         one.
+     */
     D_NODISCARD
     inline
     unsigned int
@@ -471,8 +535,12 @@ NS_END  // http_media
 
 // 3.1    Methods
 //------------------------------------------------------------------------------
-// http_method_name - the name, or null for other; safe and idempotent
-// as RFC 9110 defines them, and other is neither
+/**
+ * @brief A method's name.
+ *
+ * @param[in] _method  the method.
+ * @return the name, such as "GET"; NULL for other.
+ */
 D_NODISCARD
 inline
 const char*
@@ -483,6 +551,13 @@ http_method_name(
     return ::d_http_method_name(to_c(_method));
 }
 
+/**
+ * @brief Whether a method is safe, as RFC 9110 defines it.
+ *
+ * @param[in] _method  the method.
+ * @return true for GET, HEAD, OPTIONS and TRACE; false otherwise, other
+ *         included.
+ */
 D_NODISCARD
 inline
 bool
@@ -493,6 +568,13 @@ http_method_is_safe(
     return ::d_http_method_is_safe(to_c(_method));
 }
 
+/**
+ * @brief Whether a method is idempotent, as RFC 9110 defines it.
+ *
+ * @param[in] _method  the method.
+ * @return true for the safe methods, PUT and DELETE; false otherwise, other
+ *         included.
+ */
 D_NODISCARD
 inline
 bool
@@ -536,7 +618,12 @@ parse_http_method(
 
 // 3.2    Versions
 //------------------------------------------------------------------------------
-// http_version_name - "HTTP/1.1" and the rest, or null for unknown
+/**
+ * @brief A version's name.
+ *
+ * @param[in] _version  the version.
+ * @return the name, such as "HTTP/1.1"; NULL for unknown.
+ */
 D_NODISCARD
 inline
 const char*
@@ -582,6 +669,12 @@ parse_http_version(
 // each takes a status int, or an http_status: validity (100 to 599), class,
 // the registered reason phrase ("" if none, never null), whether a
 // response may carry content, and whether it is one a client may follow
+/**
+ * @brief Whether a status is valid.
+ *
+ * @param[in] _status  the status.
+ * @return true from 100 to 599.
+ */
 D_NODISCARD
 inline
 bool
@@ -592,6 +685,12 @@ http_status_is_valid(
     return ::d_http_status_is_valid(internal::http_code(_status));
 }
 
+/**
+ * @brief The class a status falls in.
+ *
+ * @param[in] _status  the status.
+ * @return the class; none for an invalid status.
+ */
 D_NODISCARD
 inline
 DHttpStatusClass::value
@@ -602,6 +701,12 @@ http_status_class_of(
     return from_c(::d_http_status_class_of(internal::http_code(_status)));
 }
 
+/**
+ * @brief The class a status falls in.
+ *
+ * @param[in] _status  the status.
+ * @return the class.
+ */
 D_NODISCARD
 inline
 DHttpStatusClass::value
@@ -612,6 +717,12 @@ http_status_class_of(
     return http_status_class_of(static_cast<int>(_status));
 }
 
+/**
+ * @brief A status's registered reason phrase.
+ *
+ * @param[in] _status  the status.
+ * @return the phrase; "" for none, never NULL.
+ */
 D_NODISCARD
 inline
 const char*
@@ -622,6 +733,12 @@ http_status_reason(
     return ::d_http_status_reason(internal::http_code(_status));
 }
 
+/**
+ * @brief A status's registered reason phrase.
+ *
+ * @param[in] _status  the status.
+ * @return the phrase; "" for none, never NULL.
+ */
 D_NODISCARD
 inline
 const char*
@@ -632,6 +749,13 @@ http_status_reason(
     return http_status_reason(static_cast<int>(_status));
 }
 
+/**
+ * @brief Whether a response with this status may carry content.
+ *
+ * @param[in] _status  the status.
+ * @return false for 1xx, 204, 304 and a number that is no status code; true
+ *         otherwise.
+ */
 D_NODISCARD
 inline
 bool
@@ -642,6 +766,12 @@ http_status_allows_content(
     return ::d_http_status_allows_content(internal::http_code(_status));
 }
 
+/**
+ * @brief Whether a response with this status may carry content.
+ *
+ * @param[in] _status  the status.
+ * @return false for 1xx, 204 and 304; true otherwise.
+ */
 D_NODISCARD
 inline
 bool
@@ -652,6 +782,12 @@ http_status_allows_content(
     return http_status_allows_content(static_cast<int>(_status));
 }
 
+/**
+ * @brief Whether a status is a redirect a client may follow.
+ *
+ * @param[in] _status  the status.
+ * @return true for 301, 302, 303, 307 and 308.
+ */
 D_NODISCARD
 inline
 bool
@@ -662,6 +798,12 @@ http_status_is_redirect(
     return ::d_http_status_is_redirect(internal::http_code(_status));
 }
 
+/**
+ * @brief Whether a status is a redirect a client may follow.
+ *
+ * @param[in] _status  the status.
+ * @return true for 301, 302, 303, 307 and 308.
+ */
 D_NODISCARD
 inline
 bool
@@ -707,6 +849,12 @@ parse_http_status(
 // token and field-value syntax (RFC 9110, 5.6.2 and 5.5); a value holding a
 // NUL is refused, as C++ strings may hold one; trimming drops the SP and
 // HTAB at both ends; field names compare without ASCII case
+/**
+ * @brief Whether a string is a token, as RFC 9110 5.6.2 defines one.
+ *
+ * @param[in] _text  the string.
+ * @return true for one or more tchar; false otherwise.
+ */
 D_NODISCARD
 inline
 bool
@@ -717,6 +865,12 @@ http_is_token(
     return ::d_http_is_token(internal::http_pack(_text));
 }
 
+/**
+ * @brief Whether a string is a field value, as RFC 9110 5.5 defines one.
+ *
+ * @param[in] _text  the string.
+ * @return true when it is; false for one holding a NUL, as a C++ string may.
+ */
 D_NODISCARD
 inline
 bool
@@ -727,6 +881,12 @@ http_is_field_value(
     return ::d_http_is_field_value(internal::http_pack(_text));
 }
 
+/**
+ * @brief A string without the SP and HTAB at both ends.
+ *
+ * @param[in] _text  the string.
+ * @return the trimmed copy.
+ */
 D_NODISCARD
 inline
 std::string
@@ -741,6 +901,13 @@ http_trim_whitespace(
                        trimmed.length);
 }
 
+/**
+ * @brief Whether two field names are equal, compared without ASCII case.
+ *
+ * @param[in] _name   one name.
+ * @param[in] _other  the other.
+ * @return true when they are.
+ */
 D_NODISCARD
 inline
 bool
@@ -755,7 +922,12 @@ http_field_name_equal(
 
 // 3.5    Errors
 //------------------------------------------------------------------------------
-// http_error_name - a short phrase for each error, for messages
+/**
+ * @brief A short phrase for an error, for messages.
+ *
+ * @param[in] _error  the error.
+ * @return the phrase; never NULL.
+ */
 D_NODISCARD
 inline
 const char*
@@ -766,8 +938,13 @@ http_error_name(
     return ::d_http_error_name(to_c(_error));
 }
 
-// http_error_to_net - the DIoError an error maps to, by the rules net.h
-// gives with dj_net_error
+/**
+ * @brief The DIoError an error maps to, by the rules net.h gives with
+ *        dj_net_error.
+ *
+ * @param[in] _error  the error.
+ * @return the DIoError.
+ */
 D_NODISCARD
 inline
 DIoError::value
@@ -814,8 +991,12 @@ struct DTransportError
 };
 
 // 4.1.2
-// to_string(DTransportError)
-//   function: a short human-readable label for a transport error.
+/**
+ * @brief A short, readable label for a transport error.
+ *
+ * @param[in] _error  the error.
+ * @return the label; "unknown error" for a value it does not name.
+ */
 D_NODISCARD
 inline
 D_CONSTEXPR_CPP14
@@ -861,8 +1042,12 @@ to_string(
 // 4.2    Methods, versions and status codes
 //------------------------------------------------------------------------------
 // 4.2.1
-// to_string(DHttpMethod)
-//   function: canonical uppercase wire token for a method (e.g. "GET").
+/**
+ * @brief A method's canonical upper-case wire token.
+ *
+ * @param[in] _method  the method.
+ * @return the token, such as "GET"; "" for other.
+ */
 D_NODISCARD
 inline
 D_CONSTEXPR_CPP14
@@ -890,8 +1075,12 @@ to_string(
 }
 
 // 4.2.2
-// to_string(DHttpVersion)
-//   function: the HTTP version token (e.g. "HTTP/1.1"); "" when unknown.
+/**
+ * @brief The HTTP version's token.
+ *
+ * @param[in] _version  the version.
+ * @return the token, such as "HTTP/1.1"; "" when unknown.
+ */
 D_NODISCARD
 inline
 D_CONSTEXPR_CPP14
@@ -914,10 +1103,13 @@ to_string(
 }
 
 // 4.2.3
-// method_from_string
-//   function: maps a (case-insensitive) method token to a DHttpMethod,
-// writing the result to `_out` and returning true on success; false (and
-// `_out` unchanged) for an unrecognized token.
+/**
+ * @brief Maps a method token, compared without case, to a DHttpMethod.
+ *
+ * @param[in]  _token  the token.
+ * @param[out] _out    receives the method; unchanged when the token is not one.
+ * @return true when the token named a method; false otherwise.
+ */
 D_NODISCARD
 inline
 bool
@@ -961,8 +1153,12 @@ method_from_string(
 }
 
 // 4.2.4
-// is_informational
-//   function: 1xx - the request was received, continuing process.
+/**
+ * @brief Whether a status code is 1xx: the request was received, and goes on.
+ *
+ * @param[in] _code  the code.
+ * @return true from 100 to 199.
+ */
 D_NODISCARD
 inline
 D_CONSTEXPR
@@ -976,8 +1172,12 @@ is_informational(
 }
 
 // 4.2.5
-// is_success
-//   function: 2xx - the request was successfully received and accepted.
+/**
+ * @brief Whether a status code is 2xx: the request was received and accepted.
+ *
+ * @param[in] _code  the code.
+ * @return true from 200 to 299.
+ */
 D_NODISCARD
 inline
 D_CONSTEXPR
@@ -991,8 +1191,13 @@ is_success(
 }
 
 // 4.2.6
-// is_redirection
-//   function: 3xx - further action is needed to complete the request.
+/**
+ * @brief Whether a status code is 3xx: further action is needed to complete the
+ *        request.
+ *
+ * @param[in] _code  the code.
+ * @return true from 300 to 399.
+ */
 D_NODISCARD
 inline
 D_CONSTEXPR
@@ -1006,8 +1211,13 @@ is_redirection(
 }
 
 // 4.2.7
-// is_client_error
-//   function: 4xx - the request contains bad syntax or cannot be fulfilled.
+/**
+ * @brief Whether a status code is 4xx: the request has bad syntax or cannot be
+ *        fulfilled.
+ *
+ * @param[in] _code  the code.
+ * @return true from 400 to 499.
+ */
 D_NODISCARD
 inline
 D_CONSTEXPR
@@ -1021,8 +1231,13 @@ is_client_error(
 }
 
 // 4.2.8
-// is_server_error
-//   function: 5xx - the server failed to fulfill a valid request.
+/**
+ * @brief Whether a status code is 5xx: the server failed to fulfil a valid
+ *        request.
+ *
+ * @param[in] _code  the code.
+ * @return true from 500 to 599.
+ */
 D_NODISCARD
 inline
 D_CONSTEXPR
@@ -1036,8 +1251,12 @@ is_server_error(
 }
 
 // 4.2.9
-// is_error
-//   function: any client or server error (>= 400).
+/**
+ * @brief Whether a status code is a client or server error.
+ *
+ * @param[in] _code  the code.
+ * @return true from 400 to 599.
+ */
 D_NODISCARD
 inline
 D_CONSTEXPR
@@ -1051,8 +1270,12 @@ is_error(
 }
 
 // 4.2.10
-// classify
-//   function: the DHttpStatusClass a status code falls into.
+/**
+ * @brief The class a status code falls into.
+ *
+ * @param[in] _code  the code.
+ * @return the class; none for a code outside 100 to 599.
+ */
 D_NODISCARD
 inline
 D_CONSTEXPR_CPP14
@@ -1090,9 +1313,13 @@ classify(
 }
 
 // 4.2.11
-// reason_phrase
-//   function: the standard reason phrase for a status code (e.g. "Not Found"
-// for 404); "" for a code without a registered phrase here.
+/**
+ * @brief A status code's standard reason phrase.
+ *
+ * @param[in] _code  the code.
+ * @return the phrase, such as "Not Found" for 404; "" for a code without one
+ *         here.
+ */
 D_NODISCARD
 inline
 D_CONSTEXPR_CPP14
@@ -1143,8 +1370,12 @@ reason_phrase(
 }
 
 // 4.2.12
-// reason_phrase(DHttpStatus)
-//   function: reason-phrase overload for the enumerated status type.
+/**
+ * @brief A status's standard reason phrase.
+ *
+ * @param[in] _status  the status.
+ * @return the phrase; "" for a code without one here.
+ */
 D_NODISCARD
 inline
 D_CONSTEXPR_CPP14
@@ -1176,9 +1407,13 @@ typedef std::vector<DHeaderField> DHeaderList;
 typedef DHeaderList DHeaders;
 
 // 4.3.4
-// find_header
-//   function: pointer to the first field whose name matches `_name`
-// case-insensitively, or null when absent. Const overload.
+/**
+ * @brief The first field whose name matches, compared without ASCII case.
+ *
+ * @param[in] _headers  the fields.
+ * @param[in] _name     the name.
+ * @return the field; NULL when there is none.
+ */
 D_NODISCARD
 inline
 const DHeaderField*
@@ -1202,8 +1437,13 @@ find_header(
 }
 
 // 4.3.5
-// has_header
-//   function: whether a field named `_name` (case-insensitive) is present.
+/**
+ * @brief Whether a field of the name is present, compared without ASCII case.
+ *
+ * @param[in] _headers  the fields.
+ * @param[in] _name     the name.
+ * @return true when one is.
+ */
 D_NODISCARD
 inline
 bool
@@ -1217,9 +1457,14 @@ has_header(
 }
 
 // 4.3.6
-// header_value
-//   function: the value of the first field named `_name` (case-insensitive),
-// or `_fallback` when the field is absent.
+/**
+ * @brief The value of the first field of the name, compared without ASCII case.
+ *
+ * @param[in] _headers   the fields.
+ * @param[in] _name      the name.
+ * @param[in] _fallback  what to give when there is none.
+ * @return the field's value; `_fallback` when there is none.
+ */
 D_NODISCARD
 inline
 std::string
@@ -1236,9 +1481,14 @@ header_value(
 }
 
 // 4.3.7
-// set_header
-//   function: sets `_name` to `_value`, replacing the first existing
-// case-insensitive match in place or appending a new field if none exists.
+/**
+ * @brief Sets a field: replaces the first field of the name, compared without
+ *        ASCII case, in place, or appends one when there is none.
+ *
+ * @param[in,out] _headers  the fields.
+ * @param[in]     _name     the name.
+ * @param[in]     _value    the value.
+ */
 inline
 void
 set_header(
@@ -1283,6 +1533,10 @@ set_header(
 // own native calls; higher layers populate it without knowing the backend.
 struct DRequest
 {
+    /**
+     * @brief Makes a GET of no url, with no fields and no body, preferring no
+     *        HTTP version.
+     */
     DRequest()
         : method(net::DHttpMethod::get),
           url(),
@@ -1291,9 +1545,14 @@ struct DRequest
           preferred_version(net::DHttpVersion::unknown)
     {}
 
-    // set_header
-    //   function: sets a header on this request (replace-or-append,
-    // case-insensitive). Returns *this for chaining.
+    /**
+     * @brief Sets a field on this request, replacing the first of the name or
+     *        appending one.
+     *
+     * @param[in] _name   the name.
+     * @param[in] _value  the value.
+     * @return *this, for chaining.
+     */
     DRequest& set_header(
         const std::string& _name,
         const std::string& _value
@@ -1306,8 +1565,13 @@ struct DRequest
         return *this;
     }
 
-    // header
-    //   function: the value of a request header, or `_fallback` if absent.
+    /**
+     * @brief The value of one of this request's fields.
+     *
+     * @param[in] _name      the name, compared without ASCII case.
+     * @param[in] _fallback  what to give when there is none.
+     * @return the field's value; `_fallback` when there is none.
+     */
     D_NODISCARD
     std::string header(
         const std::string& _name,
@@ -1335,6 +1599,10 @@ struct DRequest
 // neutral terms.
 struct DResponse
 {
+    /**
+     * @brief Makes an empty response: status 0, the version unknown, no fields,
+     *        no body, no transport error.
+     */
     DResponse()
         : status(0),
           version(DHttpVersion::unknown),
@@ -1343,24 +1611,35 @@ struct DResponse
           error(DTransportError::none)
     {}
 
-    // ok
-    //   function: whether the response carries a 2xx status.
+    /**
+     * @brief Whether the status is 2xx.
+     *
+     * @return true when it is.
+     */
     D_NODISCARD
     bool ok() const
     {
         return is_success(status);
     }
 
-    // category
-    //   function: the DHttpStatusClass of this response's status code.
+    /**
+     * @brief The class of the response's status.
+     *
+     * @return the class.
+     */
     D_NODISCARD
     net::DHttpStatusClass::value category() const
     {
         return classify(status);
     }
 
-    // header
-    //   function: the value of a response header, or `_fallback` if absent.
+    /**
+     * @brief The value of one of this response's fields.
+     *
+     * @param[in] _name      the name, compared without ASCII case.
+     * @param[in] _fallback  what to give when there is none.
+     * @return the field's value; `_fallback` when there is none.
+     */
     D_NODISCARD
     std::string header(
         const std::string& _name,

@@ -114,6 +114,11 @@ D_NAMESPACE(http)
 // at most 64 connections served at once, and an identifying Server header.
 struct DServerOptions
 {
+    /**
+     * @brief Makes the default options: keep-alive, 64 KiB of head, 32 MiB of
+     *        body, 100 requests a connection, 64 connections at once, and the
+     *        server name "djinterp-http/1.0".
+     */
     DServerOptions()
         : keep_alive(true),
           max_header_bytes(64u * 1024u),
@@ -156,8 +161,15 @@ NS_INTERNAL
         };
     };
 
-    // icontains
-    //   function: case-insensitive (ASCII) substring test.
+    /**
+     * @brief Whether a string holds another, compared case-insensitively in
+     *        ASCII.
+     *
+     * @param[in] _haystack  the string searched.
+     * @param[in] _needle    the string sought.
+     * @return true when it does; true for an empty `_needle`, false for one
+     *         longer than `_haystack`.
+     */
     D_NODISCARD
     inline
     bool
@@ -202,10 +214,16 @@ NS_INTERNAL
         return false;
     }
 
-    // parse_size
-    //   function: a non-negative size in the given base (10 or 16), the
-    // whole of `_text` after trimming; false for anything else, overflow
-    // included.
+    /**
+     * @brief Reads a non-negative size in a base, the whole of `_text` after
+     *        trimming.
+     *
+     * @param[in]  _text  the text.
+     * @param[in]  _base  the base: 10 or 16.
+     * @param[out] _out   receives the size.
+     * @return true when it read one; false for no digits, a character not of
+     *         the base, or a value past size_t.
+     */
     D_NODISCARD
     inline
     bool
@@ -247,8 +265,12 @@ NS_INTERNAL
         return true;
     }
 
-    // decimal
-    //   function: a number as text (std::to_string is C++11's).
+    /**
+     * @brief A number as decimal text; std::to_string is C++11's.
+     *
+     * @param[in] _number  the number.
+     * @return the text.
+     */
     D_NODISCARD
     inline
     std::string
@@ -272,6 +294,12 @@ NS_INTERNAL
     class DReader
     {
     public:
+        /**
+         * @brief Makes a reader over a connection, its buffer empty.
+         *
+         * @param[in,out] _connection  the connection read from, borrowed for
+         *                             the reader's lifetime.
+         */
         explicit
         DReader(
             net::DConnection& _connection
@@ -450,7 +478,10 @@ NS_INTERNAL
             return net::DIoError::none;
         }
 
-        // compact - reclaims a consumed prefix past 64 KiB
+        /**
+         * @brief Reclaims a consumed prefix of the buffer, once it is past 64
+         *        KiB.
+         */
         void compact()
         {
             // only a large consumed prefix is worth moving the rest for
@@ -618,10 +649,15 @@ NS_INTERNAL
         }
     }
 
-    // parse_request_line
-    //   function: METHOD SP target SP version, into `_out`'s method and url;
-    // whether the version is HTTP/1.1. False when the two spaces are not
-    // there.
+    /**
+     * @brief Reads a request line, METHOD SP target SP version, into `_out`'s
+     *        method and url.
+     *
+     * @param[in]  _line      the line, its CR LF removed.
+     * @param[out] _out       receives the method and the url.
+     * @param[out] _http_1_1  receives whether the version is HTTP/1.1.
+     * @return true when it parsed; false when the two spaces are not there.
+     */
     D_NODISCARD
     inline
     bool
@@ -657,9 +693,16 @@ NS_INTERNAL
         return true;
     }
 
-    // read_headers
-    //   function: each header line up to the blank one, into `_out`'s
-    // headers; a line with no colon is skipped.
+    /**
+     * @brief Reads each header line up to the blank one into `_out`'s headers;
+     *        a line with no colon is skipped.
+     *
+     * @param[in,out] _reader   the reader.
+     * @param[in]     _options  the caps.
+     * @param[in,out] _out      receives the headers.
+     * @return ok at the blank line; too_large for a header past the cap;
+     *         bad_request when the stream ends first.
+     */
     D_NODISCARD
     inline
     DRequestRead::value
@@ -714,9 +757,20 @@ NS_INTERNAL
         }
     }
 
-    // parse_head
-    //   function: the request line and the headers, into `_out`; whether
-    // the client wants the connection kept alive.
+    /**
+     * @brief Reads the request line and the headers into `_out`.
+     *
+     * @param[in,out] _reader      the reader.
+     * @param[in]     _options     the caps.
+     * @param[in,out] _out         receives the request line and the headers.
+     * @param[out]    _keep_alive  receives whether the client wants the
+     *                             connection kept alive: HTTP/1.1 unless it
+     *                             says close, HTTP/1.0 only when it says
+     *                             keep-alive.
+     * @return ok; clean_eof when the stream ends before the request line
+     *         starts; too_large for a line or header past its cap; bad_request
+     *         otherwise.
+     */
     D_NODISCARD
     inline
     DRequestRead::value
@@ -779,9 +833,17 @@ NS_INTERNAL
         return DRequestRead::ok;
     }
 
-    // parse_body
-    //   function: the body the head announces - chunked, or by
-    // Content-Length, or none - into `_out`.
+    /**
+     * @brief Reads the body the head announces, chunked, by Content-Length, or
+     *        none, into `_out`'s body.
+     *
+     * @param[in,out] _reader   the reader.
+     * @param[in]     _options  the caps.
+     * @param[in,out] _out      the request, its headers read; receives the
+     *                          body.
+     * @return ok; too_large for a body past the cap; bad_request for a length
+     *         that is no number, or a stream that ends first.
+     */
     D_NODISCARD
     inline
     DRequestRead::value
@@ -842,9 +904,17 @@ NS_INTERNAL
                    : DRequestRead::bad_request;
     }
 
-    // read_request
-    //   function: a request's head, then the body it announces, into
-    // `_out`; whether the client wants the connection kept alive.
+    /**
+     * @brief Reads a request's head, then the body it announces, into `_out`.
+     *
+     * @param[in,out] _reader      the reader.
+     * @param[in]     _options     the caps.
+     * @param[out]    _out         receives the request.
+     * @param[out]    _keep_alive  receives whether the client wants the
+     *                             connection kept alive.
+     * @return parse_head's outcome when the head does not parse; parse_body's
+     *         otherwise.
+     */
     D_NODISCARD
     inline
     DRequestRead::value
@@ -871,10 +941,18 @@ NS_INTERNAL
                           _out);
     }
 
-    // build_response_wire
-    //   function: serialises a response, supplying Server, Content-Length
-    // (when not chunked), and the negotiated Connection when the handler has
-    // not. `_head` omits the body for a HEAD request.
+    /**
+     * @brief Serialises a response, supplying Server, Content-Length when it is
+     *        not chunked, and the negotiated Connection, where the handler has
+     *        not.
+     *
+     * @param[in] _response    the response.
+     * @param[in] _options     the options, for the server name.
+     * @param[in] _keep_alive  whether the connection stays open.
+     * @param[in] _head        whether the request was HEAD, whose response
+     *                         omits the body.
+     * @return the response as it goes on the wire.
+     */
     D_NODISCARD
     inline
     std::string
@@ -946,8 +1024,14 @@ NS_INTERNAL
         return out;
     }
 
-    // write_status
-    //   function: writes a status-only response (protocol errors), closing.
+    /**
+     * @brief Writes a status-only response, for a protocol error, saying the
+     *        connection closes.
+     *
+     * @param[in,out] _connection  the connection.
+     * @param[in]     _code        the status code.
+     * @param[in]     _options     the options, for the server name.
+     */
     inline
     void
     write_status(
@@ -968,9 +1052,13 @@ NS_INTERNAL
         return;
     }
 
-    // handle
-    //   function: the handler's answer to a request; with no handler, nothing
-    // is found.
+    /**
+     * @brief The handler's answer to a request.
+     *
+     * @param[in] _handler   the handler; it may be empty.
+     * @param[in] _incoming  the request.
+     * @return the handler's response; 404 when there is no handler.
+     */
     D_NODISCARD
     inline
     DResponse
@@ -994,10 +1082,16 @@ NS_INTERNAL
         return answer;
     }
 
-    // keeps_alive
-    //   function: whether a connection stays open after a response: the
-    // server allows it, the client asked for it, and the request cap leaves
-    // room for another.
+    /**
+     * @brief Whether a connection stays open after a response: the server
+     *        allows it, the client asked for it, and the request cap leaves
+     *        room for another.
+     *
+     * @param[in] _options     the options.
+     * @param[in] _wants_keep  whether the client asked to keep it.
+     * @param[in] _served      how many requests the connection has served.
+     * @return true when all three hold.
+     */
     D_NODISCARD
     inline
     bool
@@ -1022,9 +1116,14 @@ NS_END  // internal
 
 NS_INTERNAL
 
-    // serve_requests
-    //   function: serve_connection's loop, leaving the connection open for
-    // its caller to close.
+    /**
+     * @brief Serves requests on a connection until keep-alive ends, leaving the
+     *        connection open for its caller to close.
+     *
+     * @param[in,out] _connection  the connection.
+     * @param[in]     _handler     the handler each request goes to.
+     * @param[in]     _options     the options.
+     */
     inline
     void
     serve_requests(
@@ -1035,11 +1134,16 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// serve_connection
-//   function: runs the HTTP request/response loop on one connection. It parses
-// a request, invokes `_handler`, writes the response, and repeats while
-// keep-alive is in effect (bounded by the request cap), then closes. Usable
-// directly with any net::DConnection (one from a custom accept path, say).
+/**
+ * @brief Runs the HTTP request and response loop on one connection: reads a
+ *        request, calls the handler, writes the response, and repeats while
+ *        keep-alive holds, up to the request cap; then closes the connection.
+ *
+ * @param[in,out] _connection  the connection, any net::DConnection, from an
+ *                             accept of your own or a test pipe.
+ * @param[in]     _handler     the handler each request goes to.
+ * @param[in]     _options     the options.
+ */
 inline
 void
 serve_connection(
@@ -1160,6 +1264,10 @@ private:
     };
 
 public:
+    /**
+     * @brief Makes a server that is not listening, with the default options and
+     *        no handler.
+     */
     DServer()
         : m_acceptor(),
           m_options(),
@@ -1171,22 +1279,32 @@ public:
         (void)::d_cond_init(&m_finished);
     }
 
+    /**
+     * @brief Releases the server's lock and condition; stop() and run() have
+     *        ended every session by then.
+     */
     ~DServer()
     {
         (void)::d_cond_destroy(&m_finished);
         (void)::d_mutex_destroy(&m_lock);
     }
 
-    // options
-    //   function: mutable access to the server options; set before run().
+    /**
+     * @brief The server options, to set before run().
+     *
+     * @return the options.
+     */
     D_NODISCARD
     DServerOptions& options()
     {
         return m_options;
     }
 
-    // acceptor
-    //   function: the transport acceptor (to load a TLS certificate and key).
+    /**
+     * @brief The transport acceptor, to load a TLS certificate and key into.
+     *
+     * @return the acceptor.
+     */
     D_NODISCARD
     Acceptor& acceptor()
     {
@@ -1207,8 +1325,11 @@ public:
         return m_acceptor.bind(_endpoint);
     }
 
-    // local_endpoint
-    //   function: the bound address (resolves an ephemeral port).
+    /**
+     * @brief The bound address, its ephemeral port resolved.
+     *
+     * @return the endpoint; a default endpoint before listen().
+     */
     D_NODISCARD
     net::DEndpoint local_endpoint() const
     {
@@ -1263,14 +1384,16 @@ public:
         return result;
     }
 
-    // stop
-    //   function: stops serving: run() accepts nothing more, every
-    // connection's reading side is shut, so an idle keep-alive connection
-    // ends at once and a busy one after its current response, and run()
-    // returns once they have. Safe from any thread, including a handler's.
-    // Shutting the reading side is safe beside a read in progress, for TCP
-    // and for TLS alike (TLS passes it to its transport), where closing
-    // would not be.
+    /**
+     * @brief Stops serving: run() accepts nothing more and every connection's
+     *        reading side is shut, so an idle keep-alive connection ends at
+     *        once and a busy one after its current response; run() returns once
+     *        they have.
+     *
+     * @note Safe from any thread, a handler's included. Shutting the reading
+     *       side is safe beside a read in progress, for TCP and TLS alike,
+     *       where closing would not be.
+     */
     void stop()
     {
         (void)::d_mutex_lock(&m_lock);
@@ -1297,8 +1420,13 @@ private:
     D_DELETED_FN(DServer(const DServer&))
     D_DELETED_FN(DServer& operator=(const DServer&))
 
-    // session_main
-    //   function: a connection's thread: serves it, closes it, and says so.
+    /**
+     * @brief A connection's thread: serves it, closes it under the server's
+     *        lock, and marks its session done.
+     *
+     * @param[in,out] _session  the session, a DSession.
+     * @return D_THREAD_SUCCESS.
+     */
     static
     dj_thread_result_t session_main(
         void* _session
@@ -1320,7 +1448,11 @@ private:
         return D_THREAD_SUCCESS;
     }
 
-    // stopping - whether stop() was called
+    /**
+     * @brief Whether stop() was called.
+     *
+     * @return true once it was.
+     */
     bool stopping()
     {
         (void)::d_mutex_lock(&m_lock);
@@ -1332,7 +1464,12 @@ private:
         return stop;
     }
 
-    // start_session - a thread for the connection, once there is room
+    /**
+     * @brief Starts a thread for the connection, once fewer than the cap are
+     *        running; without memory or a thread the connection is dropped.
+     *
+     * @param[in,out] _connection  the connection, which the session owns.
+     */
     void start_session(
         net::DConnection* _connection
     )
@@ -1383,8 +1520,12 @@ private:
         return;
     }
 
-    // reap - joins finished sessions, waiting while more than `_room`
-    // (0 for no cap) are still running
+    /**
+     * @brief Joins finished sessions, waiting while more than `_room` are still
+     *        running.
+     *
+     * @param[in] _room  how many may still run; 0 for no cap.
+     */
     void reap(
         std::size_t _room
     )
@@ -1433,8 +1574,10 @@ private:
         return;
     }
 
-    // finish_sessions - waits for every session, and joins them: room for
-    // fewer than one is room for none
+    /**
+     * @brief Waits for every session and joins it: room for fewer than one is
+     *        room for none.
+     */
     void finish_sessions()
     {
         reap(1u);

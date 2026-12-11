@@ -181,11 +181,18 @@ connect(
 // 3.  RETRY POLICY + CONNECT-WITH-RETRY
 //==============================================================================
 
-// is_retryable
-//   function: whether a connect failure is the kind worth retrying (a transient
-// transport condition) as opposed to a permanent one (bad argument, permission,
-// already closed). Used by connect_with_retry to avoid hammering on hopeless
-// errors.
+/**
+ * @brief Whether a connect failure is the kind worth retrying, a transient
+ *        transport condition, rather than a permanent one: a bad argument, a
+ *        refused permission, a connection already closed.
+ *
+ * @note connect_with_retry reads it, so as not to hammer on a hopeless error.
+ *
+ * @param[in] _error  the connect's error.
+ * @return true for a timeout, a refused, reset or aborted connection, an
+ *         unreachable host, a network down, or an interrupted call; false
+ *         otherwise.
+ */
 D_NODISCARD
 inline
 bool
@@ -217,6 +224,10 @@ is_retryable(
 // opt into retries explicitly.
 struct DRetryPolicy
 {
+    /**
+     * @brief Makes the default policy: one attempt, so no retries; then 100 ms,
+     *        doubling, at most 5000 ms.
+     */
     DRetryPolicy()
         : max_attempts(1),
           initial_delay_ms(100),
@@ -224,6 +235,18 @@ struct DRetryPolicy
           max_delay_ms(5000)
     {}
 
+    /**
+     * @brief Makes a policy of the attempts and delays given.
+     *
+     * @param[in] _max_attempts        how many attempts in all; 1 means no
+     *                                 retry.
+     * @param[in] _initial_delay_ms    the delay before the second attempt, in
+     *                                 milliseconds.
+     * @param[in] _backoff_multiplier  what each delay is multiplied by for the
+     *                                 next.
+     * @param[in] _max_delay_ms        the delays' ceiling, in milliseconds; 0
+     *                                 or less for none.
+     */
     DRetryPolicy(
         unsigned _max_attempts,
         long     _initial_delay_ms,
@@ -244,9 +267,12 @@ struct DRetryPolicy
 
 NS_INTERNAL
 
-    // pause_ms
-    //   function: sleeps the calling thread, through dmutex.h, at every
-    // level (std::this_thread is C++11's).
+    /**
+     * @brief Sleeps the calling thread, through dmutex.h, at every level;
+     *        std::this_thread is C++11's.
+     *
+     * @param[in] _milliseconds  how long, in milliseconds.
+     */
     inline
     void
     pause_ms(
@@ -263,9 +289,15 @@ NS_INTERNAL
         return;
     }
 
-    // next_delay
-    //   function: the delay after `_delay`, grown by the policy's multiplier
-    // and capped by its ceiling.
+    /**
+     * @brief The delay after `_delay`, grown by the policy's multiplier and
+     *        capped by its ceiling.
+     *
+     * @param[in] _delay   the delay just waited, in milliseconds.
+     * @param[in] _policy  the policy.
+     * @return the next delay, in milliseconds; never past 2147483647, nor past
+     *         the policy's ceiling when it has one.
+     */
     inline
     long
     next_delay(
@@ -395,11 +427,21 @@ D_INTERNAL_NET_REQUIRES_CONNECTOR(Connector)
 class DClient
 {
 public:
+    /**
+     * @brief Makes a client over a default-constructed connector, with the
+     *        default retry policy.
+     */
     DClient()
         : m_connector(),
           m_retry()
     {}
 
+    /**
+     * @brief Makes a client over a copy of the connector, with the default
+     *        retry policy.
+     *
+     * @param[in] _connector  the connector to copy.
+     */
     explicit
     DClient(
         const Connector& _connector
@@ -409,6 +451,12 @@ public:
     {}
 
 #if (D_MOVE_ENABLED == 1)
+    /**
+     * @brief Makes a client over the connector, moved in, with the default
+     *        retry policy (C++11).
+     *
+     * @param[in,out] _connector  the connector to take.
+     */
     explicit
     DClient(
         Connector&& _connector
@@ -418,8 +466,12 @@ public:
     {}
 #endif  // D_MOVE_ENABLED
 
-    // set_retry
-    //   function: sets the default retry policy. Returns *this for chaining.
+    /**
+     * @brief Sets the default retry policy.
+     *
+     * @param[in] _policy  the policy, copied.
+     * @return *this, for chaining.
+     */
     DClient& set_retry(
         const DRetryPolicy& _policy
     )
@@ -429,16 +481,22 @@ public:
         return *this;
     }
 
-    // retry
-    //   function: the current default retry policy.
+    /**
+     * @brief The current default retry policy.
+     *
+     * @return the policy.
+     */
     D_NODISCARD
     const DRetryPolicy& retry() const
     {
         return m_retry;
     }
 
-    // backend
-    //   function: access to the underlying connector.
+    /**
+     * @brief The underlying connector.
+     *
+     * @return the connector, for calls this client does not wrap.
+     */
     D_NODISCARD
     Connector& backend()
     {

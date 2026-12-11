@@ -93,6 +93,10 @@ namespace ftps
 class DClient : public ftp::internal::DClientBase<DClient>
 {
 public:
+    /**
+     * @brief Makes a closed client, with the default options and no TLS
+     *        context.
+     */
     DClient() D_NOEXCEPT
     {
         ::d_ftps_client_init(&m_client,
@@ -100,8 +104,14 @@ public:
                              NULL);
     }
 
-    // _tls: the TLS context, a client's, borrowed for the client's
-    // lifetime; NULL for plain FTP
+    /**
+     * @brief Makes a closed client with the options and, for FTPS, a TLS
+     *        context.
+     *
+     * @param[in] _options  the options, copied.
+     * @param[in] _tls      the TLS context, a client's, borrowed for the
+     *                      client's lifetime; NULL for plain FTP.
+     */
     explicit
     DClient(
         const ftp::DOptions&          _options,
@@ -113,12 +123,21 @@ public:
                              _tls);
     }
 
+    /**
+     * @brief Closes the connection, if one is open.
+     */
     ~DClient()
     {
         ::d_ftp_client_close(&m_client.ftp);
     }
 
-    // tls_config - fills a TLS configuration from the options
+    /**
+     * @brief Fills a TLS configuration from the options, as the client would
+     *        make one.
+     *
+     * @param[in]  _options  the options.
+     * @param[out] _config   receives the configuration.
+     */
     static
     void tls_config(
         const ftp::DOptions& _options,
@@ -131,29 +150,52 @@ public:
         return;
     }
 
-    // tls_status - the kernel's status for the last ERROR_TLS
+    /**
+     * @brief The TLS kernel's status for the last ERROR_TLS.
+     *
+     * @return the dj_tls_error the last ERROR_TLS came with; D_TLS_OK before
+     *         any.
+     */
     ::dj_tls_error tls_status() const D_NOEXCEPT
     {
         return ::d_ftps_client_tls_status(&m_client);
     }
 
-    // c_client - the dj_ftp_client beneath, for what has no member here
+    /**
+     * @brief The dj_ftp_client beneath, for what has no member here.
+     *
+     * @return the C client, valid as long as this one.
+     */
     ::dj_ftp_client& c_client() D_NOEXCEPT
     {
         return m_client.ftp;
     }
 
+    /**
+     * @brief The dj_ftp_client beneath, read-only.
+     *
+     * @return the C client, valid as long as this one.
+     */
     const ::dj_ftp_client& c_client() const D_NOEXCEPT
     {
         return m_client.ftp;
     }
 
-    // c_ftps_client - the dj_ftps_client beneath
+    /**
+     * @brief The dj_ftps_client beneath.
+     *
+     * @return the C FTPS client, valid as long as this one.
+     */
     ::dj_ftps_client& c_ftps_client() D_NOEXCEPT
     {
         return m_client;
     }
 
+    /**
+     * @brief The dj_ftps_client beneath, read-only.
+     *
+     * @return the C FTPS client, valid as long as this one.
+     */
     const ::dj_ftps_client& c_ftps_client() const D_NOEXCEPT
     {
         return m_client;

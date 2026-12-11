@@ -58,6 +58,10 @@ NS_INTERNAL
     // valid however the owning client moves.
     struct DClientState
     {
+        /**
+         * @brief Makes a closed state: a kernel client initialized, no
+         *        connection, host, context or report.
+         */
         DClientState()
             : kernel(),
               stream(D_NULLPTR),
@@ -70,6 +74,10 @@ NS_INTERNAL
             ::d_smtp_client_init(&kernel);
         }
 
+        /**
+         * @brief Closes the kernel's session and an attached client's stream,
+         *        and releases what the facade made for it.
+         */
         ~DClientState();
 
         ::dj_smtp_client           kernel;
@@ -94,6 +102,14 @@ NS_INTERNAL
     // condition to signal, and its context.
     struct DServerState
     {
+        /**
+         * @brief Makes a server's shared state: copies of the options and the
+         *        handler, a kernel configuration still to make, a closed
+         *        listener, no context, and one count, the server's.
+         *
+         * @param[in] _options  the options, copied.
+         * @param[in] _handler  the handler, copied.
+         */
         DServerState(
             const DServerOptions& _options,
             const DServerHandler& _handler
@@ -115,6 +131,10 @@ NS_INTERNAL
             (void)::d_cond_init(&changed);
         }
 
+        /**
+         * @brief Releases a context the state made, once no session can use it,
+         *        and the lock and the condition.
+         */
         ~DServerState()
         {
             // the context goes once no session can use it
@@ -146,10 +166,11 @@ NS_INTERNAL
         D_DELETED_FN(DServerState& operator=(const DServerState&))
     };
 
-    /*
-    hold
-      Takes one count on a server state, under its mutex.
-    */
+    /**
+     * @brief Takes one count on a server state, under its mutex.
+     *
+     * @param[in,out] _state  the state.
+     */
     void
     hold(
         DServerState* _state
@@ -162,11 +183,12 @@ NS_INTERNAL
         return;
     }
 
-    /*
-    release
-      Gives one count back, under the state's mutex; giving back the last
-    deletes the state, which no one else can reach by then.
-    */
+    /**
+     * @brief Gives one count back, under the state's mutex; giving back the
+     *        last deletes the state, which no one else can reach by then.
+     *
+     * @param[in,out] _state  the state; deleted with the last count.
+     */
     void
     release(
         DServerState* _state
@@ -190,11 +212,14 @@ NS_INTERNAL
 
 #if D_ENV_CPP98_HAS_EXCEPTION
 
-    /*
-    guarded
-      Calls `_callable` on behalf of the C kernel; an exception must not cross
-    into C, so one becomes `_fallback`.
-    */
+    /**
+     * @brief Calls `_callable` on behalf of the C kernel; an exception must not
+     *        cross into C, so one becomes `_fallback`.
+     *
+     * @param[in] _fallback  what to return when `_callable` throws.
+     * @param[in] _callable  the function object to call.
+     * @return `_callable`'s result; `_fallback` when it throws.
+     */
     template<typename Result,
              typename Callable>
     Result
@@ -215,10 +240,14 @@ NS_INTERNAL
 
 #else
 
-    /*
-    guarded
-      Without exceptions there is nothing to catch.
-    */
+    /**
+     * @brief Calls `_callable` on behalf of the C kernel; without exceptions
+     *        there is nothing to catch.
+     *
+     * @param[in] _fallback  unused: nothing can throw.
+     * @param[in] _callable  the function object to call.
+     * @return `_callable`'s result.
+     */
     template<typename Result,
              typename Callable>
     Result
@@ -234,10 +263,12 @@ NS_INTERNAL
 
 #endif  // D_ENV_CPP98_HAS_EXCEPTION
 
-    /*
-    optional
-      A string's text, or null when it is empty.
-    */
+    /**
+     * @brief A string's text, or null when it is empty.
+     *
+     * @param[in] _text  the string.
+     * @return its text; NULL when it is empty.
+     */
     const char*
     optional(
         const std::string& _text
@@ -247,10 +278,12 @@ NS_INTERNAL
                                : _text.c_str();
     }
 
-    /*
-    decimal
-      An unsigned number in decimal; std::to_string is C++11's.
-    */
+    /**
+     * @brief An unsigned number in decimal; std::to_string is C++11's.
+     *
+     * @param[in] _number  the number.
+     * @return the text.
+     */
     std::string
     decimal(
         unsigned int _number
@@ -265,11 +298,14 @@ NS_INTERNAL
                            static_cast<std::size_t>(length));
     }
 
-    /*
-    fail
-      A kernel error, and the reply that explains it if any, as the unexpected
-    half of a result.
-    */
+    /**
+     * @brief A kernel error, and the reply that explains it if any, as the
+     *        unexpected half of a result.
+     *
+     * @param[in] _code   the kernel's error.
+     * @param[in] _reply  the reply that explains it; NULL for none.
+     * @return the failure, as a result's unexpected half.
+     */
     ::re_std::unexpected<DFailure>
     fail(
         ::dj_smtp_error        _code,
@@ -289,10 +325,14 @@ NS_INTERNAL
         return ::re_std::unexpected<DFailure>(lifted);
     }
 
-    /*
-    finish
-      A command's outcome: the reply, or the failure.
-    */
+    /**
+     * @brief A command's outcome: the reply, or the failure.
+     *
+     * @param[in] _code   the kernel's outcome.
+     * @param[in] _reply  the reply it left.
+     * @return the reply when the command succeeded; the failure, with the reply
+     *         in it, otherwise.
+     */
     DReplyResult
     finish(
         ::dj_smtp_error        _code,
@@ -314,6 +354,11 @@ NS_INTERNAL
     // guard can make.
     struct DStreamClose
     {
+        /**
+         * @brief Closes the attached connection.
+         *
+         * @return true: always.
+         */
         bool operator()() const
         {
             stream->close();
@@ -324,11 +369,12 @@ NS_INTERNAL
         net::DConnection* stream;
     };
 
-    /*
-    close_stream
-      Closes the connection a client was attached to, if any; the kernel leaves
-    an attached connection to its owner, which the facade is.
-    */
+    /**
+     * @brief Closes the connection a client was attached to, if any; the kernel
+     *        leaves an attached connection to its owner, which the facade is.
+     *
+     * @param[in,out] _state  the state.
+     */
     void
     close_stream(
         DClientState* _state
@@ -367,13 +413,17 @@ NS_INTERNAL
         }
     }
 
-    /*
-    make_context
-      A context of the TLS kernel for `_role`, made in `_out` from `_options`
-    with the OpenSSL-family engine: a client checks the server, unless told not
-    to, against the CA file or else the system's trust store; a server presents
-    its certificate and key.
-    */
+    /**
+     * @brief A context of the TLS kernel for `_role`, made in `_out` from
+     *        `_options` with the OpenSSL-family engine: a client checks the
+     *        server, unless told not to, against the CA file or else the
+     *        system's trust store; a server presents its certificate and key.
+     *
+     * @param[out] _out      the context to make in.
+     * @param[in]  _options  the options it is made from.
+     * @param[in]  _role     the role, client or server.
+     * @return D_SMTP_OK, or the error that stopped it.
+     */
     ::dj_smtp_error
     make_context(
         ::dj_tls_context*  _out,
@@ -414,13 +464,19 @@ NS_INTERNAL
                                        D_NET_OK);
     }
 
-    /*
-    client_context
-      The context a client's TLS is made with: the caller's own, or one made now
-    from `_options`, on the heap so it never moves, and handed back in *_made
-    for keep_context to decide its fate. Null, with the reason in *_error, when
-    none can be had.
-    */
+    /**
+     * @brief The context a client's TLS is made with: the caller's own, or one
+     *        made now from `_options`, on the heap so it never moves, and
+     *        handed back in *_made for keep_context to decide its fate.
+     *
+     * @param[in]  _options  the options, which may name a context of the
+     *                       caller's or lend one.
+     * @param[out] _made     receives the context made now, or NULL for none.
+     * @param[out] _error    receives why there is none.
+     * @return the context to use; NULL when none can be had.
+     *
+     * Null, with the reason in *_error, when none can be had.
+     */
     const ::dj_tls_context*
     client_context(
         const DTlsOptions& _options,
@@ -463,11 +519,15 @@ NS_INTERNAL
         return made;
     }
 
-    /*
-    kernel_options
-      The kernel's options for `_options`, all but the context, which
-    client_context finds. The strings stay `_options`'s.
-    */
+    /**
+     * @brief The kernel's options for `_options`, all but the context, which
+     *        client_context finds.
+     *
+     * @param[out] _out      receives the kernel's options.
+     * @param[in]  _options  the options they come from.
+     *
+     * The strings stay `_options`'s.
+     */
     void
     kernel_options(
         ::dj_smtp_client_options* _out,
@@ -491,10 +551,11 @@ NS_INTERNAL
         return;
     }
 
-    /*
-    drop_context
-      Releases a context the facade made; null is ignored.
-    */
+    /**
+     * @brief Releases a context the facade made; null is ignored.
+     *
+     * @param[in,out] _made  the context; NULL is ignored.
+     */
     void
     drop_context(
         ::dj_tls_context* _made
@@ -510,13 +571,18 @@ NS_INTERNAL
         return;
     }
 
-    /*
-    keep_context
-      What a kernel call that may make TLS leaves of the context the facade made
-    for it: kept, for as long as the state, when the call made the kernel's TLS
-    session from it - the client had none before, and has one now - and released
-    otherwise. An earlier context goes then, as no session can use it any more.
-    */
+    /**
+     * @brief What a kernel call that may make TLS leaves of the context the
+     *        facade made for it: kept, for as long as the state, when the call
+     *        made the kernel's TLS session from it - the client had none
+     *        before, and has one now - and released otherwise.
+     *
+     * @param[in,out] _state    the client state.
+     * @param[in,out] _made     the context made for the call; NULL for none.
+     * @param[in]     _had_tls  whether the client had TLS before the call.
+     *
+     * An earlier context goes then, as no session can use it any more.
+     */
     void
     keep_context(
         DClientState*     _state,
@@ -538,10 +604,12 @@ NS_INTERNAL
         return;
     }
 
-    /*
-    lift
-      A kernel session view as an owning session.
-    */
+    /**
+     * @brief A kernel session view as an owning session.
+     *
+     * @param[in] _info  the kernel's view of the session.
+     * @return the owning session.
+     */
     DSession
     lift(
         const ::dj_smtp_session_info& _info
@@ -570,6 +638,11 @@ NS_INTERNAL
     // can make.
     struct DAskMail
     {
+        /**
+         * @brief Calls the handler's on_mail with the session and the sender.
+         *
+         * @return the handler's reply code.
+         */
         unsigned int operator()() const
         {
             return state->handler.on_mail(lift(*info),
@@ -586,6 +659,12 @@ NS_INTERNAL
     // can make.
     struct DAskRcpt
     {
+        /**
+         * @brief Calls the handler's on_rcpt with the session and the
+         *        recipient.
+         *
+         * @return the handler's reply code.
+         */
         unsigned int operator()() const
         {
             return state->handler.on_rcpt(lift(*info),
@@ -602,6 +681,12 @@ NS_INTERNAL
     // guarded can make.
     struct DAskMessage
     {
+        /**
+         * @brief Calls the handler's on_message with the session and the
+         *        message.
+         *
+         * @return the handler's reply code.
+         */
         unsigned int operator()() const
         {
             return state->handler.on_message(lift(*info),
@@ -620,6 +705,12 @@ NS_INTERNAL
     // guarded can make.
     struct DAskDeliver
     {
+        /**
+         * @brief Calls the handler's on_deliver with the session, the
+         *        recipient's index and address, and the message.
+         *
+         * @return the handler's reply code.
+         */
         unsigned int operator()() const
         {
             return state->handler.on_deliver(lift(*info),
@@ -642,6 +733,11 @@ NS_INTERNAL
     // can make.
     struct DAskAuth
     {
+        /**
+         * @brief Calls the handler's on_auth with the user and the secret.
+         *
+         * @return the handler's answer: true to accept.
+         */
         bool operator()() const
         {
             return state->handler.on_auth(std::string(user),
@@ -653,11 +749,15 @@ NS_INTERNAL
         const char*         secret;
     };
 
-    /*
-    on_mail
-      The kernel's MAIL callback, forwarded to the handler's on_mail; a throwing
-    handler answers 451.
-    */
+    /**
+     * @brief The kernel's MAIL callback, forwarded to the handler's on_mail; a
+     *        throwing handler answers 451.
+     *
+     * @param[in,out] _context  the server state.
+     * @param[in]     _info     the kernel's view of the session.
+     * @param[in]     _sender   the sender MAIL named.
+     * @return the handler's reply code; 451 when it threw.
+     */
     unsigned int
     on_mail(
         void*                         _context,
@@ -673,11 +773,15 @@ NS_INTERNAL
                        call);
     }
 
-    /*
-    on_rcpt
-      The kernel's RCPT callback, forwarded to the handler's on_rcpt; a throwing
-    handler answers 451.
-    */
+    /**
+     * @brief The kernel's RCPT callback, forwarded to the handler's on_rcpt; a
+     *        throwing handler answers 451.
+     *
+     * @param[in,out] _context    the server state.
+     * @param[in]     _info       the kernel's view of the session.
+     * @param[in]     _recipient  the recipient RCPT named.
+     * @return the handler's reply code; 451 when it threw.
+     */
     unsigned int
     on_rcpt(
         void*                         _context,
@@ -693,11 +797,16 @@ NS_INTERNAL
                        call);
     }
 
-    /*
-    on_message
-      The kernel's callback for a message, forwarded to the handler's
-    on_message; a throwing handler answers 451.
-    */
+    /**
+     * @brief The kernel's callback for a message, forwarded to the handler's
+     *        on_message; a throwing handler answers 451.
+     *
+     * @param[in,out] _context  the server state.
+     * @param[in]     _info     the kernel's view of the session.
+     * @param[in]     _data     the message.
+     * @param[in]     _length   the message's length, in bytes.
+     * @return the handler's reply code; 451 when it threw.
+     */
     unsigned int
     on_message(
         void*                         _context,
@@ -716,11 +825,19 @@ NS_INTERNAL
                        call);
     }
 
-    /*
-    on_deliver
-      The kernel's callback for each LMTP recipient's delivery, forwarded to the
-    handler's on_deliver; a throwing handler answers 451.
-    */
+    /**
+     * @brief The kernel's callback for each LMTP recipient's delivery,
+     *        forwarded to the handler's on_deliver; a throwing handler answers
+     *        451.
+     *
+     * @param[in,out] _context    the server state.
+     * @param[in]     _info       the kernel's view of the session.
+     * @param[in]     _index      the recipient's index among the session's.
+     * @param[in]     _recipient  the recipient.
+     * @param[in]     _data       the message.
+     * @param[in]     _length     the message's length, in bytes.
+     * @return the handler's reply code; 451 when it threw.
+     */
     unsigned int
     on_deliver(
         void*                         _context,
@@ -743,11 +860,15 @@ NS_INTERNAL
                        call);
     }
 
-    /*
-    on_auth
-      The kernel's AUTH callback, forwarded to the handler's on_auth; a throwing
-    handler refuses.
-    */
+    /**
+     * @brief The kernel's AUTH callback, forwarded to the handler's on_auth; a
+     *        throwing handler refuses.
+     *
+     * @param[in,out] _context  the server state.
+     * @param[in]     _user     the user.
+     * @param[in]     _secret   the secret.
+     * @return the handler's answer; false when it threw.
+     */
     bool
     on_auth(
         void*       _context,
@@ -763,11 +884,13 @@ NS_INTERNAL
                        call);
     }
 
-    /*
-    configure
-      The kernel configuration, pointing into the options the state owns; its
-    context is set by listen(), which makes it.
-    */
+    /**
+     * @brief The kernel configuration, pointing into the options the state
+     *        owns; its context is set by listen(), which makes it.
+     *
+     * @param[in,out] _state  the state, whose options the configuration points
+     *                        into.
+     */
     void
     configure(
         DServerState& _state
@@ -787,12 +910,16 @@ NS_INTERNAL
         return;
     }
 
-    /*
-    server_tls
-      The context the server's sessions use, settled once: the caller's own, or
-    one made from the certificate and key, or none. STARTTLS offers it; implicit
-    TLS cannot do without it.
-    */
+    /**
+     * @brief The context the server's sessions use, settled once: the caller's
+     *        own, or one made from the certificate and key, or none.
+     *
+     * @param[in,out] _state  the state.
+     * @return D_SMTP_OK; INVALID_ARGUMENT for implicit TLS with no context; the
+     *         error that stopped a context being made.
+     *
+     * STARTTLS offers it; implicit TLS cannot do without it.
+     */
     ::dj_smtp_error
     server_tls(
         DServerState& _state
@@ -838,12 +965,14 @@ NS_INTERNAL
         return D_SMTP_OK;
     }
 
-    /*
-    listen_error
-      Why a listener would not open, in the kernel's terms: a host that does not
-    resolve here is RESOLVE; anything else that is not the caller's or the
-    memory's fault is TRANSPORT.
-    */
+    /**
+     * @brief Why a listener would not open, in the kernel's terms: a host that
+     *        does not resolve here is RESOLVE; anything else that is not the
+     *        caller's or the memory's fault is TRANSPORT.
+     *
+     * @param[in] _error  the error the listener gave.
+     * @return INVALID_ARGUMENT, OUT_OF_MEMORY, RESOLVE or TRANSPORT.
+     */
     ::dj_smtp_error
     listen_error(
         ::dj_net_error _error
@@ -870,12 +999,16 @@ NS_INTERNAL
         return D_SMTP_ERROR_TRANSPORT;
     }
 
-    /*
-    serve_implicit
-      Implicit TLS: the handshake comes before the greeting (RFC 8314), and the
-    session runs over the TLS session's view, which says close_notify as the
-    session ends, where it still can.
-    */
+    /**
+     * @brief Implicit TLS: the handshake comes before the greeting (RFC 8314),
+     *        and the session runs over the TLS session's view, which says
+     *        close_notify as the session ends, where it still can.
+     *
+     * @param[in,out] _state       the server state.
+     * @param[in,out] _connection  the accepted connection.
+     * @param[in]     _config      the kernel's configuration.
+     * @param[in]     _handler     the kernel's handler.
+     */
     void
     serve_implicit(
         DServerState*                   _state,
@@ -913,11 +1046,14 @@ NS_INTERNAL
         return;
     }
 
-    /*
-    serve
-      One session over an accepted connection, which it closes; then the
-    session's count of active ones goes.
-    */
+    /**
+     * @brief One session over an accepted connection, which it closes; then the
+     *        session's count of active ones goes.
+     *
+     * @param[in,out] _state       the server state; its count of active
+     *                             sessions goes.
+     * @param[in,out] _connection  the accepted connection, which it closes.
+     */
     void
     serve(
         DServerState*        _state,
@@ -974,10 +1110,13 @@ NS_INTERNAL
         ::dj_tcp_connection connection;
     };
 
-    /*
-    session_main
-      A session thread's body: the session, then its count back.
-    */
+    /**
+     * @brief A session thread's body: the session, then its count back.
+     *
+     * @param[in,out] _work  the session's work: the state and the connection,
+     *                       deleted here.
+     * @return D_THREAD_SUCCESS.
+     */
     dj_thread_result_t
     session_main(
         void* _work
@@ -994,10 +1133,12 @@ NS_INTERNAL
         return D_THREAD_SUCCESS;
     }
 
-    /*
-    stopping
-      Whether stop() has been called, read under the lock.
-    */
+    /**
+     * @brief Whether stop() has been called, read under the lock.
+     *
+     * @param[in,out] _state  the state.
+     * @return true once stop() was called.
+     */
     bool
     stopping(
         DServerState* _state
@@ -1012,12 +1153,15 @@ NS_INTERNAL
         return result;
     }
 
-    /*
-    start_session
-      Hands an accepted connection to a detached thread of its own, which holds
-    a count on the state until its session ends. Without the memory or the
-    thread for it, the connection is dropped.
-    */
+    /**
+     * @brief Hands an accepted connection to a detached thread of its own,
+     *        which holds a count on the state until its session ends.
+     *
+     * @param[out] _state     the state.
+     * @param[in]  _accepted  the accepted connection, which the session takes.
+     *
+     * Without the memory or the thread for it, the connection is dropped.
+     */
     void
     start_session(
         DServerState*       _state,
@@ -1063,12 +1207,17 @@ NS_INTERNAL
         return;
     }
 
-    /*
-    accept_goes_on
-      Whether an accept that failed leaves the loop going: one that waited its
-    slice out, or was interrupted, or lost a client that gave up before it was
-    accepted. Anything else is the listener's end.
-    */
+    /**
+     * @brief Whether an accept that failed leaves the loop going: one that
+     *        waited its slice out, or was interrupted, or lost a client that
+     *        gave up before it was accepted.
+     *
+     * @param[in] _error  the error the accept gave.
+     * @return true for a timeout, an interruption, or a client that aborted or
+     *         reset; false for anything else.
+     *
+     * Anything else is the listener's end.
+     */
     bool
     accept_goes_on(
         ::dj_net_error _error
@@ -1080,11 +1229,12 @@ NS_INTERNAL
                  (_error == D_NET_ERROR_CONNECTION_RESET) );
     }
 
-    /*
-    finish_run
-      The end of a run: every session finishes before the loop does, and then
-    the server is no longer running.
-    */
+    /**
+     * @brief The end of a run: every session finishes before the loop does, and
+     *        then the server is no longer running.
+     *
+     * @param[in,out] _state  the state.
+     */
     void
     finish_run(
         DServerState* _state

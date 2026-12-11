@@ -252,11 +252,20 @@ to_string(
 // error. A count of 0 with DIoError::none is a clean end of stream.
 struct DIoResult
 {
+    /**
+     * @brief Makes the result of nothing done: no bytes, no error.
+     */
     DIoResult()
         : count(0),
           error(DIoError::none)
     {}
 
+    /**
+     * @brief Makes a result of a count and an error.
+     *
+     * @param[in] _count  how many bytes moved.
+     * @param[in] _error  why the operation stopped; none when it did not.
+     */
     DIoResult(
         std::size_t     _count,
         DIoError::value _error
@@ -265,14 +274,22 @@ struct DIoResult
           error(_error)
     {}
 
-    // ok - whether no error occurred; the end of the stream is not one
+    /**
+     * @brief Whether no error occurred; the end of the stream is not one.
+     *
+     * @return true when the error is none.
+     */
     D_NODISCARD
     bool ok() const
     {
         return (error == DIoError::none);
     }
 
-    // eof - whether this is a clean end of stream: no bytes, no error
+    /**
+     * @brief Whether this is a clean end of the stream.
+     *
+     * @return true for no bytes and no error.
+     */
     D_NODISCARD
     bool eof() const
     {
@@ -317,6 +334,13 @@ struct DProtocol
 //------------------------------------------------------------------------------
 // to_c and from_c cross between each C++ vocabulary type and its net.h
 // original. Each is a cast or a field copy, and inlines to nothing.
+/**
+ * @brief An error under its C name.
+ *
+ * @param[in] _error  the error.
+ * @return the C value of the same number; the enumerators are defined as each
+ *         other's, so this is a cast.
+ */
 D_NODISCARD
 inline
 dj_net_error
@@ -327,6 +351,13 @@ to_c(
     return static_cast<dj_net_error>(_error);
 }
 
+/**
+ * @brief A C error under its C++ name.
+ *
+ * @param[in] _error  the error.
+ * @return the C++ value of the same number; the enumerators are defined as each
+ *         other's, so this is a cast.
+ */
 D_NODISCARD
 inline
 DIoError::value
@@ -337,6 +368,13 @@ from_c(
     return static_cast<DIoError::value>(_error);
 }
 
+/**
+ * @brief A shutdown mode under its C name.
+ *
+ * @param[in] _mode  the mode.
+ * @return the C value of the same number; the enumerators are defined as each
+ *         other's, so this is a cast.
+ */
 D_NODISCARD
 inline
 dj_net_shutdown
@@ -347,6 +385,13 @@ to_c(
     return static_cast<dj_net_shutdown>(_mode);
 }
 
+/**
+ * @brief A C shutdown mode under its C++ name.
+ *
+ * @param[in] _mode  the mode.
+ * @return the C++ value of the same number; the enumerators are defined as each
+ *         other's, so this is a cast.
+ */
 D_NODISCARD
 inline
 DShutdownMode::value
@@ -357,6 +402,13 @@ from_c(
     return static_cast<DShutdownMode::value>(_mode);
 }
 
+/**
+ * @brief A protocol under its C name.
+ *
+ * @param[in] _protocol  the protocol.
+ * @return the C value of the same number; the enumerators are defined as each
+ *         other's, so this is a cast.
+ */
 D_NODISCARD
 inline
 dj_net_protocol
@@ -367,6 +419,13 @@ to_c(
     return static_cast<dj_net_protocol>(_protocol);
 }
 
+/**
+ * @brief A C protocol under its C++ name.
+ *
+ * @param[in] _protocol  the protocol.
+ * @return the C++ value of the same number; the enumerators are defined as each
+ *         other's, so this is a cast.
+ */
 D_NODISCARD
 inline
 DProtocol::value
@@ -377,6 +436,12 @@ from_c(
     return static_cast<DProtocol::value>(_protocol);
 }
 
+/**
+ * @brief A result as net.h's record.
+ *
+ * @param[in] _result  the result.
+ * @return the record, field for field.
+ */
 D_NODISCARD
 inline
 dj_net_io_result
@@ -388,6 +453,12 @@ to_c(
                                   to_c(_result.error));
 }
 
+/**
+ * @brief net.h's record as a result.
+ *
+ * @param[in] _result  the record.
+ * @return the result, field for field.
+ */
 D_NODISCARD
 inline
 DIoResult
@@ -416,12 +487,23 @@ from_c(
 // DProtocol::unix_socket it is a filesystem path and `port` is 0.
 struct DEndpoint
 {
+    /**
+     * @brief Makes an empty endpoint: no host, port 0, TCP.
+     */
     DEndpoint()
         : host(),
           port(0),
           proto(DProtocol::tcp)
     {}
 
+    /**
+     * @brief Makes an endpoint of a host, a port and a protocol.
+     *
+     * @param[in] _host   a name or a numeric literal, resolved by a backend,
+     *                    never here; a path for unix_socket.
+     * @param[in] _port   the port; 0 for unix_socket.
+     * @param[in] _proto  the protocol.
+     */
     DEndpoint(
         const std::string& _host,
         DPortType          _port,
@@ -432,8 +514,13 @@ struct DEndpoint
           proto(_proto)
     {}
 
-    // local - a unix-domain endpoint at a path; so named because `unix` is
-    // a predefined macro on some platforms
+    /**
+     * @brief A unix-domain endpoint at a path, so named because `unix` is a
+     *        predefined macro on some platforms.
+     *
+     * @param[in] _path  the socket's path.
+     * @return the endpoint, its port 0.
+     */
     D_NODISCARD
     static
     DEndpoint local(
@@ -445,7 +532,11 @@ struct DEndpoint
                          DProtocol::unix_socket);
     }
 
-    // is_unix - whether this is a unix-domain endpoint
+    /**
+     * @brief Whether this is a unix-domain endpoint.
+     *
+     * @return true for unix_socket.
+     */
     D_NODISCARD
     bool is_unix() const
     {
@@ -483,7 +574,12 @@ struct DEndpoint
         return out;
     }
 
-    // equality - all three fields
+    /**
+     * @brief Whether two endpoints are equal in all three fields.
+     *
+     * @param[in] _other  the other endpoint.
+     * @return true when host, port and protocol match.
+     */
     D_NODISCARD
     bool operator==(
         const DEndpoint& _other
@@ -494,6 +590,12 @@ struct DEndpoint
                  (proto == _other.proto) );
     }
 
+    /**
+     * @brief Whether two endpoints differ in any field.
+     *
+     * @param[in] _other  the other endpoint.
+     * @return true when host, port or protocol differs.
+     */
     D_NODISCARD
     bool operator!=(
         const DEndpoint& _other
@@ -556,7 +658,12 @@ struct DEndpoint
 
 // 3.2    Endpoint conversions
 //------------------------------------------------------------------------------
-// from_c copies a dj_net_endpoint into an endpoint, and cannot fail.
+/**
+ * @brief Copies a dj_net_endpoint into an endpoint; it cannot fail.
+ *
+ * @param[in] _endpoint  the C endpoint.
+ * @return the endpoint.
+ */
 D_NODISCARD
 inline
 DEndpoint
@@ -615,6 +722,9 @@ to_c(
 class DConnection
 {
 public:
+    /**
+     * @brief Destroys a connection; a backend releases its resource in its own.
+     */
     virtual
     ~DConnection();
 
@@ -652,12 +762,20 @@ public:
         std::size_t _size
     ) = 0;
 
-    // is_open - whether the connection is still usable
+    /**
+     * @brief Whether the connection is still usable.
+     *
+     * @return true while it is.
+     */
     D_NODISCARD
     virtual
     bool is_open() const = 0;
 
-    // close - releases the underlying resource; idempotent
+    /**
+     * @brief Releases the underlying resource.
+     *
+     * @note Idempotent.
+     */
     virtual
     void close() = 0;
 
@@ -680,8 +798,12 @@ public:
         return DIoError::none;
     }
 
-    // remote_endpoint, local_endpoint - the peer's and the local address;
-    // the defaults, for backends that cannot tell, are empty endpoints
+    /**
+     * @brief The peer's address.
+     *
+     * @return the address; the default, for a backend that cannot tell, is an
+     *         empty endpoint.
+     */
     D_NODISCARD
     virtual
     DEndpoint remote_endpoint() const
@@ -689,6 +811,12 @@ public:
         return DEndpoint();
     }
 
+    /**
+     * @brief The local address.
+     *
+     * @return the address; the default, for a backend that cannot tell, is an
+     *         empty endpoint.
+     */
     D_NODISCARD
     virtual
     DEndpoint local_endpoint() const
@@ -697,6 +825,9 @@ public:
     }
 
 protected:
+    /**
+     * @brief Makes the interface part of a connection.
+     */
     DConnection()
     {}
 
@@ -714,11 +845,19 @@ private:
 class DOpenResult
 {
 public:
+    /**
+     * @brief Makes an empty result: no connection, no error.
+     */
     DOpenResult()
         : error(DIoError::none),
           m_conn(D_NULLPTR)
     {}
 
+    /**
+     * @brief Makes the result of a failure.
+     *
+     * @param[in] _error  why there is no connection.
+     */
     explicit
     DOpenResult(
         DIoError::value _error
@@ -727,7 +866,12 @@ public:
           m_conn(D_NULLPTR)
     {}
 
-    // open_result(connection*) - adopts _conn, which new allocated
+    /**
+     * @brief Makes the result of a success, adopting a connection that new
+     *        allocated.
+     *
+     * @param[in,out] _conn  the connection, now owned here.
+     */
     explicit
     DOpenResult(
         DConnection* _conn
@@ -737,7 +881,11 @@ public:
     {}
 
 #if (D_MOVE_ENABLED == 1)
-    // moves transfer the connection and the error, leaving the source empty
+    /**
+     * @brief Takes another result's connection and error, leaving it empty.
+     *
+     * @param[in,out] _other  the result to take from.
+     */
     DOpenResult(
         DOpenResult&& _other
     ) D_NOEXCEPT
@@ -747,6 +895,14 @@ public:
         _other.m_conn = D_NULLPTR;
     }
 
+    /**
+     * @brief Deletes this result's connection, if any, and takes another's and
+     *        its error, leaving the other empty. Assigning a result to itself
+     *        keeps it.
+     *
+     * @param[in,out] _other  the result to take from.
+     * @return *this.
+     */
     DOpenResult& operator=(
         DOpenResult&& _other
     ) D_NOEXCEPT
@@ -764,13 +920,19 @@ public:
     }
 #endif  // D_MOVE_ENABLED
 
-    // destruction closes and deletes the connection still owned
+    /**
+     * @brief Closes and deletes the connection still owned, if any.
+     */
     ~DOpenResult()
     {
         delete m_conn;
     }
 
-    // ok - whether a connection was produced, with no error
+    /**
+     * @brief Whether a connection was produced, with no error.
+     *
+     * @return true when there is one and the error is none.
+     */
     D_NODISCARD
     bool ok() const
     {
@@ -778,14 +940,22 @@ public:
                  (error == DIoError::none) );
     }
 
-    // get - the connection, still owned here, or null
+    /**
+     * @brief The connection, still owned here.
+     *
+     * @return the connection; NULL when there is none.
+     */
     D_NODISCARD
     DConnection* get() const
     {
         return m_conn;
     }
 
-    // release - hands ownership of the connection to the caller
+    /**
+     * @brief Hands ownership of the connection to the caller.
+     *
+     * @return the connection, the caller's to delete; NULL when there was none.
+     */
     D_NODISCARD
     DConnection* release()
     {
@@ -796,8 +966,13 @@ public:
         return released;
     }
 
-    // reset - adopts _conn (or nothing) with no error, deleting the
-    // connection held before; what a producer calls on success
+    /**
+     * @brief Adopts a connection, or nothing, with no error, deleting the one
+     *        held before; what a producer calls on success. Adopting the
+     *        connection already held keeps it.
+     *
+     * @param[in,out] _conn  the connection, now owned here; NULL for none.
+     */
     void reset(
         DConnection* _conn = D_NULLPTR
     )
@@ -814,8 +989,12 @@ public:
         return;
     }
 
-    // fail - records _error and deletes any connection held; what a
-    // producer calls on failure
+    /**
+     * @brief Records an error and deletes any connection held; what a producer
+     *        calls on failure.
+     *
+     * @param[in] _error  the error.
+     */
     void fail(
         DIoError::value _error
     )
@@ -827,7 +1006,11 @@ public:
         return;
     }
 
-    // swap - exchanges the connections and the errors
+    /**
+     * @brief Exchanges the connections and the errors of two results.
+     *
+     * @param[in,out] _other  the other result.
+     */
     void swap(
         DOpenResult& _other
     ) D_NOEXCEPT
@@ -843,13 +1026,22 @@ public:
         return;
     }
 
-    // access - the owned connection; undefined when there is none
+    /**
+     * @brief The owned connection.
+     *
+     * @return the connection; undefined when there is none.
+     */
     D_NODISCARD
     DConnection& operator*() const
     {
         return *m_conn;
     }
 
+    /**
+     * @brief The owned connection, for member access.
+     *
+     * @return the connection; NULL when there is none.
+     */
     D_NODISCARD
     DConnection* operator->() const
     {
@@ -876,6 +1068,12 @@ private:
 class DCConnection : public DConnection
 {
 public:
+    /**
+     * @brief Adopts a C connection.
+     *
+     * @param[in,out] _connection  the C connection, now owned here; NULL makes
+     *                             an empty one.
+     */
     explicit
     DCConnection(
         dj_net_connection* _connection
@@ -885,7 +1083,11 @@ public:
     {}
 
 #if (D_MOVE_ENABLED == 1)
-    // moves transfer ownership, leaving the source empty
+    /**
+     * @brief Takes another's C connection, leaving it empty.
+     *
+     * @param[in,out] _other  the connection to take from.
+     */
     DCConnection(
         DCConnection&& _other
     ) D_NOEXCEPT
@@ -895,6 +1097,13 @@ public:
         _other.m_connection = D_NULLPTR;
     }
 
+    /**
+     * @brief Destroys this one's C connection, if any, and takes another's,
+     *        leaving it empty. Assigning a connection to itself keeps it.
+     *
+     * @param[in,out] _other  the connection to take from.
+     * @return *this.
+     */
     DCConnection& operator=(
         DCConnection&& _other
     ) D_NOEXCEPT
@@ -911,6 +1120,9 @@ public:
     }
 #endif  // D_MOVE_ENABLED
 
+    /**
+     * @brief Destroys the owned C connection; a moved-from one holds none.
+     */
     ~DCConnection() D_OVERRIDE;
 
     // the connection's operations, each forwarded to net.h's dispatch
@@ -941,9 +1153,18 @@ public:
         std::size_t _size
     ) D_OVERRIDE;
 
+    /**
+     * @brief Whether the C connection is still usable, by net_common.h's
+     *        dispatch.
+     *
+     * @return true while it is.
+     */
     D_NODISCARD
     bool is_open() const D_OVERRIDE;
 
+    /**
+     * @brief Closes the C connection, by net_common.h's dispatch.
+     */
     void close() D_OVERRIDE;
 
     /**
@@ -957,20 +1178,38 @@ public:
         DShutdownMode::value _mode
     ) D_OVERRIDE;
 
+    /**
+     * @brief The peer's address, as the C connection gives it.
+     *
+     * @return the address; an empty endpoint when it cannot give one.
+     */
     D_NODISCARD
     DEndpoint remote_endpoint() const D_OVERRIDE;
 
+    /**
+     * @brief The local address, as the C connection gives it.
+     *
+     * @return the address; an empty endpoint when it cannot give one.
+     */
     D_NODISCARD
     DEndpoint local_endpoint() const D_OVERRIDE;
 
-    // native - the C connection, still owned here
+    /**
+     * @brief The C connection, still owned here.
+     *
+     * @return the connection.
+     */
     D_NODISCARD
     dj_net_connection* native() const D_NOEXCEPT
     {
         return m_connection;
     }
 
-    // release - hands the C connection back, owned by the caller again
+    /**
+     * @brief Hands the C connection back, owned by the caller again.
+     *
+     * @return the C connection; NULL when there was none.
+     */
     D_NODISCARD
     dj_net_connection* release() D_NOEXCEPT
     {
@@ -1001,6 +1240,13 @@ private:
 class DCConnectionAdapter
 {
 public:
+    /**
+     * @brief Makes a C connection that forwards each operation to a borrowed
+     *        C++ one.
+     *
+     * @param[in,out] _target  the connection forwarded to, borrowed for the
+     *                         adapter's lifetime.
+     */
     explicit
     DCConnectionAdapter(
         DConnection& _target
@@ -1011,7 +1257,11 @@ public:
         m_base.vtable = &m_vtable();
     }
 
-    // get - the C connection, valid while the adapter lives
+    /**
+     * @brief The C connection.
+     *
+     * @return the connection, valid while the adapter lives.
+     */
     D_NODISCARD
     dj_net_connection* get() D_NOEXCEPT
     {
@@ -1019,7 +1269,12 @@ public:
     }
 
 private:
-    // m_of - the adapter whose first member a C connection is
+    /**
+     * @brief The adapter whose first member a C connection is.
+     *
+     * @param[in] _connection  the C connection, an adapter's.
+     * @return the adapter.
+     */
     static
     DCConnectionAdapter& m_of(
         dj_net_connection* _connection
@@ -1028,6 +1283,12 @@ private:
         return *reinterpret_cast<DCConnectionAdapter*>(_connection);
     }
 
+    /**
+     * @brief The adapter whose first member a C connection is, read-only.
+     *
+     * @param[in] _connection  the C connection, an adapter's.
+     * @return the adapter.
+     */
     static
     const DCConnectionAdapter& m_of(
         const dj_net_connection* _connection
@@ -1036,7 +1297,13 @@ private:
         return *reinterpret_cast<const DCConnectionAdapter*>(_connection);
     }
 
-    // m_export - stores a known address; an empty host means unknown
+    /**
+     * @brief Stores a known address.
+     *
+     * @param[in]  _address  the address; an empty host means unknown.
+     * @param[out] _out      receives the C endpoint.
+     * @return true when the address is known; false otherwise.
+     */
     static
     bool m_export(
         const DEndpoint& _address,
@@ -1074,6 +1341,12 @@ private:
         std::size_t        _size
     ) D_NOEXCEPT;
 
+    /**
+     * @brief Whether the borrowed connection is open; the table's is_open.
+     *
+     * @param[in] _connection  the adapter's C connection.
+     * @return true while it is.
+     */
     static
     bool m_is_open(
         const dj_net_connection* _connection
@@ -1103,21 +1376,41 @@ private:
         dj_net_shutdown    _mode
     ) D_NOEXCEPT;
 
+    /**
+     * @brief The borrowed connection's peer address; the table's
+     *        remote_endpoint.
+     *
+     * @param[in]  _connection  the adapter's C connection.
+     * @param[out] _out         receives the address.
+     * @return true when it is known.
+     */
     static
     bool m_remote_endpoint(
         const dj_net_connection* _connection,
         dj_net_endpoint*         _out
     ) D_NOEXCEPT;
 
+    /**
+     * @brief The borrowed connection's local address; the table's
+     *        local_endpoint.
+     *
+     * @param[in]  _connection  the adapter's C connection.
+     * @param[out] _out         receives the address.
+     * @return true when it is known.
+     */
     static
     bool m_local_endpoint(
         const dj_net_connection* _connection,
         dj_net_endpoint*         _out
     ) D_NOEXCEPT;
 
-    // m_vtable - the one table every adapter points at; no destroy, since
-    // the adapter's storage belongs to its owner, and no available, since a
-    // C++ connection cannot say how much is waiting
+    /**
+     * @brief The one table every adapter points at: no destroy, since the
+     *        adapter's storage belongs to its owner, and no available, since a
+     *        C++ connection cannot say how much is waiting.
+     *
+     * @return the table.
+     */
     static
     const dj_net_connection_vtable& m_vtable() D_NOEXCEPT;
 
@@ -1161,6 +1454,13 @@ NS_INTERNAL
     struct is_byte_stream_helper
     {
     private:
+        /**
+         * @brief Probes a Candidate for a byte stream's four operations; chosen
+         *        when every expression is well-formed, and never defined.
+         *
+         * @param[in] _overload  0, which prefers this overload to the other.
+         * @return whether each operation has the type a byte stream gives it.
+         */
         template<typename Candidate>
         static
         std::integral_constant<
@@ -1181,6 +1481,11 @@ NS_INTERNAL
             int _overload
         );
 
+        /**
+         * @brief The probe chosen when the other is ill-formed; never defined.
+         *
+         * @return false.
+         */
         template<typename Candidate>
         static
         std::false_type m_check(
@@ -1219,6 +1524,10 @@ NS_INTERNAL
     // compile-time check that Stream is a byte stream; below C++11, where
     // that check cannot be made, nothing.
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
+    /**
+     * @brief Fails to compile, with a message, unless Stream is a byte stream;
+     *        C++11 and later.
+     */
     template<typename Stream>
     inline
     void
@@ -1231,6 +1540,9 @@ NS_INTERNAL
         return;
     }
 #else
+    /**
+     * @brief Checks nothing: below C++11 the check cannot be made.
+     */
     template<typename Stream>
     inline
     void
@@ -1246,13 +1558,20 @@ NS_END  // internal
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // append_bytes
-    //   function: appends bytes to a result buffer. The algorithms accept a
-    // std::vector<byte>, a std::string, or any buffer with a member
-    // append(const byte*, std::size_t) - djinterp::byte_buffer among them.
-    // The two library buffers have exact overloads, which a call prefers to
-    // the template; any other buffer takes the template, and one with no
-    // such member fails to compile there.
+    /**
+     * @brief Appends bytes to a std::vector<DByte>.
+     *
+     * @note The algorithms accept a std::vector<DByte>, a std::string, or any
+     *       buffer with a member append(const DByte*, std::size_t), djinterp's
+     *       byte buffer among them. The two library buffers have exact
+     *       overloads, which a call prefers to the template; any other buffer
+     *       takes the template, and one with no such member fails to compile
+     *       there.
+     *
+     * @param[in,out] _out   the buffer.
+     * @param[in]     _data  the bytes.
+     * @param[in]     _size  how many.
+     */
     inline
     void
     append_bytes(
@@ -1268,6 +1587,13 @@ NS_INTERNAL
         return;
     }
 
+    /**
+     * @brief Appends bytes to a std::string.
+     *
+     * @param[in,out] _out   the buffer.
+     * @param[in]     _data  the bytes.
+     * @param[in]     _size  how many.
+     */
     inline
     void
     append_bytes(
@@ -1282,6 +1608,14 @@ NS_INTERNAL
         return;
     }
 
+    /**
+     * @brief Appends bytes to any buffer with a member append(const DByte*,
+     *        std::size_t), djinterp's byte buffer among them.
+     *
+     * @param[in,out] _out   the buffer.
+     * @param[in]     _data  the bytes.
+     * @param[in]     _size  how many.
+     */
     template<typename Buffer>
     void
     append_bytes(

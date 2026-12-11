@@ -100,6 +100,10 @@ NS_NET
 // replaced tcp.hpp's defaults; the backlog comes from cfg_tcp.h.
 struct DSocketOptions
 {
+    /**
+     * @brief Makes tcp.h's defaults: Nagle on, the address reused, no port
+     *        reuse, no timeouts, and the default listen backlog.
+     */
     DSocketOptions()
         : no_delay(false),
           reuse_address(true),
@@ -120,8 +124,12 @@ struct DSocketOptions
 
 NS_INTERNAL
 
-    // to_c_options
-    //   function: the dj_tcp_options equal to a DSocketOptions.
+    /**
+     * @brief The dj_tcp_options equal to a DSocketOptions.
+     *
+     * @param[in] _options  the options.
+     * @return the C options, field for field.
+     */
     D_NODISCARD
     inline
     ::dj_tcp_options
@@ -175,7 +183,10 @@ public:
     //   type: the socket's native handle, as native_handle() returns it.
     typedef DSocketNativeHandle native_handle_type;
 
-    // a closed connection, for connect and accept to open in place
+    /**
+     * @brief Makes a closed connection, for connect and accept to open in
+     *        place.
+     */
     DSocketConnection() D_NOEXCEPT
         : DConnection(),
           m_connection()
@@ -183,8 +194,14 @@ public:
         ::d_tcp_connection_init(&m_connection);
     }
 
-    // adopts a connected socket; ownership passes even when it is refused,
-    // as an invalid handle is, leaving the connection closed
+    /**
+     * @brief Adopts a connected socket. Ownership passes even when the socket
+     *        is refused, as an invalid handle is, leaving the connection
+     *        closed.
+     *
+     * @param[in] _fd     the socket, which this connection now owns.
+     * @param[in] _proto  its protocol: tcp, unix_socket, or an adopted udp.
+     */
     explicit
     DSocketConnection(
         native_handle_type _fd,
@@ -198,12 +215,21 @@ public:
                                        to_c(_proto));
     }
 
+    /**
+     * @brief Closes the socket, if one is open.
+     */
     ~DSocketConnection() D_OVERRIDE
     {
         ::d_tcp_connection_close(&m_connection);
     }
 
 #if (D_MOVE_ENABLED == 1)
+    /**
+     * @brief Takes another connection's socket and endpoints; the other is left
+     *        closed.
+     *
+     * @param[in,out] _other  the connection to take from.
+     */
     DSocketConnection(
         DSocketConnection&& _other
     ) D_NOEXCEPT
@@ -213,6 +239,14 @@ public:
         (void)::d_tcp_connection_release(&_other.m_connection);
     }
 
+    /**
+     * @brief Closes this connection's socket, if any, and takes another's; the
+     *        other is left closed. Assigning a connection to itself keeps its
+     *        socket.
+     *
+     * @param[in,out] _other  the connection to take from.
+     * @return *this.
+     */
     DSocketConnection& operator=(
         DSocketConnection&& _other
     ) D_NOEXCEPT
@@ -268,12 +302,20 @@ public:
                                                _size));
     }
 
+    /**
+     * @brief Whether a socket is open.
+     *
+     * @return true while the connection holds one.
+     */
     D_NODISCARD
     bool is_open() const D_OVERRIDE
     {
         return ::d_tcp_connection_is_open(&m_connection);
     }
 
+    /**
+     * @brief Closes the socket; a closed connection stays closed.
+     */
     void close() D_OVERRIDE
     {
         ::d_tcp_connection_close(&m_connection);
@@ -296,8 +338,11 @@ public:
                                                   to_c(_mode)));
     }
 
-    // the endpoints recorded at opening; an unknown one is a default
-    // endpoint, as it was
+    /**
+     * @brief The remote endpoint recorded when the connection opened.
+     *
+     * @return the endpoint; a default endpoint when it is unknown.
+     */
     D_NODISCARD
     DEndpoint remote_endpoint() const D_OVERRIDE
     {
@@ -309,6 +354,11 @@ public:
                    : DEndpoint();
     }
 
+    /**
+     * @brief The local endpoint recorded when the connection opened.
+     *
+     * @return the endpoint; a default endpoint when it is unknown.
+     */
     D_NODISCARD
     DEndpoint local_endpoint() const D_OVERRIDE
     {
@@ -320,7 +370,12 @@ public:
                    : DEndpoint();
     }
 
-    // native_handle - the socket, or -1 (INVALID_SOCKET) once closed
+    /**
+     * @brief The socket.
+     *
+     * @return the native handle; -1, or INVALID_SOCKET under Winsock, once
+     *         closed.
+     */
     D_NODISCARD
     native_handle_type native_handle() const D_NOEXCEPT
     {
@@ -328,14 +383,23 @@ public:
                    ::d_tcp_connection_native(&m_connection));
     }
 
-    // c_view - the C connection beneath, still owned here, for tcp.h and
-    // net.h's C algorithms
+    /**
+     * @brief The C connection beneath, still owned here, for tcp.h's and
+     *        net.h's C algorithms.
+     *
+     * @return the C connection, valid as long as this one.
+     */
     D_NODISCARD
     ::dj_tcp_connection& c_view() D_NOEXCEPT
     {
         return m_connection;
     }
 
+    /**
+     * @brief The C connection beneath, read-only.
+     *
+     * @return the C connection, valid as long as this one.
+     */
     D_NODISCARD
     const ::dj_tcp_connection& c_view() const D_NOEXCEPT
     {
@@ -365,10 +429,18 @@ private:
 class DTcpConnector
 {
 public:
+    /**
+     * @brief Makes a connector with the default options.
+     */
     DTcpConnector()
         : m_options()
     {}
 
+    /**
+     * @brief Makes a connector with the options given.
+     *
+     * @param[in] _options  the options, copied.
+     */
     explicit
     DTcpConnector(
         const DSocketOptions& _options
@@ -376,7 +448,11 @@ public:
         : m_options(_options)
     {}
 
-    // options - the tunables the next connect uses
+    /**
+     * @brief The tunables the next connect uses.
+     *
+     * @return the options, to read or change.
+     */
     D_NODISCARD
     DSocketOptions& options()
     {
@@ -480,6 +556,9 @@ public:
     // returns it.
     typedef DSocketNativeHandle native_handle_type;
 
+    /**
+     * @brief Makes a closed acceptor with the default options.
+     */
     DTcpAcceptor()
         : m_listener(),
           m_options()
@@ -487,6 +566,11 @@ public:
         ::d_tcp_listener_init(&m_listener);
     }
 
+    /**
+     * @brief Makes a closed acceptor with the options given.
+     *
+     * @param[in] _options  the options, copied.
+     */
     explicit
     DTcpAcceptor(
         const DSocketOptions& _options
@@ -497,12 +581,21 @@ public:
         ::d_tcp_listener_init(&m_listener);
     }
 
+    /**
+     * @brief Stops listening, if it is.
+     */
     ~DTcpAcceptor()
     {
         ::d_tcp_listener_close(&m_listener);
     }
 
 #if (D_MOVE_ENABLED == 1)
+    /**
+     * @brief Takes another acceptor's listener and options; the other is left
+     *        closed.
+     *
+     * @param[in,out] _other  the acceptor to take from.
+     */
     DTcpAcceptor(
         DTcpAcceptor&& _other
     ) D_NOEXCEPT
@@ -512,6 +605,14 @@ public:
         ::d_tcp_listener_init(&_other.m_listener);
     }
 
+    /**
+     * @brief Closes this acceptor's listener, if any, and takes another's; the
+     *        other is left closed. Assigning an acceptor to itself keeps its
+     *        listener.
+     *
+     * @param[in,out] _other  the acceptor to take from.
+     * @return *this.
+     */
     DTcpAcceptor& operator=(
         DTcpAcceptor&& _other
     ) D_NOEXCEPT
@@ -619,14 +720,21 @@ public:
     }
 #endif  // D_MOVE_ENABLED
 
+    /**
+     * @brief Whether the acceptor is listening.
+     *
+     * @return true while it is.
+     */
     D_NODISCARD
     bool is_open() const
     {
         return ::d_tcp_listener_is_open(&m_listener);
     }
 
-    // close - stops listening, waking a blocked accept; a unix-domain path
-    // the acceptor created is removed
+    /**
+     * @brief Stops listening, waking a blocked accept; a unix-domain path the
+     *        acceptor created is removed.
+     */
     void close()
     {
         ::d_tcp_listener_close(&m_listener);
@@ -634,7 +742,11 @@ public:
         return;
     }
 
-    // local_endpoint - the address bound, or a default endpoint
+    /**
+     * @brief The address bound.
+     *
+     * @return the endpoint; a default endpoint when nothing is bound.
+     */
     D_NODISCARD
     DEndpoint local_endpoint() const
     {
@@ -646,7 +758,12 @@ public:
                    : DEndpoint();
     }
 
-    // native_handle - the listening socket, or -1 (INVALID_SOCKET)
+    /**
+     * @brief The listening socket.
+     *
+     * @return the native handle; -1, or INVALID_SOCKET under Winsock, when
+     *         there is none.
+     */
     D_NODISCARD
     native_handle_type native_handle() const D_NOEXCEPT
     {
@@ -676,9 +793,13 @@ private:
 NS_INTERNAL
 
     // 4.1.1
-    // from_errno
-    //   function: a native socket error as a DIoError, mapped as tcp.h
-    // maps its own.
+    /**
+     * @brief A native socket error as a DIoError, mapped as tcp.h maps its own.
+     *
+     * @param[in] _errnum  the native error: an errno value, or a
+     *                     WSAGetLastError one under Winsock.
+     * @return the DIoError it maps to.
+     */
     D_NODISCARD
     inline
     DIoError::value
@@ -690,8 +811,11 @@ NS_INTERNAL
     }
 
     // 4.1.2
-    // set_cloexec
-    //   function: marks a socket close-on-exec.
+    /**
+     * @brief Marks a socket close-on-exec.
+     *
+     * @param[in] _fd  the socket.
+     */
     inline
     void
     set_cloexec(
@@ -704,9 +828,12 @@ NS_INTERNAL
     }
 
     // 4.1.3
-    // suppress_sigpipe
-    //   function: stops a socket raising SIGPIPE, where the socket itself
-    // can say so; elsewhere tcp.h's sends pass MSG_NOSIGNAL.
+    /**
+     * @brief Stops a socket raising SIGPIPE, where the socket itself can say
+     *        so; elsewhere tcp.h's sends pass MSG_NOSIGNAL.
+     *
+     * @param[in] _fd  the socket.
+     */
     inline
     void
     suppress_sigpipe(

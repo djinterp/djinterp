@@ -181,6 +181,13 @@ struct DError
 //   to_c and from_c cross to and from dj_ftp_error; error_string describes
 // an error in a short static English phrase; to_net gives the DIoError it
 // maps to, by the rules net.h gives with dj_net_error.
+/**
+ * @brief An error under its C name.
+ *
+ * @param[in] _error  the error.
+ * @return the C value of the same number; the enumerators are defined as each
+ *         other's, so this is a cast.
+ */
 inline
 ::dj_ftp_error
 to_c(
@@ -190,6 +197,13 @@ to_c(
     return static_cast< ::dj_ftp_error>(static_cast<int>(_error));
 }
 
+/**
+ * @brief A C error under its C++ name.
+ *
+ * @param[in] _error  the error.
+ * @return the C++ value of the same number; the enumerators are defined as each
+ *         other's, so this is a cast.
+ */
 inline
 DError::value
 from_c(
@@ -199,6 +213,12 @@ from_c(
     return static_cast<DError::value>(_error);
 }
 
+/**
+ * @brief Describes an error in a short, static English phrase.
+ *
+ * @param[in] _error  the error.
+ * @return the phrase; never NULL.
+ */
 inline
 const char*
 error_string(
@@ -208,6 +228,13 @@ error_string(
     return ::d_ftp_error_string(to_c(_error));
 }
 
+/**
+ * @brief The DIoError an error maps to, by the rules net.h gives with
+ *        dj_net_error.
+ *
+ * @param[in] _error  the error.
+ * @return the DIoError.
+ */
 inline
 DIoError::value
 to_net(
@@ -252,6 +279,13 @@ struct DProtection
 // 1.2.3
 // Conversions
 //   to_c and from_c for security and protection.
+/**
+ * @brief A security mode under its C name.
+ *
+ * @param[in] _security  the mode.
+ * @return the C value of the same number; the enumerators are defined as each
+ *         other's, so this is a cast.
+ */
 inline
 ::dj_ftp_security
 to_c(
@@ -261,6 +295,13 @@ to_c(
     return static_cast< ::dj_ftp_security>(static_cast<int>(_security));
 }
 
+/**
+ * @brief A C security mode under its C++ name.
+ *
+ * @param[in] _security  the mode.
+ * @return the C++ value of the same number; the enumerators are defined as each
+ *         other's, so this is a cast.
+ */
 inline
 DSecurity::value
 from_c(
@@ -270,6 +311,13 @@ from_c(
     return static_cast<DSecurity::value>(_security);
 }
 
+/**
+ * @brief A protection level under its C name.
+ *
+ * @param[in] _protection  the level.
+ * @return the C value of the same number; the enumerators are defined as each
+ *         other's, so this is a cast.
+ */
 inline
 ::dj_ftp_protection
 to_c(
@@ -279,6 +327,13 @@ to_c(
     return static_cast< ::dj_ftp_protection>(static_cast<int>(_protection));
 }
 
+/**
+ * @brief A C protection level under its C++ name.
+ *
+ * @param[in] _protection  the level.
+ * @return the C++ value of the same number; the enumerators are defined as each
+ *         other's, so this is a cast.
+ */
 inline
 DProtection::value
 from_c(
@@ -311,6 +366,13 @@ struct DDataMode
 // 1.3.2
 // Conversions
 //   to_c and from_c for DDataMode.
+/**
+ * @brief A data mode under its C name.
+ *
+ * @param[in] _mode  the mode.
+ * @return the C value of the same number; the enumerators are defined as each
+ *         other's, so this is a cast.
+ */
 inline
 ::dj_ftp_data_mode
 to_c(
@@ -320,6 +382,13 @@ to_c(
     return static_cast< ::dj_ftp_data_mode>(static_cast<int>(_mode));
 }
 
+/**
+ * @brief A C data mode under its C++ name.
+ *
+ * @param[in] _mode  the mode.
+ * @return the C++ value of the same number; the enumerators are defined as each
+ *         other's, so this is a cast.
+ */
 inline
 DDataMode::value
 from_c(
@@ -345,11 +414,19 @@ from_c(
 class DOptions
 {
 public:
+    /**
+     * @brief Makes the kernel's default options.
+     */
     DOptions() D_NOEXCEPT
     {
         ::d_ftp_options_init(&m_options);
     }
 
+    /**
+     * @brief Copies the kernel's options.
+     *
+     * @param[in] _options  the options.
+     */
     explicit
     DOptions(
         const ::dj_ftp_options& _options
@@ -357,7 +434,12 @@ public:
         : m_options(_options)
     {}
 
-    // user - the login name; NULL logs in as "anonymous"
+    /**
+     * @brief Sets the login name.
+     *
+     * @param[in] _user  the name, borrowed; NULL logs in as "anonymous".
+     * @return *this, for chaining.
+     */
     DOptions& user(
         const char* _user
     ) D_NOEXCEPT
@@ -367,7 +449,12 @@ public:
         return *this;
     }
 
-    // password - the password; NULL sends "anonymous@"
+    /**
+     * @brief Sets the password.
+     *
+     * @param[in] _password  the password, borrowed; NULL sends "anonymous@".
+     * @return *this, for chaining.
+     */
     DOptions& password(
         const char* _password
     ) D_NOEXCEPT
@@ -377,7 +464,12 @@ public:
         return *this;
     }
 
-    // account - the ACCT a server may ask for with 332
+    /**
+     * @brief Sets the ACCT a server may ask for with 332.
+     *
+     * @param[in] _account  the account, borrowed.
+     * @return *this, for chaining.
+     */
     DOptions& account(
         const char* _account
     ) D_NOEXCEPT
@@ -387,7 +479,12 @@ public:
         return *this;
     }
 
-    // security - TLS on the control connection
+    /**
+     * @brief Sets TLS on the control connection.
+     *
+     * @param[in] _security  the security mode.
+     * @return *this, for chaining.
+     */
     DOptions& security(
         ftp::DSecurity::value _security
     ) D_NOEXCEPT
@@ -397,7 +494,12 @@ public:
         return *this;
     }
 
-    // require_security - no fallback to plaintext, ever
+    /**
+     * @brief Sets whether security is required: no fallback to plaintext, ever.
+     *
+     * @param[in] _require  true to require it.
+     * @return *this, for chaining.
+     */
     DOptions& require_security(
         bool _require
     ) D_NOEXCEPT
@@ -407,7 +509,12 @@ public:
         return *this;
     }
 
-    // protection - the PROT level asked for data under TLS
+    /**
+     * @brief Sets the PROT level asked for data under TLS.
+     *
+     * @param[in] _protection  the level.
+     * @return *this, for chaining.
+     */
     DOptions& protection(
         ftp::DProtection::value _protection
     ) D_NOEXCEPT
@@ -417,7 +524,12 @@ public:
         return *this;
     }
 
-    // clear_control - CCC after the login, for NAT-bound servers
+    /**
+     * @brief Sets whether CCC follows the login, for servers behind NAT.
+     *
+     * @param[in] _clear  true to clear the control connection.
+     * @return *this, for chaining.
+     */
     DOptions& clear_control(
         bool _clear
     ) D_NOEXCEPT
@@ -427,7 +539,12 @@ public:
         return *this;
     }
 
-    // data_mode - how data connections are made
+    /**
+     * @brief Sets how data connections are made.
+     *
+     * @param[in] _mode  the mode.
+     * @return *this, for chaining.
+     */
     DOptions& data_mode(
         ftp::DDataMode::value _mode
     ) D_NOEXCEPT
@@ -437,7 +554,11 @@ public:
         return *this;
     }
 
-    // binary - TYPE I: bytes as they are
+    /**
+     * @brief Asks for TYPE I: bytes as they are.
+     *
+     * @return *this, for chaining.
+     */
     DOptions& binary() D_NOEXCEPT
     {
         m_options.type.data_type = D_FTP_TYPE_IMAGE;
@@ -445,7 +566,11 @@ public:
         return *this;
     }
 
-    // ascii - TYPE A: line ends converted to and from CR LF
+    /**
+     * @brief Asks for TYPE A: line ends converted to and from CR LF.
+     *
+     * @return *this, for chaining.
+     */
     DOptions& ascii() D_NOEXCEPT
     {
         m_options.type.data_type = D_FTP_TYPE_ASCII;
@@ -453,7 +578,13 @@ public:
         return *this;
     }
 
-    // ignore_pasv_address - connect PASV data to the control peer
+    /**
+     * @brief Sets whether PASV's address is ignored, the data connected to the
+     *        control connection's peer.
+     *
+     * @param[in] _ignore  true to ignore it.
+     * @return *this, for chaining.
+     */
     DOptions& ignore_pasv_address(
         bool _ignore
     ) D_NOEXCEPT
@@ -463,7 +594,12 @@ public:
         return *this;
     }
 
-    // verify_peer - check the server's certificate
+    /**
+     * @brief Sets whether the server's certificate is checked.
+     *
+     * @param[in] _verify  true to check it.
+     * @return *this, for chaining.
+     */
     DOptions& verify_peer(
         bool _verify
     ) D_NOEXCEPT
@@ -473,7 +609,12 @@ public:
         return *this;
     }
 
-    // verify_host - check the certificate names the host
+    /**
+     * @brief Sets whether the certificate must name the host.
+     *
+     * @param[in] _verify  true to check the name.
+     * @return *this, for chaining.
+     */
     DOptions& verify_host(
         bool _verify
     ) D_NOEXCEPT
@@ -483,7 +624,12 @@ public:
         return *this;
     }
 
-    // use_utf8 - OPTS UTF8 ON where the server offers it
+    /**
+     * @brief Sets whether OPTS UTF8 ON is sent where the server offers it.
+     *
+     * @param[in] _use  true to send it.
+     * @return *this, for chaining.
+     */
     DOptions& use_utf8(
         bool _use
     ) D_NOEXCEPT
@@ -493,7 +639,12 @@ public:
         return *this;
     }
 
-    // connect_timeout - milliseconds per connection attempt; 0: none
+    /**
+     * @brief Sets the time each connection attempt may take.
+     *
+     * @param[in] _milliseconds  the time, in milliseconds; 0 for no limit.
+     * @return *this, for chaining.
+     */
     DOptions& connect_timeout(
         uint32_t _milliseconds
     ) D_NOEXCEPT
@@ -503,7 +654,12 @@ public:
         return *this;
     }
 
-    // response_timeout - milliseconds to wait for a reply; 0: none
+    /**
+     * @brief Sets the time to wait for a reply.
+     *
+     * @param[in] _milliseconds  the time, in milliseconds; 0 for no limit.
+     * @return *this, for chaining.
+     */
     DOptions& response_timeout(
         uint32_t _milliseconds
     ) D_NOEXCEPT
@@ -513,7 +669,12 @@ public:
         return *this;
     }
 
-    // idle_timeout - milliseconds a transfer may stall; 0: none
+    /**
+     * @brief Sets the time a transfer may stall.
+     *
+     * @param[in] _milliseconds  the time, in milliseconds; 0 for no limit.
+     * @return *this, for chaining.
+     */
     DOptions& idle_timeout(
         uint32_t _milliseconds
     ) D_NOEXCEPT
@@ -523,12 +684,21 @@ public:
         return *this;
     }
 
-    // c_options - the dj_ftp_options beneath, for what has no member here
+    /**
+     * @brief The dj_ftp_options beneath, for what has no member here.
+     *
+     * @return the C options.
+     */
     ::dj_ftp_options& c_options() D_NOEXCEPT
     {
         return m_options;
     }
 
+    /**
+     * @brief The dj_ftp_options beneath, read-only.
+     *
+     * @return the C options.
+     */
     const ::dj_ftp_options& c_options() const D_NOEXCEPT
     {
         return m_options;
@@ -561,6 +731,11 @@ namespace internal
     class DStringSink
     {
     public:
+        /**
+         * @brief Makes a sink that appends what it is given to a string.
+         *
+         * @param[in,out] _out  the string, borrowed for the sink's lifetime.
+         */
         explicit
         DStringSink(
             std::string& _out
@@ -568,7 +743,13 @@ namespace internal
             : m_out(&_out)
         {}
 
-        // operator() - appends the data
+        /**
+         * @brief Appends the data to the string.
+         *
+         * @param[in] _data  the data.
+         * @param[in] _size  the data's length, in bytes.
+         * @return DError::none.
+         */
         DError::value operator()(
             const char* _data,
             std::size_t _size
@@ -590,6 +771,12 @@ namespace internal
     class DStringSource
     {
     public:
+        /**
+         * @brief Makes a source that supplies a string's bytes, in order, from
+         *        the first.
+         *
+         * @param[in] _data  the string, borrowed for the source's lifetime.
+         */
         explicit
         DStringSource(
             const std::string& _data
@@ -598,7 +785,14 @@ namespace internal
               m_offset(0u)
         {}
 
-        // operator() - supplies the next bytes, and 0 at the end
+        /**
+         * @brief Supplies the next bytes, as many as fit.
+         *
+         * @param[out] _buffer    receives the bytes.
+         * @param[in]  _capacity  the buffer's capacity, in bytes.
+         * @param[out] _size      receives how many were supplied; 0 at the end.
+         * @return DError::none.
+         */
         DError::value operator()(
             char*        _buffer,
             std::size_t  _capacity,
@@ -628,9 +822,13 @@ namespace internal
     };
 
     // 3.1.3
-    // internal::context_of
-    //   function: a callback's address as the C client's context, which is
-    // never written through; const is restored by the trampoline's Sink.
+    /**
+     * @brief A callback's address as the C client's context, which is never
+     *        written through; const is restored by the trampoline's Sink.
+     *
+     * @param[in] _callback  the callback.
+     * @return its address.
+     */
     template<typename Callback>
     void*
     context_of(
@@ -987,7 +1185,9 @@ public:
         return from_c(::d_ftp_client_quit(&this->c()));
     }
 
-    // close - closes every connection, sending nothing
+    /**
+     * @brief Closes every connection, sending nothing.
+     */
     void close() D_NOEXCEPT
     {
         ::d_ftp_client_close(&this->c());
@@ -996,72 +1196,135 @@ public:
     }
 
     // state - O(1) reads of the session
+    /**
+     * @brief Whether the control connection is up.
+     *
+     * @return true while it is.
+     */
     bool connected() const D_NOEXCEPT
     {
         return this->c().connected;
     }
 
+    /**
+     * @brief Whether the login was accepted.
+     *
+     * @return true once it was.
+     */
     bool logged_in() const D_NOEXCEPT
     {
         return this->c().logged_in;
     }
 
+    /**
+     * @brief The last reply's code.
+     *
+     * @return the code.
+     */
     unsigned reply_code() const D_NOEXCEPT
     {
         return this->c().reply.code;
     }
 
+    /**
+     * @brief The last reply's text.
+     *
+     * @return a copy of the text.
+     */
     std::string reply_text() const
     {
         return std::string(this->c().reply.text.data,
                            this->c().reply.text.length);
     }
 
+    /**
+     * @brief The last reply, as the C kernel read it.
+     *
+     * @return the reply, valid until the next command.
+     */
     const ::dj_ftp_reply& reply() const D_NOEXCEPT
     {
         return this->c().reply;
     }
 
+    /**
+     * @brief The features the server announced.
+     *
+     * @return their D_FTP_FEATURE_* bits.
+     */
     uint32_t features() const D_NOEXCEPT
     {
         return this->c().features;
     }
 
+    /**
+     * @brief The data protection in force.
+     *
+     * @return the level.
+     */
     ftp::DProtection::value protection() const D_NOEXCEPT
     {
         return from_c(this->c().protection);
     }
 
+    /**
+     * @brief Whether the control connection runs over TLS.
+     *
+     * @return true when it does.
+     */
     bool control_secured() const D_NOEXCEPT
     {
         return this->c().control.secured;
     }
 
-    // security_status - the layer's status for the last ERROR_TLS; 0 for
-    // none
+    /**
+     * @brief The security layer's status for the last ERROR_TLS.
+     *
+     * @return the status; 0 for none.
+     */
     int32_t security_status() const D_NOEXCEPT
     {
         return this->c().security_status;
     }
 
+    /**
+     * @brief The connection's error behind the last transport failure.
+     *
+     * @return the dj_net_error.
+     */
     ::dj_net_error net_error() const D_NOEXCEPT
     {
         return this->c().net_error;
     }
 
 protected:
+    /**
+     * @brief Makes the base of a client; the derived class owns the C client.
+     */
     DClientBase() D_NOEXCEPT
     {}
 
+    /**
+     * @brief Destroys the base; the derived class closes the C client.
+     */
     ~DClientBase()
     {}
 
-    // c - the C client beneath, the derived class's
+    /**
+     * @brief The C client beneath, the derived class's.
+     *
+     * @return the C client.
+     */
     ::dj_ftp_client& c() D_NOEXCEPT
     {
         return static_cast<Derived*>(this)->c_client();
     }
 
+    /**
+     * @brief The C client beneath, the derived class's, read-only.
+     *
+     * @return the C client.
+     */
     const ::dj_ftp_client& c() const D_NOEXCEPT
     {
         return static_cast<const Derived*>(this)->c_client();
@@ -1079,12 +1342,20 @@ protected:
 class DClient : public internal::DClientBase<DClient>
 {
 public:
+    /**
+     * @brief Makes a closed client with the kernel's default options.
+     */
     DClient() D_NOEXCEPT
     {
         ::d_ftp_client_init(&m_client,
                             NULL);
     }
 
+    /**
+     * @brief Makes a closed client with the options.
+     *
+     * @param[in] _options  the options, copied.
+     */
     explicit
     DClient(
         const ftp::DOptions& _options
@@ -1094,17 +1365,29 @@ public:
                             &_options.c_options());
     }
 
+    /**
+     * @brief Closes every connection, if any is open.
+     */
     ~DClient()
     {
         ::d_ftp_client_close(&m_client);
     }
 
-    // c_client - the dj_ftp_client beneath, for what has no member here
+    /**
+     * @brief The dj_ftp_client beneath, for what has no member here.
+     *
+     * @return the C client, valid as long as this one.
+     */
     ::dj_ftp_client& c_client() D_NOEXCEPT
     {
         return m_client;
     }
 
+    /**
+     * @brief The dj_ftp_client beneath, read-only.
+     *
+     * @return the C client, valid as long as this one.
+     */
     const ::dj_ftp_client& c_client() const D_NOEXCEPT
     {
         return m_client;

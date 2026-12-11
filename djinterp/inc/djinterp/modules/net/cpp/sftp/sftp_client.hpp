@@ -158,6 +158,12 @@ struct DError
 //   to_c and from_c cross to and from dj_sftp_error; error_string describes
 // an error in a short static English phrase; to_net gives the DIoError it
 // maps to, by the rules net.h gives with dj_net_error.
+/**
+ * @brief An error as the C kernel spells it.
+ *
+ * @param[in] _error  the error.
+ * @return the dj_sftp_error of the same value.
+ */
 inline
 ::dj_sftp_error
 to_c(
@@ -167,6 +173,12 @@ to_c(
     return static_cast< ::dj_sftp_error>(static_cast<int>(_error));
 }
 
+/**
+ * @brief A C kernel's error under its C++ name.
+ *
+ * @param[in] _error  the error.
+ * @return the DError::value of the same value.
+ */
 inline
 DError::value
 from_c(
@@ -176,6 +188,12 @@ from_c(
     return static_cast<DError::value>(_error);
 }
 
+/**
+ * @brief Describes an error in a short, static English phrase.
+ *
+ * @param[in] _error  the error.
+ * @return the phrase, never NULL.
+ */
 inline
 const char*
 error_string(
@@ -185,6 +203,13 @@ error_string(
     return ::d_sftp_error_string(to_c(_error));
 }
 
+/**
+ * @brief The DIoError an error maps to, by the rules net.h gives with
+ *        dj_net_error.
+ *
+ * @param[in] _error  the error.
+ * @return the DIoError.
+ */
 inline
 DIoError::value
 to_net(
@@ -257,6 +282,11 @@ namespace internal
     class DStringSink
     {
     public:
+        /**
+         * @brief Makes a sink that appends what it is given to a string.
+         *
+         * @param[in,out] _out  the string, borrowed for the sink's lifetime.
+         */
         explicit
         DStringSink(
             std::string& _out
@@ -264,7 +294,13 @@ namespace internal
             : m_out(&_out)
         {}
 
-        // operator() - appends the data
+        /**
+         * @brief Appends the data to the string.
+         *
+         * @param[in] _data  the data.
+         * @param[in] _size  the data's length, in bytes.
+         * @return DError::none.
+         */
         DError::value operator()(
             const char* _data,
             std::size_t _size
@@ -286,6 +322,12 @@ namespace internal
     class DStringSource
     {
     public:
+        /**
+         * @brief Makes a source that supplies a string's bytes, in order, from
+         *        the first.
+         *
+         * @param[in] _data  the string, borrowed for the source's lifetime.
+         */
         explicit
         DStringSource(
             const std::string& _data
@@ -294,7 +336,14 @@ namespace internal
               m_offset(0u)
         {}
 
-        // operator() - supplies the next bytes, and 0 at the end
+        /**
+         * @brief Supplies the next bytes, as many as fit.
+         *
+         * @param[out] _buffer    receives the bytes.
+         * @param[in]  _capacity  the buffer's capacity, in bytes.
+         * @param[out] _size      receives how many were supplied; 0 at the end.
+         * @return DError::none.
+         */
         DError::value operator()(
             char*        _buffer,
             std::size_t  _capacity,
@@ -324,9 +373,13 @@ namespace internal
     };
 
     // 2.1.3
-    // internal::context_of
-    //   function: a callback's address as the C client's context, which is
-    // never written through; const is restored by the trampoline's type.
+    /**
+     * @brief A callback's address as the C client's context, which is never
+     *        written through; const is restored by the trampoline's type.
+     *
+     * @param[in] _callback  the callback.
+     * @return its address.
+     */
     template<typename Callback>
     void*
     context_of(
@@ -437,11 +490,17 @@ private:
                                       size_t);
 
 public:
+    /**
+     * @brief Makes a closed client.
+     */
     DClient() D_NOEXCEPT
     {
         ::d_sftp_client_init(&m_client);
     }
 
+    /**
+     * @brief Ends the session, if one is open.
+     */
     ~DClient()
     {
         ::d_sftp_client_close(&m_client);
@@ -476,7 +535,9 @@ public:
                                                       _connection));
     }
 
-    // close - ends the session, closing a channel it opened
+    /**
+     * @brief Ends the session, closing a channel it opened.
+     */
     void close() D_NOEXCEPT
     {
         ::d_sftp_client_close(&m_client);
@@ -1099,47 +1160,92 @@ public:
     }
 
     // state - O(1) reads of the session
+    /**
+     * @brief Whether a session is open.
+     *
+     * @return true while one is.
+     */
     bool is_open() const D_NOEXCEPT
     {
         return m_client.open;
     }
 
+    /**
+     * @brief The protocol version the session speaks.
+     *
+     * @return 3, once the version exchange is done.
+     */
     uint32_t version() const D_NOEXCEPT
     {
         return m_client.version;
     }
 
+    /**
+     * @brief The extensions the server announced.
+     *
+     * @return their D_SFTP_EXT_* bits.
+     */
     uint32_t extensions() const D_NOEXCEPT
     {
         return m_client.extensions;
     }
 
+    /**
+     * @brief The code of the last status the server sent.
+     *
+     * @return the code.
+     */
     uint32_t status_code() const D_NOEXCEPT
     {
         return m_client.status_code;
     }
 
+    /**
+     * @brief The message of the last status the server sent.
+     *
+     * @return the message, held by the client.
+     */
     const char* status_message() const D_NOEXCEPT
     {
         return m_client.status_message;
     }
 
+    /**
+     * @brief The connection's error behind ERROR_TRANSPORT and
+     *        ERROR_CONNECTION_LOST.
+     *
+     * @return the dj_net_error.
+     */
     ::dj_net_error net_error() const D_NOEXCEPT
     {
         return m_client.net_error;
     }
 
+    /**
+     * @brief The client's own channel's status, behind the connection's error.
+     *
+     * @return the dj_ssh_error.
+     */
     ::dj_ssh_error ssh_status() const D_NOEXCEPT
     {
         return m_client.ssh_status;
     }
 
-    // c_client - the dj_sftp_client beneath, for what has no member here
+    /**
+     * @brief The dj_sftp_client beneath, for what has no member here.
+     *
+     * @return the C client, valid as long as this one.
+     */
     ::dj_sftp_client& c_client() D_NOEXCEPT
     {
         return m_client;
     }
 
+    /**
+     * @brief The dj_sftp_client beneath, read-only.
+     *
+     * @return the C client, valid as long as this one.
+     */
     const ::dj_sftp_client& c_client() const D_NOEXCEPT
     {
         return m_client;
@@ -1149,8 +1255,15 @@ private:
     D_DELETED_FN(DClient(const DClient&))
     D_DELETED_FN(DClient& operator=(const DClient&))
 
-    // text_of - runs a text-producing call into a string, doubling the
-    // room from 4 KiB while the answer does not fit, up to 1 MiB
+    /**
+     * @brief Runs a text-producing call into a string, doubling the room from 4
+     *        KiB while the answer does not fit, up to 1 MiB.
+     *
+     * @param[in]  _call  the C call: realpath or readlink.
+     * @param[in]  _path  the path it is given.
+     * @param[out] _out   receives the answer, up to its terminator.
+     * @return DError::none, or the error the call ended with.
+     */
     DError::value text_of(
         text_fn      _call,
         const char*  _path,

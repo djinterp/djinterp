@@ -135,10 +135,14 @@ D_NAMESPACE(D_KEYWORD_CURL)
 
 // 2.1    Status mapping
 //------------------------------------------------------------------------------
-// to_transport_error
-//   function: a binding status as a DTransportError. UNSUPPORTED - a build
-// without libcurl - is unsupported_protocol, and INVALID_ARGUMENT, a field
-// the binding refuses, is unknown.
+/**
+ * @brief A binding status as a DTransportError.
+ *
+ * @param[in] _status  the binding's status.
+ * @return the DTransportError it stands for: UNSUPPORTED, a build without
+ *         libcurl, is unsupported_protocol, and INVALID_ARGUMENT, a field the
+ *         binding refuses, is unknown.
+ */
 D_NODISCARD
 inline
 DTransportError::value
@@ -223,8 +227,11 @@ struct DFeature
 
 // 3.2    Library queries
 //------------------------------------------------------------------------------
-// available
-//   function: whether this build performs transfers over libcurl.
+/**
+ * @brief Whether this build performs transfers over libcurl.
+ *
+ * @return true when a libcurl is loaded.
+ */
 D_NODISCARD
 inline
 bool
@@ -233,9 +240,11 @@ available() D_NOEXCEPT
     return (::d_curl_version() != D_NULLPTR);
 }
 
-// version_string
-//   function: the loaded libcurl's version text ("8.5.0"), or "" without
-// libcurl.
+/**
+ * @brief The loaded libcurl's version text.
+ *
+ * @return the text, such as "8.5.0"; "" without libcurl.
+ */
 D_NODISCARD
 inline
 const char*
@@ -246,8 +255,12 @@ version_string() D_NOEXCEPT
     return (text != D_NULLPTR) ? text : "";
 }
 
-// version_number
-//   function: the loaded libcurl's version as 0xMMmmpp, or 0 without it.
+/**
+ * @brief The loaded libcurl's version as a number.
+ *
+ * @return 0xMMmmpp: the major, minor and patch versions a byte each; 0 without
+ *         libcurl.
+ */
 D_NODISCARD
 inline
 re_std::uint32_t
@@ -256,9 +269,13 @@ version_number() D_NOEXCEPT
     return ::d_curl_version_number();
 }
 
-// supports
-//   function: whether the loaded libcurl reports _feature; false without
-// libcurl, and for a feature the build's headers predate.
+/**
+ * @brief Whether the loaded libcurl reports a feature.
+ *
+ * @param[in] _feature  the feature.
+ * @return true when it does; false without libcurl, and for a feature the
+ *         build's headers predate.
+ */
 D_NODISCARD
 inline
 bool
@@ -269,8 +286,11 @@ supports(
     return ::d_curl_supports(static_cast< ::dj_curl_feature>(_feature));
 }
 
-// supports_ssl
-//   function: whether the loaded libcurl speaks TLS.
+/**
+ * @brief Whether the loaded libcurl speaks TLS.
+ *
+ * @return true when it does.
+ */
 D_NODISCARD
 inline
 bool
@@ -279,8 +299,11 @@ supports_ssl() D_NOEXCEPT
     return supports(DFeature::ssl);
 }
 
-// supports_http2
-//   function: whether the loaded libcurl speaks HTTP/2.
+/**
+ * @brief Whether the loaded libcurl speaks HTTP/2.
+ *
+ * @return true when it does.
+ */
 D_NODISCARD
 inline
 bool
@@ -289,9 +312,12 @@ supports_http2() D_NOEXCEPT
     return supports(DFeature::http2);
 }
 
-// error_message
-//   function: libcurl's text for one of its codes, as dj_curl_result carries
-// them; "" without libcurl.
+/**
+ * @brief libcurl's text for one of its codes, as dj_curl_result carries them.
+ *
+ * @param[in] _code  libcurl's code.
+ * @return the text; "" without libcurl.
+ */
 D_NODISCARD
 inline
 const char*
@@ -314,10 +340,17 @@ error_message(
 class DScopedGlobal
 {
 public:
+    /**
+     * @brief Initializes libcurl's global state, for the object's lifetime.
+     */
     DScopedGlobal() D_NOEXCEPT
         : m_status(::d_curl_global_init())
     {}
 
+    /**
+     * @brief Balances a successful initialization of libcurl's global state; a
+     *        failed one leaves nothing to undo.
+     */
     ~DScopedGlobal()
     {
         // only a successful initialization is balanced
@@ -327,16 +360,22 @@ public:
         }
     }
 
-    // ok
-    //   function: whether the initialization succeeded.
+    /**
+     * @brief Whether the initialization succeeded.
+     *
+     * @return true when it did.
+     */
     D_NODISCARD
     bool ok() const D_NOEXCEPT
     {
         return (m_status == D_CURL_OK);
     }
 
-    // error
-    //   function: why the initialization failed, or none.
+    /**
+     * @brief Why the initialization failed.
+     *
+     * @return the DTransportError it stands for; none when it succeeded.
+     */
     D_NODISCARD
     DTransportError::value error() const D_NOEXCEPT
     {
@@ -359,9 +398,13 @@ private:
 // the initialization is never balanced, which libcurl permits.
 NS_INTERNAL
 
-    // global_error
-    //   function: the outcome of the one initialization, as a
-    // DTransportError.
+    /**
+     * @brief The outcome of the one initialization of libcurl, made on the
+     *        first call, as a DTransportError.
+     *
+     * @return none when libcurl initialized; the failure otherwise, the same on
+     *         every call.
+     */
     D_NODISCARD
     inline
     DTransportError::value
@@ -375,6 +418,12 @@ NS_INTERNAL
 
 NS_END  // internal
 
+/**
+ * @brief Initializes libcurl's global state once, if it is not already, so that
+ *        a C++98 program can do it before it starts threads.
+ *
+ * @return true when the global state is initialized.
+ */
 D_NODISCARD
 inline
 bool
@@ -445,6 +494,11 @@ struct DVersionChoice
 //                         libcurl's choice.
 struct DOptions
 {
+    /**
+     * @brief Makes libcurl's defaults: no timeouts, redirects followed up to
+     *        the default, TLS verified, quiet, the default user agent, the
+     *        proxy the environment names, and libcurl's own HTTP version.
+     */
     DOptions()
         : timeout_ms(0),
           connect_timeout_ms(0),
@@ -494,6 +548,9 @@ NS_INTERNAL
     class DCaughtException
     {
     public:
+        /**
+         * @brief Makes a holder with no exception kept.
+         */
         DCaughtException()
             : m_error()
         {}
@@ -538,6 +595,9 @@ NS_INTERNAL
         };
 
     public:
+        /**
+         * @brief Makes a holder with nothing kept.
+         */
         DCaughtException()
             : m_kind(none),
               m_what()
@@ -574,6 +634,14 @@ NS_INTERNAL
     // header list being filled, and, with exceptions, what a callback caught.
     struct DStreamState
     {
+        /**
+         * @brief Makes a stream's shared state over the caller's sink and the
+         *        header list to fill.
+         *
+         * @param[in]  _sink     the caller's sink, borrowed for the transfer.
+         * @param[out] _headers  the list the response fields go to, borrowed
+         *                       for the transfer.
+         */
         DStreamState(
             const DBodySink* _sink,
             DHeaderList*     _headers
@@ -591,9 +659,17 @@ NS_INTERNAL
 
 #if (D_ENV_CPP98_HAS_EXCEPTION == 1)
 
-    // guarded_body
-    //   function: hands one body piece to the caller's sink, catching what
-    // it throws: the exception waits in _state, and the transfer ends.
+    /**
+     * @brief Hands one body piece to the caller's sink, catching what it
+     *        throws: the exception waits in `_state`, and the transfer ends.
+     *
+     * @param[in,out] _state  the stream's state: its sink, and where a caught
+     *                        exception waits.
+     * @param[in]     _data   the piece.
+     * @param[in]     _size   the piece's length, in bytes.
+     * @return the sink's answer: true to go on; false when it says stop, or
+     *         threw.
+     */
     inline
     bool
     guarded_body(
@@ -615,9 +691,17 @@ NS_INTERNAL
         }
     }
 
-    // guarded_field
-    //   function: appends one response field to the header list, catching
-    // what the allocation throws, as guarded_body does.
+    /**
+     * @brief Appends one response field to the header list, catching what the
+     *        allocation throws, as guarded_body does.
+     *
+     * @param[in,out] _state  the stream's state: its header list, and where a
+     *                        caught exception waits.
+     * @param[in]     _name   the field's name.
+     * @param[in]     _value  the field's value.
+     * @return true when the field was appended; false when the allocation
+     *         threw.
+     */
     inline
     bool
     guarded_field(
@@ -644,9 +728,12 @@ NS_INTERNAL
         }
     }
 
-    // rethrow_caught
-    //   function: resumes the exception a callback caught, now that libcurl
-    // is off the stack.
+    /**
+     * @brief Resumes the exception a callback caught, now that libcurl is off
+     *        the stack.
+     *
+     * @param[in] _state  the stream's state; with nothing kept this returns.
+     */
     inline
     void
     rethrow_caught(
@@ -660,9 +747,15 @@ NS_INTERNAL
 
 #else
 
-    // guarded_body
-    //   function: hands one body piece to the caller's sink; without
-    // exceptions there is nothing to guard against.
+    /**
+     * @brief Hands one body piece to the caller's sink; without exceptions
+     *        there is nothing to guard against.
+     *
+     * @param[in,out] _state  the stream's state: its sink.
+     * @param[in]     _data   the piece.
+     * @param[in]     _size   the piece's length, in bytes.
+     * @return the sink's answer: true to go on; false when it says stop.
+     */
     inline
     bool
     guarded_body(
@@ -675,8 +768,14 @@ NS_INTERNAL
                               _size);
     }
 
-    // guarded_field
-    //   function: appends one response field to the header list.
+    /**
+     * @brief Appends one response field to the header list.
+     *
+     * @param[in,out] _state  the stream's state: its header list.
+     * @param[in]     _name   the field's name.
+     * @param[in]     _value  the field's value.
+     * @return true: the field was appended.
+     */
     inline
     bool
     guarded_field(
@@ -694,8 +793,11 @@ NS_INTERNAL
         return true;
     }
 
-    // rethrow_caught
-    //   function: without exceptions, nothing was caught.
+    /**
+     * @brief Does nothing: without exceptions, nothing was caught.
+     *
+     * @param[in] _state  the stream's state; unused.
+     */
     inline
     void
     rethrow_caught(
@@ -711,9 +813,15 @@ NS_INTERNAL
 
     D_EXTERN_C_BEGIN
 
-    // d_internal_curl_hpp_on_body
-    //   function: the binding's body callback. C linkage, as the binding's
-    // pointer type requires.
+    /**
+     * @brief The binding's body callback. C linkage, as the binding's pointer
+     *        type requires.
+     *
+     * @param[in,out] _state  the stream's state, a DStreamState.
+     * @param[in]     _data   the piece.
+     * @param[in]     _size   the piece's length, in bytes.
+     * @return guarded_body's answer: true to go on; false to stop.
+     */
     inline
     bool
     d_internal_curl_hpp_on_body(
@@ -727,9 +835,15 @@ NS_INTERNAL
                             _size);
     }
 
-    // d_internal_curl_hpp_on_field
-    //   function: the binding's header callback. C linkage, as the
-    // binding's pointer type requires.
+    /**
+     * @brief The binding's header callback. C linkage, as the binding's pointer
+     *        type requires.
+     *
+     * @param[in,out] _state  the stream's state, a DStreamState.
+     * @param[in]     _name   the field's name.
+     * @param[in]     _value  the field's value.
+     * @return guarded_field's answer: true to go on; false to stop.
+     */
     inline
     bool
     d_internal_curl_hpp_on_field(
@@ -745,9 +859,13 @@ NS_INTERNAL
 
     D_EXTERN_C_END
 
-    // c_fields
-    //   function: the request's header fields as the binding's records,
-    // each borrowing its strings.
+    /**
+     * @brief The request's header fields as the binding's records, each
+     *        borrowing its strings.
+     *
+     * @param[in] _headers  the fields.
+     * @return the records, in order, valid while `_headers` is unchanged.
+     */
     inline
     std::vector< ::dj_curl_header>
     c_fields(
@@ -774,9 +892,14 @@ NS_INTERNAL
         return fields;
     }
 
-    // c_request
-    //   function: the request as the binding's record, borrowing from
-    // _request and _fields.
+    /**
+     * @brief The request as the binding's record, borrowing from `_request` and
+     *        `_fields`.
+     *
+     * @param[in] _request  the request.
+     * @param[in] _fields   its fields, as c_fields made them.
+     * @return the record, valid while both are unchanged.
+     */
     D_NODISCARD
     inline
     ::dj_curl_request
@@ -797,9 +920,14 @@ NS_INTERNAL
         return record;
     }
 
-    // c_options
-    //   function: the options as the binding's record, borrowing their
-    // strings. A timeout of 0 or less reads as none, as it always has here.
+    /**
+     * @brief The options as the binding's record, borrowing their strings.
+     *
+     * @param[in] _options  the options.
+     * @return the record, valid while `_options` is unchanged: a timeout of 0
+     *         or less is none, an empty user agent the default, an empty proxy
+     *         the environment's, and bypass_proxy no proxy at all.
+     */
     D_NODISCARD
     inline
     ::dj_curl_options
@@ -839,9 +967,14 @@ NS_INTERNAL
         return settings;
     }
 
-    // c_sink
-    //   function: the binding's sink for a stream: the header callback
-    // always, the body callback only for a sink that can take a body.
+    /**
+     * @brief The binding's sink for a stream: the header callback always, the
+     *        body callback only for a sink that can take a body.
+     *
+     * @param[in,out] _state  the stream's state, which both callbacks are
+     *                        given.
+     * @return the sink, valid while `_state` is.
+     */
     D_NODISCARD
     inline
     ::dj_curl_sink
@@ -864,6 +997,11 @@ NS_INTERNAL
     //   struct: perform's sink: appends every piece to a string.
     struct DBodyCollector
     {
+        /**
+         * @brief Makes a sink that appends every piece to a string.
+         *
+         * @param[in,out] _body  the string, borrowed for the transfer.
+         */
         explicit
         DBodyCollector(
             std::string* _body
@@ -871,6 +1009,13 @@ NS_INTERNAL
             : body(_body)
         {}
 
+        /**
+         * @brief Appends one piece to the string.
+         *
+         * @param[in] _data    the piece.
+         * @param[in] _length  the piece's length, in bytes.
+         * @return true: always go on.
+         */
         bool operator()(
             const char* _data,
             std::size_t _length

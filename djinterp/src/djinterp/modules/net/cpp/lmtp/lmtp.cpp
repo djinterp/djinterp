@@ -25,10 +25,12 @@ D_NAMESPACE(lmtp)
 
 NS_INTERNAL
 
-    /*
-    held
-      A copy of SMTP's options of any kind, in LMTP's dialect.
-    */
+    /**
+     * @brief A copy of SMTP's options of any kind, in LMTP's dialect.
+     *
+     * @param[in] _options  the options to copy.
+     * @return the copy, its dialect LMTP.
+     */
     template<typename Options>
     Options
     held(

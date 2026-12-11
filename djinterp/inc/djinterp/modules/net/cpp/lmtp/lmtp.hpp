@@ -149,6 +149,10 @@ using smtp::DServerHandler;
 // TCP; for a unix-domain socket, `local` and its path in `host`.
 struct DClientOptions : public smtp::DClientOptions
 {
+    /**
+     * @brief Makes SMTP's client options in LMTP's dialect: no port of its own,
+     *        STARTTLS where the server offers it.
+     */
     DClientOptions()
         : smtp::DClientOptions()
     {
@@ -163,6 +167,9 @@ struct DClientOptions : public smtp::DClientOptions
 //   struct: smtp::DAttachOptions in LMTP's dialect.
 struct DAttachOptions : public smtp::DAttachOptions
 {
+    /**
+     * @brief Makes SMTP's attach options in LMTP's dialect.
+     */
     DAttachOptions()
         : smtp::DAttachOptions()
     {
@@ -180,13 +187,27 @@ struct DAttachOptions : public smtp::DAttachOptions
 class DClient : private smtp::DClient
 {
 public:
-    // a closed client, for open() to open in place
+    /**
+     * @brief Makes a closed client, for open() to open in place.
+     */
     DClient() D_NOEXCEPT;
 #if (D_MOVE_ENABLED == 1)
+    /**
+     * @brief Takes another client's session; the other is left closed.
+     *
+     * @param[in,out] _other  the client to take from.
+     */
     DClient(
         DClient&& _other
     ) D_NOEXCEPT;
 
+    /**
+     * @brief Closes this client's session, if any, and takes another's; the
+     *        other is left closed.
+     *
+     * @param[in,out] _other  the client to take from.
+     * @return *this.
+     */
     DClient& operator=(
         DClient&& _other
     ) D_NOEXCEPT;
@@ -314,6 +335,9 @@ send(
 //   struct: smtp::DServerOptions in LMTP's dialect.
 struct DServerOptions : public smtp::DServerOptions
 {
+    /**
+     * @brief Makes SMTP's server options in LMTP's dialect.
+     */
     DServerOptions()
         : smtp::DServerOptions()
     {
@@ -332,7 +356,13 @@ struct DServerOptions : public smtp::DServerOptions
 class DServer : private smtp::DServer
 {
 public:
-    // the options' dialect is LMTP's, whatever it was set to
+    /**
+     * @brief Makes a server that speaks LMTP, whatever dialect the options were
+     *        set to.
+     *
+     * @param[in] _options  the server's options; their dialect becomes LMTP's.
+     * @param[in] _handler  the handler each session's transactions go to.
+     */
     DServer(
         const DServerOptions& _options,
         const DServerHandler& _handler
