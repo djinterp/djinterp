@@ -63,9 +63,9 @@ namespace re_std
             const error_code& _code
         ) const RE_STD_NOEXCEPT
         {
-            std::size_t value_hash = static_cast<std::size_t>(
+            const std::size_t value_hash = static_cast<std::size_t>(
                 static_cast<unsigned int>(_code.value()));
-            std::size_t cat_hash = reinterpret_cast<std::size_t>(
+            const std::size_t cat_hash = reinterpret_cast<std::size_t>(
                 &_code.category());
 
             return ( value_hash ^
@@ -85,9 +85,9 @@ namespace re_std
             const error_condition& _cond
         ) const RE_STD_NOEXCEPT
         {
-            std::size_t value_hash = static_cast<std::size_t>(
+            const std::size_t value_hash = static_cast<std::size_t>(
                 static_cast<unsigned int>(_cond.value()));
-            std::size_t cat_hash = reinterpret_cast<std::size_t>(
+            const std::size_t cat_hash = reinterpret_cast<std::size_t>(
                 &_cond.category());
 
             return ( value_hash ^

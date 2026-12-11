@@ -89,7 +89,7 @@ make_shared_for_overwrite(std::size_t _n)
     typedef internal::sp_cb_inplace_array<_U> cb_t;
 
     const std::size_t _bytes = cb_t::total_bytes(_n);
-    void* _mem = ::operator new(_bytes);
+    void* const _mem = ::operator new(_bytes);
 
     cb_t*       _cb  = 0;
     _U*         _arr = 0;
@@ -147,7 +147,7 @@ make_shared_for_overwrite()
 
     const std::size_t _n = internal::array_extent<T>::value;
     const std::size_t _bytes = cb_t::total_bytes(_n);
-    void* _mem = ::operator new(_bytes);
+    void* const _mem = ::operator new(_bytes);
 
     cb_t*       _cb  = 0;
     _U*         _arr = 0;

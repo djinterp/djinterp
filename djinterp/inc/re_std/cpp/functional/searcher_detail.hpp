@@ -136,8 +136,8 @@ public:
 
     void swap(searcher_buffer& other) RE_STD_NOEXCEPT
     {
-        Type* d = m_data; m_data = other.m_data; other.m_data = d;
-        size_t s = m_size; m_size = other.m_size; other.m_size = s;
+        Type* const d = m_data; m_data = other.m_data; other.m_data = d;
+        const size_t s = m_size; m_size = other.m_size; other.m_size = s;
         return;
     }
 

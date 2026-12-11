@@ -124,7 +124,7 @@ namespace chrono
         {
 #if RE_STD_HAS_MONOTONIC_CLOCK
 
-            ::timespec _ts;
+            ::timespec _ts;  // filled before it is read
             if (::clock_gettime(CLOCK_MONOTONIC, &_ts) != 0)
             {
                 return time_point(duration::zero());

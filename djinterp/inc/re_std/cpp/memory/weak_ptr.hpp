@@ -248,11 +248,11 @@ public:
 
     void swap(weak_ptr& _r) RE_STD_NOEXCEPT
     {
-        element_type* _tp = m_ptr;
+        element_type* const _tp = m_ptr;
         m_ptr = _r.m_ptr;
         _r.m_ptr = _tp;
 
-        internal::sp_control_block_base* _tc = m_ctrl;
+        internal::sp_control_block_base* const _tc = m_ctrl;
         m_ctrl = _r.m_ctrl;
         _r.m_ctrl = _tc;
     }
@@ -440,11 +440,11 @@ public:
 
     void swap(weak_ptr& _r) RE_STD_NOEXCEPT
     {
-        element_type* _tp = m_ptr;
+        element_type* const _tp = m_ptr;
         m_ptr = _r.m_ptr;
         _r.m_ptr = _tp;
 
-        internal::sp_control_block_base* _tc = m_ctrl;
+        internal::sp_control_block_base* const _tc = m_ctrl;
         m_ctrl = _r.m_ctrl;
         _r.m_ctrl = _tc;
     }
@@ -537,8 +537,8 @@ public:
 
     void swap(weak_ptr& _r) RE_STD_NOEXCEPT
     {
-        element_type* _tp = m_ptr; m_ptr = _r.m_ptr; _r.m_ptr = _tp;
-        internal::sp_control_block_base* _tc = m_ctrl;
+        element_type* const _tp = m_ptr; m_ptr = _r.m_ptr; _r.m_ptr = _tp;
+        internal::sp_control_block_base* const _tc = m_ctrl;
         m_ctrl = _r.m_ctrl; _r.m_ctrl = _tc;
     }
 

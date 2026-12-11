@@ -169,7 +169,7 @@ namespace chrono
         {
 #if RE_STD_CLOCK_SOURCE == 3
 
-            ::timespec _ts;
+            ::timespec _ts;  // filled before it is read
             if (::clock_gettime(CLOCK_REALTIME, &_ts) != 0)
             {
                 // A failing CLOCK_REALTIME means the platform lied about
@@ -183,7 +183,7 @@ namespace chrono
 
 #elif RE_STD_CLOCK_SOURCE == 2
 
-            ::std::timespec _ts;
+            ::std::timespec _ts;  // filled before it is read
             if (::std::timespec_get(&_ts, TIME_UTC) != TIME_UTC)
             {
                 return from_time_t(::std::time(RE_STD_NULLPTR));

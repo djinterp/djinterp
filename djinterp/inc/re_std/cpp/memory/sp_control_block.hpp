@@ -528,7 +528,7 @@ public:
     void dispose() RE_STD_NOEXCEPT RE_STD_OVERRIDE
     {
         // destroy in reverse order, mirroring delete[].
-        U* _arr = data();
+        U* const _arr = data();
         for (std::size_t _i = m_count; _i > 0; --_i)
         {
             _arr[_i - 1].~U();
@@ -583,7 +583,7 @@ public:
 
     void dispose() RE_STD_NOEXCEPT RE_STD_OVERRIDE
     {
-        U* _arr = data();
+        U* const _arr = data();
         for (std::size_t _i = m_count; _i > 0; --_i)
         {
             _arr[_i - 1].~U();

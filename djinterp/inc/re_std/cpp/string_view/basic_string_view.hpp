@@ -379,8 +379,8 @@ public:
         basic_string_view&  _other
     ) RE_STD_NOEXCEPT
     {
-        const_pointer  _td = m_data;
-        size_type      _ts = m_size;
+        const const_pointer _td = m_data;
+        const size_type     _ts = m_size;
         m_data = _other.m_data;
         m_size = _other.m_size;
         _other.m_data = _td;
@@ -447,7 +447,7 @@ public:
     ) const RE_STD_NOEXCEPT
     {
         size_type _rlen = m_size < _other.m_size ? m_size : _other.m_size;
-        int _r = traits_type::compare(m_data, _other.m_data, _rlen);
+        const int _r = traits_type::compare(m_data, _other.m_data, _rlen);
         if (_r != 0)
         {
             return _r;

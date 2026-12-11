@@ -89,19 +89,17 @@ namespace internal
             return 0;
         }
 
-        std::size_t _result;
+        std::size_t _result = 0;
 
         if (sizeof(Type) <= sizeof(std::size_t))
         {
-            _result = 0;
             std::memcpy(&_result, &_v, sizeof(Type));
         }
         else
         {
             // fold high bits into low for wide fp (e.g. long double)
-            unsigned char _bytes[sizeof(Type)];
+            unsigned char _bytes[sizeof(Type)];  // filled before it is read
             std::memcpy(_bytes, &_v, sizeof(Type));
-            _result = 0;
             for (std::size_t _i = 0; _i < sizeof(Type); ++_i)
             {
                 _result = (_result * 131u) + _bytes[_i];
