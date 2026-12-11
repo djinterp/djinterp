@@ -68,7 +68,7 @@ struct monostate {};
 //==============================================================================
 // 2.  COMPARISON OPERATORS
 //==============================================================================
-// All monostates compare equal. Ordering relations are total but
+// all monostates compare equal. Ordering relations are total but
 // trivial.
 
 RE_STD_CONSTEXPR inline bool operator==(monostate, monostate) RE_STD_NOEXCEPT { return true;  }

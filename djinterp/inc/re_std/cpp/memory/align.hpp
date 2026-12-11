@@ -60,7 +60,7 @@ inline void* align(std::size_t _alignment,
                    void*&      _ptr,
                    std::size_t& _space) RE_STD_NOEXCEPT
 {
-    // Compute the offset needed to bring _ptr up to alignment.
+    // compute the offset needed to bring _ptr up to alignment.
     // Mask works because _alignment is required to be a power of two.
     const uintptr_t _addr = reinterpret_cast<uintptr_t>(_ptr);
     const uintptr_t _aligned_addr =

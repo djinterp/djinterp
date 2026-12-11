@@ -54,7 +54,7 @@ TABLE OF CONTENTS
 #ifndef RE_STD_TYPE_TRAITS_IS_SCOPED_ENUM_HPP
 #define RE_STD_TYPE_TRAITS_IS_SCOPED_ENUM_HPP 1
 
-// FLOOR, FOR NOW: below C++11 this header is empty rather than an error
+// floor, for now: below C++11 this header is empty rather than an error
 // (README rule 5; re_std omits rather than degrades). The owner's ruling:
 // compile at every level first; port to C++98 only where something needs it.
 #include "../../config.hpp"  // RE_STD_* configuration

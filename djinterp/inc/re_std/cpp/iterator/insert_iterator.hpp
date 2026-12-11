@@ -79,7 +79,7 @@ public:
     insert_iterator&
     operator=(const typename Container::value_type& _value)
     {
-        // The standard says: iter = container->insert(iter, value);
+        // the standard says: iter = container->insert(iter, value);
         // followed by ++iter. The simpler form is to assign to
         // post-increment of insert's return.
         iter = container->insert(iter, _value);

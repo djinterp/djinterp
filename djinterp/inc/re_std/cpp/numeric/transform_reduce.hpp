@@ -52,7 +52,7 @@
 namespace re_std
 {
 
-// Two-range, custom ops.
+// two-range, custom ops.
 template<typename InputIt1, typename InputIt2, typename T,
          typename BinReduceOp, typename BinTransformOp>
 RE_STD_CONSTEXPR_CPP14 T transform_reduce
@@ -73,7 +73,7 @@ RE_STD_CONSTEXPR_CPP14 T transform_reduce
     return _init;
 }
 
-// Two-range, default ops (+ and *).
+// two-range, default ops (+ and *).
 template<typename InputIt1, typename InputIt2, typename T>
 RE_STD_CONSTEXPR_CPP14 T transform_reduce
 (
@@ -90,7 +90,7 @@ RE_STD_CONSTEXPR_CPP14 T transform_reduce
     return _init;
 }
 
-// Single-range, custom ops.
+// single-range, custom ops.
 template<typename InputIt, typename T,
          typename BinReduceOp, typename UnaryTransformOp>
 RE_STD_CONSTEXPR_CPP14 T transform_reduce

@@ -80,7 +80,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  KNOB
 //==============================================================================
-// The ISO strict knob is config.h's; this is the one only C++ reads.
+// the ISO strict knob is config.h's; this is the one only C++ reads.
 
 // 1.1    Knob
 //------------------------------------------------------------------------------
@@ -105,7 +105,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  LANGUAGE
 //==============================================================================
-// The level tests are config.h's.
+// the level tests are config.h's.
 
 // 2.1    Language features
 //------------------------------------------------------------------------------
@@ -207,7 +207,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 4.  QUALIFIERS
 //==============================================================================
-// Each expands to the keyword where the language has it and to nothing (or
+// each expands to the keyword where the language has it and to nothing (or
 // the C++98 equivalent) where it does not, so one spelling serves every level.
 
 // 4.1    constexpr

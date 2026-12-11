@@ -68,17 +68,17 @@ RE_STD_CONSTEXPR T* to_address(T* _p) RE_STD_NOEXCEPT;
 namespace internal
 {
 
-    // Detection: does pointer_traits<Ptr> have a static to_address?
+    // detection: does pointer_traits<Ptr> have a static to_address?
     // We do not implement the detection trait fully here — instead, a
     // 2-overload tag-style approach via overload resolution works on
     // any C++11+ compiler.
 
-    // Fallback path: use _p.operator->() recursively.
+    // fallback path: use _p.operator->() recursively.
     template<typename Ptr>
     auto to_address_impl(const Ptr& _p, long /*tag*/) RE_STD_NOEXCEPT
         -> decltype(re_std::to_address(_p.operator->()));
 
-    // Preferred path: use pointer_traits::to_address when present.
+    // preferred path: use pointer_traits::to_address when present.
     // Detected via decltype substitution — if pointer_traits<Ptr>
     // exposes to_address, this overload is viable; otherwise it
     // SFINAEs out and the fallback wins.
@@ -87,17 +87,17 @@ namespace internal
         -> decltype(pointer_traits<Ptr>::to_address(_p));
 
 }  // internal
-// Raw pointer overload.
+// raw pointer overload.
 template<typename T>
 RE_STD_CONSTEXPR T* to_address(T* _p) RE_STD_NOEXCEPT
 {
-    // Function pointers are explicitly excluded by the standard.
+    // function pointers are explicitly excluded by the standard.
     static_assert(!is_function<T>::value,
                   "re_std::to_address: function pointers are not allowed");
     return _p;
 }
 
-// Fancy pointer overload. Dispatches to pointer_traits::to_address
+// fancy pointer overload. Dispatches to pointer_traits::to_address
 // when available, else to operator->.
 //
 // NOTE: pointer_traits::to_address is itself a C++20+ member; on
@@ -114,7 +114,7 @@ auto to_address(const Ptr& _p) RE_STD_NOEXCEPT
 namespace internal
 {
 
-    // Definitions of the implementation overloads (after to_address is
+    // definitions of the implementation overloads (after to_address is
     // declared, to permit recursion through the fallback path).
     template<typename Ptr>
     auto to_address_impl(const Ptr& _p, long) RE_STD_NOEXCEPT

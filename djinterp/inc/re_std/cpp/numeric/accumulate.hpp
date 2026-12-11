@@ -51,7 +51,7 @@
 namespace re_std
 {
 
-// Default-op (operator+) overload.
+// default-op (operator+) overload.
 template<typename InputIt, typename T>
 RE_STD_CONSTEXPR_CPP14 T accumulate
 (
@@ -63,7 +63,7 @@ RE_STD_CONSTEXPR_CPP14 T accumulate
     for (; _first != _last; ++_first)
     {
         #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-            // Move the running total through each step so user-defined
+            // move the running total through each step so user-defined
             // T types with non-trivial copy can move-fold.
             _init = re_std::move(_init) + *_first;
         #else
@@ -73,7 +73,7 @@ RE_STD_CONSTEXPR_CPP14 T accumulate
     return _init;
 }
 
-// Custom-op overload.
+// custom-op overload.
 template<typename InputIt, typename T, typename BinOp>
 RE_STD_CONSTEXPR_CPP14 T accumulate
 (

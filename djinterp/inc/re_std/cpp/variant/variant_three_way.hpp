@@ -90,7 +90,7 @@ namespace internal
         template<typename Variant>
         static Category apply(const Variant&, const Variant&, size_t)
         {
-            //   Unreachable: valueless is handled before dispatch.
+            //   unreachable: valueless is handled before dispatch.
             return static_cast<Category>(strong_ordering::equal);
         }
     };
@@ -108,7 +108,7 @@ operator<=>(const variant<Types...>& a, const variant<Types...>& b)
         typename compare_three_way_result<Types, Types>::type...>::type
         Category;
 
-    //   Valueless first - its index is variant_npos and would otherwise sort
+    //   valueless first - its index is variant_npos and would otherwise sort
     // above every real alternative.
     if (a.valueless_by_exception() && b.valueless_by_exception())
     { return static_cast<Category>(strong_ordering::equal); }

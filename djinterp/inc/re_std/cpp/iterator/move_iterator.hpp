@@ -86,14 +86,14 @@ namespace internal
     template<typename R>
     struct move_reference_of
     {
-        // Primary: pass-through (proxy / by-value iterator).
+        // primary: pass-through (proxy / by-value iterator).
         typedef R type;
     };
 
     template<typename T>
     struct move_reference_of<T&>
     {
-        // Reference case: produce T&& (an xvalue when returned).
+        // reference case: produce T&& (an xvalue when returned).
         typedef T&& type;
     };
 
@@ -108,7 +108,7 @@ public:
     typedef typename iterator_traits<Iter>::difference_type   difference_type;
     typedef Iter                                              pointer;
 
-    // The crucial part: reference is conditional on the wrapped
+    // the crucial part: reference is conditional on the wrapped
     // iterator's reference shape.
     typedef typename internal::move_reference_of
     <
@@ -153,7 +153,7 @@ public:
 
     RE_STD_CONSTEXPR reference operator*() const
     {
-        // The static_cast<reference> handles both branches of
+        // the static_cast<reference> handles both branches of
         // move_reference_of: for the reference branch it casts T& to
         // T&& (xvalue), for the value branch it's an identity cast.
         return static_cast<reference>(*current);

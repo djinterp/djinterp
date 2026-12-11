@@ -266,12 +266,12 @@ public:
             }
             else
             {
-                // Backward — assume the caller doesn't retreat past
+                // backward — assume the caller doesn't retreat past
                 // the chunk_view's begin.
                 m_start += _shift;
             }
 
-            // Recompute chunk_end for the new start.
+            // recompute chunk_end for the new start.
             compute_chunk_end();
             return *this;
         }

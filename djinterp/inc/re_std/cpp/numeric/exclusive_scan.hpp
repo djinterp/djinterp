@@ -49,7 +49,7 @@
 namespace re_std
 {
 
-// Default-op (operator+).
+// default-op (operator+).
 template<typename InputIt, typename OutputIt, typename T>
 RE_STD_CONSTEXPR_CPP14 OutputIt exclusive_scan
 (
@@ -70,7 +70,7 @@ RE_STD_CONSTEXPR_CPP14 OutputIt exclusive_scan
     return _d_first;
 }
 
-// Custom-op overload.
+// custom-op overload.
 template<typename InputIt, typename OutputIt, typename T, typename BinOp>
 RE_STD_CONSTEXPR_CPP14 OutputIt exclusive_scan
 (

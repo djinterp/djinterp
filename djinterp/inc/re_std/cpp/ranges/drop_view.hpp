@@ -96,7 +96,7 @@ public:
 
 private:
     // ---- mutable cache for the first-call advance ----
-    // We don't have re_std::optional yet, so we use a manual
+    // we don't have re_std::optional yet, so we use a manual
     // initialised-flag + storage pair. The cache is mutable so
     // begin() const can populate it.
     View                       m_base;

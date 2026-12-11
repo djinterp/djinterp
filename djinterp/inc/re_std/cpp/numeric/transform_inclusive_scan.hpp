@@ -46,7 +46,7 @@
 namespace re_std
 {
 
-// Without explicit init.
+// without explicit init.
 template<typename InputIt, typename OutputIt,
          typename BinOp, typename UnaryOp>
 RE_STD_CONSTEXPR_CPP14 OutputIt transform_inclusive_scan
@@ -71,7 +71,7 @@ RE_STD_CONSTEXPR_CPP14 OutputIt transform_inclusive_scan
     return _d_first;
 }
 
-// With explicit init.
+// with explicit init.
 template<typename InputIt, typename OutputIt,
          typename BinOp, typename UnaryOp, typename T>
 RE_STD_CONSTEXPR_CPP14 OutputIt transform_inclusive_scan

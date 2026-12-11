@@ -71,7 +71,7 @@
 #ifndef RE_STD_STREAMBUF_BASIC_STREAMBUF_HPP
 #define RE_STD_STREAMBUF_BASIC_STREAMBUF_HPP 1
 
-// FLOOR, FOR NOW: below C++11 this header is empty rather than an error
+// floor, for now: below C++11 this header is empty rather than an error
 // (README rule 5; re_std omits rather than degrades). The owner's ruling:
 // compile at every level first; port to C++98 only where something needs it.
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -119,14 +119,14 @@ public:
     int pubsync() { return sync(); }
 
     // ---- get area ----------------------------------------------------
-    //   Characters immediately available without calling a virtual.
+    //   characters immediately available without calling a virtual.
     streamsize in_avail()
     {
         if (gptr() < egptr()) { return egptr() - gptr(); }
         return showmanyc();
     }
 
-    //   Advance, then peek. Note the ORDER - snextc consumes the current
+    //   advance, then peek. Note the ORDER - snextc consumes the current
     // character first, which is what makes it "next" rather than "get".
     int_type snextc()
     {
@@ -138,7 +138,7 @@ public:
         return sgetc();
     }
 
-    //   Read and consume. Fast path is a pointer bump.
+    //   read and consume. Fast path is a pointer bump.
     int_type sbumpc()
     {
         if (gptr() < egptr())
@@ -151,7 +151,7 @@ public:
         return uflow();
     }
 
-    //   Peek without consuming. Fast path is a dereference.
+    //   peek without consuming. Fast path is a dereference.
     int_type sgetc()
     {
         if (gptr() < egptr())
@@ -165,7 +165,7 @@ public:
     streamsize sgetn(char_type* s, streamsize n) { return xsgetn(s, n); }
 
     // ---- putback -----------------------------------------------------
-    //   Fails rather than silently discarding when the character does not
+    //   fails rather than silently discarding when the character does not
     // match what was actually there - the putback area is only guaranteed to
     // hold what was read from it.
     int_type sputbackc(char_type c)
@@ -263,7 +263,7 @@ protected:
     // none"; -1 means "definitely none ever again".
     virtual streamsize showmanyc() { return 0; }
 
-    //   Default loops over sbumpc. A derived class with a contiguous buffer
+    //   default loops over sbumpc. A derived class with a contiguous buffer
     // should override this to memcpy - that is the single biggest win
     // available to an implementor.
     virtual streamsize xsgetn(char_type* s, streamsize n)
@@ -279,10 +279,10 @@ protected:
         return count;
     }
 
-    //   Peek: make a character available WITHOUT consuming it.
+    //   peek: make a character available WITHOUT consuming it.
     virtual int_type underflow() { return traits_type::eof(); }
 
-    //   Read: make one available AND consume it. Defined in terms of
+    //   read: make one available AND consume it. Defined in terms of
     // underflow so a derived class need only override that one.
     virtual int_type uflow()
     {
@@ -319,7 +319,7 @@ protected:
     { return traits_type::eof(); }
 
 private:
-    //   Non-copyable, per std: a buffer's pointers describe storage it does
+    //   non-copyable, per std: a buffer's pointers describe storage it does
     // not own, so copying one produces two objects aliasing the same area.
     basic_streambuf(const basic_streambuf&);
     basic_streambuf& operator=(const basic_streambuf&);

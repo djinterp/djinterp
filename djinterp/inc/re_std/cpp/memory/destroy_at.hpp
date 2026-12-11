@@ -70,7 +70,7 @@ destroy_at(T* _p)
 // destroy_at  -  array overload (C++20+)
 // =============================================================================
 
-// On C++20+ the standard adds an array overload that destroys each
+// on C++20+ the standard adds an array overload that destroys each
 // element of *_p, in some order. The implementation is a forward loop;
 // element-wise destruction by `addressof(elem)->~U()` is itself a
 // `destroy_at` call, so this is recursive on remove_extent<T>.

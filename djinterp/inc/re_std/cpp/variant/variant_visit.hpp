@@ -115,7 +115,7 @@ namespace internal
         {
             if (variant.index() == Index)
             {
-                //   Bind this alternative and recurse on what is left.
+                //   bind this alternative and recurse on what is left.
                 visit_bound<
                     typename remove_reference<Visitor>::type,
                     typename remove_reference<
@@ -152,7 +152,7 @@ namespace internal
         template<typename Result>
         static Result visit_dispatch_unreachable()
         {
-            //   Never executed; throw_bad_variant_access does not return.
+            //   never executed; throw_bad_variant_access does not return.
             internal::throw_bad_variant_access();
         }
     };
@@ -165,7 +165,7 @@ namespace internal
         return static_cast<Result>(re_std::invoke(visitor));
     }
 
-    //   Recursive case: dispatch on the first variant, recurse on the rest.
+    //   recursive case: dispatch on the first variant, recurse on the rest.
     template<typename Result, typename Visitor,
              typename Variant, typename... Rest>
     Result visit_multi(Visitor&& visitor, Variant&& variant,

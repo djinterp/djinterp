@@ -223,7 +223,7 @@ inline namespace chrono_literals
 
 namespace chrono
 {
-    // Reopened so that `using namespace re_std::chrono;` also brings the
+    // reopened so that `using namespace re_std::chrono;` also brings the
     // suffixes in, exactly as [time.syn] arranges for std::chrono.
     using namespace literals::chrono_literals;
 }

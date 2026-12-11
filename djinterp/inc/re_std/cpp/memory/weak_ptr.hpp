@@ -81,7 +81,7 @@ public:
     void _sp_internal_assign(element_type* _p,
                              internal::sp_control_block_base* _cb) RE_STD_NOEXCEPT
     {
-        // Bumps the weak refcount on the new cb. Assumes weak_ptr was
+        // bumps the weak refcount on the new cb. Assumes weak_ptr was
         // previously empty (called only from esft init while shared_ptr
         // is being constructed).
         m_ptr = _p;
@@ -130,7 +130,7 @@ public:
         }
     }
 
-    // From shared_ptr.
+    // from shared_ptr.
     template
     <
         typename Y,
@@ -276,7 +276,7 @@ public:
     {
         if (m_ctrl && m_ctrl->add_ref_if_nonzero())
         {
-            // Bypass the public ctor (which would also bump). Use the
+            // bypass the public ctor (which would also bump). Use the
             // private from_cb_tag_t ctor by friending. Since
             // shared_ptr's ctor that bumps is the copy ctor, and we
             // want to NOT bump (we already did), we use the trick of
@@ -323,7 +323,7 @@ shared_ptr<T>::shared_ptr(const weak_ptr<Y>& _w)
         #if RE_STD_HAS_EXCEPTIONS
             throw bad_weak_ptr();
         #else
-            // No exception support — leave empty. Caller is responsible.
+            // no exception support — leave empty. Caller is responsible.
         #endif
     }
 }

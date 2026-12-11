@@ -108,7 +108,7 @@ public:
         const _BaseIter& base()  const { return m_it; }
         ptrdiff_t        index() const { return m_index; }
 
-        //   Index first, matching std - see the header note.
+        //   index first, matching std - see the header note.
         reference operator*() const { return reference(m_index, *m_it); }
 
         iterator& operator++() { ++m_it; ++m_index; return *this; }

@@ -78,7 +78,7 @@ namespace re_std
 //==============================================================================
 // 1.  GET<I>(ARRAY) — LVALUE OVERLOADS
 //==============================================================================
-// Available on every tier. C++14+ constexpr.
+// available on every tier. C++14+ constexpr.
 
 // get<I>(array&)
 //   function: returns a reference to the Index-th element of _a.
@@ -118,7 +118,7 @@ get(
 //==============================================================================
 // 2.  GET<I>(ARRAY) — RVALUE OVERLOADS (C++11+)
 //==============================================================================
-// Gated on rvalue references. The non-const-rvalue overload moves;
+// gated on rvalue references. The non-const-rvalue overload moves;
 // the const-rvalue overload is rarely useful but standardised since
 // C++17 LWG 2485 (and back-ported here unconditionally for C++11+).
 

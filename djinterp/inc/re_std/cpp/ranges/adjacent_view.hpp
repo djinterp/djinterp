@@ -147,12 +147,12 @@ public:
 
         iterator() : m_valid(false) {}
 
-        //   Staggered construction. If the range runs out before the window
+        //   staggered construction. If the range runs out before the window
         // is filled, the iterator is marked invalid and compares equal to the
         // sentinel immediately - see the header note.
         iterator(_BaseIter first, const _BaseSent& last) : m_valid(true)
         {
-            //   Fill the window one position at a time, checking BEFORE each
+            //   fill the window one position at a time, checking BEFORE each
             // store. If the range runs out first the window can never be
             // formed and the iterator is born equal to the sentinel.
             _BaseIter it = first;
@@ -166,7 +166,7 @@ public:
 
         bool valid() const { return m_valid; }
 
-        //   The TRAILING edge decides exhaustion.
+        //   the TRAILING edge decides exhaustion.
         const _BaseIter& last_iter() const { return m_its[Count - 1]; }
 
         reference operator*() const
@@ -221,7 +221,7 @@ public:
         typename _Adjacent::iterator    m_it;
 
     public:
-        //   Computed from the trait, not from decltype of a member function -
+        //   computed from the trait, not from decltype of a member function -
         // naming call() here would make the typedef refer to the class being
         // defined.
         typedef typename internal::adjacent_result<

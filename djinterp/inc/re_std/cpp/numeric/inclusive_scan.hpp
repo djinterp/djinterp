@@ -53,7 +53,7 @@
 namespace re_std
 {
 
-// Default-op (operator+).
+// default-op (operator+).
 template<typename InputIt, typename OutputIt>
 RE_STD_CONSTEXPR_CPP14 OutputIt inclusive_scan
 (
@@ -76,7 +76,7 @@ RE_STD_CONSTEXPR_CPP14 OutputIt inclusive_scan
     return _d_first;
 }
 
-// Custom-op without explicit init.
+// custom-op without explicit init.
 template<typename InputIt, typename OutputIt, typename BinOp>
 RE_STD_CONSTEXPR_CPP14 OutputIt inclusive_scan
 (
@@ -100,7 +100,7 @@ RE_STD_CONSTEXPR_CPP14 OutputIt inclusive_scan
     return _d_first;
 }
 
-// Custom-op with explicit init.
+// custom-op with explicit init.
 //   d[0] = op(init, src[0])
 //   d[i] = op(d[i-1], src[i])
 template<typename InputIt, typename OutputIt, typename BinOp, typename T>

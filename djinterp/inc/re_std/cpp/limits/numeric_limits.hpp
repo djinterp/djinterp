@@ -43,7 +43,7 @@
 
 
 // ---- value sources -------------------------------------------------------
-//   Primary path: compiler-predefined macros (zero standard headers, the
+//   primary path: compiler-predefined macros (zero standard headers, the
 // re_std ideal). Fallback path: the C fundamental-limits headers
 // <climits> / <cfloat> on compilers that do not predefine them (e.g. MSVC).
 #if defined(__CHAR_BIT__)

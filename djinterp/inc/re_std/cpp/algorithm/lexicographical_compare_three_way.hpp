@@ -90,7 +90,7 @@ RE_STD_CONSTEXPR auto lexicographical_compare_three_way(InputIt1 first1,
         }
     }
 
-    //   Both ranges agree as far as the shorter one goes, so length decides.
+    //   both ranges agree as far as the shorter one goes, so length decides.
     // These strong_ordering values convert to whatever _Category is.
     return first1 != last1 ? static_cast<_Category>(strong_ordering::greater)
          : first2 != last2 ? static_cast<_Category>(strong_ordering::less)

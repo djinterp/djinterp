@@ -191,7 +191,7 @@ namespace internal
 //==============================================================================
 // 1.  POINTER OVERLOADS (unchecked - always available)
 //==============================================================================
-// These return RE_STD_NULLPTR when the stored type does not match Type. No
+// these return RE_STD_NULLPTR when the stored type does not match Type. No
 // exception is thrown; the caller must check the return value. Heap-stored
 // types only (section 0).
 
@@ -243,7 +243,7 @@ RE_STD_NOEXCEPT
 //==============================================================================
 // 2.  VALUE AND REFERENCE OVERLOADS (checked or unchecked)
 //==============================================================================
-//   As std's: any_cast<Type> returns Type, a value or - when Type is a
+//   as std's: any_cast<Type> returns Type, a value or - when Type is a
 // reference - the stored object. The any must hold Type with references
 // and cv-qualifiers removed. With exceptions on, a mismatch throws
 // bad_any_cast; without them it is undefined, as documented below.

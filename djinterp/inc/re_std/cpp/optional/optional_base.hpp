@@ -172,7 +172,7 @@ struct optional_storage<Type, true>
         : m_value(static_cast<Args&&>(args)...), m_engaged(true)
     {}
 
-    //   No ~optional_storage() here.  That omission is the entire point of the
+    //   no ~optional_storage() here.  That omission is the entire point of the
     // specialisation - declaring even an empty one would make the destructor
     // non-trivial and cost optional<int> its literal-type status.
 
@@ -233,7 +233,7 @@ struct optional_base : optional_storage<Type>
 
     optional_base& operator=(const optional_base& other)
     {
-        //   Four cases, and the engaged-to-engaged one must ASSIGN rather than
+        //   four cases, and the engaged-to-engaged one must ASSIGN rather than
         // destroy-and-reconstruct: assignment is what Type's own operator=
         // exists for, and reconstructing would lose the strong guarantee a
         // throwing copy assignment might otherwise provide.

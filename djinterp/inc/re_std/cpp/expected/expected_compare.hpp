@@ -66,7 +66,7 @@ namespace re_std
 // 1.  OPERATOR==(expected, expected)
 //==============================================================================
 
-// Two expecteds compare equal iff:
+// two expecteds compare equal iff:
 //   - both have values and the values compare equal, OR
 //   - both have errors and the errors compare equal.
 // Cross-type comparison (different T/U or E/G) is permitted iff the
@@ -105,7 +105,7 @@ operator==(
 // 2.  OPERATOR==(expected, value)
 //==============================================================================
 
-// An expected compares equal to a bare value iff it has a value
+// an expected compares equal to a bare value iff it has a value
 // and that value compares equal to the bare one.
 template<typename T,
          typename E,
@@ -124,7 +124,7 @@ operator==(
 // 3.  OPERATOR==(expected, unexpected)
 //==============================================================================
 
-// An expected compares equal to an unexpected iff it does not have
+// an expected compares equal to an unexpected iff it does not have
 // a value and the errors compare equal.
 template<typename T,
          typename E,

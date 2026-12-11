@@ -131,7 +131,7 @@ public:
 
     ~common_iterator() { destroy(); }
 
-    //   Undefined while holding the sentinel - see the header note.
+    //   undefined while holding the sentinel - see the header note.
     reference operator*()        { return *m_iter; }
     reference operator*()  const { return *m_iter; }
     pointer   operator->() const { return m_iter; }
@@ -169,7 +169,7 @@ bool operator==(const common_iterator<Iter, Sent>& a,
 
     if (!a.holds_iterator() && !b.holds_iterator())
     {
-        //   Both denote the end. S need not even be comparable with itself.
+        //   both denote the end. S need not even be comparable with itself.
         return true;
     }
 

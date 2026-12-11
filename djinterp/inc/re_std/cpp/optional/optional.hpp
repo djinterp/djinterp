@@ -87,7 +87,7 @@ class optional : private internal::optional_base<Type>
 {
     typedef internal::optional_base<Type> _Base;
 
-    //   Guard for the perfect-forwarding value constructor.  Without it that
+    //   guard for the perfect-forwarding value constructor.  Without it that
     // template is a better match than the copy constructor for a non-const
     // optional lvalue, and optional<T> b(a) would try to build a T from an
     // optional<T>.  This is the classic greedy-forwarding-constructor trap.
@@ -111,7 +111,7 @@ public:
 
     RE_STD_CONSTEXPR optional(nullopt_t) RE_STD_NOEXCEPT {}
 
-    //   Copy / move constructors and assignments are DELIBERATELY not
+    //   copy / move constructors and assignments are DELIBERATELY not
     // declared; see the header note.
 
     template<typename... Args>
@@ -154,7 +154,7 @@ public:
     RE_STD_CONSTEXPR explicit operator bool() const RE_STD_NOEXCEPT
     { return this->m_engaged; }
 
-    //   Unchecked. Undefined when disengaged - see the header note.
+    //   unchecked. Undefined when disengaged - see the header note.
     RE_STD_CONSTEXPR const Type* operator->() const
     { return re_std::addressof(this->m_value); }
 
@@ -170,7 +170,7 @@ public:
     RE_STD_CONSTEXPR const Type&& operator*() const&&
     { return static_cast<const Type&&>(this->m_value); }
 
-    //   Checked. Throws bad_optional_access when disengaged.
+    //   checked. Throws bad_optional_access when disengaged.
     RE_STD_CONSTEXPR const Type& value() const&
     {
         return this->m_engaged
@@ -216,7 +216,7 @@ public:
     template<typename... Args>
     Type& emplace(Args&&... args)
     {
-        //   Destroy first: emplace is specified to replace whatever is there,
+        //   destroy first: emplace is specified to replace whatever is there,
         // and constructing over a live object would leak it.
         this->destroy();
         this->construct(static_cast<Args&&>(args)...);

@@ -72,7 +72,7 @@ namespace internal
             : static_cast<typename std::make_unsigned<T>::type>(_v);
     }
 
-    // The Euclidean kernel. Operates entirely in unsigned space so
+    // the Euclidean kernel. Operates entirely in unsigned space so
     // we can't accidentally produce a negative intermediate.
     template<typename U>
     RE_STD_CONSTEXPR_CPP14 U gcd_kernel(U _a, U _b) RE_STD_NOEXCEPT

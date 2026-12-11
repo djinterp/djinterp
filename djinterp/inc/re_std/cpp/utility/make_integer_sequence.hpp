@@ -112,7 +112,7 @@ namespace re_std
     namespace internal
     {
 
-        // The recursion runs on std::size_t, which depends on no template
+        // the recursion runs on std::size_t, which depends on no template
         // parameter, and the values take the requested type once, at the
         // end. A partial specialization may not fix a non-type argument
         // whose type is one of its own parameters (C++11 [temp.class.spec]

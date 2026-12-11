@@ -60,7 +60,7 @@ namespace re_std
 namespace internal
 {
 
-    // Extracts the extent N of an array type. Yields 0 for non-arrays
+    // extracts the extent N of an array type. Yields 0 for non-arrays
     // and unbounded arrays. Used by the bounded-make_shared overloads.
     template<typename T>
     struct array_extent

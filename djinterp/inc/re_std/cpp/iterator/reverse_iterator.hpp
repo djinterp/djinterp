@@ -114,7 +114,7 @@ public:
 
     RE_STD_CONSTEXPR_CPP14 reference operator*() const
     {
-        // Off-by-one: r.current points one past the logical element.
+        // off-by-one: r.current points one past the logical element.
         Iter _tmp = current;
         return *--_tmp;
     }
@@ -276,7 +276,7 @@ operator-(const reverse_iterator<Iter>& _x,
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // ---- make_reverse_iterator ----
-// Added in C++14 std; provided unconditionally on C++11+.
+// added in C++14 std; provided unconditionally on C++11+.
 
 template<typename Iter>
 RE_STD_CONSTEXPR reverse_iterator<Iter> make_reverse_iterator(Iter _it)

@@ -43,7 +43,7 @@
 #ifndef RE_STD_MEMORY_UNINITIALIZED_COPY_HPP
 #define RE_STD_MEMORY_UNINITIALIZED_COPY_HPP 1
 
-// FLOOR, FOR NOW: below C++11 this header is empty rather than an error
+// floor, for now: below C++11 this header is empty rather than an error
 // (README rule 5; re_std omits rather than degrades). The owner's ruling:
 // compile at every level first; port to C++98 only where something needs it.
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -88,7 +88,7 @@ ForwardIt uninitialized_copy
         }
         catch (...)
         {
-            // Roll back any constructions that already succeeded.
+            // roll back any constructions that already succeeded.
             for (; _d_first != _current; ++_d_first)
             {
                 re_std::destroy_at(re_std::addressof(*_d_first));
@@ -96,7 +96,7 @@ ForwardIt uninitialized_copy
             throw;
         }
     #else
-        // No exception support: any throw from _T's ctor terminates
+        // no exception support: any throw from _T's ctor terminates
         // the program. The loop body is the same.
         for (; _first != _last; ++_first, (void)++_current)
         {

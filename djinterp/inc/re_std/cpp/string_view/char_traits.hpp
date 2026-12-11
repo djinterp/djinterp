@@ -77,7 +77,7 @@ TABLE OF CONTENTS
 
 namespace re_std
 {
-//   Opened here 2026-08-25. This file previously began its
+//   opened here 2026-08-25. This file previously began its
 // namespaced content without opening re_std, so everything above
 // the first closing brace lived at GLOBAL SCOPE, and that brace
 // closed a namespace that was never opened.
@@ -426,7 +426,7 @@ struct char_traits<char>
 
 namespace re_std
 {
-//   Reopened 2026-08-25. The closing brace above exists so <cwchar> is
+//   reopened 2026-08-25. The closing brace above exists so <cwchar> is
 // included at global scope, but nothing reopened re_std afterwards,
 // leaving char_traits<wchar_t> at global scope.
 

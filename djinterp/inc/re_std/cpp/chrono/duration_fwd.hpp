@@ -95,7 +95,7 @@ namespace internal
         : true_type
     {};
 
-    // The cv-qualified forms matter: duration_cast's target is written by
+    // the cv-qualified forms matter: duration_cast's target is written by
     // the caller, and `duration_cast<const milliseconds>(d)` should be
     // constrained in, not rejected on a technicality.
     template<typename Rep,

@@ -78,7 +78,7 @@
 namespace re_std
 {
 
-// Forward declarations.
+// forward declarations.
 template<typename T> class weak_ptr;
 template<typename T> class enable_shared_from_this;
 
@@ -86,7 +86,7 @@ template<typename T> class enable_shared_from_this;
 // internal: enable_shared_from_this hook
 // =============================================================================
 
-// Catch-all: called when Y is not derived from any
+// catch-all: called when Y is not derived from any
 // enable_shared_from_this<U>. Lives in re_std:: (not re_std::internal::)
 // so that unqualified `sp_esft_link(...)` calls in shared_ptr's
 // internals find it via ordinary unqualified lookup. The inline
@@ -117,13 +117,13 @@ private:
     element_type*                    m_ptr;
     internal::sp_control_block_base* m_ctrl;
 
-    // Tag-dispatched private ctor: take ownership of (ptr, cb) without
+    // tag-dispatched private ctor: take ownership of (ptr, cb) without
     // bumping refcount. Used by make_shared / allocate_shared which
     // construct the cb with refcount = 1 already.
     struct from_cb_tag_t {};
 
 public:
-    // Public-but-underscored factory used by make_shared /
+    // public-but-underscored factory used by make_shared /
     // allocate_shared. Takes ownership of (ptr, cb) without bumping
     // refcount. Not for user code.
     template<typename U>
@@ -138,7 +138,7 @@ public:
         return _r;
     }
 
-    // Public-but-underscored deleter accessor used by re_std::get_deleter.
+    // public-but-underscored deleter accessor used by re_std::get_deleter.
     // Returns a void* to the deleter when the control block holds one
     // of the requested type, else null. Public because get_deleter is
     // a function template and friending it across the boundary is
@@ -174,7 +174,7 @@ public:
     {
     }
 
-    // From raw pointer with default deleter.
+    // from raw pointer with default deleter.
     template
     <
         typename Y,
@@ -193,7 +193,7 @@ public:
         sp_esft_link(m_ctrl, _p, _p);
     }
 
-    // From raw pointer with custom deleter.
+    // from raw pointer with custom deleter.
     template
     <
         typename Y,
@@ -210,7 +210,7 @@ public:
         sp_esft_link(m_ctrl, _p, _p);
     }
 
-    // From nullptr with custom deleter.
+    // from nullptr with custom deleter.
     template<typename D>
     shared_ptr(std::nullptr_t, D _d)
         : m_ptr(0)
@@ -219,7 +219,7 @@ public:
     {
     }
 
-    // From raw pointer + custom deleter + allocator. Allocator-aware
+    // from raw pointer + custom deleter + allocator. Allocator-aware
     // pointer cb; the cb itself is allocated via A (rebound), and
     // a copy of A is held inside it for later self-deallocation.
     //
@@ -270,7 +270,7 @@ public:
         sp_esft_link(m_ctrl, _p, _p);
     }
 
-    // From nullptr + custom deleter + allocator.
+    // from nullptr + custom deleter + allocator.
     template<typename D, typename A>
     shared_ptr(std::nullptr_t, D _d, A _a)
         : m_ptr(0)
@@ -306,7 +306,7 @@ public:
         m_ctrl = _cb;
     }
 
-    // Aliasing constructor.
+    // aliasing constructor.
     template<typename U>
     shared_ptr(const shared_ptr<U>& _r,
                element_type* _p) RE_STD_NOEXCEPT
@@ -319,7 +319,7 @@ public:
         }
     }
 
-    // Aliasing constructor (rvalue, C++17+ but harmless to ship now).
+    // aliasing constructor (rvalue, C++17+ but harmless to ship now).
     template<typename U>
     shared_ptr(shared_ptr<U>&& _r,
                element_type* _p) RE_STD_NOEXCEPT
@@ -330,7 +330,7 @@ public:
         _r.m_ctrl = 0;
     }
 
-    // Copy ctor (same type).
+    // copy ctor (same type).
     shared_ptr(const shared_ptr& _r) RE_STD_NOEXCEPT
         : m_ptr(_r.m_ptr)
         , m_ctrl(_r.m_ctrl)
@@ -341,7 +341,7 @@ public:
         }
     }
 
-    // Converting copy ctor.
+    // converting copy ctor.
     template
     <
         typename Y,
@@ -360,7 +360,7 @@ public:
         }
     }
 
-    // Move ctor (same type).
+    // move ctor (same type).
     shared_ptr(shared_ptr&& _r) RE_STD_NOEXCEPT
         : m_ptr(_r.m_ptr)
         , m_ctrl(_r.m_ctrl)
@@ -369,7 +369,7 @@ public:
         _r.m_ctrl = 0;
     }
 
-    // Converting move ctor.
+    // converting move ctor.
     template
     <
         typename Y,
@@ -386,11 +386,11 @@ public:
         _r.m_ctrl = 0;
     }
 
-    // From weak_ptr (declared here, defined in weak_ptr.hpp).
+    // from weak_ptr (declared here, defined in weak_ptr.hpp).
     template<typename Y>
     explicit shared_ptr(const weak_ptr<Y>& _w);
 
-    // From unique_ptr.
+    // from unique_ptr.
     template
     <
         typename Y,
@@ -669,7 +669,7 @@ private:
     internal::sp_control_block_base* m_ctrl;
 
 public:
-    // Public-but-underscored factory mirroring the primary template's.
+    // public-but-underscored factory mirroring the primary template's.
     template<typename U>
     static shared_ptr _sp_internal_from_cb(
         U* _p,
@@ -678,7 +678,7 @@ public:
         shared_ptr _r;
         _r.m_ptr  = _p;
         _r.m_ctrl = _cb;
-        // No esft for arrays — shared_from_this is not meaningful for
+        // no esft for arrays — shared_from_this is not meaningful for
         // array element types.
         return _r;
     }
@@ -697,7 +697,7 @@ public:
     {
     }
 
-    // From raw pointer with default deleter (default_delete<T[]>,
+    // from raw pointer with default deleter (default_delete<T[]>,
     // which calls delete[]). Conversion is qualification-only on
     // Y(*)[] -> element_type(*)[].
     template
@@ -717,7 +717,7 @@ public:
     {
     }
 
-    // From raw pointer with custom deleter.
+    // from raw pointer with custom deleter.
     template
     <
         typename Y,
@@ -733,7 +733,7 @@ public:
     {
     }
 
-    // Aliasing ctor.
+    // aliasing ctor.
     template<typename U>
     shared_ptr(const shared_ptr<U>& _r,
                element_type* _p) RE_STD_NOEXCEPT
@@ -756,7 +756,7 @@ public:
         _r.m_ctrl = 0;
     }
 
-    // Copy / move ctors.
+    // copy / move ctors.
     shared_ptr(const shared_ptr& _r) RE_STD_NOEXCEPT
         : m_ptr(_r.m_ptr)
         , m_ctrl(_r.m_ctrl)
@@ -775,7 +775,7 @@ public:
         _r.m_ctrl = 0;
     }
 
-    // Converting copy/move from another shared_ptr<Y[]>.
+    // converting copy/move from another shared_ptr<Y[]>.
     template
     <
         typename Y,
@@ -987,7 +987,7 @@ public:
         return m_ctrl < _r.m_ctrl;
     }
 
-    // Decay conversion: shared_ptr<T[N]> -> shared_ptr<T[]>.
+    // decay conversion: shared_ptr<T[N]> -> shared_ptr<T[]>.
     operator shared_ptr<T[]>() const RE_STD_NOEXCEPT
     {
         if (m_ctrl) m_ctrl->add_ref();

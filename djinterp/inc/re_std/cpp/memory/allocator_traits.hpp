@@ -314,7 +314,7 @@ namespace internal
     template<typename A, typename U, typename = void>
     struct alloc_rebind_substituted
     {
-        // Primary: ill-formed if A is not a class template specialisation.
+        // primary: ill-formed if A is not a class template specialisation.
         // The pattern below catches the common case.
     };
 
@@ -529,7 +529,7 @@ namespace internal
     >::type
     alloc_max_size_dispatch(const A&, ...)
     {
-        // Fallback formula matches the C++17 wording. size_type is
+        // fallback formula matches the C++17 wording. size_type is
         // required to be unsigned, so (size_type)-1 is its max.
         return static_cast<SizeType>(-1) / sizeof(ValueType);
     }
@@ -689,7 +689,7 @@ struct allocator_traits
     // construct
     // -------------------------------------------------------------------------
 
-    // Two overloads, dispatched on whether Alloc has a member construct.
+    // two overloads, dispatched on whether Alloc has a member construct.
     //
     // The fallback is `::new((void*)p) U(args...)` on C++11..C++17 and
     // `re_std::construct_at(p, args...)` on C++20+. The C++20 standard

@@ -113,7 +113,7 @@ namespace internal
     template<>
     union variant_storage<>
     {
-        // Empty terminator. ctor/dtor body empty.
+        // empty terminator. ctor/dtor body empty.
         variant_storage() {}
         ~variant_storage() {}
     };
@@ -515,7 +515,7 @@ public:
         }
         else
         {
-            // Different alternatives: copy through a temporary.
+            // different alternatives: copy through a temporary.
             variant _tmp(static_cast<variant&&>(*this));
             *this  = static_cast<variant&&>(_other);
             _other = static_cast<variant&&>(_tmp);
@@ -525,7 +525,7 @@ public:
     // =================================================================
     // INTERNAL ACCESSORS (for get<I> / visit / etc.)
     // =================================================================
-    // Not strictly "private", but conventionally treated as such — the
+    // not strictly "private", but conventionally treated as such — the
     // _ prefix marks them as implementation detail. Free functions in
     // sibling headers reach in through these.
 
@@ -555,11 +555,11 @@ private:
     // =================================================================
     // INTERNAL HELPERS — index-dispatched lifetime ops
     // =================================================================
-    // We need to destroy / copy / move / swap the alternative at a
+    // we need to destroy / copy / move / swap the alternative at a
     // RUNTIME index. The dispatch is a compile-time unrolled if-else
     // chain over the index range [0, sizeof...(Types)).
 
-    // Index sequence helper (avoids depending on full integer_sequence).
+    // index sequence helper (avoids depending on full integer_sequence).
     template<std::size_t...> struct _idx_seq {};
 
     template<std::size_t N, std::size_t... Acc>
@@ -574,7 +574,7 @@ private:
     typedef typename _make_idx_seq<sizeof...(Types)>::type _index_seq_type;
     static _index_seq_type _index_seq() { return _index_seq_type(); }
 
-    // Destroy the active alternative.
+    // destroy the active alternative.
     void _destroy()
     {
         if (m_index != variant_npos)
@@ -588,7 +588,7 @@ private:
     template<std::size_t... Is>
     void _destroy_dispatch(std::size_t _i, _idx_seq<Is...>)
     {
-        // Evaluate left-to-right; calls _destroy_one<I>() exactly once
+        // evaluate left-to-right; calls _destroy_one<I>() exactly once
         // for the matching I via an initializer-list expansion.
         // Cast to void array to discard the result and ensure ordering.
         using _expander = int[];
@@ -605,7 +605,7 @@ private:
         }
     }
 
-    // Copy-construct from another variant's storage at the active index.
+    // copy-construct from another variant's storage at the active index.
     template<std::size_t... Is>
     void _copy_construct_from(std::size_t _i,
                               internal::variant_storage<Types...> const& _src,
@@ -627,7 +627,7 @@ private:
         }
     }
 
-    // Move-construct from another variant's storage at the active index.
+    // move-construct from another variant's storage at the active index.
     template<std::size_t... Is>
     void _move_construct_from(std::size_t _i,
                               internal::variant_storage<Types...>& _src,
@@ -649,7 +649,7 @@ private:
         }
     }
 
-    // Swap when both variants hold the SAME alternative — ADL swap on
+    // swap when both variants hold the SAME alternative — ADL swap on
     // the held alternative.
     template<std::size_t... Is>
     void _swap_same_index(std::size_t _i,

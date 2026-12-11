@@ -163,7 +163,7 @@ template<typename Value,
                          && sizeof(Value) == 1)>
 class bad_char_table
 {
-    //   Open-addressed, linear-probed, power-of-two capacity.  Built once and
+    //   open-addressed, linear-probed, power-of-two capacity.  Built once and
     // then read-only, so there is no erase and no tombstone handling.
     searcher_buffer<Value>    m_keys;
     searcher_buffer<ptrdiff_t> m_vals;
@@ -186,7 +186,7 @@ public:
     bad_char_table(size_t pattern_size, Hash h, Pred p)
         : m_keys(), m_vals(), m_used(), m_mask(0), m_hash(h), m_pred(p)
     {
-        //   Capacity is the next power of two at least twice the pattern
+        //   capacity is the next power of two at least twice the pattern
         // length, so the load factor stays under 0.5 and linear probing does
         // not degrade.  A pattern of length 0 still needs one slot so that
         // slot_for has somewhere to land.
@@ -223,7 +223,7 @@ class bad_char_table<Value, Hash, Pred, true>
 {
     ptrdiff_t m_table[256];
 
-    //   Index via unsigned char so that a negative signed char maps into
+    //   index via unsigned char so that a negative signed char maps into
     // [0,256) rather than out of bounds - the classic char-signedness bug in
     // hand-written Boyer-Moore.
     static size_t index_of(const Value& v)

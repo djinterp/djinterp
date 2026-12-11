@@ -69,14 +69,14 @@ namespace re_std
 template<typename T>
 struct default_delete
 {
-    // Default ctor.
+    // default ctor.
     RE_STD_CONSTEXPR default_delete() RE_STD_NOEXCEPT
     {
     }
 
     #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-        // Converting ctor: enabled when U* is convertible to T*.
+        // converting ctor: enabled when U* is convertible to T*.
         // This is what lets you build a default_delete<Base> from a
         // default_delete<Derived>.
         template<typename U>
@@ -98,7 +98,7 @@ struct default_delete
     //   function: calls `delete _p`. T must be complete here.
     void operator()(T* _p) const
     {
-        // Force a hard error if T is incomplete. The sizeof check
+        // force a hard error if T is incomplete. The sizeof check
         // is the canonical idiom: incomplete types have no size, so
         // the array-bound expression is ill-formed.
         typedef char _T_must_be_complete_type[sizeof(T) ? 1 : -1];

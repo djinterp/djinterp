@@ -78,7 +78,7 @@ namespace re_std
     {
     public:
 
-        //   Not constexpr, as std's is not: on Tier 1 the base's constructor
+        //   not constexpr, as std's is not: on Tier 1 the base's constructor
         // is not constexpr before C++26, and a constexpr constructor that can
         // never produce a constant expression is ill-formed.
         bad_optional_access() RE_STD_NOEXCEPT

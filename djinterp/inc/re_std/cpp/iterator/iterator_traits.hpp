@@ -107,7 +107,7 @@ namespace internal
     template<typename Cat, typename = void>
     struct translate_tag
     {
-        // Default: no std base matched. Pass through unchanged.
+        // default: no std base matched. Pass through unchanged.
         typedef Cat type;
     };
 
@@ -126,7 +126,7 @@ namespace internal
         };
     #endif
 
-    // The C++20 contiguous specialisation above is more specialised
+    // the C++20 contiguous specialisation above is more specialised
     // than the random_access one below, so when both are viable
     // (i.e. cat derives from contiguous) the contiguous one wins.
     // Pre-C++20, the contiguous spec doesn't exist, so random_access
@@ -243,7 +243,7 @@ namespace internal
         typedef typename Iter::pointer           pointer;
         typedef typename Iter::reference         reference;
 
-        // Tag translation happens here.
+        // tag translation happens here.
         typedef typename translate_tag
         <
             typename Iter::iterator_category

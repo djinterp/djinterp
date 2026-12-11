@@ -47,7 +47,7 @@
 #ifndef RE_STD_FUNCTIONAL_DEFAULT_SEARCHER_HPP
 #define RE_STD_FUNCTIONAL_DEFAULT_SEARCHER_HPP 1
 
-// FLOOR, FOR NOW: below C++11 this header is empty rather than an error
+// floor, for now: below C++11 this header is empty rather than an error
 // (README rule 5; re_std omits rather than degrades). The owner's ruling:
 // compile at every level first; port to C++98 only where something needs it.
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -78,7 +78,7 @@ public:
         : m_first(pat_first), m_last(pat_last), m_pred(pred)
     {}
 
-    //   Returns [begin, end) of the first match, or [last, last) when there
+    //   returns [begin, end) of the first match, or [last, last) when there
     // is none.  Note an EMPTY pattern matches at first, returning
     // [first, first) - std specifies that and callers rely on it.
     template<typename ForwardIt2>

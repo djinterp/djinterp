@@ -66,7 +66,7 @@ template<typename Container>
 class back_insert_iterator
 {
 public:
-    // The standard's six required member typedefs.
+    // the standard's six required member typedefs.
     typedef output_iterator_tag         iterator_category;
     typedef void                        value_type;
     typedef void                        difference_type;
@@ -95,7 +95,7 @@ public:
         return *this;
     }
 
-    // The output-iterator interface hack.
+    // the output-iterator interface hack.
     back_insert_iterator& operator*()       { return *this; }
     back_insert_iterator& operator++()      { return *this; }
     back_insert_iterator  operator++(int)   { return *this; }

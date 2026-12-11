@@ -46,7 +46,7 @@
 #ifndef RE_STD_MEMORY_UNINITIALIZED_DEFAULT_CONSTRUCT_HPP
 #define RE_STD_MEMORY_UNINITIALIZED_DEFAULT_CONSTRUCT_HPP 1
 
-// FLOOR, FOR NOW: below C++11 this header is empty rather than an error
+// floor, for now: below C++11 this header is empty rather than an error
 // (README rule 5; re_std omits rather than degrades). The owner's ruling:
 // compile at every level first; port to C++98 only where something needs it.
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -83,7 +83,7 @@ void uninitialized_default_construct
         {
             for (; _current != _last; ++_current)
             {
-                // Note the absence of parens after _T: this is
+                // note the absence of parens after _T: this is
                 // default-initialisation, not value-initialisation.
                 ::new (static_cast<void*>(re_std::addressof(*_current))) _T;
             }

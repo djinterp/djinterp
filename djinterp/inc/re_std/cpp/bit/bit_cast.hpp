@@ -106,7 +106,7 @@ namespace re_std
     #endif
 #endif
 
-// Local stand-in for re_std::is_trivially_copyable, which is catalogued
+// local stand-in for re_std::is_trivially_copyable, which is catalogued
 // but not implemented. Delete this block when that trait ships.
 #ifndef RE_STD_HAS_IS_TRIVIALLY_COPYABLE_INTRINSIC
     #if defined(__has_builtin)

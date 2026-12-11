@@ -86,7 +86,7 @@ namespace internal
 {
 
     // ---- visit_result<Visitor, V> ----
-    // Deduce the visitor's return type from its invocation on the
+    // deduce the visitor's return type from its invocation on the
     // FIRST alternative of V. All alternatives must agree.
     template<typename Visitor, typename Variant>
     struct visit_result;
@@ -102,7 +102,7 @@ namespace internal
     };
 
     // ---- visit_at_impl ----
-    // Recursive dispatch. Works for non-void AND void return via
+    // recursive dispatch. Works for non-void AND void return via
     // static_cast<Ret>(expr) — `static_cast<void>(any-expr)` is
     // well-formed for any expression. So a single template handles
     // both paths.
@@ -124,7 +124,7 @@ namespace internal
         }
     };
 
-    // Terminator: all indices exhausted. Only reachable for a
+    // terminator: all indices exhausted. Only reachable for a
     // valueless variant — the public visit guards against that,
     // so this branch is dead in well-formed callers. Defensive
     // throw covers the dead path on builds with exceptions.
@@ -137,7 +137,7 @@ namespace internal
 #if RE_STD_HAS_EXCEPTIONS
             throw bad_variant_access();
 #else
-            // Exceptions disabled: dead path. Return a value-initialised
+            // exceptions disabled: dead path. Return a value-initialised
             // Ret — UB if Ret isn't default-constructible. Documented
             // limitation for -fno-exceptions builds.
             return Ret();

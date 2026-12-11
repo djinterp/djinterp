@@ -87,7 +87,7 @@ typedef std::new_handler new_handler;
 namespace internal
 {
 
-    // Single global that mirrors the value last passed to set_new_handler.
+    // single global that mirrors the value last passed to set_new_handler.
     // Function-local static = zero-init at first use, no order-of-init
     // issues. NOT thread-safe — pre-C++11 std isn't thread-aware so this
     // matches the era's overall idioms.

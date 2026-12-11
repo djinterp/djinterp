@@ -78,7 +78,7 @@ namespace internal
 {
 
     // ---------- element_type detection ----------
-    //   If Ptr::element_type is defined, use it. Otherwise extract
+    //   if Ptr::element_type is defined, use it. Otherwise extract
     //   the first template argument from Ptr.
 
     template<typename Ptr, typename = void>
@@ -97,7 +97,7 @@ namespace internal
         typedef typename Ptr::element_type type;
     };
 
-    // Head-arg extraction. Specialises on a class template instantiated
+    // head-arg extraction. Specialises on a class template instantiated
     // with one or more type arguments; yields the first arg.
     template<typename Ptr>
     struct ptr_head_arg
@@ -114,7 +114,7 @@ namespace internal
         typedef Head type;
     };
 
-    // Compose: prefer ptr_element_type::type, else ptr_head_arg::type.
+    // compose: prefer ptr_element_type::type, else ptr_head_arg::type.
     template<typename Ptr, typename = void>
     struct ptr_element_type_or_head
         : ptr_head_arg<Ptr>
@@ -131,7 +131,7 @@ namespace internal
     };
 
     // ---------- difference_type detection ----------
-    //   If Ptr::difference_type is defined, use it; else ptrdiff_t.
+    //   if Ptr::difference_type is defined, use it; else ptrdiff_t.
 
     template<typename Ptr, typename = void>
     struct ptr_difference_type
@@ -150,7 +150,7 @@ namespace internal
     };
 
     // ---------- rebind detection ----------
-    //   If Ptr::template rebind<U> exists, use it.
+    //   if Ptr::template rebind<U> exists, use it.
     //   Else: re-instantiate Ptr's class template, substituting U
     //         for the head argument.
 

@@ -144,9 +144,9 @@ public:
 #endif  // below C++17 they are inherited; see weak_ordering_values
 
     // ---------------------------------------------------------------
-    // Conversion to partial_ordering (the weaker category)
+    // conversion to partial_ordering (the weaker category)
     // ---------------------------------------------------------------
-    //   Per [cmp.weakord.conv]: weak_ordering converts to
+    //   per [cmp.weakord.conv]: weak_ordering converts to
     // partial_ordering, mapping less / equivalent / greater to
     // their same-named counterparts. Never yields unordered.
 
@@ -160,7 +160,7 @@ public:
     }
 
     // ---------------------------------------------------------------
-    // Comparison vs literal 0
+    // comparison vs literal 0
     // ---------------------------------------------------------------
 
     friend RE_STD_CONSTEXPR bool
@@ -217,7 +217,7 @@ public:
         return (_v.m_value >= 0);
     }
 
-    // Reversed-direction overloads.
+    // reversed-direction overloads.
 
     friend RE_STD_CONSTEXPR bool
     operator==(

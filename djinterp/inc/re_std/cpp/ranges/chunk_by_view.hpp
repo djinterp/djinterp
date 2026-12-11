@@ -223,15 +223,15 @@ public:
         iterator&
         operator--()
         {
-            // The previous chunk's end is exactly the current
+            // the previous chunk's end is exactly the current
             // m_start (since chunk boundaries are between adjacent
             // pairs where the predicate is false).
             iterator_t<View> new_chunk_end = m_start;
 
-            // Step back into the previous chunk's last element.
+            // step back into the previous chunk's last element.
             --m_start;
 
-            // Walk back through the previous chunk: as long as
+            // walk back through the previous chunk: as long as
             // pred(*prev, *m_start) holds, prev is in the same chunk.
             while (m_start != m_base_begin)
             {
@@ -239,7 +239,7 @@ public:
                 --prev;
                 if (!(*(m_parent->m_pred))(*prev, *m_start))
                 {
-                    // Boundary between prev and m_start — m_start
+                    // boundary between prev and m_start — m_start
                     // is the chunk start.
                     break;
                 }

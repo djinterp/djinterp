@@ -89,7 +89,7 @@ public:
           m_size(pat_last - pat_first),
           m_bad(static_cast<size_t>(pat_last - pat_first), h, p)
     {
-        //   Every position EXCEPT the last: the last character's own entry
+        //   every position EXCEPT the last: the last character's own entry
         // would make the shift zero and the search would not advance.
         for (ptrdiff_t i = 0; i + 1 < m_size; ++i)
         {
@@ -119,7 +119,7 @@ public:
                                                     first + pos + m);
             }
 
-            //   Shift on the LAST window character, not the mismatch.
+            //   shift on the LAST window character, not the mismatch.
             const ptrdiff_t occ   = m_bad.get(first[pos + m - 1]);
             const ptrdiff_t shift = m - 1 - occ;
             pos += (shift > 0 ? shift : 1);

@@ -135,7 +135,7 @@ namespace chrono
 
 #else
 
-            // No monotonic source. is_steady is false to match; the
+            // no monotonic source. is_steady is false to match; the
             // reading is the wall clock's, re-tagged onto this clock's
             // timeline.
             return time_point(duration_cast<duration>(
@@ -145,7 +145,7 @@ namespace chrono
         }
     };
 
-    // Out-of-class definition; see system_clock.hpp for the gate.
+    // out-of-class definition; see system_clock.hpp for the gate.
 #if !RE_STD_LANG_IS_CPP17_OR_HIGHER
     const bool steady_clock::is_steady;
 #endif

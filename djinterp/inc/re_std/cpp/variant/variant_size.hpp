@@ -58,7 +58,7 @@ TABLE OF CONTENTS
 namespace re_std
 {
 
-// Forward-declare variant so variant_size can specialise on it
+// forward-declare variant so variant_size can specialise on it
 // without including the (much larger) variant.hpp.
 template<typename... Types> class variant;
 
@@ -67,7 +67,7 @@ template<typename... Types> class variant;
 // 1.  VARIANT_SIZE — primary template
 //==============================================================================
 
-// Primary template: not defined. Specialisations below handle the
+// primary template: not defined. Specialisations below handle the
 // supported cases (variant and its cv-qualified forms). Missing
 // specialisations produce a compile error at instantiation —
 // matches std.

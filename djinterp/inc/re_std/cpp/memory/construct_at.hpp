@@ -50,7 +50,7 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     #if !RE_STD_HAS_HEADER_NEW
-        // Without <new>, placement-new is not declared. Skip the entire
+        // without <new>, placement-new is not declared. Skip the entire
         // body rather than emitting a hard error.
     #else
 

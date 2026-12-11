@@ -127,7 +127,7 @@ III.  DEDUCTION GUIDE (C++17+)
 // ===========================================================================
 // 0.   COMPATIBILITY MACROS
 // ===========================================================================
-// Tier-specific constexpr qualifiers. Pending unification into the
+// tier-specific constexpr qualifiers. Pending unification into the
 // core qualifier table (see roadmap meta entry); locally redefined
 // here, matching the convention currently used across <iterator>,
 // <numeric>, <utility>, and most of <algorithm>.

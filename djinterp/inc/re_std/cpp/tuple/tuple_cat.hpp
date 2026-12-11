@@ -78,7 +78,7 @@ namespace re_std
 //==============================================================================
 // 1.  INTERNAL HELPERS
 //==============================================================================
-// The private index_seq / make_index_seq pair that used to live here has
+// the private index_seq / make_index_seq pair that used to live here has
 // been retired in favour of re_std::index_sequence and
 // re_std::make_index_sequence from <utility> (completed 2026-08-25).
 // The public versions are linear-depth rather than the O(N) recursion

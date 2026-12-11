@@ -67,7 +67,7 @@
 #ifndef RE_STD_NUMERIC_SATURATION_ARITH_HPP
 #define RE_STD_NUMERIC_SATURATION_ARITH_HPP 1
 
-// FLOOR, FOR NOW: below C++11 this header is empty rather than an error
+// floor, for now: below C++11 this header is empty rather than an error
 // (README rule 5; re_std omits rather than degrades). The owner's ruling:
 // compile at every level first; port to C++98 only where something needs it.
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -145,7 +145,7 @@ RE_STD_NODISCARD RE_STD_CONSTEXPR
 typename internal::sat_enable<From, To>::type
 saturate_cast(From value) RE_STD_NOEXCEPT
 {
-    //   Both trait values are cast to bool before comparison.  A trait whose
+    //   both trait values are cast to bool before comparison.  A trait whose
     // ::value is an unnamed enum (the C++98-compatible spelling) would
     // otherwise make this a comparison between two DIFFERENT enum types,
     // which -Wenum-compare rightly flags.  Casting also keeps the expression

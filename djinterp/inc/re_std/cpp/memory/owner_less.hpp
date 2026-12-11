@@ -62,7 +62,7 @@
 namespace re_std
 {
 
-// Primary template: intentionally undefined. Matches std.
+// primary template: intentionally undefined. Matches std.
 template<typename T = void>
 struct owner_less;
 

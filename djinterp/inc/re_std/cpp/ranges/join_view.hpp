@@ -319,7 +319,7 @@ public:
         void
         _back_up_to_non_empty()
         {
-            // Step back through outers, skipping empty inners.
+            // step back through outers, skipping empty inners.
             while (true)
             {
                 --m_outer;
@@ -329,13 +329,13 @@ public:
                 iterator_t<inner_range> inner_end   = re_std::end(inner);
                 if (inner_begin != inner_end)
                 {
-                    // Non-empty — position at last element.
+                    // non-empty — position at last element.
                     m_inner = inner_end;
                     --m_inner;
                     return;
                 }
 
-                // Else: empty inner — continue backing up. The
+                // else: empty inner — continue backing up. The
                 // caller is responsible for not letting us run off
                 // the front of the outer range.
             }
@@ -359,14 +359,14 @@ public:
         {
             sentinel_t<View> outer_end = re_std::end(m_parent->m_base);
 
-            // Case (a): past-end. Back up.
+            // case (a): past-end. Back up.
             if (m_outer == outer_end)
             {
                 _back_up_to_non_empty();
                 return *this;
             }
 
-            // Case (b): at begin of current inner.
+            // case (b): at begin of current inner.
             inner_range& inner = _current_inner(is_ref_inner_t());
             if (m_inner == re_std::begin(inner))
             {
@@ -374,7 +374,7 @@ public:
                 return *this;
             }
 
-            // Case (c): general retreat within current inner.
+            // case (c): general retreat within current inner.
             --m_inner;
             return *this;
         }

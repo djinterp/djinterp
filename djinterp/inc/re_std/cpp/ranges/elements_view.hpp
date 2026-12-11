@@ -93,7 +93,7 @@ public:
         _BaseIter m_it;
 
     public:
-        //   Derived, not named: get<0> of a pair<const K,V>& is const K&
+        //   derived, not named: get<0> of a pair<const K,V>& is const K&
         // while get<1> is V&, so no single spelling covers both.
         typedef decltype(re_std::get<Index>(*declval<_BaseIter&>())) reference;
         typedef typename remove_cv<

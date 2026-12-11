@@ -91,7 +91,7 @@ TABLE OF CONTENTS
 
 namespace re_std
 {
-//   Opened here 2026-08-25. This file previously began its namespaced
+//   opened here 2026-08-25. This file previously began its namespaced
 // content without opening re_std, so everything above the first closing
 // brace lived at GLOBAL SCOPE, and that brace closed a namespace never
 // opened.

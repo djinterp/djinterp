@@ -164,7 +164,7 @@ public:
 
     explicit operator bool() const RE_STD_NOEXCEPT { return m_ops != 0; }
 
-    //   Undefined when empty, per std - see the header note.
+    //   undefined when empty, per std - see the header note.
     Result operator()(Args... args)
     {
         return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
@@ -259,7 +259,7 @@ public:
 
     explicit operator bool() const RE_STD_NOEXCEPT { return m_ops != 0; }
 
-    //   Undefined when empty, per std - see the header note.
+    //   undefined when empty, per std - see the header note.
     Result operator()(Args... args) const
     {
         return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
@@ -353,7 +353,7 @@ public:
 
     explicit operator bool() const RE_STD_NOEXCEPT { return m_ops != 0; }
 
-    //   Undefined when empty, per std - see the header note.
+    //   undefined when empty, per std - see the header note.
     Result operator()(Args... args) &
     {
         return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
@@ -448,7 +448,7 @@ public:
 
     explicit operator bool() const RE_STD_NOEXCEPT { return m_ops != 0; }
 
-    //   Undefined when empty, per std - see the header note.
+    //   undefined when empty, per std - see the header note.
     Result operator()(Args... args) const &
     {
         return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
@@ -542,7 +542,7 @@ public:
 
     explicit operator bool() const RE_STD_NOEXCEPT { return m_ops != 0; }
 
-    //   Undefined when empty, per std - see the header note.
+    //   undefined when empty, per std - see the header note.
     Result operator()(Args... args) &&
     {
         return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
@@ -637,7 +637,7 @@ public:
 
     explicit operator bool() const RE_STD_NOEXCEPT { return m_ops != 0; }
 
-    //   Undefined when empty, per std - see the header note.
+    //   undefined when empty, per std - see the header note.
     Result operator()(Args... args) const &&
     {
         return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
@@ -734,7 +734,7 @@ public:
 
     explicit operator bool() const RE_STD_NOEXCEPT { return m_ops != 0; }
 
-    //   Undefined when empty, per std - see the header note.
+    //   undefined when empty, per std - see the header note.
     Result operator()(Args... args) RE_STD_NOEXCEPT
     {
         return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
@@ -829,7 +829,7 @@ public:
 
     explicit operator bool() const RE_STD_NOEXCEPT { return m_ops != 0; }
 
-    //   Undefined when empty, per std - see the header note.
+    //   undefined when empty, per std - see the header note.
     Result operator()(Args... args) const RE_STD_NOEXCEPT
     {
         return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
@@ -923,7 +923,7 @@ public:
 
     explicit operator bool() const RE_STD_NOEXCEPT { return m_ops != 0; }
 
-    //   Undefined when empty, per std - see the header note.
+    //   undefined when empty, per std - see the header note.
     Result operator()(Args... args) & RE_STD_NOEXCEPT
     {
         return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
@@ -1018,7 +1018,7 @@ public:
 
     explicit operator bool() const RE_STD_NOEXCEPT { return m_ops != 0; }
 
-    //   Undefined when empty, per std - see the header note.
+    //   undefined when empty, per std - see the header note.
     Result operator()(Args... args) const & RE_STD_NOEXCEPT
     {
         return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
@@ -1112,7 +1112,7 @@ public:
 
     explicit operator bool() const RE_STD_NOEXCEPT { return m_ops != 0; }
 
-    //   Undefined when empty, per std - see the header note.
+    //   undefined when empty, per std - see the header note.
     Result operator()(Args... args) && RE_STD_NOEXCEPT
     {
         return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
@@ -1207,7 +1207,7 @@ public:
 
     explicit operator bool() const RE_STD_NOEXCEPT { return m_ops != 0; }
 
-    //   Undefined when empty, per std - see the header note.
+    //   undefined when empty, per std - see the header note.
     Result operator()(Args... args) const && RE_STD_NOEXCEPT
     {
         return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),

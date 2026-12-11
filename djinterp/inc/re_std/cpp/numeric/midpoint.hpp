@@ -60,7 +60,7 @@
 namespace re_std
 {
 
-// Integral overload. The trick:
+// integral overload. The trick:
 //   - compute the unsigned magnitude of (b - a), divide by 2
 //   - add that back to a (with sign correction if b < a)
 //
@@ -81,7 +81,7 @@ midpoint(T _a, T _b) RE_STD_NOEXCEPT
         : static_cast<T>(_a + static_cast<T>(static_cast<_U>(_b - _a) / 2));
 }
 
-// Pointer overload — pointers into the same array.
+// pointer overload — pointers into the same array.
 template<typename T>
 constexpr T* midpoint(T* _a, T* _b) RE_STD_NOEXCEPT
 {

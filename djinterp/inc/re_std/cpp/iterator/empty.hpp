@@ -52,7 +52,7 @@ RE_STD_CONSTEXPR auto empty(const C& _c) -> decltype(_c.empty())
     return _c.empty();
 }
 
-// Raw arrays are never empty (zero-extent is ill-formed).
+// raw arrays are never empty (zero-extent is ill-formed).
 template<typename T, std::size_t N>
 RE_STD_CONSTEXPR bool empty(const T (&)[N]) RE_STD_NOEXCEPT
 {

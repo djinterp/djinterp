@@ -87,7 +87,7 @@ namespace internal
 template<typename UnderlyingCat>
 struct filter_iter_cat
 {
-    // Forward / input / output unchanged; bidi or stronger clamps to
+    // forward / input / output unchanged; bidi or stronger clamps to
     // bidirectional_iterator_tag.
     typedef typename conditional<
                          is_base_of<bidirectional_iterator_tag,

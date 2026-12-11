@@ -262,7 +262,7 @@ public:
             if (m_in_sep)
             {
                 m_in_sep = false;
-                // State (m_outer / m_inner) already at the next
+                // state (m_outer / m_inner) already at the next
                 // inner's begin — set by the previous ++ pass.
             }
             else

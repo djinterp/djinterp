@@ -95,7 +95,7 @@ namespace internal
     struct iter_concept_impl<Iter, false, true>
     { typedef typename iterator_traits<Iter>::iterator_category type; };
 
-    //   Neither: the traits are the primary template, so I describes itself
+    //   neither: the traits are the primary template, so I describes itself
     // and is required to model what it claims.  See the header note.
     template<typename Iter>
     struct iter_concept_impl<Iter, false, false>

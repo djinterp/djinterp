@@ -109,7 +109,7 @@ public:
         { return re_std::invoke(*m_func, *re_std::get<I>(m_its)...); }
 
     public:
-        //   Elements as SEPARATE arguments, not one tuple - see the header.
+        //   elements as SEPARATE arguments, not one tuple - see the header.
         typedef decltype(re_std::invoke(
             declval<const Func&>(),
             declval<range_reference_t<Views> >()...)) reference;

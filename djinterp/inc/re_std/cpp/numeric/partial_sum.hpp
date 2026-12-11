@@ -50,7 +50,7 @@
 namespace re_std
 {
 
-// Default-op overload (operator+).
+// default-op overload (operator+).
 template<typename InputIt, typename OutputIt>
 RE_STD_CONSTEXPR_CPP14 OutputIt partial_sum
 (
@@ -76,7 +76,7 @@ RE_STD_CONSTEXPR_CPP14 OutputIt partial_sum
     return _d_first;
 }
 
-// Custom-op overload.
+// custom-op overload.
 template<typename InputIt, typename OutputIt, typename BinOp>
 RE_STD_CONSTEXPR_CPP14 OutputIt partial_sum
 (

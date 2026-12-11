@@ -194,7 +194,7 @@ get(
 //==============================================================================
 // 2.  GET BY TYPE  (C++14+)
 //==============================================================================
-// Locate the unique element whose type is T, then dispatch to the
+// locate the unique element whose type is T, then dispatch to the
 // index-based get. Ambiguous (>1 match) or missing (0 matches) cases
 // are SFINAE-rejected by enable_if on count == 1.
 

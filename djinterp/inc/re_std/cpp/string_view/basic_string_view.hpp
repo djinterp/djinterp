@@ -974,7 +974,7 @@ private:
     size_type      m_size;
 };
 
-// Out-of-class definition of npos for pre-C++17 (where a constexpr
+// out-of-class definition of npos for pre-C++17 (where a constexpr
 // static data member is not implicitly inline and may be odr-used).
 #if !RE_STD_LANG_IS_CPP17_OR_HIGHER
 template<typename CharT,

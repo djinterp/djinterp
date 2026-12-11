@@ -47,7 +47,7 @@
 namespace re_std
 {
 
-// Const-ref overload — always available.
+// const-ref overload — always available.
 template<typename T, typename U>
 shared_ptr<T> static_pointer_cast(const shared_ptr<U>& _r) RE_STD_NOEXCEPT
 {
@@ -55,7 +55,7 @@ shared_ptr<T> static_pointer_cast(const shared_ptr<U>& _r) RE_STD_NOEXCEPT
     return shared_ptr<T>(_r, static_cast<_E*>(_r.get()));
 }
 
-// Rvalue overload — std added in C++20; re_std offers it whenever
+// rvalue overload — std added in C++20; re_std offers it whenever
 // rvalue references are available, since the underlying machinery
 // (rvalue aliasing ctor) is the same on every C++11+ tier.
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES

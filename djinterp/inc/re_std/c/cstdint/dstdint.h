@@ -173,7 +173,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  BACKEND
 //==============================================================================
-//   The platform's headers where config.h finds them, this header's own
+//   the platform's headers where config.h finds them, this header's own
 // definitions where it does not, unless RE_STD_CFG_STDINT_BACKEND pins one.
 // <inttypes.h> is preferred to <stdint.h> because it also carries the format
 // macros, and it includes <stdint.h> itself.
@@ -344,7 +344,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  TYPE DESCRIPTIONS
 //==============================================================================
-//   Each family of types - 8, 16, 32 and 64 exact-width, LEAST8 to LEAST64,
+//   each family of types - 8, 16, 32 and 64 exact-width, LEAST8 to LEAST64,
 // PTR and MAX - is described by four internal macros: its signed and unsigned
 // types (RE_STD_INTERNAL_STDINT_<F>_S / _U) and their maxima (_SMAX / _UMAX).
 // The maxima are the compiler's own literals, and a literal's suffix names the
@@ -797,7 +797,7 @@ TABLE OF CONTENTS
 
 // 2.4    Descriptions of the fastest minimum-width families
 //------------------------------------------------------------------------------
-//   These types are not the ABI's to fix, as the other families' are: each
+//   these types are not the ABI's to fix, as the other families' are: each
 // <stdint.h> chooses them, and a compiler's predefined macros speak for the
 // compiler's own header only (Clang predefines `short` for int_fast16_t on
 // Linux, where glibc declares `long`). So they are described only where it
@@ -1253,7 +1253,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  TYPES
 //==============================================================================
-//   Only on the self-defined path; the platform's headers declared them
+//   only on the self-defined path; the platform's headers declared them
 // otherwise. Where `long long` is an extension (C++98), GCC and Clang would
 // flag each typedef that names it under -pedantic, although the build asked
 // for the extension, so those typedefs are declared with -Wlong-long off.
@@ -1375,7 +1375,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 4.  LIMITS
 //==============================================================================
-//   Defined wherever a family exists and its macros do not: the whole
+//   defined wherever a family exists and its macros do not: the whole
 // self-defined path, and on the platform path the limits an older C++ library
 // withheld because it was included, before this header, without the request
 // that section 1.3 makes. Every value is the compiler's own literal, so each
@@ -1500,7 +1500,7 @@ TABLE OF CONTENTS
 
 // 4.2    Limits of other integer types
 //------------------------------------------------------------------------------
-//   From the compiler's predefined macros only; <limits.h> cannot tell which
+//   from the compiler's predefined macros only; <limits.h> cannot tell which
 // type size_t or ptrdiff_t is. ptrdiff_t, size_t and wchar_t are the
 // compiler's own types, and it is to be believed about them. sig_atomic_t
 // and wint_t are a C library's, declared in <signal.h> and <wchar.h>: there
@@ -1660,7 +1660,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 5.  INTEGER CONSTANT MACROS
 //==============================================================================
-//   Defined, like the limits, wherever a family exists and its macros do not.
+//   defined, like the limits, wherever a family exists and its macros do not.
 // Each takes its suffix from the family's description rather than from the
 // public limit macro, which a platform header may spell another way.
 
@@ -1735,7 +1735,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 6.  FORMAT MACROS
 //==============================================================================
-//   The fprintf and fscanf conversion specifiers of <inttypes.h>, defined
+//   the fprintf and fscanf conversion specifiers of <inttypes.h>, defined
 // wherever a family exists and its macros do not: the self-defined path, a
 // freestanding build, which has <stdint.h> alone, and an older C++ library
 // that withheld them. Each expands to string literals that concatenate into

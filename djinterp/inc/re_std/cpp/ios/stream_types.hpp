@@ -51,7 +51,7 @@
 #ifndef RE_STD_IOS_STREAM_TYPES_HPP
 #define RE_STD_IOS_STREAM_TYPES_HPP 1
 
-// FLOOR, FOR NOW: below C++11 this header is empty rather than an error
+// floor, for now: below C++11 this header is empty rather than an error
 // (README rule 5; re_std omits rather than degrades). The owner's ruling:
 // compile at every level first; port to C++98 only where something needs it.
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -128,7 +128,7 @@ public:
     operator-(Int off) const
     { fpos tmp(*this); tmp -= static_cast<streamoff>(off); return tmp; }
 
-    //   Position minus position is a DISTANCE, not a position.  There is
+    //   position minus position is a DISTANCE, not a position.  There is
     // deliberately no operator+ between two fpos values.
     streamoff operator-(const fpos& other) const
     { return m_offset - other.m_offset; }

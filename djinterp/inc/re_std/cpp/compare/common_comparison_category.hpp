@@ -167,18 +167,18 @@ namespace internal
 // 2.  COMMON_COMPARISON_CATEGORY
 //==============================================================================
 
-// Primary template — undefined; matched by the partial specs below.
+// primary template — undefined; matched by the partial specs below.
 template<typename... Ts>
 struct common_comparison_category;
 
-// Empty pack: result is strong_ordering per [cmp.common]/3.
+// empty pack: result is strong_ordering per [cmp.common]/3.
 template<>
 struct common_comparison_category<>
 {
     typedef strong_ordering type;
 };
 
-// One-arg: result is T iff T is a category, else void.
+// one-arg: result is T iff T is a category, else void.
 template<typename T>
 struct common_comparison_category<T>
 {
@@ -189,7 +189,7 @@ struct common_comparison_category<T>
                       >::type type;
 };
 
-// N-arg (N >= 2): recursive fold via pick_weaker.
+// n-arg (N >= 2): recursive fold via pick_weaker.
 template<typename T,
          typename... Rest>
 struct common_comparison_category<T, Rest...>

@@ -98,7 +98,7 @@ namespace _strong_order_cpo
     struct priority<0>
     {};
 
-    // Poison-pill — forces ADL lookup for strong_order. Without
+    // poison-pill — forces ADL lookup for strong_order. Without
     // this, an unqualified strong_order(t, u) inside the CPO body
     // would find the CPO itself recursively.
     void strong_order() = delete;
@@ -171,7 +171,7 @@ namespace _strong_order_cpo_obj
 
 }  // namespace _strong_order_cpo_obj
 
-// The niebloid instance. Inline-constexpr on C++17+, which is
+// the niebloid instance. Inline-constexpr on C++17+, which is
 // already implied by the C++20 outer gate.
 inline constexpr _strong_order_cpo_obj::strong_order_fn strong_order = {};
 

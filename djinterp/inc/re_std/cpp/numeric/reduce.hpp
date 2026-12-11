@@ -56,7 +56,7 @@
 namespace re_std
 {
 
-// Most-general overload: explicit init + custom op.
+// most-general overload: explicit init + custom op.
 template<typename InputIt, typename T, typename BinOp>
 RE_STD_CONSTEXPR_CPP14 T reduce
 (
@@ -73,7 +73,7 @@ RE_STD_CONSTEXPR_CPP14 T reduce
     return _init;
 }
 
-// Default-op overload: explicit init, op = operator+.
+// default-op overload: explicit init, op = operator+.
 template<typename InputIt, typename T>
 RE_STD_CONSTEXPR_CPP14 T reduce
 (
@@ -89,7 +89,7 @@ RE_STD_CONSTEXPR_CPP14 T reduce
     return _init;
 }
 
-// Default-init / default-op overload.
+// default-init / default-op overload.
 //   The standard says: T = iterator_traits<It>::value_type, init = T().
 template<typename InputIt>
 RE_STD_CONSTEXPR_CPP14 typename iterator_traits<InputIt>::value_type

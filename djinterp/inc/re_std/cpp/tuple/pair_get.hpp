@@ -82,7 +82,7 @@ namespace re_std
 //==============================================================================
 // 1.  GET BY INDEX
 //==============================================================================
-// The index-based form uses ordinary function overloading on the
+// the index-based form uses ordinary function overloading on the
 // non-type template parameter via tag-dispatch through internal
 // helpers. The dispatch picks first vs. second based on I.
 

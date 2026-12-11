@@ -109,7 +109,7 @@ namespace re_std
         struct is_nothrow_destruct_probe<Type, true>
         {
         private:
-            // Reference types are vacuously nothrow destructible.
+            // reference types are vacuously nothrow destructible.
             // Otherwise, peel arrays and probe the element destructor.
             typedef typename remove_all_extents<Type>::type _U;
 

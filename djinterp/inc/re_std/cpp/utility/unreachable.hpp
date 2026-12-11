@@ -67,7 +67,7 @@ namespace re_std
     #elif defined(RE_STD_COMPILER_MSVC)
         __assume(0);
     #else
-        // Fallback: infinite loop. Satisfies [[noreturn]] without
+        // fallback: infinite loop. Satisfies [[noreturn]] without
         // hitting fall-off-end UB.
         for ( ; ; ) {}
     #endif

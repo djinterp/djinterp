@@ -98,7 +98,7 @@
 //==============================================================================
 // 0.  COMPATIBILITY
 //==============================================================================
-// In C++11 a constexpr member function is IMPLICITLY const. That makes the
+// in C++11 a constexpr member function is IMPLICITLY const. That makes the
 // non-const and const accessor pairs below (head / head_ref / tail_ref)
 // collapse into two functions differing only in return type - ill-formed,
 // and it took every tuple down on the C++11 tier. C++14 dropped the
@@ -106,7 +106,7 @@
 // simply non-constexpr on C++11.
 namespace re_std
 {
-//   Opened here 2026-08-25. This file previously began its
+//   opened here 2026-08-25. This file previously began its
 // namespaced content without opening re_std, so everything above
 // the first closing brace lived at GLOBAL SCOPE, and that brace
 // closed a namespace that was never opened.
@@ -114,7 +114,7 @@ namespace re_std
 // =============================================================================
 // FORWARD DECLARATION OF PAIR
 // =============================================================================
-// Forward-declared rather than #included so tuple.hpp stays
+// forward-declared rather than #included so tuple.hpp stays
 // independent of <utility>'s pair definition at parse time. The
 // pair-converting ctor / assignment templates below only instantiate
 // when called, at which point pair must be complete (via the user's
@@ -238,14 +238,14 @@ namespace internal
 //==============================================================================
 // 1.  TUPLE
 //==============================================================================
-// The forward declaration in tuple_size.hpp / tuple_element.hpp is
+// the forward declaration in tuple_size.hpp / tuple_element.hpp is
 // matched here. The primary definition lives in this file.
 
 template<typename... Types>
 class tuple;
 
 // -----------------------------------------------------------------------------
-// I-A. EMPTY TUPLE: tuple<>
+// i-a. EMPTY TUPLE: tuple<>
 // -----------------------------------------------------------------------------
 
 template<>
@@ -266,9 +266,9 @@ public:
 };
 
 // -----------------------------------------------------------------------------
-// I-B. NON-EMPTY TUPLE: tuple<Head, Tail...>
+// i-b. NON-EMPTY TUPLE: tuple<Head, Tail...>
 // -----------------------------------------------------------------------------
-// Recursive inheritance scheme. The element index is computed from
+// recursive inheritance scheme. The element index is computed from
 // the tail length so tuple_head<I, T> bases are distinct even when
 // element types repeat.
 
@@ -284,7 +284,7 @@ private:
 
 public:
     // ---------------------------------------------------------------
-    // Constructors
+    // constructors
     // ---------------------------------------------------------------
 
     // 1) Default constructor.
@@ -390,7 +390,7 @@ public:
     {}
 
     // ---------------------------------------------------------------
-    // Assignment
+    // assignment
     // ---------------------------------------------------------------
 
     tuple&
@@ -413,7 +413,7 @@ public:
         return *this;
     }
 
-    // Copy constructor, EXPLICITLY DEFAULTED.
+    // copy constructor, EXPLICITLY DEFAULTED.
     //
     //   Declaring the move assignment operator above suppresses the
     // implicit copy constructor - it is defined as DELETED, not merely
@@ -458,7 +458,7 @@ public:
         return *this;
     }
 
-    // Pair-converting copy assignment (2-element tuples only).
+    // pair-converting copy assignment (2-element tuples only).
     //   Assigns head from pair.first and the single-element tail's
     // head from pair.second. SFINAE-restricted to sizeof...(Tail)
     // == 1 so it does not match for other arities.
@@ -485,7 +485,7 @@ public:
         return *this;
     }
 
-    // Pair-converting move assignment (2-element tuples only).
+    // pair-converting move assignment (2-element tuples only).
     template<typename    U1,
              typename    U2,
              std::size_t N = sizeof...(Tail)>
@@ -520,7 +520,7 @@ public:
     }
 
     // ---------------------------------------------------------------
-    // Internal accessors used by get() and by converting ctors of
+    // internal accessors used by get() and by converting ctors of
     // sibling tuple instantiations. NOT part of the public API.
     // ---------------------------------------------------------------
 

@@ -116,7 +116,7 @@ public:
     typedef std::size_t     size_type;
     typedef std::ptrdiff_t  difference_type;
 
-    // Deprecated in std C++17, removed in std C++20. Re_std retains for
+    // deprecated in std C++17, removed in std C++20. Re_std retains for
     // portability with code that names them directly.
     typedef T*             pointer;
     typedef const T*       const_pointer;
@@ -128,7 +128,7 @@ public:
         typedef true_type   is_always_equal;
     #endif
 
-    // C++98-style rebind nested struct. Retained on every tier so that
+    // c++98-style rebind nested struct. Retained on every tier so that
     // C++98 code (and re_std::allocator_traits's substitution fallback)
     // can name allocator<U>::rebind<V>::other portably.
     template<typename U>
@@ -141,24 +141,24 @@ public:
     // construction / destruction
     // -------------------------------------------------------------------------
 
-    // Default ctor.
+    // default ctor.
     allocator() RE_STD_NOEXCEPT
     {
     }
 
-    // Copy ctor.
+    // copy ctor.
     allocator(const allocator&) RE_STD_NOEXCEPT
     {
     }
 
-    // Converting ctor: build allocator<T> from allocator<U>. Stateless
+    // converting ctor: build allocator<T> from allocator<U>. Stateless
     // so the body is empty.
     template<typename U>
     allocator(const allocator<U>&) RE_STD_NOEXCEPT
     {
     }
 
-    // Dtor.
+    // dtor.
     ~allocator()
     {
     }
@@ -195,7 +195,7 @@ public:
         pointer allocate(size_type _n)
     #endif
     {
-        // Overflow check: if _n * sizeof(T) would wrap size_type, ask
+        // overflow check: if _n * sizeof(T) would wrap size_type, ask
         // for too-few bytes and silently corrupt. Catch it here.
         if (_n > this->max_size())
         {
@@ -207,7 +207,7 @@ public:
                 // this one - callers do not check for a null result
                 std::abort();
             #else
-                // No <new> means no bad_alloc. Return 0 and trust the
+                // no <new> means no bad_alloc. Return 0 and trust the
                 // caller to check; this is the only signalling channel
                 // available on this tier.
                 return 0;
@@ -217,7 +217,7 @@ public:
         #if RE_STD_HAS_HEADER_NEW
             return static_cast<pointer>(::operator new(_n * sizeof(T)));
         #else
-            // Without <new>, ::operator new is still callable on most
+            // without <new>, ::operator new is still callable on most
             // hosted impls (it's a builtin), but we can't be sure. Fall
             // back to returning 0; no portable allocation primitive.
             (void)_n;
@@ -321,7 +321,7 @@ public:
     };
 
     #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-        // The trait typedefs are well-defined for void too, and tuple /
+        // the trait typedefs are well-defined for void too, and tuple /
         // optional generic-allocator code may name them.
         typedef true_type propagate_on_container_move_assignment;
         typedef true_type is_always_equal;
@@ -345,7 +345,7 @@ public:
 // operator==  /  operator!=
 // =============================================================================
 
-// All instances of allocator<T> compare equal. Cross-element-type
+// all instances of allocator<T> compare equal. Cross-element-type
 // comparison is allowed and also returns true (per the standard,
 // stateless allocators that share the same value-type pattern compare
 // equal regardless of T).

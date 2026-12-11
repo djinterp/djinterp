@@ -68,7 +68,7 @@ lcm(M _a, N _b) RE_STD_NOEXCEPT
 
     const _UR _au = static_cast<_UR>(internal::gcd_abs_signed(_a));
     const _UR _bu = static_cast<_UR>(internal::gcd_abs_signed(_b));
-    // Divide first to limit overflow of the intermediate product.
+    // divide first to limit overflow of the intermediate product.
     return static_cast<_R>((_au / internal::gcd_kernel(_au, _bu)) * _bu);
 }
 

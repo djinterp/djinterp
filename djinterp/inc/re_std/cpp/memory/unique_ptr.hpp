@@ -171,7 +171,7 @@ public:
     // construction
     // -------------------------------------------------------------------------
 
-    // Default ctor: empty pointer, default-constructed deleter.
+    // default ctor: empty pointer, default-constructed deleter.
     // Disabled when D is a pointer or a reference, per the standard
     // ([unique.ptr.single.ctor]/1), since those cannot be value-init'd
     // into a usable state.
@@ -181,21 +181,21 @@ public:
     {
     }
 
-    // Ctor from nullptr: same as default.
+    // ctor from nullptr: same as default.
     RE_STD_CONSTEXPR unique_ptr(std::nullptr_t) RE_STD_NOEXCEPT
         : m_ptr()
         , m_del()
     {
     }
 
-    // Ctor from raw pointer: takes ownership.
+    // ctor from raw pointer: takes ownership.
     explicit unique_ptr(pointer _p) RE_STD_NOEXCEPT
         : m_ptr(_p)
         , m_del()
     {
     }
 
-    // Ctor from raw pointer + deleter (lvalue ref form).
+    // ctor from raw pointer + deleter (lvalue ref form).
     // Note: when D is a reference type (D = X&), this is the form that
     // binds the reference. Not exhaustively tested for reference D —
     // see header documentation.
@@ -209,7 +209,7 @@ public:
     {
     }
 
-    // Ctor from raw pointer + deleter (rvalue ref form).
+    // ctor from raw pointer + deleter (rvalue ref form).
     // For non-reference D, takes a true rvalue.
     unique_ptr
     (
@@ -221,14 +221,14 @@ public:
     {
     }
 
-    // Move ctor.
+    // move ctor.
     unique_ptr(unique_ptr&& _other) RE_STD_NOEXCEPT
         : m_ptr(_other.release())
         , m_del(re_std::forward<D>(_other.m_del))
     {
     }
 
-    // Converting move ctor: unique_ptr<U, E> -> unique_ptr<T, D>.
+    // converting move ctor: unique_ptr<U, E> -> unique_ptr<T, D>.
     // Constraints (per [unique.ptr.single.ctor]/14):
     //   - unique_ptr<U,E>::pointer is convertible to pointer
     //   - U is not an array type
@@ -369,14 +369,14 @@ public:
 
     void swap(unique_ptr& _other) RE_STD_NOEXCEPT
     {
-        // Manual two-step swap for the pointer; for the deleter we use
+        // manual two-step swap for the pointer; for the deleter we use
         // re_std::swap when it lands. For now this is correct for any
         // movable deleter.
         pointer _tmp_p = m_ptr;
         m_ptr = _other.m_ptr;
         _other.m_ptr = _tmp_p;
 
-        // Deleter swap via move-construct + move-assign.
+        // deleter swap via move-construct + move-assign.
         deleter_type _tmp_d = re_std::move(m_del);
         m_del = re_std::move(_other.m_del);
         _other.m_del = re_std::move(_tmp_d);
@@ -425,7 +425,7 @@ public:
     {
     }
 
-    // Pointer-taking ctor. SFINAE-restricted to types that satisfy the
+    // pointer-taking ctor. SFINAE-restricted to types that satisfy the
     // qualification-conversion rule for arrays. A raw T* always
     // qualifies trivially.
     template
@@ -496,7 +496,7 @@ public:
     {
     }
 
-    // Converting move ctor: stricter rules than the single form.
+    // converting move ctor: stricter rules than the single form.
     template
     <
         typename U,

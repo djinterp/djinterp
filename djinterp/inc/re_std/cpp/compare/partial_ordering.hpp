@@ -161,9 +161,9 @@ public:
 #endif  // below C++17 they are inherited; see partial_ordering_values
 
     // ---------------------------------------------------------------
-    // Comparison vs literal 0
+    // comparison vs literal 0
     // ---------------------------------------------------------------
-    // Each operator is provided in both directions (cmp OP 0 and
+    // each operator is provided in both directions (cmp OP 0 and
     // 0 OP cmp) per [cmp.partialord] and [cmp.alg] requirements.
 
     friend RE_STD_CONSTEXPR bool
@@ -221,7 +221,7 @@ public:
         return _v._is_ordered() && (_v.m_value >= 0);
     }
 
-    // Reversed-direction overloads.
+    // reversed-direction overloads.
 
     friend RE_STD_CONSTEXPR bool
     operator==(

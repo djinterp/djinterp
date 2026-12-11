@@ -220,7 +220,7 @@ public:
                                                     first + pos + m);
             }
 
-            //   Take the LARGER of the two rules' shifts. Both are safe on
+            //   take the LARGER of the two rules' shifts. Both are safe on
             // their own; the larger simply skips more.
             const ptrdiff_t bad_shift =
                 j - m_bad.get(first[pos + j]);

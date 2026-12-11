@@ -99,10 +99,10 @@ public:
 
     RE_STD_CONSTEXPR const Iter& base() const { return m_current; }
 
-    //   Steps REMAINING, not steps taken.
+    //   steps REMAINING, not steps taken.
     RE_STD_CONSTEXPR difference_type count() const RE_STD_NOEXCEPT { return m_length; }
 
-    //   The non-const overload is RE_STD_CONSTEXPR_CPP14, not RE_STD_CONSTEXPR, and
+    //   the non-const overload is RE_STD_CONSTEXPR_CPP14, not RE_STD_CONSTEXPR, and
     // that is not a stylistic choice: in C++11 `constexpr` on a member
     // function IMPLIES const, so marking both overloads RE_STD_CONSTEXPR makes
     // them the same signature and the class fails to compile - at C++11 only.
@@ -198,7 +198,7 @@ operator+(typename iterator_traits<Iter>::difference_type n,
 { return it + n; }
 
 // ---- comparisons ---------------------------------------------------------
-//   Two counted_iterators compare by COUNT, not by the underlying iterator:
+//   two counted_iterators compare by COUNT, not by the underlying iterator:
 // that is what makes the comparison valid for input iterators, whose
 // underlying == may not be meaningful across copies.
 
@@ -232,7 +232,7 @@ RE_STD_CONSTEXPR bool operator>=(const counted_iterator<Iter1>& a,
                             const counted_iterator<Iter2>& b)
 { return b.count() >= a.count(); }
 
-//   Exhaustion.
+//   exhaustion.
 template<typename Iter>
 RE_STD_CONSTEXPR bool operator==(const counted_iterator<Iter>& a, default_sentinel_t)
 { return a.count() == 0; }

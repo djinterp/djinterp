@@ -123,13 +123,13 @@ typedef long sp_count_t;
         return __atomic_load_n(_p, __ATOMIC_ACQUIRE);
     }
 
-    // Returns the PREVIOUS value (not the new one).
+    // returns the PREVIOUS value (not the new one).
     inline sp_count_t sp_atomic_inc(sp_count_t* _p) RE_STD_NOEXCEPT
     {
         return __atomic_fetch_add(_p, 1, __ATOMIC_ACQ_REL);
     }
 
-    // Returns the PREVIOUS value (not the new one).
+    // returns the PREVIOUS value (not the new one).
     inline sp_count_t sp_atomic_dec(sp_count_t* _p) RE_STD_NOEXCEPT
     {
         return __atomic_fetch_sub(_p, 1, __ATOMIC_ACQ_REL);
@@ -158,7 +158,7 @@ typedef long sp_count_t;
 
 #else  // !RE_STD_HAS_SP_ATOMICS
 
-    // Fallback: plain int ops. Single-thread only.
+    // fallback: plain int ops. Single-thread only.
 
     inline sp_count_t sp_atomic_load(const sp_count_t* _p) RE_STD_NOEXCEPT
     {
@@ -212,7 +212,7 @@ public:
     {
     }
 
-    // Polymorphic destruction strategies.
+    // polymorphic destruction strategies.
     virtual void dispose() RE_STD_NOEXCEPT = 0;   // destroy managed object
     virtual void destroy() RE_STD_NOEXCEPT = 0;   // destroy this cb
 
@@ -276,7 +276,7 @@ private:
 // sp_cb_pointer  -  for shared_ptr(ptr) and shared_ptr(ptr, deleter)
 // =============================================================================
 
-// Allocated separately from the managed object. The cb holds a pointer
+// allocated separately from the managed object. The cb holds a pointer
 // to the object (so dispose can reach it) and the deleter.
 template<typename U, typename D>
 class sp_cb_pointer : public sp_control_block_base
@@ -318,14 +318,14 @@ public:
 // sp_cb_inplace  -  for make_shared
 // =============================================================================
 
-// Tag for for_overwrite construction.
+// tag for for_overwrite construction.
 //   Used to disambiguate value-init (cb(...args)) from default-init
 //   (cb(sp_for_overwrite_t{})).
 struct sp_for_overwrite_t
 {
 };
 
-// Holds the object inline. Single allocation: cb + object live together.
+// holds the object inline. Single allocation: cb + object live together.
 template<typename U>
 class sp_cb_inplace : public sp_control_block_base
 {
@@ -344,7 +344,7 @@ public:
             U(re_std::forward<Args>(_args)...);
     }
 
-    // For make_shared_for_overwrite: default-initialise (no parens).
+    // for make_shared_for_overwrite: default-initialise (no parens).
     explicit sp_cb_inplace(sp_for_overwrite_t)
     {
         ::new (static_cast<void*>(&m_storage[0])) U;
@@ -370,7 +370,7 @@ public:
 // sp_cb_alloc_inplace  -  for allocate_shared
 // =============================================================================
 
-// Holds the object inline AND a copy of the allocator. The allocator
+// holds the object inline AND a copy of the allocator. The allocator
 // is used to deallocate the cb itself (after destructing this).
 template<typename U, typename Alloc>
 class sp_cb_alloc_inplace : public sp_control_block_base
@@ -392,7 +392,7 @@ public:
             U(re_std::forward<Args>(_args)...);
     }
 
-    // For allocate_shared_for_overwrite: default-initialise (no parens).
+    // for allocate_shared_for_overwrite: default-initialise (no parens).
     sp_cb_alloc_inplace(const Alloc& _a, sp_for_overwrite_t)
         : m_alloc(_a)
     {
@@ -411,7 +411,7 @@ public:
 
     void destroy() RE_STD_NOEXCEPT RE_STD_OVERRIDE
     {
-        // The cb was allocated via a rebound Alloc. To deallocate it,
+        // the cb was allocated via a rebound Alloc. To deallocate it,
         // we need a fresh rebind. Critical ordering: take a COPY of
         // the allocator BEFORE destructing self (which destructs
         // m_alloc), then deallocate using the copy.
@@ -428,7 +428,7 @@ public:
 // sp_cb_pointer_alloc  -  for shared_ptr(p, d, alloc)
 // =============================================================================
 
-// Allocator-aware pointer-with-deleter cb. Like sp_cb_pointer, but the
+// allocator-aware pointer-with-deleter cb. Like sp_cb_pointer, but the
 // cb itself is allocated via Alloc (rebound). dispose() invokes the
 // stored deleter on the held pointer; destroy() rebinds and uses
 // Alloc to deallocate self. Used by the (p, d, alloc) shared_ptr
@@ -455,7 +455,7 @@ public:
 
     void destroy() RE_STD_NOEXCEPT RE_STD_OVERRIDE
     {
-        // Same dance as sp_cb_alloc_inplace: take a copy of the
+        // same dance as sp_cb_alloc_inplace: take a copy of the
         // allocator before destructing self, then deallocate via the
         // copy.
         typedef typename allocator_traits<Alloc>
@@ -483,7 +483,7 @@ public:
 // sp_cb_inplace_array  -  for make_shared<T[]>(n)
 // =============================================================================
 
-// Single-allocation control block for a runtime-sized array. Storage
+// single-allocation control block for a runtime-sized array. Storage
 // layout:
 //
 //   +------------------+------+----------+----------+ ... +----------+
@@ -527,7 +527,7 @@ public:
 
     void dispose() RE_STD_NOEXCEPT RE_STD_OVERRIDE
     {
-        // Destroy in reverse order, mirroring delete[].
+        // destroy in reverse order, mirroring delete[].
         U* _arr = data();
         for (std::size_t _i = m_count; _i > 0; --_i)
         {
@@ -537,7 +537,7 @@ public:
 
     void destroy() RE_STD_NOEXCEPT RE_STD_OVERRIDE
     {
-        // Destroy self, then free the entire allocation.
+        // destroy self, then free the entire allocation.
         this->~sp_cb_inplace_array();
         ::operator delete(static_cast<void*>(this));
     }
@@ -547,7 +547,7 @@ public:
 // sp_cb_alloc_inplace_array  -  for allocate_shared<T[]>(alloc, n)
 // =============================================================================
 
-// Like sp_cb_inplace_array, but the entire block is allocated via Alloc
+// like sp_cb_inplace_array, but the entire block is allocated via Alloc
 // rebound to unsigned char. m_alloc is held inline and used in destroy()
 // to deallocate self.
 template<typename U, typename Alloc>
@@ -592,7 +592,7 @@ public:
 
     void destroy() RE_STD_NOEXCEPT RE_STD_OVERRIDE
     {
-        // Take a copy of the allocator BEFORE destructing self, then
+        // take a copy of the allocator BEFORE destructing self, then
         // rebind to unsigned char and deallocate the whole block.
         typedef typename allocator_traits<Alloc>
             ::template rebind_alloc<unsigned char> byte_alloc_t;

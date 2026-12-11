@@ -123,7 +123,7 @@ rotate(
             ++_read;
         }
 
-        // After the first pass, _write points to the new position of
+        // after the first pass, _write points to the new position of
         // the element formerly at _first. Capture it once.
         if (!_result_set)
         {

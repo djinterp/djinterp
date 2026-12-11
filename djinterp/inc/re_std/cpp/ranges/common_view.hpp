@@ -78,7 +78,7 @@ public:
     common_view() : m_base() {}
     explicit common_view(View base) : m_base(static_cast<View&&>(base)) {}
 
-    //   Both ends are the SAME type - that is the entire point.
+    //   both ends are the SAME type - that is the entire point.
     iterator begin() { return iterator(ranges::begin(m_base)); }
     iterator end()   { return iterator(ranges::end(m_base)); }
 };

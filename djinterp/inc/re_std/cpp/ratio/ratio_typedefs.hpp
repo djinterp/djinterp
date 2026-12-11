@@ -127,7 +127,7 @@ typedef ratio< 1000000000000000000, 1> exa;
 
 #else
 
-    // Signals to a consumer that zepto / yocto / zetta / yotta are absent
+    // signals to a consumer that zepto / yocto / zetta / yotta are absent
     // on this platform, so it can diagnose rather than fail to find them.
     #define RE_STD_HAS_WIDE_SI_PREFIXES 0
 

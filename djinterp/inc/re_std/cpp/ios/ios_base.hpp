@@ -64,7 +64,7 @@
 #ifndef RE_STD_IOS_BASE_HPP
 #define RE_STD_IOS_BASE_HPP 1
 
-// FLOOR, FOR NOW: below C++11 this header is empty rather than an error
+// floor, for now: below C++11 this header is empty rather than an error
 // (README rule 5; re_std omits rather than degrades). The owner's ruling:
 // compile at every level first; port to C++98 only where something needs it.
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -84,7 +84,7 @@ class ios_base
 {
 public:
     // ---- bitmask types -----------------------------------------------
-    //   Each is a distinct type with a full operator set, so that
+    //   each is a distinct type with a full operator set, so that
     // `ios_base::in | ios_base::binary` yields an openmode rather than an int.
 
     typedef unsigned int fmtflags;
@@ -109,7 +109,7 @@ public:
     static const fmtflags unitbuf     = 0x2000;
     static const fmtflags uppercase   = 0x4000;
 
-    //   The three GROUPS. These exist so setf(flag, group) can clear the
+    //   the three GROUPS. These exist so setf(flag, group) can clear the
     // whole group before setting, which is the only correct way to switch
     // between mutually exclusive alternatives - see the header note.
     static const fmtflags adjustfield = left | right | internal;
@@ -153,7 +153,7 @@ public:
         return old;
     }
 
-    //   Clears `mask` first, THEN sets the bits of `value` within it. This is
+    //   clears `mask` first, THEN sets the bits of `value` within it. This is
     // the form that makes dec/oct/hex mutually exclusive.
     fmtflags setf(fmtflags value, fmtflags mask)
     {
@@ -196,7 +196,7 @@ public:
     // in streambuf, istream or ostream needs it to exist.
 
 protected:
-    //   Protected per std: ios_base is a base class, never instantiated
+    //   protected per std: ios_base is a base class, never instantiated
     // directly. The defaults are std's: skipws | dec, precision 6, width 0.
     ios_base()
         : m_flags(skipws | dec), m_precision(6), m_width(0)
@@ -205,7 +205,7 @@ protected:
     ~ios_base() {}
 
 private:
-    //   Non-copyable, per std - a stream's state belongs to the stream.
+    //   non-copyable, per std - a stream's state belongs to the stream.
     ios_base(const ios_base&);
     ios_base& operator=(const ios_base&);
 

@@ -278,14 +278,14 @@ public:
                 }
                 else
                 {
-                    // Overshoot: land at end, record new missing.
+                    // overshoot: land at end, record new missing.
                     m_it = m_end;
                     m_missing = _shift - _available;
                 }
             }
             else
             {
-                // Backward motion. _shift is negative.
+                // backward motion. _shift is negative.
                 m_it += _shift;
                 m_missing = 0;
             }

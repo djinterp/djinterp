@@ -241,7 +241,7 @@ public:
         {
             if (m_exhausted)
             {
-                // The last valid window's (m_start, m_window_end)
+                // the last valid window's (m_start, m_window_end)
                 // is still cached; just clear the flag.
                 m_exhausted = false;
             }
@@ -282,12 +282,12 @@ public:
 
             if (m_exhausted)
             {
-                // Currently past the last valid window. Operating on
+                // currently past the last valid window. Operating on
                 // exhausted iterators is well-defined only for ==/!=
                 // and negative motion back to a valid window.
                 if (_n < 0)
                 {
-                    // Re-enter the last valid window then shift the
+                    // re-enter the last valid window then shift the
                     // remaining n+1 places.
                     m_exhausted = false;
                     _n += 1;
@@ -308,7 +308,7 @@ public:
                 }
                 else
                 {
-                    // Past last valid window — exhaust.
+                    // past last valid window — exhaust.
                     m_start += _available;
                     m_window_end = m_base_end;
                     m_exhausted = true;
@@ -412,7 +412,7 @@ public:
             iterator const& _rhs
         ) const
         {
-            // Two iterators are equal when both are exhausted, OR
+            // two iterators are equal when both are exhausted, OR
             // both point at the same start and neither is exhausted.
             return (m_exhausted && _rhs.m_exhausted)
                 || (!m_exhausted && !_rhs.m_exhausted

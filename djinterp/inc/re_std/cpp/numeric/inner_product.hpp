@@ -48,7 +48,7 @@
 namespace re_std
 {
 
-// Default-op overload (operator+ / operator*).
+// default-op overload (operator+ / operator*).
 template<typename InputIt1, typename InputIt2, typename T>
 RE_STD_CONSTEXPR_CPP14 T inner_product
 (
@@ -69,7 +69,7 @@ RE_STD_CONSTEXPR_CPP14 T inner_product
     return _init;
 }
 
-// Custom-op overload.
+// custom-op overload.
 template<typename InputIt1, typename InputIt2, typename T,
          typename BinOp1, typename BinOp2>
 RE_STD_CONSTEXPR_CPP14 T inner_product

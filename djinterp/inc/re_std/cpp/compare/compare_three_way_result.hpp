@@ -96,7 +96,7 @@ namespace internal
 
     #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
-        // On C++20+: detect well-formedness of `a <=> b` where a and b
+        // on C++20+: detect well-formedness of `a <=> b` where a and b
         // are const lvalues of T and U.
         template<typename T, typename U>
         struct ctwr_impl<T, U,

@@ -533,7 +533,7 @@ static RE_STD_CONSTEXPR _cbegin_fn::fn cbegin = _cbegin_fn::fn();
 
 namespace _cend_fn
 {
-    // For common ranges (begin and end share a type), wrap end in
+    // for common ranges (begin and end share a type), wrap end in
     // basic_const_iterator. For non-common, return the underlying
     // sentinel unchanged — basic_const_iterator's cross-comparison
     // (R22) handles the asymmetric compare.

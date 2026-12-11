@@ -62,7 +62,7 @@ inline namespace literals
 inline namespace string_view_literals
 {
 
-// The "sv" suffix lacks the leading underscore reserved for user code;
+// the "sv" suffix lacks the leading underscore reserved for user code;
 // it is the standard-mandated spelling. Suppress the reserved-suffix
 // diagnostic around these definitions only. The space in `operator"" sv` is
 // C++11's required spelling (C++14 made it optional, CWG 1473); every later

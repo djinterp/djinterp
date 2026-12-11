@@ -145,7 +145,7 @@ RE_STD_LONG_LONG_DIAG_PUSH
 // ===========================================================================
 // 0.   COMPATIBILITY MACROS
 // ===========================================================================
-// Null pointer constant for C++98/03 compatibility. On C++11+,
+// null pointer constant for C++98/03 compatibility. On C++11+,
 // resolves to nullptr. On C++98/03, resolves to 0.
 // NOTE: should migrate to the core header in future.
 
@@ -1685,7 +1685,7 @@ public:
     // =================================================================
     // TYPED RETRIEVAL: get_ref<T>() (heap types)
     // =================================================================
-    // Returns a reference to the heap-stored value. Only valid
+    // returns a reference to the heap-stored value. Only valid
     // when the any holds a heap-allocated value of type Type.
     // Used by any_cast pointer and reference overloads.
 

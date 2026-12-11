@@ -168,7 +168,7 @@ public:
         inner_view
         operator*() const
         {
-            // Cast away the constness of *this since inner_view
+            // cast away the constness of *this since inner_view
             // needs a mutable handle (it advances the underlying
             // iterator). Conceptually the iterator is mutable
             // (input-iteration); the C++20 spec also treats it
@@ -187,7 +187,7 @@ public:
         {
             if (m_current == m_base_end)
             {
-                // We already exhausted the underlying — the just-
+                // we already exhausted the underlying — the just-
                 // yielded chunk was the (final, possibly empty)
                 // chunk. Mark trailing so we compare equal to the
                 // sentinel.
@@ -195,24 +195,24 @@ public:
                 return *this;
             }
 
-            // Scan forward to the delimiter.
+            // scan forward to the delimiter.
             while (m_current != m_base_end
                    && !(*m_current == m_parent->m_delim))
             {
                 ++m_current;
             }
 
-            // We're now at the delimiter OR at base_end.
+            // we're now at the delimiter OR at base_end.
             if (m_current == m_base_end)
             {
-                // No delimiter encountered for this chunk and the
+                // no delimiter encountered for this chunk and the
                 // chunk's deref already walked us to the end. The
                 // chunk we just yielded was the last one.
                 m_trailing = true;
             }
             else
             {
-                // At the delimiter; step past it. If we land at
+                // at the delimiter; step past it. If we land at
                 // base_end, the next yielded chunk is empty (the
                 // trailing-empty case).
                 ++m_current;

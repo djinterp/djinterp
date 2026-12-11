@@ -231,12 +231,12 @@ public:
                 return *this;
             }
 
-            // The previous chunk's end is one position before our
+            // the previous chunk's end is one position before our
             // chunk_start (at the delimiter).
             iterator_t<View> new_chunk_end = m_chunk_start;
             --new_chunk_end;
 
-            // Walk back from the delimiter to find the previous
+            // walk back from the delimiter to find the previous
             // chunk's start: either at base_begin, or just past
             // a second delimiter.
             iterator_t<View> walker = new_chunk_end;

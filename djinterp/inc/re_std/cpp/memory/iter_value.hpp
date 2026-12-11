@@ -49,14 +49,14 @@ namespace re_std
 namespace internal
 {
 
-// Primary: assume It is a class iterator with a value_type typedef.
+// primary: assume It is a class iterator with a value_type typedef.
 template<typename It>
 struct iter_value
 {
     typedef typename It::value_type type;
 };
 
-// Raw pointer specialisations.
+// raw pointer specialisations.
 template<typename T>
 struct iter_value<T*>
 {

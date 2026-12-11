@@ -87,7 +87,7 @@ namespace internal
             ratio_gcd<R1::den, R2::den>::value;
 
     public:
-        // Divide before multiplying - see the header comment.
+        // divide before multiplying - see the header comment.
         typedef ratio<s_gcd_num, (R1::den / s_gcd_den) * R2::den> type;
     };
 

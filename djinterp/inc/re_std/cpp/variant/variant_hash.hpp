@@ -103,7 +103,7 @@ struct hash<variant<Types...> >
     typedef variant<Types...> argument_type;
     typedef size_t             result_type;
 
-    //   Arbitrary; chosen only to be unlikely to collide with a small hash.
+    //   arbitrary; chosen only to be unlikely to collide with a small hash.
     static const size_t k_valueless_hash = static_cast<size_t>(0x9E3779B9u);
 
     size_t operator()(const variant<Types...>& value) const
@@ -117,7 +117,7 @@ struct hash<variant<Types...> >
         const size_t inner =
             internal::variant_hash_dispatch<0, sizeof...(Types)>::apply(
                 value, index);
-        //   Mix the index in - see the header note on variant<int,int>.
+        //   mix the index in - see the header note on variant<int,int>.
         return inner ^ (index * static_cast<size_t>(0x9E3779B9u)
                         + (inner << 6) + (inner >> 2));
     }

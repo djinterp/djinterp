@@ -118,7 +118,7 @@
     #endif
 #endif
 
-// The macro above is user-overridable, which means it can be set to a
+// the macro above is user-overridable, which means it can be set to a
 // tier the translation unit cannot actually support - forcing 2 on
 // C++11, where std::timespec and std::timespec_get do not exist, or
 // forcing 3 where clock_gettime is not declared. Rather than let that
@@ -195,7 +195,7 @@ namespace chrono
 
 #else
 
-            // One-second resolution. Correct, just coarse.
+            // one-second resolution. Correct, just coarse.
             return from_time_t(::std::time(RE_STD_NULLPTR));
 
 #endif
@@ -220,7 +220,7 @@ namespace chrono
         }
     };
 
-    // Out-of-class definition. Before C++17 an odr-used static const
+    // out-of-class definition. Before C++17 an odr-used static const
     // member still needs one; from C++17 the in-class initialiser is the
     // definition and repeating it is deprecated. Same gate as ratio's.
 #if !RE_STD_LANG_IS_CPP17_OR_HIGHER

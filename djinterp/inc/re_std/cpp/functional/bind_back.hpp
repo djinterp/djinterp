@@ -72,7 +72,7 @@ namespace internal
         Func            m_func;
         tuple<Bound...> m_bound;
 
-        //   Static so the const and non-const operator() overloads share one
+        //   static so the const and non-const operator() overloads share one
         // definition; Tup deduces as const when the object is.
         template<typename F, typename Tup, typename... Args, size_t... I>
         static RE_STD_CONSTEXPR_CPP14 auto expand(F& f, Tup& bound,

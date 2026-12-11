@@ -183,7 +183,7 @@ public:
         friend bool operator!=(const iterator& a, const iterator& b)
         { return !(a.m_its == b.m_its); }
 
-        //   The shortest-range rule.
+        //   the shortest-range rule.
         friend bool operator==(const iterator& it, const sentinel& s)
         { return _Ops::any_at_end(it.m_its, s.ends()); }
         friend bool operator==(const sentinel& s, const iterator& it)

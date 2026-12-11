@@ -157,7 +157,7 @@ public:
     static_assert(Den != 0,
         "re_std::ratio: denominator may not be zero");
 
-    // The most-negative intmax_t has no representable negation, so it
+    // the most-negative intmax_t has no representable negation, so it
     // cannot be normalised. Rejecting it here is what lets ratio_abs and
     // the sign flip in ratio_subtract stay honest everywhere else.
     static_assert(Num != INTMAX_MIN && Den != INTMAX_MIN,
@@ -172,7 +172,7 @@ public:
     typedef ratio<num, den> type;
 };
 
-// Out-of-class definitions. Before C++17 a static const data member that
+// out-of-class definitions. Before C++17 a static const data member that
 // is odr-used - bound to a reference, or address-taken - still needs
 // one, and duration/time_point in <chrono> will do exactly that. From
 // C++17 the in-class initialiser is itself the definition and repeating

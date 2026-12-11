@@ -81,7 +81,7 @@ using std::destroying_delete;
 
 #else
 
-// Back-port. The struct has an explicit constexpr default ctor —
+// back-port. The struct has an explicit constexpr default ctor —
 // matches std's defensive design (prevents construction from {} in
 // ambiguous contexts).
 struct destroying_delete_t

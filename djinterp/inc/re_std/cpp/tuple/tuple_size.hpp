@@ -72,7 +72,7 @@ namespace re_std
 //==============================================================================
 // 1.  FORWARD DECLARATION OF TUPLE
 //==============================================================================
-// Forward-declared here so tuple_size can name it in its specialization
+// forward-declared here so tuple_size can name it in its specialization
 // without depending on the full tuple definition.
 
 template<typename... Types>

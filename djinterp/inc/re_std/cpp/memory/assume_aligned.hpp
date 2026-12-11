@@ -72,7 +72,7 @@ RE_STD_CONSTEXPR T* assume_aligned(T* _p) RE_STD_NOEXCEPT
         __assume(reinterpret_cast<uintptr_t>(_p) % N == 0);
         return _p;
     #else
-        // Unknown compiler: degrade to identity.
+        // unknown compiler: degrade to identity.
         return _p;
     #endif
 }

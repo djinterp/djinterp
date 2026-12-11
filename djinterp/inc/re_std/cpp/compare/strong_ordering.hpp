@@ -148,9 +148,9 @@ public:
 #endif  // below C++17 they are inherited; see strong_ordering_values
 
     // ---------------------------------------------------------------
-    // Conversions to weaker categories
+    // conversions to weaker categories
     // ---------------------------------------------------------------
-    //   Per [cmp.strongord.conv]: strong_ordering converts to both
+    //   per [cmp.strongord.conv]: strong_ordering converts to both
     // weak_ordering and partial_ordering, preserving the ordering
     // state. The conversion is implicit.
 
@@ -173,7 +173,7 @@ public:
     }
 
     // ---------------------------------------------------------------
-    // Comparison vs literal 0
+    // comparison vs literal 0
     // ---------------------------------------------------------------
 
     friend RE_STD_CONSTEXPR bool
@@ -230,7 +230,7 @@ public:
         return (_v.m_value >= 0);
     }
 
-    // Reversed-direction overloads.
+    // reversed-direction overloads.
 
     friend RE_STD_CONSTEXPR bool
     operator==(

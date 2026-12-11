@@ -104,7 +104,7 @@ allocate_shared(const Alloc& _alloc, Args&&... _args)
     return shared_ptr<T>::_sp_internal_from_cb(_cb->get(), _cb);
 }
 
-// All array forms share this internal byte-allocation + element-loop
+// all array forms share this internal byte-allocation + element-loop
 // pattern. The two control points are:
 //   - the count (runtime for unbounded, compile-time for bounded)
 //   - the per-element construction expression (value-init or copy-init)

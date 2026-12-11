@@ -102,7 +102,7 @@ struct integral_constant
 //==============================================================================
 // 2.  OUT-OF-CLASS DEFINITION OF ::value
 //==============================================================================
-// Required for ODR-safety on C++98/03 when ::value is taken by reference
+// required for ODR-safety on C++98/03 when ::value is taken by reference
 // or address. Harmless on C++11+/C++17+ where inline variables make it
 // redundant.
 

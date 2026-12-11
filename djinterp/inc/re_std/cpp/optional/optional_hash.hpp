@@ -61,7 +61,7 @@ struct hash<optional<Type> >
     typedef optional<Type> argument_type;
     typedef size_t          result_type;
 
-    //   The disengaged sentinel. Any fixed value works; this one is simply
+    //   the disengaged sentinel. Any fixed value works; this one is simply
     // unlikely to be produced by hashing a small integer.
     static const size_t k_disengaged_hash = static_cast<size_t>(0x9E3779B9u);
 
