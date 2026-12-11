@@ -17,7 +17,7 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
 *                                                            revised: 2026.11.18
 *******************************************************************************/
-#include "html_tests.hpp"  // D_TESTS_TEXT_CHECK, the groups
+#include "./html_tests.hpp"  // corresponding header
 // std
 #include <string>  // std::string
 #include <vector>  // std::vector
@@ -50,6 +50,7 @@ d_tests_html_tree_elements
   - set_id and get_id; no id is ""
   - class_list splits on blanks; has_class; add_class appends once;
     remove_class keeps the others
+
 */
 void
 d_tests_html_tree_elements(void)
@@ -66,31 +67,41 @@ d_tests_html_tree_elements(void)
     const html_element  invalid;
     std::vector<std::string> classes;
 
-    D_TESTS_TEXT_CHECK((div.html_kind() == DHtmlElementKind::div_) &&
-                       (div.get_html_kind() == DHtmlElementKind::div_));
-    D_TESTS_TEXT_CHECK((custom.html_kind() == DHtmlElementKind::unknown) &&
-                       (invalid.html_kind() == DHtmlElementKind::unknown));
-    D_TESTS_TEXT_CHECK(br.is_void() && !div.is_void() && div.is_block() &&
-                       !div.is_inline() && script.is_raw_text());
+    D_TESTS_TEXT_CHECK( (div.html_kind() == DHtmlElementKind::div_) &&
+                        (div.get_html_kind() == DHtmlElementKind::div_) );
+    D_TESTS_TEXT_CHECK( (custom.html_kind() == DHtmlElementKind::unknown) &&
+                        (invalid.html_kind() == DHtmlElementKind::unknown) );
+    D_TESTS_TEXT_CHECK( (br.is_void())     &&
+                        (!div.is_void())   &&
+                        (div.is_block())   &&
+                        (!div.is_inline()) &&
+                        (script.is_raw_text()) );
 
     D_TESTS_TEXT_CHECK(div.get_id().empty());
     div.set_id("main");
     D_TESTS_TEXT_CHECK(div.get_id() == "main");
 
-    div.set_attribute("class", "  a\tb  c ");
+    div.set_attribute("class",
+                      "  a\tb  c ");
     classes = div.class_list();
-    D_TESTS_TEXT_CHECK((classes.size() == 3) && (classes[0] == "a") &&
-                       (classes[1] == "b") && (classes[2] == "c"));
-    D_TESTS_TEXT_CHECK(div.has_class("b") && !div.has_class("d"));
+    D_TESTS_TEXT_CHECK( (classes.size() == 3) &&
+                        (classes[0] == "a")   &&
+                        (classes[1] == "b")   &&
+                        (classes[2] == "c") );
+    D_TESTS_TEXT_CHECK( (div.has_class("b")) &&
+                        (!div.has_class("d")) );
 
     div.add_class("d");
     div.add_class("a");
     classes = div.class_list();
-    D_TESTS_TEXT_CHECK((classes.size() == 4) && (classes[3] == "d"));
+    D_TESTS_TEXT_CHECK( (classes.size() == 4) &&
+                        (classes[3] == "d") );
 
     div.remove_class("b");
-    D_TESTS_TEXT_CHECK(!div.has_class("b") && div.has_class("a") &&
-                       div.has_class("d") && (div.class_list().size() == 3));
+    D_TESTS_TEXT_CHECK( (!div.has_class("b")) &&
+                        (div.has_class("a"))  &&
+                        (div.has_class("d"))  &&
+                        (div.class_list().size() == 3) );
 
     return;
 }
@@ -104,6 +115,7 @@ d_tests_html_tree_documents
   - make_html5_document: an html root with head and body, and the title
   - set_title adds a head when the root has none, and a title in it
   - make_xhtml_document: the version's DOCTYPE, and the title
+
 */
 void
 d_tests_html_tree_documents(void)
@@ -118,41 +130,42 @@ d_tests_html_tree_documents(void)
         djinterp::html::make_html5_document<DHtmlDefaultBackend>("T");
     const html_document xhtml =
         djinterp::html::make_xhtml_document<DHtmlDefaultBackend>(
-            DHtmlVersion::xhtml1_transitional, "X");
+                            DHtmlVersion::xhtml1_transitional,
+                            "X");
     html_document       headless(DHtmlVersion::html5);
 
-    D_TESTS_TEXT_CHECK((plain.html_version() == DHtmlVersion::html5) &&
-                       (plain.doctype() == "<!DOCTYPE html>") &&
-                       !plain.root_element().valid());
+    D_TESTS_TEXT_CHECK( (plain.html_version() == DHtmlVersion::html5) &&
+                        (plain.doctype() == "<!DOCTYPE html>")        &&
+                        (!plain.root_element().valid()) );
 
     D_TESTS_TEXT_CHECK(strict.get_doctype() ==
                        html_doctype_string(DHtmlVersion::html4_strict));
     strict.set_html_version(DHtmlVersion::xhtml5);
-    D_TESTS_TEXT_CHECK((strict.html_version() == DHtmlVersion::xhtml5) &&
-                       (strict.doctype() == "<!DOCTYPE html>"));
+    D_TESTS_TEXT_CHECK( (strict.html_version() == DHtmlVersion::xhtml5) &&
+                        (strict.doctype() == "<!DOCTYPE html>") );
     strict.set_doctype("<!DOCTYPE mine>");
-    D_TESTS_TEXT_CHECK((strict.html_version() == DHtmlVersion::custom) &&
-                       (strict.doctype() == "<!DOCTYPE mine>"));
+    D_TESTS_TEXT_CHECK( (strict.html_version() == DHtmlVersion::custom) &&
+                        (strict.doctype() == "<!DOCTYPE mine>") );
 
-    D_TESTS_TEXT_CHECK((titled.root_element().name() == "html") &&
-                       (titled.head_element().name() == "head") &&
-                       (titled.body_element().name() == "body"));
+    D_TESTS_TEXT_CHECK( (titled.root_element().name() == "html") &&
+                        (titled.head_element().name() == "head") &&
+                        (titled.body_element().name() == "body") );
     D_TESTS_TEXT_CHECK(titled.title() == "T");
     titled.set_title("U");
-    D_TESTS_TEXT_CHECK((titled.title() == "U") &&
-                       (titled.head_element().child_count() == 1));
+    D_TESTS_TEXT_CHECK( (titled.title() == "U") &&
+                        (titled.head_element().child_count() == 1) );
 
     (void)headless.set_root("html");
-    D_TESTS_TEXT_CHECK(!headless.head_element().valid() &&
-                       headless.title().empty());
+    D_TESTS_TEXT_CHECK( (!headless.head_element().valid()) &&
+                        (headless.title().empty()) );
     headless.set_title("H");
-    D_TESTS_TEXT_CHECK(headless.head_element().valid() &&
-                       (headless.title() == "H"));
+    D_TESTS_TEXT_CHECK( (headless.head_element().valid()) &&
+                        (headless.title() == "H") );
 
     D_TESTS_TEXT_CHECK(
-        (xhtml.doctype() ==
-         html_doctype_string(DHtmlVersion::xhtml1_transitional)) &&
-        (xhtml.title() == "X"));
+        ( (xhtml.doctype() ==
+           html_doctype_string(DHtmlVersion::xhtml1_transitional)) &&
+          (xhtml.title() == "X") ));
 
     return;
 }
@@ -164,6 +177,7 @@ d_tests_html_tree_write
   - void elements with no end tag (param among them); an empty element
     paired; text and attribute values escaped; a script's text not escaped
   - XHTML closes a void element with " />"
+
 */
 void
 d_tests_html_tree_write(void)
@@ -178,7 +192,8 @@ d_tests_html_tree_write(void)
         djinterp::html::make_xhtml_document<DHtmlDefaultBackend>(
             DHtmlVersion::xhtml1_strict);
 
-    html_element(body.add_child("p")).set_attribute("title", "say \"hi\"");
+    html_element(body.add_child("p")).set_attribute("title",
+                                                    "say \"hi\"");
     body.find_child("p").set_text("1 < 2");
     (void)body.add_child("br");
     (void)body.add_child("param");
@@ -213,6 +228,7 @@ d_tests_html_tree_traits
   - DHtmlElement is an HTML element, classed and identifiable; DHtmlDocument
     an HTML document with every shortcut (C++20 concepts)
   - DHtmlDefaultBackend is a complete backend, for HTML and for XML
+
 */
 void
 d_tests_html_tree_traits(void)
@@ -221,19 +237,20 @@ d_tests_html_tree_traits(void)
 
     D_TESTS_TEXT_CHECK(sizeof(html_element) == sizeof(xml_node));
 
-    D_TESTS_TEXT_CHECK(is_html_element<html_element>::value &&
-                       is_html_document<html_document>::value);
-    D_TESTS_TEXT_CHECK(is_html_backend<DHtmlDefaultBackend>::value &&
-                       is_html_backend_complete<DHtmlDefaultBackend>::value &&
-                       djinterp::is_xml_backend<DHtmlDefaultBackend>::value &&
-                       djinterp::xml::is_xml_backend_complete<
-                           DHtmlDefaultBackend>::value);
+    D_TESTS_TEXT_CHECK( (is_html_element<html_element>::value) &&
+                        (is_html_document<html_document>::value) );
+    D_TESTS_TEXT_CHECK(
+        ( (is_html_backend<DHtmlDefaultBackend>::value) &&
+          (is_html_backend_complete<DHtmlDefaultBackend>::value) &&
+          (djinterp::is_xml_backend<DHtmlDefaultBackend>::value) &&
+          (djinterp::xml::is_xml_backend_complete<
+               DHtmlDefaultBackend>::value) ));
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
     D_TESTS_TEXT_CHECK(full_html_element<html_element> &&
                        full_html_document<html_document>);
-    D_TESTS_TEXT_CHECK(complete_html_backend<DHtmlDefaultBackend> &&
-                       djinterp::xml::complete_xml_backend<
-                           DHtmlDefaultBackend>);
+    D_TESTS_TEXT_CHECK(
+        ( (complete_html_backend<DHtmlDefaultBackend>) &&
+          (djinterp::xml::complete_xml_backend<DHtmlDefaultBackend>) ));
 #endif
 
     return;
@@ -249,6 +266,7 @@ djinterp::xml's.
     djinterp::html::DHtmlDocument (the tree), and each can be made here
   - djinterp::DXmlDocument (a document printed as XML) is not
     djinterp::xml::DXmlDocument (the tree), and each can be made here
+
 */
 void
 d_tests_html_tree_beside_printer(void)

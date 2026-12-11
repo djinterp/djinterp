@@ -1,34 +1,49 @@
 /*******************************************************************************
 * djinterp [cpp][text]                                          html_printer.hpp
 *
-*   The HTML serialisation policy - the format half of the printer retargeted
-* from XML to HTML. The single behavioural difference that matters is the
-* empty-element rule: HTML has VOID elements (`<br>`, `<img>`, `<input>`, ...)
-* that take no closing tag and no trailing slash, while every other element is
-* paired even when empty (`<div></div>`, never `<div/>`). Void-ness is decided
-* by tag name through `html::is_void_element_name`, so the policy needs no
-* table of its own.
+* The HTML serialisation policy - the format half of the printer retargeted from
+* XML to HTML.
+*   The single behavioural difference that matters is the empty-element rule:
+* HTML has void elements (`<br>`, `<img>`, `<input>`, ...) that take no closing
+* tag and no trailing slash, while every other element is paired even when empty
+* (`<div></div>`, never `<div/>`). Void-ness is decided by tag name through
+* `html::is_void_element_name`, so the policy needs no table of its own.
 *
-*   COMPILE-TIME AND RUNTIME:
+*   Compile-time and runtime:
+*
 *     compile-time   using DHtmlDocument = DDocument<DHtmlPrintPolicy>;
 *                    render(node, DHtmlPrintPolicy{});
 *     runtime        render(node, html_policy());        // boxed
 *                    DDocument<DBoxedPrintPolicy> doc( html_policy() );
+*
 *   `DHtmlPrintPolicy` is an ordinary policy; `html_policy()` boxes it for
 * runtime selection. Both plug into the same `DDocumentPrinter` / `render` /
 * `document` as the XML policy does.
 *
-*   v1 LIMITATION: `escape_text` escapes uniformly and has no element context,
+*   v1 limitation: `escape_text` escapes uniformly and has no element context,
 * so it would (wrongly) escape the body of raw-text elements such as <script>
 * and <style>. Those need context-aware handling and are out of scope here.
 *
 *   Requires C++17; self-suppresses below it.
 *
+* HOW TO USE
+* ----------
+*   Pass DHtmlPrintPolicy where a print policy is taken, or html_policy() where
+* a boxed one is, as the description shows.
+*
+* OPTIONS
+* -------
+*   The policy, a type at compile time or html_policy() boxed at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/cpp/text/html/html_printer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.18
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -36,29 +51,26 @@ TABLE OF CONTENTS
 =================
 1.  HTML PRINT POLICY
     -----------------
-    a. DHtmlPrintPolicy
-    b. html_policy
-    c.    DHtmlDocument
 */
 
-#ifndef DJINTERP_TEXT_HTML_HTML_PRINTER_HPP
-#define DJINTERP_TEXT_HTML_HTML_PRINTER_HPP 1
+#ifndef DJINTERP_TEXT_HTML_PRINTER_HPP
+#define DJINTERP_TEXT_HTML_PRINTER_HPP 1
 
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
+// djinterp
 #include "../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
+
 // std
-#include <string>
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../util/document/document.hpp"         // DDocument<>, DDocumentPrinter, DElementForm
-#include "./html.hpp"             // html::is_void_element_name
+#include "../../djinterp.hpp"                // framework root
+#include "../../util/document/document.hpp"  // DDocument<>, DDocumentPrinter, DElementForm
+#include "./html.hpp"                        // html::is_void_element_name
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-
 
 NS_DJINTERP
 
@@ -74,8 +86,12 @@ NS_DJINTERP
 // else as `paired` - HTML never self-closes a non-void element.
 struct DHtmlPrintPolicy
 {
-    // escape_text
-    //   function: escape character data (`&`, `<`, `>`).
+    /**
+     * @brief Escapes character data: &, < and >.
+     *
+     * @param[in] _in  the text.
+     * @return the escaped text.
+     */
     static
     DXmlString escape_text(
         const DXmlString& _in
@@ -98,9 +114,13 @@ struct DHtmlPrintPolicy
         return _out;
     }
 
-    // escape_attribute
-    //   function: escape character data plus the double quote, for values in
-    // double-quoted attributes.
+    /**
+     * @brief Escapes character data and the double quote, for a value inside a
+     *        double-quoted attribute.
+     *
+     * @param[in] _in  the text.
+     * @return the escaped text.
+     */
     static
     DXmlString escape_attribute(
         const DXmlString& _in
@@ -124,13 +144,17 @@ struct DHtmlPrintPolicy
         return _out;
     }
 
-    // form_of
-    //   function: void elements (by tag name) render as a lone open tag;
-    // all other elements are paired, empty or not.
-    static DElementForm
-    form_of(
-        const DXmlString&   _name,
-        bool                /*_is_empty*/
+    /**
+     * @brief Says how an element closes: a void element, by its tag's name, as
+     *        a lone open tag; every other paired, empty or not.
+     *
+     * @param[in] _name  the element's name.
+     * @return voidlike or paired.
+     */
+    static
+    DElementForm form_of(
+        const DXmlString& _name,
+        bool              /*_is_empty*/
     )
     {
         return html::is_void_element_name(_name.c_str())
@@ -139,10 +163,16 @@ struct DHtmlPrintPolicy
     }
 };
 
-// html_policy
-//   function: the HTML policy as a runtime value, for runtime format
-// selection (e.g. `render(node, choose ? html_policy() : xml_policy())`).
-D_NODISCARD inline DBoxedPrintPolicy html_policy()
+/**
+ * @brief Gives the HTML policy as a value for run time, as in `render(node,
+ *        choose ? html_policy() : xml_policy())`.
+ *
+ * @return the boxed policy.
+ */
+D_NODISCARD
+inline
+DBoxedPrintPolicy
+html_policy()
 {
     return DBoxedPrintPolicy(DHtmlPrintPolicy{});
 }
@@ -157,4 +187,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_TEXT_HTML_HTML_PRINTER_HPP
+#endif  // DJINTERP_TEXT_HTML_PRINTER_HPP

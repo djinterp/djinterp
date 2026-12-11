@@ -12,7 +12,7 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
 *                                                            revised: 2026.11.17
 *******************************************************************************/
-#include "html_tests.hpp"  // D_TESTS_TEXT_CHECK, the groups
+#include "./html_tests.hpp"  // corresponding header
 // std
 #include <string>  // std::string
 // djinterp
@@ -26,16 +26,19 @@
 d_tests_html_printer_build
   Builds the same small document in _doc: a div with a quoted title, an
 empty br, a p of text, an empty span and an empty param.
+
 */
 template<typename Document>
-static void
+static
+void
 d_tests_html_printer_build(
     Document& _doc
 )
 {
     djinterp::DCursor root = _doc.root("div");
 
-    root.attr("title", "a\"b");
+    root.attr("title",
+              "a\"b");
     (void)root.open_child("br");
     (void)root.open_child("p").text("x < y & z");
     (void)root.open_child("span");
@@ -53,6 +56,7 @@ d_tests_html_printer
   - a document printed through the policy: <br> and <param> with no end tag
     and no slash, <span></span> paired, text and values escaped
   - html_policy(), boxed, prints the same text
+
 */
 void
 d_tests_html_printer(void)
@@ -71,22 +75,33 @@ d_tests_html_printer(void)
                        "a&lt;b&gt;&amp;&quot;c&quot;");
 
     D_TESTS_TEXT_CHECK(
-        (DHtmlPrintPolicy::form_of("br", true) == DElementForm::voidlike) &&
-        (DHtmlPrintPolicy::form_of("br", false) == DElementForm::voidlike) &&
-        (DHtmlPrintPolicy::form_of("param", true) == DElementForm::voidlike));
+        ( (DHtmlPrintPolicy::form_of(
+                                 "br",
+                                 true) == DElementForm::voidlike) &&
+          (DHtmlPrintPolicy::form_of(
+                                 "br",
+                                 false) == DElementForm::voidlike) &&
+          (DHtmlPrintPolicy::form_of(
+                                 "param",
+                                 true) == DElementForm::voidlike) ));
     D_TESTS_TEXT_CHECK(
-        (DHtmlPrintPolicy::form_of("div", true) == DElementForm::paired) &&
-        (DHtmlPrintPolicy::form_of("div", false) == DElementForm::paired) &&
-        (DHtmlPrintPolicy::form_of("my-widget", true) ==
-         DElementForm::paired));
+        ( (DHtmlPrintPolicy::form_of(
+                                 "div",
+                                 true) == DElementForm::paired) &&
+          (DHtmlPrintPolicy::form_of(
+                                 "div",
+                                 false) == DElementForm::paired) &&
+          (DHtmlPrintPolicy::form_of(
+                                 "my-widget",
+                                 true) == DElementForm::paired) ));
 
     d_tests_html_printer_build(doc);
     out = doc.to_string();
-    D_TESTS_TEXT_CHECK((out.find("<br>") != std::string::npos) &&
-                       (out.find("</br>") == std::string::npos) &&
-                       (out.find("<br/>") == std::string::npos));
-    D_TESTS_TEXT_CHECK((out.find("<param>") != std::string::npos) &&
-                       (out.find("</param>") == std::string::npos));
+    D_TESTS_TEXT_CHECK( (out.find("<br>") != std::string::npos)  &&
+                        (out.find("</br>") == std::string::npos) &&
+                        (out.find("<br/>") == std::string::npos) );
+    D_TESTS_TEXT_CHECK( (out.find("<param>") != std::string::npos) &&
+                        (out.find("</param>") == std::string::npos) );
     D_TESTS_TEXT_CHECK(out.find("<span></span>") != std::string::npos);
     D_TESTS_TEXT_CHECK(out.find("<p>x &lt; y &amp; z</p>") !=
                        std::string::npos);

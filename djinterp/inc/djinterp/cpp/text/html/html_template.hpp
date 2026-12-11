@@ -1,32 +1,49 @@
 /*******************************************************************************
 * djinterp [cpp][text]                                         html_template.hpp
 *
-*   Templated HTML element / document facades and the bundled default
-* backend. The facades inherit from their XML counterparts so that
-* memory layout is identical - `DHtmlElement<Backend>` adds NO
-* members beyond `DXmlNode<Backend>`, and `DHtmlDocument<Backend>`
-* adds only an `DHtmlVersion` byte and a `std::string` doctype to
-* `DXmlDocument<Backend>`. All HTML-specific behaviour (DOCTYPE
-* emission, void-element shorthand, class/id helpers, head/body
-* shortcuts) lives in methods and free functions; never in storage.
+* Templated HTML element / document facades and the bundled default backend.
+*   The facades inherit from their XML counterparts so that memory layout is
+* identical - `DHtmlElement<Backend>` adds no members beyond
+* `DXmlNode<Backend>`, and `DHtmlDocument<Backend>` adds only an `DHtmlVersion`
+* byte and a `std::string` doctype to `DXmlDocument<Backend>`. All HTML-specific
+* behaviour (DOCTYPE emission, void-element shorthand, class/id helpers,
+* head/body shortcuts) lives in methods and free functions; never in storage.
 *
-*   ZERO OVERHEAD INVARIANT:
-*   sizeof(DHtmlElement<B>) == sizeof(DXmlNode<B>) for every backend B.
-*   The HTML methods are non-virtual and resolve at compile time.
+*   Zero overhead invariant. sizeof(DHtmlElement<B>) == sizeof(DXmlNode<B>) for
+* every backend B. The HTML methods are non-virtual and resolve at compile time.
 *
-*   DEFAULT BACKEND REUSE:
-*   `DHtmlDefaultBackend` reuses XML's `xml::internal::DDefaultNode` and
-*   `xml::internal::DDefaultDocument` types verbatim. The backend exposes
-*   BOTH `backend_tag = DXmlDefaultBackendTag` (so XML traits classify
-*   it as a complete XML backend) AND
-*   `DHtmlBackendTag = DHtmlDefaultBackendTag` (so HTML traits
-*   classify it as a complete HTML backend).
+*   Default backend reuse. `DHtmlDefaultBackend` reuses XML's
+* `xml::internal::DDefaultNode` and `xml::internal::DDefaultDocument` types
+* verbatim. The backend exposes both `backend_tag = DXmlDefaultBackendTag` (so
+* XML traits classify it as a complete XML backend) and `DHtmlBackendTag =
+* DHtmlDefaultBackendTag` (so HTML traits classify it as a complete HTML
+* backend).
+*
+* HOW TO USE
+* ----------
+*   Make a document, build under its body, and write it:
+*
+*     auto doc = html::make_html5_document<html::DHtmlDefaultBackend>("Report");
+*     auto div = html::make_div<html::DHtmlDefaultBackend>("main");
+*
+*     div->adopt(html::make_paragraph<html::DHtmlDefaultBackend>("Hi"));
+*     doc.body_element().adopt(std::move(div));
+*     std::string out = doc.write();
+*
+* OPTIONS
+* -------
+*   The HTML version and doctype, given to the factory or set later
+* (set_doctype).
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
 *
 *
 * path:      /inc/djinterp/cpp/text/html/html_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.08
-*                                                            revised: 2026.11.18
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -34,35 +51,39 @@ TABLE OF CONTENTS
 =================
 1.  HTML DEFAULT BACKEND
     --------------------
-2.  DHtmlElement<Backend>
-    ----------------------
-3.  DHtmlDocument<Backend>
-    -----------------------
-4.  FREE HELPERS / FACTORIES
+2.  ELEMENTS (DHtmlElement<Backend>)
+    --------------------------------
+3.  INTERNAL: HTML EMISSION HELPERS
+    -------------------------------
+4.  DOCUMENTS (DHtmlDocument<Backend>)
+    ----------------------------------
+5.  FREE HELPERS / FACTORIES
     ------------------------
 */
 
-#ifndef DJINTERP_TEXT_HTML_HTML_TEMPLATE_HPP
-#define DJINTERP_TEXT_HTML_HTML_TEMPLATE_HPP 1
+#ifndef DJINTERP_TEXT_HTML_TEMPLATE_HPP
+#define DJINTERP_TEXT_HTML_TEMPLATE_HPP 1
 
 // FLOOR, FOR NOW: below C++20 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
+// djinterp
 #include "../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <ostream>
-#include <sstream>
-#include <string>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <memory>   // std::unique_ptr
+#include <ostream>  // std::ostream
+#include <sstream>  // std::ostringstream
+#include <utility>  // std::move
+#include <vector>   // std::vector
 // djinterp
-#include "../../djinterp.hpp"     // framework root
-#include "../detached.hpp"           // DDetached, the factories' handle
-#include "../xml/xml_template.hpp"   // the XML node / document templates
-#include "./html.hpp"                // DHtmlDefaultBackendTag, the HTML
-                                     // vocabulary and backend traits
+#include "../../djinterp.hpp"       // framework root
+#include "../detached.hpp"          // DDetached, the factories' handle
+#include "../xml/xml_template.hpp"  // the XML node / document templates
+#include "./html.hpp"               // DHtmlDefaultBackendTag, the HTML
+                                    // vocabulary and backend traits
 
 
 NS_DJINTERP
@@ -112,23 +133,28 @@ struct DHtmlDefaultBackend
     // `has_html_element_type_alias` trait.
     using element_type     = node_type;
 
-    // make_document
-    //   function: factory for a fresh empty document. Provided so
-    // the same backend satisfies the XML backend protocol.
+    /**
+     * @brief Makes an empty document, so the backend meets the XML backend
+     *        protocol too.
+     *
+     * @return the document.
+     */
     static
     document_type make_document()
     {
         return document_type();
     }
 
-    // make_html_document
-    //   function: factory for a fresh empty HTML document. Sets up a
-    // root <html> element with empty <head> and <body> children so
-    // callers can immediately start populating either subtree. The
-    // returned object is the raw storage document, NOT the
-    // `DHtmlDocument` facade - use `make_html5_document()` (free
-    // function below) if you want a wrapped, version-stamped
-    // document.
+    /**
+     * @brief Makes an empty HTML document: an <html> root with empty <head> and
+     *        <body> children, ready to fill.
+     *
+     * @note This is the raw storage document, not the DHtmlDocument facade;
+     *       make_html5_document, below, gives a wrapped document with its
+     *       version set.
+     *
+     * @return the document.
+     */
     static
     document_type make_html_document()
     {
@@ -155,13 +181,14 @@ struct DHtmlDefaultBackend
         html_root_node->children.push_back(std::move(body_node));
 
         doc.root = std::move(html_root_node);
+
         return doc;
     }
 };
 
 
 //==============================================================================
-// 2.  DHtmlElement<Backend>
+// 2.  ELEMENTS (DHtmlElement<Backend>)
 //==============================================================================
 
 // DHtmlElement
@@ -189,16 +216,19 @@ public:
 
     /// constructors
 
-    // DHtmlElement (default)
-    //   ctor: constructs a null element wrapping a null backend node.
+    /**
+     * @brief Constructs an empty element, over no node.
+     */
     D_CONSTEXPR
-    DHtmlElement(
-    )
+    DHtmlElement()
     :   base_type()
     {}
 
-    // DHtmlElement (from raw node pointer)
-    //   ctor: wraps the given backend node. Does not take ownership.
+    /**
+     * @brief Constructs an element over a backend node, which it does not own.
+     *
+     * @param[in] _node  the node.
+     */
     explicit
     DHtmlElement(
         node_type* _node
@@ -206,9 +236,12 @@ public:
     :   base_type(_node)
     {}
 
-    // DHtmlElement (from DXmlNode)
-    //   ctor: re-wraps an existing DXmlNode as an DHtmlElement.
-    // Zero-cost since the layout is identical.
+    /**
+     * @brief Constructs an element over a DXmlNode's node, at no cost, as the
+     *        layouts are the same.
+     *
+     * @param[in] _node  the node facade.
+     */
     explicit
     DHtmlElement(
         const base_type& _node
@@ -218,54 +251,70 @@ public:
 
     /// HTML kind queries
 
-    // html_kind
-    //   function: returns the `DHtmlElementKind` discriminator
-    // for this element by looking up its tag name. Returns
-    // `DHtmlElementKind::unknown` for non-elements or for tags
-    // that fall outside the standard HTML5 registry.
+    /**
+     * @brief Gives the element's kind, looked up by its tag's name.
+     *
+     * @return the kind; unknown for a node that is not an element, or a tag
+     *         outside HTML5's registry.
+     */
     DHtmlElementKind html_kind() const
     {
         if (!this->valid())
         {
             return DHtmlElementKind::unknown;
         }
+
         return html_kind_from_name(this->name().c_str());
     }
 
-    // get_html_kind
-    //   function: getter-form alias for html_kind(). Provided so
-    // the type satisfies `has_get_html_kind_method` as well.
+    /**
+     * @brief Gives the element's kind, as html_kind() does, so the type meets
+     *        has_get_html_kind_method too.
+     *
+     * @return the kind.
+     */
     DHtmlElementKind get_html_kind() const
     {
         return this->html_kind();
     }
 
-    // is_void
-    //   function: true if this element has no end tag (e.g. `<br>`,
-    // `<img>`).
+    /**
+     * @brief Tells whether the element has no end tag, as <br> and <img> have
+     *        not.
+     *
+     * @return true if it has none.
+     */
     bool is_void() const
     {
         return is_void_element_kind(this->html_kind());
     }
 
-    // is_block
-    //   function: true if this element is a block-level element.
+    /**
+     * @brief Tells whether the element is block-level.
+     *
+     * @return true if it is.
+     */
     bool is_block() const
     {
         return is_block_element_kind(this->html_kind());
     }
 
-    // is_inline
-    //   function: true if this element is an inline-level element.
+    /**
+     * @brief Tells whether the element is inline-level.
+     *
+     * @return true if it is.
+     */
     bool is_inline() const
     {
         return is_inline_element_kind(this->html_kind());
     }
 
-    // is_raw_text
-    //   function: true if this element holds raw text (script,
-    // style). Such elements must not have their text escaped on
-    // emission.
+    /**
+     * @brief Tells whether the element holds raw text, as script and style do:
+     *        its text must not be escaped on emission.
+     *
+     * @return true if it does.
+     */
     bool is_raw_text() const
     {
         return is_raw_text_element_kind(this->html_kind());
@@ -273,29 +322,40 @@ public:
 
     /// id helpers
 
-    // get_id
-    //   function: returns the `id` attribute value, or the empty
-    // string if absent.
+    /**
+     * @brief Gives the `id` attribute's value.
+     *
+     * @return the value, or the empty string where it is absent.
+     */
     DXmlString get_id() const
     {
         const attribute_type* a = this->find_attribute(attrs::id);
+
         return (a != nullptr) ? a->value : DXmlString();
     }
 
-    // set_id
-    //   function: sets the `id` attribute.
+    /**
+     * @brief Sets the `id` attribute.
+     *
+     * @param[in] _id  the value.
+     */
     void set_id(
         const DXmlString& _id
     )
     {
-        this->set_attribute(attrs::id, _id);
+        this->set_attribute(attrs::id,
+                            _id);
+
+        return;
     }
 
     /// class-list helpers
 
-    // class_list
-    //   function: returns the `class` attribute split into
-    // individual class names.
+    /**
+     * @brief Splits the `class` attribute into its class names.
+     *
+     * @return the names.
+     */
     std::vector<DXmlString> class_list() const
     {
         std::vector<DXmlString>     out;
@@ -311,8 +371,11 @@ public:
         while (i < n)
         {
             // skip whitespace.
-            while ((i < n) && ((v[i] == ' ') || (v[i] == '\t') ||
-                               (v[i] == '\n') || (v[i] == '\r')))
+            while ( (i < n) &&
+                    ( (v[i] == ' ')  ||
+                      (v[i] == '\t') ||
+                      (v[i] == '\n') ||
+                      (v[i] == '\r') ) )
             {
                 ++i;
             }
@@ -320,20 +383,30 @@ public:
             {
                 break;
             }
+
             const std::size_t   start = i;
-            while ((i < n) && (v[i] != ' ') && (v[i] != '\t') &&
-                              (v[i] != '\n') && (v[i] != '\r'))
+            while ( (i < n)        &&
+                    (v[i] != ' ')  &&
+                    (v[i] != '\t') &&
+                    (v[i] != '\n') &&
+                    (v[i] != '\r') )
             {
                 ++i;
             }
-            out.push_back(v.substr(start, i - start));
+
+            out.push_back(v.substr(start,
+                                   i - start));
         }
+
         return out;
     }
 
-    // has_class
-    //   function: true if `_class` appears in this element's
-    // class-list.
+    /**
+     * @brief Tells whether a class is in the element's class list.
+     *
+     * @param[in] _class  the class.
+     * @return true if it is.
+     */
     bool has_class(
         const DXmlString& _class
     ) const
@@ -346,12 +419,15 @@ public:
                 return true;
             }
         }
+
         return false;
     }
 
-    // add_class
-    //   function: appends `_class` to the class-list if not
-    // already present.
+    /**
+     * @brief Appends a class to the class list, if it is not there already.
+     *
+     * @param[in] _class  the class.
+     */
     void add_class(
         const DXmlString& _class
     )
@@ -360,6 +436,7 @@ public:
         {
             return;
         }
+
         const attribute_type*   a = this->find_attribute(attrs::class_);
         DXmlString              joined = (a != nullptr) ? a->value
                                                         : DXmlString();
@@ -367,12 +444,19 @@ public:
         {
             joined += ' ';
         }
+
         joined += _class;
-        this->set_attribute(attrs::class_, joined);
+        this->set_attribute(attrs::class_,
+                            joined);
+
+        return;
     }
 
-    // remove_class
-    //   function: removes `_class` from the class-list.
+    /**
+     * @brief Removes a class from the class list.
+     *
+     * @param[in] _class  the class.
+     */
     void remove_class(
         const DXmlString& _class
     )
@@ -385,32 +469,41 @@ public:
             {
                 continue;
             }
+
             if (!joined.empty())
             {
                 joined += ' ';
             }
+
             joined += cs[i];
         }
-        this->set_attribute(attrs::class_, joined);
+        this->set_attribute(attrs::class_,
+                            joined);
+
+        return;
     }
 
     /// adoption
 
-    // adopt
-    //   function: makes the node a factory made this element's last child,
-    // taking it from its handle, and returns the child's facade. Only a
-    // handle is taken, so a node already in a tree can't be given a second
-    // parent. Refused, with an empty facade returned and the handle keeping
-    // its node, when this element or the handle is empty, or when this
-    // element is the handle's node or lies under it.
+    /**
+     * @brief Makes the node a factory made this element's last child, taking it
+     *        from its handle.
+     *
+     * @note Only a handle is taken, so a node already in a tree cannot be given
+     *       a second parent.
+     *
+     * @param[in,out] _child  the handle, left empty on success.
+     * @return the child's facade; empty, the handle keeping its node, where
+     *         this element or the handle is empty, or this element is the
+     *         handle's node or lies under it.
+     */
     DHtmlElement adopt(
         DDetached<DHtmlElement>&& _child
     )
     {
         return DHtmlElement(
-            ::djinterp::internal::detached_access::adopt(
-                this->backend_handle(),
-                _child));
+            ::djinterp::internal::detached_access::adopt(this->backend_handle(),
+                                                         _child));
     }
 };
 
@@ -420,19 +513,25 @@ public:
 template<typename Backend>
 using DHtmlDetached = DDetached<DHtmlElement<Backend>>;
 
-///////////////////////////////////////////////////////////////////////////////
-///                INTERNAL: HTML EMISSION HELPERS                          ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  INTERNAL: HTML EMISSION HELPERS
+//==============================================================================
 
 }   // namespace html
 NS_INTERNAL
 
-    // html_escape_text_helper
-    //   function: appends an HTML-escaped copy of `_in` to `_out`.
+    /**
+     * @brief Writes text with &, < and > escaped.
+     *
+     * @param[in,out] _out  the stream.
+     * @param[in]     _in   the text.
+     */
     inline
-    void html_escape_text_helper(
-        std::ostream&       _out,
-        const DXmlString&   _in
+    void
+    html_escape_text_helper(
+        std::ostream&     _out,
+        const DXmlString& _in
     )
     {
         const std::size_t   n = _in.size();
@@ -447,16 +546,22 @@ NS_INTERNAL
                 default:   _out << c;        break;
             }
         }
+
+        return;
     }
 
-    // html_escape_attr_helper
-    //   function: like html_escape_text_helper but additionally
-    // escapes the double-quote character (since attribute values
-    // are emitted in double quotes).
+    /**
+     * @brief Writes text with &, <, > and the double quote escaped, for a value
+     *        in double quotes.
+     *
+     * @param[in,out] _out  the stream.
+     * @param[in]     _in   the text.
+     */
     inline
-    void html_escape_attr_helper(
-        std::ostream&       _out,
-        const DXmlString&   _in
+    void
+    html_escape_attr_helper(
+        std::ostream&     _out,
+        const DXmlString& _in
     )
     {
         const std::size_t   n = _in.size();
@@ -472,31 +577,47 @@ NS_INTERNAL
                 default:    _out << c;        break;
             }
         }
+
+        return;
     }
 
-    // html_indent_helper
-    //   function: writes `_indent` once for each level of `_depth`.
+    /**
+     * @brief Writes an indent once for each level of a depth.
+     *
+     * @param[in,out] _out     the stream.
+     * @param[in]     _depth   the depth.
+     * @param[in]     _indent  one level's indent.
+     */
     inline
-    void html_indent_helper(
-        std::ostream&       _out,
-        std::size_t         _depth,
-        const char*         _indent
+    void
+    html_indent_helper(
+        std::ostream& _out,
+        std::size_t   _depth,
+        const char*   _indent
     )
     {
         for (std::size_t i = 0; i < _depth; ++i)
         {
             _out << _indent;
         }
+
+        return;
     }
 
-    // html_emit_text_helper
-    //   function: writes an element's text: as it is inside a raw-text
-    // element (`_raw`: script or style), escaped inside any other.
+    /**
+     * @brief Writes an element's text: as it is inside a raw-text element,
+     *        escaped inside any other.
+     *
+     * @param[in,out] _out   the stream.
+     * @param[in]     _text  the text.
+     * @param[in]     _raw   true inside script or style.
+     */
     inline
-    void html_emit_text_helper(
-        std::ostream&       _out,
-        const DXmlString&   _text,
-        bool                _raw
+    void
+    html_emit_text_helper(
+        std::ostream&     _out,
+        const DXmlString& _text,
+        bool              _raw
     )
     {
         if (_raw)
@@ -505,16 +626,27 @@ NS_INTERNAL
         }
         else
         {
-            html_escape_text_helper(_out, _text);
+            html_escape_text_helper(_out,
+                                    _text);
         }
+
+        return;
     }
 
-    // html_emit_node_helper
-    //   function: recursive emitter for a single node tree under
-    // HTML rules. `_xhtml` controls whether void elements are
-    // self-closed (`<br/>` for XHTML) or open (`<br>` for HTML5/4).
+    /**
+     * @brief Writes a node tree under HTML's rules.
+     *
+     * @param[in,out] _out     the stream.
+     * @param[in]     _node    the node.
+     * @param[in]     _xhtml   true to self-close void elements, `<br/>`, as
+     *                         XHTML does; false to leave them open, `<br>`, as
+     *                         HTML4 and 5 do.
+     * @param[in]     _depth   the node's depth.
+     * @param[in]     _indent  one level's indent.
+     */
     inline
-    void html_emit_node_helper(
+    void
+    html_emit_node_helper(
         std::ostream&                      _out,
         const xml::internal::DDefaultNode& _node,
         bool                               _xhtml,
@@ -523,19 +655,26 @@ NS_INTERNAL
     )
     {
         // indent for the opening tag.
-        html_indent_helper(_out, _depth, _indent);
+        html_indent_helper(_out,
+                           _depth,
+                           _indent);
 
         if (_node.kind == ::djinterp::DXmlNodeKind::text)
         {
-            html_escape_text_helper(_out, _node.text);
+            html_escape_text_helper(_out,
+                                    _node.text);
             _out << '\n';
+
             return;
         }
+
         if (_node.kind == ::djinterp::DXmlNodeKind::comment)
         {
             _out << "<!--" << _node.text << "-->\n";
+
             return;
         }
+
         if (_node.kind != ::djinterp::DXmlNodeKind::element)
         {
             // unsupported / unknown - skip silently.
@@ -548,7 +687,8 @@ NS_INTERNAL
         {
             const ::djinterp::xml::DXmlAttribute& a = _node.attributes[i];
             _out << ' ' << a.name << "=\"";
-            html_escape_attr_helper(_out, a.value);
+            html_escape_attr_helper(_out,
+                                    a.value);
             _out << '"';
         }
 
@@ -565,6 +705,7 @@ NS_INTERNAL
             {
                 _out << ">\n";
             }
+
             return;
         }
 
@@ -573,9 +714,11 @@ NS_INTERNAL
             ::djinterp::html::is_raw_text_element_name(_node.name.c_str());
 
         // empty element shortcut.
-        if (_node.children.empty() && _node.text.empty())
+        if ( (_node.children.empty()) &&
+             (_node.text.empty()) )
         {
             _out << "></" << _node.name << ">\n";
+
             return;
         }
 
@@ -584,8 +727,11 @@ NS_INTERNAL
         // text content (if no element children).
         if (_node.children.empty())
         {
-            html_emit_text_helper(_out, _node.text, raw_text);
+            html_emit_text_helper(_out,
+                                  _node.text,
+                                  raw_text);
             _out << "</" << _node.name << ">\n";
+
             return;
         }
 
@@ -593,20 +739,32 @@ NS_INTERNAL
         _out << '\n';
         if (!_node.text.empty())
         {
-            html_indent_helper(_out, _depth + 1, _indent);
-            html_emit_text_helper(_out, _node.text, raw_text);
+            html_indent_helper(_out,
+                               _depth + 1,
+                               _indent);
+            html_emit_text_helper(_out,
+                                  _node.text,
+                                  raw_text);
             _out << '\n';
         }
+
         for (std::size_t i = 0; i < _node.children.size(); ++i)
         {
             if (_node.children[i] != nullptr)
             {
-                html_emit_node_helper(
-                    _out, *_node.children[i], _xhtml, _depth + 1, _indent);
+                html_emit_node_helper(_out,
+                                      *_node.children[i],
+                                      _xhtml,
+                                      _depth + 1,
+                                      _indent);
             }
         }
-        html_indent_helper(_out, _depth, _indent);
+        html_indent_helper(_out,
+                           _depth,
+                           _indent);
         _out << "</" << _node.name << ">\n";
+
+        return;
     }
 
 NS_END  // internal
@@ -614,7 +772,7 @@ namespace html {
 
 
 //==============================================================================
-// 3.  DHtmlDocument<Backend>
+// 4.  DOCUMENTS (DHtmlDocument<Backend>)
 //==============================================================================
 
 // DHtmlDocument
@@ -648,18 +806,21 @@ public:
 
     /// constructors
 
-    // DHtmlDocument (default)
-    //   ctor: constructs an empty HTML5 document with an empty
-    // root <html> tree.
-    DHtmlDocument(
-    )
+    /**
+     * @brief Constructs an empty HTML5 document, with an empty <html> tree and
+     *        the HTML5 DOCTYPE.
+     */
+    DHtmlDocument()
     :   base_type(),
         m_version(html::DHtmlVersion::html5),
         m_doctype(D_HTML_DEFAULT_DOCTYPE)
     {}
 
-    // DHtmlDocument (from version)
-    //   ctor: constructs an empty document targeting `_v`.
+    /**
+     * @brief Constructs an empty document for a version, with its DOCTYPE.
+     *
+     * @param[in] _v  the version.
+     */
     explicit
     DHtmlDocument(
         html::DHtmlVersion _v
@@ -669,8 +830,12 @@ public:
         m_doctype(html_doctype_string(_v))
     {}
 
-    // DHtmlDocument (from existing storage doc)
-    //   ctor: wraps an already-built backend storage document.
+    /**
+     * @brief Constructs a document over a storage document already built.
+     *
+     * @param[in] _doc  the storage document, taken over.
+     * @param[in] _v    the version.
+     */
     explicit
     DHtmlDocument(
         document_type&&    _doc,
@@ -687,59 +852,74 @@ public:
 
     /// version / doctype accessors
 
-    // DHtmlVersion
-    //   function: returns the document's target HTML / XHTML
-    // version.
-    enum DHtmlVersion
-    html_version() const
+    /**
+     * @brief Gives the HTML or XHTML version the document targets.
+     *
+     * @return the version.
+     */
+    enum DHtmlVersion html_version() const
     {
         return m_version;
     }
 
-    // set_html_version
-    //   function: updates the version and re-derives the default
-    // doctype string accordingly.
-    void
-    set_html_version(
-        enum DHtmlVersion   _v
+    /**
+     * @brief Sets the version, and the DOCTYPE to match it.
+     *
+     * @param[in] _v  the version.
+     */
+    void set_html_version(
+        enum DHtmlVersion _v
     )
     {
         m_version = _v;
         m_doctype = html_doctype_string(_v);
+
+        return;
     }
 
-    // doctype
-    //   function: returns the DOCTYPE declaration that will be
-    // emitted at the top of the document.
+    /**
+     * @brief Gives the DOCTYPE written at the top of the document.
+     *
+     * @return the declaration.
+     */
     const DXmlString& doctype() const
     {
         return m_doctype;
     }
 
-    // get_doctype
-    //   function: getter-form alias for doctype().
+    /**
+     * @brief Gives the DOCTYPE, as doctype() does.
+     *
+     * @return the declaration.
+     */
     const DXmlString& get_doctype() const
     {
         return m_doctype;
     }
 
-    // set_doctype
-    //   function: overrides the DOCTYPE string. Sets the version
-    // to `custom` so the override is preserved on subsequent
-    // emissions.
+    /**
+     * @brief Overrides the DOCTYPE, and sets the version to custom so the
+     *        override holds when the document is written again.
+     *
+     * @param[in] _doctype  the declaration.
+     */
     void set_doctype(
         const DXmlString& _doctype
     )
     {
         m_doctype = _doctype;
         m_version = html::DHtmlVersion::custom;
+
+        return;
     }
 
     /// head / body / title shortcuts
 
-    // head_element
-    //   function: returns a facade for the document's `<head>`
-    // element. Returns a null facade if `<head>` is absent.
+    /**
+     * @brief Gives a facade over the document's <head>.
+     *
+     * @return the facade; empty where there is no <head>.
+     */
     element_facade head_element() const
     {
         node_type* root = const_cast<node_type*>(
@@ -748,20 +928,25 @@ public:
         {
             return element_facade();
         }
+
         for (std::size_t i = 0; i < root->children.size(); ++i)
         {
             node_type* c = root->children[i].get();
-            if ((c != nullptr) && (c->name == tags::head))
+            if ( (c != nullptr) &&
+                 (c->name == tags::head) )
             {
                 return element_facade(c);
             }
         }
+
         return element_facade();
     }
 
-    // body_element
-    //   function: returns a facade for the document's `<body>`
-    // element. Returns a null facade if `<body>` is absent.
+    /**
+     * @brief Gives a facade over the document's <body>.
+     *
+     * @return the facade; empty where there is no <body>.
+     */
     element_facade body_element() const
     {
         node_type* root = const_cast<node_type*>(
@@ -770,20 +955,25 @@ public:
         {
             return element_facade();
         }
+
         for (std::size_t i = 0; i < root->children.size(); ++i)
         {
             node_type* c = root->children[i].get();
-            if ((c != nullptr) && (c->name == tags::body))
+            if ( (c != nullptr) &&
+                 (c->name == tags::body) )
             {
                 return element_facade(c);
             }
         }
+
         return element_facade();
     }
 
-    // title
-    //   function: returns the contents of the `<title>` element
-    // inside `<head>`, or the empty string if absent.
+    /**
+     * @brief Gives the text of the <title> in <head>.
+     *
+     * @return the title, or the empty string where there is none.
+     */
     DXmlString title() const
     {
         element_facade  head = this->head_element();
@@ -791,21 +981,27 @@ public:
         {
             return DXmlString();
         }
+
         node_type*  head_node = head.backend_handle();
         for (std::size_t i = 0; i < head_node->children.size(); ++i)
         {
             node_type*  c = head_node->children[i].get();
-            if ((c != nullptr) && (c->name == tags::title))
+            if ( (c != nullptr) &&
+                 (c->name == tags::title) )
             {
                 return c->text;
             }
         }
+
         return DXmlString();
     }
 
-    // set_title
-    //   function: sets the document's <title>. Creates the <head>
-    // and <title> elements as necessary.
+    /**
+     * @brief Sets the document's <title>, making <head> and <title> where they
+     *        are missing.
+     *
+     * @param[in] _title  the title.
+     */
     void set_title(
         const DXmlString& _title
     )
@@ -822,7 +1018,8 @@ public:
         for (std::size_t i = 0; i < root->children.size(); ++i)
         {
             node_type* c = root->children[i].get();
-            if ((c != nullptr) && (c->name == tags::head))
+            if ( (c != nullptr) &&
+                 (c->name == tags::head) )
             {
                 head_node = c;
                 break;
@@ -835,7 +1032,8 @@ public:
             nh->name   = tags::head;
             nh->parent = root;
             head_node  = nh.get();
-            root->children.insert(root->children.begin(), std::move(nh));
+            root->children.insert(root->children.begin(),
+                                  std::move(nh));
         }
 
         // locate or create <title>.
@@ -843,7 +1041,8 @@ public:
         for (std::size_t i = 0; i < head_node->children.size(); ++i)
         {
             node_type* c = head_node->children[i].get();
-            if ((c != nullptr) && (c->name == tags::title))
+            if ( (c != nullptr) &&
+                 (c->name == tags::title) )
             {
                 title_node = c;
                 break;
@@ -860,15 +1059,20 @@ public:
         }
 
         title_node->text = _title;
+
+        return;
     }
 
     /// HTML emission
 
-    // write
-    //   function: serialises the document to `_out` under HTML
-    // emission rules (DOCTYPE first, void elements as `<br>` or
-    // `<br/>` based on version, raw-text elements without
-    // escaping). Always returns true.
+    /**
+     * @brief Serialises the document under HTML's rules: the DOCTYPE first,
+     *        void elements as `<br>` or `<br/>` as the version says, raw-text
+     *        elements unescaped.
+     *
+     * @param[in,out] _out  the stream.
+     * @return true, always.
+     */
     bool write(
         std::ostream& _out
     ) const
@@ -883,33 +1087,43 @@ public:
         const node_type*    root = this->root_element_node();
         if (root != nullptr)
         {
-            internal::html_emit_node_helper(
-                _out, *root, xhtml, 0, D_HTML_DEFAULT_INDENT);
+            internal::html_emit_node_helper(_out,
+                                            *root,
+                                            xhtml,
+                                            0,
+                                            D_HTML_DEFAULT_INDENT);
         }
+
         return true;
     }
 
-    // write
-    //   function: convenience overload that returns the serialised
-    // document as a string.
+    /**
+     * @brief Serialises the document to a string.
+     *
+     * @return the HTML.
+     */
     DXmlString write() const
     {
         std::ostringstream  oss;
         this->write(oss);
+
         return oss.str();
     }
 
 protected:
-    // root_element_node
-    //   function: returns a raw pointer to the document's root
-    // backend node. For the default backend this is just the
-    // `unique_ptr<DDefaultNode>` payload of the storage doc.
-    // Subclasses / specialisations targeting third-party backends
-    // should override this in a partial specialisation. The
-    // default implementation handles the bundled backend.
+    /**
+     * @brief Gives the document's root backend node: for the bundled backend,
+     *        the payload of the storage document's unique_ptr<DDefaultNode>.
+     *
+     * @note A specialisation for a third-party backend overrides this in a
+     *       partial specialisation.
+     *
+     * @return the node.
+     */
     const node_type* root_element_node() const
     {
         const document_type& d = this->backend_document();
+
         return d.root.get();
     }
 
@@ -925,16 +1139,21 @@ private:
 
 
 //==============================================================================
-// 4.  FREE HELPERS / FACTORIES
+// 5.  FREE HELPERS / FACTORIES
 //==============================================================================
 
-// make_html5_document
-//   function: builds a fresh HTML5 document containing an
-// `<html>` root with `<head>` and `<body>` children. If `_title`
-// is non-empty, also inserts a `<title>` element under `<head>`.
+/**
+ * @brief Makes an HTML5 document, an <html> root with <head> and <body>, and a
+ *        <title> in <head> if a title is given.
+ *
+ * @tparam    Backend  the document's backend.
+ * @param[in] _title   the title; empty for none.
+ * @return the document.
+ */
 template<typename Backend>
 inline
-DHtmlDocument<Backend> make_html5_document(
+DHtmlDocument<Backend>
+make_html5_document(
     const DXmlString& _title = DXmlString()
 )
 {
@@ -945,44 +1164,61 @@ DHtmlDocument<Backend> make_html5_document(
     using doc_t = typename Backend::document_type;
     doc_t skeleton = Backend::make_html_document();
     doc = DHtmlDocument<Backend>(std::move(skeleton),
-                                  DHtmlVersion::html5);
+                                 DHtmlVersion::html5);
 
     if (!_title.empty())
     {
         doc.set_title(_title);
     }
+
     return doc;
 }
 
-// make_xhtml_document
-//   function: builds a fresh XHTML document targeting the given
-// XHTML variant. Skeleton identical to make_html5_document but the
-// emission flags and DOCTYPE differ.
+/**
+ * @brief Makes an XHTML document for a variant, built as make_html5_document
+ *        builds, with the variant's DOCTYPE and emission.
+ *
+ * @tparam    Backend  the document's backend.
+ * @param[in] _v       the XHTML variant.
+ * @param[in] _title   the title; empty for none.
+ * @return the document.
+ */
 template<typename Backend>
 inline
-DHtmlDocument<Backend> make_xhtml_document(
-    DHtmlVersion        _v = DHtmlVersion::xhtml1_strict,
-    const DXmlString&   _title = DXmlString()
+DHtmlDocument<Backend>
+make_xhtml_document(
+    DHtmlVersion      _v = DHtmlVersion::xhtml1_strict,
+    const DXmlString& _title = DXmlString()
 )
 {
     using doc_t = typename Backend::document_type;
     doc_t skeleton = Backend::make_html_document();
-    DHtmlDocument<Backend>     doc(std::move(skeleton), _v);
+    DHtmlDocument<Backend>     doc(std::move(skeleton),
+                                   _v);
     if (!_title.empty())
     {
         doc.set_title(_title);
     }
+
     return doc;
 }
 
-// make_div
-//   function: returns a new freestanding `<div>` element. Like every
-// factory below, it returns the element in a handle (DHtmlDetached), which
-// frees it unless an element adopts it (DHtmlElement::adopt); get() gives
-// its facade, to build under it first.
+/**
+ * @brief Makes a free <div>.
+ *
+ * @note Like every factory below, it gives the element in a handle,
+ *       DHtmlDetached, which frees it unless an element adopts it through
+ *       DHtmlElement::adopt; get() gives its facade, to build under it first.
+ *
+ * @tparam    Backend  the document's backend.
+ * @param[in] _id      its id; empty for none.
+ * @param[in] _class   its class; empty for none.
+ * @return the handle.
+ */
 template<typename Backend>
 inline
-DHtmlDetached<Backend> make_div(
+DHtmlDetached<Backend>
+make_div(
     const DXmlString& _id = DXmlString(),
     const DXmlString& _class = DXmlString()
 )
@@ -998,18 +1234,27 @@ DHtmlDetached<Backend> make_div(
     {
         e.set_id(_id);
     }
+
     if (!_class.empty())
     {
         e.add_class(_class);
     }
+
     return made;
 }
 
-// make_span
-//   function: returns a new freestanding `<span>` element.
+/**
+ * @brief Makes a free <span>.
+ *
+ * @tparam    Backend  the document's backend.
+ * @param[in] _text    its text.
+ * @param[in] _class   its class; empty for none.
+ * @return the handle.
+ */
 template<typename Backend>
 inline
-DHtmlDetached<Backend> make_span(
+DHtmlDetached<Backend>
+make_span(
     const DXmlString& _text = DXmlString(),
     const DXmlString& _class = DXmlString()
 )
@@ -1026,15 +1271,22 @@ DHtmlDetached<Backend> make_span(
     {
         e.add_class(_class);
     }
+
     return made;
 }
 
-// make_anchor
-//   function: returns a new freestanding `<a>` element with the
-// given `href` and inner text.
+/**
+ * @brief Makes a free <a>.
+ *
+ * @tparam    Backend  the document's backend.
+ * @param[in] _href    its href.
+ * @param[in] _text    its text.
+ * @return the handle.
+ */
 template<typename Backend>
 inline
-DHtmlDetached<Backend> make_anchor(
+DHtmlDetached<Backend>
+make_anchor(
     const DXmlString& _href,
     const DXmlString& _text
 )
@@ -1047,15 +1299,24 @@ DHtmlDetached<Backend> make_anchor(
     n->text   = _text;
 
     DHtmlElement<Backend>  e = made.get();
-    e.set_attribute(attrs::href, _href);
+    e.set_attribute(attrs::href,
+                    _href);
+
     return made;
 }
 
-// make_image
-//   function: returns a new freestanding `<img>` (void) element.
+/**
+ * @brief Makes a free <img>, a void element.
+ *
+ * @tparam    Backend  the document's backend.
+ * @param[in] _src     its src.
+ * @param[in] _alt     its alt text; empty for none.
+ * @return the handle.
+ */
 template<typename Backend>
 inline
-DHtmlDetached<Backend> make_image(
+DHtmlDetached<Backend>
+make_image(
     const DXmlString& _src,
     const DXmlString& _alt = DXmlString()
 )
@@ -1067,20 +1328,28 @@ DHtmlDetached<Backend> make_image(
     n->name   = tags::img;
 
     DHtmlElement<Backend>  e = made.get();
-    e.set_attribute(attrs::src, _src);
+    e.set_attribute(attrs::src,
+                    _src);
     if (!_alt.empty())
     {
-        e.set_attribute(attrs::alt, _alt);
+        e.set_attribute(attrs::alt,
+                        _alt);
     }
+
     return made;
 }
 
-// make_paragraph
-//   function: returns a new freestanding `<p>` element with the
-// given inner text.
+/**
+ * @brief Makes a free <p>.
+ *
+ * @tparam    Backend  the document's backend.
+ * @param[in] _text    its text.
+ * @return the handle.
+ */
 template<typename Backend>
 inline
-DHtmlDetached<Backend> make_paragraph(
+DHtmlDetached<Backend>
+make_paragraph(
     const DXmlString& _text = DXmlString()
 )
 {
@@ -1090,17 +1359,24 @@ DHtmlDetached<Backend> make_paragraph(
     n->kind   = ::djinterp::DXmlNodeKind::element;
     n->name   = tags::p;
     n->text   = _text;
+
     return made;
 }
 
-// make_heading
-//   function: returns a new freestanding heading element. `_level`
-// must be in [1,6]; values outside that range default to h1.
+/**
+ * @brief Makes a free heading, <h1> to <h6>.
+ *
+ * @tparam    Backend  the document's backend.
+ * @param[in] _level   the level, 1 to 6; any other gives <h1>.
+ * @param[in] _text    its text.
+ * @return the handle.
+ */
 template<typename Backend>
 inline
-DHtmlDetached<Backend> make_heading(
-    int                 _level,
-    const DXmlString&   _text = DXmlString()
+DHtmlDetached<Backend>
+make_heading(
+    int               _level,
+    const DXmlString& _text = DXmlString()
 )
 {
     const char* tag = (_level == 2) ? tags::h2
@@ -1116,16 +1392,22 @@ DHtmlDetached<Backend> make_heading(
     n->kind   = ::djinterp::DXmlNodeKind::element;
     n->name   = tag;
     n->text   = _text;
+
     return made;
 }
 
-// make_element_by_kind
-//   function: returns a new freestanding element of the given
-// kind with no children, attributes, or text. Useful for generic
-// builders that walk an element-kind enum.
+/**
+ * @brief Makes a free element of a kind, with no children, attributes or text,
+ *        for builders that walk the kinds.
+ *
+ * @tparam    Backend  the document's backend.
+ * @param[in] _kind    the kind.
+ * @return the handle.
+ */
 template<typename Backend>
 inline
-DHtmlDetached<Backend> make_element_by_kind(
+DHtmlDetached<Backend>
+make_element_by_kind(
     DHtmlElementKind _kind
 )
 {
@@ -1134,6 +1416,7 @@ DHtmlDetached<Backend> make_element_by_kind(
     node_t*                n    = made.backend_handle();
     n->kind   = ::djinterp::DXmlNodeKind::element;
     n->name   = name_from_html_kind(_kind);
+
     return made;
 }
 
@@ -1142,4 +1425,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_TEXT_HTML_HTML_TEMPLATE_HPP
+#endif  // DJINTERP_TEXT_HTML_TEMPLATE_HPP

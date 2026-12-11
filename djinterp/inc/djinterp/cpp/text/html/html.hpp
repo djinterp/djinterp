@@ -1,42 +1,54 @@
 /*******************************************************************************
 * djinterp [cpp][text]                                                  html.hpp
 *
-*   Foundational HTML module for the djinterp framework. Layered on top
-* of the XML module: HTML elements ARE XML nodes plus HTML semantics.
-* The HTML facades inherit from the XML facades so that storage and
-* memory layout are unchanged; HTML-specific behaviour (DOCTYPE
-* emission, void-element shorthand, class/id helpers, semantic-tag
-* classification) is added via methods and free functions only -
-* never via additional state.
+* Foundational HTML module for the djinterp framework.
+*   Layered on top of the XML module: HTML elements are XML nodes plus HTML
+* semantics. The HTML facades inherit from the XML facades so that storage and
+* memory layout are unchanged; HTML-specific behaviour (DOCTYPE emission,
+* void-element shorthand, class/id helpers, semantic-tag classification) is
+* added via methods and free functions only - never via additional state.
 *
-*   CONSOLIDATION:
-*   The HTML detection traits (formerly `html_template_traits.hpp`) and
-* the C++20 concept wrappers (formerly `html_template_concepts.hpp`) now
-* live in this header directly, mirroring the XML module. `html.hpp` is a
-* standalone foundation - it does NOT pull in the templated element /
-* document types; `html_template.hpp` is a separate module that includes
-* this header. A single `#include "html.hpp"` brings in the shared types,
-* the trait system, and the concepts together.
+*   Consolidation. The HTML detection traits (formerly
+* `html_template_traits.hpp`) and the C++20 concept wrappers (formerly
+* `html_template_concepts.hpp`) now live in this header directly, mirroring the
+* XML module. `html.hpp` is a standalone foundation - it does not pull in the
+* templated element / document types; `html_template.hpp` is a separate module
+* that includes this header. A single `#include "html.hpp"` brings in the shared
+* types, the trait system, and the concepts together.
 *
-*   ZERO OVERHEAD:
-*   - `DHtmlElement<Backend>` adds NO members beyond `DXmlNode`.
-*   - All tag / attribute / category lookups are `D_CONSTEXPR` and
-*     compile down to switch tables or simple comparisons.
-*   - Tag-name strings live in `html::tags` as string-literal pointers
-*     (no allocation, no dynamic init).
-*   - The element-kind enum is `re_std::uint8_t`-backed.
+*   Zero overhead:
+*     - `DHtmlElement<Backend>` adds no members beyond `DXmlNode`.
+*     - All tag / attribute / category lookups are `D_CONSTEXPR` and
+*       compile down to switch tables or simple comparisons.
+*     - Tag-name strings live in `html::tags` as string-literal pointers
+*       (no allocation, no dynamic init).
+*     - The element-kind enum is `re_std::uint8_t`-backed.
 *
-*   LIBRARY AGNOSTICISM:
-*   This header pulls in nothing beyond the XML module and the standard
-* library. Backends for libxml++, gumbo-parser, lexbor, htmlcxx, or any
-* other HTML library are detected structurally via the trait headers
-* and live in their own adapter files.
+*   Library agnosticism. This header pulls in nothing beyond the XML module and
+* the standard library. Backends for libxml++, gumbo-parser, lexbor, htmlcxx, or
+* any other HTML library are detected structurally via the trait headers and
+* live in their own adapter files.
+*
+* HOW TO USE
+* ----------
+*   Include html_template.hpp to build documents; this header alone gives the
+* vocabulary: element kinds and their classifiers, tag and attribute names
+* (html::tags::div, ...), the HTML versions, the backend traits and, from C++20,
+* the concepts.
+*
+* OPTIONS
+* -------
+*   The HTML version (DHtmlVersion) a document carries, set at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
 *
 *
 * path:      /inc/djinterp/cpp/text/html/html.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.08
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -77,22 +89,28 @@ TABLE OF CONTENTS
 17. VARIABLE TEMPLATES
     ------------------
 18. CONCEPTS (C++20)
-   ----------------
+    ----------------
+    1.  HTML element concepts
+    2.  HTML document concepts
+    3.  Capability concepts (class / id / doctype / dom shortcuts)
+    4.  Composite concepts
+    5.  HTML backend concepts
 */
 
-#ifndef DJINTERP_TEXT_HTML_HTML_HPP
-#define DJINTERP_TEXT_HTML_HTML_HPP 1
+#ifndef DJINTERP_TEXT_HTML_HPP
+#define DJINTERP_TEXT_HTML_HPP 1
 
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
+// djinterp
 #include "../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <string>
-#include <type_traits>
+#include <string>       // std::string
+#include <type_traits>  // std::false_type, std::true_type
+#include <utility>      // std::declval
 // djinterp
 #include "../../../env/cpp/env_cpp_features.h"  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 // re_std
@@ -100,11 +118,10 @@ TABLE OF CONTENTS
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 // std
-#  include <concepts>
 #endif
 // djinterp
-#include "../../djinterp.hpp"
-#include "../xml/xml.hpp"
+#include "../../djinterp.hpp"  // framework root
+#include "../xml/xml.hpp"      // is_xml_node, is_xml_element
 
 
 //==============================================================================
@@ -151,11 +168,15 @@ enum class DHtmlVersion : re_std::uint8_t
     unspecified
 };
 
-// html_doctype_string
-//   function: returns the DOCTYPE declaration for a given HTML
-// version. Returns an empty string for `unspecified` and `custom`.
+/**
+ * @brief Gives the DOCTYPE declaration for an HTML version.
+ *
+ * @param[in] _v  the version.
+ * @return the declaration; empty for unspecified and custom.
+ */
 D_CONSTEXPR_INLINE
-const char* html_doctype_string(
+const char*
+html_doctype_string(
     DHtmlVersion _v
 )
 {
@@ -190,11 +211,17 @@ const char* html_doctype_string(
          :    "";
 }
 
-// is_xhtml_version
-//   function: true for any XHTML variant. XHTML demands stricter
-// emission (lowercase tags, quoted attributes, self-closed voids).
+/**
+ * @brief Tells whether a version is an XHTML variant, which demands stricter
+ *        emission: lowercase tags, quoted attributes, void elements
+ *        self-closed.
+ *
+ * @param[in] _v  the version.
+ * @return true if it is.
+ */
 D_CONSTEXPR_INLINE
-bool is_xhtml_version(
+bool
+is_xhtml_version(
     DHtmlVersion _v
 )
 {
@@ -325,13 +352,16 @@ enum DHtmlElementCategory : unsigned
     hec_palpable       = 1u << 15
 };
 
-// html_category_for_kind
-//   function: returns the category bitmask for a given element
-// kind. Constexpr; compiles to a sequence of comparisons that
-// the optimiser folds into a small jump table. Returns
-// `hec_none` for `unknown`.
+/**
+ * @brief Gives an element kind's category mask: a run of comparisons the
+ *        optimiser folds into a small jump table.
+ *
+ * @param[in] _k  the kind.
+ * @return the mask; hec_none for unknown.
+ */
 D_CONSTEXPR_INLINE
-unsigned html_category_for_kind(
+unsigned
+html_category_for_kind(
     DHtmlElementKind _k
 )
 {
@@ -347,7 +377,7 @@ unsigned html_category_for_kind(
          : (_k == DHtmlElementKind::hr)      ? (hec_void | hec_block | hec_flow)
          : (_k == DHtmlElementKind::img)     ? (hec_void | hec_phrasing | hec_flow
                                                 | hec_embedded | hec_palpable)
-         : (_k == DHtmlElementKind::input)  ? (hec_void | hec_phrasing | hec_flow
+         : (_k == DHtmlElementKind::input)   ? (hec_void | hec_phrasing | hec_flow
                                                 | hec_form_assoc | hec_interactive
                                                 | hec_palpable)
          : (_k == DHtmlElementKind::link_)   ? (hec_void | hec_metadata | hec_flow)
@@ -362,30 +392,30 @@ unsigned html_category_for_kind(
          : (_k == DHtmlElementKind::style)     ? (hec_metadata | hec_raw_text)
          : (_k == DHtmlElementKind::script)    ? (hec_metadata | hec_raw_text
                                                   | hec_phrasing | hec_flow)
-         : (_k == DHtmlElementKind::noscript) ? (hec_metadata | hec_phrasing
+         : (_k == DHtmlElementKind::noscript)  ? (hec_metadata | hec_phrasing
                                                   | hec_flow)
-         : (_k == DHtmlElementKind::head)     ? (hec_metadata)
+         : (_k == DHtmlElementKind::head)      ? (hec_metadata)
 
          // sectioning
-         : (_k == DHtmlElementKind::html_root)  ? (hec_block)
-         : (_k == DHtmlElementKind::body)       ? (hec_block | hec_sectioning
-                                                   | hec_flow)
+         : (_k == DHtmlElementKind::html_root) ? (hec_block)
+         : (_k == DHtmlElementKind::body)      ? (hec_block | hec_sectioning
+                                                  | hec_flow)
          : (_k == DHtmlElementKind::header)    ? (hec_block | hec_flow
-                                                   | hec_palpable)
+                                                  | hec_palpable)
          : (_k == DHtmlElementKind::nav)       ? (hec_block | hec_sectioning
-                                                   | hec_flow | hec_palpable)
+                                                  | hec_flow | hec_palpable)
          : (_k == DHtmlElementKind::main_)     ? (hec_block | hec_flow
-                                                   | hec_palpable)
+                                                  | hec_palpable)
          : (_k == DHtmlElementKind::section)   ? (hec_block | hec_sectioning
-                                                   | hec_flow | hec_palpable)
+                                                  | hec_flow | hec_palpable)
          : (_k == DHtmlElementKind::article)   ? (hec_block | hec_sectioning
-                                                   | hec_flow | hec_palpable)
+                                                  | hec_flow | hec_palpable)
          : (_k == DHtmlElementKind::aside)     ? (hec_block | hec_sectioning
-                                                   | hec_flow | hec_palpable)
+                                                  | hec_flow | hec_palpable)
          : (_k == DHtmlElementKind::footer)    ? (hec_block | hec_flow
-                                                   | hec_palpable)
+                                                  | hec_palpable)
          : (_k == DHtmlElementKind::address)   ? (hec_block | hec_flow
-                                                   | hec_palpable)
+                                                  | hec_palpable)
 
          // headings (uniform)
          : ( (_k == DHtmlElementKind::h1) ||
@@ -400,11 +430,11 @@ unsigned html_category_for_kind(
 
          // paragraph / list block
          : (_k == DHtmlElementKind::p)          ? (hec_block | hec_flow
-                                                    | hec_palpable)
+                                                   | hec_palpable)
          : (_k == DHtmlElementKind::pre)        ? (hec_block | hec_flow
-                                                    | hec_palpable)
+                                                   | hec_palpable)
          : (_k == DHtmlElementKind::blockquote) ? (hec_block | hec_sectioning
-                                                    | hec_flow | hec_palpable)
+                                                   | hec_flow | hec_palpable)
          : ( (_k == DHtmlElementKind::ol) ||
              (_k == DHtmlElementKind::ul) ||
              (_k == DHtmlElementKind::dl) )
@@ -414,34 +444,34 @@ unsigned html_category_for_kind(
              (_k == DHtmlElementKind::dt) ||
              (_k == DHtmlElementKind::dd) )
                                                  ? (hec_block)
-         : (_k == DHtmlElementKind::figure)      ? (hec_block | hec_sectioning
-                                                    | hec_flow | hec_palpable)
-         : (_k == DHtmlElementKind::figcaption)  ? (hec_block)
-         : (_k == DHtmlElementKind::div_)        ? (hec_block | hec_flow
-                                                    | hec_palpable)
+         : (_k == DHtmlElementKind::figure)     ? (hec_block | hec_sectioning
+                                                   | hec_flow | hec_palpable)
+         : (_k == DHtmlElementKind::figcaption) ? (hec_block)
+         : (_k == DHtmlElementKind::div_)       ? (hec_block | hec_flow
+                                                   | hec_palpable)
 
          // forms
          : (_k == DHtmlElementKind::form)     ? (hec_block | hec_form
-                                                  | hec_flow | hec_palpable)
+                                                 | hec_flow | hec_palpable)
          : (_k == DHtmlElementKind::fieldset) ? (hec_block | hec_form_assoc
-                                                  | hec_flow | hec_palpable)
-         : (_k == DHtmlElementKind::legend)    ? (hec_block)
-         : (_k == DHtmlElementKind::label)     ? (hec_inline_ | hec_phrasing
-                                                  | hec_form_assoc | hec_flow
-                                                  | hec_interactive
-                                                  | hec_palpable)
+                                                 | hec_flow | hec_palpable)
+         : (_k == DHtmlElementKind::legend)   ? (hec_block)
+         : (_k == DHtmlElementKind::label)    ? (hec_inline_ | hec_phrasing
+                                                 | hec_form_assoc | hec_flow
+                                                 | hec_interactive
+                                                 | hec_palpable)
          : (_k == DHtmlElementKind::button)   ? (hec_inline_ | hec_phrasing
-                                                  | hec_form_assoc | hec_flow
-                                                  | hec_interactive
-                                                  | hec_palpable)
+                                                 | hec_form_assoc | hec_flow
+                                                 | hec_interactive
+                                                 | hec_palpable)
          : (_k == DHtmlElementKind::select_)  ? (hec_inline_ | hec_phrasing
-                                                  | hec_form_assoc | hec_flow
-                                                  | hec_interactive
-                                                  | hec_palpable)
+                                                 | hec_form_assoc | hec_flow
+                                                 | hec_interactive
+                                                 | hec_palpable)
          : (_k == DHtmlElementKind::textarea) ? (hec_inline_ | hec_escapable_raw
-                                                  | hec_form_assoc | hec_phrasing
-                                                  | hec_flow | hec_interactive
-                                                  | hec_palpable)
+                                                 | hec_form_assoc | hec_phrasing
+                                                 | hec_flow | hec_interactive
+                                                 | hec_palpable)
          : ( (_k == DHtmlElementKind::output)    ||
              (_k == DHtmlElementKind::progress)  ||
              (_k == DHtmlElementKind::meter) )
@@ -451,11 +481,11 @@ unsigned html_category_for_kind(
          : ( (_k == DHtmlElementKind::option) ||
              (_k == DHtmlElementKind::optgroup) )
                                                 ? (hec_inline_)
-         : (_k == DHtmlElementKind::datalist)   ? (hec_inline_ | hec_phrasing
-                                                   | hec_flow)
+         : (_k == DHtmlElementKind::datalist) ? (hec_inline_ | hec_phrasing
+                                                 | hec_flow)
 
          // tables
-         : (_k == DHtmlElementKind::table)    ? (hec_block | hec_table | hec_flow
+         : (_k == DHtmlElementKind::table)     ? (hec_block | hec_table | hec_flow
                                                   | hec_palpable)
          : (_k == DHtmlElementKind::caption)   ? (hec_block | hec_table)
          : (_k == DHtmlElementKind::colgroup)  ? (hec_table)
@@ -470,7 +500,7 @@ unsigned html_category_for_kind(
                                                  | hec_sectioning)
 
          // interactive
-         : (_k == DHtmlElementKind::details) ? (hec_block | hec_flow
+         : (_k == DHtmlElementKind::details)  ? (hec_block | hec_flow
                                                  | hec_interactive
                                                  | hec_palpable)
          : (_k == DHtmlElementKind::summary)  ? (hec_block)
@@ -479,13 +509,13 @@ unsigned html_category_for_kind(
 
          // embedded
          : (_k == DHtmlElementKind::iframe)  ? (hec_inline_ | hec_phrasing
-                                                 | hec_flow | hec_embedded
-                                                 | hec_interactive
-                                                 | hec_palpable)
+                                                | hec_flow | hec_embedded
+                                                | hec_interactive
+                                                | hec_palpable)
          : (_k == DHtmlElementKind::object_) ? (hec_inline_ | hec_phrasing
-                                                 | hec_flow | hec_embedded
-                                                 | hec_form_assoc
-                                                 | hec_palpable)
+                                                | hec_flow | hec_embedded
+                                                | hec_form_assoc
+                                                | hec_palpable)
          : ( (_k == DHtmlElementKind::video) ||
              (_k == DHtmlElementKind::audio)  )
                                               ? (hec_inline_ | hec_phrasing
@@ -493,12 +523,12 @@ unsigned html_category_for_kind(
                                                  | hec_interactive
                                                  | hec_palpable)
          : (_k == DHtmlElementKind::canvas)  ? (hec_inline_ | hec_phrasing
-                                                 | hec_flow | hec_embedded
-                                                 | hec_palpable)
+                                                | hec_flow | hec_embedded
+                                                | hec_palpable)
          : (_k == DHtmlElementKind::picture) ? (hec_inline_ | hec_phrasing
-                                                 | hec_flow | hec_embedded)
+                                                | hec_flow | hec_embedded)
          : (_k == DHtmlElementKind::map_)    ? (hec_inline_ | hec_phrasing
-                                                 | hec_flow | hec_palpable)
+                                                | hec_flow | hec_palpable)
          : ( (_k == DHtmlElementKind::math) ||
              (_k == DHtmlElementKind::svg) )
                                               ? (hec_inline_ | hec_phrasing
@@ -507,9 +537,9 @@ unsigned html_category_for_kind(
 
          // scripting / template
          : (_k == DHtmlElementKind::template_) ? (hec_metadata | hec_phrasing
-                                                   | hec_flow)
+                                                  | hec_flow)
          : (_k == DHtmlElementKind::slot)      ? (hec_inline_ | hec_phrasing
-                                                   | hec_flow)
+                                                  | hec_flow)
 
          // edits
          : ( (_k == DHtmlElementKind::ins) ||
@@ -519,112 +549,137 @@ unsigned html_category_for_kind(
 
          // anchor
          : (_k == DHtmlElementKind::a)       ? (hec_inline_ | hec_phrasing
-                                                 | hec_flow | hec_interactive
-                                                 | hec_palpable)
+                                                | hec_flow | hec_interactive
+                                                | hec_palpable)
 
          // remaining inline phrasing elements (em, strong, small, s,
          // cite, q, dfn, abbr, ruby, rt, rp, data, time, code, var,
          // samp, kbd, sub, sup, i, b, u, mark, bdi, bdo, span)
          : (_k == DHtmlElementKind::em)      ? (hec_inline_ | hec_phrasing
-                                                 | hec_flow | hec_palpable)
+                                                | hec_flow | hec_palpable)
          : (_k == DHtmlElementKind::strong)  ? (hec_inline_ | hec_phrasing
-                                                 | hec_flow | hec_palpable)
+                                                | hec_flow | hec_palpable)
          : (_k == DHtmlElementKind::small)   ? (hec_inline_ | hec_phrasing
-                                                 | hec_flow | hec_palpable)
+                                                | hec_flow | hec_palpable)
          : (_k == DHtmlElementKind::s)       ? (hec_inline_ | hec_phrasing
-                                                 | hec_flow | hec_palpable)
+                                                | hec_flow | hec_palpable)
          : (_k == DHtmlElementKind::cite)    ? (hec_inline_ | hec_phrasing
-                                                 | hec_flow | hec_palpable)
+                                                | hec_flow | hec_palpable)
          : (_k == DHtmlElementKind::q)       ? (hec_inline_ | hec_phrasing
-                                                 | hec_flow | hec_palpable)
+                                                | hec_flow | hec_palpable)
          : (_k == DHtmlElementKind::dfn)     ? (hec_inline_ | hec_phrasing
-                                                 | hec_flow | hec_palpable)
+                                                | hec_flow | hec_palpable)
          : (_k == DHtmlElementKind::abbr)    ? (hec_inline_ | hec_phrasing
-                                                 | hec_flow | hec_palpable)
+                                                | hec_flow | hec_palpable)
          : (_k == DHtmlElementKind::ruby)    ? (hec_inline_ | hec_phrasing
-                                                 | hec_flow | hec_palpable)
+                                                | hec_flow | hec_palpable)
          : ( (_k == DHtmlElementKind::rt) ||
              (_k == DHtmlElementKind::rp) )
                                               ? (hec_inline_)
-         : (_k == DHtmlElementKind::data_)    ? (hec_inline_ | hec_phrasing
-                                                 | hec_flow | hec_palpable)
+         : (_k == DHtmlElementKind::data_)   ? (hec_inline_ | hec_phrasing
+                                                | hec_flow | hec_palpable)
          : (_k == DHtmlElementKind::time_)   ? (hec_inline_ | hec_phrasing
-                                                 | hec_flow | hec_palpable)
+                                                | hec_flow | hec_palpable)
          : (_k == DHtmlElementKind::code)    ? (hec_inline_ | hec_phrasing
-                                                 | hec_flow | hec_palpable)
+                                                | hec_flow | hec_palpable)
          : (_k == DHtmlElementKind::var_)    ? (hec_inline_ | hec_phrasing
-                                                 | hec_flow | hec_palpable)
+                                                | hec_flow | hec_palpable)
          : (_k == DHtmlElementKind::samp)    ? (hec_inline_ | hec_phrasing
-                                                 | hec_flow | hec_palpable)
+                                                | hec_flow | hec_palpable)
          : (_k == DHtmlElementKind::kbd)     ? (hec_inline_ | hec_phrasing
-                                                 | hec_flow | hec_palpable)
+                                                | hec_flow | hec_palpable)
          : (_k == DHtmlElementKind::sub)     ? (hec_inline_ | hec_phrasing
-                                                 | hec_flow | hec_palpable)
+                                                | hec_flow | hec_palpable)
          : (_k == DHtmlElementKind::sup)     ? (hec_inline_ | hec_phrasing
-                                                 | hec_flow | hec_palpable)
+                                                | hec_flow | hec_palpable)
          : (_k == DHtmlElementKind::i)       ? (hec_inline_ | hec_phrasing
-                                                 | hec_flow | hec_palpable)
+                                                | hec_flow | hec_palpable)
          : (_k == DHtmlElementKind::b)       ? (hec_inline_ | hec_phrasing
-                                                 | hec_flow | hec_palpable)
+                                                | hec_flow | hec_palpable)
          : (_k == DHtmlElementKind::u)       ? (hec_inline_ | hec_phrasing
-                                                 | hec_flow | hec_palpable)
+                                                | hec_flow | hec_palpable)
          : (_k == DHtmlElementKind::mark)    ? (hec_inline_ | hec_phrasing
-                                                 | hec_flow | hec_palpable)
+                                                | hec_flow | hec_palpable)
          : (_k == DHtmlElementKind::bdi)     ? (hec_inline_ | hec_phrasing
-                                                 | hec_flow | hec_palpable)
+                                                | hec_flow | hec_palpable)
          : (_k == DHtmlElementKind::bdo)     ? (hec_inline_ | hec_phrasing
-                                                 | hec_flow | hec_palpable)
+                                                | hec_flow | hec_palpable)
          : (_k == DHtmlElementKind::span_)   ? (hec_inline_ | hec_phrasing
-                                                 | hec_flow | hec_palpable)
+                                                | hec_flow | hec_palpable)
 
          :    hec_none;
 }
 
-// is_void_element_kind
-//   function: true if `_k` is a void element (no end tag).
+/**
+ * @brief Tells whether a kind is a void element, one with no end tag.
+ *
+ * @param[in] _k  the kind.
+ * @return true if it is.
+ */
 D_CONSTEXPR_INLINE
-bool is_void_element_kind(
+bool
+is_void_element_kind(
     DHtmlElementKind _k
 )
 {
     return ((html_category_for_kind(_k) & hec_void) != 0u);
 }
 
-// is_block_element_kind
-//   function: true if `_k` is a block-level element.
+/**
+ * @brief Tells whether a kind is a block-level element.
+ *
+ * @param[in] _k  the kind.
+ * @return true if it is.
+ */
 D_CONSTEXPR_INLINE
-bool is_block_element_kind(
+bool
+is_block_element_kind(
     DHtmlElementKind _k
 )
 {
     return ((html_category_for_kind(_k) & hec_block) != 0u);
 }
 
-// is_inline_element_kind
-//   function: true if `_k` is an inline-level element.
+/**
+ * @brief Tells whether a kind is an inline-level element.
+ *
+ * @param[in] _k  the kind.
+ * @return true if it is.
+ */
 D_CONSTEXPR_INLINE
-bool is_inline_element_kind(
+bool
+is_inline_element_kind(
     DHtmlElementKind _k
 )
 {
     return ((html_category_for_kind(_k) & hec_inline_) != 0u);
 }
 
-// is_raw_text_element_kind
-//   function: true if `_k` has raw-text content (script, style).
-// Such elements must NOT have their text escaped on emission.
+/**
+ * @brief Tells whether a kind holds raw text, as script and style do: its text
+ *        must not be escaped on emission.
+ *
+ * @param[in] _k  the kind.
+ * @return true if it does.
+ */
 D_CONSTEXPR_INLINE
-bool is_raw_text_element_kind(
+bool
+is_raw_text_element_kind(
     DHtmlElementKind _k
 )
 {
     return ((html_category_for_kind(_k) & hec_raw_text) != 0u);
 }
 
-// is_form_element_kind
-//   function: true if `_k` is `<form>` or a form-associated control.
+/**
+ * @brief Tells whether a kind is <form> or a control associated with a form.
+ *
+ * @param[in] _k  the kind.
+ * @return true if it is.
+ */
 D_CONSTEXPR_INLINE
-bool is_form_element_kind(
+bool
+is_form_element_kind(
     DHtmlElementKind _k
 )
 {
@@ -632,10 +687,15 @@ bool is_form_element_kind(
               (hec_form | hec_form_assoc)) != 0u );
 }
 
-// is_metadata_element_kind
-//   function: true if `_k` belongs in `<head>`.
+/**
+ * @brief Tells whether a kind belongs in <head>.
+ *
+ * @param[in] _k  the kind.
+ * @return true if it does.
+ */
 D_CONSTEXPR_INLINE
-bool is_metadata_element_kind(
+bool
+is_metadata_element_kind(
     DHtmlElementKind _k
 )
 {
@@ -652,7 +712,8 @@ bool is_metadata_element_kind(
 // HTML5 element name. Use these instead of literal strings when
 // calling `add_child`, `find_child`, etc. Zero-overhead: each is a
 // single pointer to a string literal in `.rodata`.
-namespace tags {
+namespace tags
+{
 
     D_STATIC_CONSTEXPR const char* html_root  = "html";
     D_STATIC_CONSTEXPR const char* head       = "head";
@@ -783,7 +844,8 @@ namespace tags {
 // attrs
 //   namespace: `D_STATIC_CONSTEXPR const char*` constants for the
 // most common HTML attribute names.
-namespace attrs {
+namespace attrs
+{
 
     D_STATIC_CONSTEXPR const char* id              = "id";
     D_STATIC_CONSTEXPR const char* class_          = "class";
@@ -850,154 +912,284 @@ namespace attrs {
 // 7.  KIND <-> NAME MAPPING
 //==============================================================================
 
-// internal_streq
-//   function: constexpr null-terminated string equality.
-//   D_CONSTEXPR inline, not D_CONSTEXPR_INLINE: a constexpr function is
-// inline already, and D_INLINE's force-inline (outside testing) makes
-// GCC refuse this recursive call whenever it runs at run time.
-D_CONSTEXPR inline
-bool internal_streq(
+/**
+ * @brief Compares two NUL-terminated strings, in a constant expression.
+ *
+ * @note It is D_CONSTEXPR inline rather than D_CONSTEXPR_INLINE: a constexpr
+ *       function is inline already, and D_INLINE's forced inlining, outside
+ *       testing, makes GCC refuse this recursive call whenever it runs at run
+ *       time.
+ *
+ * @param[in] _a  the first string.
+ * @param[in] _b  the second.
+ * @return true if they are equal.
+ */
+D_CONSTEXPR
+inline
+bool
+internal_streq(
     const char* _a,
     const char* _b
 )
 {
     return ( (*_a == *_b) &&
              ( (*_a == '\0') ||
-               (internal_streq(_a + 1, _b + 1)) ) );
+               (internal_streq(_a + 1,
+                               _b + 1)) ) );
 }
 
-// html_kind_from_name
-//   function: maps an element tag name (case-sensitive,
-// lowercase) to its `DHtmlElementKind`. Returns
-// `DHtmlElementKind::unknown` for unrecognised tags.
+/**
+ * @brief Maps a tag's name, lowercase and case-sensitive, to its element kind.
+ *
+ * @param[in] _name  the name.
+ * @return the kind; unknown for a tag not recognised.
+ */
 D_CONSTEXPR_INLINE
-DHtmlElementKind html_kind_from_name(
+DHtmlElementKind
+html_kind_from_name(
     const char* _name
 )
 {
     // constant data: exempt from the 100-line limit
     return (!_name)                                  ? DHtmlElementKind::unknown
-         : (internal_streq(_name, tags::html_root))  ? DHtmlElementKind::html_root
-         : (internal_streq(_name, tags::head))       ? DHtmlElementKind::head
-         : (internal_streq(_name, tags::title))      ? DHtmlElementKind::title
-         : (internal_streq(_name, tags::base))       ? DHtmlElementKind::base
-         : (internal_streq(_name, tags::link_))      ? DHtmlElementKind::link_
-         : (internal_streq(_name, tags::meta))       ? DHtmlElementKind::meta
-         : (internal_streq(_name, tags::style))      ? DHtmlElementKind::style
-         : (internal_streq(_name, tags::script))     ? DHtmlElementKind::script
-         : (internal_streq(_name, tags::noscript))   ? DHtmlElementKind::noscript
-         : (internal_streq(_name, tags::body))       ? DHtmlElementKind::body
-         : (internal_streq(_name, tags::header))     ? DHtmlElementKind::header
-         : (internal_streq(_name, tags::nav))        ? DHtmlElementKind::nav
-         : (internal_streq(_name, tags::main_))      ? DHtmlElementKind::main_
-         : (internal_streq(_name, tags::section))    ? DHtmlElementKind::section
-         : (internal_streq(_name, tags::article))    ? DHtmlElementKind::article
-         : (internal_streq(_name, tags::aside))      ? DHtmlElementKind::aside
-         : (internal_streq(_name, tags::footer))     ? DHtmlElementKind::footer
-         : (internal_streq(_name, tags::address))    ? DHtmlElementKind::address
-         : (internal_streq(_name, tags::h1))         ? DHtmlElementKind::h1
-         : (internal_streq(_name, tags::h2))         ? DHtmlElementKind::h2
-         : (internal_streq(_name, tags::h3))         ? DHtmlElementKind::h3
-         : (internal_streq(_name, tags::h4))         ? DHtmlElementKind::h4
-         : (internal_streq(_name, tags::h5))         ? DHtmlElementKind::h5
-         : (internal_streq(_name, tags::h6))         ? DHtmlElementKind::h6
-         : (internal_streq(_name, tags::hgroup))     ? DHtmlElementKind::hgroup
-         : (internal_streq(_name, tags::p))          ? DHtmlElementKind::p
-         : (internal_streq(_name, tags::hr))         ? DHtmlElementKind::hr
-         : (internal_streq(_name, tags::pre))        ? DHtmlElementKind::pre
-         : (internal_streq(_name, tags::blockquote)) ? DHtmlElementKind::blockquote
-         : (internal_streq(_name, tags::ol))         ? DHtmlElementKind::ol
-         : (internal_streq(_name, tags::ul))         ? DHtmlElementKind::ul
-         : (internal_streq(_name, tags::li))         ? DHtmlElementKind::li
-         : (internal_streq(_name, tags::dl))         ? DHtmlElementKind::dl
-         : (internal_streq(_name, tags::dt))         ? DHtmlElementKind::dt
-         : (internal_streq(_name, tags::dd))         ? DHtmlElementKind::dd
-         : (internal_streq(_name, tags::figure))     ? DHtmlElementKind::figure
-         : (internal_streq(_name, tags::figcaption)) ? DHtmlElementKind::figcaption
-         : (internal_streq(_name, tags::div_))       ? DHtmlElementKind::div_
-         : (internal_streq(_name, tags::a))          ? DHtmlElementKind::a
-         : (internal_streq(_name, tags::em))         ? DHtmlElementKind::em
-         : (internal_streq(_name, tags::strong))     ? DHtmlElementKind::strong
-         : (internal_streq(_name, tags::small))      ? DHtmlElementKind::small
-         : (internal_streq(_name, tags::s))          ? DHtmlElementKind::s
-         : (internal_streq(_name, tags::cite))       ? DHtmlElementKind::cite
-         : (internal_streq(_name, tags::q))          ? DHtmlElementKind::q
-         : (internal_streq(_name, tags::dfn))        ? DHtmlElementKind::dfn
-         : (internal_streq(_name, tags::abbr))       ? DHtmlElementKind::abbr
-         : (internal_streq(_name, tags::ruby))       ? DHtmlElementKind::ruby
-         : (internal_streq(_name, tags::rt))         ? DHtmlElementKind::rt
-         : (internal_streq(_name, tags::rp))         ? DHtmlElementKind::rp
-         : (internal_streq(_name, tags::data_))      ? DHtmlElementKind::data_
-         : (internal_streq(_name, tags::time_))      ? DHtmlElementKind::time_
-         : (internal_streq(_name, tags::code))       ? DHtmlElementKind::code
-         : (internal_streq(_name, tags::var_))       ? DHtmlElementKind::var_
-         : (internal_streq(_name, tags::samp))       ? DHtmlElementKind::samp
-         : (internal_streq(_name, tags::kbd))        ? DHtmlElementKind::kbd
-         : (internal_streq(_name, tags::sub))        ? DHtmlElementKind::sub
-         : (internal_streq(_name, tags::sup))        ? DHtmlElementKind::sup
-         : (internal_streq(_name, tags::i))          ? DHtmlElementKind::i
-         : (internal_streq(_name, tags::b))          ? DHtmlElementKind::b
-         : (internal_streq(_name, tags::u))          ? DHtmlElementKind::u
-         : (internal_streq(_name, tags::mark))       ? DHtmlElementKind::mark
-         : (internal_streq(_name, tags::bdi))        ? DHtmlElementKind::bdi
-         : (internal_streq(_name, tags::bdo))        ? DHtmlElementKind::bdo
-         : (internal_streq(_name, tags::span_))      ? DHtmlElementKind::span_
-         : (internal_streq(_name, tags::br))         ? DHtmlElementKind::br
-         : (internal_streq(_name, tags::wbr))        ? DHtmlElementKind::wbr
-         : (internal_streq(_name, tags::ins))        ? DHtmlElementKind::ins
-         : (internal_streq(_name, tags::del_))       ? DHtmlElementKind::del_
-         : (internal_streq(_name, tags::img))        ? DHtmlElementKind::img
-         : (internal_streq(_name, tags::iframe))     ? DHtmlElementKind::iframe
-         : (internal_streq(_name, tags::embed))      ? DHtmlElementKind::embed
-         : (internal_streq(_name, tags::object_))    ? DHtmlElementKind::object_
-         : (internal_streq(_name, tags::param))      ? DHtmlElementKind::param
-         : (internal_streq(_name, tags::video))      ? DHtmlElementKind::video
-         : (internal_streq(_name, tags::audio))      ? DHtmlElementKind::audio
-         : (internal_streq(_name, tags::source))     ? DHtmlElementKind::source
-         : (internal_streq(_name, tags::track))      ? DHtmlElementKind::track
-         : (internal_streq(_name, tags::canvas))     ? DHtmlElementKind::canvas
-         : (internal_streq(_name, tags::picture))    ? DHtmlElementKind::picture
-         : (internal_streq(_name, tags::map_))       ? DHtmlElementKind::map_
-         : (internal_streq(_name, tags::area))       ? DHtmlElementKind::area
-         : (internal_streq(_name, tags::math))       ? DHtmlElementKind::math
-         : (internal_streq(_name, tags::svg))        ? DHtmlElementKind::svg
-         : (internal_streq(_name, tags::table))      ? DHtmlElementKind::table
-         : (internal_streq(_name, tags::caption))    ? DHtmlElementKind::caption
-         : (internal_streq(_name, tags::colgroup))   ? DHtmlElementKind::colgroup
-         : (internal_streq(_name, tags::col))        ? DHtmlElementKind::col
-         : (internal_streq(_name, tags::tbody))      ? DHtmlElementKind::tbody
-         : (internal_streq(_name, tags::thead))      ? DHtmlElementKind::thead
-         : (internal_streq(_name, tags::tfoot))      ? DHtmlElementKind::tfoot
-         : (internal_streq(_name, tags::tr))         ? DHtmlElementKind::tr
-         : (internal_streq(_name, tags::td))         ? DHtmlElementKind::td
-         : (internal_streq(_name, tags::th))         ? DHtmlElementKind::th
-         : (internal_streq(_name, tags::form))       ? DHtmlElementKind::form
-         : (internal_streq(_name, tags::label))      ? DHtmlElementKind::label
-         : (internal_streq(_name, tags::input))      ? DHtmlElementKind::input
-         : (internal_streq(_name, tags::button))     ? DHtmlElementKind::button
-         : (internal_streq(_name, tags::select_))    ? DHtmlElementKind::select_
-         : (internal_streq(_name, tags::datalist))   ? DHtmlElementKind::datalist
-         : (internal_streq(_name, tags::optgroup))   ? DHtmlElementKind::optgroup
-         : (internal_streq(_name, tags::option))     ? DHtmlElementKind::option
-         : (internal_streq(_name, tags::textarea))   ? DHtmlElementKind::textarea
-         : (internal_streq(_name, tags::output))     ? DHtmlElementKind::output
-         : (internal_streq(_name, tags::progress))   ? DHtmlElementKind::progress
-         : (internal_streq(_name, tags::meter))      ? DHtmlElementKind::meter
-         : (internal_streq(_name, tags::fieldset))   ? DHtmlElementKind::fieldset
-         : (internal_streq(_name, tags::legend))     ? DHtmlElementKind::legend
-         : (internal_streq(_name, tags::details))    ? DHtmlElementKind::details
-         : (internal_streq(_name, tags::summary))    ? DHtmlElementKind::summary
-         : (internal_streq(_name, tags::dialog))     ? DHtmlElementKind::dialog
-         : (internal_streq(_name, tags::template_))  ? DHtmlElementKind::template_
-         : (internal_streq(_name, tags::slot))       ? DHtmlElementKind::slot
+         : (internal_streq(_name,
+                           tags::html_root))  ? DHtmlElementKind::html_root
+         : (internal_streq(_name,
+                           tags::head))       ? DHtmlElementKind::head
+         : (internal_streq(_name,
+                           tags::title))      ? DHtmlElementKind::title
+         : (internal_streq(_name,
+                           tags::base))       ? DHtmlElementKind::base
+         : (internal_streq(_name,
+                           tags::link_))      ? DHtmlElementKind::link_
+         : (internal_streq(_name,
+                           tags::meta))       ? DHtmlElementKind::meta
+         : (internal_streq(_name,
+                           tags::style))      ? DHtmlElementKind::style
+         : (internal_streq(_name,
+                           tags::script))     ? DHtmlElementKind::script
+         : (internal_streq(_name,
+                           tags::noscript))   ? DHtmlElementKind::noscript
+         : (internal_streq(_name,
+                           tags::body))       ? DHtmlElementKind::body
+         : (internal_streq(_name,
+                           tags::header))     ? DHtmlElementKind::header
+         : (internal_streq(_name,
+                           tags::nav))        ? DHtmlElementKind::nav
+         : (internal_streq(_name,
+                           tags::main_))      ? DHtmlElementKind::main_
+         : (internal_streq(_name,
+                           tags::section))    ? DHtmlElementKind::section
+         : (internal_streq(_name,
+                           tags::article))    ? DHtmlElementKind::article
+         : (internal_streq(_name,
+                           tags::aside))      ? DHtmlElementKind::aside
+         : (internal_streq(_name,
+                           tags::footer))     ? DHtmlElementKind::footer
+         : (internal_streq(_name,
+                           tags::address))    ? DHtmlElementKind::address
+         : (internal_streq(_name,
+                           tags::h1))         ? DHtmlElementKind::h1
+         : (internal_streq(_name,
+                           tags::h2))         ? DHtmlElementKind::h2
+         : (internal_streq(_name,
+                           tags::h3))         ? DHtmlElementKind::h3
+         : (internal_streq(_name,
+                           tags::h4))         ? DHtmlElementKind::h4
+         : (internal_streq(_name,
+                           tags::h5))         ? DHtmlElementKind::h5
+         : (internal_streq(_name,
+                           tags::h6))         ? DHtmlElementKind::h6
+         : (internal_streq(_name,
+                           tags::hgroup))     ? DHtmlElementKind::hgroup
+         : (internal_streq(_name,
+                           tags::p))          ? DHtmlElementKind::p
+         : (internal_streq(_name,
+                           tags::hr))         ? DHtmlElementKind::hr
+         : (internal_streq(_name,
+                           tags::pre))        ? DHtmlElementKind::pre
+         : (internal_streq(_name,
+                           tags::blockquote)) ? DHtmlElementKind::blockquote
+         : (internal_streq(_name,
+                           tags::ol))         ? DHtmlElementKind::ol
+         : (internal_streq(_name,
+                           tags::ul))         ? DHtmlElementKind::ul
+         : (internal_streq(_name,
+                           tags::li))         ? DHtmlElementKind::li
+         : (internal_streq(_name,
+                           tags::dl))         ? DHtmlElementKind::dl
+         : (internal_streq(_name,
+                           tags::dt))         ? DHtmlElementKind::dt
+         : (internal_streq(_name,
+                           tags::dd))         ? DHtmlElementKind::dd
+         : (internal_streq(_name,
+                           tags::figure))     ? DHtmlElementKind::figure
+         : (internal_streq(_name,
+                           tags::figcaption)) ? DHtmlElementKind::figcaption
+         : (internal_streq(_name,
+                           tags::div_))       ? DHtmlElementKind::div_
+         : (internal_streq(_name,
+                           tags::a))          ? DHtmlElementKind::a
+         : (internal_streq(_name,
+                           tags::em))         ? DHtmlElementKind::em
+         : (internal_streq(_name,
+                           tags::strong))     ? DHtmlElementKind::strong
+         : (internal_streq(_name,
+                           tags::small))      ? DHtmlElementKind::small
+         : (internal_streq(_name,
+                           tags::s))          ? DHtmlElementKind::s
+         : (internal_streq(_name,
+                           tags::cite))       ? DHtmlElementKind::cite
+         : (internal_streq(_name,
+                           tags::q))          ? DHtmlElementKind::q
+         : (internal_streq(_name,
+                           tags::dfn))        ? DHtmlElementKind::dfn
+         : (internal_streq(_name,
+                           tags::abbr))       ? DHtmlElementKind::abbr
+         : (internal_streq(_name,
+                           tags::ruby))       ? DHtmlElementKind::ruby
+         : (internal_streq(_name,
+                           tags::rt))         ? DHtmlElementKind::rt
+         : (internal_streq(_name,
+                           tags::rp))         ? DHtmlElementKind::rp
+         : (internal_streq(_name,
+                           tags::data_))      ? DHtmlElementKind::data_
+         : (internal_streq(_name,
+                           tags::time_))      ? DHtmlElementKind::time_
+         : (internal_streq(_name,
+                           tags::code))       ? DHtmlElementKind::code
+         : (internal_streq(_name,
+                           tags::var_))       ? DHtmlElementKind::var_
+         : (internal_streq(_name,
+                           tags::samp))       ? DHtmlElementKind::samp
+         : (internal_streq(_name,
+                           tags::kbd))        ? DHtmlElementKind::kbd
+         : (internal_streq(_name,
+                           tags::sub))        ? DHtmlElementKind::sub
+         : (internal_streq(_name,
+                           tags::sup))        ? DHtmlElementKind::sup
+         : (internal_streq(_name,
+                           tags::i))          ? DHtmlElementKind::i
+         : (internal_streq(_name,
+                           tags::b))          ? DHtmlElementKind::b
+         : (internal_streq(_name,
+                           tags::u))          ? DHtmlElementKind::u
+         : (internal_streq(_name,
+                           tags::mark))       ? DHtmlElementKind::mark
+         : (internal_streq(_name,
+                           tags::bdi))        ? DHtmlElementKind::bdi
+         : (internal_streq(_name,
+                           tags::bdo))        ? DHtmlElementKind::bdo
+         : (internal_streq(_name,
+                           tags::span_))      ? DHtmlElementKind::span_
+         : (internal_streq(_name,
+                           tags::br))         ? DHtmlElementKind::br
+         : (internal_streq(_name,
+                           tags::wbr))        ? DHtmlElementKind::wbr
+         : (internal_streq(_name,
+                           tags::ins))        ? DHtmlElementKind::ins
+         : (internal_streq(_name,
+                           tags::del_))       ? DHtmlElementKind::del_
+         : (internal_streq(_name,
+                           tags::img))        ? DHtmlElementKind::img
+         : (internal_streq(_name,
+                           tags::iframe))     ? DHtmlElementKind::iframe
+         : (internal_streq(_name,
+                           tags::embed))      ? DHtmlElementKind::embed
+         : (internal_streq(_name,
+                           tags::object_))    ? DHtmlElementKind::object_
+         : (internal_streq(_name,
+                           tags::param))      ? DHtmlElementKind::param
+         : (internal_streq(_name,
+                           tags::video))      ? DHtmlElementKind::video
+         : (internal_streq(_name,
+                           tags::audio))      ? DHtmlElementKind::audio
+         : (internal_streq(_name,
+                           tags::source))     ? DHtmlElementKind::source
+         : (internal_streq(_name,
+                           tags::track))      ? DHtmlElementKind::track
+         : (internal_streq(_name,
+                           tags::canvas))     ? DHtmlElementKind::canvas
+         : (internal_streq(_name,
+                           tags::picture))    ? DHtmlElementKind::picture
+         : (internal_streq(_name,
+                           tags::map_))       ? DHtmlElementKind::map_
+         : (internal_streq(_name,
+                           tags::area))       ? DHtmlElementKind::area
+         : (internal_streq(_name,
+                           tags::math))       ? DHtmlElementKind::math
+         : (internal_streq(_name,
+                           tags::svg))        ? DHtmlElementKind::svg
+         : (internal_streq(_name,
+                           tags::table))      ? DHtmlElementKind::table
+         : (internal_streq(_name,
+                           tags::caption))    ? DHtmlElementKind::caption
+         : (internal_streq(_name,
+                           tags::colgroup))   ? DHtmlElementKind::colgroup
+         : (internal_streq(_name,
+                           tags::col))        ? DHtmlElementKind::col
+         : (internal_streq(_name,
+                           tags::tbody))      ? DHtmlElementKind::tbody
+         : (internal_streq(_name,
+                           tags::thead))      ? DHtmlElementKind::thead
+         : (internal_streq(_name,
+                           tags::tfoot))      ? DHtmlElementKind::tfoot
+         : (internal_streq(_name,
+                           tags::tr))         ? DHtmlElementKind::tr
+         : (internal_streq(_name,
+                           tags::td))         ? DHtmlElementKind::td
+         : (internal_streq(_name,
+                           tags::th))         ? DHtmlElementKind::th
+         : (internal_streq(_name,
+                           tags::form))       ? DHtmlElementKind::form
+         : (internal_streq(_name,
+                           tags::label))      ? DHtmlElementKind::label
+         : (internal_streq(_name,
+                           tags::input))      ? DHtmlElementKind::input
+         : (internal_streq(_name,
+                           tags::button))     ? DHtmlElementKind::button
+         : (internal_streq(_name,
+                           tags::select_))    ? DHtmlElementKind::select_
+         : (internal_streq(_name,
+                           tags::datalist))   ? DHtmlElementKind::datalist
+         : (internal_streq(_name,
+                           tags::optgroup))   ? DHtmlElementKind::optgroup
+         : (internal_streq(_name,
+                           tags::option))     ? DHtmlElementKind::option
+         : (internal_streq(_name,
+                           tags::textarea))   ? DHtmlElementKind::textarea
+         : (internal_streq(_name,
+                           tags::output))     ? DHtmlElementKind::output
+         : (internal_streq(_name,
+                           tags::progress))   ? DHtmlElementKind::progress
+         : (internal_streq(_name,
+                           tags::meter))      ? DHtmlElementKind::meter
+         : (internal_streq(_name,
+                           tags::fieldset))   ? DHtmlElementKind::fieldset
+         : (internal_streq(_name,
+                           tags::legend))     ? DHtmlElementKind::legend
+         : (internal_streq(_name,
+                           tags::details))    ? DHtmlElementKind::details
+         : (internal_streq(_name,
+                           tags::summary))    ? DHtmlElementKind::summary
+         : (internal_streq(_name,
+                           tags::dialog))     ? DHtmlElementKind::dialog
+         : (internal_streq(_name,
+                           tags::template_))  ? DHtmlElementKind::template_
+         : (internal_streq(_name,
+                           tags::slot))       ? DHtmlElementKind::slot
          :    DHtmlElementKind::unknown;
 }
 
-// name_from_html_kind
-//   function: maps an `DHtmlElementKind` to its tag-name string.
-// Returns the empty string for `unknown`.
+/**
+ * @brief Maps an element kind to its tag's name.
+ *
+ * @param[in] _k  the kind.
+ * @return the name; empty for unknown.
+ */
 D_CONSTEXPR_INLINE
-const char* name_from_html_kind(
+const char*
+name_from_html_kind(
     DHtmlElementKind _k
 )
 {
@@ -1118,37 +1310,61 @@ const char* name_from_html_kind(
          :    "";
 }
 
-// is_void_element_name
-//   function: classifies an element by tag name.
+/**
+ * @brief Tells whether a tag's name is a void element's.
+ *
+ * @param[in] _name  the name.
+ * @return true if it is.
+ */
 D_CONSTEXPR_INLINE
-bool is_void_element_name(
+bool
+is_void_element_name(
     const char* _name
 )
 {
     return is_void_element_kind(html_kind_from_name(_name));
 }
 
-// is_block_element_name
+/**
+ * @brief Tells whether a tag's name is a block-level element's.
+ *
+ * @param[in] _name  the name.
+ * @return true if it is.
+ */
 D_CONSTEXPR_INLINE
-bool is_block_element_name(
+bool
+is_block_element_name(
     const char* _name
 )
 {
     return is_block_element_kind(html_kind_from_name(_name));
 }
 
-// is_inline_element_name
+/**
+ * @brief Tells whether a tag's name is an inline-level element's.
+ *
+ * @param[in] _name  the name.
+ * @return true if it is.
+ */
 D_CONSTEXPR_INLINE
-bool is_inline_element_name(
+bool
+is_inline_element_name(
     const char* _name
 )
 {
     return is_inline_element_kind(html_kind_from_name(_name));
 }
 
-// is_raw_text_element_name
+/**
+ * @brief Tells whether a tag's name is a raw-text element's, such as script or
+ *        style.
+ *
+ * @param[in] _name  the name.
+ * @return true if it is.
+ */
 D_CONSTEXPR_INLINE
-bool is_raw_text_element_name(
+bool
+is_raw_text_element_name(
     const char* _name
 )
 {
@@ -1285,9 +1501,8 @@ struct has_get_html_kind_method<Type, void_t<
 template<typename Type>
 struct has_html_kind_access
 {
-    D_STATIC_CONSTEXPR bool value =
-        ( has_html_kind_method<Type>::value ||
-          has_get_html_kind_method<Type>::value );
+    D_STATIC_CONSTEXPR bool value = ( (has_html_kind_method<Type>::value) ||
+                                      (has_get_html_kind_method<Type>::value) );
 };
 
 
@@ -1387,10 +1602,9 @@ struct has_set_id_method<Type, void_t<
 template<typename Type>
 struct has_class_support
 {
-    D_STATIC_CONSTEXPR bool value =
-        ( has_has_class_method<Type>::value    &&
-          has_add_class_method<Type>::value    &&
-          has_remove_class_method<Type>::value );
+    D_STATIC_CONSTEXPR bool value = ( (has_has_class_method<Type>::value) &&
+                                      (has_add_class_method<Type>::value) &&
+                                      (has_remove_class_method<Type>::value) );
 };
 
 
@@ -1430,9 +1644,8 @@ struct has_get_doctype_method<Type, void_t<
 template<typename Type>
 struct has_doctype_access
 {
-    D_STATIC_CONSTEXPR bool value =
-        ( has_doctype_method<Type>::value ||
-          has_get_doctype_method<Type>::value );
+    D_STATIC_CONSTEXPR bool value = ( (has_doctype_method<Type>::value) ||
+                                      (has_get_doctype_method<Type>::value) );
 };
 
 // has_set_doctype_method
@@ -1529,9 +1742,8 @@ struct has_set_title_method<Type, void_t<
 template<typename Type>
 struct has_html_dom_shortcuts
 {
-    D_STATIC_CONSTEXPR bool value =
-        ( has_head_element_method<Type>::value &&
-          has_body_element_method<Type>::value );
+    D_STATIC_CONSTEXPR bool value = ( (has_head_element_method<Type>::value) &&
+                                      (has_body_element_method<Type>::value) );
 };
 
 
@@ -1550,9 +1762,8 @@ struct has_html_dom_shortcuts
 template<typename Type>
 struct is_html_element
 {
-    D_STATIC_CONSTEXPR bool value =
-        ( xml::is_xml_element<Type>::value &&
-          has_html_kind_access<Type>::value );
+    D_STATIC_CONSTEXPR bool value = ( (xml::is_xml_element<Type>::value) &&
+                                      (has_html_kind_access<Type>::value) );
 };
 
 // is_html_element_loose
@@ -1615,9 +1826,9 @@ template<typename Type>
 struct is_html_document
 {
     D_STATIC_CONSTEXPR bool value =
-        ( xml::is_xml_document<Type>::value &&
-          ( has_doctype_access<Type>::value      ||
-            has_html_version_method<Type>::value ) );
+        ( (xml::is_xml_document<Type>::value) &&
+          ( (has_doctype_access<Type>::value) ||
+            (has_html_version_method<Type>::value) ) );
 };
 
 // is_html_document_loose
@@ -1722,8 +1933,8 @@ template<typename Type>
 struct is_html_backend_complete
 {
     D_STATIC_CONSTEXPR bool value =
-        ( has_html_element_type_alias<Type>::value  &&
-          has_html_document_type_alias<Type>::value );
+        ( (has_html_element_type_alias<Type>::value) &&
+          (has_html_document_type_alias<Type>::value) );
 };
 
 
@@ -1782,18 +1993,16 @@ struct is_html_backend_complete
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-// ---------------------------------------------------------------------
-//  html element concepts
-// ---------------------------------------------------------------------
-
+// 18.1   HTML element concepts
+//------------------------------------------------------------------------------
 // html_element_type
 //   concept: satisfied by any type that satisfies the XML element
 // protocol AND exposes an html_kind discriminator (either
 // `html_kind()` or `get_html_kind()`).
 template<typename Type>
 concept html_element_type =
-       ( ::djinterp::xml::xml_element_type<Type> )
-    && ( has_html_kind_access<Type>::value );
+    ( (::djinterp::xml::xml_element_type<Type>) &&
+      (has_html_kind_access<Type>::value) );
 
 // html_element_loose_type
 //   concept: looser variant; any type satisfying the XML element
@@ -1803,19 +2012,16 @@ template<typename Type>
 concept html_element_loose_type =
        ( ::djinterp::xml::xml_element_type<Type> );
 
-// ---------------------------------------------------------------------
-//  html document concepts
-// ---------------------------------------------------------------------
-
+// 18.2   HTML document concepts
+//------------------------------------------------------------------------------
 // html_document_type
 //   concept: satisfied by any type that satisfies the XML document
 // protocol AND exposes either a doctype accessor or an HTML
 // version accessor.
 template<typename Type>
-concept html_document_type =
-       ( ::djinterp::xml::xml_document_type<Type> )
-    && (    ( has_doctype_access<Type>::value )
-         || ( has_html_version_method<Type>::value ) );
+concept html_document_type = ( ( ::djinterp::xml::xml_document_type<Type> ) &&
+                               ( ( has_doctype_access<Type>::value ) ||
+                                 ( has_html_version_method<Type>::value ) ) );
 
 // html_document_loose_type
 //   concept: looser variant; any type satisfying the XML document
@@ -1824,85 +2030,71 @@ template<typename Type>
 concept html_document_loose_type =
        ( ::djinterp::xml::xml_document_type<Type> );
 
-// ---------------------------------------------------------------------
-//  capability concepts (class / id / doctype / dom shortcuts)
-// ---------------------------------------------------------------------
-
+// 18.3   Capability concepts (class / id / doctype / dom shortcuts)
+//------------------------------------------------------------------------------
 // classed_html_element
 //   concept: HTML element that exposes the full class-list
 // interface (has_class + add_class + remove_class).
 template<typename Type>
-concept classed_html_element =
-       ( html_element_type<Type> )
-    && ( has_class_support<Type>::value );
+concept classed_html_element = ( ( html_element_type<Type> ) &&
+                                 ( has_class_support<Type>::value ) );
 
 // identifiable_html_element
 //   concept: HTML element that exposes both id read and id write
 // accessors.
 template<typename Type>
-concept identifiable_html_element =
-       ( html_element_type<Type> )
-    && ( has_id_method<Type>::value )
-    && ( has_set_id_method<Type>::value );
+concept identifiable_html_element = ( ( html_element_type<Type> )    &&
+                                      ( has_id_method<Type>::value ) &&
+                                      ( has_set_id_method<Type>::value ) );
 
 // doctype_aware_document
 //   concept: HTML document with a doctype accessor.
 template<typename Type>
-concept doctype_aware_document =
-       ( html_document_type<Type> )
-    && ( has_doctype_access<Type>::value );
+concept doctype_aware_document = ( ( html_document_type<Type> ) &&
+                                   ( has_doctype_access<Type>::value ) );
 
 // versioned_html_document
 //   concept: HTML document with an DHtmlVersion accessor.
 template<typename Type>
-concept versioned_html_document =
-       ( html_document_type<Type> )
-    && ( has_html_version_method<Type>::value );
+concept versioned_html_document = ( ( html_document_type<Type> ) &&
+                                    ( has_html_version_method<Type>::value ) );
 
 // dom_shortcut_document
 //   concept: HTML document with both head_element and body_element
 // accessors.
 template<typename Type>
-concept dom_shortcut_document =
-       ( html_document_type<Type> )
-    && ( has_html_dom_shortcuts<Type>::value );
+concept dom_shortcut_document = ( ( html_document_type<Type> ) &&
+                                  ( has_html_dom_shortcuts<Type>::value ) );
 
 // titled_html_document
 //   concept: HTML document with title read+write accessors.
 template<typename Type>
-concept titled_html_document =
-       ( html_document_type<Type> )
-    && ( has_title_method<Type>::value )
-    && ( has_set_title_method<Type>::value );
+concept titled_html_document = ( ( html_document_type<Type> )      &&
+                                 ( has_title_method<Type>::value ) &&
+                                 ( has_set_title_method<Type>::value ) );
 
-// ---------------------------------------------------------------------
-//  composite concepts
-// ---------------------------------------------------------------------
-
+// 18.4   Composite concepts
+//------------------------------------------------------------------------------
 // full_html_element
 //   concept: HTML element exposing every common HTML-side
 // accessor (kind + class-list + id read/write).
 template<typename Type>
-concept full_html_element =
-       ( html_element_type<Type> )
-    && ( classed_html_element<Type> )
-    && ( identifiable_html_element<Type> );
+concept full_html_element = ( ( html_element_type<Type> )    &&
+                              ( classed_html_element<Type> ) &&
+                              ( identifiable_html_element<Type> ) );
 
 // full_html_document
 //   concept: HTML document exposing every common HTML-side
 // accessor (doctype + version + head/body shortcuts + title).
 template<typename Type>
-concept full_html_document =
-       ( html_document_type<Type> )
-    && ( doctype_aware_document<Type> )
-    && ( versioned_html_document<Type> )
-    && ( dom_shortcut_document<Type> )
-    && ( titled_html_document<Type> );
+concept full_html_document = ( ( html_document_type<Type> )      &&
+                               ( doctype_aware_document<Type> )  &&
+                               ( versioned_html_document<Type> ) &&
+                               ( dom_shortcut_document<Type> )   &&
+                               ( titled_html_document<Type> ) );
 
-// ---------------------------------------------------------------------
-//  html backend concepts
-// ---------------------------------------------------------------------
-
+// 18.5   HTML backend concepts
+//------------------------------------------------------------------------------
 // html_backend_type
 //   concept: satisfied by any type tagged with `DHtmlBackendTag`
 // (i.e. any type for which `is_html_backend<T>::value` is true).
@@ -1917,9 +2109,9 @@ concept html_backend_type =
 // scratch should constrain on this concept.
 template<typename Type>
 concept complete_html_backend =
-       ( html_backend_type<Type> )
-    && ( is_html_backend_complete<Type>::value )
-    && ( has_make_html_document_method<Type>::value );
+    ( ( html_backend_type<Type> )               &&
+      ( is_html_backend_complete<Type>::value ) &&
+      ( has_make_html_document_method<Type>::value ) );
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -1929,4 +2121,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_TEXT_HTML_HTML_HPP
+#endif  // DJINTERP_TEXT_HTML_HPP

@@ -1,47 +1,57 @@
 /*******************************************************************************
 * djinterp [cpp][text]                                          html_dialect.hpp
 *
-*   Compile-time policy template that captures an HTML / XHTML
-* dialect via a single enum-parameterized template. Properties of the
-* dialect (whether to self-close void elements, whether to allow
-* HTML5-only kinds, what DOCTYPE to emit, etc.) are exposed as
-* `D_STATIC_CONSTEXPR` constants and `static D_CONSTEXPR` functions
-* whose values fold at compile time when the template is instantiated
-* - zero runtime cost.
+* Compile-time policy template that captures an HTML / XHTML dialect via a
+* single enum-parameterized template.
+*   Properties of the dialect (whether to self-close void elements, whether to
+* allow HTML5-only kinds, what DOCTYPE to emit, etc.) are exposed as
+* `D_STATIC_CONSTEXPR` constants and `static D_CONSTEXPR` functions whose values
+* fold at compile time when the template is instantiated - zero runtime cost.
 *
-*   The enum used for the template parameter is the existing
-* `DHtmlVersion` enum from `html.hpp`; that enum already enumerates
-* every HTML / XHTML profile, so introducing a parallel
-* `html_dialect_flag` taxonomy would be redundant. The same enum
-* value drives both the runtime version field on `DHtmlDocument` and
+*   The enum used for the template parameter is the existing `DHtmlVersion` enum
+* from `html.hpp`; that enum already enumerates every HTML / XHTML profile, so
+* introducing a parallel `html_dialect_flag` taxonomy would be redundant. The
+* same enum value drives both the runtime version field on `DHtmlDocument` and
 * the static dialect template parameter.
 *
-*   FOR XHTML VARIANTS:
-*   The dialect exposes an `underlying_xml_dialect_t` type alias
-* pointing at an `DXmlDialect<Flag>` instantiation - specifically
-* `DXmlDialect<DXmlDialectFlag::xhtml_compatible>` - so XHTML
-* emission can defer to the XML dialect for namespace handling,
-* declaration emission, and canonicalization rules. For pure HTML
-* variants the alias points at `DXmlDialectFlag::unspecified` and
-* is not meaningful.
+*   For XHTML variants. The dialect exposes an `underlying_xml_dialect_t` type
+* alias pointing at an `DXmlDialect<Flag>` instantiation - specifically
+* `DXmlDialect<DXmlDialectFlag::xhtml_compatible>` - so XHTML emission can defer
+* to the XML dialect for namespace handling, declaration emission, and
+* canonicalization rules. For pure HTML variants the alias points at
+* `DXmlDialectFlag::unspecified` and is not meaningful.
 *
-*   ZERO OVERHEAD:
-*   When the template is instantiated for a fixed flag, every
+*   Zero overhead. When the template is instantiated for a fixed flag, every
 * property collapses to a constant the optimiser inlines.
 *
-*   EXTENSIBILITY:
-*   Third parties wanting a custom dialect can either use
-* `DHtmlVersion::custom` (and intercept it in the helpers), OR
-* define their own struct exposing the same `D_STATIC_CONSTEXPR`
-* surface and pass it wherever an `DHtmlDialect<Flag>` would be
-* accepted. The trait `is_html_dialect<Type>` recognizes both
-* forms.
+*   Extensibility. Third parties wanting a custom dialect can either use
+* `DHtmlVersion::custom` (and intercept it in the helpers), or define their own
+* struct exposing the same `D_STATIC_CONSTEXPR` surface and pass it wherever an
+* `DHtmlDialect<Flag>` would be accepted. The trait `is_html_dialect<Type>`
+* recognizes both forms.
+*
+* HOW TO USE
+* ----------
+*   Name a dialect by its version and read its properties as constants:
+*
+*     using H5 = DHtmlDialect<DHtmlVersion::html5>;
+*
+*     static_assert(!H5::self_close_void_elements, "");
+*
+* OPTIONS
+* -------
+*   None: a dialect is a template argument, fixed at compile time; the
+* document's own version is its run-time counterpart.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
 *
 *
 * path:      /inc/djinterp/cpp/text/html/html_dialect.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.09
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -51,30 +61,30 @@ TABLE OF CONTENTS
     -------------------------------
 2.  INTERNAL VALIDATION HELPERS
     ---------------------------
-3.  DHtmlDialect<Flag>
-    -------------------
+3.  THE DIALECT (DHtmlDialect<Flag>)
+    --------------------------------
 4.  CONVENIENCE ALIASES
     -------------------
 5.  DIALECT DETECTION TRAITS
     ------------------------
 */
 
-#ifndef DJINTERP_TEXT_HTML_HTML_DIALECT_HPP
-#define DJINTERP_TEXT_HTML_HTML_DIALECT_HPP 1
+#ifndef DJINTERP_TEXT_HTML_DIALECT_HPP
+#define DJINTERP_TEXT_HTML_DIALECT_HPP 1
 
 // FLOOR, FOR NOW: below C++14 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
+// djinterp
 #include "../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
+#include <type_traits>  // std::enable_if, std::is_same, std::is_same
 // djinterp
-#include "../../djinterp.hpp"
-#include "./html.hpp"
-#include "../xml/xml_dialect.hpp"
+#include "../../djinterp.hpp"  // framework root
+#include "./html.hpp"  // DHtmlVersion, is_xhtml_version, html_doctype_string
+#include "../xml/xml_dialect.hpp"  // DXmlDialect, DXmlDialectFlag
 
 
 NS_DJINTERP
@@ -89,66 +99,84 @@ namespace html {
 }   // namespace html
 NS_INTERNAL
 
-    // is_html5_family_helper
-    //   function: true if `_flag` is HTML5 or XHTML5. These two
-    // share the same valid element / attribute set; their only
-    // real differences are emission rules.
+    /**
+     * @brief Tells whether a version is HTML5 or XHTML5, which share one set of
+     *        elements and attributes and differ only in emission.
+     *
+     * @param[in] _flag  the version.
+     * @return true if it is.
+     */
     D_CONSTEXPR_INLINE
-    bool is_html5_family_helper(
+    bool
+    is_html5_family_helper(
         ::djinterp::html::DHtmlVersion _flag
     )
     {
-        return ( (_flag == ::djinterp::html::DHtmlVersion::html5)  ||
+        return ( (_flag == ::djinterp::html::DHtmlVersion::html5) ||
                  (_flag == ::djinterp::html::DHtmlVersion::xhtml5) );
     }
 
-    // is_html4_family_helper
-    //   function: true if `_flag` is one of the HTML4 / XHTML1
-    // variants.
+    /**
+     * @brief Tells whether a version is one of the HTML4 or XHTML1 variants.
+     *
+     * @param[in] _flag  the version.
+     * @return true if it is.
+     */
     D_CONSTEXPR_INLINE
-    bool is_html4_family_helper(
+    bool
+    is_html4_family_helper(
         ::djinterp::html::DHtmlVersion _flag
     )
     {
-        return (
-               (_flag == ::djinterp::html::DHtmlVersion::html4_strict)
-            || (_flag == ::djinterp::html::DHtmlVersion::html4_transitional)
-            || (_flag == ::djinterp::html::DHtmlVersion::html4_frameset)
-            || (_flag == ::djinterp::html::DHtmlVersion::xhtml1_strict)
-            || (_flag == ::djinterp::html::DHtmlVersion::xhtml1_transitional)
-            || (_flag == ::djinterp::html::DHtmlVersion::xhtml1_frameset)
-        );
-    }
-
-    // is_html_frameset_family_helper
-    //   function: true if `_flag` is one of the frameset
-    // variants. Frameset documents replace `<body>` semantics
-    // with `<frameset>` (which our element-kind enum does not
-    // currently model); flagging this lets dialect-aware code
-    // gate frame handling in adapter layers.
-    D_CONSTEXPR_INLINE
-    bool is_html_frameset_family_helper(
-        ::djinterp::html::DHtmlVersion _flag
-    )
-    {
-        return ( (_flag == ::djinterp::html::DHtmlVersion::html4_frameset)  ||
+        return ( (_flag == ::djinterp::html::DHtmlVersion::html4_strict) ||
+                 (_flag ==
+                  ::djinterp::html::DHtmlVersion::html4_transitional) ||
+                 (_flag == ::djinterp::html::DHtmlVersion::html4_frameset) ||
+                 (_flag == ::djinterp::html::DHtmlVersion::xhtml1_strict) ||
+                 (_flag ==
+                  ::djinterp::html::DHtmlVersion::xhtml1_transitional) ||
                  (_flag == ::djinterp::html::DHtmlVersion::xhtml1_frameset) );
     }
 
-    // is_html_strict_family_helper
-    //   function: true if `_flag` is one of the strict variants.
-    // Strict variants forbid presentational legacy elements
-    // (`<font>`, `<center>`, etc.) - those are not currently
-    // modelled in our element-kind enum, but the predicate is
-    // available for adapter layers that do model them.
+    /**
+     * @brief Tells whether a version is a frameset variant, whose <frameset>
+     *        takes <body>'s place.
+     *
+     * @note The element kinds do not model <frameset> yet; the flag lets
+     *       dialect-aware code gate frames in adapter layers.
+     *
+     * @param[in] _flag  the version.
+     * @return true if it is.
+     */
     D_CONSTEXPR_INLINE
-    bool is_html_strict_family_helper(
+    bool
+    is_html_frameset_family_helper(
         ::djinterp::html::DHtmlVersion _flag
     )
     {
-        return ( (_flag == ::djinterp::html::DHtmlVersion::html4_strict)   ||
-                 (_flag == ::djinterp::html::DHtmlVersion::xhtml1_strict)  ||
-                 (_flag == ::djinterp::html::DHtmlVersion::html5)          ||
+        return ( (_flag == ::djinterp::html::DHtmlVersion::html4_frameset) ||
+                 (_flag == ::djinterp::html::DHtmlVersion::xhtml1_frameset) );
+    }
+
+    /**
+     * @brief Tells whether a version is a strict variant, which forbids the
+     *        legacy presentational elements, <font>, <center> and the like.
+     *
+     * @note The element kinds do not model those elements; the predicate serves
+     *       adapter layers that do.
+     *
+     * @param[in] _flag  the version.
+     * @return true if it is.
+     */
+    D_CONSTEXPR_INLINE
+    bool
+    is_html_strict_family_helper(
+        ::djinterp::html::DHtmlVersion _flag
+    )
+    {
+        return ( (_flag == ::djinterp::html::DHtmlVersion::html4_strict)  ||
+                 (_flag == ::djinterp::html::DHtmlVersion::xhtml1_strict) ||
+                 (_flag == ::djinterp::html::DHtmlVersion::html5)         ||
                  (_flag == ::djinterp::html::DHtmlVersion::xhtml5) );
     }
 
@@ -163,57 +191,84 @@ namespace html {
 }   // namespace html
 NS_INTERNAL
 
-    // is_html5_only_element_kind_helper
-    //   function: true if `_kind` was introduced in HTML5 and is
-    // therefore not available in HTML4 / XHTML1 dialects.
-    // Keeps the per-dialect validity table small by separating
-    // "modern" kinds from "legacy" ones.
+    /**
+     * @brief Tells whether a kind came with HTML5, and so is absent from the
+     *        HTML4 and XHTML1 dialects; keeping modern kinds apart keeps the
+     *        validity table small.
+     *
+     * @param[in] _kind  the kind.
+     * @return true if it did.
+     */
     D_CONSTEXPR_INLINE
-    bool is_html5_only_element_kind_helper(
+    bool
+    is_html5_only_element_kind_helper(
         ::djinterp::html::DHtmlElementKind _kind
     )
     {
         using K = ::djinterp::html::DHtmlElementKind;
-        return (
-               // sectioning (added HTML5)
-               (_kind == K::header)     || (_kind == K::nav)
-            || (_kind == K::main_)      || (_kind == K::section)
-            || (_kind == K::article)    || (_kind == K::aside)
-            || (_kind == K::footer)
-               // grouping (added HTML5)
-            || (_kind == K::hgroup)     || (_kind == K::figure)
-            || (_kind == K::figcaption)
-               // text-level (added HTML5)
-            || (_kind == K::data_)      || (_kind == K::time_)
-            || (_kind == K::mark)       || (_kind == K::bdi)
-            || (_kind == K::ruby)       || (_kind == K::rt)
-            || (_kind == K::rp)         || (_kind == K::wbr)
-               // embedded (added HTML5)
-            || (_kind == K::video)      || (_kind == K::audio)
-            || (_kind == K::source)     || (_kind == K::track)
-            || (_kind == K::canvas)     || (_kind == K::picture)
-            || (_kind == K::svg)        || (_kind == K::math)
-            || (_kind == K::embed)
-               // forms (added HTML5)
-            || (_kind == K::datalist)   || (_kind == K::output)
-            || (_kind == K::progress)   || (_kind == K::meter)
-               // interactive (added HTML5)
-            || (_kind == K::details)    || (_kind == K::summary)
-            || (_kind == K::dialog)
-               // scripting (added HTML5)
-            || (_kind == K::template_)  || (_kind == K::slot)
-        );
+
+        // sectioning (added HTML5)
+        return ( (_kind == K::header)     ||
+                 (_kind == K::nav)        ||
+                 (_kind == K::main_)      ||
+                 (_kind == K::section)    ||
+                 (_kind == K::article)    ||
+                 (_kind == K::aside)      ||
+                 (_kind == K::footer)     ||
+                 // grouping (added HTML5)
+                 (_kind == K::hgroup)     ||
+                 (_kind == K::figure)     ||
+                 (_kind == K::figcaption) ||
+                 // text-level (added HTML5)
+                 (_kind == K::data_)      ||
+                 (_kind == K::time_)      ||
+                 (_kind == K::mark)       ||
+                 (_kind == K::bdi)        ||
+                 (_kind == K::ruby)       ||
+                 (_kind == K::rt)         ||
+                 (_kind == K::rp)         ||
+                 (_kind == K::wbr)        ||
+                 // embedded (added HTML5)
+                 (_kind == K::video)      ||
+                 (_kind == K::audio)      ||
+                 (_kind == K::source)     ||
+                 (_kind == K::track)      ||
+                 (_kind == K::canvas)     ||
+                 (_kind == K::picture)    ||
+                 (_kind == K::svg)        ||
+                 (_kind == K::math)       ||
+                 (_kind == K::embed)      ||
+                 // forms (added HTML5)
+                 (_kind == K::datalist)   ||
+                 (_kind == K::output)     ||
+                 (_kind == K::progress)   ||
+                 (_kind == K::meter)      ||
+                 // interactive (added HTML5)
+                 (_kind == K::details)    ||
+                 (_kind == K::summary)    ||
+                 (_kind == K::dialog)     ||
+                 // scripting (added HTML5)
+                 (_kind == K::template_)  ||
+                 (_kind == K::slot) );
     }
 
-    // html_dialect_is_valid_element_kind_helper
-    //   function: per-dialect element-kind validation. Returns
-    // true if `_kind` is permitted in the dialect identified by
-    // `_flag`. Owns the master table; the dialect template's
-    // `is_valid_element_kind` predicate delegates here.
+    /**
+     * @brief Tells whether a dialect permits an element kind: the master table
+     *        the dialect's is_valid_element_kind delegates to.
+     *
+     * @note custom and unspecified accept every kind, the caller having opted
+     *       out of static checks; the HTML5 family accepts every kind modelled;
+     *       the HTML4 family rejects the HTML5-only kinds.
+     *
+     * @param[in] _flag  the dialect.
+     * @param[in] _kind  the kind.
+     * @return false for unknown, always.
+     */
     D_CONSTEXPR_INLINE
-    bool html_dialect_is_valid_element_kind_helper(
-        ::djinterp::html::DHtmlVersion      _flag,
-        ::djinterp::html::DHtmlElementKind  _kind
+    bool
+    html_dialect_is_valid_element_kind_helper(
+        ::djinterp::html::DHtmlVersion     _flag,
+        ::djinterp::html::DHtmlElementKind _kind
     )
     {
         using K = ::djinterp::html::DHtmlElementKind;
@@ -246,6 +301,7 @@ NS_INTERNAL
             {
                 return false;
             }
+
             // the frameset variants additionally restrict <body>,
             // but since our enum does not model <frameset> /
             // <frame> / <noframes>, there is nothing useful to
@@ -257,22 +313,27 @@ NS_INTERNAL
         return false;
     }
 
-    // html_dialect_is_void_element_in_helper
-    //   function: per-dialect void-element classification. The
-    // void set is essentially stable across HTML4/5 (`<br>`,
-    // `<hr>`, `<img>`, `<input>`, `<meta>`, `<link>`, `<area>`,
-    // `<base>`, `<param>`); HTML5 added `<source>`, `<track>`,
-    // `<wbr>`, `<embed>`, `<keygen>` to the set. We delegate to
-    // the kind classifier in `html.hpp` and combine with the
-    // dialect's admissibility rule.
+    /**
+     * @brief Tells whether a kind is a void element that a dialect permits.
+     *
+     * @note The void set is much the same across HTML4 and 5, <br>, <hr>,
+     *       <img>, <input>, <meta>, <link>, <area>, <base> and <param>; HTML5
+     *       added <source>, <track>, <wbr>, <embed> and <keygen>.
+     *
+     * @param[in] _flag  the dialect.
+     * @param[in] _kind  the kind.
+     * @return true if it is both.
+     */
     D_CONSTEXPR_INLINE
-    bool html_dialect_is_void_element_in_helper(
-        ::djinterp::html::DHtmlVersion      _flag,
-        ::djinterp::html::DHtmlElementKind  _kind
+    bool
+    html_dialect_is_void_element_in_helper(
+        ::djinterp::html::DHtmlVersion     _flag,
+        ::djinterp::html::DHtmlElementKind _kind
     )
     {
-        return ( ::djinterp::html::is_void_element_kind(_kind) &&
-                 html_dialect_is_valid_element_kind_helper(_flag, _kind) );
+        return ( (::djinterp::html::is_void_element_kind(_kind)) &&
+                 (html_dialect_is_valid_element_kind_helper(_flag,
+                                                            _kind)) );
     }
 
 NS_END  // internal
@@ -280,7 +341,7 @@ namespace html {
 
 
 //==============================================================================
-// 3.  DHtmlDialect<Flag>
+// 3.  THE DIALECT (DHtmlDialect<Flag>)
 //==============================================================================
 
 // DHtmlDialect
@@ -384,11 +445,10 @@ struct DHtmlDialect
     // instruction at the top of the document. Required by XHTML1
     // when not served as text/html; XHTML5 (polyglot) typically
     // omits it.
-    D_STATIC_CONSTEXPR bool emit_xml_declaration = (
-           (Flag == DHtmlVersion::xhtml1_strict)
-        || (Flag == DHtmlVersion::xhtml1_transitional)
-        || (Flag == DHtmlVersion::xhtml1_frameset)
-    );
+    D_STATIC_CONSTEXPR bool emit_xml_declaration =
+        ( (Flag == DHtmlVersion::xhtml1_strict) ||
+          (Flag == DHtmlVersion::xhtml1_transitional) ||
+          (Flag == DHtmlVersion::xhtml1_frameset) );
 
     /// feature gating
 
@@ -411,20 +471,22 @@ struct DHtmlDialect
     // frameset variants of HTML4 and XHTML1; forbidden
     // elsewhere. Modelled here for adapter layers that extend
     // the kind enum to cover them.
-    D_STATIC_CONSTEXPR bool legacy_presentational_allowed = (
-           (Flag == DHtmlVersion::html4_transitional)
-        || (Flag == DHtmlVersion::html4_frameset)
-        || (Flag == DHtmlVersion::xhtml1_transitional)
-        || (Flag == DHtmlVersion::xhtml1_frameset)
-    );
+    D_STATIC_CONSTEXPR bool legacy_presentational_allowed =
+        ( (Flag == DHtmlVersion::html4_transitional) ||
+          (Flag == DHtmlVersion::html4_frameset) ||
+          (Flag == DHtmlVersion::xhtml1_transitional) ||
+          (Flag == DHtmlVersion::xhtml1_frameset) );
 
     /// doctype
 
-    // doctype_string
-    //   function: returns the DOCTYPE declaration string for
-    // this dialect. Delegates to the existing free function in
-    // `html.hpp`.
-    static D_CONSTEXPR
+    /**
+     * @brief Gives this dialect's DOCTYPE declaration, through
+     *        html_doctype_string.
+     *
+     * @return the declaration.
+     */
+    static
+    D_CONSTEXPR
     const char* doctype_string()
     {
         return html_doctype_string(Flag);
@@ -433,27 +495,38 @@ struct DHtmlDialect
     /// validation predicates (delegate to internal helpers for
     /// the larger tables)
 
-    // is_valid_element_kind
-    //   function: true if `_kind` is permitted in this dialect.
-    static D_CONSTEXPR
+    /**
+     * @brief Tells whether this dialect permits an element kind.
+     *
+     * @param[in] _kind  the kind.
+     * @return true if it does.
+     */
+    static
+    D_CONSTEXPR
     bool is_valid_element_kind(
         DHtmlElementKind _kind
     )
     {
         return ::djinterp::internal::
-            html_dialect_is_valid_element_kind_helper(Flag, _kind);
+            html_dialect_is_valid_element_kind_helper(Flag,
+                                                      _kind);
     }
 
-    // is_void_element
-    //   function: true if `_kind` is a void element AND is
-    // permitted in this dialect.
-    static D_CONSTEXPR
+    /**
+     * @brief Tells whether a kind is a void element that this dialect permits.
+     *
+     * @param[in] _kind  the kind.
+     * @return true if it is both.
+     */
+    static
+    D_CONSTEXPR
     bool is_void_element(
         DHtmlElementKind _kind
     )
     {
         return ::djinterp::internal::
-            html_dialect_is_void_element_in_helper(Flag, _kind);
+            html_dialect_is_void_element_in_helper(Flag,
+                                                   _kind);
     }
 };
 
@@ -537,4 +610,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_TEXT_HTML_HTML_DIALECT_HPP
+#endif  // DJINTERP_TEXT_HTML_DIALECT_HPP
