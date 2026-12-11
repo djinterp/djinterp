@@ -112,7 +112,6 @@ void record_assertion(
     return;
 }
 
-
 // DUnitTestTally
 //   struct: kept for the converted bodies' run_unit_test calls; a body's
 // verdict is its bool now, so the tally holds nothing.
@@ -149,8 +148,6 @@ void run_unit_test(
 //   macro: one check of a converted body, its text the message.
 #define D_COMPOSE_CHECK(...) \
     record_assertion(verdict, (__VA_ARGS__), #__VA_ARGS__)
-
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                I.   SHARED HELPER CALLABLES                              ///
@@ -287,8 +284,6 @@ int free_add_one(
 }
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  SECTION FUNCTION DECLARATIONS                        ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -306,7 +301,6 @@ bool compose_tests_fix();
 
 bool test_parity_c_kernel();
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                III. MODULE WIRING                                        ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -320,7 +314,6 @@ bool test_parity_c_kernel();
 // compose_module_run_all
 //   function: schedules every compose.hpp test section against the
 // runner engine in document order.
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -414,9 +407,7 @@ compose_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTING_FUNCTIONAL_COMPOSE_

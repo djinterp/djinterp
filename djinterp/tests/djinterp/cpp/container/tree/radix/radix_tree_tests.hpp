@@ -42,7 +42,6 @@ NS_TESTING
 // dt names DTest's entities (djinterp::test).
 namespace dt = ::djinterp::test;
 
-
 // radix_tree_check
 //   function: routes one D_RX_CHECK evaluation: prints the failing
 // expression and its place, and hands the condition back.
@@ -76,7 +75,6 @@ bool radix_tree_check(
     }                                                                         \
     while (0)
 
-
 // I.    radix_tree_common.hpp   (radix_tree_tests_common.cpp)
 bool tests_radix_tree_common_key_kinds();
 bool tests_radix_tree_common_key_bits();
@@ -93,7 +91,6 @@ bool tests_radix_tree_text_prefixes();
 bool tests_radix_tree_text_structure();
 bool tests_radix_tree_text_child_map();
 bool tests_radix_tree_text_fixed();
-
 
 #ifdef DTEST_SPEC_MODE
 

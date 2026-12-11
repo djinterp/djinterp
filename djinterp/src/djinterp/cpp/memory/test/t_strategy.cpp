@@ -40,6 +40,7 @@
 #include <memory>
 #include "../../../../../inc/djinterp/cpp/memory/memory.hpp"
 
+
 using namespace djinterp;
 
 static int fails = 0;
@@ -53,7 +54,6 @@ static int fails = 0;
             ++fails;                                                          \
         }                                                                     \
     } while (0)
-
 
 /*   A container written ONCE, against the contract and nothing else. It never
  * names an arena, a pool, an allocator or a buffer - it reads the constants
@@ -177,7 +177,6 @@ private:
     std::size_t m_count;
 };
 
-
 template<typename Strategy>
 static
 void exercise(
@@ -235,7 +234,6 @@ void exercise(
                 static_cast<int>(is_releasing_strategy<Strategy>::value),
                 static_cast<int>(is_sweeping_strategy<Strategy>::value));
 }
-
 
 int main()
 {

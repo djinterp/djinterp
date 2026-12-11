@@ -113,7 +113,6 @@ bool d_tests_dmacro_varg_count_basic(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_dmacro_varg_count_medium
   Tests D_VARG_COUNT with medium argument counts (11-32).
@@ -212,7 +211,6 @@ bool d_tests_dmacro_varg_count_medium(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_dmacro_varg_count_large
   Tests D_VARG_COUNT with large argument counts (33-64).
@@ -301,7 +299,6 @@ bool d_tests_dmacro_varg_count_large(
 
     return all_assertions_passed;
 }
-
 
 /*
 d_tests_dmacro_varg_count_types
@@ -417,7 +414,6 @@ bool d_tests_dmacro_varg_count_types(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_dmacro_varg_count_edge_cases
   Tests D_VARG_COUNT edge cases and special scenarios.
@@ -526,7 +522,6 @@ bool d_tests_dmacro_varg_count_edge_cases(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
  * D_HAS_ARGS TESTS
  *****************************************************************************/
@@ -617,7 +612,6 @@ bool d_tests_dmacro_has_args_basic(
 
     return all_assertions_passed;
 }
-
 
 /*
 d_tests_dmacro_has_args_types
@@ -714,7 +708,6 @@ bool d_tests_dmacro_has_args_types(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_dmacro_has_args_large_counts
   Tests D_HAS_ARGS with large argument counts.
@@ -802,7 +795,6 @@ bool d_tests_dmacro_has_args_large_counts(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_dmacro_has_args_conditionals
   Tests D_HAS_ARGS usage in conditional contexts.
@@ -889,7 +881,6 @@ bool d_tests_dmacro_has_args_conditionals(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
  * COMBINED USAGE TESTS
@@ -1010,7 +1001,6 @@ bool d_tests_dmacro_arg_count_combined(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_dmacro_arg_count_boundary
   Tests boundary conditions for argument counting.
@@ -1109,7 +1099,6 @@ bool d_tests_dmacro_arg_count_boundary(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
  * ARGUMENT COUNTING MODULE AGGREGATOR

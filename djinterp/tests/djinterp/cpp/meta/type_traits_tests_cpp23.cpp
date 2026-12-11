@@ -75,7 +75,6 @@ struct enum_negative_class_t
 
 }  // namespace
 
-
 // =========================================================================
 // I.   is_scoped_enum  positive cases
 // =========================================================================
@@ -90,7 +89,6 @@ static_assert(is_scoped_enum<scoped_char_t>::value == true,
 // the shared helper from the test header
 static_assert(is_scoped_enum<type_traits_test_types::scoped_enum_t>::value == true,
               "is_scoped_enum<shared scoped helper>");
-
 
 // =========================================================================
 // II.  is_scoped_enum  negative cases
@@ -118,7 +116,6 @@ static_assert(is_scoped_enum<int[5]>::value == false,
 static_assert(is_scoped_enum<std::vector<int>>::value == false,
               "is_scoped_enum<vector<int>> -> false");
 
-
 // =========================================================================
 // III. is_scoped_enum_v  (compile-time)
 // =========================================================================
@@ -131,7 +128,6 @@ static_assert(is_scoped_enum<std::vector<int>>::value == false,
     static_assert(is_scoped_enum_v<int>                == false,
                   "is_scoped_enum_v: int -> false");
 #endif
-
 
 // =========================================================================
 // IV.  RUNTIME DRIVER
@@ -178,7 +174,6 @@ bool type_traits_tests_cpp23()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

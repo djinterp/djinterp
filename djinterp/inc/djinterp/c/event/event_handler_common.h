@@ -78,6 +78,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // int32_t
 
+
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
 // wherever int64_t is `long long`: a 32-bit target, 64-bit Windows or macOS -
@@ -85,14 +86,12 @@ TABLE OF CONTENTS
 // question 1, (a)).
 #if RE_STD_HAS_INT64
 
-
 D_EXTERN_C_BEGIN
 
 
 //==============================================================================
 // 1.  THE STEP
 //==============================================================================
-
 
 // fn_event_step
 //   function pointer: the erased handler. `_payload` points at the packed
@@ -208,7 +207,6 @@ d_event_step_invoke(
 // against the pre-core `struct dj_event_listener`, whose callback was exactly
 // `void (*)(void*)` with no verdict.
 
-
 #if (D_INTERNAL_EVENT_HANDLER_ADAPTER == 1)
 
 // dj_event_callback_state
@@ -289,7 +287,6 @@ d_event_step_from_callback(
                              (void*)_state);
 }
 
-
 #endif  // D_INTERNAL_EVENT_HANDLER_ADAPTER
 
 
@@ -301,7 +298,6 @@ d_event_step_from_callback(
 // result. Both stages see the same payload block, so a handler that mutates
 // the payload is visible to its successors - deliberately, since that is how
 // the state S threads through a word.
-
 
 #if (D_INTERNAL_EVENT_HANDLER_SEQ == 1)
 
@@ -362,7 +358,6 @@ d_event_step_seq(
                              (void*)_node);
 }
 
-
 #endif  // D_INTERNAL_EVENT_HANDLER_SEQ
 
 
@@ -373,7 +368,6 @@ d_event_step_seq(
 // erased path provably share it. Two implementations of one fold is exactly
 // the divergence the fused/erased coherence law exists to rule out, so there
 // is one.
-
 
 /**
  * @brief Folds seq over a contiguous array of steps against one payload block,
@@ -408,7 +402,6 @@ d_event_step_fold(
 // UNINVOKED, so a test that only compares verdicts would pass against a wrong
 // implementation.
 
-
 #if (D_INTERNAL_EVENT_ASSERT_SIZES == 1)
 
     D_STATIC_ASSERT(sizeof(struct dj_event_step) == 16,
@@ -437,9 +430,7 @@ D_STATIC_ASSERT(offsetof(struct dj_event_seq_state,
 
 #endif  // D_INTERNAL_EVENT_ASSERT_LAYOUT
 
-
 D_EXTERN_C_END
-
 
 #endif  // RE_STD_HAS_INT64
 

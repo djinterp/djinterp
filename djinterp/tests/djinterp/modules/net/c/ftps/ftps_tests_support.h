@@ -111,5 +111,4 @@ d_tests_ftps_server_stop(
 
 D_EXTERN_C_END
 
-
 #endif  // DJINTERP_NET_FTP_FTPS_TESTS_SUPPORT_H

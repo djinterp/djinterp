@@ -57,13 +57,10 @@ D_EXTERN_C_BEGIN
 // 1.  THE TABLE
 //==============================================================================
 
-
 // d_log_module_ostream, and a code apiece, numbered as enum dj_ostream_status
 // numbers them: d_log_code_ostream_failed, ...
 D_LOG_CODES_DECLARE(ostream, D_OSTREAM_LOG_CODES)
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_LOG_CODES_OSTREAM_CODES_H

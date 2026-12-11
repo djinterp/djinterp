@@ -13,6 +13,7 @@
 
 #include <stdint.h>
 
+
 #define D_INTERNAL_DWIKI_UNICODE_VERSION "15.1.0"
 
 struct dj_internal_dwiki_entity

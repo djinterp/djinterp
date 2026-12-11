@@ -37,7 +37,6 @@ namespace
     };
 }
 
-
 /*
 tests_adapted_ref_basic
   Verifies adapted_ref delegation and its type aliases.
@@ -251,7 +250,6 @@ bool tests_adapted_view_size()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

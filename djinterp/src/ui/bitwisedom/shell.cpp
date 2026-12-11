@@ -74,7 +74,6 @@ const tool_info& info(
 
 }  // anonymous namespace
 
-
 const char* tool_title(
     tool _tool
 )

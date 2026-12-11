@@ -39,7 +39,6 @@
 namespace re_std
 {
 
-
 // constant_range<R>
 //   trait: true iff R is an input_range AND its reference type
 // already equals its const-projected reference type.
@@ -61,17 +60,13 @@ struct constant_range<
 > : true_type
 {};
 
-
 #if RE_STD_LANG_IS_CPP14_OR_HIGHER
 template<typename R>
 RE_STD_CONSTEXPR bool constant_range_v = constant_range<R>::value;
 #endif
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_RANGES_CONSTANT_RANGE_HPP

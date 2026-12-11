@@ -91,7 +91,6 @@ TABLE OF CONTENTS
 // 1.  HEADER AVAILABILITY
 //==============================================================================
 
-
 // 1.1    Public headers
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -126,7 +125,6 @@ TABLE OF CONTENTS
 // (major, minor, patch). When the version header is present it is included
 // and the number decomposed; otherwise the version reads 0, unknown, and
 // every D_ENV_CURL_VERSION_AT_LEAST test is false.
-
 
 // 2.1    Version probe
 //------------------------------------------------------------------------------
@@ -205,7 +203,6 @@ TABLE OF CONTENTS
 // They are reliable at compile time, since an installed header of a given
 // version declares the symbol, but say nothing about runtime success.
 
-
 // 3.1    API families
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -261,7 +258,6 @@ TABLE OF CONTENTS
 // 4.  AVAILABILITY SUMMARY
 //==============================================================================
 
-
 // 4.1    Rolled-up availability
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -278,6 +274,5 @@ TABLE OF CONTENTS
         #define D_ENV_CURL_AVAILABLE 0
     #endif
 #endif  // D_ENV_CURL_AVAILABLE
-
 
 #endif  // DJINTERP_ENV_NET_CURL_ENV_CURL_H

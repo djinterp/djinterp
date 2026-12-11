@@ -146,7 +146,6 @@ NS_INTERNAL
         return d_color_convert_lab_to_rgb(_c);
     }
 
-
     // rgb_to
     //   trait: re-wraps a linear RGB into the requested target
     // model via the kernel. No primary definition; one full
@@ -414,7 +413,6 @@ template<typename From,
 concept convertible_color_type = is_convertible_color_v<From, To>;
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
-
 
 NS_END  // djinterp
 

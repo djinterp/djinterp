@@ -219,7 +219,6 @@ D_NODISCARD inline DDocumentDialect bind_dialect_helper(
 
 NS_END  // internal
 
-
 // make_document_dialect
 //   function: the renderer that realises _format, or an invalid dialect when
 // the format is not served here (pdf - opt-in, see the header note - and the
@@ -309,7 +308,6 @@ D_NODISCARD inline std::string render_to_string(
 
     return _dialect.str();
 }
-
 
 NS_END  // djinterp
 

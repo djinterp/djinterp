@@ -101,7 +101,6 @@ make_test_timer_handlers(
                                              DTimerEventOp::stop));
 }
 
-
 NS_END  // test
 NS_END  // djinterp
 

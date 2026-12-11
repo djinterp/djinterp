@@ -15,7 +15,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 test_curry_factory
   Exercises the auto-arity curry() factory and every branch of its
@@ -82,7 +81,6 @@ bool test_curry_factory()
     return verdict;
 }
 
-
 /*
 test_curry_n_factory
   Exercises the explicit-arity curry_n<N>() factory, both the counting
@@ -147,7 +145,6 @@ bool test_curry_n_factory()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

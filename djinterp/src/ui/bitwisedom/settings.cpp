@@ -148,7 +148,6 @@ std::vector<setting> make_settings()
 
 }  // anonymous namespace
 
-
 const std::vector<setting>& settings()
 {
     static const std::vector<setting> table = make_settings();
@@ -542,7 +541,6 @@ bool payload_of(
 }
 
 }  // anonymous namespace
-
 
 const char* add_kind_name(
     int _index

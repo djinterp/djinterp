@@ -41,7 +41,6 @@
 // already declared. No separate include, and no relative path to go stale.
 #include "file_tests.hpp"
 
-
 // d_tests_util_fopen
 //   function: _path opened in _mode by the C library itself, or nullptr, so
 // a fixture leans on nothing it tests. Microsoft's runtime is given fopen_s:
@@ -67,7 +66,6 @@ std::FILE* d_tests_util_fopen(
 #endif  // _MSC_VER
 }
 
-
 namespace djinterp
 {
 namespace testing
@@ -90,7 +88,6 @@ bool g_ready = false;
 //   variable: -1 unknown, 0 no, 1 yes - cached answer to "can this process
 // create a symbolic link here?".
 int g_symlink_probe = -1;
-
 
 // remove_tree_c
 //   function: recursively delete _p using ONLY the C layer, so teardown does
@@ -147,7 +144,6 @@ bool remove_tree_c(
 
 } // anonymous namespace
 
-
 /******************************************************************************
  * ENVIRONMENT
  *****************************************************************************/
@@ -156,7 +152,6 @@ const DPath& fs_test_root(void)
 {
     return g_root;
 }
-
 
 DPath fs_test_path(
     const char* _name
@@ -170,7 +165,6 @@ DPath fs_test_path(
 
     return g_root / DPath(_name);
 }
-
 
 bool fs_test_write(
     const DPath&  _p,
@@ -204,7 +198,6 @@ bool fs_test_write(
 
     return (written == _size);
 }
-
 
 bool fs_test_contents_are(
     const DPath& _p,
@@ -245,7 +238,6 @@ bool fs_test_contents_are(
              (std::memcmp(buf, _expect, want) == 0) );
 }
 
-
 bool fs_test_exists(
     const DPath& _p
 )
@@ -260,7 +252,6 @@ bool fs_test_exists(
     return (d_file_exists(_p.c_str()) != 0);
 }
 
-
 DPath fs_test_invalid_path(void)
 {
     DPath source("placeholder");
@@ -271,7 +262,6 @@ DPath fs_test_invalid_path(void)
     // EINVAL guard is written for.
     return source;
 }
-
 
 bool fs_test_symlinks_creatable(void)
 {
@@ -311,7 +301,6 @@ bool fs_test_symlinks_creatable(void)
     return false;
 #endif
 }
-
 
 bool fs_test_setup(void)
 {
@@ -354,7 +343,6 @@ bool fs_test_setup(void)
 
     return true;
 }
-
 
 bool fs_test_teardown(void)
 {

@@ -117,7 +117,6 @@ TABLE OF CONTENTS
 // including this header to override; otherwise it takes the default here.
 // A value of 1 enables, 0 disables.
 
-
 // 1.1    Master switch
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -386,6 +385,5 @@ TABLE OF CONTENTS
 // Safe in #if.  Ask this rather than `defined(__cplusplus)` - the two differ
 // whenever D_CFG_EXTERN_C_LINKAGE is 0.
 #define D_QUAL_EXTERN_C_IS_ACTIVE           D_INTERNAL_QUAL_EXTERN_C_LINKAGE
-
 
 #endif  // DJINTERP_CONFIG_CFG_QUALIFIERS_H

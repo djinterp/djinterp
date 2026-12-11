@@ -32,7 +32,6 @@
 // 1.  KNOBS
 //==============================================================================
 
-
 // 1.1    Markdown
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -70,6 +69,5 @@
       (D_CFG_NORM(D_CFG_MARKDOWN_TABLES) != D_CFG_MARKDOWN_TABLES_HTML) )
     #error "D_CFG_MARKDOWN_TABLES must be _BY_FLAVOR, _PIPE or _HTML"
 #endif
-
 
 #endif  // DJINTERP_CONFIG_CPP_TEXT_CFG_TEXT_H

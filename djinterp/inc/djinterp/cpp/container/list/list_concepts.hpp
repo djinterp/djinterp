@@ -66,9 +66,7 @@ V.    stability concepts
 // is absent, never an #error
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS_CPP20
 
-
 NS_DJINTERP
-
 
 // ===========================================================================
 // I.   METHOD-PRESENCE CONCEPTS
@@ -132,7 +130,6 @@ concept has_list_sort_cmp = has_list_sort_cmp_method<Type>::value;
 template<typename Type>
 concept has_list_reverse = has_list_reverse_method<Type>::value;
 
-
 // ===========================================================================
 // II.  ITERATOR-RETURN-SHAPE CONCEPTS
 // ===========================================================================
@@ -147,7 +144,6 @@ concept has_iter_erase = has_iter_erase_method<Type>::value;
 // returning iterator.
 template<typename Type>
 concept has_iter_insert = has_iter_insert_method<Type>::value;
-
 
 // ===========================================================================
 // III. COMPOSITE LIST CONCEPTS
@@ -172,7 +168,6 @@ concept list_like = is_list_container<Type>::value;
 // that wants to require std::list- equivalent capability.
 template<typename Type>
 concept full_list_type = is_full_list<Type>::value;
-
 
 // ===========================================================================
 // IV.  CAPABILITY CONCEPTS
@@ -210,7 +205,6 @@ concept removable_list_container = is_removable_list<Type>::value;
 template<typename Type>
 concept reversible_list_container = is_reversible_list<Type>::value;
 
-
 // ===========================================================================
 // V.   STABILITY CONCEPTS
 // ===========================================================================
@@ -222,9 +216,7 @@ template<typename Type>
 concept node_stable_list_container =
     is_node_stable_list<Type>::value;
 
-
 NS_END  // djinterp
-
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS_CPP20
 

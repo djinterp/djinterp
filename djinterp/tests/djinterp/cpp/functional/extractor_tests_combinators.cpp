@@ -16,7 +16,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 test_combinators_then_extract
   Verifies then_extract composes two extractors: outer applied to inner's
@@ -32,7 +31,6 @@ bool test_combinators_then_extract()
 
     return true;
 }
-
 
 /*
 test_combinators_fanout2
@@ -51,7 +49,6 @@ bool test_combinators_fanout2()
 
     return true;
 }
-
 
 /*
 test_combinators_fanout3
@@ -72,7 +69,6 @@ bool test_combinators_fanout3()
     return true;
 }
 
-
 /*
 test_combinators_mapped
   Verifies mapped post-transforms an extractor's output. Operationally the
@@ -87,7 +83,6 @@ bool test_combinators_mapped()
 
     return true;
 }
-
 
 /*
 test_combinators_filtered_pass
@@ -108,7 +103,6 @@ bool test_combinators_filtered_pass()
     return true;
 }
 
-
 /*
 test_combinators_filtered_fail
   Verifies filtered yields nothing when the value-side predicate fails.
@@ -125,7 +119,6 @@ bool test_combinators_filtered_fail()
 
     return true;
 }
-
 
 /*
 test_combinators_guarded
@@ -150,7 +143,6 @@ bool test_combinators_guarded()
     return true;
 }
 
-
 /*
 test_combinators_defaulted_present
   Verifies defaulted passes the inner maybe's value through when present.
@@ -167,7 +159,6 @@ bool test_combinators_defaulted_present()
 
     return true;
 }
-
 
 /*
 test_combinators_defaulted_absent
@@ -187,7 +178,6 @@ bool test_combinators_defaulted_absent()
     return true;
 }
 
-
 /*
 test_combinators_try_extract_success
   Verifies try_extract wraps a non-throwing extraction as just(value).
@@ -205,7 +195,6 @@ bool test_combinators_try_extract_success()
     return true;
 }
 
-
 /*
 test_combinators_try_extract_throws
   Verifies try_extract captures an exception as nothing.
@@ -222,7 +211,6 @@ bool test_combinators_try_extract_throws()
 
     return true;
 }
-
 
 /*
 run_combinators_tests
@@ -245,7 +233,6 @@ bool run_combinators_tests()
              test_combinators_try_extract_success()  &&
              test_combinators_try_extract_throws() );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

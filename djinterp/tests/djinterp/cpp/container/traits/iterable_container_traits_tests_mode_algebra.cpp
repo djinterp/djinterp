@@ -28,7 +28,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_iteration_mode_name
 //   the stable spellings.
 bool tests_iteration_mode_name()
@@ -46,7 +45,6 @@ bool tests_iteration_mode_name()
 
     return _ic_ok;
 }
-
 
 // tests_mode_value_predicates
 //   is_no_iteration_mode / is_const_only_mode / is_non_const_mode, each against
@@ -73,7 +71,6 @@ bool tests_mode_value_predicates()
     return _ic_ok;
 }
 
-
 // tests_mode_grants
 //   the two capability questions: observation (any traversal) and mutation.
 bool tests_mode_grants()
@@ -99,7 +96,6 @@ bool tests_mode_grants()
     return _ic_ok;
 }
 
-
 // tests_iteration_mode_rank
 //   the linear strength none=0 < const_only=1 < non_const=2.
 bool tests_iteration_mode_rank()
@@ -118,7 +114,6 @@ bool tests_iteration_mode_rank()
 
     return _ic_ok;
 }
-
 
 // tests_iteration_mode_subsumes
 //   the complete 3x3 relation over the rank order.
@@ -152,7 +147,6 @@ bool tests_iteration_mode_subsumes()
 
     return _ic_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -36,7 +36,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // std
@@ -74,7 +73,6 @@ constexpr T* midpoint(T* _a, T* _b) RE_STD_NOEXCEPT
 {
     return _a + (_b - _a) / 2;
 }
-
 
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

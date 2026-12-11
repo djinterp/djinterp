@@ -25,7 +25,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_container_storage_class
 //   the assembled snapshot, one representative per siting (and per dissociation).
 bool tests_container_storage_class()
@@ -103,7 +102,6 @@ bool tests_container_storage_class()
     return _stg_ok;
 }
 
-
 // tests_storage_variable_templates
 //   the `_v` companions agree with their `::value` forms.  Gated on variable-
 //   template support exactly as the header emits them.
@@ -147,7 +145,6 @@ bool tests_storage_variable_templates()
 
     return _stg_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

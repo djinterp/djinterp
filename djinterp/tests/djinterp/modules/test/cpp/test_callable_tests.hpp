@@ -66,7 +66,6 @@
                                                         // / run_suite
 #endif
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -76,7 +75,6 @@ namespace dt = ::djinterp::test;
 
 // fixtures + check helper: normal (section-file) mode only
 #ifndef DTEST_SPEC_MODE
-
 
 // =========================================================================
 //  shared check helper
@@ -101,7 +99,6 @@ bool test_callable_check(
 
     return _condition;
 }
-
 
 // =========================================================================
 //  shared fixtures
@@ -135,7 +132,6 @@ struct DCountingThunk
 };
 
 #endif  // !DTEST_SPEC_MODE
-
 
 // =========================================================================
 //  test declarations (visible in both modes; defined in the section TUs)
@@ -194,7 +190,6 @@ bool tests_transform_unbound_is_noop();
 bool tests_transform_empty_row_is_noop();
 
 bool tests_transform_to_empty_disables_row();
-
 
 #ifdef DTEST_SPEC_MODE
 
@@ -332,7 +327,6 @@ dt::DModuleSpec callable_spec()
 NS_END  // testing
 NS_END  // djinterp
 
-
 // D_CALL_CHECK
 //   macro: evaluates its expression exactly once and routes the result
 // through test_callable_check, capturing the expression text and source
@@ -341,6 +335,5 @@ NS_END  // djinterp
 #define D_CALL_CHECK(...)                                                      \
     ::djinterp::testing::test_callable_check(                                  \
         (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__)
-
 
 #endif  // DJINTERP_TEST_CALLABLE_TESTS_

@@ -492,5 +492,4 @@ typedef DPathSpan path_span;
 
 NS_END  // djinterp
 
-
 #endif  // DJINTERP_PARADIGM_PATH_SPAN_HPP

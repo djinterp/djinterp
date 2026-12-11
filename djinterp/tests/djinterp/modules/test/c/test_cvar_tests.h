@@ -69,7 +69,6 @@ TABLE OF CONTENTS
 // 1.  REGISTRY ROW FLAG TESTS
 //==============================================================================
 
-
 // dj_test_registry_row_flag: IS_REQUIRED, IS_CONFIG and IS_METADATA's bits,
 // each a distinct power of two, no two overlapping
 bool d_tests_cvar_row_flag_is_required(struct dj_test_suite* _suite);
@@ -89,7 +88,6 @@ bool d_tests_cvar_row_flag_all(struct dj_test_suite* _suite);
 //==============================================================================
 // 2.  VALUE UNION TESTS
 //==============================================================================
-
 
 // dj_test_value: each member (pointer, size_t, uint32_t, uint16_t,
 // int32_t, bool) holds its value
@@ -113,7 +111,6 @@ bool d_tests_cvar_value_union_all(struct dj_test_suite* _suite);
 // 3.  ROW STRUCTURE TESTS
 //==============================================================================
 
-
 // dj_test_registry_row: key first, then flag, command_flags,
 // value_type, value and help
 bool d_tests_cvar_row_struct_key(struct dj_test_suite* _suite);
@@ -134,7 +131,6 @@ bool d_tests_cvar_row_struct_all(struct dj_test_suite* _suite);
 // 4.  INITIALIZATION AND REGISTRY ACCESS TESTS
 //==============================================================================
 
-
 // d_test_registry_init, run twice, and d_test_registry_registry:
 // non-NULL, the expected row count, the static rows flag
 bool d_tests_cvar_init_safe(struct dj_test_suite* _suite);
@@ -154,7 +150,6 @@ bool d_tests_cvar_init_all(struct dj_test_suite* _suite);
 //==============================================================================
 // 5.  ROW FIND TESTS
 //==============================================================================
-
 
 // d_test_registry_find by key (valid, NULL, unknown) and
 // d_test_registry_find_by_flag (valid, unknown)
@@ -178,7 +173,6 @@ bool d_tests_cvar_find_all(struct dj_test_suite* _suite);
 // 6.  ALIAS LOOKUP TESTS
 //==============================================================================
 
-
 // the aliases: enabled, indent, indent-max and indent-level,
 // timeout-ms, framework, module and submodule
 bool d_tests_cvar_alias_enabled(struct dj_test_suite* _suite);
@@ -198,7 +192,6 @@ bool d_tests_cvar_alias_all(struct dj_test_suite* _suite);
 //==============================================================================
 // 7.  VALUE GET/SET TESTS
 //==============================================================================
-
 
 // d_test_registry_get and _set: the default, a set read back, an
 // unknown flag, a bool round trip
@@ -220,7 +213,6 @@ bool d_tests_cvar_get_set_all(struct dj_test_suite* _suite);
 // 8.  RESET FUNCTION TESTS
 //==============================================================================
 
-
 // d_test_registry_reset, of an unknown flag too, and _reset_all, run
 // twice
 bool d_tests_cvar_reset_single(struct dj_test_suite* _suite);
@@ -239,7 +231,6 @@ bool d_tests_cvar_reset_all_fn(struct dj_test_suite* _suite);
 //==============================================================================
 // 9.  ARG VALIDATION TESTS
 //==============================================================================
-
 
 // d_test_registry_is_valid_arg: config and metadata keys, the wrong
 // flag, NULL and unknown keys
@@ -260,7 +251,6 @@ bool d_tests_cvar_valid_arg_all(struct dj_test_suite* _suite);
 //==============================================================================
 // 10. TYPED ACCESS MACRO TESTS
 //==============================================================================
-
 
 // the D_TEST_REGISTRY_* typed access macros, also with an unknown key
 bool d_tests_cvar_macro_get_row(struct dj_test_suite* _suite);
@@ -285,7 +275,6 @@ bool d_tests_cvar_typed_macro_all(struct dj_test_suite* _suite);
 // 11. PREDICATE FUNCTION TESTS
 //==============================================================================
 
-
 // each row's command_flags: IS_CONFIG and IS_METADATA where they
 // belong and nowhere else, IS_REQUIRED on none
 bool d_tests_cvar_predicate_config_true(struct dj_test_suite* _suite);
@@ -305,7 +294,6 @@ bool d_tests_cvar_predicate_all(struct dj_test_suite* _suite);
 //==============================================================================
 // 12. REGISTRY TABLE INTEGRITY TESTS
 //==============================================================================
-
 
 // the table: every key and help text set, the command flags right,
 // 25 rows
@@ -327,7 +315,6 @@ bool d_tests_cvar_table_integrity_all(struct dj_test_suite* _suite);
 // 13. DEFAULT VALUE HELPER TESTS
 //==============================================================================
 
-
 // the defaults: after reset_all, by flag and by key, after a set,
 // and against the compile-time constants
 bool d_tests_cvar_default_by_flag(struct dj_test_suite* _suite);
@@ -346,9 +333,7 @@ bool d_tests_cvar_default_all(struct dj_test_suite* _suite);
 // 14. MODULE AGGREGATION
 //==============================================================================
 
-
 // every section's aggregate, in order
 bool d_tests_cvar_run_all(struct dj_test_suite* _suite);
-
 
 #endif  // DJINTERP_TESTS_C_TEST_CVAR_TESTS_H

@@ -20,7 +20,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_size
   Verifies the element count.
@@ -102,7 +101,6 @@ bool tests_capacity_tracks_modification()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

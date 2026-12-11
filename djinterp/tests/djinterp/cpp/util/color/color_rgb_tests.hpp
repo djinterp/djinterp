@@ -50,7 +50,6 @@ NS_TEST
 NS_END   // test
 NS_END   // djinterp
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -58,7 +57,6 @@ NS_TESTING
 //   namespace alias: the entities under test live in djinterp::test; declared
 // unconditionally because the spec provider needs dt::DModuleSpec too.
 namespace dt = ::djinterp::test;
-
 
 // color_rgb_check
 //   helper: reports a failed check with its expression and source location.
@@ -89,7 +87,6 @@ bool color_rgb_check(
             return false;                                                     \
         }                                                                     \
     } while (0)
-
 
 #ifndef DTEST_SPEC_MODE   // ---- fixtures (normal mode only) ----------------
 
@@ -151,7 +148,6 @@ struct cr_has_model_tag<T, void_t<typename T::model_tag> >
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
 // - declarations - visible in BOTH modes ------------------------------------
 
 // I.   CONSTRUCTION                   (color_rgb_tests_construction.cpp)
@@ -203,7 +199,6 @@ bool tests_color_rgb_lerp_does_not_clamp();
 bool tests_color_rgb_lerp_matches_the_c_kernel();
 bool tests_color_rgba_lerp_includes_alpha();
 bool tests_color_rgba_lerp_returns_rgba();
-
 
 // - the spec provider - spec mode only --------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -424,7 +419,6 @@ dt::DModuleSpec color_rgb_spec()
 }
 
 #endif  // DTEST_SPEC_MODE
-
 
 NS_END   // testing
 NS_END   // djinterp

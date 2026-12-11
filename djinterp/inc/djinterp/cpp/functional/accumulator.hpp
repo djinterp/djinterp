@@ -106,7 +106,6 @@ IV.   TYPE ERASURE
 
 NS_DJINTERP
 
-
 //   DUAL DOMAIN.  An accumulator is a (state, step, finalize) fold over a value
 // stream.  Because it is parameterized on the step and finalize functor types
 // rather than erasing them through std::function (the 2026-05-27 refactor noted
@@ -257,7 +256,6 @@ template<typename State,
          typename Final>
 using accumulator = DAccumulator<State, Input, Output, Step, Final>;
 
-
 // make_accumulator
 //   function: factory building an accumulator from an initial state,
 // a step functor, and a finalize functor. Input and Output are
@@ -288,7 +286,6 @@ make_accumulator(
         std::forward<Step>(_step),
         std::forward<Final>(_finalize));
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             I.b   ACCUMULATOR STRUCTURAL TRAITS & CONCEPTS              ///
@@ -382,7 +379,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // has_state_type
 //   trait: detects whether Type::state_type exists.
 template<typename Type>
@@ -391,7 +387,6 @@ struct has_state_type
     static constexpr bool value =
         is_detected<internal::acc_state_type_expr, Type>::value;
 };
-
 
 // has_output_type
 //   trait: detects whether Type::output_type exists.
@@ -478,7 +473,6 @@ struct has_finalize_fn_method
                               Type>::value;
 };
 
-
 // has_accumulator_typedefs
 //   trait: true when Type exposes all five accumulator nested typedefs.
 template<typename Type>
@@ -546,7 +540,6 @@ public:
           !has_state_type<clean_type>::value );
 };
 
-
 // ---- convenience aliases ----
 // Variable templates are a C++14 feature; gate the *_v shorthands so the
 // header stays clean under -std=c++11 -pedantic. Pre-C++14 callers use the
@@ -599,7 +592,6 @@ using accumulator_output_t =
     detected_or_t<nonesuch,
                             internal::acc_output_type_expr, Type>;
 
-
 // ---- concepts (C++20) ----
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
 
@@ -643,7 +635,6 @@ concept accumulator_like =
       accumulator_finalizable<Type> );
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             II.   PRE-BUILT ACCUMULATOR FUNCTORS                        ///
@@ -1172,7 +1163,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             II.b  PRE-BUILT ACCUMULATOR FACTORIES                       ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -1579,7 +1569,6 @@ none_match(Predicate _predicate)
         internal::bool_final());
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             III.  ACCUMULATOR COMBINATORS                               ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -1714,7 +1703,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // contramap
 //   function: adapts an accumulator to accept NewInput by pre-
 // applying _function : NewInput -> Input before each step.
@@ -1743,7 +1731,6 @@ contramap(Acc _inner, Function _function)
         step_t(_inner.step_fn(), _function),
         _inner.finalize_fn());
 }
-
 
 // map_output
 //   function: post-applies _function to the inner accumulator's output.
@@ -1774,7 +1761,6 @@ map_output(Acc _inner, Function _function)
         final_t(_inner.finalize_fn(), _function));
 }
 
-
 // filtered
 //   function: gates the input of an inner accumulator with a predicate.
 template<typename Acc,
@@ -1802,7 +1788,6 @@ filtered(Acc _inner, Predicate _predicate)
         _inner.finalize_fn());
 }
 
-
 // take
 //   function: caps the number of inputs the inner accumulator sees.
 template<typename Acc>
@@ -1828,7 +1813,6 @@ take(Acc _inner, std::size_t _n)
         step_t(_inner.step_fn(), _n),
         final_t(_inner.finalize_fn()));
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             III.b  COMBINE  (variadic parallel folds)                   ///
@@ -1949,7 +1933,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // combine
 //   function: runs multiple accumulators in lock-step over one pass.
 // Returns a DCombineHelper whose run(container) yields a std::tuple of
@@ -1963,7 +1946,6 @@ D_NODISCARD D_CONSTEXPR internal::DCombineHelper<typename std::decay<Accs>::type
     return internal::DCombineHelper<typename std::decay<Accs>::type...>(
         std::forward<Accs>(_accs)...);
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             IV.   TYPE ERASURE  (escape hatch)                          ///
@@ -2032,7 +2014,6 @@ private:
     std::function<Output(const std::vector<Input>&)> m_run_vec;
 };
 
-
 // box_accumulator
 //   function: wraps any unboxed accumulator in a DBoxedAccumulator.
 // Input and Output are taken from the accumulator's typedefs.
@@ -2047,10 +2028,8 @@ box_accumulator(Acc _inner)
         std::move(_inner));
 }
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_FUNCTIONAL_ACCUMULATOR_HPP

@@ -480,6 +480,5 @@ bool tests_a_snapshot_survives_a_failed_write()
              (snapshot.use_count() == 1) );
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

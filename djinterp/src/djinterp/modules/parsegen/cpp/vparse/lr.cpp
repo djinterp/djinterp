@@ -214,7 +214,6 @@ std::string describe(
 
 }  // namespace
 
-
 /*
 make_ops
   Builds this family's operator registry.
@@ -233,7 +232,6 @@ op_set make_ops()
 
     return ops;
 }
-
 
 /*
 run

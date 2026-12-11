@@ -65,14 +65,13 @@ TABLE OF CONTENTS
 #endif
 
 
-
-
 namespace re_std
 {
 //   Opened here 2026-08-25. This file previously began its namespaced
 // content without opening re_std, so everything above the first closing
 // brace lived at GLOBAL SCOPE, and that brace closed a namespace never
 // opened.
+
 
 //==============================================================================
 // 0.  INTERNAL HELPERS
@@ -94,7 +93,6 @@ _sort_log2_floor_(
     }
     return _r;
 }
-
 
 // _sort_insertion_
 //   function: insertion sort on [_first, _last). Used as the bottom-of-recursion
@@ -149,10 +147,8 @@ _sort_insertion_(
         *_j = _value;
 #endif
 
-
     }
 }
-
 
 // _sort_sift_down_
 //   function: max-heap sift-down on [_first, _first + _length) per _comp. Sifts
@@ -192,7 +188,6 @@ _sort_sift_down_(
     }
 }
 
-
 // _sort_heap_sort_
 //   function: heapsort on [_first, _last). Used as the recursion-depth-exceeded
 // fallback in introsort. O(N log N) worst case.
@@ -227,7 +222,6 @@ _sort_heap_sort_(
     }
 }
 
-
 // _sort_median_of_3_
 //   function: sorts {*_a, *_b, *_c} via two-element swaps so that *_a <= *_b <=
 // *_c per _comp. The median ends up at *_b.
@@ -254,7 +248,6 @@ _sort_median_of_3_(
         iter_swap(_b, _c);
     }
 }
-
 
 // _sort_partition_
 //   function: Lomuto partition with median-of-3 pivot selection. Picks the
@@ -302,7 +295,6 @@ _sort_partition_(
 
     return _i;
 }
-
 
 // _sort_introsort_loop_
 //   the main introsort driver. Quicksorts down to the small-range
@@ -352,7 +344,6 @@ _sort_introsort_loop_(
     _sort_insertion_(_first, _last, _comp);
 }
 
-
 }  // re_std
 
 
@@ -362,7 +353,6 @@ _sort_introsort_loop_(
 
 namespace re_std
 {
-
 
 // sort (comparator)
 //   function: sorts [_first, _last) into non-descending order per
@@ -390,7 +380,6 @@ sort(
     _sort_introsort_loop_(_first, _last, _depth_limit, _comp);
 }
 
-
 // sort (default operator<)
 //   function: sorts [_first, _last) per operator<. Equivalent to
 // calling the comparator overload with re_std::less<value_type>().
@@ -404,9 +393,6 @@ sort(
     typedef typename iterator_traits<RandomIt>::value_type _Value;
     sort(_first, _last, re_std::less<_Value>());
 }
-
-
-
 
 }  // re_std   (added 2026-08-25 - was never closed)
 

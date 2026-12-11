@@ -80,10 +80,8 @@ public:
     typedef reverse_iterator<iterator_t<View> >        iterator;
     typedef iterator                                    sentinel;
 
-
 private:
     View  m_base;
-
 
 public:
     // default ctor
@@ -100,14 +98,12 @@ public:
         : m_base(static_cast<View&&>(_base))
     {}
 
-
     // base
     RE_STD_CONSTEXPR View
     base() const
     {
         return m_base;
     }
-
 
     // begin
     //   function: reverse_iterator(end(base)). Requires base to be
@@ -124,7 +120,6 @@ public:
         return iterator(re_std::end(m_base));
     }
 
-
     // end
     //   function: reverse_iterator(begin(base)).
     RE_STD_CONSTEXPR_CPP14 iterator
@@ -138,7 +133,6 @@ public:
     {
         return iterator(re_std::begin(m_base));
     }
-
 
     // size
     //   function: forwards to the underlying view when sized.
@@ -206,11 +200,8 @@ namespace views
 #endif
 }  // namespace views
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_RANGES_REVERSE_VIEW_HPP

@@ -238,7 +238,6 @@ void d_tests_db_log_add(void)
     return;
 }
 
-
 /*
 d_tests_db_log_names
   OpenTelemetry's names for the kinds' facts.

@@ -965,7 +965,6 @@ make_concurrent_runner(
     return runner;
 }
 
-
 #else  // !D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // DConcurrentRunReport
@@ -985,7 +984,6 @@ struct DConcurrentRunReport
 };
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 NS_END  // test
 NS_END  // djinterp

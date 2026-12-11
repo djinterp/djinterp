@@ -66,12 +66,10 @@
     #define T_MISSING_STATUS_OK(_status) ((_status) == 127)
 #endif
 
-
 #if defined(__cplusplus)
 extern "C"
 {
 #endif
-
 
 /******************************************************************************
  * TEST CONFIGURATION
@@ -96,7 +94,6 @@ extern "C"
 //   constant: buffer size for constructed test paths.
 #define D_FS_TEST_PATH_BUF  512
 
-
 /******************************************************************************
  * ASSERTION MACRO
  *****************************************************************************/
@@ -107,7 +104,6 @@ extern "C"
 // exactly what failed. A test passes iff every check made against it held.
 // Every case opens its test first with d_test_suite_test.
 #define D_FS_CHECK(_suite, _expr) D_TEST_CHECK(_suite, _expr)
-
 
 /******************************************************************************
  * TEST ENVIRONMENT HELPERS
@@ -150,7 +146,6 @@ bool d_fs_test_write(
     const void* _data,
     size_t      _size
 );
-
 
 /******************************************************************************
  * SECTION BUILDERS  (one per like-group module; each populates one module)
@@ -244,11 +239,9 @@ void d_fs_tests_space(
     struct dj_test_suite* _suite
 );
 
-
 #if defined(__cplusplus)
 }  // extern "C"
 #endif
-
 
 #endif  // DJINTERP_FILE_TESTS_H_
 
@@ -258,7 +251,6 @@ void d_fs_tests_space(
  * above; their own scratch directory (D_TEST_FILE_TEMP_DIR) and helpers.
  *****************************************************************************/
                                                               // dj_test_object
-
 
 /******************************************************************************
  * TEST CONFIGURATION
@@ -319,7 +311,6 @@ void d_fs_tests_space(
 #   define D_TEST_FILE_EMIT_SEP    "/"
 #endif
 
-
 /******************************************************************************
  * TEST UTILITIES
  *****************************************************************************/
@@ -343,14 +334,12 @@ char* d_tests_file_path(
     const char* _filename
 );
 
-
 char* d_tests_file_child(
     char*       _buf,
     size_t      _bufsize,
     const char* _parent,
     const char* _name
 );
-
 
 /******************************************************************************
  * PER-MODULE SUITES  (one per c/filesys module, same order as dfile.h)
@@ -414,5 +403,3 @@ bool d_tests_file_space_all(struct dj_test_suite* _suite);
 
 // master runner
 bool d_tests_file_run_all(struct dj_test_suite* _suite);
-
-

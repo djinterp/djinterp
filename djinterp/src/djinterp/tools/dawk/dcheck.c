@@ -70,8 +70,6 @@ struct dj_check_tally
     size_t       failed;
 };
 
-
-
 /*
 d_internal_meaning_holds
   Reports whether every content and format declaration matching a node holds.
@@ -126,7 +124,6 @@ uint32_t d_internal_swap_holder(
     return D_DSS_NO_INDEX;
 }
 
-
 /*
 d_internal_swap_runs
   Rebuilds a line with two runs exchanged.  Both runs are checked against the
@@ -172,7 +169,6 @@ bool d_internal_swap_runs(
 
     return true;
 }
-
 
 static
 bool d_internal_redundant(
@@ -243,7 +239,6 @@ bool d_internal_redundant(
     return false;
 }
 
-
 static
 bool d_internal_meaning_holds_at(
     const struct dj_dss_sheet* _sheet,
@@ -289,7 +284,6 @@ bool d_internal_meaning_holds_at(
     return true;
 }
 
-
 /*
 d_internal_meaning_holds
   A node's meaning holds when its own content and format declarations hold
@@ -321,8 +315,6 @@ bool d_internal_meaning_holds(
     return true;
 }
 
-
-
 // dj_check_severity
 //   enum: what a failed declaration costs.  `off` removes it from the run
 // entirely; `advise` reports and never repairs; `warn` and `error` report and
@@ -334,7 +326,6 @@ enum dj_check_severity
     D_CHECK_SEVERITY_WARN,
     D_CHECK_SEVERITY_ERROR
 };
-
 
 /*
 d_internal_level
@@ -373,7 +364,6 @@ d_internal_level(
     return false;
 }
 
-
 /*
 d_internal_claims
   Reports whether a rule declares anything but a severity.  A rule that does
@@ -400,7 +390,6 @@ bool d_internal_claims(
 
     return false;
 }
-
 
 /*
 d_internal_severity
@@ -512,7 +501,6 @@ d_internal_severity(
 
     return best_level;
 }
-
 
 /*
 d_internal_insertion
@@ -682,10 +670,6 @@ bool d_internal_insertion(
     return true;
 }
 
-
-
-
-
 /*
 d_internal_refuse
   Records a repair the audit would not let through, naming the first few.
@@ -710,7 +694,6 @@ void d_internal_refuse(
 
     return;
 }
-
 
 /*
 d_internal_claim_for
@@ -755,8 +738,6 @@ void d_internal_claim_for(
 
     return;
 }
-
-
 
 // d_check_settings
 //   the settings this driver registers.  Each is read somewhere below; a
@@ -807,10 +788,6 @@ static const struct dj_setting_def d_check_settings[] =
       "*.cmake.in); a guard is built for headers either way" }
 };
 
-
-
-
-
 // D_CHECK_IMPORT_DEPTH_MAX
 //   constant: how deeply sheets may import one another.
 #define D_CHECK_IMPORT_DEPTH_MAX 16u
@@ -857,7 +834,6 @@ struct dj_internal_expansion
     char                        error[512];
 };
 
-
 static
 const char* d_internal_own(
     struct dj_internal_expansion* _x,
@@ -885,7 +861,6 @@ const char* d_internal_own(
 
     return copy;
 }
-
 
 /*
 d_internal_append_line
@@ -971,7 +946,6 @@ bool d_internal_append_line(
     return true;
 }
 
-
 /*
 d_internal_origin
   Maps a line of the combined sheet back to the file and line it came from.
@@ -1007,7 +981,6 @@ void d_internal_origin(
 
     return;
 }
-
 
 /*
 d_internal_expand
@@ -1228,7 +1201,6 @@ bool d_internal_expand(
     return ok;
 }
 
-
 /*
 d_internal_expansion_free
 */
@@ -1247,7 +1219,6 @@ void d_internal_expansion_free(
 
     return;
 }
-
 
 /*
 d_internal_assign_layers
@@ -1358,7 +1329,6 @@ void d_internal_assign_layers(
     return;
 }
 
-
 /*
 d_internal_tokens_command
   The commands over tokens and headings, which take paths and no sheet: the
@@ -1415,7 +1385,6 @@ int d_internal_tokens_command(
 
     return -1;
 }
-
 
 /*
 main
@@ -1531,7 +1500,6 @@ int main(
 
     size_t repairs = 0;
     size_t refused = 0;
-
 
     // The root sheet and everything it imports, as one combined sheet.
     // Each line of it can be traced back to the file it came from.
@@ -1895,7 +1863,6 @@ int main(
         {
             (void)d_guard_build(tree, file_node, record);
         }
-
 
         // a CMake file has no include block, and its delimiters are `#`
         if (cmake)
@@ -2330,8 +2297,6 @@ int main(
 
                         const char* const property =
                             d_dss_text(sheet, declaration->property);
-
-
 
                         const bool geometric =
                             ( (strcmp(property, "width")        == 0) ||

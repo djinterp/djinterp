@@ -56,6 +56,7 @@ TABLE OF CONTENTS
 // d_internal_math_remainder_pure_dbl, d_internal_math_fmod_pure_dbl
 #include "../../core/remainder.h"
 
+
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,
 // section 5.3)
@@ -82,7 +83,6 @@ TABLE OF CONTENTS
 // D_CFG_MATH_SINCOS_FIRST_PHASE is 0 (cfg_circular.h, S563), and where double
 // is evaluated wider than double, a 32-bit x87, the last phase alone gives the
 // same bits.
-
 
 // 3.1    The table
 //------------------------------------------------------------------------------

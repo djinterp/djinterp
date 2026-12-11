@@ -118,7 +118,6 @@ TABLE OF CONTENTS
 // is_same
 #include "../../../../../re_std/cpp/type_traits/is_same.hpp"
 
-
 NS_DJINTERP
 NS_MATH
 
@@ -126,7 +125,6 @@ NS_MATH
 //==============================================================================
 // 1.  UNIFIED INTERVAL
 //==============================================================================
-
 
 // 1.1    interval
 //------------------------------------------------------------------------------
@@ -737,7 +735,6 @@ D_INTERNAL_MATH_INTERVAL_STATIC(bool, is_discrete)
 // Each converts any interval-like type - one with value_type, size_type and
 // the structural constants - to one of the four templates, as ::type.
 
-
 NS_INTERNAL
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
@@ -877,7 +874,6 @@ using to_interval_t =
 // 3.  CONVENIENCE TYPE ALIASES (C++11)
 //==============================================================================
 // Alias templates are C++11's; below it, spell interval<int, L, U, ...>.
-
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -1118,7 +1114,6 @@ using DCharStepped =
 // C++11), then a pointer probe for what presence cannot tell - that a
 // member is static, and of type bool - which gives the same answer at every
 // level, a non-static member counting as absent.
-
 
 // 4.1    Detection helpers
 //------------------------------------------------------------------------------
@@ -1717,9 +1712,7 @@ struct intervals_same_boundary_type
 
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
-
 NS_END  // math
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_MATH_INTERVAL_INTERVAL_HPP

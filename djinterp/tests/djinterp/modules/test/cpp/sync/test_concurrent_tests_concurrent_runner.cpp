@@ -25,7 +25,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool tests_crunner_default_construct()
 {
     dt::DConcurrentRunner runner;
@@ -356,7 +355,6 @@ bool tests_crunner_wall_clock_nonnegative()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -59,7 +59,6 @@ static int g_failures = 0;
     #define T_WASI_CLOCK 0
 #endif
 
-
 /*
 t_wasi_gates
   The build is on the ISO C backend, and knows what WASI's libc lacks.
@@ -153,7 +152,6 @@ void t_wasi_streams(void)
 
     return;
 }
-
 
 int main(void)
 {

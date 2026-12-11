@@ -292,6 +292,5 @@ bool tests_backoff_survives_a_long_spin_loop()
     return (elapsed_ms < 5000);
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

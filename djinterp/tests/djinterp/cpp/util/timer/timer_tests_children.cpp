@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_timer_add_child
   Verifies add_child() with no maximum.
@@ -46,7 +45,6 @@ bool tests_timer_add_child()
     return true;
 }
 
-
 /*
 tests_timer_add_child_with_max
   Verifies add_child(max) sets the child's maximum.
@@ -68,7 +66,6 @@ bool tests_timer_add_child_with_max()
 
     return true;
 }
-
 
 /*
 tests_timer_multiple_children
@@ -94,7 +91,6 @@ bool tests_timer_multiple_children()
 
     return true;
 }
-
 
 /*
 tests_timer_child_access
@@ -122,7 +118,6 @@ bool tests_timer_child_access()
     return true;
 }
 
-
 /*
 tests_timer_child_access_const
   Verifies the const child() overload via a const reference.
@@ -146,7 +141,6 @@ bool tests_timer_child_access_const()
 
     return true;
 }
-
 
 /*
 tests_timer_child_count
@@ -172,7 +166,6 @@ bool tests_timer_child_count()
 
     return true;
 }
-
 
 /*
 tests_timer_children_independent
@@ -203,7 +196,6 @@ bool tests_timer_children_independent()
 
     return true;
 }
-
 
 /*
 tests_timer_copy_deep_copies_children
@@ -239,7 +231,6 @@ bool tests_timer_copy_deep_copies_children()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

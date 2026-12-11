@@ -36,7 +36,6 @@ static const char* const D_INTERNAL_SCAN_MESSAGES[] =
     "out of memory"
 };
 
-
 /*
 d_internal_scan_code
   The scanner's code for what stopped the lexer.
@@ -163,7 +162,6 @@ d_internal_scan_report(
 
     return;
 }
-
 
 /*
 d_internal_scan_stopped

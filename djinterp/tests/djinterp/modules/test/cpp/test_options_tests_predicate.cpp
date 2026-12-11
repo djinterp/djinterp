@@ -20,9 +20,9 @@
 // djinterp
 #include "test_options_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // tests_pred_default_any
 //   a default-constructed predicate has kind `any` and matches anything.
@@ -244,7 +244,6 @@ bool tests_pred_nested()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

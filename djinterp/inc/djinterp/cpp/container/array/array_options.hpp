@@ -75,6 +75,7 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
+
 //==============================================================================
 // 1.  canonical-form option aliases (array-specific)
 //==============================================================================
@@ -164,7 +165,6 @@ make_array_from_options(
                  DArrayOptExtent<sizeof...(Args)>>(
         std::forward<Args>(_args)...);
 }
-
 
 NS_END  // djinterp
 

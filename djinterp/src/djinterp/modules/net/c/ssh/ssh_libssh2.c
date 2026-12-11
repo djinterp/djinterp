@@ -37,8 +37,8 @@
     #include <libssh2.h>  // libssh2_*, LIBSSH2_*
 #endif
 
-
 #if (D_INTERNAL_SSH_LIBSSH2 == 1)
+
 
 // file-local sizes
 enum

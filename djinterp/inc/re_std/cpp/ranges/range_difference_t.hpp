@@ -35,7 +35,6 @@ TABLE OF CONTENTS
 #include "../iterator/iterator_traits.hpp"
 #include "./iterator_t.hpp"
 
-
 namespace re_std
 {
 
@@ -55,11 +54,8 @@ template<typename Range>
 using range_difference_t =
     typename iterator_traits<iterator_t<Range> >::difference_type;
 
-
 }  // re_std
 
-
 #endif  // alias templates + C++11
-
 
 #endif  // RE_STD_RANGES_RANGE_DIFFERENCE_T_HPP

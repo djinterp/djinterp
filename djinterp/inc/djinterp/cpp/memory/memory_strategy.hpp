@@ -105,7 +105,6 @@ NS_DJINTERP
 // 1.  THE ARENA STRATEGY
 //==============================================================================
 
-
 // DArenaMemoryStrategy
 //   class: a byte-typed strategy drawing from an arena.
 //   BYTE-TYPED because an arena has no element type: it vends aligned bytes
@@ -239,7 +238,6 @@ private:
 //==============================================================================
 // 2.  THE POOL STRATEGY
 //==============================================================================
-
 
 // DPoolMemoryStrategy
 //   class: an element-typed strategy drawing from a DPool<T, Policy>.
@@ -384,7 +382,6 @@ private:
 //==============================================================================
 // 3.  THE BUFFER STRATEGY
 //==============================================================================
-
 
 // DBufferMemoryStrategy
 //   class: an element-typed monotonic bump strategy over an inline array of
@@ -585,7 +582,6 @@ private:
 // 4.  THE ALLOCATOR STRATEGY
 //==============================================================================
 
-
 // DAllocatorMemoryStrategy
 //   class: an element-typed strategy over any standard Allocator.
 //   The bridge in the other direction: where pool_allocator.hpp presents a
@@ -767,7 +763,6 @@ D_STATIC_ASSERT((!is_stable_strategy<
 D_STATIC_ASSERT((!is_memory_strategy<std::allocator<int> >::value),
                 "a bare Allocator is not a strategy: it declares none of the "
                 "descriptive constants a container reads");
-
 
 NS_END  // djinterp
 

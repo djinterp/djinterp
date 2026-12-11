@@ -20,7 +20,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_is_predicate_positive
   The predicate shapes the combinators accept (filter, take_while, partition,
@@ -44,7 +43,6 @@ bool tests_is_predicate_positive()
 
     return ok;
 }
-
 
 /*
 tests_is_predicate_negative
@@ -71,7 +69,6 @@ bool tests_is_predicate_negative()
     return ok;
 }
 
-
 /*
 tests_is_predicate_convertible_results
   The requirement is convertibility to bool, not a bool result - so the ordinary
@@ -95,7 +92,6 @@ bool tests_is_predicate_convertible_results()
 
     return ok;
 }
-
 
 /*
 tests_is_predicate_explicit_operator_bool
@@ -126,7 +122,6 @@ bool tests_is_predicate_explicit_operator_bool()
     return ok;
 }
 
-
 /*
 tests_is_predicate_const_lvalue
   is_predicate inherits the const-lvalue call contract from the call detection it
@@ -146,7 +141,6 @@ bool tests_is_predicate_const_lvalue()
 
     return ok;
 }
-
 
 /*
 tests_is_predicate_arg_type
@@ -171,7 +165,6 @@ bool tests_is_predicate_arg_type()
 
     return ok;
 }
-
 
 /*
 tests_is_predicate_templated_operator
@@ -200,7 +193,6 @@ bool tests_is_predicate_templated_operator()
     return ok;
 }
 
-
 /*
 tests_is_predicate_single_argument
   is_predicate takes exactly one _Arg - it is the one-argument, bool-convertible
@@ -222,7 +214,6 @@ bool tests_is_predicate_single_argument()
 
     return ok;
 }
-
 
 /*
 tests_is_predicate_reuses_invocable_r_with
@@ -259,7 +250,6 @@ bool tests_is_predicate_reuses_invocable_r_with()
     return ok;
 }
 
-
 /*
 tests_is_predicate_integral_constant
   is_predicate carries the same bool-constant surface as is_callable.
@@ -283,7 +273,6 @@ bool tests_is_predicate_integral_constant()
     const bool b = is_predicate<pred_int, int>();
     return b;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

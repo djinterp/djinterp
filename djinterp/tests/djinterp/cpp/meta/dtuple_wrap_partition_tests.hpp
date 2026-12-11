@@ -81,7 +81,6 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                I.   SHARED FIXTURES                                     ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -129,8 +128,6 @@ using DPartitionGrouped =
 }  // namespace pwp_test_types
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  PER-SECTION TEST DECLARATIONS                       ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -166,7 +163,6 @@ bool tests_pwp_schema_empty_pack();
 bool tests_pwp_integration_alias();
 bool tests_pwp_integration_wrapper_arbitrary();
 bool tests_pwp_integration_complex();
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -282,9 +278,7 @@ dtuple_wrap_partition_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_DTUPLE_WRAP_PARTITION_TESTS_

@@ -29,7 +29,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // merge fixtures
 using m_base  = DOset<opt<diff_key::alpha, 1>, opt<diff_key::beta, 2>>;   // a:1 b:2
 using DMDelta = DOset<opt<diff_key::beta, 99>, opt<diff_key::gamma, 3>>;  // b:99 c:3
@@ -41,7 +40,6 @@ using DBaseA  = opt<diff_key::alpha, 1>;
 using DBaseB  = opt<diff_key::beta,  2>;
 using DDeltaB = opt<diff_key::beta,  99>;
 using DDeltaC = opt<diff_key::gamma, 3>;
-
 
 ::djinterp::test::DBlockSpec option_diff_ct_merge_block()
 {
@@ -248,7 +246,6 @@ using DDeltaC = opt<diff_key::gamma, 3>;
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

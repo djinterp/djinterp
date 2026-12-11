@@ -86,13 +86,11 @@ std::FILE* d_tests_sa_fopen(
 #endif  // _MSC_VER
 }
 
-
 // ===========================================================================
 // 0.   STANDALONE HARNESS   (identical in shape to the sibling suites)
 // ===========================================================================
 
 #define D_TEST_OPS_MAX_ASSERTS 32
-
 
 struct dj_test_object
 {
@@ -103,7 +101,6 @@ struct dj_test_object
     size_t                 count;
     struct dj_test_object** elements;
 };
-
 
 static
 struct dj_test_object* d_test_object_new_leaf(
@@ -130,7 +127,6 @@ struct dj_test_object* d_test_object_new_leaf(
 
     return obj;
 }
-
 
 static
 struct dj_test_object* d_test_object_new_interior(
@@ -170,7 +166,6 @@ struct dj_test_object* d_test_object_new_interior(
     return obj;
 }
 
-
 static
 void d_test_object_free(
     struct dj_test_object* _obj
@@ -194,12 +189,10 @@ void d_test_object_free(
     return;
 }
 
-
 #define D_ASSERT_TRUE(_name, _cond, _msg)                                    \
     d_test_object_new_leaf(_name, _msg, (_cond))
 #define D_ASSERT_FALSE(_name, _cond, _msg)                                   \
     d_test_object_new_leaf(_name, _msg, !(_cond))
-
 
 static
 struct dj_test_object* d_tests_ops_group(
@@ -226,13 +219,11 @@ struct dj_test_object* d_tests_ops_group(
     return group;
 }
 
-
 struct d_tests_ops_counter
 {
     size_t passed;
     size_t failed;
 };
-
 
 static
 void d_tests_ops_print(
@@ -282,7 +273,6 @@ void d_tests_ops_print(
 
     return;
 }
-
 
 // --- fixtures / inspection (ISO C) ---
 
@@ -364,7 +354,6 @@ bool d_tests_ops_content_is(
     return (got == want) && (std::memcmp(buf, _text, want) == 0);
 }
 
-
 // ===========================================================================
 // I.   REMOVE
 // ===========================================================================
@@ -416,7 +405,6 @@ struct dj_test_object* d_tests_ops_remove(void)
     return d_tests_ops_group("remove", items, idx);
 }
 
-
 // ===========================================================================
 // II.  REMOVE_FILE
 // ===========================================================================
@@ -463,7 +451,6 @@ struct dj_test_object* d_tests_ops_remove_file(void)
 
     return d_tests_ops_group("remove_file", items, idx);
 }
-
 
 // ===========================================================================
 // III. RENAME
@@ -520,7 +507,6 @@ struct dj_test_object* d_tests_ops_rename(void)
     return d_tests_ops_group("rename", items, idx);
 }
 
-
 // ===========================================================================
 // IV.  COPY_FILE
 // ===========================================================================
@@ -573,7 +559,6 @@ struct dj_test_object* d_tests_ops_copy_file(void)
     return d_tests_ops_group("copy_file", items, idx);
 }
 
-
 // ===========================================================================
 // V.   FAILURE
 // ===========================================================================
@@ -620,7 +605,6 @@ struct dj_test_object* d_tests_ops_failure(void)
     return d_tests_ops_group("failure", items, idx);
 }
 
-
 // ===========================================================================
 //      MASTER RUNNER
 // ===========================================================================
@@ -640,7 +624,6 @@ struct dj_test_object* d_tests_ops_all(void)
 
     return d_tests_ops_group("djinterp whole-file operations", items, idx);
 }
-
 
 int main(void)
 {

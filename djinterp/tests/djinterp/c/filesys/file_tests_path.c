@@ -68,7 +68,6 @@ const char* d_fs_sep(
     return _buf;
 }
 
-
 /******************************************************************************
  * IX.a  d_path_dirname
  *****************************************************************************/
@@ -151,7 +150,6 @@ void d_fs_tests_path_dirname(
     D_FS_CHECK(_suite, errno == ERANGE);
 }
 
-
 /******************************************************************************
  * IX.b  d_path_basename
  *****************************************************************************/
@@ -217,7 +215,6 @@ void d_fs_tests_path_basename(
     D_FS_CHECK(_suite, errno == ERANGE);
 }
 
-
 /******************************************************************************
  * IX.c  d_path_extension
  *****************************************************************************/
@@ -266,7 +263,6 @@ void d_fs_tests_path_get_extension(
     D_FS_CHECK(_suite, (ext != NULL) && (strcmp(ext, ".") == 0));
 }
 
-
 /******************************************************************************
  * IX.d  d_path_stem
  *****************************************************************************/
@@ -310,7 +306,6 @@ void d_fs_tests_path_stem(
     D_FS_CHECK(_suite, d_path_stem("noext", buf, sizeof(buf)) == buf);
     D_FS_CHECK(_suite, strcmp(buf, "noext") == 0);
 }
-
 
 /******************************************************************************
  * IX.e  d_path_join
@@ -402,7 +397,6 @@ void d_fs_tests_path_join(
     D_FS_CHECK(_suite, errno == ERANGE);
 }
 
-
 /******************************************************************************
  * IX.f  d_path_is_absolute
  *****************************************************************************/
@@ -454,7 +448,6 @@ void d_fs_tests_path_is_absolute(
 #endif
 }
 
-
 /******************************************************************************
  * IX.g  d_path_root_length
  *****************************************************************************/
@@ -489,7 +482,6 @@ void d_fs_tests_path_root_length(
     d_test_suite_test(_suite, "empty path -> 0");
     D_FS_CHECK(_suite, d_path_root_length("") == 0);
 }
-
 
 /******************************************************************************
  * IX.h  d_path_normalize
@@ -579,7 +571,6 @@ void d_fs_tests_path_normalize(
     D_FS_CHECK(_suite, errno == ERANGE);
 }
 
-
 /******************************************************************************
  * SECTION ENTRY POINT
  *****************************************************************************/
@@ -621,7 +612,6 @@ void d_fs_tests_path(
  * whole point: a Linux build asked to read Windows paths must be TESTED
  * reading Windows paths, and the platform cannot tell you whether it was.
  *****************************************************************************/
-
 
 /*
 d_tests_file_dirname
@@ -706,7 +696,6 @@ bool d_tests_file_dirname(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_file_basename
   Tests d_path_basename.
@@ -756,7 +745,6 @@ bool d_tests_file_basename(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_file_extension
@@ -841,7 +829,6 @@ bool d_tests_file_extension(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_file_path_join
@@ -932,7 +919,6 @@ bool d_tests_file_path_join(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_file_path_absolute
   Tests d_path_is_absolute and d_path_root_length.
@@ -1021,7 +1007,6 @@ bool d_tests_file_path_absolute(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_file_path_normalize
@@ -1123,7 +1108,6 @@ bool d_tests_file_path_normalize(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_file_path_all

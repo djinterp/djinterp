@@ -14,6 +14,7 @@
 #include "djinterp/cpp/container/table/table_metadata.hpp"   // REAL table_metadata
 #include "djinterp/cpp/util/document/templates/table_model_dialect.hpp"
 
+
 using namespace djinterp;
 
 // a table_model_value-shaped model built on the REAL layout + metadata types

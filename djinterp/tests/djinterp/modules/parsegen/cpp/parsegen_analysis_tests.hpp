@@ -34,7 +34,6 @@
 extern const dj_tests_section d_tests_parsegen_analysis[];
 extern const std::size_t     d_tests_parsegen_analysis_count;
 
-
 #endif  // floor, for now
 
 #endif  // DJINTERP_PARSEGEN_PARSEGEN_ANALYSIS_TESTS_HPP

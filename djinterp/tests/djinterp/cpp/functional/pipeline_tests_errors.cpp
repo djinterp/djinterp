@@ -29,9 +29,7 @@
 NS_DJINTERP
 NS_TESTING
 
-
 using pi = DFunctionPipeline<int>;
-
 
 bool test_error_propagation()
 {
@@ -106,7 +104,6 @@ bool test_error_propagation()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -7,7 +7,6 @@
 * pdf_builtin_backend.h and pdf_document.h, with a test per group of checks,
 * then the block for pdf_builtin_writer.h (pdf_stream_tests_writer.c).
 *
-*
 * TABLE OF CONTENTS
 * =================
 * 1.  ENTRY POINT
@@ -60,8 +59,6 @@ d_tests_pdf_writer_block(
     struct dj_test_suite* _suite
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_TESTS_C_UTIL_PDF_STREAM_TESTS_H

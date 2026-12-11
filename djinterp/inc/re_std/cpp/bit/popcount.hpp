@@ -30,7 +30,6 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
@@ -56,11 +55,8 @@ popcount(
     return internal::bit_popcount_rec<T>(_v, 0);
 }
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_BIT_POPCOUNT_HPP

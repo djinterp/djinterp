@@ -69,7 +69,6 @@ using merged7 = DTableBuilder< DColumns<T1,T2,T3>, DColumns<T1,T2,T3,T1>,
 
 }  // namespace
 
-
 /*
 tests_table_transpose_decl
   transpose_decl swaps the declarators

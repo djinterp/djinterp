@@ -54,9 +54,7 @@
 #include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,
                                                    // uint64_t, uint8_t
 
-
 NS_DJINTERP
-
 
 // ================================================================
 //  symbol_kind  (C++-only extensions, 0x00A0-0x00FF)
@@ -148,7 +146,6 @@ bool is_callable_kind(
              (_kind == symbol_kind::destructor_decl) );
 }
 
-
 // ================================================================
 //  C++ symbol_kind to string
 // ================================================================
@@ -182,7 +179,6 @@ const char* cpp_symbol_kind_to_string(
     // fall back to shared
     return symbol_kind_to_string(_kind);
 }
-
 
 // ================================================================
 //  qualifier  (C++-only extensions, bits 32-47)
@@ -245,7 +241,6 @@ namespace qualifier
         (cv_mask | c_storage_mask | cpp_modifier_mask |
          cpp_semantic_mask);
 };
-
 
 // ================================================================
 //  C++ qualifier predicates
@@ -391,7 +386,6 @@ bool is_mutable(
 
 }  // namespace qualifier
 
-
 // ================================================================
 //  def_symbol_kind  (definition-internal, 0x0100-0x01FF)
 // ================================================================
@@ -422,7 +416,6 @@ bool is_def_symbol_kind(
              (_kind <= 0x01FF) );
 }
 
-
 // ================================================================
 //  change_kind
 // ================================================================
@@ -438,7 +431,6 @@ namespace change_kind
     constexpr re_std::uint8_t moved     = 0x04;
     constexpr re_std::uint8_t renamed   = 0x05;
 };
-
 
 // ================================================================
 //  C++ language version
@@ -457,10 +449,8 @@ namespace cpp_standard
     constexpr re_std::uint8_t cpp23  = 0x07;
 };
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARSE_PARSERS_CPP_HPP

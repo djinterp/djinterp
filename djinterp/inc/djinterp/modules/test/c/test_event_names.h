@@ -41,7 +41,6 @@
 #ifndef DJINTERP_C_TEST_EVENT_NAMES_H
 #define DJINTERP_C_TEST_EVENT_NAMES_H 1
 
-
 // D_TEST_EVENT_NAME_SESSION_START
 //   constant: the name of D_TEST_EVENT_SESSION_START, fired when a run begins.
 #define D_TEST_EVENT_NAME_SESSION_START      "test.session_start"
@@ -116,6 +115,5 @@
     _x(STATUS_CHANGE,  D_TEST_EVENT_NAME_STATUS_CHANGE)                       \
     _x(LISTENER_THREW, D_TEST_EVENT_NAME_LISTENER_THREW)                      \
     _x(CHECK_FAILED,   D_TEST_EVENT_NAME_CHECK_FAILED)
-
 
 #endif  // DJINTERP_C_TEST_EVENT_NAMES_H

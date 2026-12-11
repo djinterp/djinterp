@@ -41,7 +41,6 @@
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // spec, run_module
 #endif  // DTEST_SPEC_MODE
 
-
 NS_DJINTERP
 
 //   djinterp::test has to be NAMEABLE in both faces: normal mode does not pull
@@ -56,7 +55,6 @@ NS_TESTING
 namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE   // fixtures - normal mode only
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                    I.   ADAPTERS                                        ///
@@ -135,13 +133,11 @@ void selection_sort_keyed(
 // bubble_sort_ordered; the probe keeps it out of the immediate compile.
 D_TESTS_SORT_ORDERED_PROBE(selection, ::djinterp::selection_sort_ordered)
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                    II.  UNIT TESTS                                      ///
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 // primitives - selection_min_index / selection_pass
 bool tests_selection_sort_min_index_earliest_wins();
@@ -160,8 +156,6 @@ bool tests_selection_sort_entry_default();
 bool tests_selection_sort_entry_ordered();
 bool tests_selection_sort_entry_instability();
 bool tests_selection_sort_entry_pointer_iterators();
-
-
 
 #ifdef DTEST_SPEC_MODE
 
@@ -290,6 +284,5 @@ dt::DModuleSpec selection_sort_spec()
 
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_SELECTION_SORT_TESTS_

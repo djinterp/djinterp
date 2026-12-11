@@ -145,5 +145,4 @@
     ( (D_CFG_NORM(D_CFG_TEST_COUNTER_MACHINE) != 0) ||                         \
       (D_INTERNAL_TEST_SUITE_MACHINE != 0) )
 
-
 #endif  // DJINTERP_CONFIG_C_TEST_CFG_TEST_COUNTER_H

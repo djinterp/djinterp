@@ -158,7 +158,6 @@ struct dj_dkey_file
 #endif
 };
 
-
 /**
  * @brief Prints the usage text.
  *
@@ -195,7 +194,6 @@ d_dkey_usage(
 
     return;
 }
-
 
 #if defined(_WIN32)
 
@@ -905,7 +903,6 @@ d_dkey_ask(
 }
 
 #endif
-
 
 /**
  * @brief Reads a small file whole, NUL-terminated.

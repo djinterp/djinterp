@@ -15,7 +15,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_merge_sort_entry_default
 bool tests_merge_sort_entry_default()
 {
@@ -35,7 +34,6 @@ bool tests_merge_sort_entry_default()
 
     return result.ok();
 }
-
 
 // tests_merge_sort_entry_comparator
 bool tests_merge_sort_entry_comparator()
@@ -60,7 +58,6 @@ bool tests_merge_sort_entry_comparator()
 
     return result.ok();
 }
-
 
 // tests_merge_sort_entry_ordered
 bool tests_merge_sort_entry_ordered()
@@ -136,7 +133,6 @@ bool tests_merge_sort_entry_ordered()
     return result.ok();
 }
 
-
 // tests_merge_sort_entry_stability
 bool tests_merge_sort_entry_stability()
 {
@@ -149,7 +145,6 @@ bool tests_merge_sort_entry_stability()
     return result.ok();
 }
 
-
 // tests_merge_sort_entry_pointer_iterators
 bool tests_merge_sort_entry_pointer_iterators()
 {
@@ -159,7 +154,6 @@ bool tests_merge_sort_entry_pointer_iterators()
 
     return result.ok();
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

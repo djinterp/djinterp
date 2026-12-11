@@ -47,7 +47,6 @@ const std::size_t tb_big = (static_cast<std::size_t>(1) << ((sizeof(std::size_t)
 
 }  // namespace
 
-
 /*
 tests_table_construction
   every way to make a table, and the shapes each refuses

@@ -46,8 +46,8 @@
     #include <ws2tcpip.h>     // getaddrinfo, inet_ntop, socklen_t
 #endif  // D_INTERNAL_TCP_BACKEND
 
-
 #if (D_INTERNAL_TCP_BACKEND == D_ENV_TCP_BACKEND_BSD)
+
 
 // dj_tcp_native
 //   type: the BSD sockets handle, a descriptor.

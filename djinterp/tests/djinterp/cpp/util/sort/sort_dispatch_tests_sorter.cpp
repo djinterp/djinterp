@@ -15,7 +15,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_sort_dispatch_sorter_static_surface
 bool tests_sort_dispatch_sorter_static_surface()
 {
@@ -61,7 +60,6 @@ bool tests_sort_dispatch_sorter_static_surface()
     return result.ok();
 }
 
-
 // tests_sort_dispatch_sorter_static_calls
 bool tests_sort_dispatch_sorter_static_calls()
 {
@@ -103,7 +101,6 @@ bool tests_sort_dispatch_sorter_static_calls()
     return result.ok();
 }
 
-
 // tests_sort_dispatch_sorter_dynamic_construction
 bool tests_sort_dispatch_sorter_dynamic_construction()
 {
@@ -135,7 +132,6 @@ bool tests_sort_dispatch_sorter_dynamic_construction()
 
     return result.ok();
 }
-
 
 // tests_sort_dispatch_sorter_dynamic_rebinding
 bool tests_sort_dispatch_sorter_dynamic_rebinding()
@@ -189,7 +185,6 @@ bool tests_sort_dispatch_sorter_dynamic_rebinding()
 
     return result.ok();
 }
-
 
 // tests_sort_dispatch_sorter_dynamic_properties
 bool tests_sort_dispatch_sorter_dynamic_properties()
@@ -246,7 +241,6 @@ bool tests_sort_dispatch_sorter_dynamic_properties()
 
     return result.ok();
 }
-
 
 // tests_sort_dispatch_sorter_ordered_overloads
 bool tests_sort_dispatch_sorter_ordered_overloads()
@@ -318,7 +312,6 @@ bool tests_sort_dispatch_sorter_ordered_overloads()
 
     return result.ok();
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -68,7 +68,6 @@
 
 NS_DJINTERP
 
-
 // DHierarchicalIterator
 //   class: a forward iterator flattening the leaves beneath an outer range
 // whose elements are inner ranges. Parameterised on the outer iterator type
@@ -218,7 +217,6 @@ template<typename OuterIter,
          bool     Const = false>
 using hierarchical_iterator = DHierarchicalIterator<OuterIter, Const>;
 
-
 // ===========================================================================
 //  range wrapper + factories
 // ===========================================================================
@@ -300,7 +298,6 @@ DHierarchicalView<Container, true> make_const_hierarchical_view(
 {
     return DHierarchicalView<Container, true>(_c);
 }
-
 
 NS_END  // djinterp
 

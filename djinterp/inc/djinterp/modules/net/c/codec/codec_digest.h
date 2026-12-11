@@ -92,13 +92,13 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t, uint64_t
 
+
 // 64-bit floor: this header needs a 64-bit integer type, and compiles to
 // nothing where the build has none - ISO strict C++98 wherever int64_t is
 // `long long`: a 32-bit target, 64-bit Windows or macOS (the owner's ruling of
 // 2026.10.03 on round 3's question 1, (a)). The answer is net_common.h's, taken
 // once per translation unit, so that net's gated headers agree.
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
-
 
 D_EXTERN_C_BEGIN
 
@@ -108,7 +108,6 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // The three functions, the size of what each produces, and the state a digest
 // keeps between calls.
-
 
 // 1.1    Sizes
 //------------------------------------------------------------------------------
@@ -173,7 +172,6 @@ struct dj_net_digest
 //==============================================================================
 // A digest of data in pieces, of one buffer, and an HMAC. A digest's value is
 // written to the caller's buffer, d_net_digest_size() octets of it.
-
 
 // 2.1    Sizes
 //------------------------------------------------------------------------------
@@ -300,7 +298,6 @@ d_net_hmac(
 // What handling a digest of a secret takes besides the digest: comparing it
 // without revealing where it differs, and erasing it afterwards.
 
-
 // 3.1    Comparison
 //------------------------------------------------------------------------------
 /**
@@ -339,9 +336,7 @@ d_net_wipe(
     size_t _size
 );
 
-
 D_EXTERN_C_END
-
 
 #elif (D_INTERNAL_NET_REQUIRE_BACKENDS == 1)
     #error "codec_digest.h: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"

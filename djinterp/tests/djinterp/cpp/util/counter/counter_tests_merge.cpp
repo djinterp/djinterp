@@ -17,7 +17,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_counter_compare
   Three-way, by value.
@@ -219,7 +218,6 @@ bool tests_mutex_counter_compare_merge()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

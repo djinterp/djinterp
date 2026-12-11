@@ -164,7 +164,6 @@ NS_INTERNAL
             parse::parse_error(_status, _offset, _message));
     }
 
-
     // - forward declarations -----------------------------------------------
 
     template<typename Token,
@@ -182,7 +181,6 @@ NS_INTERNAL
     parse_climb(parse::parse_state<Token>& _state,
                 const Grammar&             _grammar,
                 int                         _min_precedence);
-
 
     // - parse_nud (start of an expression) ---------------------------------
 
@@ -281,7 +279,6 @@ NS_INTERNAL
             _state.offset,
             "unexpected token in expression");
     }
-
 
     // - parse_climb (operand, then trailing operators) ---------------------
 
@@ -455,10 +452,8 @@ parse_expression
     return parse_expression<Token, Grammar>(_state, _grammar);
 }
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARSE_EXPRESSION_PARSE_HPP

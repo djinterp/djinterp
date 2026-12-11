@@ -27,14 +27,12 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // adapter / terminal instance types obtained from their factory functions
 // (unevaluated - decltype only).
 using transform_adapter_t = decltype(djinterp::transform(DFnDouble{}));
 using take_adapter_t       = decltype(djinterp::take(std::size_t(3)));
 using to_vector_terminal_t = decltype(to_vector());
 using count_terminal_t     = decltype(count());
-
 
 // ---- is_view ----
 static_assert(is_view<DSingleView<int>>::value,
@@ -86,7 +84,6 @@ static_assert(is_terminal<count_terminal_t>::value,
 static_assert(!is_adapter<to_vector_terminal_t>::value,
     "is_adapter: a terminal is not an adapter");
 
-
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 static_assert(is_view_v<DSingleView<int>> && !is_view_v<int>,
     "is_view_v: matches the struct form");
@@ -103,7 +100,6 @@ static_assert(is_pipeable_to_view_v<std::vector<int>>
     "is_pipeable_to_view_v: matches the struct form");
 #endif
 
-
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 static_assert(view_type<DSingleView<int>> && !view_type<int>,
     "view_type: concept matches is_view");
@@ -116,7 +112,6 @@ static_assert(view_terminal<to_vector_terminal_t>
 static_assert(pipeable_to_view<std::vector<int>> && !pipeable_to_view<int>,
     "pipeable_to_view: concept matches is_pipeable_to_view");
 #endif
-
 
 bool test_core_traits()
 {
@@ -168,7 +163,6 @@ bool test_core_traits()
     return verdict;
 }
 
-
 bool test_adapter_terminal_traits()
 {
     bool verdict = true;
@@ -205,7 +199,6 @@ bool test_adapter_terminal_traits()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

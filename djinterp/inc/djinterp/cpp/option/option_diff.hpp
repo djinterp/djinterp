@@ -138,10 +138,10 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
-
 // ###########################################################################
 // PART A - COMPILE-TIME
 // ###########################################################################
+
 
 //==============================================================================
 // 1.  KEY-LIST SET OPERATIONS
@@ -151,7 +151,6 @@ NS_DJINTERP
 //   These operate on the DKeyList<...> packs produced by
 // option_set_keys_t (option_set_compare.hpp).  They are the type-level
 // analogs of PART B's runtime key-vector builders.
-
 
 NS_INTERNAL
 
@@ -213,7 +212,6 @@ NS_INTERNAL
             Other, Want, next_acc, Tail...>::type;
     };
 
-
     // 1.1.5
     // key_list_filter_dispatch
     //   trait: unpack a DKeyList<...> source into key_list_filter_present.
@@ -242,7 +240,6 @@ NS_END  // internal
 //==============================================================================
 // Compile time.
 
-
 // 2.1    Key-level diff traits
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -265,7 +262,6 @@ template<typename Base,
 using option_set_added_keys_t =
     typename option_set_added_keys<Base, Derived>::type;
 
-
 // 2.1.2
 // option_set_removed_keys
 //   trait: DKeyList<...> of keys present in Base but not in Derived.
@@ -284,7 +280,6 @@ template<typename Base,
          typename Derived>
 using option_set_removed_keys_t =
     typename option_set_removed_keys<Base, Derived>::type;
-
 
 // 2.1.3
 // option_set_common_keys
@@ -316,7 +311,6 @@ using option_set_common_keys_t = typename option_set_common_keys<A, B>::type;
 // default_ and effective with the actual<> carrier); any user extractor
 // yielding the {DValueAbsent | DValuePresent<V>} carrier interface.  Comparison
 // reuses internal::carrier_eq.
-
 
 NS_INTERNAL
 
@@ -375,7 +369,6 @@ NS_INTERNAL
             A, B, Extract, WantChanged, next_acc, Tail...>::type;
     };
 
-
     // 3.1.3
     // kl_changed_dispatch
     //   trait: unpack the common-key list into kl_filter_changed.
@@ -403,7 +396,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // 3.1.5
 // option_set_changed_keys
 //   trait: DKeyList<...> of keys present in BOTH Base and Derived
@@ -427,7 +419,6 @@ template<typename                 Base,
          template<typename> typename Extract>
 using option_set_changed_keys_t =
     typename option_set_changed_keys<Base, Derived, Extract>::type;
-
 
 // 3.1.6
 // option_set_unchanged_keys
@@ -458,7 +449,6 @@ using option_set_unchanged_keys_t =
 //==============================================================================
 // Compile time.
 
-
 // 4.1    Diff summary
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -485,7 +475,6 @@ template<typename                 Base,
          template<typename> typename Extract>
 D_CONSTEXPR std::size_t option_set_diff_count_v =
     option_set_diff_count<Base, Derived, Extract>::value;
-
 
 // 4.1.2
 // option_set_value_equal
@@ -520,7 +509,6 @@ D_CONSTEXPR bool option_set_value_equal_v =
 // To let the runtime-style vocabulary (PART B's DMergeMode) name a
 // compile-time policy, merge_mode_policy maps each mode to the matching
 // override policy, and diff_merge_t applies it.
-
 
 // 5.1    Merge bridge
 //------------------------------------------------------------------------------
@@ -585,7 +573,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // 5.1.6
 // diff_merge_t
 //   trait: merge Derived into Base at the type level under a runtime-
@@ -607,7 +594,6 @@ using diff_merge_t = option_set_override_t<Base,
                                            Derived,
                            typename internal::merge_mode_policy<Mode>::type>;
 
-
 // ###########################################################################
 // PART B - RUNTIME
 // ###########################################################################
@@ -621,11 +607,11 @@ using diff_merge_t = option_set_override_t<Base,
 //   These never touch the type-level pack form; they are ordinary
 // runtime algorithms.
 
+
 //==============================================================================
 // 6.  KEY-LEVEL DIFF AT RUN TIME
 //==============================================================================
 // Functions over the option_set_map surface.
-
 
 // 6.1    Key-level diff at run time
 //------------------------------------------------------------------------------
@@ -653,7 +639,6 @@ option_keys_in(
 
     return result;
 }
-
 
 // 6.1.2
 /**
@@ -688,7 +673,6 @@ option_added_keys(
     return result;
 }
 
-
 // 6.1.3
 /**
  * @brief Keys present in _base but not in _derived (keys that were dropped).
@@ -720,7 +704,6 @@ option_removed_keys(
 
     return result;
 }
-
 
 // 6.1.4
 /**
@@ -760,7 +743,6 @@ option_common_keys(
 //==============================================================================
 // Require mapped_type to support operator==.
 
-
 // 7.1    Value-level diff at run time
 //------------------------------------------------------------------------------
 // 7.1.1
@@ -799,7 +781,6 @@ option_changed_keys(
 
     return result;
 }
-
 
 // 7.1.2
 /**
@@ -888,7 +869,6 @@ option_diff_count(
     return count;
 }
 
-
 // 7.1.4
 /**
  * @brief True iff both sets have the same keys with the same values.
@@ -913,7 +893,6 @@ option_sets_equal(
 //==============================================================================
 // 8.  MERGE AT RUN TIME
 //==============================================================================
-
 
 // 8.1    Merge at run time
 //------------------------------------------------------------------------------
@@ -968,7 +947,6 @@ option_merge(
 
     return count;
 }
-
 
 NS_END  // djinterp
 

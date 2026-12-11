@@ -63,12 +63,10 @@
 #include "../../../../inc/djinterp/cpp/option/optionator.hpp"
 #endif  // !DTEST_SPEC_MODE
 
-
 NS_DJINTERP
 NS_TESTING
 
 #ifndef DTEST_SPEC_MODE   // fixtures: normal face only
-
 
 // same
 //   trait: ORDER-SENSITIVE type identity, for asserting exact descriptor,
@@ -87,7 +85,6 @@ struct same<_T, _T>
 template<typename _Lhs,
          typename _Rhs>
 D_CONSTEXPR_INLINE bool same_v = same<_Lhs, _Rhs>::value;
-
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -130,7 +127,6 @@ using env = ::djinterp::option_set<
     ::djinterp::option<cfg::count,     DEnvVal<5>>,
     ::djinterp::option<cfg::factor,    DEnvVal<10>>,
     ::djinterp::option<cfg::threshold, DEnvVal<3>> >;
-
 
 // ---- stand-in pipeline stages (built against the real contracts) ---------
 
@@ -215,7 +211,6 @@ struct DTestOver
     }
 };
 
-
 // test_take
 //   a bounded transducer: forwards at most m_n values, then marks the reducing
 // state done - the short-circuit that drives drive_into_consumer's is_done()
@@ -252,7 +247,6 @@ struct test_take
     }
 };
 
-
 // ---- stage tags ----------------------------------------------------------
 //   Each names a configures<> adapter below, except DUnconfiguredTag, which
 // deliberately has none (for is_configurable_stage's negative case).
@@ -264,9 +258,7 @@ struct DTakeTag         {};   // transform, bounds the stream (RUNTIME count) ->
 struct DSinkTag         {};   // configured terminal, drains into a pointed-at vector
 struct DUnconfiguredTag {};   // no adapter
 
-
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
-
 
 // ===========================================================================
 // section block-providers (one per translation unit)
@@ -291,7 +283,6 @@ struct DUnconfiguredTag {};   // no adapter
 
 // VII.      traits & concepts                    (optionator_tests_traits.cpp)
 ::djinterp::test::DBlockSpec optionator_traits_block();
-
 
 // ===========================================================================
 // SPEC PROVIDER   (spec face - the runner hands this to run_module)
@@ -319,10 +310,8 @@ inline
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 // ---- configures<> adapters (specialized in djinterp, over the testing tags) -
 //   Fixtures, like the tags they specialize over: normal face only.

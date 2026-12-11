@@ -100,9 +100,9 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint8_t
 
-
 // endian-aware byte extraction macros
 #if D_ENV_ARCH_IS_BIG_ENDIAN
+
 
     // D_INTERNAL_BYTE_0_OF_1
     //   macro: get byte 0 from 1-byte value
@@ -250,7 +250,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  BYTE ARRAY
 //==============================================================================
-
 
 // 1.1
 // D_BYTES_1

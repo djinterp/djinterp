@@ -71,6 +71,7 @@ NS_DJINTERP
 namespace render3d
 {
 
+
 //==============================================================================
 // 1.  VIEWPORT
 //==============================================================================
@@ -533,6 +534,5 @@ struct camera
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_RENDER_CAMERA_HPP

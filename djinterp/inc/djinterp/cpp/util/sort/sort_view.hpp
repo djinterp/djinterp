@@ -227,11 +227,8 @@ internal::DSortWithTerminal<typename std::decay<Compare>::type> sorted_by(
         _algorithm);
 }
 
-
 NS_END  // djinterp
 
-
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_UTIL_SORT_VIEW_HPP

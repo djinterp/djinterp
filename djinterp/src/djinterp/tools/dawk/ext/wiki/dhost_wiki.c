@@ -32,7 +32,6 @@
 // 1.  INTERNAL TYPES
 //==============================================================================
 
-
 // 1.1    Extension
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -62,7 +61,6 @@ struct dj_internal_found
 // 2.  HELPERS
 //==============================================================================
 
-
 /*
 d_internal_text, d_internal_index
   An argument's text, and an argument as an index from 1: a value below 1,
@@ -75,7 +73,6 @@ const char* d_internal_text(
 {
     return d_awk_value_text(_value, NULL, NULL);
 }
-
 
 static
 size_t d_internal_index(
@@ -92,7 +89,6 @@ size_t d_internal_index(
 
     return (number < 4294967296.0) ? (size_t)number : 0u;
 }
-
 
 /*
 d_internal_fail
@@ -122,7 +118,6 @@ bool d_internal_fail(
     return true;
 }
 
-
 /*
 d_internal_set_text, d_internal_set_span, d_internal_set_buffer
   Gives text: a string's, a span of a page's, a buffer's, which is freed.
@@ -136,7 +131,6 @@ bool d_internal_set_text(
     return d_awk_value_set_string(_out, (_text) ? _text : "",
                                   (_text) ? strlen(_text) : 0u);
 }
-
 
 static
 bool d_internal_set_span(
@@ -159,7 +153,6 @@ bool d_internal_set_span(
 
     return d_awk_value_set_string(_out, &text[_start], _end - _start);
 }
-
 
 static
 bool d_internal_set_buffer(
@@ -188,7 +181,6 @@ bool d_internal_set_buffer(
     return set;
 }
 
-
 /*
 d_internal_page
   The page a handle names, or NULL, wiki_error() saying why.
@@ -214,7 +206,6 @@ struct dj_wiki_doc* d_internal_page(
 
     return _host->pages[handle - 1u];
 }
-
 
 /*
 d_internal_dialect
@@ -251,7 +242,6 @@ d_internal_dialect(
     return D_WIKI_OTHER;
 }
 
-
 /*
 d_internal_copy_arg
   An argument's text, copied, as the next argument's may be read over it.
@@ -267,7 +257,6 @@ char* d_internal_copy_arg(
     return d_wiki_copy(text, length);
 }
 
-
 /*
 d_internal_same
   Whether a field's name is the one given.
@@ -280,7 +269,6 @@ bool d_internal_same(
 {
     return (strcmp(_field, _name) == 0);
 }
-
 
 /*
 d_internal_unknown_field
@@ -298,7 +286,6 @@ bool d_internal_unknown_field(
 
     return d_awk_value_set_string(_out, "", 0u);
 }
-
 
 /*
 d_internal_changed
@@ -328,7 +315,6 @@ bool d_internal_changed(
 //==============================================================================
 // 3.  PAGES
 //==============================================================================
-
 
 /*
 d_internal_add_page
@@ -366,7 +352,6 @@ bool d_internal_add_page(
 
     return true;
 }
-
 
 /*
 wiki_open(path[, dialect]), wiki_new(path[, dialect[, text]])
@@ -423,7 +408,6 @@ bool d_internal_wiki_open(
 
     return d_internal_add_page(host, _out, doc);
 }
-
 
 static
 bool d_internal_wiki_new(
@@ -486,7 +470,6 @@ bool d_internal_wiki_new(
     return d_internal_add_page(host, _out, doc);
 }
 
-
 /*
 wiki_save(p[, path]), wiki_close(p), wiki_error()
 */
@@ -531,7 +514,6 @@ bool d_internal_wiki_save(
     return true;
 }
 
-
 static
 bool d_internal_wiki_close(
     void*                 _user,
@@ -566,7 +548,6 @@ bool d_internal_wiki_close(
     return true;
 }
 
-
 static
 bool d_internal_wiki_error(
     void*                 _user,
@@ -586,7 +567,6 @@ bool d_internal_wiki_error(
 
     return d_internal_set_text(_out, host->error);
 }
-
 
 /*
 wiki_path(p), wiki_dialect(p), wiki_text(p), wiki_changes(p), wiki_page(p)
@@ -648,7 +628,6 @@ bool d_internal_page_field(
     return ok;
 }
 
-
 static
 bool d_internal_wiki_path(
     void*                 _user,
@@ -665,7 +644,6 @@ bool d_internal_wiki_path(
 
     return d_internal_page_field(_user, _args[0], _out, "path");
 }
-
 
 static
 bool d_internal_wiki_dialect(
@@ -684,7 +662,6 @@ bool d_internal_wiki_dialect(
     return d_internal_page_field(_user, _args[0], _out, "dialect");
 }
 
-
 static
 bool d_internal_wiki_text(
     void*                 _user,
@@ -702,7 +679,6 @@ bool d_internal_wiki_text(
     return d_internal_page_field(_user, _args[0], _out, "text");
 }
 
-
 static
 bool d_internal_wiki_changes(
     void*                 _user,
@@ -719,7 +695,6 @@ bool d_internal_wiki_changes(
 
     return d_internal_page_field(_user, _args[0], _out, "changes");
 }
-
 
 static
 bool d_internal_wiki_page(
@@ -743,7 +718,6 @@ bool d_internal_wiki_page(
 // 4.  RECORDS
 //==============================================================================
 
-
 // dj_internal_counted
 //   enum: what a page's records are counted by.
 enum dj_internal_counted
@@ -756,7 +730,6 @@ enum dj_internal_counted
     D_INTERNAL_REGIONS,
     D_INTERNAL_PROBLEMS
 };
-
 
 /*
 d_internal_count_of
@@ -782,7 +755,6 @@ d_internal_count_of(
     }
 }
 
-
 static bool
 d_internal_count(
     struct dj_host_wiki*     _host,
@@ -806,7 +778,6 @@ d_internal_count(
     return true;
 }
 
-
 static
 bool d_internal_wiki_blocks(
     void*                 _user,
@@ -823,7 +794,6 @@ bool d_internal_wiki_blocks(
 
     return d_internal_count(_user, _args[0], _out, D_INTERNAL_BLOCKS);
 }
-
 
 static
 bool d_internal_wiki_sections(
@@ -842,7 +812,6 @@ bool d_internal_wiki_sections(
     return d_internal_count(_user, _args[0], _out, D_INTERNAL_SECTIONS);
 }
 
-
 static
 bool d_internal_wiki_headings(
     void*                 _user,
@@ -859,7 +828,6 @@ bool d_internal_wiki_headings(
 
     return d_internal_count(_user, _args[0], _out, D_INTERNAL_HEADINGS);
 }
-
 
 static
 bool d_internal_wiki_links(
@@ -878,7 +846,6 @@ bool d_internal_wiki_links(
     return d_internal_count(_user, _args[0], _out, D_INTERNAL_LINKS);
 }
 
-
 static
 bool d_internal_wiki_templates(
     void*                 _user,
@@ -895,7 +862,6 @@ bool d_internal_wiki_templates(
 
     return d_internal_count(_user, _args[0], _out, D_INTERNAL_TEMPLATES);
 }
-
 
 static
 bool d_internal_wiki_regions(
@@ -914,7 +880,6 @@ bool d_internal_wiki_regions(
     return d_internal_count(_user, _args[0], _out, D_INTERNAL_REGIONS);
 }
 
-
 static
 bool d_internal_wiki_problems(
     void*                 _user,
@@ -931,7 +896,6 @@ bool d_internal_wiki_problems(
 
     return d_internal_count(_user, _args[0], _out, D_INTERNAL_PROBLEMS);
 }
-
 
 /*
 d_internal_record
@@ -979,7 +943,6 @@ d_internal_record(
 
     return doc;
 }
-
 
 /*
 wiki_problem(p, i, field)
@@ -1032,7 +995,6 @@ bool d_internal_wiki_problem(
     return d_internal_unknown_field(host, _out, field);
 }
 
-
 /*
 d_internal_block_kind_name, d_internal_form_name, d_internal_target_name,
 d_internal_template_kind_name
@@ -1053,7 +1015,6 @@ d_internal_block_kind_name(
                ? names[_kind] : "other";
 }
 
-
 static const char*
 d_internal_form_name(
     enum dj_wiki_form _form
@@ -1069,7 +1030,6 @@ d_internal_form_name(
                ? names[_form] : "other";
 }
 
-
 static const char*
 d_internal_target_name(
     enum dj_wiki_target _target
@@ -1084,7 +1044,6 @@ d_internal_target_name(
                ? names[_target] : "other";
 }
 
-
 static const char*
 d_internal_template_kind_name(
     enum dj_wiki_template_kind _kind
@@ -1098,7 +1057,6 @@ d_internal_template_kind_name(
     return ((size_t)_kind < (sizeof(names) / sizeof(names[0])))
                ? names[_kind] : "other";
 }
-
 
 /*
 d_internal_number_or_none
@@ -1115,7 +1073,6 @@ bool d_internal_number_or_none(
 
     return true;
 }
-
 
 /*
 wiki_block(p, i, field)
@@ -1228,7 +1185,6 @@ bool d_internal_wiki_block(
     return d_internal_unknown_field(host, _out, field);
 }
 
-
 /*
 d_internal_section_path
   A section's path: its title, after the titles of those that hold it,
@@ -1259,7 +1215,6 @@ bool d_internal_section_path(
     return d_wiki_buffer_add_text(_out, _wiki->headings[section->heading]
                                             .title);
 }
-
 
 /*
 wiki_section(p, i, field)
@@ -1388,7 +1343,6 @@ bool d_internal_wiki_section(
     return d_internal_unknown_field(host, _out, field);
 }
 
-
 /*
 wiki_find_section(p, name[, after])
 */
@@ -1452,7 +1406,6 @@ bool d_internal_wiki_find_section(
     return true;
 }
 
-
 /*
 wiki_heading(p, i, field)
 */
@@ -1515,7 +1468,6 @@ bool d_internal_wiki_heading(
 
     return d_internal_unknown_field(host, _out, field);
 }
-
 
 /*
 wiki_link(p, i, field)
@@ -1622,7 +1574,6 @@ bool d_internal_wiki_link(
     return d_internal_unknown_field(host, _out, field);
 }
 
-
 /*
 wiki_find_link(p, name[, after])
 */
@@ -1683,7 +1634,6 @@ bool d_internal_wiki_find_link(
 
     return true;
 }
-
 
 /*
 wiki_template(p, i, field)
@@ -1761,7 +1711,6 @@ bool d_internal_wiki_template(
     return d_internal_unknown_field(host, _out, field);
 }
 
-
 /*
 wiki_find_template(p, name[, after])
 */
@@ -1816,7 +1765,6 @@ bool d_internal_wiki_find_template(
     return true;
 }
 
-
 /*
 d_internal_argument
   The last argument of a template of a key, D_WIKI_NONE for none.
@@ -1844,7 +1792,6 @@ size_t d_internal_argument(
 
     return found;
 }
-
 
 /*
 wiki_arg(p, t, key), wiki_has_arg(p, t, key), wiki_arg_key(p, t, n)
@@ -1933,7 +1880,6 @@ bool d_internal_arg_common(
     return d_internal_set_span(_out, doc, start, end);
 }
 
-
 static
 bool d_internal_wiki_arg(
     void*                 _user,
@@ -1950,7 +1896,6 @@ bool d_internal_wiki_arg(
 
     return d_internal_arg_common(_user, _args, _out, 0);
 }
-
 
 static
 bool d_internal_wiki_has_arg(
@@ -1969,7 +1914,6 @@ bool d_internal_wiki_has_arg(
     return d_internal_arg_common(_user, _args, _out, 1);
 }
 
-
 static
 bool d_internal_wiki_arg_key(
     void*                 _user,
@@ -1986,7 +1930,6 @@ bool d_internal_wiki_arg_key(
 
     return d_internal_arg_common(_user, _args, _out, 2);
 }
-
 
 /*
 wiki_region(p, i, field), wiki_find_region(p, name)
@@ -2045,7 +1988,6 @@ bool d_internal_wiki_region(
     return d_internal_unknown_field(host, _out, field);
 }
 
-
 static
 bool d_internal_wiki_find_region(
     void*                 _user,
@@ -2080,7 +2022,6 @@ bool d_internal_wiki_find_region(
 // 5.  CHANGES
 //==============================================================================
 
-
 /*
 d_internal_changing
   The page a change is made to, and an index of it - from 1, or from 0 for
@@ -2103,7 +2044,6 @@ d_internal_changing(
 
     return (struct dj_wiki_doc*)doc;
 }
-
 
 /*
 wiki_set_link(p, i, target[, label]), wiki_set_label(p, i, label),
@@ -2153,7 +2093,6 @@ bool d_internal_wiki_set_link(
     return d_internal_changed(host, _out, doc, ok);
 }
 
-
 static
 bool d_internal_wiki_set_label(
     void*                 _user,
@@ -2193,7 +2132,6 @@ bool d_internal_wiki_set_label(
     return d_internal_changed(host, _out, doc, ok);
 }
 
-
 static
 bool d_internal_wiki_unlink(
     void*                 _user,
@@ -2224,7 +2162,6 @@ bool d_internal_wiki_unlink(
     return d_internal_changed(host, _out, doc,
                               d_wiki_doc_unlink(doc, index));
 }
-
 
 /*
 wiki_set_body(p, i, text), wiki_set_section(p, i, text),
@@ -2272,7 +2209,6 @@ bool d_internal_section_change(
     return d_internal_changed(_host, _out, doc, ok);
 }
 
-
 static
 bool d_internal_wiki_set_body(
     void*                 _user,
@@ -2289,7 +2225,6 @@ bool d_internal_wiki_set_body(
 
     return d_internal_section_change(_user, _args, _out, 0);
 }
-
 
 static
 bool d_internal_wiki_set_section(
@@ -2308,7 +2243,6 @@ bool d_internal_wiki_set_section(
     return d_internal_section_change(_user, _args, _out, 1);
 }
 
-
 static
 bool d_internal_wiki_rename_section(
     void*                 _user,
@@ -2326,7 +2260,6 @@ bool d_internal_wiki_rename_section(
     return d_internal_section_change(_user, _args, _out, 2);
 }
 
-
 static
 bool d_internal_wiki_remove_section(
     void*                 _user,
@@ -2343,7 +2276,6 @@ bool d_internal_wiki_remove_section(
 
     return d_internal_section_change(_user, _args, _out, 3);
 }
-
 
 /*
 d_internal_top_level
@@ -2372,7 +2304,6 @@ size_t d_internal_top_level(
 
     return level;
 }
-
 
 /*
 wiki_insert_section(p, before, level, title[, body]),
@@ -2418,7 +2349,6 @@ bool d_internal_wiki_insert_section(
 
     return d_internal_changed(host, _out, doc, ok);
 }
-
 
 static
 bool d_internal_wiki_add_section(
@@ -2508,7 +2438,6 @@ bool d_internal_wiki_add_section(
     return d_internal_changed(host, _out, doc, false);
 }
 
-
 /*
 wiki_set_region(p, name, text), wiki_add_region(p, name, text[, section]),
 wiki_remove_region(p, name[, keep])
@@ -2551,7 +2480,6 @@ bool d_internal_wiki_set_region(
 
     return d_internal_changed(host, _out, doc, ok);
 }
-
 
 static
 bool d_internal_wiki_add_region(
@@ -2597,7 +2525,6 @@ bool d_internal_wiki_add_region(
     return d_internal_changed(host, _out, doc, ok);
 }
 
-
 static
 bool d_internal_wiki_remove_region(
     void*                 _user,
@@ -2633,7 +2560,6 @@ bool d_internal_wiki_remove_region(
 
     return d_internal_changed(host, _out, doc, ok);
 }
-
 
 /*
 wiki_set_arg(p, t, key, value), wiki_remove_arg(p, t, key)
@@ -2690,7 +2616,6 @@ bool d_internal_wiki_set_arg(
 // 6.  WRITING
 //==============================================================================
 
-
 /*
 d_internal_writer
   The dialect a writer is asked for, its first argument: -1 for none.
@@ -2715,7 +2640,6 @@ d_internal_writer(
 
     return true;
 }
-
 
 /*
 wiki_heading_text(d, level, title)
@@ -2753,7 +2677,6 @@ bool d_internal_wiki_heading_text(
 
     return d_internal_set_buffer(host, _out, &text, ok);
 }
-
 
 /*
 wiki_link_text(d, page[, label[, anchor]])
@@ -2794,7 +2717,6 @@ bool d_internal_wiki_link_text(
 
     return d_internal_set_buffer(host, _out, &text, ok);
 }
-
 
 /*
 d_internal_two_writer
@@ -2871,7 +2793,6 @@ bool d_internal_two_writer(
     return d_internal_set_buffer(_host, _out, &text, ok);
 }
 
-
 static
 bool d_internal_wiki_url_text(
     void*                 _user,
@@ -2887,7 +2808,6 @@ bool d_internal_wiki_url_text(
 
     return d_internal_two_writer(_user, _args, _count, _out, 0);
 }
-
 
 static
 bool d_internal_wiki_image_text(
@@ -2905,7 +2825,6 @@ bool d_internal_wiki_image_text(
     return d_internal_two_writer(_user, _args, _count, _out, 1);
 }
 
-
 static
 bool d_internal_wiki_code_text(
     void*                 _user,
@@ -2921,7 +2840,6 @@ bool d_internal_wiki_code_text(
 
     return d_internal_two_writer(_user, _args, _count, _out, 2);
 }
-
 
 static
 bool d_internal_wiki_inline_code(
@@ -2939,7 +2857,6 @@ bool d_internal_wiki_inline_code(
     return d_internal_two_writer(_user, _args, _count, _out, 3);
 }
 
-
 static
 bool d_internal_wiki_table_text(
     void*                 _user,
@@ -2955,7 +2872,6 @@ bool d_internal_wiki_table_text(
 
     return d_internal_two_writer(_user, _args, _count, _out, 4);
 }
-
 
 static
 bool d_internal_wiki_escape(
@@ -2973,7 +2889,6 @@ bool d_internal_wiki_escape(
     return d_internal_two_writer(_user, _args, _count, _out, 5);
 }
 
-
 static
 bool d_internal_wiki_comment_text(
     void*                 _user,
@@ -2990,7 +2905,6 @@ bool d_internal_wiki_comment_text(
     return d_internal_two_writer(_user, _args, _count, _out, 6);
 }
 
-
 static
 bool d_internal_wiki_region_text(
     void*                 _user,
@@ -3006,7 +2920,6 @@ bool d_internal_wiki_region_text(
 
     return d_internal_two_writer(_user, _args, _count, _out, 7);
 }
-
 
 /*
 wiki_item_text(d, text[, depth[, ordered]])
@@ -3046,7 +2959,6 @@ bool d_internal_wiki_item_text(
 
     return d_internal_set_buffer(host, _out, &text, ok);
 }
-
 
 /*
 wiki_toc(p[, least[, most]])
@@ -3094,7 +3006,6 @@ bool d_internal_wiki_toc(
 //==============================================================================
 // 7.  NAMES AND FILES
 //==============================================================================
-
 
 /*
 wiki_page_name(path[, d]), wiki_page_file(name[, d]),
@@ -3193,7 +3104,6 @@ bool d_internal_names(
     return d_internal_set_buffer(_host, _out, &text, ok);
 }
 
-
 static
 bool d_internal_wiki_page_name(
     void*                 _user,
@@ -3209,7 +3119,6 @@ bool d_internal_wiki_page_name(
 
     return d_internal_names(_user, _args, _count, _out, 0);
 }
-
 
 static
 bool d_internal_wiki_page_file(
@@ -3227,7 +3136,6 @@ bool d_internal_wiki_page_file(
     return d_internal_names(_user, _args, _count, _out, 1);
 }
 
-
 static
 bool d_internal_wiki_same_page(
     void*                 _user,
@@ -3243,7 +3151,6 @@ bool d_internal_wiki_same_page(
 
     return d_internal_names(_user, _args, _count, _out, 2);
 }
-
 
 static
 bool d_internal_wiki_anchor(
@@ -3261,7 +3168,6 @@ bool d_internal_wiki_anchor(
     return d_internal_names(_user, _args, _count, _out, 3);
 }
 
-
 static
 bool d_internal_wiki_anchors(
     void*                 _user,
@@ -3277,7 +3183,6 @@ bool d_internal_wiki_anchors(
 
     return d_internal_names(_user, _args, _count, _out, 6);
 }
-
 
 static
 bool d_internal_wiki_page_key(
@@ -3295,7 +3200,6 @@ bool d_internal_wiki_page_key(
     return d_internal_names(_user, _args, _count, _out, 5);
 }
 
-
 static
 bool d_internal_wiki_dialect_of(
     void*                 _user,
@@ -3311,7 +3215,6 @@ bool d_internal_wiki_dialect_of(
 
     return d_internal_names(_user, _args, _count, _out, 4);
 }
-
 
 /*
 d_internal_match
@@ -3400,7 +3303,6 @@ bool d_internal_match(
              (d_internal_match(_pattern + 1, _name + 1)) );
 }
 
-
 /*
 d_internal_matches_any
   Whether a name matches any of a list of patterns, apart by spaces; a
@@ -3453,7 +3355,6 @@ bool d_internal_matches_any(
     return false;
 }
 
-
 /*
 d_internal_keep_path
   Keeps a path found.
@@ -3491,7 +3392,6 @@ void d_internal_keep_path(
 
     return;
 }
-
 
 /*
 d_internal_walk
@@ -3569,7 +3469,6 @@ void d_internal_walk(
     return;
 }
 
-
 static
 int d_internal_compare_paths(
     const void* _left,
@@ -3578,7 +3477,6 @@ int d_internal_compare_paths(
 {
     return strcmp(*(char* const*)_left, *(char* const*)_right);
 }
-
 
 /*
 wiki_pages(directory[, deep]), wiki_files(directory, patterns[, deep])
@@ -3642,7 +3540,6 @@ bool d_internal_listing(
     return d_internal_set_buffer(_host, _out, &joined, !found.failed);
 }
 
-
 static
 bool d_internal_wiki_pages(
     void*                 _user,
@@ -3659,7 +3556,6 @@ bool d_internal_wiki_pages(
     return d_internal_listing(_user, _args, _count, _out, false);
 }
 
-
 static
 bool d_internal_wiki_files(
     void*                 _user,
@@ -3675,7 +3571,6 @@ bool d_internal_wiki_files(
 
     return d_internal_listing(_user, _args, _count, _out, true);
 }
-
 
 /*
 wiki_exists(path), wiki_move(path, to)
@@ -3703,7 +3598,6 @@ bool d_internal_wiki_exists(
 
     return true;
 }
-
 
 static
 bool d_internal_wiki_move(
@@ -3768,7 +3662,6 @@ bool d_internal_wiki_move(
 //==============================================================================
 // 8.  THE EXTENSION
 //==============================================================================
-
 
 /*
 d_internal_functions
@@ -3856,12 +3749,10 @@ const struct dj_awk_host_function* d_internal_functions(
     return functions;
 }
 
-
 struct dj_host_wiki* d_host_wiki_new(void)
 {
     return calloc(1u, sizeof(struct dj_host_wiki));
 }
-
 
 void d_host_wiki_free(
     struct dj_host_wiki* _host
@@ -3884,7 +3775,6 @@ void d_host_wiki_free(
 
     return;
 }
-
 
 bool d_host_wiki_install(
     struct dj_host_wiki*  _host,

@@ -159,7 +159,6 @@ TABLE OF CONTENTS
 // <inttypes.h> is preferred to <stdint.h> because it also carries the format
 // macros, and it includes <stdint.h> itself.
 
-
 // 1.1    Backend selection
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -243,7 +242,6 @@ TABLE OF CONTENTS
 #else
     #define RE_STD_STDINT_BACKEND_NAME "own"
 #endif
-
 
 // 1.3    Platform headers
 //------------------------------------------------------------------------------
@@ -335,7 +333,6 @@ TABLE OF CONTENTS
 // whether the platform spells it `long long`, what an INTN_C constant needs,
 // and which printf length modifier matches.
 
-
 // 2.1    Spelling classes
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -387,7 +384,6 @@ TABLE OF CONTENTS
     ( (RE_STD_INTERNAL_STDINT_CLASS(_max) >= 1) &&                             \
       ( (RE_STD_INTERNAL_STDINT_CLASS(_max) <= 4) ||                           \
         (RE_STD_HAS_LONG_LONG == 1) ) )
-
 
 // 2.2    Descriptions from the compiler
 //------------------------------------------------------------------------------
@@ -582,7 +578,6 @@ TABLE OF CONTENTS
 #ifndef RE_STD_INTERNAL_STDINT_PTR_OVERRULED
     #define RE_STD_INTERNAL_STDINT_PTR_OVERRULED 0
 #endif  // RE_STD_INTERNAL_STDINT_PTR_OVERRULED
-
 
 // 2.3    Descriptions from <limits.h>
 //------------------------------------------------------------------------------
@@ -780,7 +775,6 @@ TABLE OF CONTENTS
 
     #define RE_STD_INTERNAL_STDINT_INT_MAX           INT_MAX
 #endif  // RE_STD_INTERNAL_STDINT_PREDEFINED == 0 on the self-defined path
-
 
 // 2.4    Descriptions of the fastest minimum-width families
 //------------------------------------------------------------------------------
@@ -1115,7 +1109,6 @@ TABLE OF CONTENTS
     #endif
 #endif  // RE_STD_INTERNAL_STDINT_FAST_FROM
 
-
 // 2.5    Family availability
 //------------------------------------------------------------------------------
 // 2.5.1
@@ -1246,7 +1239,6 @@ TABLE OF CONTENTS
 // flag each typedef that names it under -pedantic, although the build asked
 // for the extension, so those typedefs are declared with -Wlong-long off.
 
-
 #if (RE_STD_INTERNAL_STDINT_USE_OWN == 1)
 
 #if ( (RE_STD_HAS_LONG_LONG == 1)                                   &&         \
@@ -1261,7 +1253,6 @@ TABLE OF CONTENTS
 #else
     #define RE_STD_INTERNAL_STDINT_QUIET_LONG_LONG 0
 #endif
-
 
 // 3.1    Integer types
 //------------------------------------------------------------------------------
@@ -1355,7 +1346,6 @@ TABLE OF CONTENTS
     typedef RE_STD_INTERNAL_STDINT_FAST64_U    uint_fast64_t;
 #endif
 
-
 #if (RE_STD_INTERNAL_STDINT_QUIET_LONG_LONG == 1)
     #pragma GCC diagnostic pop
 #endif
@@ -1371,7 +1361,6 @@ TABLE OF CONTENTS
 // withheld because it was included, before this header, without the request
 // that section 1.3 makes. Every value is the compiler's own literal, so each
 // is usable in #if.
-
 
 // 4.1    Limits of the integer types
 //------------------------------------------------------------------------------
@@ -1489,7 +1478,6 @@ TABLE OF CONTENTS
     #define INT_FAST64_MIN     (-INT_FAST64_MAX - 1)
     #define UINT_FAST64_MAX    RE_STD_INTERNAL_STDINT_FAST64_UMAX
 #endif
-
 
 // 4.2    Limits of other integer types
 //------------------------------------------------------------------------------
@@ -1632,7 +1620,6 @@ TABLE OF CONTENTS
     #define RE_STD_INTERNAL_STDINT_OWN_WINT       0
 #endif  // RE_STD_INTERNAL_STDINT_PREDEFINED == 1
 
-
 // 4.3    The 64-bit answer
 //------------------------------------------------------------------------------
 // 4.3.1
@@ -1657,7 +1644,6 @@ TABLE OF CONTENTS
 //   Defined, like the limits, wherever a family exists and its macros do not.
 // Each takes its suffix from the family's description rather than from the
 // public limit macro, which a platform header may spell another way.
-
 
 // 5.1    Constants
 //------------------------------------------------------------------------------
@@ -1738,7 +1724,6 @@ TABLE OF CONTENTS
 // where they are described (2.4) and the platform gave them none: with its
 // <inttypes.h> they have the platform's, and where they are not described
 // they do not exist.
-
 
 // 6.1    Formatted families
 //------------------------------------------------------------------------------
@@ -1850,7 +1835,6 @@ TABLE OF CONTENTS
 #else
     #define RE_STD_INTERNAL_STDINT_FAST64_FMT 0
 #endif
-
 
 // 6.2    Length modifiers
 //------------------------------------------------------------------------------
@@ -2082,7 +2066,6 @@ TABLE OF CONTENTS
 #define RE_STD_INTERNAL_STDINT_SCNLEN_FAST64                                   \
     RE_STD_INTERNAL_STDINT_PRILEN_FAST64
 
-
 // 6.3    printf formats
 //------------------------------------------------------------------------------
 // 6.3.1
@@ -2230,7 +2213,6 @@ TABLE OF CONTENTS
     #define PRIXFAST64   RE_STD_INTERNAL_STDINT_PRILEN_FAST64 "X"
 #endif
 
-
 // 6.4    scanf formats
 //------------------------------------------------------------------------------
 // 6.4.1
@@ -2366,6 +2348,5 @@ TABLE OF CONTENTS
     #define SCNuFAST64   RE_STD_INTERNAL_STDINT_SCNLEN_FAST64 "u"
     #define SCNxFAST64   RE_STD_INTERNAL_STDINT_SCNLEN_FAST64 "x"
 #endif
-
 
 #endif  // RE_STD_C_CSTDINT_DSTDINT_H

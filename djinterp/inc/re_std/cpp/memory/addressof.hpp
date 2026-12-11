@@ -58,7 +58,6 @@
     #endif
 #endif
 
-
 namespace re_std
 {
 
@@ -97,7 +96,6 @@ namespace re_std
 
 #endif  // RE_STD_HAS_BUILTIN_ADDRESSOF
 
-
 // =============================================================================
 // addressof  -  rvalue overload deletion
 // =============================================================================
@@ -110,7 +108,6 @@ namespace re_std
     const Type* addressof(const Type&&) = delete;
 
 #endif
-
 
 }  // re_std
 #endif  // RE_STD_MEMORY_ADDRESSOF_HPP

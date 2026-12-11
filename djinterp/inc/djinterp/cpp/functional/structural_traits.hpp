@@ -59,7 +59,6 @@
 
 NS_DJINTERP
 
-
 // ================================================================
 //  has_match_result_type
 // ================================================================
@@ -68,7 +67,6 @@ NS_DJINTERP
 // this stays consistent with the other member-typedef detectors.
 
 D_DEFINE_HAS_MEMBER_TYPE(match_result_type)
-
 
 // ================================================================
 //  has_find_method
@@ -133,7 +131,6 @@ struct has_find_method
     constexpr bool has_find_method_v =
         has_find_method<clean_t<Type>, clean_t<Input>, clean_t<Result>>::value;
 #endif
-
 
 // ================================================================
 //  is_nullary_callable  /  is_unary_callable
@@ -211,7 +208,6 @@ struct is_unary_callable
         is_unary_callable<clean_t<Type>, clean_t<Arg>>::value;
 #endif
 
-
 // ================================================================
 //  DProducesOptionalLike
 // ================================================================
@@ -258,7 +254,6 @@ struct DProducesOptionalLike
     constexpr bool produces_optional_like_v =
         DProducesOptionalLike<clean_t<Type>>::value;
 #endif
-
 
 // ================================================================
 //  is_binary_callable
@@ -320,7 +315,6 @@ struct is_binary_callable
                            clean_t<Arg1>>::value;
 #endif
 
-
 // ================================================================
 //  is_unfold_step
 // ================================================================
@@ -375,7 +369,6 @@ struct is_unfold_step
         is_unfold_step<clean_t<Step>, clean_t<State>>::value;
 #endif
 
-
 // ================================================================
 //  protocol concepts  (PascalCase)
 // ================================================================
@@ -422,10 +415,8 @@ struct is_unfold_step
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_FUNCTIONAL_STRUCTURAL_TRAITS_HPP

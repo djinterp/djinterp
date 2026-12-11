@@ -397,5 +397,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-
 #endif  // DJINTERP_TOOLS_UI_LENSES_SLICE_HPP

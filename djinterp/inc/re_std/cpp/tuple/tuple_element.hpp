@@ -43,10 +43,8 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 // gate: requires variadic templates
 #if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
-
 
 // std
 #include <cstddef>
@@ -141,11 +139,8 @@ struct tuple_element<I, const volatile Tuple>
 
 #endif
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_HAS_VARIADIC_TEMPLATES
-
 
 #endif  // RE_STD_TUPLE_TUPLE_ELEMENT_HPP

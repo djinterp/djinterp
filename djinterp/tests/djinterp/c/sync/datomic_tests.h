@@ -51,7 +51,6 @@ bool d_tests_datomic_flag_all(
     struct dj_test_suite* _suite
 );
 
-
 /******************************************************************************
  * II. ATOMIC INITIALIZATION TESTS
  *****************************************************************************/
@@ -91,7 +90,6 @@ bool d_tests_datomic_init_size(
 bool d_tests_datomic_init_all(
     struct dj_test_suite* _suite
 );
-
 
 /******************************************************************************
  * III. ATOMIC LOAD OPERATION TESTS
@@ -137,7 +135,6 @@ bool d_tests_datomic_load_all(
     struct dj_test_suite* _suite
 );
 
-
 /******************************************************************************
  * IV. ATOMIC STORE OPERATION TESTS
  *****************************************************************************/
@@ -181,7 +178,6 @@ bool d_tests_datomic_store_explicit(
 bool d_tests_datomic_store_all(
     struct dj_test_suite* _suite
 );
-
 
 /******************************************************************************
  * V. ATOMIC EXCHANGE OPERATION TESTS
@@ -227,7 +223,6 @@ bool d_tests_datomic_exchange_all(
     struct dj_test_suite* _suite
 );
 
-
 /******************************************************************************
  * VI. ATOMIC COMPARE-AND-EXCHANGE TESTS
  *****************************************************************************/
@@ -267,7 +262,6 @@ bool d_tests_datomic_compare_exchange_explicit(
 bool d_tests_datomic_compare_exchange_all(
     struct dj_test_suite* _suite
 );
-
 
 /******************************************************************************
  * VII. ATOMIC FETCH-AND-MODIFY TESTS
@@ -325,7 +319,6 @@ bool d_tests_datomic_fetch_all(
     struct dj_test_suite* _suite
 );
 
-
 /******************************************************************************
  * VIII. MEMORY FENCE AND UTILITY TESTS
  *****************************************************************************/
@@ -345,7 +338,6 @@ bool d_tests_datomic_is_lock_free(
 bool d_tests_datomic_fence_all(
     struct dj_test_suite* _suite
 );
-
 
 /******************************************************************************
  * IX. NULL-SAFETY TESTS
@@ -410,13 +402,11 @@ bool d_tests_datomic_fixed_all(
     struct dj_test_suite* _suite
 );
 
-
 /******************************************************************************
  * MODULE-LEVEL AGGREGATION
  *****************************************************************************/
 bool d_tests_datomic_run_all(
     struct dj_test_suite* _suite
 );
-
 
 #endif  // DJINTERP_TESTS_ATOMIC_SA_

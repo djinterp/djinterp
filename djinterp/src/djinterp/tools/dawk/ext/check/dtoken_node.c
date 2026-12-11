@@ -43,7 +43,6 @@
 // 1.  INTERNAL CONSTANTS AND TYPES
 //==============================================================================
 
-
 // 1.1    Constants
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -169,7 +168,6 @@ struct dj_internal_fn_facts
 // 2.  SPELLING AND SHAPE
 //==============================================================================
 
-
 /**
  * @brief Reports whether the build reads C++.
  *
@@ -184,7 +182,6 @@ bool d_internal_is_cpp(
     return ( (_build->dialect) &&
              (strcmp(_build->dialect->language, "c++") == 0) );
 }
-
 
 /**
  * @brief Produces a token's spelling into the build's buffer, growing it as
@@ -249,7 +246,6 @@ size_t d_internal_spell(
     return needed;
 }
 
-
 /**
  * @brief Measures a spelling up to its first newline.
  *
@@ -276,7 +272,6 @@ size_t d_internal_first_line_width(
 
     return width;
 }
-
 
 /**
  * @brief Writes a kind's name in its attribute form: the enumerator without its
@@ -319,7 +314,6 @@ void d_internal_kind_attribute(
 
     return;
 }
-
 
 /**
  * @brief Classifies the letters of a spelling.
@@ -364,7 +358,6 @@ const char* d_internal_case_of(
 // 3.  EMISSION
 //==============================================================================
 
-
 /**
  * @brief Sets a numeric attribute.
  *
@@ -388,7 +381,6 @@ void d_internal_number(
 
     return;
 }
-
 
 /**
  * @brief Sets a presence attribute for each token flag a sheet can use.
@@ -435,7 +427,6 @@ void d_internal_flag_attributes(
     return;
 }
 
-
 /**
  * @brief Names the node type for a token that is not a group or a directive.
  *
@@ -471,7 +462,6 @@ const char* d_internal_type_of(
     }
 }
 
-
 /**
  * @brief Records a node's line and columns from a token and its spelling.
  *
@@ -504,7 +494,6 @@ void d_internal_geometry(
 
     return;
 }
-
 
 /**
  * @brief Reports whether a `#define` supplies a name only if nobody else has.
@@ -580,7 +569,6 @@ bool d_internal_define_guarded(
 
     return false;
 }
-
 
 /**
  * @brief Reports whether a `#define` stands inside an `#ifndef` of its own
@@ -669,7 +657,6 @@ bool d_internal_directive_is(
                      length) == 0) );
 }
 
-
 /**
  * @brief Reports whether a comment names a macro as a whole word.
  *
@@ -714,7 +701,6 @@ bool d_internal_comment_names(
     return false;
 }
 
-
 /**
  * @brief Counts the blank lines between a token and the token before it.
  *
@@ -737,7 +723,6 @@ uint32_t d_internal_blank_before(
 
     return (line > previous + 1u) ? (line - previous - 1u) : 0u;
 }
-
 
 /**
  * @brief Sets `blank-before` on a node that begins its line, when blank lines
@@ -764,7 +749,6 @@ void d_internal_blank_attribute(
 
     return;
 }
-
 
 /**
  * @brief Reports whether one line of a comment is exactly a name.
@@ -873,7 +857,6 @@ bool d_internal_comment_line_is(
     return false;
 }
 
-
 /**
  * @brief Reports whether the comments directly above a token name an entity.
  *
@@ -918,7 +901,6 @@ bool d_internal_documented(
 
     return false;
 }
-
 
 /**
  * @brief Reports whether a declared name is followed by an initializer.
@@ -977,7 +959,6 @@ bool d_internal_initialized(
     return false;
 }
 
-
 /**
  * @brief Finds a path's stem: its last component without its extension.
  *
@@ -1017,7 +998,6 @@ const char* d_internal_stem(
 
     return _path + start;
 }
-
 
 /**
  * @brief Emits the node for a directive's `#`.
@@ -1296,7 +1276,6 @@ uint32_t d_internal_emit_directive(
     return node;
 }
 
-
 /**
  * @brief Reports whether a namespace indents what it holds.
  *
@@ -1343,7 +1322,6 @@ bool d_internal_namespace_indents(
 
     return false;
 }
-
 
 /**
  * @brief Reports whether an `extern "C"` block indents what it holds.
@@ -1398,7 +1376,6 @@ bool d_internal_extern_indents(
     return (_build->items.pp_of[close] == open_pp);
 }
 
-
 /**
  * @brief Counts the levels an item stands further in than parse's level says.
  *
@@ -1445,7 +1422,6 @@ unsigned d_internal_lift(
 
     return lift;
 }
-
 
 /**
  * @brief Emits the node for an opening bracket.
@@ -1556,7 +1532,6 @@ uint32_t d_internal_emit_group(
     return node;
 }
 
-
 /**
  * @brief Finds the standard that made a keyword one, from the lexer's own
  *        keyword table.
@@ -1592,7 +1567,6 @@ unsigned d_internal_keyword_since(
 
     return since;
 }
-
 
 /**
  * @brief Reports whether a token is a delimiter rule: a line comment holding
@@ -1978,7 +1952,6 @@ unsigned d_internal_ordinal_value(
     return (earlier != 0u) ? value : 0u;
 }
 
-
 /**
  * @brief Reports whether a heading's ordinal is one letter that counts as a
  *        letter and not as a Roman numeral.
@@ -2179,7 +2152,6 @@ void d_internal_comment_marker(
     return;
 }
 
-
 /**
  * @brief Marks a block comment that is a table of contents, and counts what
  *        the guide's format forbids inside one.
@@ -2350,7 +2322,6 @@ void d_internal_comment_toc(
     return;
 }
 
-
 /**
  * @brief Emits the node for any token that is neither a group nor a directive.
  *
@@ -2477,7 +2448,6 @@ uint32_t d_internal_emit_leaf(
     return node;
 }
 
-
 /**
  * @brief Counts a function's parameters from its parameter group.
  *
@@ -2539,7 +2509,6 @@ uint32_t d_internal_param_count(
     return count;
 }
 
-
 /**
  * @brief Gathers a function definition's body facts in one scan of the body.
  *
@@ -2600,7 +2569,6 @@ void d_internal_fn_facts(
     return;
 }
 
-
 /**
  * @brief Names the tag keyword a typedef's type is spelled with.
  *
@@ -2639,7 +2607,6 @@ const char* d_internal_hidden_tag(
     return NULL;
 }
 
-
 /**
  * @brief Reports the layout flags of a function's first parameter.
  *
@@ -2677,7 +2644,6 @@ uint16_t d_internal_first_param_flags(
 
     return 0u;
 }
-
 
 // D_INTERNAL_CONTRACT_MAX
 //   constant: the parameters, and the @param tags, one contract is read for;
@@ -2903,7 +2869,6 @@ void d_internal_contract(
     return;
 }
 
-
 /**
  * @brief Reports whether a function's head says that it never returns.
  *
@@ -2965,7 +2930,6 @@ bool d_internal_fn_no_return(
     return false;
 }
 
-
 /**
  * @brief Reports whether two tokens are spelled alike.
  *
@@ -2989,7 +2953,6 @@ bool d_internal_same_spelling(
                      _build->source->text + b->span.offset,
                      a->span.length) == 0) );
 }
-
 
 /**
  * @brief Steps back over a template argument list that ends at a token.
@@ -3036,7 +2999,6 @@ uint32_t d_internal_before_angles(
 
     return D_SYNTAX_NONE;
 }
-
 
 /**
  * @brief Reports whether a C++ function is a constructor or a destructor,
@@ -3124,7 +3086,6 @@ bool d_internal_fn_special(
     return true;
 }
 
-
 /**
  * @brief Reports whether a function's head spells `void` outside every
  *        template argument list, as a return type does.
@@ -3170,7 +3131,6 @@ bool d_internal_void_outside_angles(
     return false;
 }
 
-
 /**
  * @brief Says what a function gives back.
  *
@@ -3201,7 +3161,6 @@ const char* d_internal_fn_returns(
            ? "void"
            : "value";
 }
-
 
 /**
  * @brief Sets the attributes only a function carries.
@@ -3303,7 +3262,6 @@ void d_internal_fn_attributes(
     return;
 }
 
-
 /**
  * @brief Sets the attributes only a typedef or a parameter carries.
  *
@@ -3379,7 +3337,6 @@ void d_internal_decl_attributes(
 
     return;
 }
-
 
 /**
  * @brief Emits the node for an item, before its first token's own node.
@@ -3533,7 +3490,6 @@ uint32_t d_internal_emit_item(
     return node;
 }
 
-
 /**
  * @brief Finds the node a token belongs beneath.
  *
@@ -3573,7 +3529,6 @@ uint32_t d_internal_container(
     return _root;
 }
 
-
 /**
  * @brief Finds the node an item belongs beneath.
  *
@@ -3610,7 +3565,6 @@ uint32_t d_internal_item_container(
 
     return _root;
 }
-
 
 /**
  * @brief Reports whether a namespace macro indents what it holds.
@@ -3660,7 +3614,6 @@ bool d_internal_macro_indents(
 
     return false;
 }
-
 
 /**
  * @brief Counts, for every item, the namespace macros around it that indent.
@@ -3717,7 +3670,6 @@ void d_internal_macro_scopes(
 
     return;
 }
-
 
 /**
  * @brief Computes everything emission reads ahead of the token it is at.
@@ -3782,7 +3734,6 @@ void d_internal_prepare(
 // 4.  BUILDING
 //==============================================================================
 
-
 /**
  * @brief Lexes a source into a growing token array, comments included.
  *
@@ -3830,7 +3781,6 @@ bool d_internal_lex_all(
     return true;
 }
 
-
 /**
  * @brief Releases everything a build holds except the tree.
  *
@@ -3862,7 +3812,6 @@ void d_internal_release(
     return;
 }
 
-
 /**
  * @brief Recognizes a grouped build's items.
  *
@@ -3886,7 +3835,6 @@ bool d_internal_recognize(
                                          : NULL,
                                      &_build->items);
 }
-
 
 /**
  * @brief Allocates the arrays emission reads, per token and per item.
@@ -3927,7 +3875,6 @@ bool d_internal_allocate(
              (_build->cond_hash)  &&
              (_build->cond_else) );
 }
-
 
 /*
 d_token_node_build

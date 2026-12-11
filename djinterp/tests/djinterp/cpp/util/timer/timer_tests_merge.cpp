@@ -18,7 +18,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_timer_increment
   Adding time directly.
@@ -204,7 +203,6 @@ bool tests_mutex_timer_operations()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

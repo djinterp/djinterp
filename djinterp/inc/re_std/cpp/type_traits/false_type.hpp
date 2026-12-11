@@ -40,8 +40,6 @@ namespace re_std
 // traits that report false.
 typedef integral_constant<bool, false> false_type;
 
-
 }  // re_std
-
 
 #endif  // RE_STD_TYPE_TRAITS_FALSE_TYPE_HPP

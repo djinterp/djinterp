@@ -26,7 +26,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_produces_optional_like_positive
   A nullary callable whose result is both bool-testable and dereferenceable is a
@@ -53,7 +52,6 @@ bool tests_produces_optional_like_positive()
     return ok;
 }
 
-
 /*
 tests_produces_optional_like_requires_bool
   BOTH halves are required. A result that is dereferenceable but NOT
@@ -75,7 +73,6 @@ bool tests_produces_optional_like_requires_bool()
 
     return ok;
 }
-
 
 /*
 tests_produces_optional_like_requires_deref
@@ -100,7 +97,6 @@ bool tests_produces_optional_like_requires_deref()
     return ok;
 }
 
-
 /*
 tests_produces_optional_like_requires_nullary
   The source step is NULLARY - a unary step is a different role (that is
@@ -121,7 +117,6 @@ bool tests_produces_optional_like_requires_nullary()
 
     return ok;
 }
-
 
 /*
 tests_produces_optional_like_pull_protocol
@@ -158,7 +153,6 @@ bool tests_produces_optional_like_pull_protocol()
     return ok;
 }
 
-
 /*
 tests_is_unfold_step_positive
   The unary, state-threaded analog: Step(state) -> maybe<next>. The compile-time
@@ -179,7 +173,6 @@ bool tests_is_unfold_step_positive()
 
     return ok;
 }
-
 
 /*
 tests_is_unfold_step_negative
@@ -203,7 +196,6 @@ bool tests_is_unfold_step_negative()
     return ok;
 }
 
-
 /*
 tests_is_unfold_step_requires_both
   As with DProducesOptionalLike, both halves are required of the result.
@@ -224,7 +216,6 @@ bool tests_is_unfold_step_requires_both()
 
     return ok;
 }
-
 
 /*
 tests_is_unfold_step_unfold_protocol
@@ -255,7 +246,6 @@ bool tests_is_unfold_step_unfold_protocol()
 
     return ok;
 }
-
 
 /*
 tests_optional_like_nullary_vs_unary
@@ -288,7 +278,6 @@ bool tests_optional_like_nullary_vs_unary()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

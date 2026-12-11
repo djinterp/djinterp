@@ -106,6 +106,7 @@ static const struct dj_ftp_internal_command_info COMMANDS[D_FTP_COMMAND_COUNT] =
     [D_FTP_COMMAND_CLNT]    = { "CLNT", D_FTP_ARGUMENT_REQUIRED, false }
 };
 
+
 //==============================================================================
 // 3.  COMMANDS
 //==============================================================================

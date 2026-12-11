@@ -78,7 +78,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // Each family's C99 functions, in both bodies.
 
-
 // 4.1    The float family (_f)
 //------------------------------------------------------------------------------
 // Each function has two bodies, as every real function in the core: the pure

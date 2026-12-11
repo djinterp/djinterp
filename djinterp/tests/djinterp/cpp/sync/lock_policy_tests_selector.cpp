@@ -247,6 +247,5 @@ bool tests_selector_resolves_every_level()
     return all_resolve;
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

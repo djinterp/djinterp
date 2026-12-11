@@ -131,7 +131,6 @@ NS_TEST
 // also includes functional's views sees djinterp's zip adapter, and there an
 // unqualified zip names that template instead of the archive format.
 
-
 // 1.1    pack_compress_helper
 //------------------------------------------------------------------------------
 NS_INTERNAL
@@ -348,7 +347,6 @@ NS_END  // internal
 // 2.  AVAILABILITY
 //==============================================================================
 
-
 // 2.1    pack_enabled
 //------------------------------------------------------------------------------
 
@@ -452,7 +450,6 @@ report_format_available(
 // 3.  PACKING A REPORT
 //==============================================================================
 
-
 // 3.1    pack_report
 //------------------------------------------------------------------------------
 
@@ -525,7 +522,6 @@ pack_report(
 
     return status_invalid_argument;
 }
-
 
 NS_END  // test
 NS_END  // djinterp

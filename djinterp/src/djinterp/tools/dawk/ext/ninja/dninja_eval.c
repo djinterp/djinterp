@@ -32,7 +32,6 @@
 // 1.  INTERNAL TYPES
 //==============================================================================
 
-
 // 1.1    Text
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -209,7 +208,6 @@ struct dj_internal_edge_env
 // 2.  TEXT AND LISTS
 //==============================================================================
 
-
 /*
 d_internal_reserve
   Room for `_more` bytes and a terminator; false, the buffer failed, when
@@ -257,7 +255,6 @@ bool d_internal_reserve(
     return true;
 }
 
-
 /*
 d_internal_add, d_internal_add_char
   Appends to a buffer.
@@ -287,7 +284,6 @@ bool d_internal_add(
     return true;
 }
 
-
 static
 bool d_internal_add_char(
     struct dj_internal_buffer* _buffer,
@@ -296,7 +292,6 @@ bool d_internal_add_char(
 {
     return d_internal_add(_buffer, &_c, 1u);
 }
-
 
 /*
 d_internal_take
@@ -328,7 +323,6 @@ char* d_internal_take(
     return _buffer->text;
 }
 
-
 /*
 d_internal_copy
   A string of its own.
@@ -350,7 +344,6 @@ char* d_internal_copy(
 
     return copy;
 }
-
 
 /*
 d_internal_push
@@ -385,7 +378,6 @@ bool d_internal_push(
     return true;
 }
 
-
 /*
 d_internal_grow
   Room for one more record in an array that doubles as it fills.
@@ -419,7 +411,6 @@ bool d_internal_grow(
     return true;
 }
 
-
 /*
 d_internal_same
   Whether two spans hold the same bytes.
@@ -442,7 +433,6 @@ bool d_internal_same(
 // 3.  THE GRAPH'S RECORDS
 //==============================================================================
 
-
 /*
 d_internal_fail
   Says why loading failed, and gives false; the first failure stands.
@@ -464,7 +454,6 @@ bool d_internal_fail(
     return false;
 }
 
-
 /*
 d_internal_fail_at
   Fails with ninja's own form of a parser's error: the file, the line, and
@@ -485,7 +474,6 @@ bool d_internal_fail_at(
 
     return d_internal_fail(_graph, text);
 }
-
 
 /*
 d_internal_warn
@@ -518,7 +506,6 @@ bool d_internal_warn(
     return true;
 }
 
-
 /*
 d_internal_new_env
   A scope within another, or at the top; D_NINJA_NONE when memory runs out.
@@ -545,7 +532,6 @@ size_t d_internal_new_env(
 
     return _graph->env_count++;
 }
-
 
 /*
 d_internal_find_binding
@@ -574,7 +560,6 @@ const struct dj_internal_binding* d_internal_find_binding(
 
     return NULL;
 }
-
 
 /*
 d_internal_bind
@@ -632,7 +617,6 @@ bool d_internal_bind(
     return true;
 }
 
-
 /*
 d_internal_lookup
   A variable through a scope and those about it, as BindingEnv's
@@ -666,7 +650,6 @@ const char* d_internal_lookup(
     return "";
 }
 
-
 /*
 d_internal_rule_in
   A rule a scope defines itself, by its name, or D_NINJA_NONE.
@@ -695,7 +678,6 @@ size_t d_internal_rule_in(
 
     return D_NINJA_NONE;
 }
-
 
 /*
 d_internal_find_rule
@@ -727,7 +709,6 @@ size_t d_internal_find_rule(
 
     return D_NINJA_NONE;
 }
-
 
 /*
 d_internal_add_rule
@@ -769,7 +750,6 @@ bool d_internal_add_rule(
     return true;
 }
 
-
 /*
 d_internal_find_pool
   A pool by its name, or D_NINJA_NONE.
@@ -794,7 +774,6 @@ size_t d_internal_find_pool(
 
     return D_NINJA_NONE;
 }
-
 
 /*
 d_internal_add_pool
@@ -832,7 +811,6 @@ bool d_internal_add_pool(
 // 4.  NODES
 //==============================================================================
 
-
 /*
 d_internal_hash
   FNV-1a over a path's bytes.
@@ -854,7 +832,6 @@ size_t d_internal_hash(
 
     return (size_t)hash;
 }
-
 
 /*
 d_internal_slot
@@ -886,7 +863,6 @@ size_t d_internal_slot(
 
     return slot;
 }
-
 
 /*
 d_internal_rehash
@@ -928,7 +904,6 @@ bool d_internal_rehash(
     return true;
 }
 
-
 /*
 d_internal_lookup_node
   The node of a canonical path, or D_NINJA_NONE.
@@ -948,7 +923,6 @@ size_t d_internal_lookup_node(
 
     return _graph->table[d_internal_slot(_graph, _path, _length)];
 }
-
 
 /*
 d_internal_get_node
@@ -1006,7 +980,6 @@ size_t d_internal_get_node(
 // 5.  EVALUATION
 //==============================================================================
 
-
 /*
 d_internal_add_text_piece
   A text piece's text, decoded, appended.
@@ -1028,7 +1001,6 @@ bool d_internal_add_text_piece(
 
     return true;
 }
-
 
 /*
 d_internal_evaluate
@@ -1071,7 +1043,6 @@ char* d_internal_evaluate(
 
     return d_internal_take(&out);
 }
-
 
 /*
 d_internal_rule_value
@@ -1119,7 +1090,6 @@ bool d_internal_rule_value(
 
     return found;
 }
-
 
 /*
 d_internal_path_list
@@ -1170,7 +1140,6 @@ bool d_internal_path_list(
     return !_out->failed;
 }
 
-
 static
 bool d_internal_edge_lookup(
     struct dj_internal_edge_env* _env,
@@ -1178,7 +1147,6 @@ bool d_internal_edge_lookup(
     size_t                       _length,
     struct dj_internal_buffer*   _out
 );
-
 
 /*
 d_internal_edge_evaluate
@@ -1219,7 +1187,6 @@ bool d_internal_edge_evaluate(
 
     return ( (!_env->failed) && (!_out->failed) );
 }
-
 
 /*
 d_internal_cycle
@@ -1277,7 +1244,6 @@ bool d_internal_cycle(
     return true;
 }
 
-
 /*
 d_internal_fallback
   BindingEnv's LookupWithFallback from the edge's scope: the scope's own
@@ -1321,7 +1287,6 @@ bool d_internal_fallback(
 
     return true;
 }
-
 
 /*
 d_internal_edge_lookup
@@ -1407,7 +1372,6 @@ bool d_internal_edge_lookup(
     return ok;
 }
 
-
 /*
 d_internal_edge_binding
   An edge's binding evaluated: the text, for the caller to free, or NULL
@@ -1449,7 +1413,6 @@ char* d_internal_edge_binding(
 // 6.  VERSIONS
 //==============================================================================
 
-
 /*
 d_internal_parse_version
   Ninja's ParseVersion: the major number to the first `.`, and the minor to
@@ -1470,7 +1433,6 @@ void d_internal_parse_version(
     return;
 }
 
-
 /*
 d_internal_at_least
   Whether the ninja acted as is a version or later.
@@ -1485,7 +1447,6 @@ bool d_internal_at_least(
     return ( (_graph->major > _major) ||
              ( (_graph->major == _major) && (_graph->minor >= _minor) ) );
 }
-
 
 /*
 d_internal_check_version
@@ -1527,7 +1488,6 @@ bool d_internal_check_version(
 
     return true;
 }
-
 
 /*
 d_internal_depth
@@ -1588,7 +1548,6 @@ int d_internal_depth(
 // 7.  STATEMENTS
 //==============================================================================
 
-
 static
 bool d_internal_load_file(
     struct dj_ninja_graph* _graph,
@@ -1597,7 +1556,6 @@ bool d_internal_load_file(
     size_t                 _length,
     size_t                 _env
 );
-
 
 /*
 d_internal_canonical
@@ -1650,7 +1608,6 @@ char* d_internal_canonical(
     return out;
 }
 
-
 /*
 d_internal_variable
   A variable bound where it stands, a required version checked first.
@@ -1683,7 +1640,6 @@ bool d_internal_variable(
 
     return d_internal_bind(_graph, _env, name, span, value);
 }
-
 
 /*
 d_internal_rule
@@ -1721,7 +1677,6 @@ bool d_internal_rule(
 
     return d_internal_add_rule(_graph, _env, name, span, _file, _index);
 }
-
 
 /*
 d_internal_pool
@@ -1782,7 +1737,6 @@ bool d_internal_pool(
     return d_internal_add_pool(_graph, name, span, depth);
 }
 
-
 /*
 d_internal_default
   Each target of a default, a node the build names already.
@@ -1836,7 +1790,6 @@ bool d_internal_default(
 
     return true;
 }
-
 
 /*
 d_internal_read_file
@@ -1909,7 +1862,6 @@ char* d_internal_read_file(
     return d_internal_take(&text);
 }
 
-
 /*
 d_internal_include
   An include, in the scope it stands in, or a subninja, in a scope of its
@@ -1961,7 +1913,6 @@ bool d_internal_include(
 
     return ok;
 }
-
 
 // 7.1    Builds
 //------------------------------------------------------------------------------
@@ -2031,7 +1982,6 @@ size_t d_internal_new_edge(
     return _graph->edge_count++;
 }
 
-
 /*
 d_internal_edge_pool
   An edge's pool, by the binding its rule or its scope gives, evaluated as
@@ -2078,7 +2028,6 @@ bool d_internal_edge_pool(
 
     return true;
 }
-
 
 /*
 d_internal_edge_paths
@@ -2183,7 +2132,6 @@ d_internal_edge_paths(
     return true;
 }
 
-
 /*
 d_internal_phony_cycle
   A phony edge of one output that names itself among its inputs, as old
@@ -2257,7 +2205,6 @@ bool d_internal_phony_cycle(
     return d_internal_warn(_graph, message);
 }
 
-
 /*
 d_internal_dyndep
   An edge's dyndep, evaluated unescaped, made canonical and made a node,
@@ -2330,7 +2277,6 @@ bool d_internal_dyndep(
     return (node != D_NINJA_NONE);
 }
 
-
 /*
 d_internal_build
   A build, taken as ninja's ParseEdge takes one: its rule, its scope, its
@@ -2382,7 +2328,6 @@ bool d_internal_build(
              (d_internal_dyndep(_graph, edge, line)) );
 }
 
-
 /*
 d_internal_statement
   One statement, by its kind.
@@ -2424,7 +2369,6 @@ bool d_internal_statement(
 
     return d_internal_include(_graph, _file, statement, _env);
 }
-
 
 /*
 d_internal_partial
@@ -2486,7 +2430,6 @@ bool d_internal_partial(
 
     return true;
 }
-
 
 /*
 d_internal_load_file
@@ -2567,7 +2510,6 @@ bool d_internal_load_file(
 // 8.  THE BUILD
 //==============================================================================
 
-
 /*
 d_internal_finish
   What a loaded build gives besides its records: its roots, and the top
@@ -2628,7 +2570,6 @@ bool d_internal_finish(
     return true;
 }
 
-
 /*
 d_internal_begin
   A build with nothing loaded: the top scope, phony, and the two pools
@@ -2673,7 +2614,6 @@ struct dj_ninja_graph* d_internal_begin(
     return graph;
 }
 
-
 /*
 d_internal_loaded
   The build, once loaded whole, or NULL with ninja's reason.
@@ -2698,7 +2638,6 @@ struct dj_ninja_graph* d_internal_loaded(
 
     return _graph;
 }
-
 
 struct dj_ninja_graph* d_ninja_load_text(
     const char*                    _path,
@@ -2733,7 +2672,6 @@ struct dj_ninja_graph* d_ninja_load_text(
                                                   0u),
                              _problem, _capacity);
 }
-
 
 struct dj_ninja_graph* d_ninja_load(
     const char*                    _path,
@@ -2773,7 +2711,6 @@ struct dj_ninja_graph* d_ninja_load(
                                                   0u),
                              _problem, _capacity);
 }
-
 
 /*
 d_ninja_graph_free
@@ -2868,14 +2805,12 @@ void d_ninja_graph_free(
 // 9.  QUERIES
 //==============================================================================
 
-
 size_t d_ninja_edge_count(
     const struct dj_ninja_graph* _graph
 )
 {
     return (_graph) ? _graph->edge_count : 0u;
 }
-
 
 const char* d_ninja_edge_rule(
     const struct dj_ninja_graph* _graph,
@@ -2886,7 +2821,6 @@ const char* d_ninja_edge_rule(
                ? _graph->rules[_graph->edges[_edge].rule].name : "";
 }
 
-
 bool d_ninja_edge_phony(
     const struct dj_ninja_graph* _graph,
     size_t                       _edge
@@ -2896,7 +2830,6 @@ bool d_ninja_edge_phony(
              (_edge < _graph->edge_count) &&
              (_graph->rules[_graph->edges[_edge].rule].phony) );
 }
-
 
 /*
 d_ninja_edge_nodes
@@ -2980,7 +2913,6 @@ d_ninja_edge_nodes(
     return 0u;
 }
 
-
 const char* d_ninja_edge_pool(
     const struct dj_ninja_graph* _graph,
     size_t                       _edge
@@ -2990,7 +2922,6 @@ const char* d_ninja_edge_pool(
                ? _graph->pools[_graph->edges[_edge].pool].name : "";
 }
 
-
 const char* d_ninja_edge_file(
     const struct dj_ninja_graph* _graph,
     size_t                       _edge
@@ -2999,7 +2930,6 @@ const char* d_ninja_edge_file(
     return ( (_graph) && (_edge < _graph->edge_count) )
                ? _graph->files[_graph->edges[_edge].file].path : "";
 }
-
 
 size_t d_ninja_edge_line(
     const struct dj_ninja_graph* _graph,
@@ -3017,7 +2947,6 @@ size_t d_ninja_edge_line(
 
     return _graph->files[edge->file].records.statements[edge->statement].line;
 }
-
 
 char* d_ninja_edge_binding(
     const struct dj_ninja_graph* _graph,
@@ -3042,14 +2971,12 @@ char* d_ninja_edge_binding(
                                    _capacity);
 }
 
-
 size_t d_ninja_node_count(
     const struct dj_ninja_graph* _graph
 )
 {
     return (_graph) ? _graph->node_count : 0u;
 }
-
 
 const char* d_ninja_node_path(
     const struct dj_ninja_graph* _graph,
@@ -3060,7 +2987,6 @@ const char* d_ninja_node_path(
                ? _graph->nodes[_node].path : "";
 }
 
-
 size_t d_ninja_node_in_edge(
     const struct dj_ninja_graph* _graph,
     size_t                       _node
@@ -3069,7 +2995,6 @@ size_t d_ninja_node_in_edge(
     return ( (_graph) && (_node < _graph->node_count) )
                ? _graph->nodes[_node].in_edge : D_NINJA_NONE;
 }
-
 
 size_t d_ninja_node_out_edges(
     const struct dj_ninja_graph* _graph,
@@ -3091,7 +3016,6 @@ size_t d_ninja_node_out_edges(
     return _graph->nodes[_node].out_edges.count;
 }
 
-
 size_t d_ninja_node_validation_edges(
     const struct dj_ninja_graph* _graph,
     size_t                       _node,
@@ -3111,7 +3035,6 @@ size_t d_ninja_node_validation_edges(
 
     return _graph->nodes[_node].validation_edges.count;
 }
-
 
 size_t d_ninja_node_find(
     const struct dj_ninja_graph* _graph,
@@ -3144,7 +3067,6 @@ size_t d_ninja_node_find(
     return found;
 }
 
-
 size_t d_ninja_defaults(
     const struct dj_ninja_graph* _graph,
     const size_t**               _out_nodes
@@ -3154,7 +3076,6 @@ size_t d_ninja_defaults(
 
     return (_graph) ? _graph->defaults.count : 0u;
 }
-
 
 size_t d_ninja_roots(
     const struct dj_ninja_graph* _graph,
@@ -3166,14 +3087,12 @@ size_t d_ninja_roots(
     return (_graph) ? _graph->roots.count : 0u;
 }
 
-
 size_t d_ninja_rule_count(
     const struct dj_ninja_graph* _graph
 )
 {
     return (_graph) ? _graph->top_rules.count : 0u;
 }
-
 
 const char* d_ninja_rule_name(
     const struct dj_ninja_graph* _graph,
@@ -3183,7 +3102,6 @@ const char* d_ninja_rule_name(
     return ( (_graph) && (_rule < _graph->top_rules.count) )
                ? _graph->rules[_graph->top_rules.items[_rule]].name : "";
 }
-
 
 char* d_ninja_rule_binding(
     const struct dj_ninja_graph* _graph,
@@ -3220,14 +3138,12 @@ char* d_ninja_rule_binding(
     return out;
 }
 
-
 size_t d_ninja_pool_count(
     const struct dj_ninja_graph* _graph
 )
 {
     return (_graph) ? _graph->pool_count : 0u;
 }
-
 
 const char* d_ninja_pool_name(
     const struct dj_ninja_graph* _graph,
@@ -3238,7 +3154,6 @@ const char* d_ninja_pool_name(
                ? _graph->pools[_pool].name : "";
 }
 
-
 int d_ninja_pool_depth(
     const struct dj_ninja_graph* _graph,
     size_t                       _pool
@@ -3247,7 +3162,6 @@ int d_ninja_pool_depth(
     return ( (_graph) && (_pool < _graph->pool_count) )
                ? _graph->pools[_pool].depth : 0;
 }
-
 
 char* d_ninja_variable(
     const struct dj_ninja_graph* _graph,
@@ -3262,14 +3176,12 @@ char* d_ninja_variable(
     return d_internal_copy(value, strlen(value));
 }
 
-
 size_t d_ninja_file_count(
     const struct dj_ninja_graph* _graph
 )
 {
     return (_graph) ? _graph->file_count : 0u;
 }
-
 
 const char* d_ninja_file_path(
     const struct dj_ninja_graph* _graph,
@@ -3280,14 +3192,12 @@ const char* d_ninja_file_path(
                ? _graph->files[_file].path : "";
 }
 
-
 size_t d_ninja_warning_count(
     const struct dj_ninja_graph* _graph
 )
 {
     return (_graph) ? _graph->warning_count : 0u;
 }
-
 
 const char* d_ninja_warning(
     const struct dj_ninja_graph* _graph,

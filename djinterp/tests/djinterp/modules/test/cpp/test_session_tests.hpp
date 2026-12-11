@@ -63,7 +63,6 @@
                                                         // run_module
 #endif
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -72,10 +71,8 @@ NS_TESTING
 // run_module.)
 namespace dt = ::djinterp::test;
 
-
 // fixtures + brought-in names: normal (section-file) mode only
 #ifndef DTEST_SPEC_MODE
-
 
 // ---------------------------------------------------------------------------
 //  names under test (brought in from djinterp::test for brevity)
@@ -92,7 +89,6 @@ using ::djinterp::test::DTestStatus;
 using ::djinterp::test::DTestTypeId;
 using ::djinterp::test::make_test;
 using ::djinterp::nary_tree;
-
 
 // ---------------------------------------------------------------------------
 //  shared aliases and helpers
@@ -141,9 +137,7 @@ DBasicTest make_status_test(
     return t;
 }
 
-
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 // ---------------------------------------------------------------------------
 //  I.  construction, type aliases, and initial state
@@ -157,7 +151,6 @@ bool tests_session_default_counters_zero();
 bool tests_session_default_tree_and_timer();
 
 bool tests_session_type_aliases();
-
 
 // ---------------------------------------------------------------------------
 //  II.  accessors: tree, counters, total, timer, elapsed, save/load
@@ -175,7 +168,6 @@ bool tests_session_timer_accessor_mutable_and_const();
 bool tests_session_elapsed_initial_zero();
 
 bool tests_session_save_load_are_noops();
-
 
 // ---------------------------------------------------------------------------
 //  III.  state machine: run() / pause / resume / finish / reset
@@ -196,7 +188,6 @@ bool tests_session_lifecycle_sequence();
 
 bool tests_session_timer_tracks_state();
 
-
 // ---------------------------------------------------------------------------
 //  IV.  handler-driven run: run(handler) / run(handler, tree)
 //       (test_session_tests_run.cpp)
@@ -214,7 +205,6 @@ bool tests_session_run_handler_not_idle_skips_walk();
 
 bool tests_session_run_handler_and_tree_not_idle_no_move();
 
-
 // ---------------------------------------------------------------------------
 //  V.  verdict decision logic (m_current_verdict via non-idle early return)
 //      (test_session_tests_verdict.cpp)
@@ -229,7 +219,6 @@ bool tests_session_current_verdict_failed_on_error();
 bool tests_session_current_verdict_pending();
 
 bool tests_session_current_verdict_passed();
-
 
 #ifdef DTEST_SPEC_MODE
 
@@ -391,9 +380,7 @@ dt::DModuleSpec session_spec()
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TEST_SESSION_TESTS_

@@ -51,7 +51,6 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
@@ -96,11 +95,8 @@ struct enable_view<span<Type, Extent> >
     : true_type
 {};
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_SPAN_SPAN_RANGE_OPT_IN_HPP

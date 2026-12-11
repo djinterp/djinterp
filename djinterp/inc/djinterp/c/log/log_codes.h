@@ -67,7 +67,6 @@ D_EXTERN_C_BEGIN
 // 1.  THE TABLES BELOW THE LOG
 //==============================================================================
 
-
 /**
  * @brief Registers the code table of every module below the log built into
  *        the program, as d_log_module_add does each: once, a second call
@@ -85,8 +84,6 @@ D_EXTERN_C_BEGIN
 int
 d_log_codes_add(void);
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_LOG_CODES_H

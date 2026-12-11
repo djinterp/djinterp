@@ -11,7 +11,6 @@
 *   A signature owns its operators' and roles' arrays where it grows them, so
 * it is not copied; it is moved from C++11.
 *
-*
 * HOW TO USE
 * ----------
 *   Build a DSignature with its define functions and DMixfix, seal it, and pass
@@ -26,7 +25,6 @@
 * -------------
 *   Compiles at C++98 and later, over the C core, so the C core's knobs apply
 * (cfg_parse.h).
-*
 *
 * TABLE OF CONTENTS
 * =================
@@ -73,7 +71,6 @@ NS_EXPR
 //==============================================================================
 // 1.  MIXFIX DESCRIPTORS
 //==============================================================================
-
 
 // 1.1    DMixfix
 //------------------------------------------------------------------------------
@@ -177,7 +174,6 @@ D_STATIC_ASSERT(sizeof(DMixfix) == sizeof(::dj_parse_expr_mixfix),
 //==============================================================================
 // 2.  SIGNATURES
 //==============================================================================
-
 
 // 2.1    DSignature
 //------------------------------------------------------------------------------
@@ -470,10 +466,8 @@ private:
     bool                      m_good;
 };
 
-
 NS_END  // expr
 NS_END  // parse
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_PARSE_EXPR_SIGNATURE_HPP

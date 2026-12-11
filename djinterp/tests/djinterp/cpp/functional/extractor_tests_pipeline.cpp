@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 test_pipeline_then_extract_adapter
   Verifies `inner | then_extract(outer)` composes via the pipeline operator.
@@ -32,7 +31,6 @@ bool test_pipeline_then_extract_adapter()
     return true;
 }
 
-
 /*
 test_pipeline_mapped_adapter
   Verifies `e | mapped(fn)` post-transforms via the pipeline operator.
@@ -49,7 +47,6 @@ bool test_pipeline_mapped_adapter()
 
     return true;
 }
-
 
 /*
 test_pipeline_filtered_adapter
@@ -76,7 +73,6 @@ bool test_pipeline_filtered_adapter()
     return true;
 }
 
-
 /*
 test_pipeline_chained
   Verifies a multi-stage pipeline mixing mapped then filtered. Stage order
@@ -98,7 +94,6 @@ bool test_pipeline_chained()
 
     return true;
 }
-
 
 /*
 test_pipeline_equivalence
@@ -128,7 +123,6 @@ bool test_pipeline_equivalence()
     return true;
 }
 
-
 /*
 run_pipeline_tests
   Aggregates every pipeline-section test.
@@ -144,7 +138,6 @@ bool run_pipeline_tests()
              test_pipeline_chained()               &&
              test_pipeline_equivalence() );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

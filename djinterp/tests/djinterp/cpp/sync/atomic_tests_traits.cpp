@@ -45,10 +45,8 @@
     }                                                                          \
     while (false)
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 // -------------------------------------------------------------------------
 //  value_type
@@ -66,7 +64,6 @@ bool tests_atomic_size_value_type()
     return true;
 }
 
-
 bool tests_atomic_version_value_type()
 {
     static_assert(std::is_same<DAtomicVersion::value_type, std::uint64_t>::value,
@@ -78,7 +75,6 @@ bool tests_atomic_version_value_type()
 
     return true;
 }
-
 
 // -------------------------------------------------------------------------
 //  concurrency_strategy_tag (the trait-system fast path)
@@ -99,7 +95,6 @@ bool tests_atomic_size_strategy_tag()
     return true;
 }
 
-
 bool tests_atomic_version_strategy_tag()
 {
     static_assert(
@@ -114,7 +109,6 @@ bool tests_atomic_version_strategy_tag()
 
     return true;
 }
-
 
 // -------------------------------------------------------------------------
 //  copy / move deletion
@@ -141,7 +135,6 @@ bool tests_atomic_size_noncopyable()
     return true;
 }
 
-
 bool tests_atomic_version_noncopyable()
 {
     static_assert(!std::is_copy_constructible<DAtomicVersion>::value, "");
@@ -159,7 +152,6 @@ bool tests_atomic_version_noncopyable()
     return true;
 }
 
-
 bool tests_flag_guard_noncopyable()
 {
     static_assert(!std::is_copy_constructible<DAtomicFlagGuard>::value, "");
@@ -176,7 +168,6 @@ bool tests_flag_guard_noncopyable()
 
     return true;
 }
-
 
 bool tests_stamped_ptr_noncopyable()
 {
@@ -197,7 +188,6 @@ bool tests_stamped_ptr_noncopyable()
     return true;
 }
 
-
 // -------------------------------------------------------------------------
 //  DAtomicStampedPtr::stamp_type
 // -------------------------------------------------------------------------
@@ -216,7 +206,6 @@ bool tests_stamped_stamp_type()
 
     return true;
 }
-
 
 // -------------------------------------------------------------------------
 //  noexcept surface
@@ -254,7 +243,6 @@ bool tests_atomic_size_noexcept()
     return true;
 }
 
-
 bool tests_atomic_version_noexcept()
 {
     DAtomicVersion v;
@@ -282,7 +270,6 @@ bool tests_atomic_version_noexcept()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

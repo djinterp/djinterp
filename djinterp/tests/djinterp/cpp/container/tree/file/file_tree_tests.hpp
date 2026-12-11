@@ -59,7 +59,6 @@ NS_TESTING
 // dt names DTest's entities (djinterp::test).
 namespace dt = ::djinterp::test;
 
-
 // file_tree_check
 //   function: routes one D_FT_CHECK evaluation: prints the failing
 // expression and its place, and hands the condition back.
@@ -92,7 +91,6 @@ bool file_tree_check(
         }                                                                     \
     }                                                                         \
     while (0)
-
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
@@ -176,7 +174,6 @@ private:
 
 #endif  // !DTEST_SPEC_MODE
 
-
 // I.    file_tree_common.hpp, fs_os.hpp   (file_tree_tests_common.cpp)
 bool tests_file_tree_common_values();
 bool tests_file_tree_common_build_and_address();
@@ -210,7 +207,6 @@ bool tests_file_tree_filter_query();
 //       (file_tree_tests_traits.cpp)
 bool tests_file_tree_traits_detection();
 bool tests_file_tree_traits_concepts();
-
 
 #ifdef DTEST_SPEC_MODE
 

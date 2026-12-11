@@ -100,7 +100,6 @@ NS_TEST
 //   moved as they were from report_surfaces.hpp. Each builds the same document
 // through another front end; the module below renders all four and compares.
 
-
 // 1.1    The checks' helpers
 //------------------------------------------------------------------------------
 
@@ -601,7 +600,6 @@ register_layout_tests(
 
     return;
 }
-
 
 NS_END  // test
 NS_END  // djinterp

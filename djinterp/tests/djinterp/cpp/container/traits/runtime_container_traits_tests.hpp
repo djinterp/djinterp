@@ -103,7 +103,6 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-
 // ===========================================================================
 // I.   ASSERTION PLUMBING
 // ===========================================================================
@@ -222,7 +221,6 @@ struct rt_has_nested_type<_Type,
     : std::true_type
 {};
 
-
 // ===========================================================================
 // II.  SHAPE FIXTURES
 // ===========================================================================
@@ -280,7 +278,6 @@ struct DRtSizeVoid
 
     void size() const;
 };
-
 
 // ===========================================================================
 // III. STORAGE-SIGNAL FIXTURES
@@ -380,7 +377,6 @@ struct DRtReserveConst
     ) const;
 };
 
-
 // ===========================================================================
 // IV.  LIFETIME-VERDICT FIXTURES
 // ===========================================================================
@@ -450,7 +446,6 @@ struct DRtCategoryRuntime
     std::size_t size() const;
 };
 
-
 // ===========================================================================
 // V.   STANDARD-LIBRARY CARRIERS
 // ===========================================================================
@@ -468,8 +463,6 @@ using DRtSet    = std::set<int>;
 using DRtMap    = std::map<int, int>;
 using DRtPair   = std::pair<int, int>;
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
-
 
 // ===========================================================================
 // VI.  TEST DECLARATIONS
@@ -501,7 +494,6 @@ bool tests_runtime_container_class_verdicts();
 bool tests_runtime_container_class_life();
 bool tests_runtime_container_class_agreement();
 bool tests_runtime_container_class_cv_ref();
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -618,9 +610,7 @@ runtime_container_traits_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_RUNTIME_CONTAINER_TRAITS_

@@ -62,7 +62,6 @@ TABLE OF CONTENTS
 #include "./sort_common.hpp"       // sort_order,
                                    // internal::DOrderComparator
 
-
 NS_DJINTERP
 
 
@@ -223,8 +222,6 @@ void heap_sort_ordered(
     return;
 }
 
-
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_UTIL_SORT_HEAP_SORT_HPP

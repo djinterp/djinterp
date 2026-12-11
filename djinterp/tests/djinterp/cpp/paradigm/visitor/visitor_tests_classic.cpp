@@ -53,7 +53,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_visitor_base_return_type_typedef
   Verifies the visitor root advertises its return type.
@@ -696,7 +695,6 @@ bool tests_classic_visitor_accumulates_across_a_traversal()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -36,10 +36,8 @@
     #define D_TESTS_MKDIR(_path) mkdir((_path), 0755)
 #endif
 
-
 static int g_checks = 0;
 static int g_failed = 0;
-
 
 /*
 d_tests_check
@@ -62,7 +60,6 @@ void d_tests_check(
 
     return;
 }
-
 
 /*
 d_tests_attribute
@@ -101,7 +98,6 @@ const char* d_tests_attribute(
     return NULL;
 }
 
-
 /*
 d_tests_is
   Whether a node's attribute holds a text.
@@ -119,7 +115,6 @@ bool d_tests_is(
     return ( (value) &&
              (strcmp(value, _value) == 0) );
 }
-
 
 /*
 d_tests_find
@@ -146,7 +141,6 @@ uint32_t d_tests_find(
 
     return D_DSS_NO_INDEX;
 }
-
 
 /*
 d_tests_matches
@@ -196,7 +190,6 @@ size_t d_tests_matches(
     return hits;
 }
 
-
 /*
 d_tests_claims
   Tests the following:
@@ -222,7 +215,6 @@ void d_tests_claims(void)
     return;
 }
 
-
 // the text most checks below read: a function holding an if with both
 // branches, comments in every place, and an argument of every kind
 static const char LEAF[] =
@@ -241,7 +233,6 @@ static const char LEAF[] =
     "        main.c   # the program\n"                    // 13
     "        util.c)\n"                                   // 14
     "endfunction()\n";                                    // 15
-
 
 /*
 d_tests_selectors
@@ -311,7 +302,6 @@ void d_tests_selectors(void)
 
     return;
 }
-
 
 /*
 d_tests_broken
@@ -384,7 +374,6 @@ void d_tests_broken(void)
     return;
 }
 
-
 /*
 d_tests_geometry
   Tests the following:
@@ -424,7 +413,6 @@ void d_tests_geometry(void)
     return;
 }
 
-
 /*
 d_tests_relocation
   Tests the following:
@@ -463,7 +451,6 @@ void d_tests_relocation(void)
     return;
 }
 
-
 /*
 d_tests_write
   Writes a text to a file, making the directories on its way.
@@ -488,7 +475,6 @@ bool d_tests_write(
 
     return ok;
 }
-
 
 /*
 d_tests_banner
@@ -599,7 +585,6 @@ void d_tests_banner(
 
     return;
 }
-
 
 /*
 main

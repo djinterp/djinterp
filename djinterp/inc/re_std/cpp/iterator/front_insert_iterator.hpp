@@ -29,7 +29,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // std
@@ -79,7 +78,6 @@ public:
     front_insert_iterator  operator++(int)   { return *this; }
 };
 
-
 // ---- front_inserter factory ----
 
 template<typename Container>
@@ -87,7 +85,6 @@ front_insert_iterator<Container> front_inserter(Container& _c)
 {
     return front_insert_iterator<Container>(_c);
 }
-
 
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

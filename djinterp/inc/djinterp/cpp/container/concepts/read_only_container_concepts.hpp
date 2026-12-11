@@ -37,7 +37,6 @@
 #include "../../djinterp.hpp"
 #include "../traits/read_only_container_traits.hpp"
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
@@ -46,7 +45,6 @@ NS_DJINTERP
 // ==========================================================================
 //  RESTRICTION: OBSERVE ONLY
 // ==========================================================================
-
 
 // ReadOnlyContainer
 //   concept: a handle grants observation but NOT mutation. This is the
@@ -57,7 +55,6 @@ template<typename Type>
 concept ReadOnlyContainer = is_read_only_container_v<Type>;
 
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 

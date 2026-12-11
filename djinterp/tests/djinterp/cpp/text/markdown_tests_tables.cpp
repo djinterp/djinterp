@@ -20,8 +20,8 @@
 #include <utility>  // std::move
 #include <vector>   // std::vector
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 /*
 d_tests_markdown_row
@@ -321,7 +321,6 @@ d_tests_markdown_tables_nested(void)
 
     return;
 }
-
 
 /*
 d_tests_markdown_render_tables

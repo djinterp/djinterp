@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // I.   Structural signals
 // ===========================================================================
@@ -22,7 +21,6 @@ NS_TESTING
 // container at all; the other two ask whether it actively requires runtime
 // storage.  None of the three consults either of the others, which is what
 // lets the two umbrellas above them come apart.
-
 
 /*
 tests_has_size_accessor_signal
@@ -363,7 +361,6 @@ bool tests_signals_companions()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -29,7 +29,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     #include "re_std/cpp/memory/unique_ptr.hpp"
@@ -51,7 +50,6 @@ RE_STD_INLINE void swap
 {
     _lhs.swap(_rhs);
 }
-
 
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

@@ -94,7 +94,6 @@ TABLE OF CONTENTS
 // 1.  KNOBS
 //==============================================================================
 
-
 // 1.1    The engines
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -122,7 +121,6 @@ TABLE OF CONTENTS
 #ifndef D_CFG_DESC_FACTS
     #define D_CFG_DESC_FACTS 1
 #endif  // D_CFG_DESC_FACTS
-
 
 // 1.2    Rings and layers
 //------------------------------------------------------------------------------
@@ -160,7 +158,6 @@ TABLE OF CONTENTS
     #define D_CFG_DESC_LAYERS 0x1FF
 #endif  // D_CFG_DESC_LAYERS
 
-
 // 1.3    Words
 //------------------------------------------------------------------------------
 // 1.3.1
@@ -171,7 +168,6 @@ TABLE OF CONTENTS
 #ifndef D_CFG_DESC_ARTICLES
     #define D_CFG_DESC_ARTICLES 1
 #endif  // D_CFG_DESC_ARTICLES
-
 
 // 1.4    Options
 //------------------------------------------------------------------------------
@@ -203,7 +199,6 @@ TABLE OF CONTENTS
     #define D_CFG_DESC_BINDINGS 64
 #endif  // D_CFG_DESC_BINDINGS
 
-
 // 1.5    The macro layer
 //------------------------------------------------------------------------------
 // 1.5.1
@@ -224,7 +219,6 @@ TABLE OF CONTENTS
 #ifndef D_CFG_DESC_AT_BUILD
     #define D_CFG_DESC_AT_BUILD 0
 #endif  // D_CFG_DESC_AT_BUILD
-
 
 // 1.6    Machines and describing
 //------------------------------------------------------------------------------
@@ -322,7 +316,6 @@ TABLE OF CONTENTS
 // 2.  VALIDATION
 //==============================================================================
 
-
 // 2.1    Ranges
 //------------------------------------------------------------------------------
 #if ( (D_CFG_DESC_RING_MAX < 0) || (D_CFG_DESC_RING_MAX > 3) )
@@ -374,6 +367,5 @@ TABLE OF CONTENTS
       (((D_CFG_DESC_MACHINES >> D_CFG_DESC_FORMAT) & 1) == 0) )
     #error "D_CFG_DESC_FORMAT names a machine D_CFG_DESC_MACHINES leaves out"
 #endif
-
 
 #endif  // DJINTERP_CONFIG_C_DESC_CFG_DESC_H

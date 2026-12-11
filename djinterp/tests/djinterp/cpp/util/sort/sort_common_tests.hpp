@@ -56,7 +56,6 @@
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // spec, run_module
 #endif  // DTEST_SPEC_MODE
 
-
 NS_DJINTERP
 
 //   djinterp::test has to be NAMEABLE in both faces: normal mode does not pull
@@ -71,7 +70,6 @@ NS_TESTING
 namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE   // fixtures - normal mode only
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                    I.   HELPERS                                         ///
@@ -228,13 +226,11 @@ struct DIntKeyOf
     }
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                    II.  UNIT TESTS                                      ///
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 // order - sort_order
 bool tests_sort_common_order_enumerators();
@@ -258,8 +254,6 @@ bool tests_sort_common_composed_comparator_sorts();
 
 // header - the include guard
 bool tests_sort_common_include_guard();
-
-
 
 #ifdef DTEST_SPEC_MODE
 
@@ -419,6 +413,5 @@ dt::DModuleSpec sort_common_spec()
 
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_SORT_COMMON_TESTS_

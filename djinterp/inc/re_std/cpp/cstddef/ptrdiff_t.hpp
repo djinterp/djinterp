@@ -35,5 +35,4 @@ namespace re_std
 
 }  // re_std
 
-
 #endif  // RE_STD_CSTDDEF_PTRDIFF_T_HPP

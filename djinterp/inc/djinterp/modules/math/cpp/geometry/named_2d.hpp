@@ -1308,9 +1308,7 @@ D_CONSTEXPR_VAR bool circular_segment<System>::is_2d;
 template<typename System>
 D_CONSTEXPR_VAR bool circular_segment<System>::is_3d;
 
-
 NS_END  // math
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_MATH_GEOMETRY_NAMED_2D_HPP

@@ -14,14 +14,12 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // I-a. The read surface
 // ===========================================================================
 //   Four probes, joined by a disjunction.  Each asks whether some VALUE
 // observer is reachable on a CONST instance - const-ness being what makes the
 // probe about observation rather than about the member merely existing.
-
 
 /*
 tests_has_const_index_helper
@@ -376,7 +374,6 @@ bool tests_read_surface_std_types()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

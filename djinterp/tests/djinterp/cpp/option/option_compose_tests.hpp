@@ -69,7 +69,6 @@ III.  BLOCK PROVIDERS        (one DBlockSpec per section)
 NS_DJINTERP
 NS_TESTING
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 #ifndef DTEST_SPEC_MODE   // fixtures: normal face only
@@ -88,7 +87,6 @@ struct DOcVal
 {};
 
 #endif  // !DTEST_SPEC_MODE
-
 
 // ===========================================================================
 // II.  TEST DECLARATIONS
@@ -125,7 +123,6 @@ bool compose_doc_example();
 
 #endif  // C++20 concepts
 
-
 // ===========================================================================
 // III. BLOCK PROVIDERS
 // ===========================================================================
@@ -136,7 +133,6 @@ bool compose_doc_example();
 ::djinterp::test::DBlockSpec option_compose_with_option_block();
 ::djinterp::test::DBlockSpec option_compose_with_options_block();
 ::djinterp::test::DBlockSpec option_compose_compose_block();
-
 
 // ===========================================================================
 // SPEC PROVIDER   (spec face - the runner hands this to run_module)
@@ -161,9 +157,7 @@ inline
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_OPTION_COMPOSE_TESTS_

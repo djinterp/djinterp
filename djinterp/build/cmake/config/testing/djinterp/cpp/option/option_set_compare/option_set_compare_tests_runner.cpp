@@ -8,6 +8,7 @@
 * configures options and hands option_set_compare_spec() to run_module -
 * all templating lives in test_defaults.hpp.
 *
+*
 * path:      /build/cmake/config/testing/djinterp/cpp/option/option_set_compare/option_set_compare_tests_runner.cpp
 * author(s): Samuel 'teer' Neal-Blim
 ******************************************************************************/

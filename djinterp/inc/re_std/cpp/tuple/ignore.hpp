@@ -38,7 +38,6 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 
@@ -70,7 +69,6 @@ namespace internal
 
 }  // internal
 
-
 // ignore
 //   variable: a const ignore_t instance for use with tie(). Discards
 // any value assigned to it.
@@ -80,11 +78,8 @@ namespace internal
     static const internal::ignore_t ignore = internal::ignore_t();
 #endif
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_TUPLE_IGNORE_HPP

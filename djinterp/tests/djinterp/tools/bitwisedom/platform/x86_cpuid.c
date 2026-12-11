@@ -28,7 +28,6 @@
     _Static_assert(CPUID_MASK(_ours) == (unsigned int)(_theirs),               \
                    #_ours " is " #_theirs)
 
-
 // Leaf 1, ECX, word 0
 #if defined(bit_SSE3)
 SAME(CPUID_SSE3, bit_SSE3);
@@ -130,7 +129,6 @@ SAME(CPUID_F16C, bit_F16C);
 SAME(CPUID_RDRAND, bit_RDRND);
 #endif
 
-
 // Leaf 1, EDX, word 1
 #if defined(bit_FPU)
 SAME(CPUID_FPU, bit_FPU);
@@ -226,7 +224,6 @@ SAME(CPUID_TM, bit_TM);
 SAME(CPUID_PBE, bit_PBE);
 #endif
 
-
 // Leaf 7, EBX, word 2
 #if defined(bit_FSGSBASE)
 SAME(CPUID_FSGSBASE, bit_FSGSBASE);
@@ -301,7 +298,6 @@ SAME(CPUID_AVX512BW, bit_AVX512BW);
 SAME(CPUID_AVX512VL, bit_AVX512VL);
 #endif
 
-
 // Leaf 7, ECX, word 3
 #if defined(bit_PREFETCHWT1)
 SAME(CPUID_PREFETCHWT1, bit_PREFETCHWT1);
@@ -364,7 +360,6 @@ SAME(CPUID_MOVDIR64B, bit_MOVDIR64B);
 SAME(CPUID_ENQCMD, bit_ENQCMD);
 #endif
 
-
 // Leaf 7, EDX, word 4
 #if defined(bit_AVX5124VNNIW)
 SAME(CPUID_AVX512_4VNNIW, bit_AVX5124VNNIW);
@@ -412,7 +407,6 @@ SAME(CPUID_AMX_INT8, bit_AMX_INT8);
 SAME(CPUID_AMX_INT8, bit_AMXINT8);
 #endif
 
-
 // Leaf 7.1, EAX, word 5
 #if defined(bit_RAOINT)
 SAME(CPUID_RAO_INT, bit_RAOINT);
@@ -439,7 +433,6 @@ SAME(CPUID_HRESET, bit_HRESET);
 SAME(CPUID_AVX_IFMA, bit_AVXIFMA);
 #endif
 
-
 // Leaf 7.1, EDX, word 6
 #if defined(bit_AVXVNNIINT8)
 SAME(CPUID_AVX_VNNI_INT8, bit_AVXVNNIINT8);
@@ -454,7 +447,6 @@ SAME(CPUID_AMX_COMPLEX, bit_AMX_COMPLEX);
 SAME(CPUID_PREFETCHI, bit_PREFETCHI);
 #endif
 
-
 // Leaf 0Dh.1, EAX, word 7
 #if defined(bit_XSAVEOPT)
 SAME(CPUID_XSAVEOPT, bit_XSAVEOPT);
@@ -465,7 +457,6 @@ SAME(CPUID_XSAVEC, bit_XSAVEC);
 #if defined(bit_XSAVES)
 SAME(CPUID_XSAVES, bit_XSAVES);
 #endif
-
 
 // Leaf 80000001h, ECX, word 8
 #if defined(bit_LAHF_LM)
@@ -498,7 +489,6 @@ SAME(CPUID_TBM, bit_TBM);
 #if defined(bit_MWAITX)
 SAME(CPUID_MONITORX, bit_MWAITX);
 #endif
-
 
 // Leaf 80000001h, EDX, word 9
 #if defined(bit_MMXEXT)

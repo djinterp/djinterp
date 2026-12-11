@@ -33,7 +33,6 @@
 #include "../type_utility.hpp"  // clean_t
 #include "../memory_discipline.hpp"
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
@@ -43,7 +42,6 @@ NS_DJINTERP
 //  THE STRATEGY SIGNALS  (what a strategy type advertises)
 // ==========================================================================
 
-
 // DeclaresStrategyKind
 // concept: advertises a strategy_kind - the tell that a type is a memory
 // strategy at all, the guard the discipline classifier rests on.
@@ -51,13 +49,11 @@ template<typename Type>
 concept DeclaresStrategyKind =
     has_strategy_kind_signal_v<clean_t<Type>>;
 
-
 // ByteAllocatingStrategy
 //   concept: allocates by BYTES - an untyped region (arena / bump).
 template<typename Type>
 concept ByteAllocatingStrategy =
     has_byte_allocate_signal_v<clean_t<Type>>;
-
 
 // ElementAllocatingStrategy
 //   concept: allocates by ELEMENTS - a typed slot source (pool / individual).
@@ -65,11 +61,9 @@ template<typename Type>
 concept ElementAllocatingStrategy =
     has_element_allocate_signal_v<clean_t<Type>>;
 
-
 // ==========================================================================
 //  THE POOL/HEAP DISCRIMINATOR  (stability, not a type name)
 // ==========================================================================
-
 
 // DeclaresPointerStability
 // concept: states whether its slots move. Pointer stability is exactly what
@@ -78,7 +72,6 @@ concept ElementAllocatingStrategy =
 template<typename Type>
 concept DeclaresPointerStability =
     has_pointer_stable_constant_signal_v<clean_t<Type>>;
-
 
 // DeclaresIndividualRelease
 // concept: states whether it releases per object. With stability, this is what
@@ -90,10 +83,8 @@ concept DeclaresIndividualRelease =
 
 NS_END  // djinterp
 
-
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_META_CONCEPTS_MEMORY_DISCIPLINE_CONCEPTS_HPP

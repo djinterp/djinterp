@@ -35,7 +35,6 @@
 #include "../../../../../inc/djinterp/cpp/util/output/output_stream_std.hpp"
                                                  // attach_std_string
 
-
 // g_suite
 //   the suite being built, for the checks; set by d_tests_pdf_cpp_all.
 static dj_test_suite* g_suite = NULL;
@@ -46,7 +45,6 @@ static dj_test_suite* g_suite = NULL;
 //   macro: one check, recorded against the test open in the suite.
 #define D_TESTS_PDF_CHECK(expr)                                                \
     d_tests_pdf_check(((expr) ? true : false), #expr, __LINE__)
-
 
 /*
 d_tests_pdf_check
@@ -166,7 +164,6 @@ static void d_tests_pdf_document()
 }
 
 #endif  // C++17
-
 
 /*
 d_tests_pdf_cpp_all

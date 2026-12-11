@@ -85,7 +85,6 @@ TABLE OF CONTENTS
 #include "./array_common.h"        // d_array_common_init_sized
 #include "../container_codes.h"    // dj_container_status_t
 
-
 #ifndef D_PTR_ARRAY_DEFAULT_CAPACITY
     // D_PTR_ARRAY_DEFAULT_CAPACITY
     //   constant: element count a `dj_ptr_array` is given when it is created
@@ -101,7 +100,6 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 //==============================================================================
 // 1.  PTR ARRAY
 //==============================================================================
-
 
 // 1.1    Macros
 //------------------------------------------------------------------------------

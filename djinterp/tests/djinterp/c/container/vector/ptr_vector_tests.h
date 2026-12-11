@@ -73,6 +73,7 @@ d_tests_ptr_vector_constructor_all(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 2.  CAPACITY MANAGEMENT FUNCTION TESTS
 //==============================================================================
@@ -102,6 +103,7 @@ bool
 d_tests_ptr_vector_capacity_all(
     struct dj_test_suite* _suite
 );
+
 
 //==============================================================================
 // 3.  ELEMENT MANIPULATION FUNCTION TESTS
@@ -163,6 +165,7 @@ d_tests_ptr_vector_element_all(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 4.  APPEND/EXTEND FUNCTION TESTS
 //==============================================================================
@@ -193,6 +196,7 @@ d_tests_ptr_vector_append_all(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 5.  RESIZE FUNCTION TESTS
 //==============================================================================
@@ -212,6 +216,7 @@ bool
 d_tests_ptr_vector_resize_all(
     struct dj_test_suite* _suite
 );
+
 
 //==============================================================================
 // 6.  ACCESS FUNCTION TESTS
@@ -253,6 +258,7 @@ d_tests_ptr_vector_access_all(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 7.  QUERY FUNCTION TESTS
 //==============================================================================
@@ -282,6 +288,7 @@ bool
 d_tests_ptr_vector_query_all(
     struct dj_test_suite* _suite
 );
+
 
 //==============================================================================
 // 8.  SEARCH FUNCTION TESTS
@@ -323,6 +330,7 @@ d_tests_ptr_vector_search_all(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 9.  UTILITY FUNCTION TESTS
 //==============================================================================
@@ -353,6 +361,7 @@ d_tests_ptr_vector_utility_all(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 10.  ITERATION HELPER FUNCTION TESTS
 //==============================================================================
@@ -372,6 +381,7 @@ bool
 d_tests_ptr_vector_iteration_all(
     struct dj_test_suite* _suite
 );
+
 
 //==============================================================================
 // 11.  DESTRUCTOR FUNCTION TESTS
@@ -402,6 +412,7 @@ bool
 d_tests_ptr_vector_storage_all(
     struct dj_test_suite* _suite
 );
+
 
 //==============================================================================
 // 12.  MODULE-LEVEL AGGREGATION

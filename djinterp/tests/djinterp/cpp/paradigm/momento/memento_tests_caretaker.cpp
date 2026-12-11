@@ -21,7 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_caretaker_push_size
   Verifies push grows the history under the default (unlimited) policy.
@@ -265,7 +264,6 @@ bool tests_caretaker_bounded()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

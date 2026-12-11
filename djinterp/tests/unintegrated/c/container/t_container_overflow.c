@@ -56,7 +56,6 @@ struct d_tests_overflow_item
     char          pad[16 - (2 * sizeof(unsigned long)) % 16];
 };
 
-
 // d_tests_overflow_check
 //   helper: counts one check, and prints it where it failed.
 static void
@@ -187,7 +186,6 @@ d_tests_overflow_reserve(void)
     return;
 }
 
-
 // d_tests_overflow_insert
 //   group: d_array_common_insert_elements places a batch before the element
 // its index names, -1 included, and refuses an index past the end, leaving
@@ -236,7 +234,6 @@ d_tests_overflow_insert(void)
 
     return;
 }
-
 
 int
 main(void)

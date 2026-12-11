@@ -19,7 +19,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_sum_newtype
   Exercises the additive newtype sum<T>.
@@ -64,7 +63,6 @@ bool tests_sum_newtype()
 
     return ok;
 }
-
 
 /*
 tests_product_newtype
@@ -112,7 +110,6 @@ bool tests_product_newtype()
     return ok;
 }
 
-
 /*
 tests_all_newtype
   Exercises the conjunctive newtype all.
@@ -152,7 +149,6 @@ bool tests_all_newtype()
     return ok;
 }
 
-
 /*
 tests_any_newtype
   Exercises the disjunctive newtype any.
@@ -191,7 +187,6 @@ bool tests_any_newtype()
 
     return ok;
 }
-
 
 /*
 tests_min_newtype
@@ -233,7 +228,6 @@ bool tests_min_newtype()
     return ok;
 }
 
-
 /*
 tests_max_newtype
   Exercises the maximum newtype max<T>.
@@ -274,7 +268,6 @@ bool tests_max_newtype()
     return ok;
 }
 
-
 /*
 tests_newtype_default_constructibility
   Contrasts the default-constructibility of the six newtypes.
@@ -306,7 +299,6 @@ bool tests_newtype_default_constructibility()
     return ok;
 }
 
-
 /*
 tests_newtype_constexpr_construction
   Confirms every newtype is constructible in a constant expression, with the
@@ -331,7 +323,6 @@ bool tests_newtype_constexpr_construction()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -266,7 +266,6 @@ TABLE OF CONTENTS
 // 1.  VARIANT IDENTIFICATION
 //==============================================================================
 
-
 // 1.1    Variant detection
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -349,7 +348,6 @@ TABLE OF CONTENTS
 // to the compiler's __FreeBSD__ major version, and for the others the version
 // reads 0, each *_AT_LEAST gate as not met; most feature flags then assume
 // availability, a few, NetBSD's especially, 0.
-
 
 // 2.1    FreeBSD version constants
 //------------------------------------------------------------------------------
@@ -766,7 +764,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // Features present across all, or most, BSD variants.
 
-
 // 3.1    kqueue event notification
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -1023,7 +1020,6 @@ TABLE OF CONTENTS
 // 4.  SECURITY FRAMEWORKS
 //==============================================================================
 
-
 // 4.1    OpenBSD pledge and unveil
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -1149,7 +1145,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 5.  NETWORKING AND FILESYSTEMS
 //==============================================================================
-
 
 // 5.1    Networking
 //------------------------------------------------------------------------------
@@ -1385,7 +1380,6 @@ TABLE OF CONTENTS
 // 6.  PROCESSES AND DESKTOP
 //==============================================================================
 
-
 // 6.1    Process and threading
 //------------------------------------------------------------------------------
 // 6.1.1
@@ -1510,7 +1504,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 7.  HEADERS AND TOOLCHAIN
 //==============================================================================
-
 
 // 7.1    BSD-specific headers
 //------------------------------------------------------------------------------
@@ -1745,7 +1738,6 @@ TABLE OF CONTENTS
 // 8.  RUNTIME DETECTION AND CONVENIENCE
 //==============================================================================
 
-
 // 8.1    Runtime queries
 //------------------------------------------------------------------------------
 //   C linkage for C++ callers. The env headers sit below djinterp.h, so the
@@ -1859,6 +1851,5 @@ d_env_bsd_print_info(void);
 // sockets, files, processes, signals, and timers).
 #define D_ENV_BSD_HAS_FULL_EVENT_SYSTEM()                                      \
     ( D_ENV_BSD_HAS_KQUEUE )
-
 
 #endif  // DJINTERP_ENV_OS_ENV_BSD_H

@@ -60,12 +60,10 @@ IV.   EQUIVALENCE                         (moved -> test_layout_suite.hpp)
 #include "layout/layout_spec.hpp"       // DSpecNode, to_layout
 #include "layout/layout_parse.hpp"      // DLayoutGrammar, parse_document
 
-
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 
 NS_DJINTERP
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             I.    CURSOR SURFACE                                        ///
@@ -173,7 +171,6 @@ public:
         return (*this);
     }
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             II.   AGGREGATE SURFACE                                     ///
@@ -286,7 +283,6 @@ D_NODISCARD inline DLayoutDoc<DReportOp> to_layout(
     return to_layout(static_cast<DSpecNode<DReportOp> >(_document));
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             III.  TEXTUAL SURFACE                                       ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -319,7 +315,6 @@ D_NODISCARD inline DLayoutGrammar<DReportOp> report_grammar()
     return _grammar;
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             IV.   EQUIVALENCE  (moved)                                  ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -332,9 +327,7 @@ D_NODISCARD inline DLayoutGrammar<DReportOp> report_grammar()
 //
 //   Sections I-III above are library: they are the surfaces themselves.
 
-
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER
 

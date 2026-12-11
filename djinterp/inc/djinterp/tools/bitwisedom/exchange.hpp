@@ -91,7 +91,6 @@ namespace bitwisedom
 // 1.  SHAPES
 //==============================================================================
 
-
 // 1.1    Formats
 //------------------------------------------------------------------------------
 // BITFIELD_FORMAT / BITFIELD_VERSION, EXPORT_FORMAT / EXPORT_VERSION
@@ -133,7 +132,6 @@ struct DJsonRead
 // 2.  READING
 //==============================================================================
 
-
 /**
  * @brief Reads a sheet from JSON of any of the three shapes.
  *
@@ -151,7 +149,6 @@ read_json_sheet(
 //==============================================================================
 // 3.  WRITING
 //==============================================================================
-
 
 /**
  * @brief Writes a sheet as a bitfield.
@@ -188,9 +185,7 @@ write_export(
     const DGenerated&  _header
 );
 
-
 }  // namespace bitwisedom
-
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 

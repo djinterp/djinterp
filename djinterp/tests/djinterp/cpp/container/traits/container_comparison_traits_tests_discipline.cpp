@@ -17,7 +17,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_discipline_equivalent
   discipline_relation - mutual subsumption is discipline-EQUALITY.
@@ -306,7 +305,6 @@ bool tests_discipline_non_container()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

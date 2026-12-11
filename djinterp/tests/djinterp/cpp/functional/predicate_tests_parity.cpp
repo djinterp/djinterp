@@ -20,15 +20,14 @@
 // djinterp
 #include "./predicate_tests.hpp"
 
+
 extern "C"
 {
     #include "../../../../inc/djinterp/c/functional/predicate.h"  // the C kernel
 }
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                I.   THE CASES, AND EACH FACE'S PREDICATES                ///
@@ -77,7 +76,6 @@ namespace
     }
 
 }   // namespace
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  THE SECTION                                          ///
@@ -137,7 +135,6 @@ bool test_parity_c_kernel()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

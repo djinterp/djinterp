@@ -107,6 +107,7 @@ TABLE OF CONTENTS
 #include "../core/math_common.h"        // D_MATH_FN
 #include "./trigonometric/tangent.h"    // d_internal_math_negative_*
 
+
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,
 // section 5.3)
@@ -133,7 +134,6 @@ TABLE OF CONTENTS
 // Nothing depends on long double's format beyond <float.h>: the text is the
 // same for an x87's 64 bits, for a long double that is double, and for a
 // quad's 113 bits.
-
 
 // 1.1    Exact sums of many terms
 //------------------------------------------------------------------------------
@@ -930,10 +930,10 @@ d_internal_math_hypot_sign_ldbl(
     return d_internal_math_hypot_sign_exact_ldbl(_a2, _b2, _t, _h);
 }
 
+
 //==============================================================================
 // 2.  THE FLOAT FAMILY (_f)
 //==============================================================================
-
 
 // 2.1    Internal helpers
 //------------------------------------------------------------------------------
@@ -1557,10 +1557,10 @@ d_math_hypot_f(
 #endif  // D_MATH_OURS
 }
 
+
 //==============================================================================
 // 3.  THE DOUBLE FAMILY (_d)
 //==============================================================================
-
 
 // 3.1    Internal helpers
 //------------------------------------------------------------------------------
@@ -2184,10 +2184,10 @@ d_math_hypot_dbl(
 #endif  // D_MATH_OURS
 }
 
+
 //==============================================================================
 // 4.  THE LONG DOUBLE FAMILY (_ld)
 //==============================================================================
-
 
 // 4.1    Internal helpers
 //------------------------------------------------------------------------------
@@ -2811,8 +2811,8 @@ d_math_hypot_ldbl(
 #endif  // D_MATH_OURS
 }
 
-
 #ifdef __cplusplus
+
 
 //==============================================================================
 // 5.  ONE NAME FOR EVERY FAMILY (C++)
@@ -2820,7 +2820,6 @@ d_math_hypot_ldbl(
 // C++ only: every family's kernels above under one name, the kernel's
 // own without its family, chosen by argument type, so a C++ template
 // serves float, double and long double alike (S519).
-
 
 D_MATH_FN float
 d_internal_math_cbrt_pure(

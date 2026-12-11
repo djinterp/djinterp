@@ -70,7 +70,6 @@ D_EXTERN_C_BEGIN
 // end-of-central-directory.
 #define D_ARCHIVE_NOT_FOUND  ((size_t)-1)
 
-
 /**
  * @brief Finds the zip end-of-central-directory record, scanning backward for
  *        its "PK\5\6" signature from the last place a 22-byte record can
@@ -183,7 +182,6 @@ d_archive_tar_is_terminated(
 );
 
 
-
 //==============================================================================
 // 2.  INTERNAL: THE LITTLE-ENDIAN READERS
 //==============================================================================
@@ -231,8 +229,6 @@ d_internal_archive_read_u32_le(
              ((uint32_t)_p[_at + 3u] << 24) );
 }
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_UTIL_ARCHIVE_DETECT_H

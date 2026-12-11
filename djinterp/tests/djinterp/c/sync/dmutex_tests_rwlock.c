@@ -85,11 +85,9 @@ dj_thread_result_t d_test_reader_thread(
     return D_THREAD_SUCCESS;
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 // test functions
 ///////////////////////////////////////////////////////////////////////////////
-
 
 /*
 d_tests_rwlock_init_destroy
@@ -147,7 +145,6 @@ bool d_tests_rwlock_init_destroy(
     return result;
 }
 
-
 /*
 d_tests_rwlock_rdlock
   Tests the d_rwlock_rdlock function.
@@ -192,7 +189,6 @@ bool d_tests_rwlock_rdlock(
     return result;
 }
 
-
 /*
 d_tests_rwlock_wrlock
   Tests the d_rwlock_wrlock function.
@@ -236,7 +232,6 @@ bool d_tests_rwlock_wrlock(
 
     return result;
 }
-
 
 /*
 d_tests_rwlock_tryrdlock
@@ -328,7 +323,6 @@ bool d_tests_rwlock_tryrdlock(
     return result;
 }
 
-
 /*
 d_tests_rwlock_trywrlock
   Tests the d_rwlock_trywrlock function.
@@ -396,7 +390,6 @@ bool d_tests_rwlock_trywrlock(
     return result;
 }
 
-
 /*
 d_tests_rwlock_unlock
   Tests the d_rwlock_unlock function.
@@ -455,7 +448,6 @@ bool d_tests_rwlock_unlock(
     return result;
 }
 
-
 /*
 d_tests_rwlock_timedrdlock
   Tests the d_rwlock_timedrdlock function.
@@ -499,7 +491,6 @@ bool d_tests_rwlock_timedrdlock(
     return result;
 }
 
-
 /*
 d_tests_rwlock_timedwrlock
   Tests the d_rwlock_timedwrlock function.
@@ -542,7 +533,6 @@ bool d_tests_rwlock_timedwrlock(
 
     return result;
 }
-
 
 /*
 d_tests_rwlock_concurrent_readers
@@ -631,7 +621,6 @@ bool d_tests_rwlock_concurrent_readers(
 
     return result;
 }
-
 
 /*
 d_tests_rwlock_all

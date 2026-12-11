@@ -19,7 +19,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 test_predicate_nand_nor
   Tests the nand / nor combinators and their factories.
@@ -36,7 +35,6 @@ test_predicate_nand_nor
 bool test_predicate_nand_nor()
 {
     bool verdict = true;
-
 
     // ---- NAND truth table: !(pos && even) ----
     {
@@ -175,7 +173,6 @@ bool test_predicate_nand_nor()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

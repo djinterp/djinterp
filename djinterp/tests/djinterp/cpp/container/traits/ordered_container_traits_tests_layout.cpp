@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // III. The sequential layout
 // ===========================================================================
@@ -23,7 +22,6 @@ NS_TESTING
 // ordered container has a layout; within one, the checks run
 // strongest-signal-first, so a text buffer is not mistaken for a bare array
 // nor a deque for a list.
-
 
 /*
 tests_has_c_str_helper
@@ -567,7 +565,6 @@ bool tests_sequential_layout_companions()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -31,7 +31,6 @@
     #include <thread>
 #endif
 
-
 #define D_AT_CHECK(_cond)                                                      \
     do                                                                         \
     {                                                                          \
@@ -45,10 +44,8 @@
     }                                                                          \
     while (false)
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 // -------------------------------------------------------------------------
 //  construction
@@ -64,7 +61,6 @@ bool tests_atomic_version_default_ctor()
     return true;
 }
 
-
 bool tests_atomic_version_explicit_ctor()
 {
     DAtomicVersion a(7);
@@ -79,7 +75,6 @@ bool tests_atomic_version_explicit_ctor()
 
     return true;
 }
-
 
 // -------------------------------------------------------------------------
 //  load / store
@@ -100,7 +95,6 @@ bool tests_atomic_version_load_store()
 
     return true;
 }
-
 
 // -------------------------------------------------------------------------
 //  fetch_add / bump
@@ -128,7 +122,6 @@ bool tests_atomic_version_fetch_add()
     return true;
 }
 
-
 bool tests_atomic_version_bump()
 {
     DAtomicVersion v;   // generation 0
@@ -146,7 +139,6 @@ bool tests_atomic_version_bump()
 
     return true;
 }
-
 
 // -------------------------------------------------------------------------
 //  compare-exchange
@@ -174,7 +166,6 @@ bool tests_atomic_version_cas_strong()
     return true;
 }
 
-
 bool tests_atomic_version_cas_weak()
 {
     DAtomicVersion v(5);
@@ -196,7 +187,6 @@ bool tests_atomic_version_cas_weak()
     return true;
 }
 
-
 // -------------------------------------------------------------------------
 //  conversion
 // -------------------------------------------------------------------------
@@ -216,7 +206,6 @@ bool tests_atomic_version_conversion()
 
     return true;
 }
-
 
 // -------------------------------------------------------------------------
 //  full 64-bit width
@@ -245,7 +234,6 @@ bool tests_atomic_version_large_values()
     return true;
 }
 
-
 // -------------------------------------------------------------------------
 //  C++20 wait / notify
 // -------------------------------------------------------------------------
@@ -261,7 +249,6 @@ bool tests_atomic_version_wait_returns_on_change()
 
     return true;
 }
-
 
 bool tests_atomic_version_notify()
 {
@@ -287,7 +274,6 @@ bool tests_atomic_version_notify()
 }
 
 #endif  // C++20
-
 
 NS_END  // testing
 NS_END  // djinterp

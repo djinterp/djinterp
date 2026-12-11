@@ -66,9 +66,7 @@
     #define D_FS_HAVE_GETATTRLISTBULK 0
 #endif
 
-
 NS_DJINTERP
-
 
 // ================================================================
 //  apple_scanner
@@ -236,7 +234,6 @@ struct DAppleScanner
 
 // old name, until 0.9.0-rc.1
 using apple_scanner = DAppleScanner;
-
 
 NS_END  // djinterp
 

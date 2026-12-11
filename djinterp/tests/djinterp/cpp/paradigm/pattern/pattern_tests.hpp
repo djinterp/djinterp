@@ -47,13 +47,13 @@
 #include "../../../../../inc/djinterp/cpp/paradigm/pattern/pattern.hpp"  // the header under test (bare form)
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 
+
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
 namespace djinterp { namespace test {} }
 
 NS_DJINTERP
 NS_TESTING
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                SHARED CONCRETE-PATTERN FIXTURE                          ///
@@ -136,7 +136,6 @@ struct DTagPattern
     }
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                TEST DECLARATIONS                                         ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -204,7 +203,6 @@ bool tests_not_rewrite();
 bool tests_not_introspection();
 bool tests_combinator_nesting();
 bool tests_combinator_factory_decay();
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                SPEC-PROVIDER FACE  (DTEST_SPEC_MODE)                     ///
@@ -409,9 +407,7 @@ inline
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TEST_PATTERN_TESTS_

@@ -474,6 +474,5 @@ bool tests_a_notification_with_no_waiter_is_lost()
     return (returned && timed_out);
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

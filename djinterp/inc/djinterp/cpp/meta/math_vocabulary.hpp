@@ -90,7 +90,6 @@ XI.   The Old Names, in djinterp::math
       ---------------------------------
 */
 
-
 #ifndef DJINTERP_META_MATH_VOCABULARY_HPP
 #define DJINTERP_META_MATH_VOCABULARY_HPP 1
 
@@ -108,9 +107,7 @@ XI.   The Old Names, in djinterp::math
 #include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int8_t, uint8_t,
                                                     // uint16_t
 
-
 NS_DJINTERP
-
 
 // =============================================================================
 // I.    NUMERIC VOCABULARY TYPES
@@ -131,7 +128,6 @@ using degree_t = std::size_t;
 // Distinct from any reasonable concrete arity.
 static D_CONSTEXPR arity_t kVariadicArity =
     static_cast<arity_t>(-1);
-
 
 // DParity
 //   enum: parity of an integer or a permutation.
@@ -161,7 +157,6 @@ enum class DHandedness : re_std::uint8_t
     right   = 2,
     neither = 3       // achiral
 };
-
 
 // =============================================================================
 // II.   CARDINALITY
@@ -213,7 +208,6 @@ struct is_countable_cardinality
           (C == DCardinality::countable_infinite) );
 };
 
-
 // =============================================================================
 // III.  SELF-LOOPS
 // =============================================================================
@@ -235,7 +229,6 @@ enum class DSelfLoopPolicy : re_std::uint8_t
     // x ~ x is required for every x (reflexive)
     require    = 3
 };
-
 
 // =============================================================================
 // IV.   DIRECTIONALITY
@@ -284,7 +277,6 @@ enum class DOrientation : re_std::uint8_t
     self_loop  = 4     // edge starts and ends at this vertex
 };
 
-
 // =============================================================================
 // V.    CLOSURE
 // =============================================================================
@@ -324,7 +316,6 @@ struct closure_includes_right
         ( (C == DClosure::closed) ||
           (C == DClosure::left_open) );
 };
-
 
 // =============================================================================
 // VI.   ORDER STRENGTH
@@ -367,7 +358,6 @@ enum class DStrictness : re_std::uint8_t
     strict     = 1,    // < or > ; irreflexive
     non_strict = 2     // <= or >= ; reflexive
 };
-
 
 // =============================================================================
 // VII.  RELATION PROPERTIES
@@ -482,7 +472,6 @@ bool has_relation_property(
                 == static_cast<re_std::uint16_t>(_query) );
 }
 
-
 // DRelationKind
 //   enum: named composite of relation properties for the most
 // commonly-encountered relation classes. Each kind corresponds to a fixed
@@ -530,7 +519,6 @@ enum class DRelationKind : re_std::uint8_t
     //   function: f: X -> Y as a special relation
     function         = 13
 };
-
 
 // =============================================================================
 // VIII. ALGEBRAIC STRUCTURE TAGS
@@ -613,7 +601,6 @@ struct is_commutative_structure
           (S == DAlgebraicStructure::ordered_field) );
 };
 
-
 // =============================================================================
 // IX.   COMPILE-TIME PAIR / TRIPLE HELPERS
 // =============================================================================
@@ -675,7 +662,6 @@ struct DIndexedValue
     static D_CONSTEXPR value_type  value = Value;
 };
 
-
 // =============================================================================
 // X.    SENTINEL / NULL HELPERS
 // =============================================================================
@@ -692,7 +678,6 @@ static D_CONSTEXPR std::size_t kInvalidIndex =
 
 // (depth_t, unknown_depth, invalid_id and is_invalid_id are graph's alone,
 // in graph_common.hpp, in djinterp::container.)
-
 
 // =============================================================================
 // XI.   THE OLD NAMES, IN djinterp::math

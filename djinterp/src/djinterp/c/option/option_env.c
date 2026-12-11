@@ -53,7 +53,6 @@
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t,
                                                        // uintptr_t, INT64_MAX
 
-
 // the build's reader (cfg_option_env.h), declared whatever it names
 int32_t
 D_CFG_OPTION_ENV_GETENV(
@@ -139,6 +138,7 @@ static const char* const SOURCE_NAMES[] =
 {
     "default", "program", "file", "environment", "command line", "override"
 };
+
 
 //==============================================================================
 // 1.  SMALL THINGS
@@ -567,6 +567,7 @@ d_internal_option_env_source_ok(
              (_source < D_OPTION_ENV_SOURCES) ) ? 1 : 0;
 }
 
+
 //==============================================================================
 // 2.  THE TEXT ARENA
 //==============================================================================
@@ -718,6 +719,7 @@ d_internal_option_env_alloc(
 
     return room;
 }
+
 
 //==============================================================================
 // 3.  SETTING UP
@@ -1681,6 +1683,7 @@ d_option_env_source_name(
     return SOURCE_NAMES[_source];
 }
 
+
 //==============================================================================
 // 4.  FINDING
 //==============================================================================
@@ -2177,6 +2180,7 @@ d_option_env_suggest(
                                          _size,
                                          0);
 }
+
 
 //==============================================================================
 // 5.  READING
@@ -2779,6 +2783,7 @@ d_option_env_layers(
 
     return count;
 }
+
 
 //==============================================================================
 // 6.  BINDING BY VALUE
@@ -3427,6 +3432,7 @@ d_option_env_unset_from(
 
     return d_option_ok(_var);
 }
+
 
 //==============================================================================
 // 7.  READING TEXT
@@ -4112,6 +4118,7 @@ d_option_env_assign(
                                     _value_size,
                                     D_OPTION_ENV_SOURCE_PROGRAM);
 }
+
 
 //==============================================================================
 // 8.  STATEMENTS AND SCRIPTS
@@ -5320,6 +5327,7 @@ d_option_env_import(
                                     NULL);
 }
 
+
 //==============================================================================
 // 9.  WRITING TEXT
 //==============================================================================
@@ -6155,6 +6163,7 @@ d_option_env_check_from(
                                               _buffer,
                                               _capacity);
 }
+
 
 //==============================================================================
 // 10.  READING ON A HOT PATH

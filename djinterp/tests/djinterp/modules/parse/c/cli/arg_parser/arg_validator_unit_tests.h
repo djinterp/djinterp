@@ -28,8 +28,8 @@
 #include "../../../../../../../inc/djinterp/modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h"  // the knob
 #include "../../tests_section.h"  // dj_tests_section
 
-
 #if (D_INTERNAL_ARG_PARSER_EXTRA_VALIDATORS == 1)
+
 
 // 1.  NUMBERS WITH UNITS
 bool
@@ -72,6 +72,5 @@ extern const struct dj_tests_section d_tests_arg_unit[];
 extern const size_t                 d_tests_arg_unit_count;
 
 #endif  // D_INTERNAL_ARG_PARSER_EXTRA_VALIDATORS
-
 
 #endif  // DJINTERP_PARSE_CLI_ARG_PARSER_C_ARG_VALIDATOR_UNIT_TESTS_H

@@ -26,6 +26,7 @@
 #include <stdbool.h> // bool
 #include <stddef.h>  // size_t
 
+
 #define D_TESTS_SOLVE_NMAX 8
 
 // dj_tests_solve_value
@@ -2688,6 +2689,5 @@ static const struct dj_tests_system_ldbl g_systems_ldbl[] =
     },
 };
 #endif  // (LDBL_MANT_DIG == 64)
-
 
 #endif  // DJINTERP_TESTS_C_MATH_MATH_TESTS_SOLVE_REFS_H

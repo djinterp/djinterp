@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_tree_default_construct_is_empty
   Verifies the default constructor yields an empty tree: no nodes, an empty
@@ -176,7 +175,6 @@ bool tests_tree_underlying_accessor()
     return ( (t.underlying().size()  == 2) &&
              (ct.underlying().size() == 2) );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

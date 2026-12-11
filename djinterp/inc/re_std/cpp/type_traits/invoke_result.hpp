@@ -80,7 +80,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
@@ -102,10 +101,8 @@
 #include "./decay.hpp"
 #include "../utility/declval.hpp"
 
-
 namespace re_std
 {
-
 
     namespace internal
     {
@@ -307,7 +304,6 @@ namespace re_std
 
     }  // internal
 
-
     // invoke_result
     //   trait: yields `type` as the return type of INVOKE(F, Args...)
     //          when well-formed; has no `type` member otherwise.
@@ -317,7 +313,6 @@ namespace re_std
         : internal::invoke_result_impl<void, F, Args...>
     {};
 
-
     // invoke_result_t (C++14+)
     #if RE_STD_LANG_HAS_ALIAS_TEMPLATES
         template<typename F,
@@ -325,9 +320,7 @@ namespace re_std
         using invoke_result_t = typename invoke_result<F, Args...>::type;
     #endif
 
-
 }  // re_std
-
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 

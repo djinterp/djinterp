@@ -91,7 +91,6 @@ TABLE OF CONTENTS
 // of 2 to a largest part in [1, 2) where Dekker's products could overflow or
 // lose their low parts.
 
-
 // 1.1    Pairs and scaling
 //------------------------------------------------------------------------------
 
@@ -523,7 +522,6 @@ d_internal_quaternion_dot_sign_ldbl(
     return d_internal_quaternion_dot_ldbl(a, b, _n).high;
 }
 
-
 // 1.2    The algebra
 //------------------------------------------------------------------------------
 // Hamilton's product and the quotients, each part a sum of four products as
@@ -697,7 +695,6 @@ d_internal_quaternion_divide_ldbl(
 
     return;
 }
-
 
 // 1.3    The algebra in double
 //------------------------------------------------------------------------------
@@ -1038,7 +1035,6 @@ d_internal_quaternion_d2_divide(
 
 #endif  // !D_MATH_DBL_EVAL_WIDE
 
-
 // 1.4    Rotation
 //------------------------------------------------------------------------------
 // q v q^-1 and its matrix, for any q not 0: q's norm cancels, so a q a few
@@ -1169,7 +1165,6 @@ d_internal_quaternion_to_matrix3_ldbl(
 
     return;
 }
-
 
 // 1.5    Roots: the pure bodies'
 //------------------------------------------------------------------------------
@@ -1605,7 +1600,6 @@ d_internal_quaternion_nlerp_kernel_pure_ldbl(
 
     return;
 }
-
 
 // 1.6    Roots: the library bodies'
 //------------------------------------------------------------------------------
@@ -2196,7 +2190,6 @@ d_internal_quaternion_nlerp_ldbl(
     return;
 #endif  // D_MATH_OURS
 }
-
 
 // 1.7    The pure bodies' functions
 //------------------------------------------------------------------------------

@@ -76,7 +76,6 @@ bool d_tests_env_cfg_all(
     struct dj_test_suite* _suite
 );
 
-
 // =============================================================================
 // II.  LANGUAGE ENVIRONMENT TEST FUNCTIONS
 // =============================================================================
@@ -148,7 +147,6 @@ bool d_tests_env_lang_feature_test_macros(
 bool d_tests_env_lang_all(
     struct dj_test_suite* _suite
 );
-
 
 // =============================================================================
 // III. POSIX ENVIRONMENT TEST FUNCTIONS
@@ -222,7 +220,6 @@ bool d_tests_env_posix_all(
     struct dj_test_suite* _suite
 );
 
-
 // =============================================================================
 // IV.  COMPILER ENVIRONMENT TEST FUNCTIONS
 // =============================================================================
@@ -285,7 +282,6 @@ bool d_tests_env_compiler_consistency_check(
 bool d_tests_env_compiler_all(
     struct dj_test_suite* _suite
 );
-
 
 // =============================================================================
 // IV-A. PREPROCESSOR LIMITS TEST FUNCTIONS
@@ -357,7 +353,6 @@ bool d_tests_env_pp_limits_all(
     struct dj_test_suite* _suite
 );
 
-
 // =============================================================================
 // VI.   ARCHITECTURE ENVIRONMENT TEST FUNCTIONS
 // =============================================================================
@@ -410,7 +405,6 @@ bool d_tests_env_arch_consistency_check(
 bool d_tests_env_arch_all(
     struct dj_test_suite* _suite
 );
-
 
 // =============================================================================
 // VIII.  OPERATING SYSTEM ENVIRONMENT TEST FUNCTIONS
@@ -561,7 +555,6 @@ bool d_tests_env_stdlib_all(
     struct dj_test_suite* _suite
 );
 
-
 // =============================================================================
 // X. BUILD CONFIGURATION ENVIRONMENT TEST FUNCTIONS
 // =============================================================================
@@ -604,7 +597,6 @@ bool d_tests_env_build_all(
     struct dj_test_suite* _suite
 );
 
-
 // =============================================================================
 // XI.   MASTER TEST SUITE
 // =============================================================================
@@ -618,6 +610,5 @@ bool d_tests_env_all(
 bool d_tests_env_profile(
     struct dj_test_suite* _suite
 );
-
 
 #endif  // DJINTERP_TESTS_C_ENV_TESTS_H

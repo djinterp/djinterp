@@ -42,7 +42,6 @@
 
 NS_DJINTERP
 
-
 // =============================================================================
 // I.   cpp_dom_node
 // =============================================================================
@@ -88,7 +87,6 @@ struct cpp_dom_node : public dom_node
     // D_DOM_NULL_STRING otherwise.
     dom_string_id   underlying_type;
 
-
     // ---- cached child counts (hints) ----
 
     // param_count
@@ -107,7 +105,6 @@ struct cpp_dom_node : public dom_node
     //   field: number of direct member children (fields +
     // methods + nested types).
     re_std::uint16_t   member_count;
-
 
     // ============================================================
     //  construction
@@ -159,10 +156,8 @@ struct cpp_dom_node : public dom_node
     }
 };
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARSE_PARSERS_CPP_CPP_DOM_NODE_HPP

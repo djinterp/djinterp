@@ -54,7 +54,6 @@
     #define D_TESTS_PARSE_STRESS_TEXTS 20000u
 #endif  // D_TESTS_PARSE_STRESS_TEXTS
 
-
 D_EXTERN_C_BEGIN
 
 
@@ -168,8 +167,6 @@ d_tests_parse_stress_spec(void)
 
 #endif  // DTEST_SPEC_MODE
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_TESTS_C_PARSE_STRESS_TESTS_H

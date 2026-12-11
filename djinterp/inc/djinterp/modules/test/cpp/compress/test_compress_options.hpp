@@ -86,7 +86,6 @@ NS_TEST
 // name to be a member of djinterp::test. These declarations make it one
 // without making a second definition.
 
-
 // 1.1    Comparing a codec's block
 //------------------------------------------------------------------------------
 using ::djinterp::deflate_options_equal;
@@ -115,7 +114,6 @@ using ::djinterp::describe_compress_diff_from_default;
 using ::djinterp::compress_level_options;
 using ::djinterp::deflate_tuned_options;
 using ::djinterp::zstd_level_options;
-
 
 NS_END  // test
 NS_END  // djinterp

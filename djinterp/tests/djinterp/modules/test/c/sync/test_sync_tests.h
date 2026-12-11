@@ -363,8 +363,6 @@ d_tests_test_sync_spec(void)
 
 #endif  // DTEST_SPEC_MODE
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_TESTS_C_TEST_SYNC_TESTS_H

@@ -108,7 +108,6 @@ TABLE OF CONTENTS
 #include "../c/real/exponential/exponential.h"    // d_internal_math_exp_pure
 #include "../c/real/trigonometric/tangent.h"      // d_internal_math_tan_pure
 
-
 // D_INLINE_VAR: `inline` for namespace-scope constexpr variables under C++17+
 // (one shared, ODR-merged object). Under C++14 it is empty: a namespace-scope
 // constexpr variable already has internal linkage, so each TU gets its own
@@ -122,9 +121,9 @@ TABLE OF CONTENTS
     #endif
 #endif
 
-
 NS_DJINTERP
 NS_MATH
+
 
 //==============================================================================
 // 1.  EXPRESSION BASE (CRTP) + STRUCTURAL DETECTION
@@ -700,12 +699,9 @@ dot(A _a, B _b)
         internal::as_expr(_a), internal::as_expr(_b));
 }
 
-
 NS_END  // math
 NS_END  // djinterp
 
-
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_MATH_EXPRESSION_HPP

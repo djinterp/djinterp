@@ -28,14 +28,13 @@
 // djinterp
 #include "restd_any_tests.hpp"
 
+
 // long long, as re_std::any keeps it: quiet under -pedantic at C++98
 RE_STD_LONG_LONG_DIAG_PUSH
-
 
 using re_std::any;
 using re_std::DAnyCategory;
 namespace tests = restd_any_tests;
-
 
 // ===========================================================================
 // DEFAULT CONSTRUCTION
@@ -54,7 +53,6 @@ restd_any_construction_default_constructs_empty()
     return true;
 }
 
-
 static bool
 restd_any_construction_default_operator_bool_false()
 {
@@ -68,7 +66,6 @@ restd_any_construction_default_operator_bool_false()
 
     return true;
 }
-
 
 // ===========================================================================
 // BOOL
@@ -88,7 +85,6 @@ restd_any_construction_bool_true()
     return true;
 }
 
-
 static bool
 restd_any_construction_bool_false()
 {
@@ -100,7 +96,6 @@ restd_any_construction_bool_false()
 
     return true;
 }
-
 
 // ===========================================================================
 // SIGNED INTEGRALS
@@ -119,7 +114,6 @@ restd_any_construction_signed_char()
     return true;
 }
 
-
 static bool
 restd_any_construction_short_int()
 {
@@ -133,7 +127,6 @@ restd_any_construction_short_int()
     return true;
 }
 
-
 static bool
 restd_any_construction_int_negative()
 {
@@ -145,7 +138,6 @@ restd_any_construction_int_negative()
 
     return true;
 }
-
 
 static bool
 restd_any_construction_long_int()
@@ -159,7 +151,6 @@ restd_any_construction_long_int()
 
     return true;
 }
-
 
 #if RE_STD_HAS_LONG_LONG
 static bool
@@ -175,7 +166,6 @@ restd_any_construction_long_long_int()
     return true;
 }
 #endif
-
 
 // ===========================================================================
 // UNSIGNED INTEGRALS
@@ -194,7 +184,6 @@ restd_any_construction_unsigned_char()
     return true;
 }
 
-
 static bool
 restd_any_construction_unsigned_short()
 {
@@ -207,7 +196,6 @@ restd_any_construction_unsigned_short()
 
     return true;
 }
-
 
 static bool
 restd_any_construction_unsigned_int()
@@ -222,7 +210,6 @@ restd_any_construction_unsigned_int()
     return true;
 }
 
-
 static bool
 restd_any_construction_unsigned_long()
 {
@@ -235,7 +222,6 @@ restd_any_construction_unsigned_long()
 
     return true;
 }
-
 
 #if RE_STD_HAS_LONG_LONG
 static bool
@@ -251,7 +237,6 @@ restd_any_construction_unsigned_long_long()
     return true;
 }
 #endif
-
 
 // ===========================================================================
 // CHAR / WCHAR_T (PLATFORM-DEPENDENT SIGNEDNESS)
@@ -275,7 +260,6 @@ restd_any_construction_plain_char()
     return true;
 }
 
-
 static bool
 restd_any_construction_wide_char()
 {
@@ -287,7 +271,6 @@ restd_any_construction_wide_char()
 
     return true;
 }
-
 
 // ===========================================================================
 // FLOATING POINT
@@ -306,7 +289,6 @@ restd_any_construction_float_value()
     return true;
 }
 
-
 static bool
 restd_any_construction_double_value()
 {
@@ -320,7 +302,6 @@ restd_any_construction_double_value()
     return true;
 }
 
-
 static bool
 restd_any_construction_long_double_value()
 {
@@ -332,7 +313,6 @@ restd_any_construction_long_double_value()
 
     return true;
 }
-
 
 // ===========================================================================
 // POINTERS
@@ -352,7 +332,6 @@ restd_any_construction_mutable_pointer()
     return true;
 }
 
-
 static bool
 restd_any_construction_const_pointer()
 {
@@ -367,7 +346,6 @@ restd_any_construction_const_pointer()
     return true;
 }
 
-
 static bool
 restd_any_construction_null_pointer_int()
 {
@@ -380,7 +358,6 @@ restd_any_construction_null_pointer_int()
 
     return true;
 }
-
 
 static bool
 restd_any_construction_void_pointer()
@@ -396,7 +373,6 @@ restd_any_construction_void_pointer()
     return true;
 }
 
-
 static bool
 restd_any_construction_const_void_pointer()
 {
@@ -410,7 +386,6 @@ restd_any_construction_const_void_pointer()
 
     return true;
 }
-
 
 static bool
 restd_any_construction_pointer_and_const_pointer_distinct()
@@ -430,7 +405,6 @@ restd_any_construction_pointer_and_const_pointer_distinct()
 
     return true;
 }
-
 
 // ===========================================================================
 // ENUM
@@ -464,7 +438,6 @@ restd_any_construction_scoped_enum()
 #endif
 #endif
 
-
 // ===========================================================================
 // HEAP
 // ===========================================================================
@@ -484,7 +457,6 @@ restd_any_construction_heap_std_string()
     return true;
 }
 
-
 static bool
 restd_any_construction_heap_aggregate()
 {
@@ -498,7 +470,6 @@ restd_any_construction_heap_aggregate()
     return true;
 }
 
-
 static bool
 restd_any_construction_heap_largetype()
 {
@@ -511,7 +482,6 @@ restd_any_construction_heap_largetype()
     return true;
 }
 #endif
-
 
 // ===========================================================================
 // COPY
@@ -532,7 +502,6 @@ restd_any_construction_copy_sbo()
     return true;
 }
 
-
 #if RE_STD_HAS_HEADER_NEW
 static bool
 restd_any_construction_copy_heap()
@@ -552,7 +521,6 @@ restd_any_construction_copy_heap()
 }
 #endif
 
-
 static bool
 restd_any_construction_copy_empty()
 {
@@ -564,7 +532,6 @@ restd_any_construction_copy_empty()
 
     return true;
 }
-
 
 // ===========================================================================
 // MOVE (C++11+)
@@ -584,7 +551,6 @@ restd_any_construction_move_sbo()
     return true;
 }
 
-
 #if RE_STD_HAS_HEADER_NEW
 static bool
 restd_any_construction_move_heap()
@@ -599,7 +565,6 @@ restd_any_construction_move_heap()
 
     return true;
 }
-
 
 static bool
 restd_any_construction_move_does_not_clone()
@@ -624,7 +589,6 @@ restd_any_construction_move_does_not_clone()
 }
 #endif
 
-
 static bool
 restd_any_construction_move_empty()
 {
@@ -637,7 +601,6 @@ restd_any_construction_move_empty()
     return true;
 }
 #endif  // RE_STD_LANG_HAS_RVALUE_REFERENCES
-
 
 // ===========================================================================
 // LEAK CHECK
@@ -660,7 +623,6 @@ restd_any_construction_no_leak_on_temporary()
     return true;
 }
 
-
 static bool
 restd_any_construction_no_leak_chain_of_copies()
 {
@@ -679,7 +641,6 @@ restd_any_construction_no_leak_chain_of_copies()
     return true;
 }
 #endif
-
 
 // restd_any_construction_rows
 //   constant: the block's rows, under the conditions their tests are;

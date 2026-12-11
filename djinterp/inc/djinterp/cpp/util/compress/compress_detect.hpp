@@ -187,8 +187,6 @@ unsigned long pack_crc32(
                                        _data.size());
 }
 
-
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_UTIL_COMPRESS_COMPRESS_DETECT_HPP

@@ -26,7 +26,6 @@ NS_TESTING
 
 namespace dt = ::djinterp::test;
 
-
 /*
 tests_unfold_builds_chain
   Tests the following:
@@ -172,7 +171,6 @@ bool tests_unfold_result_type()
         ::djinterp::DCofree< opt, int > >::value;
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -227,7 +225,6 @@ dt::DBlockSpec cofree_unfold_block()
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

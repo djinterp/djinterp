@@ -20,7 +20,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                PROBES                                                    ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -43,7 +42,6 @@ D_TEST_EXPR_PROBE(DPToBool, static_cast<bool>(std::declval<const Type&>()))
 // DPCall
 //   probe: is it callable - does `is_foo<T>{}()` compile?
 D_TEST_EXPR_PROBE(DPCall, std::declval<const Type&>()())
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                BUILD-TIME PINS                                           ///
@@ -72,7 +70,6 @@ D_TEST_STATIC(
 D_TEST_STATIC(
     ::djinterp::test::trait_ignores_cvref<is_constexpr_container,
                                           std::array<int, 3>>::value);
-
 
 /*
 tests_cvref_signals
@@ -449,7 +446,6 @@ bool tests_trait_shape()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

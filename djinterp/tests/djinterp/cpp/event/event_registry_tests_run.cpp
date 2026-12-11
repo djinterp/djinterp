@@ -25,7 +25,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_run_empty_trace
 bool tests_run_empty_trace()
 {
@@ -46,7 +45,6 @@ bool tests_run_empty_trace()
 
     return ok;
 }
-
 
 // tests_run_counts_pass
 bool tests_run_counts_pass()
@@ -70,7 +68,6 @@ bool tests_run_counts_pass()
     return ok;
 }
 
-
 // tests_run_consumed_count
 bool tests_run_consumed_count()
 {
@@ -90,7 +87,6 @@ bool tests_run_consumed_count()
     return ok;
 }
 
-
 // tests_run_no_handlers
 bool tests_run_no_handlers()
 {
@@ -109,7 +105,6 @@ bool tests_run_no_handlers()
 
     return ok;
 }
-
 
 // tests_run_short_circuit_accumulation
 bool tests_run_short_circuit_accumulation()
@@ -132,7 +127,6 @@ bool tests_run_short_circuit_accumulation()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

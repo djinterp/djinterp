@@ -100,7 +100,6 @@ VIII. concepts                     (C++20 analogs)
 
 NS_DJINTERP
 
-
 // ===========================================================================
 // I.   region
 // ===========================================================================
@@ -172,7 +171,6 @@ template<std::size_t Row0,
          std::size_t Cols>
 using merge = DMerge<Row0, Col0, Rows, Cols>;
 
-
 // ===========================================================================
 // II.  region relations
 // ===========================================================================
@@ -212,7 +210,6 @@ struct region_within
           (Inner::row0 + Inner::rows <= Outer::row0 + Outer::rows) &&
           (Inner::col0 + Inner::cols <= Outer::col0 + Outer::cols) )>
 {};
-
 
 // ===========================================================================
 // III. layout
@@ -287,7 +284,6 @@ using DTrivialLayout = DTableLayout<>;
 
 // old name, until 0.9.0-rc.1
 using trivial_layout = DTrivialLayout;
-
 
 // ===========================================================================
 // IV.  layout queries
@@ -386,7 +382,6 @@ D_CONSTEXPR bool layout_valid_v =
     layout_valid<Layout, Height, Width>::value;
 #endif
 
-
 // ===========================================================================
 // V.   split
 // ===========================================================================
@@ -484,7 +479,6 @@ struct split_valid
 template<typename Split>
 D_CONSTEXPR bool split_valid_v = split_valid<Split>::value;
 #endif
-
 
 // ===========================================================================
 // VI.  runtime region + layout
@@ -683,7 +677,6 @@ private:
 // old name, until 0.9.0-rc.1
 using runtime_layout = DRuntimeLayout;
 
-
 // ===========================================================================
 // VII. detection traits
 // ===========================================================================
@@ -745,7 +738,6 @@ template<typename Type>
 D_CONSTEXPR bool is_split_v = is_split<Type>::value;
 #endif
 
-
 // ===========================================================================
 // VIII. concepts   (C++20 analogs)
 // ===========================================================================
@@ -762,7 +754,6 @@ template<typename Type>
 concept Split = is_split_v<Type>;
 
 #endif  // D_INTERNAL_TABLE_CONCEPTS
-
 
 NS_END  // djinterp
 

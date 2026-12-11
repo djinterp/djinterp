@@ -35,7 +35,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_elements_compatible
 //   same value_type OR a convertible one; keyed pair elements are neither of a
 //   plain element.
@@ -66,7 +65,6 @@ bool tests_elements_compatible()
 
     return _ccv_ok;
 }
-
 
 // tests_conversion_forgets_content
 //   To native strictly coarser than From native (rank(To) < rank(From)), both
@@ -105,7 +103,6 @@ bool tests_conversion_forgets_content()
     return _ccv_ok;
 }
 
-
 // tests_conversion_clamps_capacity
 //   unbounded From narrowed to a bounded To (the only container-side clamp).
 bool tests_conversion_clamps_capacity()
@@ -134,7 +131,6 @@ bool tests_conversion_clamps_capacity()
     return _ccv_ok;
 }
 
-
 // tests_conversion_changes_topology
 //   flat <-> hierarchical crossings (a container-shaped element counts as depth).
 bool tests_conversion_changes_topology()
@@ -162,7 +158,6 @@ bool tests_conversion_changes_topology()
 
     return _ccv_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

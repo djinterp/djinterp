@@ -122,7 +122,6 @@ VIII. Sorted value-/type-key lookup (binary search; opt-in)
 
 NS_DJINTERP
 
-
 // ===========================================================================
 // I.   Sentinels and constants
 // ===========================================================================
@@ -131,7 +130,6 @@ NS_DJINTERP
 // them without a cyclic include back into this header.  They remain
 // part of lookup.hpp's public surface - consumers including lookup.hpp
 // see both names exactly as before.
-
 
 // ===========================================================================
 // II.  Result carriers
@@ -165,7 +163,6 @@ struct DValuePack
 {
     static constexpr std::size_t size = sizeof...(Values);
 };
-
 
 // ===========================================================================
 // III. NTTP-pack predicates
@@ -219,7 +216,6 @@ struct value_pack_unique<First, Rest...>
 template<auto... Haystack>
 inline constexpr bool value_pack_unique_v = value_pack_unique<Haystack...>::value;
 
-
 // ===========================================================================
 // IV.  Type-pack predicates
 // ===========================================================================
@@ -251,7 +247,6 @@ template<typename    Needle,
 inline constexpr bool type_pack_contains_v =
     type_pack_contains<Needle, Haystack...>::value;
 
-
 // type_pack_unique
 //   trait: true iff every type in the pack is distinct.
 template<typename... Haystack>
@@ -273,7 +268,6 @@ struct type_pack_unique<First, Rest...>
 //   value: convenience alias.
 template<typename... Haystack>
 inline constexpr bool type_pack_unique_v = type_pack_unique<Haystack...>::value;
-
 
 // ===========================================================================
 // V.   Value-keyed lookup
@@ -343,7 +337,6 @@ template<auto       Needle,
          typename... Entries>
 using find_by_key_t = typename find_by_key<Needle, Entries...>::type;
 
-
 // contains_key
 //   trait: true iff some entry's ::key equals Needle.  Equivalent
 // to find_by_key<...>::found, but written standalone so it
@@ -370,7 +363,6 @@ struct contains_key<Needle, Head, Tail...>
 template<auto        Needle,
          typename... Entries>
 inline constexpr bool contains_key_v = contains_key<Needle, Entries...>::value;
-
 
 // key_index_of
 //   trait: returns the index of the first entry whose ::key
@@ -430,7 +422,6 @@ struct keys_of
 //   type: convenience alias for keys_of<...>::type.
 template<typename... Entries>
 using keys_of_t = typename keys_of<Entries...>::type;
-
 
 // ===========================================================================
 // VI.  Type-keyed lookup
@@ -562,7 +553,6 @@ template<typename    Needle,
 inline constexpr std::size_t type_key_index_of_v =
     type_key_index_of<Needle, Entries...>::value;
 
-
 // type_keys_of
 //   trait: emits a DTypePack containing every entry's
 // ::key_type, in left-to-right order.
@@ -580,7 +570,6 @@ struct type_keys_of
 //   type: convenience alias for type_keys_of<...>::type.
 template<typename... Entries>
 using type_keys_of_t = typename type_keys_of<Entries...>::type;
-
 
 // ===========================================================================
 // VII. Predicate-driven lookup  (key-convention-agnostic)
@@ -655,7 +644,6 @@ template<template<typename> class Predicate,
          typename...               Entries>
 using find_by_pred_t = typename find_by_pred<Predicate, Entries...>::type;
 
-
 // contains_pred
 //   trait: true iff some entry satisfies Predicate.  Equivalent to
 // find_by_pred<...>::found, but standalone so it short-circuits via
@@ -683,7 +671,6 @@ template<template<typename> class Predicate,
          typename...               Entries>
 inline constexpr bool contains_pred_v =
     contains_pred<Predicate, Entries...>::value;
-
 
 // pred_index_of
 //   trait: index of the first entry satisfying Predicate, or
@@ -723,7 +710,6 @@ template<template<typename> class Predicate,
          typename...               Entries>
 inline constexpr std::size_t pred_index_of_v =
     pred_index_of<Predicate, Entries...>::value;
-
 
 // ===========================================================================
 // VIII. Sorted value-key lookup  (is_key_sorted + binary-search shorthands)
@@ -770,7 +756,6 @@ struct is_key_sorted<A, B, Rest...>
 //   value: convenience alias.
 template<typename... Entries>
 inline constexpr bool is_key_sorted_v = is_key_sorted<Entries...>::value;
-
 
 // ---------------------------------------------------------------------------
 // VIII.2  DFindByKeyBsearch  (value-key shorthand)
@@ -830,7 +815,6 @@ template<auto        Needle,
          typename... Entries>
 using find_by_key_bsearch_t =
     typename DFindByKeyBsearch<Needle, Entries...>::type;
-
 
 // ---------------------------------------------------------------------------
 // VIII.3  DFindByTypeKeyBsearch  (type-key shorthand; comparator required)
@@ -930,7 +914,6 @@ template<template<typename, typename> class Compare,
 using find_by_type_key_bsearch_t =
     typename DFindByTypeKeyBsearch<Compare, Needle, Entries...>::type;
 
-
 // ---------------------------------------------------------------------------
 // VIII.4  find_by_key_auto  (dispatch - read the caveat)
 // ---------------------------------------------------------------------------
@@ -959,7 +942,6 @@ struct find_by_key_auto
 template<auto        Needle,
          typename... Entries>
 using find_by_key_auto_t = typename find_by_key_auto<Needle, Entries...>::type;
-
 
 NS_END  // djinterp
 

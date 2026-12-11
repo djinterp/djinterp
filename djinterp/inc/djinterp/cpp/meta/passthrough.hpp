@@ -36,7 +36,6 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_META_PASSTHROUGH_HPP
 #define DJINTERP_META_PASSTHROUGH_HPP 1
 
-
 // THE MODULE FLOOR is C++14, and below it this header is EMPTY rather than
 // an error (the brief's rule 5: a facility is absent from a level it
 // cannot express). env is included first, as the floor reads it; the
@@ -50,7 +49,6 @@ TABLE OF CONTENTS
 // that subframework's C++17 floor.
 #include "../../env/env.h"  // D_ENV_LANG_IS_CPP14_OR_HIGHER
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
-
 
 // std
 #include <type_traits>
@@ -115,10 +113,8 @@ D_CONSTEXPR bool is_passthrough_v = is_passthrough<Type>::value;
 
 #endif
 
-
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER
-
 
 #endif  // DJINTERP_META_PASSTHROUGH_HPP

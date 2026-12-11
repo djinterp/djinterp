@@ -93,7 +93,6 @@ TABLE OF CONTENTS
 #include "../../output/output_stream.hpp"           // DOutputStream:
                                                     // write_to
 
-
 NS_DJINTERP
 
 
@@ -220,7 +219,6 @@ struct DMarkupProfile
     {}
 };
 
-
 // markup_attr_height
 //   key: this dialect's own hint for a CSS height, set by vertical_space when
 // the profile spells presentation as CSS.  Private to the markup renderer -
@@ -236,7 +234,6 @@ struct DMarkupProfile
 
 #endif  // D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
 
-
 // xml_markup_profile
 //   function: the generic XML profile - a declaration, a `document` root,
 // semantic element names, and attribute-spelled hints so the bag round-trips.
@@ -245,7 +242,6 @@ D_NODISCARD inline DMarkupProfile xml_markup_profile()
     // the default-constructed profile IS the XML one
     return DMarkupProfile();
 }
-
 
 // html_markup_profile
 //   function: the HTML profile - a full document shell, the h1..h6 heading
@@ -1413,7 +1409,6 @@ using DXmlDocumentRenderer = DMarkupDocumentRenderer<DXmlEscapePolicy>;
 //   type: the HTML dialect - a full document shell, h1..h6, real tables, and
 // hints spelled as a class plus inline CSS.
 using DHtmlDocumentRenderer = DMarkupDocumentRenderer<DHtmlEscapePolicy>;
-
 
 NS_END  // djinterp
 

@@ -130,7 +130,6 @@ NS_DJINTERP
 // too so this header stands alone. Identical using aliases are compatible, so
 // the two coexist when both headers are included.
 
-
 // 1.1    Types
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -164,7 +163,6 @@ using decode_length_type = DDecodeLengthType;
 //==============================================================================
 // 2.  THE READER
 //==============================================================================
-
 
 // 2.1    DByteReader
 //------------------------------------------------------------------------------
@@ -296,7 +294,6 @@ private:
 // 3.  THE DECODE RESULT
 //==============================================================================
 
-
 // 3.1    DDecodeResult
 //------------------------------------------------------------------------------
 // DDecodeResult
@@ -309,7 +306,6 @@ struct DDecodeResult
     bool ok;
     Type value;
 };
-
 
 // 3.2    Constructors
 //------------------------------------------------------------------------------
@@ -350,7 +346,6 @@ decode_failure()
 // 4.  THE CUSTOMIZATION SURFACE
 //==============================================================================
 
-
 // 4.1    has_member_decode
 //------------------------------------------------------------------------------
 // has_member_decode
@@ -378,7 +373,6 @@ struct has_member_decode<Type,
 //==============================================================================
 // 5.  FIXED-WIDTH BYTE READERS
 //==============================================================================
-
 
 NS_INTERNAL
 
@@ -431,7 +425,6 @@ NS_INTERNAL
         return true;
     }
 
-
     // 5.2    internal::decode_integral_leaf
     //--------------------------------------------------------------------------
     /**
@@ -465,7 +458,6 @@ NS_INTERNAL
         return decode_success(
             static_cast<Integral>(static_cast<unsigned_type>(raw)));
     }
-
 
     // 5.3    internal::decode_floating_leaf
     //--------------------------------------------------------------------------
@@ -517,7 +509,6 @@ NS_INTERNAL
 
         return decode_success(value);
     }
-
 
     // 5.4    internal::leaf_decoder
     //--------------------------------------------------------------------------
@@ -682,7 +673,6 @@ NS_END  // internal
 // 6.  THE LEAF DECODER
 //==============================================================================
 
-
 // 6.1    decode
 //------------------------------------------------------------------------------
 // 6.1.1
@@ -729,7 +719,6 @@ decode(
 // 7.  LEAF DECODABILITY
 //==============================================================================
 
-
 NS_INTERNAL
 
     // 7.1    internal::decode_builtin_leaf_ok
@@ -763,7 +752,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // 7.2    is_leaf_decodable
 //------------------------------------------------------------------------------
 // is_leaf_decodable
@@ -779,10 +767,8 @@ struct is_leaf_decodable
 
 D_TYPE_TRAIT_VALUE_BOOL(is_leaf_decodable)
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_BINARY_DECODE_HPP

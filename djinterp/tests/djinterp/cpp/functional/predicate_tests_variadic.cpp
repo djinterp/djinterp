@@ -22,7 +22,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 test_predicate_variadic
   Tests all_of / any_of / none_of.
@@ -39,7 +38,6 @@ test_predicate_variadic
 bool test_predicate_variadic()
 {
     bool verdict = true;
-
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     // ---- single-predicate base case (folds to the predicate itself) ----
@@ -191,7 +189,6 @@ bool test_predicate_variadic()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -31,8 +31,8 @@
 #include "../../../../../../inc/djinterp/modules/db/config/c/sqlite/cfg_sqlite_common.h"  // D_INTERNAL_SQLITE
 #include "./sqlite_internal.h"  // sqlite3.h, the floor, the plumbing
 
-
 #if (D_INTERNAL_SQLITE == 1)
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -111,6 +111,7 @@ int d_internal_sqlite_delete_companions(
 
     return result;
 }
+
 
 //==============================================================================
 // 1.  ATTACHED DATABASES
@@ -244,6 +245,7 @@ int d_sqlite_list_databases(
 
     return d_internal_sqlite_collect_names(statement, 1, _names);
 }
+
 
 //==============================================================================
 // 2.  DATABASE FILES
@@ -408,6 +410,7 @@ bool d_sqlite_is_database_file(
 
     return (result == SQLITE_OK);
 }
+
 
 //==============================================================================
 // 3.  DATABASES AS BYTES
@@ -611,6 +614,7 @@ int d_sqlite_deserialize(
 }
 
 #else
+
 
 //==============================================================================
 // WITHOUT SQLITE

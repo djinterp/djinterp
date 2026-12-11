@@ -120,7 +120,6 @@ TABLE OF CONTENTS
 // Identifies the compiler and its version, from its predefined macros or,
 // when detection is disabled, from the D_ENV_DETECTED_COMPILER_* overrides.
 
-
 #if D_CFG_IS_ON(D_CFG_ENV_COMPILER_ENABLED)
 
 // 1.1    Automatic detection
@@ -666,7 +665,6 @@ TABLE OF CONTENTS
 // 2.  PREPROCESSOR FEATURES
 //==============================================================================
 
-
 // 2.1    Variadic macros
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -852,7 +850,6 @@ TABLE OF CONTENTS
 // maximums documented or measured for each compiler (D_ENV_PP_MAX_*), which
 // typically far exceed them. A maximum of 0 means the compiler imposes no
 // hard limit.
-
 
 // 3.1    Standard translation limits
 //------------------------------------------------------------------------------
@@ -1184,6 +1181,5 @@ TABLE OF CONTENTS
 //   macro: returns the effective limit, treating 0 as a large practical value.
 #define D_ENV_PP_EFFECTIVE_LIMIT(limit)                                        \
     (D_ENV_PP_IS_UNLIMITED(limit) ? 2147483647L : (limit))
-
 
 #endif  // DJINTERP_ENV_COMPILER_H

@@ -59,7 +59,6 @@
 NS_DJINTERP
 NS_PARSE
 
-
 // ================================================================
 //  definition-specific symbol kinds
 // ================================================================
@@ -76,7 +75,6 @@ namespace def_symbol_kind
     constexpr re_std::uint16_t member_ref      = 0x0104;
     constexpr re_std::uint16_t decl_ref        = 0x0105;
 };
-
 
 // ================================================================
 //  cpp_def_parser
@@ -111,7 +109,6 @@ private:
     const char*                 m_filename;
     std::vector<const char*>    m_args;
 };
-
 
 NS_END  // parse
 NS_END  // djinterp

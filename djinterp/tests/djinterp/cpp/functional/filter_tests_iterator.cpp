@@ -16,7 +16,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 test_iterator_traversal
   Verifies the lazy iterator yields the filtered elements in order and tracks
@@ -44,7 +43,6 @@ bool test_iterator_traversal()
 
     return true;
 }
-
 
 /*
 test_iterator_reset
@@ -74,7 +72,6 @@ bool test_iterator_reset()
     return true;
 }
 
-
 /*
 test_iterator_empty
   Verifies the iterator over a chain that selects nothing reports no next.
@@ -96,7 +93,6 @@ bool test_iterator_empty()
     return true;
 }
 
-
 /*
 run_iterator_tests
   Aggregates every iterator test.
@@ -109,7 +105,6 @@ bool run_iterator_tests()
              test_iterator_reset()      &&
              test_iterator_empty() );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -43,7 +43,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 namespace
 {
     // garbage_rejected
@@ -67,7 +66,6 @@ namespace
         return (s != status_ok);
     }
 }  // namespace
-
 
 /*
 tests_compress_api_template_dispatch
@@ -333,7 +331,6 @@ bool tests_compress_api_zlib_truncated()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

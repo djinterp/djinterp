@@ -113,11 +113,9 @@ II.   TEST DECLARATIONS
 #include "djinterp/cpp/djinterp.hpp"
 #include "../../../../inc/djinterp/cpp/sync/lock_guard.hpp"
 
-
 #if !D_ENV_LANG_IS_CPP11_OR_HIGHER
     #error "lock_guard_tests.hpp requires C++11 or higher"
 #endif
-
 
 NS_DJINTERP
 NS_TESTING
@@ -225,7 +223,6 @@ bool spin_until_count(
 
     return true;
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  TEST DECLARATIONS                                    ///
@@ -355,9 +352,7 @@ bool tests_timed_lock_times_out_under_contention();
 
 bool tests_upgrade_holds_the_write_lock_exclusively();
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_LOCK_GUARD_

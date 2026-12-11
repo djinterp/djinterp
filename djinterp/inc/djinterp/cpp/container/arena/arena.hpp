@@ -104,7 +104,6 @@ TABLE OF CONTENTS
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t,
                                                        // re_std::uint64_t
 
-
 // D_KEYWORD_ARENA
 //   keyword: the arena subsystem's namespace name, `arena`.
 #ifndef D_KEYWORD_ARENA
@@ -117,14 +116,12 @@ TABLE OF CONTENTS
     #define NS_ARENA D_NAMESPACE(D_KEYWORD_ARENA)
 #endif  // NS_ARENA
 
-
 NS_DJINTERP
 
 
 //==============================================================================
 // 1.  NODE IDS
 //==============================================================================
-
 
 // 1.1    The index and its sentinel
 //------------------------------------------------------------------------------
@@ -152,7 +149,6 @@ D_CONSTEXPR_VAR DNodeId null_node = ~DNodeId(0);
 //     constexpr unsigned my_layout = DTreeLink::first_child  |
 //                                    DTreeLink::next_sibling |
 //                                    DTreeLink::parent;
-
 
 // 2.1    Link flags
 //------------------------------------------------------------------------------
@@ -374,7 +370,6 @@ using parented_binary_link_policy = DParentedBinaryLinkPolicy;
 //==============================================================================
 // 3.  THE NODE
 //==============================================================================
-
 
 // 3.1    DArenaNode
 //------------------------------------------------------------------------------
@@ -958,7 +953,6 @@ using arena_node = DArenaNode<Payload, LinkPolicy>;
 //==============================================================================
 // 4.  THE ARENA
 //==============================================================================
-
 
 // 4.1    DNodeArena
 //------------------------------------------------------------------------------
@@ -2952,7 +2946,6 @@ private:
 // 5.  ALIASES
 //==============================================================================
 
-
 // 5.1    Preset arenas
 //------------------------------------------------------------------------------
 // DDefaultArena
@@ -2986,7 +2979,6 @@ using DParentedArena = DNodeArena<Payload, DParentedLcrsLinkPolicy>;
 //   type: DParentedArena's old name, until 0.9.0-rc.1.
 template<typename Payload>
 using parented_arena = DParentedArena<Payload>;
-
 
 NS_END  // djinterp
 

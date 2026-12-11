@@ -46,6 +46,7 @@
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64: its floor
 
+
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
 // wherever int64_t is `long long`: a 32-bit target, 64-bit Windows or macOS -
@@ -59,7 +60,6 @@
       (D_ENV_LANG_IS_CPP17_OR_HIGHER) )
 // C++ callers include option_override.hpp themselves (no C header includes C++)
 #endif  // C++17 and up
-
 
 #endif  // RE_STD_HAS_INT64
 

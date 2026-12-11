@@ -160,7 +160,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // stellate_result
 //   struct: the mesh stellate returns for Mesh - its vertices and an apex
 // per face, three faces per base face.
@@ -716,7 +715,6 @@ D_CONSTEXPR_VAR bool small_stellated_dodecahedron<System>::is_star;
 template<typename System>
 D_CONSTEXPR_VAR bool small_stellated_dodecahedron<System>::is_self_intersecting;
 
-
 // great_dodecahedron
 //   struct: the {5, 5/2} polyhedron - 12 pentagonal faces meeting
 // five at each of 12 vertices in a star arrangement. The convex
@@ -828,7 +826,6 @@ template<typename System>
 D_CONSTEXPR_VAR bool great_dodecahedron<System>::is_star;
 template<typename System>
 D_CONSTEXPR_VAR bool great_dodecahedron<System>::is_self_intersecting;
-
 
 // great_stellated_dodecahedron
 //   struct: the {5/2, 3} polyhedron - 12 pentagram faces meeting
@@ -944,7 +941,6 @@ template<typename System>
 D_CONSTEXPR_VAR bool great_stellated_dodecahedron<System>::is_star;
 template<typename System>
 D_CONSTEXPR_VAR bool great_stellated_dodecahedron<System>::is_self_intersecting;
-
 
 // great_icosahedron
 //   struct: the {3, 5/2} polyhedron - 20 triangular faces meeting
@@ -1111,7 +1107,6 @@ NS_INTERNAL
         value_type s   = _edge / static_cast<value_type>(2);
 
         const point_type cc = System::to_cartesian(_center);
-
 
         // 12 icosahedron vertices in the (0, ±1, ±phi) family
         verts[ 0] = star3d_vertex<System>(cc, s,  static_cast<value_type>( 0),
@@ -1371,9 +1366,7 @@ great_icosahedron<System>::as_triangle_mesh
         m_center, hull_edge);
 }
 
-
 NS_END  // math
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_MATH_GEOMETRY_STAR_3D_HPP

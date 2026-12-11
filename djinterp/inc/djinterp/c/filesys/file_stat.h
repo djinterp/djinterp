@@ -87,7 +87,6 @@ D_EXTERN_C_BEGIN
 // trailing separator means what it means on POSIX: "dir\\" names a directory
 // and "file.txt\\" fails with ENOTDIR.
 
-
 // 1.1    Status
 //------------------------------------------------------------------------------
 #if D_FILE_64_IS_AVAILABLE
@@ -370,7 +369,6 @@ d_dir_exists(
 // 2.  DEFAULT WIDTH
 //==============================================================================
 
-
 // 2.1    Unsuffixed names
 //------------------------------------------------------------------------------
 // d_file_stat
@@ -394,8 +392,6 @@ d_dir_exists(
     #define d_file_size_stream   d_file_size_stream32
 #endif  // D_FILE_WIDTH == 64
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_FILESYS_FILE_STAT_H

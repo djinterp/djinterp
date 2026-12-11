@@ -29,7 +29,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
     #include "re_std/cpp/utility/move.hpp"
 #endif
@@ -80,7 +79,6 @@ RE_STD_CONSTEXPR_CPP14 T accumulate
     }
     return _init;
 }
-
 
 }  // re_std
 #endif  // RE_STD_NUMERIC_ACCUMULATE_HPP

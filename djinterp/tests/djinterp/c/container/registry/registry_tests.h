@@ -43,6 +43,7 @@ struct dj_test_row
     int         value;
 };
 
+
 //==============================================================================
 // 2.  CONSTRUCTOR FUNCTION TESTS
 //==============================================================================
@@ -73,6 +74,7 @@ d_tests_registry_constructors_all(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 3.  PRIMARY LOOKUP FUNCTION TESTS
 //==============================================================================
@@ -87,6 +89,7 @@ bool
 d_tests_registry_lookup_all(
     struct dj_test_suite* _suite
 );
+
 
 //==============================================================================
 // 4.  ROW MANIPULATION FUNCTION TESTS
@@ -128,6 +131,7 @@ d_tests_registry_row_manipulation_all(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 5.  ALIAS FUNCTION TESTS
 //==============================================================================
@@ -162,6 +166,7 @@ bool
 d_tests_registry_aliases_all(
     struct dj_test_suite* _suite
 );
+
 
 //==============================================================================
 // 6.  QUERY FUNCTION TESTS
@@ -203,6 +208,7 @@ d_tests_registry_queries_all(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 7.  LOOKUP MAINTENANCE FUNCTION TESTS
 //==============================================================================
@@ -222,6 +228,7 @@ bool
 d_tests_registry_lookup_maint_all(
     struct dj_test_suite* _suite
 );
+
 
 //==============================================================================
 // 8.  ITERATOR FUNCTION TESTS
@@ -268,6 +275,7 @@ d_tests_registry_iterators_all(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 9.  UTILITY FUNCTION TESTS
 //==============================================================================
@@ -308,6 +316,7 @@ d_tests_registry_utility_all(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 10.  DESTRUCTOR FUNCTION TESTS
 //==============================================================================
@@ -322,6 +331,7 @@ bool
 d_tests_registry_destructor_all(
     struct dj_test_suite* _suite
 );
+
 
 //==============================================================================
 // 11.  INTERNAL COMPARISON FUNCTION TESTS
@@ -342,6 +352,7 @@ bool
 d_tests_registry_comparison_all(
     struct dj_test_suite* _suite
 );
+
 
 //==============================================================================
 // 12.  REGISTRY_COMMON FUNCTION TESTS
@@ -367,6 +378,7 @@ bool
 d_tests_registry_batch_all(
     struct dj_test_suite* _suite
 );
+
 
 //==============================================================================
 // 13.  MODULE-LEVEL AGGREGATION

@@ -49,7 +49,6 @@
 namespace re_std
 {
 
-
 // ===========================================================================
 // I.   TAKE_WHILE_VIEW
 // ===========================================================================
@@ -65,11 +64,9 @@ public:
     typedef View   base_view;
     typedef Pred   predicate_type;
 
-
 private:
     View                           m_base;
     internal::movable_box<Pred>    m_pred;
-
 
 public:
     // =======================================================
@@ -87,7 +84,6 @@ public:
         sentinel_t<View>          m_end;
         take_while_view const*     m_parent;
 
-
     public:
         RE_STD_CONSTEXPR
         sentinel()
@@ -104,13 +100,11 @@ public:
               m_parent(_p)
         {}
 
-
         RE_STD_CONSTEXPR sentinel_t<View>
         base() const
         {
             return m_end;
         }
-
 
         // iterator-vs-sentinel comparisons.
         //   note: the (_it == _s.m_end) check MUST come first —
@@ -154,7 +148,6 @@ public:
         }
     };
 
-
 public:
     // default ctor
     RE_STD_CONSTEXPR
@@ -173,7 +166,6 @@ public:
           m_pred(static_cast<Pred&&>(_pred))
     {}
 
-
     // base
     RE_STD_CONSTEXPR View
     base() const
@@ -189,7 +181,6 @@ public:
     {
         return *m_pred;
     }
-
 
     // begin
     //   function: returns iterator_t<View> directly. No wrapping.
@@ -207,7 +198,6 @@ public:
         return re_std::begin(m_base);
     }
 
-
     // end
     //   function: returns the custom sentinel wrapping the
     // underlying end and a back-pointer to this view.
@@ -223,7 +213,6 @@ public:
         return sentinel(re_std::end(m_base), this);
     }
 };
-
 
 // ===========================================================================
 // II.  TAKE_WHILE_CLOSURE (bound form for pipe syntax)
@@ -266,7 +255,6 @@ struct take_while_closure : range_adaptor_closure<take_while_closure<Pred> >
 
 }  // internal
 
-
 // ===========================================================================
 // III. VIEWS::TAKE_WHILE
 // ===========================================================================
@@ -306,11 +294,8 @@ namespace views
     }
 }  // namespace views
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_RANGES_TAKE_WHILE_VIEW_HPP

@@ -27,6 +27,7 @@
 #include "float_round_style.hpp"
 #include "float_denorm_style.hpp"
 
+
 // ---- value sources -------------------------------------------------------
 //   Primary path: compiler-predefined macros (zero standard headers, the
 // re_std ideal). Fallback path: the C fundamental-limits headers
@@ -187,7 +188,6 @@
 
 namespace re_std
 {
-
 
     // numeric_limits
     //   trait: primary template. For every non-arithmetic type, is_specialized

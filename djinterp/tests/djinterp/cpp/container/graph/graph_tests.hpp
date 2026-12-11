@@ -46,7 +46,6 @@ NS_TESTING
 // 1.  TESTS
 //==============================================================================
 
-
 // 1.1    The graph (graph_tests_graph.cpp)
 //------------------------------------------------------------------------------
 bool tests_graph_handles();
@@ -89,7 +88,6 @@ bool tests_graph_option_lock();
 // 2.  SPEC
 //==============================================================================
 
-
 // 2.1    The provider
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -100,9 +98,7 @@ bool tests_graph_option_lock();
  */
 const struct dj_test_module_spec* tests_graph_spec();
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_CPP_CONTAINER_GRAPH_TESTS_HPP

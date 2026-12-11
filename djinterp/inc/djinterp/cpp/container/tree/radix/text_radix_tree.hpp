@@ -92,9 +92,7 @@
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,
                                                       // uint64_t
 
-
 NS_DJINTERP
-
 
 // ==========================================================================
 //  radix_child_map  -  SEPARATION, AS A CHARACTERISTIC FUNCTION
@@ -126,7 +124,6 @@ NS_INTERNAL
     }
 
 NS_END  // internal
-
 
 // DRadixChildMap
 //   struct: the child slots of a text node - 256 possible labels, stored as a
@@ -442,7 +439,6 @@ private:
 template<typename Node>
 using radix_child_map = DRadixChildMap<Node>;
 
-
 // ==========================================================================
 //  text_radix_node
 // ==========================================================================
@@ -519,7 +515,6 @@ struct DTextRadixNode
 template<typename Value>
 using text_radix_node = DTextRadixNode<Value>;
 
-
 // ==========================================================================
 //  radix_storage_signals  -  SPEAKING THE TRAIT SYSTEM'S LANGUAGE
 // ==========================================================================
@@ -567,7 +562,6 @@ struct radix_storage_signals<false, Node, Capacity>
     // signal that says the cells are acquired rather than inline.
     using allocator_type = std::allocator<Node>;
 };
-
 
 // ==========================================================================
 //  text_radix_tree
@@ -662,7 +656,6 @@ public:
     static D_CONSTEXPR DContainerMultiplicity axis_multiplicity =
         radix_axis_multiplicity;
 
-
     // ------------------------------------------------------------------
     //  construction
     // ------------------------------------------------------------------
@@ -736,7 +729,6 @@ public:
         return *this;
     }
 
-
     // ------------------------------------------------------------------
     //  capacity
     // ------------------------------------------------------------------
@@ -757,7 +749,6 @@ public:
     {
         return Capacity;
     }
-
 
     // ------------------------------------------------------------------
     //  lookup  -  resolve(address)
@@ -840,7 +831,6 @@ public:
         return *p;
     }
 
-
     // ------------------------------------------------------------------
     //  insertion  -  SPLIT AT THE MEET
     // ------------------------------------------------------------------
@@ -882,7 +872,6 @@ public:
     {
         return m_insert_impl(_key, _value, false);
     }
-
 
     // ------------------------------------------------------------------
     //  erasure  -  MERGE BACK
@@ -933,7 +922,6 @@ public:
 
         return;
     }
-
 
     // ------------------------------------------------------------------
     //  prefix queries  -  the reason a trie exists
@@ -1021,9 +1009,6 @@ public:
 
         return best;
     }
-
-
-
 
     // ------------------------------------------------------------------
     //  AXIS DECLARATIONS  -  what the structural probes cannot see
@@ -1287,7 +1272,6 @@ public:
     {
         return m_count_nodes(m_root_ptr());
     }
-
 
 private:
     storage_type m_store;
@@ -2131,7 +2115,6 @@ template<typename         Value,
          DContainerOption Flags     = DContainerOption::none>
 using text_radix_tree = DTextRadixTree<Value, Capacity, Flags>;
 
-
 // ==========================================================================
 //  named subtypes
 // ==========================================================================
@@ -2173,7 +2156,6 @@ using DImmutableTextRadixTree =
 // old name, until 0.9.0-rc.1
 template<typename Value>
 using immutable_text_radix_tree = DImmutableTextRadixTree<Value>;
-
 
 NS_END  // djinterp
 

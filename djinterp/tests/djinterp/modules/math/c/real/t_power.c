@@ -84,7 +84,6 @@
 // tests
 #include "../math_tests_random.h"  // d_tests_seed, d_tests_below ...
 
-
 // the C library's functions, called through volatile pointers, so that no
 // compiler substitutes its own evaluation, or folds a call into a constant
 static float       (*volatile g_cbrtf)(float)             = cbrtf;

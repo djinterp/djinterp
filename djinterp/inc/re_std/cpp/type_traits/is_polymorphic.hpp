@@ -57,7 +57,6 @@ TABLE OF CONTENTS
     #endif
 #endif  // RE_STD_HAS_IS_POLYMORPHIC
 
-
 namespace re_std
 {
 
@@ -97,8 +96,6 @@ RE_STD_CONSTEXPR bool is_polymorphic_v = is_polymorphic<Type>::value;
 
 #endif
 
-
 }  // re_std
-
 
 #endif  // RE_STD_TYPE_TRAITS_IS_POLYMORPHIC_HPP

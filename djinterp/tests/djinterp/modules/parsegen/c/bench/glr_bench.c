@@ -79,7 +79,6 @@ static const struct dj_bench_case CASES[] =
       "n", "+n", "", 64u }
 };
 
-
 /*
 bench_input
   An input of a case's unit repeated, between its prefix and suffix.
@@ -114,7 +113,6 @@ char* bench_input(
 
     return input;
 }
-
 
 /*
 bench_one
@@ -165,7 +163,6 @@ void bench_one(
 
     return;
 }
-
 
 /*
 bench_case
@@ -220,7 +217,6 @@ int bench_case(
 
     return ok;
 }
-
 
 /*
 main

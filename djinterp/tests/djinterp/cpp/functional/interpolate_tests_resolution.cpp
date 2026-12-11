@@ -20,7 +20,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // resolved() builds a hit carrying its value
@@ -34,7 +33,6 @@ bool test_resolution_hit()
     return true;
 }
 
-
 // unresolved() builds a miss
 bool test_resolution_miss()
 {
@@ -44,7 +42,6 @@ bool test_resolution_miss()
 
     return true;
 }
-
 
 // or_else on a hit returns the hit and does NOT invoke the alternative (lazy)
 bool test_resolution_or_else_hit()
@@ -63,7 +60,6 @@ bool test_resolution_or_else_hit()
     return true;
 }
 
-
 // or_else on a miss invokes the alternative and returns its result
 bool test_resolution_or_else_miss()
 {
@@ -81,7 +77,6 @@ bool test_resolution_or_else_miss()
     return true;
 }
 
-
 // or_else chains: the first hit down the chain wins
 bool test_resolution_or_else_chain()
 {
@@ -94,7 +89,6 @@ bool test_resolution_or_else_chain()
 
     return true;
 }
-
 
 // value_type is the carried value; resolved() decays its argument
 bool test_resolution_value_type()
@@ -113,7 +107,6 @@ bool test_resolution_value_type()
 
     return true;
 }
-
 
 // resolution and or_else are constant expressions
 bool test_resolution_constexpr()
@@ -136,7 +129,6 @@ bool test_resolution_constexpr()
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-
 dt::DBlockSpec resolution_block()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
@@ -157,7 +149,6 @@ dt::DBlockSpec resolution_block()
     return dt::DBlockSpec{ "resolution", "resolution (requires C++17)", {} };
 #endif
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

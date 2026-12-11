@@ -13,10 +13,8 @@
 // djinterp [test]
 #include "quick_sort_tests.hpp"
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 // tests_quick_sort_traits_values
 bool tests_quick_sort_traits_values()
@@ -46,7 +44,6 @@ bool tests_quick_sort_traits_values()
 
     return result.ok();
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

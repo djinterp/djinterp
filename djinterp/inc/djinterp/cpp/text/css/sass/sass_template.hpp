@@ -168,7 +168,6 @@ public:
     // the CSS facade.
     using node_type = typename base_type::node_type;
 
-
     /// constructors
 
     DSassRule()
@@ -188,7 +187,6 @@ public:
     )
     :   base_type(_css)
     {}
-
 
     /// Sass kind dispatch
 
@@ -298,7 +296,6 @@ public:
         return ( this->sass_rule_kind() == ::djinterp::sass::DSassRuleKind::placeholder_rule );
     }
 
-
     /// variable accessors
 
     // variable_name
@@ -339,7 +336,6 @@ public:
             this->backend_handle()->property = _name;
         }
     }
-
 
     /// mixin / function accessors
 
@@ -411,7 +407,6 @@ public:
         return this->parameters();
     }
 
-
     /// include / extend accessors
 
     // include_target
@@ -467,7 +462,6 @@ public:
         return ( this->prelude().find("!optional") != DSassString::npos );
     }
 
-
     /// control flow accessors
 
     // condition
@@ -497,7 +491,6 @@ public:
         const std::size_t       sp = pre.find(' ');
         return (sp == DSassString::npos) ? pre : pre.substr(0, sp);
     }
-
 
     /// module accessors
 
@@ -546,12 +539,10 @@ public:
         return DSassRule(base_type::adopt(std::move(_child)));
     }
 
-
 private:
     // (no extra members - the facade is pointer-only via the
     // CSS base class.)
 };
-
 
 // DSassDetached
 //   type: the handle Sass's factories return, owning a rule made outside a
@@ -583,7 +574,6 @@ NS_INTERNAL
         }
     }
 
-
     // sass_takes_block_helper
     //   function: whether an at-rule is written with a block even
     // when it holds nothing: a CSS kind that holds one (but an
@@ -610,7 +600,6 @@ NS_INTERNAL
                (kind == K::while_) || (kind == K::at_root);
     }
 
-
     // sass_emit_declaration_helper
     //   function: a declaration, ended by `_end`: a variable's
     // importance is its !default, a property's its !important.
@@ -631,7 +620,6 @@ NS_INTERNAL
         }
         _out << _end;
     }
-
 
     // sass_emit_rule_scss_helper
     //   function: emits a single rule (and its descendants)
@@ -703,7 +691,6 @@ NS_INTERNAL
         _out << ";\n";
     }
 
-
     // sass_emit_comment_indented_helper
     //   function: a comment in the indented syntax: "//", then each
     // later line of its text a level deeper, so that it stays in
@@ -734,7 +721,6 @@ NS_INTERNAL
             sass_emit_indent_helper(_out, _depth + 1);
         }
     }
-
 
     // sass_emit_rule_indented_helper
     //   function: emits a single rule (and its descendants)
@@ -820,7 +806,6 @@ public:
     using rule_node_type  = typename base_type::rule_node_type;
     using rule_facade     = DSassRule<Backend>;
 
-
     /// constructors
 
     DSassStylesheet()
@@ -837,7 +822,6 @@ public:
     {
         this->set_sass_syntax(_syntax);
     }
-
 
     /// metadata
 
@@ -887,7 +871,6 @@ public:
         return ::djinterp::sass::DSassDialect::dart_sass;
     }
 
-
     /// rule traversal (returns Sass facades)
 
     // sass_rule_at
@@ -900,7 +883,6 @@ public:
         auto    css_r = this->rule_at(_index);
         return rule_facade(css_r.backend_handle());
     }
-
 
     /// Sass-specific authoring helpers
 
@@ -1079,7 +1061,6 @@ public:
         return this->add_sass_at_rule_(at_keywords::each, prelude);
     }
 
-
     // adopt
     //   function: css::DCssStylesheet::adopt, giving the child's Sass facade.
     // It takes a CSS rule's handle too.
@@ -1093,7 +1074,6 @@ public:
     {
         return rule_facade(base_type::adopt(std::move(_child)));
     }
-
 
     /// rendering
 
@@ -1125,7 +1105,6 @@ public:
         return oss.str();
     }
 
-
     // render_to_sass_source
     //   function: emits this stylesheet as Sass-indented
     // source.
@@ -1155,7 +1134,6 @@ public:
         return oss.str();
     }
 
-
     // compile_to_css
     //   function: stub. Real Sass compilation requires the
     // full evaluator (variable resolution, mixin / function
@@ -1172,7 +1150,6 @@ public:
     {
         this->render_to_scss_source(_out);
     }
-
 
 private:
     // add_sass_at_rule_
@@ -1249,7 +1226,6 @@ DSassStylesheet<Backend> make_sass_stylesheet(
     return DSassStylesheet<Backend>(_syntax);
 }
 
-
 // make_variable
 //   function: returns a new freestanding variable declaration. Like every
 // factory below, it returns the rule in a handle (DSassDetached), which frees
@@ -1277,7 +1253,6 @@ DSassDetached<Backend> make_variable(
     return made;
 }
 
-
 // make_mixin
 //   function: returns a new freestanding @mixin rule.
 template<typename Backend>
@@ -1301,7 +1276,6 @@ DSassDetached<Backend> make_mixin(
     }
     return made;
 }
-
 
 // make_include
 //   function: returns a new freestanding @include statement.
@@ -1327,7 +1301,6 @@ DSassDetached<Backend> make_include(
     return made;
 }
 
-
 // make_extend
 //   function: returns a new freestanding @extend statement.
 template<typename Backend>
@@ -1349,7 +1322,6 @@ DSassDetached<Backend> make_extend(
     }
     return made;
 }
-
 
 // make_use
 //   function: returns a new freestanding @use rule.
@@ -1374,7 +1346,6 @@ DSassDetached<Backend> make_use(
     return made;
 }
 
-
 // make_placeholder_rule
 //   function: returns a new freestanding placeholder selector
 // rule (`%name { ... }`).
@@ -1393,7 +1364,6 @@ DSassDetached<Backend> make_placeholder_rule(
         : DSassString("%") + _name;
     return made;
 }
-
 
 // make_each
 //   function: returns a new freestanding @each rule.
@@ -1415,7 +1385,6 @@ DSassDetached<Backend> make_each(
     return made;
 }
 
-
 // make_if
 //   function: returns a new freestanding @if rule.
 template<typename Backend>
@@ -1432,7 +1401,6 @@ DSassDetached<Backend> make_if(
     n->prelude    = _condition;
     return made;
 }
-
 
 }   // namespace sass
 NS_END  // djinterp

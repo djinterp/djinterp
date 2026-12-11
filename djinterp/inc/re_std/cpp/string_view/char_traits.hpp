@@ -412,7 +412,6 @@ namespace re_std
 // included at global scope, but nothing reopened re_std afterwards,
 // leaving char_traits<wchar_t> at global scope.
 
-
 // char_traits<wchar_t>
 //   class: traits for the wide character type. int_type is wint_t and
 // eof() is WEOF, both from <cwchar>.
@@ -442,7 +441,6 @@ struct char_traits<wchar_t>
 
 }  // re_std
 
-
 // re_std (uint_least16_t / uint_least32_t), at global scope: the header
 // opens namespace re_std itself
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
@@ -454,7 +452,6 @@ namespace re_std
 {
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 // char_traits<char16_t>
 //   class: traits for char16_t. int_type is uint_least16_t; eof() is
@@ -536,7 +533,6 @@ struct char_traits<char8_t>
 };
 
 #endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
-
 
 }  // re_std   (added 2026-08-25 - was never closed)
 

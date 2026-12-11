@@ -84,7 +84,6 @@ TABLE OF CONTENTS
 #include "../../djinterp.hpp"
 #include "../../text/xml/xml.hpp"          // DXmlString, DXmlNodeKind
 
-
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 
@@ -100,11 +99,9 @@ NS_DJINTERP
 // no sibling). `dj_index` is the framework's signed index type.
 constexpr dj_index k_none = -1;
 
-
 // DDocAttribute
 //   type: a single attribute as a (name, value) pair.
 using DDocAttribute = std::pair<DXmlString, DXmlString>;
-
 
 // DDocNode
 //   struct: one cell of the document arena. Children are held by the
@@ -125,7 +122,6 @@ struct DDocNode
 
     std::vector<DDocAttribute> attributes;
 };
-
 
 // DDocArena
 //   type: the flat, append-only node store. Indices into it are stable for
@@ -162,7 +158,6 @@ public:
 private:
     const DDocAttribute* m_attribute;
 };
-
 
 // DAttributeRange
 //   class: an iterable over a node's attributes, yielding `DAttributeView`s.
@@ -222,7 +217,6 @@ public:
 private:
     const std::vector<DDocAttribute>* m_attributes;
 };
-
 
 // DChildRange
 //   class: an iterable over a node's children, walking the sibling chain
@@ -288,7 +282,6 @@ private:
     dj_index          m_first;
 };
 
-
 // DDocView
 //   class: a read-only view of one arena node that satisfies the XML node
 // protocol - name / kind / text / attributes / children. This is the
@@ -338,7 +331,6 @@ private:
     const DDocArena* m_arena;
     dj_index          m_node;
 };
-
 
 // DChildRange::iterator::operator* - now that DDocView is complete.
 inline
@@ -604,7 +596,6 @@ D_NODISCARD auto to_head(
     };
 }
 
-
 // broadcast
 //   function: fan one input out to several sinks (the `tee` pattern). Returns
 // a sink that invokes every `_sink(input)` in order - e.g. feed one event to
@@ -622,9 +613,7 @@ D_NODISCARD auto broadcast(
     };
 }
 
-
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 

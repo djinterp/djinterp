@@ -20,9 +20,9 @@
 // djinterp
 #include "test_builder_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // tests_inline_check_immediate
 //   check evaluates its condition immediately and folds pass / fail into the
@@ -244,7 +244,6 @@ bool tests_compose_add_if_conditional()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

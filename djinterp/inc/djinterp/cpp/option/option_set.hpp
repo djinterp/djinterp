@@ -143,7 +143,6 @@ NS_DJINTERP
 // 1.  EXPANSION
 //==============================================================================
 
-
 // 1.1    Expansion
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -194,7 +193,6 @@ using expand_option_t = typename expand_option<Entry>::type;
 // 2.  FLATTENING
 //==============================================================================
 
-
 // 2.1    Flattening
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -207,7 +205,6 @@ using flatten_tuples_t = decltype(std::tuple_cat(std::declval<Tuples>()...));
 //==============================================================================
 // 3.  SET CHECKS
 //==============================================================================
-
 
 NS_INTERNAL
 
@@ -320,7 +317,6 @@ NS_END  // internal
 // 4.  THE OPTION SET
 //==============================================================================
 
-
 NS_INTERNAL
 
 // 4.1    The pack
@@ -388,7 +384,6 @@ NS_END  // internal
 //   re-derived.  The value-carrying face is the construction target of
 //   option_generator.hpp (the flat one-statement authoring front-end).
 
-
 // 5.1    Fields and values
 //------------------------------------------------------------------------------
 // 5.1.1
@@ -417,7 +412,6 @@ struct unit
 // contains<Key>().
 template<auto Key>
 using DUnaryOption = option<Key, field<unit> >;
-
 
 NS_INTERNAL
 
@@ -483,14 +477,12 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // 5.1.10
 // option_field_t
 //   type: the runtime field type bound to an option (its value's type); unit
 // when the option carries no runtime value.
 template<typename Opt>
 using option_field_t = typename internal::option_field<Opt>::type;
-
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
 
@@ -665,7 +657,6 @@ struct option_set : internal::DOptionSetPack<Entries...>
 // these are for querying an already-built set.  Comparison / equality /
 // value-extraction traits remain in option_set_compare.hpp.
 
-
 // 6.1    Queries
 //------------------------------------------------------------------------------
 // 6.1.1
@@ -687,7 +678,6 @@ struct is_option_set<option_set<Options...>> : std::true_type
 //   constant: is_option_set's value.
 template<typename Type>
 D_CONSTEXPR bool is_option_set_v = is_option_set<clean_t<Type>>::value;
-
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 // 6.1.3
@@ -719,7 +709,6 @@ public:
 template<typename Set>
 using option_set_key_type_t = typename option_set_key_type<Set>::type;
 #endif  // C++20 (constrained option_set_key_type)
-
 
 // 6.1.5
 // option_set_contains
@@ -763,7 +752,6 @@ template<typename Set,
          auto     Key>
 D_CONSTEXPR bool option_set_contains_v =
     option_set_contains<Set, Key>::value;
-
 
 // 6.1.7
 // option_set_find
@@ -822,7 +810,6 @@ using option_set_find_t = typename option_set_find<Set, Key>::type;
 // provides concepts.  Pre-C++20 they are simply absent and the traits
 // remain the portable path.
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 // 7.1    Concepts
@@ -868,7 +855,6 @@ concept OptionSetContains =
         requires option_set_contains_v<Set, Key>;
     };
 
-
 // 7.1.4
 // OptionSetFindable
 //   concept: satisfied iff Set is an option_set and the find trait
@@ -884,7 +870,6 @@ concept OptionSetFindable =
         requires option_set_find<Set, Key>::found;
     };
 
-
 // 7.1.5
 // OptionSetNonEmpty
 //   concept: satisfied iff Set is a non-empty option_set.  Pairs
@@ -898,7 +883,6 @@ concept OptionSetNonEmpty = OptionSet<Set> &&
     };
 
 #endif  // C++20 concepts available
-
 
 NS_END  // djinterp
 

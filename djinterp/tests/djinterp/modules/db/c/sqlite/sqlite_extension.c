@@ -26,7 +26,6 @@
 
 SQLITE_EXTENSION_INIT1
 
-
 // D_TESTS_SQLITE_EXTENSION_EXPORT
 //   macro: what makes an entry point one the platform's loader finds by its
 // name: Windows exports only what a library says to, where the library says
@@ -36,7 +35,6 @@ SQLITE_EXTENSION_INIT1
 #else
     #define D_TESTS_SQLITE_EXTENSION_EXPORT
 #endif
-
 
 /*
 d_tests_answer

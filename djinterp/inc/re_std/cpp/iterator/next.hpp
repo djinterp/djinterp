@@ -21,7 +21,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     #include "re_std/cpp/iterator/iterator_traits.hpp"
@@ -41,7 +40,6 @@ RE_STD_CONSTEXPR_CPP14 It next
     re_std::advance(_it, _n);
     return _it;
 }
-
 
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

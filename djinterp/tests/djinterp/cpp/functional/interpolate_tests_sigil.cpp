@@ -21,11 +21,9 @@
 NS_DJINTERP
 NS_TESTING
 
-
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 using sigil_t = ::djinterp::DSigilScanner<char>;
-
 
 // a format with no sigils is a single literal run
 bool test_sigil_plain()
@@ -37,7 +35,6 @@ bool test_sigil_plain()
 
     return true;
 }
-
 
 // a lone $name yields one key; raw includes the sigil
 bool test_sigil_single()
@@ -52,7 +49,6 @@ bool test_sigil_single()
     return true;
 }
 
-
 // a mid-string placeholder splits literal / key / literal
 bool test_sigil_mid()
 {
@@ -65,7 +61,6 @@ bool test_sigil_mid()
 
     return true;
 }
-
 
 // "$$" is an escaped literal sigil
 bool test_sigil_escaped()
@@ -80,7 +75,6 @@ bool test_sigil_escaped()
     return true;
 }
 
-
 // a bare sigil (no name follows) is kept literally
 bool test_sigil_bare()
 {
@@ -92,7 +86,6 @@ bool test_sigil_bare()
 
     return true;
 }
-
 
 // a sigil at end-of-source (no name) is kept literally
 bool test_sigil_at_end()
@@ -106,7 +99,6 @@ bool test_sigil_at_end()
     return true;
 }
 
-
 // the sigil character is configurable
 bool test_sigil_custom()
 {
@@ -117,7 +109,6 @@ bool test_sigil_custom()
 
     return true;
 }
-
 
 // adjacent placeholders yield two keys, no literal between
 bool test_sigil_adjacent()
@@ -131,7 +122,6 @@ bool test_sigil_adjacent()
     return true;
 }
 
-
 // a name is a maximal run of alnum + underscore
 bool test_sigil_name_chars()
 {
@@ -142,7 +132,6 @@ bool test_sigil_name_chars()
 
     return true;
 }
-
 
 // the name stops at the first non-name character; the rest is literal
 bool test_sigil_name_boundary()
@@ -156,7 +145,6 @@ bool test_sigil_name_boundary()
     return true;
 }
 
-
 // the scanner exposes the framework scanner typedefs
 bool test_sigil_typedefs()
 {
@@ -166,7 +154,6 @@ bool test_sigil_typedefs()
 
     return true;
 }
-
 
 // the scan is a constant expression
 bool test_sigil_constexpr()
@@ -187,7 +174,6 @@ bool test_sigil_constexpr()
 }
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
-
 
 dt::DBlockSpec sigil_block()
 {
@@ -214,7 +200,6 @@ dt::DBlockSpec sigil_block()
     return dt::DBlockSpec{ "sigil_scanner", "sigil scanner (requires C++17)", {} };
 #endif
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

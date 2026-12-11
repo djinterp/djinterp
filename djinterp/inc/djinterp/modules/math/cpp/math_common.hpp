@@ -43,5 +43,4 @@
 //   namespace: the maths subsystem namespace.
 #define NS_MATH                     D_NAMESPACE(D_KEYWORD_MATH)
 
-
 #endif  // DJINTERP_MATH_MATH_COMMON_HPP

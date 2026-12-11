@@ -22,7 +22,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_feature_gates
   Verifies the configuration macros track the detected language level.
@@ -211,7 +210,6 @@ bool tests_by_unique_ptr()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

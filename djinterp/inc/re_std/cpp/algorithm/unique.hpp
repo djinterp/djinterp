@@ -46,7 +46,6 @@ TABLE OF CONTENTS
 // 0.  COMPATIBILITY MACROS
 //==============================================================================
 
-
 namespace re_std
 {
 
@@ -142,8 +141,6 @@ unique(
     return _result;
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_UNIQUE_HPP

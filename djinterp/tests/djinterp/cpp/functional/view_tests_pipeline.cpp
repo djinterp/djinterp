@@ -26,7 +26,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool test_pipeline_view_adapter()
 {
     bool verdict = true;
@@ -46,7 +45,6 @@ bool test_pipeline_view_adapter()
     return verdict;
 }
 
-
 bool test_pipeline_container_lift()
 {
     bool verdict = true;
@@ -65,7 +63,6 @@ bool test_pipeline_container_lift()
 
     return verdict;
 }
-
 
 bool test_pipeline_chain()
 {
@@ -94,7 +91,6 @@ bool test_pipeline_chain()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

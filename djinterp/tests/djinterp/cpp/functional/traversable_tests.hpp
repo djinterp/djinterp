@@ -69,7 +69,6 @@ II.   GENERIC OPERATIONS     (traverse, sequence)
       -------------------------------------------
 */
 
-
 #ifndef DJINTERP_TEST_TRAVERSABLE_TESTS_
 #define DJINTERP_TEST_TRAVERSABLE_TESTS_ 1
 
@@ -83,10 +82,8 @@ II.   GENERIC OPERATIONS     (traverse, sequence)
 // djinterp (module under test)
 #include "../../../../inc/djinterp/cpp/functional/traversable.hpp"
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             0.    FIXTURES                                              ///
@@ -130,7 +127,6 @@ DTmaybe<_Type> nothing()
     return DTmaybe<_Type>{ std::optional<_Type>() };
 }
 
-
 // - EFFECT #2:  tbox<T>  (a Functor + Applicative, but NOT a Traversable) -
 
 // tbox
@@ -154,7 +150,6 @@ DTbox<_Type> boxed(
 {
     return DTbox<_Type>{ _x };
 }
-
 
 // - the effect-producing functions f : A -> F<B> -------------------------
 
@@ -214,7 +209,6 @@ struct logging_fn
     }
 };
 
-
 // - negatives ------------------------------------------------------------
 
 // not_traversable: no traversable_traits specialization at all.
@@ -227,7 +221,6 @@ struct not_traversable
 struct no_marker
 {
 };
-
 
 // - probes ---------------------------------------------------------------
 
@@ -263,7 +256,6 @@ struct has_type<_Type, void_t<typename _Type::type> > : std::true_type
 template<typename _Traversable>
 using vt_helper = internal::DTraversableValueTypeHelper<void, _Traversable>;
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             CONCEPT-FACING HELPERS  (C++20)                             ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -281,7 +273,6 @@ int which_traversable(const _Type&) { return 0; }
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             I.    TRAVERSABLE PROTOCOL                                  ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -294,7 +285,6 @@ bool tests_is_traversable_requires_marker();
 bool tests_traversable_traits_primary_is_undefined();
 bool tests_traversable_traits_surface();
 bool tests_is_traversable_v_agrees();
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             0'.   STRUCTURAL TRAITS & CONCEPTS                          ///
@@ -310,7 +300,6 @@ bool tests_append_helper_threads_by_value();
 bool tests_traversable_concept();
 bool tests_traversable_concept_gating();
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             THE std::vector INSTANCE                                    ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -325,7 +314,6 @@ bool tests_vector_traverse_result_type();
 bool tests_vector_traverse_second_effect();
 bool tests_vector_traverse_source_untouched();
 bool tests_vector_is_the_foldable_companion();
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             II.   GENERIC OPERATIONS                                    ///
@@ -344,9 +332,7 @@ bool tests_sequence_is_all_or_nothing();
 bool tests_sequence_empty();
 bool tests_law_traverse_is_sequence_after_map();
 
-
 NS_END  // testing
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             FIXTURE INSTANCES  (djinterp scope)                         ///
@@ -467,8 +453,6 @@ struct traversable_traits<testing::no_marker, void>
     static int traverse(const testing::no_marker&, _Function) { return 0; }
 };
 
-
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TEST_TRAVERSABLE_TESTS_

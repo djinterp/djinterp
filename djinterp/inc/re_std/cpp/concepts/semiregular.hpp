@@ -34,6 +34,7 @@
 #include "copyable.hpp"
 #include "default_initializable.hpp"
 
+
 namespace re_std
 {
 

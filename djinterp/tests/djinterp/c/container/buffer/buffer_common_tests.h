@@ -61,6 +61,7 @@ d_tests_buffer_common_init_all(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 2.  CAPACITY MANAGEMENT FUNCTION TESTS
 //==============================================================================
@@ -91,6 +92,7 @@ d_tests_buffer_common_capacity_all(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 3.  ELEMENT ACCESS FUNCTION TESTS
 //==============================================================================
@@ -120,6 +122,7 @@ bool
 d_tests_buffer_common_access_all(
     struct dj_test_suite* _suite
 );
+
 
 //==============================================================================
 // 4.  INSERTION (RESIZE MODE) FUNCTION TESTS
@@ -160,6 +163,7 @@ bool
 d_tests_buffer_common_insert_all(
     struct dj_test_suite* _suite
 );
+
 
 //==============================================================================
 // 5.  INSERTION (APPEND MODE / CHUNKED) FUNCTION TESTS
@@ -216,6 +220,7 @@ d_tests_buffer_common_chunked_all(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 6.  REMOVAL FUNCTION TESTS
 //==============================================================================
@@ -245,6 +250,7 @@ bool
 d_tests_buffer_common_removal_all(
     struct dj_test_suite* _suite
 );
+
 
 //==============================================================================
 // 7.  STATE QUERY FUNCTION TESTS
@@ -276,6 +282,7 @@ d_tests_buffer_common_state_all(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 8.  SEARCH FUNCTION TESTS
 //==============================================================================
@@ -301,6 +308,7 @@ d_tests_buffer_common_search_all(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 9.  COPY FUNCTION TESTS
 //==============================================================================
@@ -321,6 +329,7 @@ d_tests_buffer_common_copy_all(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 10.  ORDERING FUNCTION TESTS
 //==============================================================================
@@ -340,6 +349,7 @@ bool
 d_tests_buffer_common_ordering_all(
     struct dj_test_suite* _suite
 );
+
 
 //==============================================================================
 // 11.  VALIDATION FUNCTION TESTS
@@ -366,6 +376,7 @@ d_tests_buffer_common_validation_all(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 12.  DESTRUCTION FUNCTION TESTS
 //==============================================================================
@@ -385,6 +396,7 @@ bool
 d_tests_buffer_common_destruction_all(
     struct dj_test_suite* _suite
 );
+
 
 //==============================================================================
 // 13.  MODULE-LEVEL AGGREGATION

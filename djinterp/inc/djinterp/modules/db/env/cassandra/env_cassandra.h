@@ -197,7 +197,6 @@ TABLE OF CONTENTS
 // D_ENV_CASSANDRA_HEADER_INCLUDED, so that no cassandra symbol is referenced
 // unless the header is in scope.
 
-
 // 1.1    Vendor header
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -243,7 +242,6 @@ TABLE OF CONTENTS
 // 2.  VERSION ENCODING
 //==============================================================================
 
-
 // 2.1    Encoding and decoding
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -277,7 +275,6 @@ TABLE OF CONTENTS
 // The DataStax C/C++ driver is detected from the CASS_VERSION_* macros
 // exposed by cassandra.h. The driver version determines which CQL binary
 // protocol features and client-side APIs are available at compile time.
-
 
 // 3.1    Server release IDs
 //------------------------------------------------------------------------------
@@ -353,7 +350,6 @@ TABLE OF CONTENTS
 // time gating against a known deployment target. Set manually via
 // D_CFG_ENV_CASS_SERVER_VERSION or D_ENV_CASS_DETECTED_SERVER_*.
 
-
 // 4.1    Target server version
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -414,7 +410,6 @@ TABLE OF CONTENTS
     ( (D_ENV_CASS_DRIVER_DETECTED) ||                                          \
       (D_ENV_CASS_SERVER_KNOWN) )
 
-
 // sections 5 to 18 exist only when D_ENV_CASS_DETECTED is 1; see 4.1.4
 #if D_ENV_CASS_DETECTED
 
@@ -422,7 +417,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 5.  VERSION COMPARISON MACROS
 //==============================================================================
-
 
 // 5.1    Driver comparisons
 //------------------------------------------------------------------------------
@@ -497,7 +491,6 @@ TABLE OF CONTENTS
 // and in-memory tables. DSE uses its own version line, so it must be set
 // manually via D_ENV_CASS_DETECTED_DSE.
 
-
 // 6.1    Editions
 //------------------------------------------------------------------------------
     // 6.1.1
@@ -534,7 +527,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 7.  CLIENT DRIVER FEATURES
 //==============================================================================
-
 
 // 7.1    Driver features
 //------------------------------------------------------------------------------
@@ -605,7 +597,6 @@ TABLE OF CONTENTS
 // which in turn depends on both driver and server versions. Server-gated
 // macros below evaluate to 0 unless a target server version is configured.
 
-
 // 8.1    Protocol and statements
 //------------------------------------------------------------------------------
     // 8.1.1
@@ -675,7 +666,6 @@ TABLE OF CONTENTS
 // 9.  DATA MODEL AND TYPE SYSTEM
 //==============================================================================
 
-
 // 9.1    Data model and types
 //------------------------------------------------------------------------------
     // 9.1.1
@@ -735,7 +725,6 @@ TABLE OF CONTENTS
 // 10. INDEXING AND VIEWS
 //==============================================================================
 
-
 // 10.1   Indexes and views
 //------------------------------------------------------------------------------
     // 10.1.1
@@ -779,7 +768,6 @@ TABLE OF CONTENTS
 // 11. USER-DEFINED FUNCTIONS AND AGGREGATES
 //==============================================================================
 
-
 // 11.1   Functions and aggregates
 //------------------------------------------------------------------------------
     // 11.1.1
@@ -803,7 +791,6 @@ TABLE OF CONTENTS
 // Cassandra uses a log-structured merge-tree (LSM) storage engine:
 // writes go to a commit log and an in-memory memtable, then flush to
 // immutable SSTables that are periodically compacted.
-
 
 // 12.1   Storage and compaction
 //------------------------------------------------------------------------------
@@ -858,7 +845,6 @@ TABLE OF CONTENTS
 // 13. REPLICATION, CONSISTENCY, AND DISTRIBUTION
 //==============================================================================
 
-
 // 13.1   Replication and consistency
 //------------------------------------------------------------------------------
     // 13.1.1
@@ -907,7 +893,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 14. SECURITY
 //==============================================================================
-
 
 // 14.1   Authentication, authorization and encryption
 //------------------------------------------------------------------------------
@@ -972,7 +957,6 @@ TABLE OF CONTENTS
 // These features are only available on DataStax Enterprise. They require
 // D_ENV_CASS_IS_DSE to be set.
 
-
 // 15.1   DSE features
 //------------------------------------------------------------------------------
     // 15.1.1
@@ -1006,7 +990,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 16. COMPOSITE CHECKS
 //==============================================================================
-
 
 // 16.1   Composite checks
 //------------------------------------------------------------------------------
@@ -1069,7 +1052,6 @@ TABLE OF CONTENTS
 // 17. DEPRECATION AND REMOVAL
 //==============================================================================
 
-
 // 17.1   Deprecations
 //------------------------------------------------------------------------------
     // 17.1.1
@@ -1105,7 +1087,6 @@ TABLE OF CONTENTS
 // no knowledge of the driver and server split. Feature availability follows
 // the target server version, so D_ENV_CASSANDRA_VERSION_* mirror the server
 // version when it is known, and the driver's otherwise.
-
 
 // 18.1   Consumer vocabulary
 //------------------------------------------------------------------------------
@@ -1211,7 +1192,6 @@ TABLE OF CONTENTS
 
     #endif  // D_ENV_CASSANDRA_DETECTED (compatibility layer)
 
-
 #else  // !D_ENV_CASS_DETECTED
 
     // environment not detected: publish a defined-zero DETECTED flag so the
@@ -1221,6 +1201,5 @@ TABLE OF CONTENTS
     #endif  // D_ENV_CASSANDRA_DETECTED
 
 #endif  // D_ENV_CASS_DETECTED
-
 
 #endif  // DJINTERP_ENV_DB_CASSANDRA_ENV_CASSANDRA_H

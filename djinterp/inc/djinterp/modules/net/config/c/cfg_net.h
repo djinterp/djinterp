@@ -75,7 +75,6 @@ TABLE OF CONTENTS
 // the foundation performs no I/O of its own, so the environment has nothing
 // to say about them.
 
-
 // 1.1    Records and buffers
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -114,7 +113,6 @@ TABLE OF CONTENTS
 #   define D_CFG_NET_FRAME_MAX 67108864
 #endif  // D_CFG_NET_FRAME_MAX
 
-
 // 1.3    Absent backends
 //------------------------------------------------------------------------------
 // 1.3.1
@@ -131,7 +129,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  VALIDATION
 //==============================================================================
-
 
 // 2.1    Knob validation
 //------------------------------------------------------------------------------
@@ -161,7 +158,6 @@ TABLE OF CONTENTS
 // The effective values the module reads. net/net.h reads these, never the
 // D_CFG_NET_* knobs directly, and republishes them as size_t constants.
 
-
 // 3.1    Effective values
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -184,6 +180,5 @@ TABLE OF CONTENTS
 // D_INTERNAL_NET_REQUIRE_BACKENDS
 //   value: the resolved switch, 0 or 1, that the gated headers read.
 #define D_INTERNAL_NET_REQUIRE_BACKENDS D_CFG_NORM(D_CFG_NET_REQUIRE_BACKENDS)
-
 
 #endif  // DJINTERP_CONFIG_C_NET_CFG_NET_H

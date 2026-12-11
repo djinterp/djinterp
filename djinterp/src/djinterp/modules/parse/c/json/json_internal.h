@@ -21,7 +21,6 @@
 
 D_EXTERN_C_BEGIN
 
-
 // d_internal_json_state
 //   enum: what may come next, as a reader's `state` holds it. TOP: the text's
 // value; AFTER_TOP: only space, then the end; OBJECT_FIRST: a name or `}`;
@@ -195,8 +194,6 @@ d_internal_json_put_utf8(
     uint32_t _capacity
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_PARSE_JSON_INTERNAL_H

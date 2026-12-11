@@ -59,5 +59,4 @@ bool d_tests_arg_cpp_boundary_thrown_config();
 extern const dj_tests_section d_tests_arg_cpp_boundary[];
 extern const std::size_t     d_tests_arg_cpp_boundary_count;
 
-
 #endif  // DJINTERP_PARSE_CLI_ARG_PARSER_ARG_BOUNDARY_TESTS_HPP

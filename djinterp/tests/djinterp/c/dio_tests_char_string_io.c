@@ -127,7 +127,6 @@ bool d_tests_dio_gets_s(
     return result;
 }
 
-
 /*
 d_tests_dio_fputs
   Tests the d_fputs string output function.
@@ -229,7 +228,6 @@ bool d_tests_dio_fputs(
 
     return result;
 }
-
 
 /*
 d_tests_dio_fgets
@@ -371,7 +369,6 @@ bool d_tests_dio_fgets(
 
     return result;
 }
-
 
 /*
 d_tests_dio_char_string_io_all

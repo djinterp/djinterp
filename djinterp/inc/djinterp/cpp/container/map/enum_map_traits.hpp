@@ -126,7 +126,6 @@ NS_DJINTERP
 NS_CONTAINER
 NS_TRAITS
 
-
 // =============================================================================
 // I.   Enum Introspection Primitives
 // =============================================================================
@@ -207,7 +206,6 @@ struct enum_underlying_type_of
 template<typename E>
 using enum_underlying_type_of_t =
     typename enum_underlying_type_of<E>::type;
-
 
 // =============================================================================
 // II.  Enum Cardinality Protocol            (enum_info)
@@ -325,7 +323,6 @@ struct has_full_enum_info
 template<typename E>
 inline constexpr bool has_full_enum_info_v =
     has_full_enum_info<E>::value;
-
 
 // =============================================================================
 // III. Sentinel Detection
@@ -455,7 +452,6 @@ template<typename E>
 inline constexpr bool has_any_enum_sentinel_v =
     has_any_enum_sentinel<E>::value;
 
-
 // =============================================================================
 // IV.  Cardinality Resolution
 // =============================================================================
@@ -569,7 +565,6 @@ template<typename E>
 inline constexpr std::size_t enum_count_of_v =
     enum_count_of<E>::value;
 
-
 // --- first value resolution ---
 
 // has_known_enum_first
@@ -656,7 +651,6 @@ template<typename E>
 inline constexpr std::size_t enum_first_of_v =
     enum_first_of<E>::value;
 
-
 // =============================================================================
 // V.   Dense Enum Detection
 // =============================================================================
@@ -701,7 +695,6 @@ template<typename E>
 inline constexpr bool is_zero_based_dense_enum_v =
     is_zero_based_dense_enum<E>::value;
 
-
 // =============================================================================
 // VI.  Enum Map Strategy Enum
 // =============================================================================
@@ -726,7 +719,6 @@ enum class DEnumMapStrategy
     // no acceleration available. O(n) linear scan.
     sparse_linear = 3
 };
-
 
 // =============================================================================
 // VII. Strategy Deduction
@@ -761,7 +753,6 @@ template<typename Enum,
 inline constexpr DEnumMapStrategy
     enum_map_strategy_for_v =
         enum_map_strategy_for<Enum, Backing>::value;
-
 
 // =============================================================================
 // VIII. Tagged Struct Traits                (has_/is_)
@@ -887,7 +878,6 @@ template<typename Map>
 inline constexpr bool is_completeness_checkable_v =
     is_completeness_checkable<Map>::value;
 
-
 // --- cardinality protocol source detection for maps --- These detect *which*
 // mechanism provides the cardinality for a given map's key type. Safely yield
 // false if the map is not enum-keyed.
@@ -921,7 +911,6 @@ NS_INTERNAL
     };
 
 NS_END  // internal
-
 
 // =============================================================================
 // IX.  Tagless Constexpr Bool Traits        (C++17)
@@ -995,7 +984,6 @@ template<typename Map>
 constexpr bool enum_map_does_know_cardinality =
     has_known_key_cardinality_v<Map>;
 
-
 // =============================================================================
 // X.   Combined Classification              (enum_map_class)
 // =============================================================================
@@ -1048,7 +1036,6 @@ struct DEnumMapClass
 // old name, until 0.9.0-rc.1
 template<typename Map>
 using enum_map_class = DEnumMapClass<Map>;
-
 
 NS_END  // traits
 NS_END  // container

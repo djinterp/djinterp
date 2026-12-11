@@ -20,8 +20,8 @@
 #if (D_INTERNAL_PARSEGEN_REGISTRY_HEAP == 1)
 #include <stdlib.h>  // malloc, free
 
-
 #endif  // D_INTERNAL_PARSEGEN_REGISTRY_HEAP
+
 
 // D_INTERNAL_REGISTRY_REASON
 //   macro: the size of the buffer a selection failure explains itself in.

@@ -100,7 +100,6 @@ TABLE OF CONTENTS
 // 1.  TYPE DESCRIPTORS
 //==============================================================================
 
-
 // 1.1    The descriptor
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -265,7 +264,6 @@ enum dj_arg_builtin
     D_ARG_BUILTIN_COUNT              = 29
 };
 
-
 D_EXTERN_C_BEGIN
 
 // 1.2.2
@@ -290,7 +288,6 @@ d_arg_type_builtin(
 // the conversions the built-in descriptors use, for a caller converting text
 // itself - in an option callback, say. Each reads the whole span, accepting
 // spaces around the value, and on failure leaves its output untouched.
-
 
 // 2.1    Integers
 //------------------------------------------------------------------------------
@@ -582,6 +579,5 @@ d_arg_sum_values(
 );
 
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_PARSE_CLI_ARG_PARSER_ARG_TYPE_H

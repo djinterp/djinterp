@@ -37,7 +37,6 @@
 #include "../../djinterp.hpp"
 #include "../traits/container_multiplicity_traits.hpp"
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
@@ -47,18 +46,15 @@ NS_DJINTERP
 //  THE OCCURRENCE BOUND m
 // ==========================================================================
 
-
 // UniqueContainer
 //   concept: one occurrence per equivalence class, m = 1 - set semantics.
 template<typename Type>
 concept UniqueContainer = is_unique_container_v<Type>;
 
-
 // MultisetContainer
 //   concept: a genuine equivalence with m > 1 - duplicates admitted.
 template<typename Type>
 concept MultisetContainer = is_multiset_container_v<Type>;
-
 
 // SequenceMultiplicityContainer
 //   concept: comparator-less: identity equivalence, m = infinity, copies
@@ -68,17 +64,14 @@ concept MultisetContainer = is_multiset_container_v<Type>;
 template<typename Type>
 concept SequenceMultiplicityContainer = is_sequence_container_v<Type>;
 
-
 // ==========================================================================
 //  SIGNALS
 // ==========================================================================
-
 
 // CountableContainer
 //   concept: the axis guard - a value_type and a const-callable size().
 template<typename Type>
 concept CountableContainer = is_countable_container_v<Type>;
-
 
 // DeclaresMultiplicityBound
 //   concept: carries the opt-in static `DMultiplicity` - the authoritative
@@ -89,7 +82,6 @@ template<typename Type>
 concept DeclaresMultiplicityBound = has_multiplicity_bound_v<Type>;
 
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 

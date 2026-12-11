@@ -30,7 +30,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_traits_real_dispatcher
 bool tests_traits_real_dispatcher()
 {
@@ -56,7 +55,6 @@ bool tests_traits_real_dispatcher()
     return ok;
 }
 
-
 // tests_traits_negative
 bool tests_traits_negative()
 {
@@ -72,7 +70,6 @@ bool tests_traits_negative()
 
     return ok;
 }
-
 
 // tests_traits_duck_typed_structural
 bool tests_traits_duck_typed_structural()
@@ -93,7 +90,6 @@ bool tests_traits_duck_typed_structural()
     return ok;
 }
 
-
 // tests_traits_clean_t_normalization
 bool tests_traits_clean_t_normalization()
 {
@@ -108,7 +104,6 @@ bool tests_traits_clean_t_normalization()
 
     return ok;
 }
-
 
 // tests_traits_typed_bind_fire_queue
 bool tests_traits_typed_bind_fire_queue()
@@ -127,7 +122,6 @@ bool tests_traits_typed_bind_fire_queue()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -101,7 +101,6 @@ bool capture(
 
 }  // anonymous namespace
 
-
 /*
 host_name
   Fixed: the build compiles one host.

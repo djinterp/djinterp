@@ -29,6 +29,7 @@
 // tests
 #include "./math_tests_complex_refs.h"  // struct dj_tests_complex_ref, _wide
 
+
 // the points of exp2
 static const struct dj_tests_complex_ref g_ref_exp2[] =
 {
@@ -8662,6 +8663,5 @@ static const struct dj_tests_complex_wide g_wide_ldbl_expm1[] =
       "6.65793840866524839920112752262916893510567111e-8",
       "1.48112697292743124068102215990546431010955964" },
 };
-
 
 #endif  // DJINTERP_TESTS_C_MATH_MATH_TESTS_COMPLEX_FIVE_REFS_H

@@ -166,7 +166,6 @@ bool d_awk_scan_block(const char*                 _text,
                       struct dj_parse_diag_sink*  _diag,
                       struct dj_awk_block_end*    _out);
 
-
 #ifdef __cplusplus
 }
 #endif

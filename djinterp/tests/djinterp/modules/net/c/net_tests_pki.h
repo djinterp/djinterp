@@ -27,7 +27,6 @@
 
 D_EXTERN_C_BEGIN
 
-
 // dj_tests_net_pki
 //   struct: the files of one run: the directory, then each certificate and
 // key in it.
@@ -58,8 +57,6 @@ d_tests_net_pki_remove(
     const struct dj_tests_net_pki* _pki
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_NET_NET_TESTS_PKI_H

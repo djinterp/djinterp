@@ -294,6 +294,5 @@ bool tests_the_concrete_classes_back_the_policies()
 #endif
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

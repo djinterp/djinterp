@@ -83,7 +83,6 @@ D_EXTERN_C_BEGIN
 // 1.  SORTING
 //==============================================================================
 
-
 /**
  * @brief Sorts the range in place by giving each position the minimum of
  *        everything that remains.
@@ -106,8 +105,6 @@ d_selection_sort(
     enum dj_sort_order               _order
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_UTIL_SORT_SELECTION_SORT_H

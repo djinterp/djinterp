@@ -40,7 +40,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                sanitize_file_component_helper                            ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -89,7 +88,6 @@ bool tests_report_sanitize_replaces_every_hostile_character()
     return true;
 }
 
-
 // tests_report_sanitize_replaces_control_characters
 //   everything below 0x20 - newline, carriage return, NUL-adjacent control
 //   codes -
@@ -120,7 +118,6 @@ bool tests_report_sanitize_replaces_control_characters()
 
     return true;
 }
-
 
 // tests_report_sanitize_lets_del_through
 //   A GAP, pinned as fact.
@@ -159,7 +156,6 @@ bool tests_report_sanitize_lets_del_through()
     return true;
 }
 
-
 // tests_report_sanitize_passes_utf8_through
 //   the hostile test is on the UNSIGNED value, so bytes >= 0x80 are not treated
 //   as
@@ -183,7 +179,6 @@ bool tests_report_sanitize_passes_utf8_through()
 
     return true;
 }
-
 
 // tests_report_sanitize_does_not_trim_despite_the_comment
 //   A STALE COMMENT, pinned as fact.
@@ -226,7 +221,6 @@ bool tests_report_sanitize_does_not_trim_despite_the_comment()
     return true;
 }
 
-
 // tests_report_sanitize_keeps_benign_punctuation
 //   dots, dashes, underscores, and the alphanumerics are all left alone - the
 // sanitizer is a denylist, not an allowlist, so an ordinary module name passes
@@ -246,7 +240,6 @@ bool tests_report_sanitize_keeps_benign_punctuation()
     return true;
 }
 
-
 // tests_report_sanitize_of_empty_is_empty
 //   the degenerate input.  Note the consequence: an unnamed module expands to
 //   an
@@ -262,7 +255,6 @@ bool tests_report_sanitize_of_empty_is_empty()
 
     return true;
 }
-
 
 // tests_report_sanitize_does_not_escape_braces
 //   THE INJECTION VECTOR, isolated.
@@ -295,7 +287,6 @@ bool tests_report_sanitize_does_not_escape_braces()
     return true;
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                replace_all_helper                                        ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -319,7 +310,6 @@ bool tests_report_replace_all_replaces_every_occurrence()
     return true;
 }
 
-
 // tests_report_replace_all_of_an_empty_token_is_the_subject
 //   the guard against an infinite loop: an empty token would match at every
 // position forever, so it is short-circuited to return the subject untouched.
@@ -330,7 +320,6 @@ bool tests_report_replace_all_of_an_empty_token_is_the_subject()
 
     return true;
 }
-
 
 // tests_report_replace_all_is_not_recursive_within_a_call
 //   the documented guarantee - "a value containing _token is not re-scanned" -
@@ -361,7 +350,6 @@ bool tests_report_replace_all_is_not_recursive_within_a_call()
     return true;
 }
 
-
 // tests_report_replace_all_leaves_an_absent_token_alone
 bool tests_report_replace_all_leaves_an_absent_token_alone()
 {
@@ -376,7 +364,6 @@ bool tests_report_replace_all_leaves_an_absent_token_alone()
 
     return true;
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                expand_report_file_name                                   ///
@@ -404,7 +391,6 @@ bool tests_report_expand_empty_pattern_falls_back()
     return true;
 }
 
-
 // tests_report_expand_folds_every_placeholder
 //   the whole vocabulary, in one pattern.  Each of the six is substituted; none
 //   is
@@ -431,7 +417,6 @@ bool tests_report_expand_folds_every_placeholder()
 
     return true;
 }
-
 
 // tests_report_expand_preserves_literals_and_directories
 //   the LITERAL portions of the pattern are emitted untouched - including any
@@ -466,7 +451,6 @@ bool tests_report_expand_preserves_literals_and_directories()
     return true;
 }
 
-
 // tests_report_expand_leaves_an_unknown_placeholder_alone
 //   a token outside the vocabulary is not an error and is not blanked - it is
 //   left
@@ -492,7 +476,6 @@ bool tests_report_expand_leaves_an_unknown_placeholder_alone()
 
     return true;
 }
-
 
 // tests_report_expand_sanitizes_module_and_title_but_not_ext
 //   the two components that come from USER DATA are sanitized; the extension is
@@ -527,7 +510,6 @@ bool tests_report_expand_sanitizes_module_and_title_but_not_ext()
 
     return true;
 }
-
 
 // tests_report_expand_dates_from_the_live_clock
 //   {date} and {time} read the LOCAL WALL CLOCK, so their values cannot be
@@ -575,7 +557,6 @@ bool tests_report_expand_dates_from_the_live_clock()
     return true;
 }
 
-
 // tests_report_expand_repeats_a_placeholder
 //   a placeholder used twice is substituted twice - replace_all, not
 //   replace_first.
@@ -591,7 +572,6 @@ bool tests_report_expand_repeats_a_placeholder()
 
     return true;
 }
-
 
 // tests_report_expand_is_vulnerable_to_placeholder_injection
 //   THE BUG.
@@ -703,7 +683,6 @@ bool tests_report_expand_is_vulnerable_to_placeholder_injection()
 
     return true;
 }
-
 
 NS_END   // testing
 NS_END   // djinterp

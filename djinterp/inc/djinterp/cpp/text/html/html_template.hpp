@@ -64,7 +64,6 @@ TABLE OF CONTENTS
 #include "./html.hpp"                // DHtmlDefaultBackendTag, the HTML
                                      // vocabulary and backend traits
 
-
 NS_DJINTERP
 
 namespace html {
@@ -187,7 +186,6 @@ public:
     //   type: backend storage attribute type, inherited from base.
     using attribute_type = typename base_type::attribute_type;
 
-
     /// constructors
 
     // DHtmlElement (default)
@@ -216,7 +214,6 @@ public:
     )
     :   base_type(_node)
     {}
-
 
     /// HTML kind queries
 
@@ -273,7 +270,6 @@ public:
         return is_raw_text_element_kind(this->html_kind());
     }
 
-
     /// id helpers
 
     // get_id
@@ -293,7 +289,6 @@ public:
     {
         this->set_attribute(attrs::id, _id);
     }
-
 
     /// class-list helpers
 
@@ -398,7 +393,6 @@ public:
         this->set_attribute(attrs::class_, joined);
     }
 
-
     /// adoption
 
     // adopt
@@ -419,13 +413,11 @@ public:
     }
 };
 
-
 // DHtmlDetached
 //   type: the handle HTML's factories return, owning an element made
 // outside a tree until DHtmlElement::adopt takes it.
 template<typename Backend>
 using DHtmlDetached = DDetached<DHtmlElement<Backend>>;
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                INTERNAL: HTML EMISSION HELPERS                          ///
@@ -653,7 +645,6 @@ public:
     //   type: HTML facade returned by head_element / body_element.
     using element_facade = DHtmlElement<Backend>;
 
-
     /// constructors
 
     // DHtmlDocument (default)
@@ -692,7 +683,6 @@ public:
         // given one into it
         this->backend_document() = std::move(_doc);
     }
-
 
     /// version / doctype accessors
 
@@ -743,7 +733,6 @@ public:
         m_doctype = _doctype;
         m_version = html::DHtmlVersion::custom;
     }
-
 
     /// head / body / title shortcuts
 
@@ -872,7 +861,6 @@ public:
         title_node->text = _title;
     }
 
-
     /// HTML emission
 
     // write
@@ -910,7 +898,6 @@ public:
         return oss.str();
     }
 
-
 protected:
     // root_element_node
     //   function: returns a raw pointer to the document's root
@@ -924,7 +911,6 @@ protected:
         const document_type& d = this->backend_document();
         return d.root.get();
     }
-
 
 private:
     // m_version
@@ -967,7 +953,6 @@ DHtmlDocument<Backend> make_html5_document(
     return doc;
 }
 
-
 // make_xhtml_document
 //   function: builds a fresh XHTML document targeting the given
 // XHTML variant. Skeleton identical to make_html5_document but the
@@ -988,7 +973,6 @@ DHtmlDocument<Backend> make_xhtml_document(
     }
     return doc;
 }
-
 
 // make_div
 //   function: returns a new freestanding `<div>` element. Like every
@@ -1020,7 +1004,6 @@ DHtmlDetached<Backend> make_div(
     return made;
 }
 
-
 // make_span
 //   function: returns a new freestanding `<span>` element.
 template<typename Backend>
@@ -1045,7 +1028,6 @@ DHtmlDetached<Backend> make_span(
     return made;
 }
 
-
 // make_anchor
 //   function: returns a new freestanding `<a>` element with the
 // given `href` and inner text.
@@ -1067,7 +1049,6 @@ DHtmlDetached<Backend> make_anchor(
     e.set_attribute(attrs::href, _href);
     return made;
 }
-
 
 // make_image
 //   function: returns a new freestanding `<img>` (void) element.
@@ -1093,7 +1074,6 @@ DHtmlDetached<Backend> make_image(
     return made;
 }
 
-
 // make_paragraph
 //   function: returns a new freestanding `<p>` element with the
 // given inner text.
@@ -1111,7 +1091,6 @@ DHtmlDetached<Backend> make_paragraph(
     n->text   = _text;
     return made;
 }
-
 
 // make_heading
 //   function: returns a new freestanding heading element. `_level`
@@ -1139,7 +1118,6 @@ DHtmlDetached<Backend> make_heading(
     return made;
 }
 
-
 // make_element_by_kind
 //   function: returns a new freestanding element of the given
 // kind with no children, attributes, or text. Useful for generic
@@ -1157,7 +1135,6 @@ DHtmlDetached<Backend> make_element_by_kind(
     n->name   = name_from_html_kind(_kind);
     return made;
 }
-
 
 }   // namespace html
 NS_END  // djinterp

@@ -64,8 +64,8 @@ TABLE OF CONTENTS
 #include "../desc/desc.h"  // struct dj_desc_sink, the facts
 #include "./option_env.h"  // struct dj_option_env
 
-
 #if RE_STD_HAS_INT64
+
 
 D_EXTERN_C_BEGIN
 
@@ -73,7 +73,6 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  DESCRIBING A FRAME
 //==============================================================================
-
 
 // 1.1    Flags and limits
 //------------------------------------------------------------------------------
@@ -148,10 +147,8 @@ d_option_env_describer(
     struct dj_desc_sink* _sink
 );
 
-
 D_EXTERN_C_END
 
 #endif  // RE_STD_HAS_INT64
-
 
 #endif  // DJINTERP_C_OPTION_ENV_DESC_H

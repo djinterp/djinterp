@@ -21,7 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_has_memory_strategy_alias
 //   presence of the memory_strategy alias, regardless of what it names.
 bool tests_has_memory_strategy_alias()
@@ -51,7 +50,6 @@ bool tests_has_memory_strategy_alias()
 
     return _cm_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

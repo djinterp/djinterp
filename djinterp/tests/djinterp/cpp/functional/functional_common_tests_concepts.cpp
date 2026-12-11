@@ -21,7 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_concept_callable_mirrors_trait
   Callable is the concept face of is_callable - the same answer, in concept
@@ -58,7 +57,6 @@ bool tests_concept_callable_mirrors_trait()
     return ok;
 }
 
-
 /*
 tests_concept_predicate_mirrors_trait
   Predicate is the concept face of is_predicate.
@@ -92,7 +90,6 @@ bool tests_concept_predicate_mirrors_trait()
     return ok;
 }
 
-
 /*
 tests_concept_constrained_parameter
   Predicate is usable as a CONSTRAINED TEMPLATE PARAMETER - partially applied to
@@ -124,7 +121,6 @@ bool tests_concept_constrained_parameter()
     return ok;
 }
 
-
 /*
 tests_concept_requires_clause
   Callable is usable in a REQUIRES-CLAUSE, as the header's usage shows:
@@ -148,7 +144,6 @@ bool tests_concept_requires_clause()
 
     return ok;
 }
-
 
 /*
 tests_concept_overload_gating
@@ -182,7 +177,6 @@ bool tests_concept_overload_gating()
     return ok;
 }
 
-
 /*
 tests_concept_callable_but_not_predicate
   The two faces are distinct: every predicate is callable, but not every callable
@@ -214,7 +208,6 @@ bool tests_concept_callable_but_not_predicate()
 
     return ok;
 }
-
 
 /*
 tests_concepts_gating
@@ -248,7 +241,6 @@ bool tests_concepts_gating()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

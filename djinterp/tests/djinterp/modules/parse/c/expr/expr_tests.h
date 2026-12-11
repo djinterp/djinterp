@@ -14,7 +14,6 @@
 * dawk's (the review of 11-05). Every case of the design's tables is a case
 * here, with the term it must give.
 *
-*
 * TABLE OF CONTENTS
 * =================
 * 1.  FIXTURES
@@ -322,7 +321,6 @@ d_tests_expr_atom_name(
     void*                            _write_ctx
 );
 #endif  // D_INTERNAL_PARSE_EXPR_RENDER
-
 
 // 1.5    Reasons to skip
 //------------------------------------------------------------------------------
@@ -642,8 +640,6 @@ d_tests_parse_expr_spec(void)
 
 #endif  // DTEST_SPEC_MODE
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_TESTS_C_PARSE_EXPR_TESTS_H

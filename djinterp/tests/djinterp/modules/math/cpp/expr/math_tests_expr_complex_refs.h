@@ -20,7 +20,6 @@
 #ifndef DJINTERP_TESTS_MATH_EXPR_MATH_TESTS_EXPR_COMPLEX_REFS_H
 #define DJINTERP_TESTS_MATH_EXPR_MATH_TESTS_EXPR_COMPLEX_REFS_H 1
 
-
 // dj_tests_expr_complex_ref
 //   struct: a text of the language, its exact value's two parts as text,
 // and the bound in steps of each.
@@ -197,6 +196,5 @@ static const struct dj_tests_expr_complex_ref g_expr_complex_refs[] =
       "-8.94427190999915878563669467492510494176247344e-1",
       3 }
 };
-
 
 #endif  // DJINTERP_TESTS_MATH_EXPR_MATH_TESTS_EXPR_COMPLEX_REFS_H

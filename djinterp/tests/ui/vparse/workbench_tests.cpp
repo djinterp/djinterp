@@ -40,7 +40,6 @@
                                                           // headline,
                                                           // part_listing
 
-
 namespace
 {
 

@@ -23,7 +23,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // spin_until
 //   local helper: poll a predicate up to a deadline, yielding between checks;
 // returns whether it became true.  Keeps the transient-state assertions
@@ -54,7 +53,6 @@ bool spin_until(
 }
 
 }  // anonymous namespace
-
 
 // ---------------------------------------------------------------------------
 
@@ -487,7 +485,6 @@ bool tests_thread_move_while_running()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

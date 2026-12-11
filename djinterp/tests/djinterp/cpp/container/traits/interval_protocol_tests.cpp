@@ -24,8 +24,8 @@
     #include <cstddef>  // std::size_t
 #endif
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 NS_DJINTERP
 NS_INTERNAL
@@ -73,7 +73,6 @@ NS_INTERNAL
 NS_END  // internal
 NS_END  // djinterp
 
-
 // D_INTERNAL_IP_CHECK
 //   macro (internal): TYPE has the protocol's shape exactly when EXPECTED.
 #define D_INTERNAL_IP_CHECK(TYPE, EXPECTED)                                   \
@@ -107,7 +106,6 @@ D_STATIC_ASSERT((!ip_closed::is_left_open && !ip_closed::is_right_open),
                 "closed_bounds: closed on both sides");
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 

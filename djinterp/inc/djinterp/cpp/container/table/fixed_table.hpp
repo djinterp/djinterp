@@ -83,7 +83,6 @@ TABLE OF CONTENTS
     #define DJINTERP_TABLE_MUT_CONSTEXPR
 #endif
 
-
 NS_DJINTERP
 
 
@@ -614,7 +613,6 @@ template<typename    Type,
          typename... Options>
 using fixed_table = DFixedTable<Type, Rows, Cols, DifferenceType, SizeType, Iterator, ConstIterator, Options...>;
 
-
 // ---------------------------------------------------------------------------
 // axis conformance - the framework's classifiers must agree with the declared
 // positions (representative instantiation).
@@ -749,9 +747,7 @@ void swap(
     return;
 }
 
-
 NS_END  // djinterp
-
 
 #undef DJINTERP_TABLE_MUT_CONSTEXPR
 

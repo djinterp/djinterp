@@ -85,7 +85,6 @@ II.   TEST DECLARATIONS
     #error "concurrency_strategy_tags_tests.hpp requires C++11 or higher"
 #endif
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -209,7 +208,6 @@ struct strategy_tag_index<DHybridStrategyTag>
     static D_CONSTEXPR int value = 6;
 };
 
-
 // b.   self-tagging mock types
 //////////////////////////////////////////
 //   One per tag, each shaped exactly like the production primitives that
@@ -275,7 +273,6 @@ struct mock_untagged
     std::size_t size;
 };
 
-
 // c.   the tag-dispatch overload set
 //////////////////////////////////////////
 //   Seven overloads taking a tag BY VALUE.  Nothing but overload resolution
@@ -290,7 +287,6 @@ D_INLINE int dispatch_on(DRcuStrategyTag)    { return 3; }
 D_INLINE int dispatch_on(DAtomicStrategyTag) { return 4; }
 D_INLINE int dispatch_on(DHazardStrategyTag) { return 5; }
 D_INLINE int dispatch_on(DHybridStrategyTag) { return 6; }
-
 
 // d.   the signature vocabulary
 //////////////////////////////////////////
@@ -519,7 +515,6 @@ struct mock_signature_of<DHybridStrategyTag>
     }
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  TEST DECLARATIONS                                    ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -736,9 +731,7 @@ bool tests_every_enumerator_is_reachable();
 
 bool tests_the_vocabulary_needs_no_trait_header();
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_CONCURRENCY_STRATEGY_TAGS_

@@ -186,7 +186,6 @@ array_check(
 // 1.  THE SIX CELLS
 //==============================================================================
 
-
 using mi4  = DMutableIterableArray<int, 4>;
 using mni4 = DMutableNonIterableArray<int, 4>;
 using ii4  = DImmutableIterableArray<int, 4>;
@@ -200,7 +199,6 @@ using ms3  = DMutableIterableArray<std::string, 3>;
 //==============================================================================
 // 2.  THE WRAPPERS
 //==============================================================================
-
 
 using atomic4 = DAtomicArray<DArrayOptType<int>, DArrayOptExtent<4>>;
 using cow4    = DCowArray<DArrayOptType<int>, DArrayOptExtent<4>>;
@@ -222,7 +220,6 @@ using ts4_ni = DThreadsafeArray<
 // 3.  VALUE TYPES
 //==============================================================================
 
-
 // ay_throws
 //   struct: converts from int through a constructor that may throw, so the
 // element-list constructor's noexcept follows the conversion.
@@ -243,7 +240,6 @@ struct ay_throws
 //==============================================================================
 // 4.  DETECTION ALIASES
 //==============================================================================
-
 
 // ay_mut_index_t
 //   alias: assignment through a non-const subscript.

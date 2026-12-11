@@ -17,14 +17,13 @@
 // djinterp
 #include "restd_any_tests.hpp"
 
+
 // long long, as re_std::any keeps it: quiet under -pedantic at C++98
 RE_STD_LONG_LONG_DIAG_PUSH
-
 
 using re_std::any;
 using re_std::DAnyCategory;
 namespace tests = restd_any_tests;
-
 
 // ===========================================================================
 // HAS_VALUE
@@ -39,7 +38,6 @@ restd_any_observers_has_value_empty()
     return true;
 }
 
-
 static bool
 restd_any_observers_has_value_after_construct()
 {
@@ -48,7 +46,6 @@ restd_any_observers_has_value_after_construct()
 
     return true;
 }
-
 
 static bool
 restd_any_observers_has_value_after_reset()
@@ -59,7 +56,6 @@ restd_any_observers_has_value_after_reset()
 
     return true;
 }
-
 
 // ===========================================================================
 // OPERATOR BOOL / SAFE-BOOL
@@ -78,7 +74,6 @@ restd_any_observers_bool_true_when_populated()
     return true;
 }
 
-
 static bool
 restd_any_observers_bool_false_when_empty()
 {
@@ -91,7 +86,6 @@ restd_any_observers_bool_false_when_empty()
 
     return true;
 }
-
 
 // safe-bool should not permit implicit conversion to int.  We can't
 // negative-test this at runtime, but a smoke test of usage in an
@@ -112,7 +106,6 @@ restd_any_observers_bool_works_in_conditional()
     return true;
 }
 
-
 // ===========================================================================
 // CATEGORY
 // ===========================================================================
@@ -126,7 +119,6 @@ restd_any_observers_category_empty()
     return true;
 }
 
-
 static bool
 restd_any_observers_category_bool()
 {
@@ -135,7 +127,6 @@ restd_any_observers_category_bool()
 
     return true;
 }
-
 
 static bool
 restd_any_observers_category_signed()
@@ -146,7 +137,6 @@ restd_any_observers_category_signed()
     return true;
 }
 
-
 static bool
 restd_any_observers_category_unsigned()
 {
@@ -155,7 +145,6 @@ restd_any_observers_category_unsigned()
 
     return true;
 }
-
 
 static bool
 restd_any_observers_category_floating()
@@ -166,7 +155,6 @@ restd_any_observers_category_floating()
     return true;
 }
 
-
 static bool
 restd_any_observers_category_pointer()
 {
@@ -176,7 +164,6 @@ restd_any_observers_category_pointer()
 
     return true;
 }
-
 
 static bool
 restd_any_observers_category_cpointer()
@@ -189,7 +176,6 @@ restd_any_observers_category_cpointer()
     return true;
 }
 
-
 #if RE_STD_HAS_HEADER_NEW
 static bool
 restd_any_observers_category_heap()
@@ -200,7 +186,6 @@ restd_any_observers_category_heap()
     return true;
 }
 #endif
-
 
 // ===========================================================================
 // TYPE
@@ -214,7 +199,6 @@ restd_any_observers_type_empty_is_null()
 
     return true;
 }
-
 
 static bool
 restd_any_observers_type_distinct_per_type()
@@ -232,7 +216,6 @@ restd_any_observers_type_distinct_per_type()
     return true;
 }
 
-
 static bool
 restd_any_observers_type_stable_across_copy()
 {
@@ -243,7 +226,6 @@ restd_any_observers_type_stable_across_copy()
 
     return true;
 }
-
 
 // ===========================================================================
 // HOLDS<T>
@@ -277,7 +259,6 @@ restd_any_observers_holds_correct_for_each_integral()
     return true;
 }
 
-
 static bool
 restd_any_observers_holds_correct_for_each_float()
 {
@@ -291,7 +272,6 @@ restd_any_observers_holds_correct_for_each_float()
 
     return true;
 }
-
 
 static bool
 restd_any_observers_holds_pointer_vs_const_pointer()
@@ -311,7 +291,6 @@ restd_any_observers_holds_pointer_vs_const_pointer()
     return true;
 }
 
-
 static bool
 restd_any_observers_holds_negative_on_empty()
 {
@@ -323,7 +302,6 @@ restd_any_observers_holds_negative_on_empty()
 
     return true;
 }
-
 
 // ===========================================================================
 // IS_SBO
@@ -343,7 +321,6 @@ restd_any_observers_is_sbo_for_primitives()
     return true;
 }
 
-
 #if RE_STD_HAS_HEADER_NEW
 static bool
 restd_any_observers_is_sbo_false_for_heap()
@@ -355,7 +332,6 @@ restd_any_observers_is_sbo_false_for_heap()
 }
 #endif
 
-
 static bool
 restd_any_observers_is_sbo_false_for_empty()
 {
@@ -364,7 +340,6 @@ restd_any_observers_is_sbo_false_for_empty()
 
     return true;
 }
-
 
 // ===========================================================================
 // OBSERVERS NOEXCEPT (compile-time check)
@@ -387,7 +362,6 @@ restd_any_observers_observers_are_noexcept()
     return true;
 }
 #endif
-
 
 // restd_any_observers_rows
 //   constant: the block's rows, under the conditions their tests are;

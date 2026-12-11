@@ -27,5 +27,4 @@
 extern const struct dj_tests_section d_tests_parsegen_general[];
 extern const size_t                  d_tests_parsegen_general_count;
 
-
 #endif  // DJINTERP_PARSEGEN_C_PARSEGEN_GENERAL_TESTS_H

@@ -137,7 +137,6 @@ enum class DContainerLifetime
 // old name, until 0.9.0-rc.1
 using container_lifetime = DContainerLifetime;
 
-
 // DContainerOrdering
 enum class DContainerOrdering
 {
@@ -146,7 +145,6 @@ enum class DContainerOrdering
     sorted
 };
 
-
 // DContainerBounds
 enum class DContainerBounds
 {
@@ -154,14 +152,12 @@ enum class DContainerBounds
     bounded
 };
 
-
 // DContainerMultiplicity
 enum class DContainerMultiplicity
 {
     multi,
     unique
 };
-
 
 // DContainerStructure
 enum class DContainerStructure
@@ -173,7 +169,6 @@ enum class DContainerStructure
 // old name, until 0.9.0-rc.1
 using container_structure = DContainerStructure;
 
-
 // DContainerStorageKind
 enum class DContainerStorageKind
 {
@@ -182,7 +177,6 @@ enum class DContainerStorageKind
     small_buffer,
     external
 };
-
 
 // DContainerThreadSafety
 enum class DContainerThreadSafety
@@ -195,14 +189,12 @@ enum class DContainerThreadSafety
     shared_timed
 };
 
-
 // DContainerBacking
 enum class DContainerBacking
 {
     fundamental,
     overlay
 };
-
 
 // DContainerIterability
 enum class DContainerIterability
@@ -245,7 +237,6 @@ enum class DContainerAxis
 
 // old name, until 0.9.0-rc.1
 using container_axis = DContainerAxis;
-
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -430,7 +421,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // container_axis_value
 //   trait: the enum position configured for Axis in Set, or Default when
 // the axis is absent. The modern replacement for the retired
@@ -517,9 +507,7 @@ template<typename       Set,
 using container_axis_type_t =
     typename container_axis_type<Set, Axis, Default>::type;
 
-
 #else  // pre-C++17: the option layer is unavailable (auto NTTPs / inline vars)
-
 
 // DOptionsContainerBase (pre-C++17 fallback)
 //   class: an empty base. The option-carrying surface needs C++17; below it a
@@ -536,9 +524,7 @@ protected:
 template<typename... Options>
 using options_container_base = DOptionsContainerBase<Options...>;
 
-
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
-
 
 NS_END  // djinterp
 

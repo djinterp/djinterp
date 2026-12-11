@@ -125,7 +125,6 @@ NS_TEST
 // 1.  THE KIND RECORD
 //==============================================================================
 
-
 // 1.1    DTestKind
 //------------------------------------------------------------------------------
 // DTestKind
@@ -180,7 +179,6 @@ make_test_kind(
 //==============================================================================
 // 2.  THE KIND SET
 //==============================================================================
-
 
 // 2.1    has_set_contains
 //------------------------------------------------------------------------------
@@ -519,7 +517,6 @@ private:
 // std::vector<DTestKind>). Lookup is a linear scan by id, and the first match
 // wins, as the retired registry's was.
 
-
 // 3.1    find_kind
 //------------------------------------------------------------------------------
 
@@ -727,7 +724,6 @@ can_be_child_of(
 // 4.  STRUCTURAL DETECTION
 //==============================================================================
 
-
 // 4.1    is_test_kind_set
 //------------------------------------------------------------------------------
 NS_INTERNAL
@@ -762,7 +758,6 @@ struct is_test_kind_set
     constexpr bool is_test_kind_set_v =
         is_test_kind_set<Type>::value;
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-
 
 NS_END  // test
 NS_END  // djinterp

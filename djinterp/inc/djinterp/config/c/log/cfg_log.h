@@ -112,7 +112,6 @@ TABLE OF CONTENTS
 // 1.  KNOBS
 //==============================================================================
 
-
 // 1.1    The log
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -122,7 +121,6 @@ TABLE OF CONTENTS
 #ifndef D_CFG_LOG_ENABLED
     #define D_CFG_LOG_ENABLED 1
 #endif  // D_CFG_LOG_ENABLED
-
 
 // 1.2    Levels
 //------------------------------------------------------------------------------
@@ -173,7 +171,6 @@ TABLE OF CONTENTS
     #define D_CFG_LOG_LEVEL_MIN 0
 #endif  // D_CFG_LOG_LEVEL_MIN
 
-
 // 1.3    Records
 //------------------------------------------------------------------------------
 // 1.3.1
@@ -210,7 +207,6 @@ TABLE OF CONTENTS
 #ifndef D_CFG_LOG_TEMPLATE_OPS
     #define D_CFG_LOG_TEMPLATE_OPS 64
 #endif  // D_CFG_LOG_TEMPLATE_OPS
-
 
 // 1.4    Codes and grades
 //------------------------------------------------------------------------------
@@ -269,7 +265,6 @@ TABLE OF CONTENTS
 #ifndef D_CFG_LOG_CODES_BELOW
     #define D_CFG_LOG_CODES_BELOW 1
 #endif  // D_CFG_LOG_CODES_BELOW
-
 
 // 1.5    Writers
 //------------------------------------------------------------------------------
@@ -350,7 +345,6 @@ TABLE OF CONTENTS
     #define D_CFG_LOG_REAL_DIGITS 0
 #endif  // D_CFG_LOG_REAL_DIGITS
 
-
 // 1.6    OpenTelemetry's features
 //------------------------------------------------------------------------------
 // 1.6.1
@@ -407,7 +401,6 @@ TABLE OF CONTENTS
 #ifndef D_CFG_LOG_OTLP_NAMES
     #define D_CFG_LOG_OTLP_NAMES 2
 #endif  // D_CFG_LOG_OTLP_NAMES
-
 
 // 1.7    Options, room and threads
 //------------------------------------------------------------------------------
@@ -469,7 +462,6 @@ TABLE OF CONTENTS
 // 2.  VALIDATION
 //==============================================================================
 
-
 // 2.1    Ranges
 //------------------------------------------------------------------------------
 #if ( (D_CFG_LOG_LEVELS < 0) || (D_CFG_LOG_LEVELS > 3) )
@@ -522,6 +514,5 @@ TABLE OF CONTENTS
       (D_CFG_LOG_MODULES_MAX < 1) )
     #error "D_CFG_LOG_SCOPES and _MODULES_MAX positive, _BINDINGS 16 or more"
 #endif
-
 
 #endif  // DJINTERP_CONFIG_C_LOG_CFG_LOG_H

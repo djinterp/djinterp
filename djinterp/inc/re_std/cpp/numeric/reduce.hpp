@@ -33,7 +33,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     #include "re_std/cpp/iterator/iterator_traits.hpp"
@@ -89,7 +88,6 @@ reduce
     typedef typename iterator_traits<InputIt>::value_type T;
     return re_std::reduce(_first, _last, T());
 }
-
 
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

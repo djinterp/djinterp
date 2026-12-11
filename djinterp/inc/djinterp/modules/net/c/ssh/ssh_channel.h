@@ -78,7 +78,6 @@ D_EXTERN_C_BEGIN
 // 1.  TYPES
 //==============================================================================
 
-
 // 1.1    Channels
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -123,7 +122,6 @@ struct dj_ssh_channel
 // inbound streams share one flow-control window: a caller that reads one
 // stream to its end while the other goes unread can stall once the unread
 // data fills the window (libssh2's default is 2 MiB).
-
 
 // 2.1    Opening
 //------------------------------------------------------------------------------
@@ -346,8 +344,6 @@ d_ssh_channel_free(
 // a session that is gone is a closed connection. The other stream, the exit
 // status and requests remain d_ssh_channel_*'s.
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_NET_SSH_CHANNEL_H

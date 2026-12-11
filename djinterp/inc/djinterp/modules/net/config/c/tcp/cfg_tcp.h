@@ -62,7 +62,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // Each is #ifndef-guarded, so a value defined earlier wins.
 
-
 // 1.1    The backend
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -111,7 +110,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // What tcp.h and tcp.c read. Nothing outside this file resolves them.
 
-
 // 2.1    Read by the module
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -133,6 +131,5 @@ TABLE OF CONTENTS
 // D_INTERNAL_TCP_LISTEN_BACKLOG
 //   resolved: the default listen backlog.
 #define D_INTERNAL_TCP_LISTEN_BACKLOG D_CFG_NORM(D_CFG_TCP_LISTEN_BACKLOG)
-
 
 #endif  // DJINTERP_CONFIG_C_NET_TCP_CFG_TCP_H

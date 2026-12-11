@@ -21,6 +21,7 @@
 // djinterp
 #include "test_pack_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
 
@@ -35,7 +36,6 @@ namespace
         return dt::internal::pack_entry_name_helper(_p, _d);
     }
 }
-
 
 // tests_naming_doc_ext
 //   each document format maps to its file extension.
@@ -157,7 +157,6 @@ bool tests_naming_empty_and_dotfile()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

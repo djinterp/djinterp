@@ -50,7 +50,6 @@ D_EXTERN_C_BEGIN
 // 1.  PACKETS
 //==============================================================================
 
-
 // 1.1    Receiving
 //------------------------------------------------------------------------------
 // d_sftp_internal_client_receive() reads the next whole packet, whose reader
@@ -145,7 +144,6 @@ d_sftp_internal_client_write_request(
 // 2.  OPERATIONS
 //==============================================================================
 
-
 // 2.1    Preconditions
 //------------------------------------------------------------------------------
 // d_sftp_internal_client_ready() is the check every operation starts with:
@@ -168,8 +166,6 @@ d_sftp_internal_client_ready(
     const void*                  _second
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_NET_SFTP_SFTP_CLIENT_INTERNAL_H

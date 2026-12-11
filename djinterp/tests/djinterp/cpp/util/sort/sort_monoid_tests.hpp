@@ -47,7 +47,6 @@
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // spec, run_module
 #endif  // DTEST_SPEC_MODE
 
-
 NS_DJINTERP
 
 //   djinterp::test has to be NAMEABLE in both faces: normal mode does not pull
@@ -62,7 +61,6 @@ NS_TESTING
 namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE   // fixtures - normal mode only
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                    I.   HELPERS                                         ///
@@ -122,13 +120,11 @@ std::vector<DKeyedValue> keyed_of(
     return result;
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                    II.  UNIT TESTS                                      ///
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 // run - DSortedRun
 bool tests_sort_monoid_run_default_construction();
@@ -158,8 +154,6 @@ bool tests_sort_monoid_make_sorted_run_default();
 bool tests_sort_monoid_adopt_sorted_run();
 bool tests_sort_monoid_singleton_run();
 bool tests_sort_monoid_to_singleton_runs();
-
-
 
 #ifdef DTEST_SPEC_MODE
 
@@ -349,6 +343,5 @@ dt::DModuleSpec sort_monoid_spec()
 
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_SORT_MONOID_TESTS_

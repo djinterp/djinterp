@@ -85,6 +85,7 @@ d_internal_timer_mutex_take(
         return result;                                                        \
     }
 
+
 //==============================================================================
 // 2.  THE TYPED FUNCTIONS
 //==============================================================================
@@ -477,6 +478,7 @@ d_internal_timer_mutex_take(
 
 D_TIMER_TYPES(D_INTERNAL_TIMER_MUTEX_DEFINE)
 D_TIMER_TYPES(D_INTERNAL_TIMER_MUTEX_DEFINE_LIMITED)
+
 
 //==============================================================================
 // 3.  THE TABLE

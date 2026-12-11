@@ -16,7 +16,6 @@
 // Using (dj_index)-1 which is the maximum value for the unsigned type.
 #define D_INTERNAL_INDEX_NOT_FOUND ((dj_index)-1)
 
-
 /******************************************************************************
  * SECTION 8: SEARCH FUNCTIONS
  *****************************************************************************/
@@ -646,7 +645,6 @@ bool d_tests_dstring_chrnul(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
  * II. SUBSTRING SEARCH TESTS
@@ -1434,7 +1432,6 @@ bool d_tests_dstring_str(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /******************************************************************************
  * III. CASE-INSENSITIVE SEARCH TESTS
  *****************************************************************************/
@@ -1717,7 +1714,6 @@ bool d_tests_dstring_casestr(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
  * IV. CONTAINMENT CHECK TESTS
@@ -2362,7 +2358,6 @@ bool d_tests_dstring_ends_with_cstr(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /******************************************************************************
  * V. SPAN FUNCTION TESTS
  *****************************************************************************/
@@ -2611,7 +2606,6 @@ bool d_tests_dstring_pbrk(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
  * SEARCH ALL - AGGREGATE RUNNER

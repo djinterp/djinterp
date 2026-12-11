@@ -70,7 +70,6 @@ struct class_with_unrelated_value_type
 
 }  // namespace
 
-
 // =========================================================================
 // I.   is_template  (compile-time)
 // =========================================================================
@@ -100,7 +99,6 @@ static_assert(is_template<void>::value == false,
     static_assert(is_template_v<int>             == false,
                   "is_template_v: int -> false");
 #endif
-
 
 // =========================================================================
 // II.  is_template_with_args  (compile-time)
@@ -135,7 +133,6 @@ static_assert(is_template_with_args<int*>::value == false,
                   "is_template_with_args_v (false)");
 #endif
 
-
 // =========================================================================
 // III. is_template / is_template_with_args  cross-check
 // =========================================================================
@@ -156,7 +153,6 @@ static_assert(is_template<std::tuple<int>>::value == false &&
 static_assert(is_template<int>::value == false &&
               is_template_with_args<int>::value == false,
               "Neither fires on int");
-
 
 // =========================================================================
 // IV.  is_template_parameter_base_of  (compile-time)
@@ -185,7 +181,6 @@ static_assert(is_template_parameter_base_of<int>::value == false,
     static_assert(is_template_parameter_base_of_v<int> == false,
                   "is_template_parameter_base_of_v (false)");
 #endif
-
 
 // =========================================================================
 // V.   RUNTIME DRIVER
@@ -265,7 +260,6 @@ bool type_traits_tests_template()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

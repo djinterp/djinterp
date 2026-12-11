@@ -48,7 +48,6 @@
 #include "../../config.hpp"  // RE_STD_* configuration
 #include "re_std/cpp/memory/addressof.hpp"
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     #include "re_std/cpp/type_traits/void_t.hpp"
@@ -117,7 +116,6 @@ namespace internal
         typedef typename Ptr::element_type type;
     };
 
-
     // ---------- difference_type detection ----------
     //   If Ptr::difference_type is defined, use it; else ptrdiff_t.
 
@@ -136,7 +134,6 @@ namespace internal
     {
         typedef typename Ptr::difference_type type;
     };
-
 
     // ---------- rebind detection ----------
     //   If Ptr::template rebind<U> exists, use it.
@@ -217,7 +214,6 @@ struct pointer_traits
     }
 };
 
-
 // =============================================================================
 // pointer_traits<T*>  -  raw pointer specialisation
 // =============================================================================
@@ -242,7 +238,6 @@ struct pointer_traits<T*>
     }
 };
 
-
 // pointer_traits<void*> and cv-qualified variants need their own
 // element_type rule: there is no useful element_type for `void*`, but
 // the standard nominally still defines one (void). The general
@@ -250,7 +245,6 @@ struct pointer_traits<T*>
 // for these cases, and pointer_to is well-formed because void& is
 // ill-formed and so the function is never instantiated. No further
 // specialisation needed.
-
 
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

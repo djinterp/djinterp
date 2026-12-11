@@ -94,7 +94,6 @@ using valued = DTableBuilder< DColumns<int, int, int>,
 
 }  // namespace
 
-
 /*
 tests_table_builder_empty_4d
   an empty table of three column groups folds at compile time

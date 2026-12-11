@@ -68,12 +68,10 @@
     #define D_TESTS_HEADER_READ 0
 #endif
 
-
 namespace
 {
     long g_checks   = 0;
     long g_failures = 0;
-
 
     //==========================================================================
     // 1.  REPORTING
@@ -108,7 +106,6 @@ namespace
         d_tests_expect((ok), (what), __LINE__)
 }  // namespace
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std, from the module's floor
@@ -134,7 +131,6 @@ namespace
 // expr_simplify
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/simplify.hpp"
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/substitute.hpp"
-
 
 namespace
 {
@@ -170,11 +166,9 @@ operator new(
     }
 }
 
-
 namespace
 {
     namespace m = djinterp::math;
-
 
     //==========================================================================
     // 2.  HELPERS
@@ -414,7 +408,6 @@ namespace
 
         return ( ((d_tests_random() & 1u) != 0u) ? -x : x );
     }
-
 
     //==========================================================================
     // 3.  THE TEST'S GAUSSIAN RATIONALS
@@ -671,7 +664,6 @@ namespace
         return ( _real_a ? (x / _b) : _real_b ? (_a / x) : (_a / _b) );
     }
 
-
     // the test's boxed kind "lifted": a long double of rank 600, a number
     // not exact, as bignum's floating-point kind will be; each value's box
     // the long double it stands for, held by the test. Its operations give
@@ -831,7 +823,6 @@ namespace
         return m::value::adopt(boxed);
     }
 
-
     //==========================================================================
     // 4.  THE KIND
     //==========================================================================
@@ -923,7 +914,6 @@ namespace
 
         return;
     }
-
 
     //==========================================================================
     // 5.  MAKING ONE
@@ -1066,7 +1056,6 @@ namespace
 
         return;
     }
-
 
     //==========================================================================
     // 6.  ARITHMETIC
@@ -1346,7 +1335,6 @@ namespace
         return;
     }
 
-
     //==========================================================================
     // 7.  COMPARISON, CONVERSION AND TEXT
     //==========================================================================
@@ -1507,7 +1495,6 @@ namespace
         return;
     }
 
-
     //==========================================================================
     // 8.  THE PARTS
     //==========================================================================
@@ -1662,7 +1649,6 @@ namespace
 
         return;
     }
-
 
     //==========================================================================
     // 9.  THE LANGUAGE
@@ -1973,7 +1959,6 @@ namespace
         return;
     }
 
-
     //==========================================================================
     // 10. THE RENDERER
     //==========================================================================
@@ -2084,7 +2069,6 @@ namespace
 
         return;
     }
-
 
     //==========================================================================
     // 11. EVERY STORAGE AND EVERY REFUSAL
@@ -2247,7 +2231,6 @@ namespace
         return;
     }
 
-
     //==========================================================================
     // 12. THE MODULE
     //==========================================================================
@@ -2299,7 +2282,6 @@ namespace
 }  // namespace
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 int
 main()

@@ -66,6 +66,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t, uint64_t
 
+
 // 64-bit floor: this header needs a 64-bit integer type, and compiles to
 // nothing where the build has none - ISO strict C++98 wherever int64_t is
 // `long long`: a 32-bit target, 64-bit Windows or macOS (the owner's ruling of
@@ -73,14 +74,12 @@ TABLE OF CONTENTS
 // once per translation unit, so that net's gated headers agree.
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
 
-
 D_EXTERN_C_BEGIN
 
 
 //==============================================================================
 // 1.  TYPES
 //==============================================================================
-
 
 // 1.1    Cursors
 //------------------------------------------------------------------------------
@@ -119,7 +118,6 @@ struct dj_ssh_writer
 // that many bytes; an mpint is a string holding a minimal two's-complement
 // integer; a name-list is a string of comma-separated, non-empty,
 // printable-ASCII names.
-
 
 // 2.1    Reading
 //------------------------------------------------------------------------------
@@ -347,9 +345,7 @@ d_ssh_name_list_contains(
     const char* _name
 );
 
-
 D_EXTERN_C_END
-
 
 #elif (D_INTERNAL_NET_REQUIRE_BACKENDS == 1)
     #error "ssh_wire.h: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"

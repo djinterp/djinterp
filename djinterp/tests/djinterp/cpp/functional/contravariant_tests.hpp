@@ -96,7 +96,6 @@
 #include "djinterp/modules/test/cpp/test_defaults.hpp"      // DModuleSpec + run_module (spec)
 #endif
 
-
 // D_CV_CONSTEXPR_TESTS
 //   macro: 1 when the constant-expression tests can be compiled - C++14 or
 // later (std::forward is not constexpr before C++14, and the generic contramap
@@ -111,7 +110,6 @@
 #   define D_CV_CONSTEXPR_TESTS 0
 #endif
 
-
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
 namespace djinterp { namespace test {} }
@@ -122,7 +120,6 @@ NS_TESTING
 // dt names the entities under test (djinterp::test).  Declared UNCONDITIONALLY,
 // because the spec provider (spec mode) needs dt::DModuleSpec too.
 namespace dt = ::djinterp::test;
-
 
 // contravariant_check
 //   function: routes one D_CV_CHECK evaluation.  Prints the failing expression
@@ -159,7 +156,6 @@ bool contravariant_check(
         }                                                                     \
     }                                                                         \
     while (0)
-
 
 #ifndef DTEST_SPEC_MODE  // (part 1 cont.) fixtures - normal mode only
 
@@ -227,7 +223,6 @@ template<typename _Function>
 using unary_domain_t =
     typename DUnaryDomain<typename std::decay<_Function>::type>::type;
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             F.2   OBSERVATION STATE                                     ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -281,7 +276,6 @@ std::string& order_log()
 
     return log;
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             F.3   THE INSTANCE ZOO                                      ///
@@ -439,7 +433,6 @@ struct DRefConsumer
     std::string tag;
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             F.4   DETECTOR EDGE FIXTURES                                ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -487,7 +480,6 @@ struct plain_probe
 //   struct: declared and never defined.  contravariant_traits<never_defined> is
 // incomplete either way, so detection is a clean false.
 struct never_defined;
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             F.5   COMPILE-TIME PROBES                                   ///
@@ -554,9 +546,7 @@ struct can_contramap<
     : std::true_type
 {};
 
-
 NS_END  // testing - reopened below; trait specializations belong to djinterp
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             F.6   REGISTRATIONS (namespace djinterp)                    ///
@@ -750,9 +740,7 @@ struct contravariant_traits< ::djinterp::testing::DHostileMarked >
     using is_specialized = ::djinterp::testing::no_default;
 };
 
-
 NS_TESTING  // reopened - everything below depends on the registrations above
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             F.7   POST-REGISTRATION HELPERS                             ///
@@ -853,7 +841,6 @@ struct DScaledAdapter
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
 // - (part 2) declarations - visible in BOTH modes --------------------------
 
 // I.   PROTOCOL   (contravariant_tests_protocol.cpp)
@@ -916,7 +903,6 @@ bool tests_contravariant_concept_agrees_with_trait();
 bool tests_contravariant_concept_constrains_overload_resolution();
 bool tests_contravariant_concept_composes_in_requires_clause();
 #endif
-
 
 // - (part 3) the spec provider - spec mode only ----------------------------
 #ifdef DTEST_SPEC_MODE
@@ -1228,9 +1214,7 @@ dt::DModuleSpec contravariant_spec()
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_CONTRAVARIANT_TESTS_

@@ -29,7 +29,6 @@
 #include "../../../../../../inc/djinterp/modules/parsegen/cpp/vparse/corpus.hpp"  // generate,
                                                                 // compare
 
-
 namespace djinterp
 {
 namespace testing
@@ -154,7 +153,6 @@ std::size_t distance(
 }
 
 }  // anonymous namespace
-
 
 /*
 tests_corpus_generate

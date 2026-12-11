@@ -70,13 +70,12 @@ TABLE OF CONTENTS
 
 D_EXTERN_C_BEGIN
 
-
 #if D_INTERNAL_DESC_OF_TEST
+
 
 //==============================================================================
 // 1.  DESCRIPTIONS
 //==============================================================================
-
 
 // 1.1    Runs
 //------------------------------------------------------------------------------
@@ -96,7 +95,6 @@ extern const struct dj_desc_type d_desc_type_dj_test_summary;
 // "stdout", "stderr", "other", "ostream", "file" and "none"; and output,
 // the file's path when the run writes to one.
 extern const struct dj_desc_type d_desc_type_dj_test_suite_options;
-
 
 // 1.2    Specs
 //------------------------------------------------------------------------------
@@ -123,8 +121,8 @@ extern const struct dj_desc_type d_desc_type_dj_test_case_spec;
 
 #endif  // D_INTERNAL_DESC_OF_TEST
 
-
 #if D_INTERNAL_DESC_OF_TEST
+
 
 //==============================================================================
 // 2.  RECORDS
@@ -132,7 +130,6 @@ extern const struct dj_desc_type d_desc_type_dj_test_case_spec;
 // Each described type as its describer knows it, as memory's are
 // (mem_desc.h). A pointer the describer does not follow is a void*, and
 // a function pointer is fn_test_case or fn_test_hook, the type's own.
-
 
 // dj_test_desc_summary_record
 //   struct: struct dj_test_summary as its describer knows it, the fields it
@@ -223,7 +220,6 @@ struct dj_test_desc_module_record
 //==============================================================================
 // 3.  LAYOUT
 //==============================================================================
-
 
 // D_TEST_DESC_ROW
 //   macro: the layout row of one field of a type and its record, the field
@@ -362,8 +358,6 @@ d_desc_of_test_agrees(
                            _index);
 }
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_DESC_OF_TEST_DESC_H

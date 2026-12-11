@@ -41,7 +41,6 @@ I.    cmyk
 
 NS_DJINTERP
 
-
 // cmyk
 //   struct: CMYK color model. Wraps dj_color_cmyk with constexpr
 // construction and self-operations.
@@ -121,7 +120,6 @@ struct cmyk : dj_color_cmyk
         return d_color_cmyk_clamp(*this);
     }
 };
-
 
 NS_END  // djinterp
 

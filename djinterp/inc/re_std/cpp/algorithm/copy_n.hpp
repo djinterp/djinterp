@@ -37,7 +37,6 @@ TABLE OF CONTENTS
 // 0.  COMPATIBILITY MACROS
 //==============================================================================
 
-
 namespace re_std
 {
 
@@ -68,8 +67,6 @@ copy_n(
     return _d_first;
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_COPY_N_HPP

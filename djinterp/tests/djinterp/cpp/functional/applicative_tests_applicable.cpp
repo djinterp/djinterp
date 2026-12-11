@@ -26,7 +26,6 @@ NS_TESTING
 
 namespace dt = ::djinterp::test;
 
-
 /*
 tests_applicable_box_positive
   Tests the following:
@@ -110,7 +109,6 @@ bool tests_applicable_mismatched_kinds()
     return (!::djinterp::is_applicable< box<DTimes2>, ident<int> >::value);
 }
 
-
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
 /*
@@ -127,7 +125,6 @@ bool tests_is_applicable_v()
 }
 
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -147,7 +144,6 @@ bool tests_concept_applicable_with()
 }
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                BLOCK PROVIDER                                            ///
@@ -212,7 +208,6 @@ dt::DBlockSpec applicative_applicable_block()
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

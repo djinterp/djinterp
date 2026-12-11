@@ -53,7 +53,6 @@
 namespace re_std
 {
 
-
 // ===========================================================================
 // I.   TAKE_VIEW
 // ===========================================================================
@@ -70,11 +69,9 @@ public:
                           iterator_t<View>
                       >::difference_type           difference_type;
 
-
 private:
     View           m_base;
     difference_type m_count;
-
 
 public:
     // =======================================================
@@ -108,7 +105,6 @@ public:
         iterator_t<View>  m_it;
         difference_type    m_remaining;
 
-
     public:
         // default ctor
         RE_STD_CONSTEXPR
@@ -126,7 +122,6 @@ public:
             : m_it(_it),
               m_remaining(_remaining)
         {}
-
 
         // base
         //   function: returns the underlying iterator. Useful for
@@ -147,14 +142,12 @@ public:
             return m_remaining;
         }
 
-
         // operator*
         RE_STD_CONSTEXPR reference
         operator*() const
         {
             return *m_it;
         }
-
 
         // operator++ (pre / post)
         RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE iterator&
@@ -174,7 +167,6 @@ public:
             return tmp;
         }
 
-
         // ==, !=
         RE_STD_CONSTEXPR bool
         operator==(
@@ -193,7 +185,6 @@ public:
         }
     };
 
-
     // =======================================================
     // I.B   NESTED SENTINEL
     // =======================================================
@@ -207,7 +198,6 @@ public:
     private:
         sentinel_t<View>  m_end;
 
-
     public:
         RE_STD_CONSTEXPR
         sentinel()
@@ -220,7 +210,6 @@ public:
         )
             : m_end(_e)
         {}
-
 
         RE_STD_CONSTEXPR sentinel_t<View>
         base() const
@@ -268,7 +257,6 @@ public:
         }
     };
 
-
 public:
     // default ctor
     RE_STD_CONSTEXPR
@@ -287,7 +275,6 @@ public:
           m_count(_n)
     {}
 
-
     // base
     //   function: returns a copy of the underlying view. Required
     // by the C++20 contract for adaptor composition.
@@ -296,7 +283,6 @@ public:
     {
         return m_base;
     }
-
 
     // begin
     //   function: iterator paired with the take count.
@@ -314,7 +300,6 @@ public:
         return sentinel(re_std::end(m_base));
     }
 };
-
 
 // ===========================================================================
 // II.  TAKE_CLOSURE (bound form for pipe syntax)
@@ -366,7 +351,6 @@ struct take_closure : range_adaptor_closure<take_closure<N> >
 
 }  // internal
 
-
 // ===========================================================================
 // III. VIEWS::TAKE
 // ===========================================================================
@@ -410,11 +394,8 @@ namespace views
     }
 }  // namespace views
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_RANGES_TAKE_VIEW_HPP

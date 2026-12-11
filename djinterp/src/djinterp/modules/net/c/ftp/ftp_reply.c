@@ -171,6 +171,7 @@ static const struct dj_ftp_internal_reply_error REPLY_ERRORS[] =
     { D_FTP_REPLY_COMMAND_PROT_UNSUPPORTED, D_FTP_ERROR_SECURITY }
 };
 
+
 //==============================================================================
 // 2.  REPLIES
 //==============================================================================

@@ -26,7 +26,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_canonical_overlay_name
 //   the stable spellings of canonical_overlay.
 bool tests_canonical_overlay_name()
@@ -44,7 +43,6 @@ bool tests_canonical_overlay_name()
 
     return _ovl_ok;
 }
-
 
 // tests_classify_canonical
 //   the (multiplicity, keyed) -> named overlay mapping, every branch.
@@ -72,7 +70,6 @@ bool tests_classify_canonical()
 
     return _ovl_ok;
 }
-
 
 // tests_canonical_overlay_of
 //   the named overlay a type wears, across every kind, plus the _t / _v companions.
@@ -111,7 +108,6 @@ bool tests_canonical_overlay_of()
 
     return _ovl_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

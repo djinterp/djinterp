@@ -8,7 +8,6 @@
 * configuration's words are the caller's, and must outlive the parse.
 *   Compiled where the scanner is (D_CFG_PARSE_EXPR_SCAN).
 *
-*
 * HOW TO USE
 * ----------
 *   Bind a DScanner to a signature, a DScanConfig and a text, and pass its
@@ -22,7 +21,6 @@
 * -------------
 *   Compiles at C++98 and later, over the C core, so the C core's knobs apply
 * (cfg_parse.h). Built only with D_CFG_PARSE_EXPR_SCAN on.
-*
 *
 * TABLE OF CONTENTS
 * =================
@@ -62,7 +60,6 @@ TABLE OF CONTENTS
 #include <cstddef>  // std::size_t
 #include <cstring>  // std::memset, std::strlen
 
-
 #if (D_INTERNAL_PARSE_EXPR_SCAN == 1)
 
 
@@ -74,7 +71,6 @@ NS_EXPR
 //==============================================================================
 // 1.  THE CONFIGURATION
 //==============================================================================
-
 
 // 1.1    DScanConfig
 //------------------------------------------------------------------------------
@@ -99,7 +95,6 @@ D_STATIC_ASSERT(sizeof(DScanConfig) == sizeof(::dj_parse_expr_scan_config),
 //==============================================================================
 // 2.  THE SCANNER
 //==============================================================================
-
 
 // 2.1    DScanner
 //------------------------------------------------------------------------------
@@ -164,13 +159,10 @@ private:
     bool                    m_bound;
 };
 
-
 NS_END  // expr
 NS_END  // parse
 NS_END  // djinterp
 
-
 #endif  // D_INTERNAL_PARSE_EXPR_SCAN
-
 
 #endif  // DJINTERP_PARSE_EXPR_SCAN_HPP

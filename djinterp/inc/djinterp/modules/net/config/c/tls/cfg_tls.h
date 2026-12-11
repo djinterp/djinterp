@@ -82,7 +82,6 @@ TABLE OF CONTENTS
 // fix the policy floor every configuration is validated against; none depends
 // on a TLS library.
 
-
 // 1.1    Buffering
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -139,7 +138,6 @@ TABLE OF CONTENTS
 // are built. Each defaults to what env_ssl.h detected; forcing one on where
 // the environment cannot support it is an error in section 3.
 
-
 // 2.1    Environment-defaulted enables
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -155,7 +153,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  VALIDATION
 //==============================================================================
-
 
 // 3.1    Knob validation
 //------------------------------------------------------------------------------
@@ -193,7 +190,6 @@ TABLE OF CONTENTS
 // The effective values modules read. Module code reads these, never the
 // D_CFG_TLS_* knobs directly.
 
-
 // 4.1    Effective values
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -220,6 +216,5 @@ TABLE OF CONTENTS
 // D_INTERNAL_TLS_OPENSSL
 //   value: 1 if the OpenSSL-family engine is built.
 #define D_INTERNAL_TLS_OPENSSL      D_CFG_NORM(D_CFG_TLS_OPENSSL)
-
 
 #endif  // DJINTERP_CONFIG_C_NET_TLS_CFG_TLS_H

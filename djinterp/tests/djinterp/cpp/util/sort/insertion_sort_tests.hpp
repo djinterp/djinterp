@@ -43,7 +43,6 @@
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // spec, run_module
 #endif  // DTEST_SPEC_MODE
 
-
 NS_DJINTERP
 
 //   djinterp::test has to be NAMEABLE in both faces: normal mode does not pull
@@ -58,7 +57,6 @@ NS_TESTING
 namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE   // fixtures - normal mode only
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                    I.   ADAPTERS                                        ///
@@ -136,13 +134,11 @@ void insertion_sort_keyed(
 // (It, It, Cmp, sort_order::value) shape, without naming the call.
 D_TESTS_SORT_ORDERED_PROBE(insertion, ::djinterp::insertion_sort_ordered)
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                    II.  UNIT TESTS                                      ///
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 // primitives - insertion_place / insertion_pass
 bool tests_insertion_sort_place_landing_index();
@@ -162,8 +158,6 @@ bool tests_insertion_sort_entry_default();
 bool tests_insertion_sort_entry_ordered();
 bool tests_insertion_sort_entry_stability();
 bool tests_insertion_sort_entry_pointer_iterators();
-
-
 
 #ifdef DTEST_SPEC_MODE
 
@@ -297,6 +291,5 @@ dt::DModuleSpec insertion_sort_spec()
 
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_INSERTION_SORT_TESTS_

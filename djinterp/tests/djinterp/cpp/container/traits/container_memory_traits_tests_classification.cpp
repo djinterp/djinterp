@@ -24,7 +24,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_container_memory_class
 //   the assembled snapshot, one representative per discipline (and per siting).
 bool tests_container_memory_class()
@@ -124,7 +123,6 @@ bool tests_container_memory_class()
     return _cm_ok;
 }
 
-
 // tests_memory_variable_templates
 //   the `_v` companions agree with their `::value` forms.  Gated on variable-
 //   template support exactly as the header emits them.
@@ -172,7 +170,6 @@ bool tests_memory_variable_templates()
 
     return _cm_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

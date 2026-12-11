@@ -322,6 +322,5 @@ bool tests_iteration_unnamed_value_falls_through()
              still_ordered );
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

@@ -79,6 +79,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t
 
+
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
 // wherever int64_t is `long long`: a 32-bit target, 64-bit Windows or macOS -
@@ -86,13 +87,12 @@ TABLE OF CONTENTS
 // question 1, (a)).
 #if RE_STD_HAS_INT64
 
-
 D_EXTERN_C_BEGIN
+
 
 //==============================================================================
 // 1.  SCHEMA-SIZED STORAGE
 //==============================================================================
-
 
 // D_OPTION_SCHEMA_BYTES_ROW
 //   macro: a schema row's upper bound on the value block: its value's width
@@ -222,7 +222,6 @@ d_option_set_is_pristine(
 // 2.  TYPED ACCESS
 //==============================================================================
 
-
 // D_OPTION_GET
 //   macro: read a key's value into a typed lvalue. The width comes from the
 // destination, so it cannot disagree with it. Yields the
@@ -276,7 +275,6 @@ d_option_result_status_of(
 // 3.  ITERATION
 //==============================================================================
 
-
 // D_OPTION_SET_FOREACH
 //   macro: walk a set in declaration order, binding `cell` to each
 // `const struct dj_option*` and `idx` to its index.
@@ -298,9 +296,7 @@ d_option_result_status_of(
              cell != NULL;                                                     \
              cell = NULL)
 
-
 D_EXTERN_C_END
-
 
 #endif  // RE_STD_HAS_INT64
 

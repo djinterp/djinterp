@@ -104,6 +104,7 @@ d_internal_buffer_common_chunk_list_push(
     return;
 }
 
+
 //==============================================================================
 // 2.  INITIALIZATION
 //==============================================================================
@@ -378,6 +379,7 @@ d_buffer_common_init_fill(
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
+
 //==============================================================================
 // 3.  CAPACITY MANAGEMENT
 //==============================================================================
@@ -602,6 +604,7 @@ d_buffer_common_resize_to_fit(
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
+
 //==============================================================================
 // 4.  ELEMENT ACCESS
 //==============================================================================
@@ -769,6 +772,7 @@ d_buffer_common_peek_back(
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
+
 
 //==============================================================================
 // 5.  INSERTION (RESIZE MODE)
@@ -1125,6 +1129,7 @@ d_buffer_common_insert_data(
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
+
 
 //==============================================================================
 // 6.  INSERTION (APPEND MODE)
@@ -1621,6 +1626,7 @@ d_buffer_common_get_element_chunked(
     return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
 }
 
+
 //==============================================================================
 // 7.  REMOVAL
 //==============================================================================
@@ -1843,6 +1849,7 @@ d_buffer_common_consume_back(
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
+
 //==============================================================================
 // 8.  STATE QUERIES
 //==============================================================================
@@ -1909,6 +1916,7 @@ d_buffer_common_utilization(
         ? ( (double)_count / (double)_capacity )
         : 0.0;
 }
+
 
 //==============================================================================
 // 9.  SEARCH
@@ -2051,6 +2059,7 @@ d_buffer_common_find_last(
 
     return d_container_status_of(D_CONTAINER_STATUS_NO);
 }
+
 
 //==============================================================================
 // 10.  FILTER
@@ -2581,6 +2590,7 @@ d_buffer_common_filter_chunked(
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
+
 //==============================================================================
 // 11.  COPY
 //==============================================================================
@@ -2684,6 +2694,7 @@ d_buffer_common_copy_range_to(
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
+
 
 //==============================================================================
 // 12.  ORDERING
@@ -2796,6 +2807,7 @@ d_buffer_common_sort(
     return;
 }
 
+
 //==============================================================================
 // 13.  VALIDATION
 //==============================================================================
@@ -2842,6 +2854,7 @@ d_buffer_common_validate_index(
                                  ? D_CONTAINER_STATUS_OK
                                  : D_CONTAINER_STATUS_NO);
 }
+
 
 //==============================================================================
 // 14.  DESTRUCTION

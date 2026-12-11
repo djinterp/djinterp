@@ -79,7 +79,6 @@ D_EXTERN_C_BEGIN
 // 1.  CONSTANTS
 //==============================================================================
 
-
 // 1.1    Buffer sizes
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -92,7 +91,6 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 2.  TYPES
 //==============================================================================
-
 
 // 2.1    Transfer parameters
 //------------------------------------------------------------------------------
@@ -166,7 +164,6 @@ struct dj_ftp_ascii_state
 // 3.  TRANSFER PARAMETERS
 //==============================================================================
 
-
 // 3.1    Representation type
 //------------------------------------------------------------------------------
 /**
@@ -226,7 +223,6 @@ d_ftp_mode_from_code(
 // converters are incremental: each converts as much of its input as fits,
 // reports how much it consumed, and carries a split CR LF across calls in
 // its state.
-
 
 // 4.1    Line-ending conversion
 //------------------------------------------------------------------------------
@@ -298,8 +294,6 @@ d_ftp_ascii_finish(
     struct dj_ftp_buffer*      _out
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_NET_FTP_TRANSFER_H

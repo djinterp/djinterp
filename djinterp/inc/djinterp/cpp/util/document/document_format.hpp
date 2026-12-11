@@ -80,7 +80,6 @@ III.  CLASSIFICATION                 (format_is_markup / format_is_binary)
 
 NS_DJINTERP
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                  I.   DOCUMENT FORMAT                                   ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -100,7 +99,6 @@ enum class DDocumentFormat
     wiki,
     xml
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                  II.  SPELLINGS                                         ///
@@ -128,7 +126,6 @@ D_NODISCARD inline const char* format_name(
     return "text";
 }
 
-
 // format_extension
 //   function: the conventional file extension for a format, LEADING DOT
 // INCLUDED (".txt", ".md", ".pdf", ...) - what a bundle's naming policy
@@ -154,7 +151,6 @@ D_NODISCARD inline const char* format_extension(
 
     return ".txt";
 }
-
 
 // format_from_name
 //   function: the format a token names, or _fallback when the token matches
@@ -185,7 +181,6 @@ D_NODISCARD inline DDocumentFormat format_from_name(
     return _fallback;
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                  III. CLASSIFICATION                                    ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -203,7 +198,6 @@ D_NODISCARD inline bool format_is_markup(
              (_format == DDocumentFormat::html) );
 }
 
-
 // format_is_binary
 //   function: whether a format's bytes are opaque rather than text - true for
 // `pdf` alone today.  A binary document is never line-oriented, never escaped,
@@ -215,7 +209,6 @@ D_NODISCARD inline bool format_is_binary(
 {
     return (_format == DDocumentFormat::pdf);
 }
-
 
 NS_END  // djinterp
 

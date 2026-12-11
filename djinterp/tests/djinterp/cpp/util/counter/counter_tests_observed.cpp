@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_counter_observe
   Verifies a single observe() registration.
@@ -36,7 +35,6 @@ bool tests_counter_observe()
 
     return true;
 }
-
 
 /*
 tests_counter_observe_multiple
@@ -60,7 +58,6 @@ bool tests_counter_observe_multiple()
 
     return true;
 }
-
 
 /*
 tests_counter_observed_out_of_range
@@ -86,7 +83,6 @@ bool tests_counter_observed_out_of_range()
 
     return true;
 }
-
 
 /*
 tests_counter_observed_live_view
@@ -114,7 +110,6 @@ bool tests_counter_observed_live_view()
     return true;
 }
 
-
 /*
 tests_counter_observed_count
   Verifies observed_count() tracks registrations.
@@ -140,7 +135,6 @@ bool tests_counter_observed_count()
     return true;
 }
 
-
 /*
 tests_counter_observe_non_owning
   Verifies the observed pointer is non-owning: it drives the real external.
@@ -165,7 +159,6 @@ bool tests_counter_observe_non_owning()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -20,7 +20,6 @@ NS_TESTING
 
 using namespace ::djinterp::test;
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///   compile-time invariants - II. FACTORY FUNCTION                         ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -44,7 +43,6 @@ static_assert(noexcept(make_test_kind(0, "", 0, false)), "");
 static_assert(noexcept(make_test_kind(0, "", 0, false, nullptr)), "");
 static_assert(std::is_same<decltype(make_test_kind(0, "", 0, false)),
                            DTestKind>::value, "");
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///   runtime tests - II. FACTORY FUNCTION                                   ///
@@ -92,7 +90,6 @@ bool tests_make_test_kind_basic()
     return ok;
 }
 
-
 /*
 tests_make_test_kind_default_arg
   Verifies the four-argument form.
@@ -113,7 +110,6 @@ bool tests_make_test_kind_default_arg()
     return ok;
 }
 
-
 /*
 tests_make_test_kind_constexpr
   Verifies the factory is usable in a constant expression.
@@ -133,7 +129,6 @@ bool tests_make_test_kind_constexpr()
     return ok;
 }
 
-
 /*
 tests_make_test_kind_noexcept
   Verifies the factory's exception specification.
@@ -149,7 +144,6 @@ bool tests_make_test_kind_noexcept()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

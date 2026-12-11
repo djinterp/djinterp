@@ -25,7 +25,6 @@ struct d_tests_sync_hold
     struct dj_latch done;  // counted down as the worker ends
 };
 
-
 /*
 d_tests_sync_hold_init
   A closed gate, and a latch of one.
@@ -121,7 +120,6 @@ d_tests_sync_fail_three(
 
     return (_id != 3u);
 }
-
 
 /*
 d_tests_test_sync_thread_life

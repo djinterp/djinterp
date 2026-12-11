@@ -43,11 +43,9 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 // gate: requires variadic templates + rvalue refs (same as tuple)
 #if ( RE_STD_LANG_HAS_VARIADIC_TEMPLATES &&                            \
       RE_STD_LANG_HAS_RVALUE_REFERENCES )
-
 
 // std
 #include <cstddef>
@@ -57,7 +55,6 @@ TABLE OF CONTENTS
 #include "../type_traits/integral_constant.hpp"
 #include "../type_traits/is_same.hpp"
 #include "../type_traits/enable_if.hpp"
-
 
 namespace re_std
 {
@@ -129,7 +126,6 @@ namespace internal
 
 }  // internal
 
-
 // get<I>(tuple&)
 //   function: yields lvalue reference to the I-th element.
 template<std::size_t I,
@@ -193,7 +189,6 @@ get(
 
 #if RE_STD_LANG_IS_CPP14_OR_HIGHER
 
-
 namespace internal
 {
 
@@ -235,7 +230,6 @@ namespace internal
     {};
 
 }  // internal
-
 
 // get<T>(tuple&)
 template<typename    T,
@@ -299,14 +293,10 @@ get(
         static_cast<const tuple<Types...>&&>(_t));
 }
 
-
 #endif  // RE_STD_LANG_IS_CPP14_OR_HIGHER
-
 
 }  // re_std
 
-
 #endif  // variadic templates && rvalue references
-
 
 #endif  // RE_STD_TUPLE_TUPLE_GET_HPP

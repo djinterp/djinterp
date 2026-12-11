@@ -120,7 +120,6 @@ NS_MATH
 // 1.  THE HANDLE
 //==============================================================================
 
-
 // 1.1    The class
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -458,12 +457,9 @@ try_parse(
     return ok<expr, expr_error>(handle);
 }
 
-
 NS_END  // math
 NS_END  // djinterp
 
-
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_MATH_EXPR_EXPR_HPP

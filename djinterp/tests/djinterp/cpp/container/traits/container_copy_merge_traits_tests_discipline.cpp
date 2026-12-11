@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // III. Discipline signals  (the local overlay reading)
 // ===========================================================================
@@ -24,7 +23,6 @@ NS_TESTING
 // sequence fallback - and the order is load-bearing: it decides what happens
 // to a type that satisfies the keyed probe without being associative at all.
 // tests_discipline_pair_sequence_misread is about exactly that.
-
 
 /*
 tests_discipline_signal_probes
@@ -688,7 +686,6 @@ bool tests_merge_discipline_companions()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

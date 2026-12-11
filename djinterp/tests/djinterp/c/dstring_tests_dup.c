@@ -215,7 +215,6 @@ bool d_tests_dstring_dup(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /******************************************************************************
 * d_tests_dstring_ndup
 ******************************************************************************/
@@ -410,7 +409,6 @@ bool d_tests_dstring_ndup(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
 * d_tests_dstring_substr
@@ -718,7 +716,6 @@ bool d_tests_dstring_substr(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
 * d_tests_dstring_dup_all

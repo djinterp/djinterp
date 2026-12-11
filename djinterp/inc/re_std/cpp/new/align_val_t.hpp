@@ -86,8 +86,6 @@ struct align_val_t
 
 #endif
 
-
 }  // re_std
-
 
 #endif  // RE_STD_NEW_ALIGN_VAL_T_HPP

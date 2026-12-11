@@ -44,5 +44,4 @@
 #include "./lmtp_client.h"            // client sessions
 #include "./lmtp_server.h"            // server sessions
 
-
 #endif  // DJINTERP_C_NET_LMTP_H

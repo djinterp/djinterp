@@ -100,7 +100,6 @@ NS_MATH
 // 1.  PLANAR SURFACES
 //==============================================================================
 
-
 NS_INTERNAL
 
     // triangle_surface_measures
@@ -385,7 +384,6 @@ D_CONSTEXPR_VAR bool planar_polygon_surface<System, N>::is_closed;
 //==============================================================================
 // 2.  CURVED SURFACES
 //==============================================================================
-
 
 // 2.1    bilinear_patch
 //------------------------------------------------------------------------------
@@ -705,9 +703,7 @@ template<typename Expr, typename System>
 constexpr bool implicit_surface<Expr, System>::is_implicit;
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-
 NS_END  // math
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_MATH_GEOMETRY_SURFACE_HPP

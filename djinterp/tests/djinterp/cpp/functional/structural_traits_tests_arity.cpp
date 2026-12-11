@@ -21,7 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_is_nullary_callable_positive
   A nullary callable - the "next" step that drives a pull-based source - is
@@ -44,7 +43,6 @@ bool tests_is_nullary_callable_positive()
     return ok;
 }
 
-
 /*
 tests_is_nullary_callable_negative
   Rejected cleanly (SFINAE, not a hard error).
@@ -65,7 +63,6 @@ bool tests_is_nullary_callable_negative()
 
     return ok;
 }
-
 
 /*
 tests_is_unary_callable_positive
@@ -88,7 +85,6 @@ bool tests_is_unary_callable_positive()
     return ok;
 }
 
-
 /*
 tests_is_unary_callable_negative
   Tests the following:
@@ -109,7 +105,6 @@ bool tests_is_unary_callable_negative()
 
     return ok;
 }
-
 
 /*
 tests_is_binary_callable_positive
@@ -134,7 +129,6 @@ bool tests_is_binary_callable_positive()
     return ok;
 }
 
-
 /*
 tests_is_binary_callable_negative
   Tests the following:
@@ -156,7 +150,6 @@ bool tests_is_binary_callable_negative()
 
     return ok;
 }
-
 
 /*
 tests_arity_mutable_lvalue_contract
@@ -206,7 +199,6 @@ bool tests_arity_mutable_lvalue_contract()
     return ok;
 }
 
-
 /*
 tests_arity_argument_decay
   clean_t is applied to _Arg, so every cv-ref spelling of an argument collapses to
@@ -245,7 +237,6 @@ bool tests_arity_argument_decay()
     return ok;
 }
 
-
 /*
 tests_arity_type_decay
   clean_t is also applied to _Type, so cv-ref spellings of the CALLABLE collapse
@@ -275,7 +266,6 @@ bool tests_arity_type_decay()
 
     return ok;
 }
-
 
 /*
 tests_arity_trilogy_exclusive
@@ -310,7 +300,6 @@ bool tests_arity_trilogy_exclusive()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

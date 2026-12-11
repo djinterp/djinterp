@@ -100,7 +100,6 @@ NS_DJINTERP
 // 1.  PARAMETERISED BYTE READERS
 //==============================================================================
 
-
 NS_INTERNAL
 
     // 1.1    internal::get_uint
@@ -162,7 +161,6 @@ NS_INTERNAL
         return true;
     }
 
-
     // 1.2    internal::get_varint
     //--------------------------------------------------------------------------
     /**
@@ -220,7 +218,6 @@ NS_INTERNAL
         return true;
     }
 
-
     // 1.3    internal::get_length
     //--------------------------------------------------------------------------
     /**
@@ -266,7 +263,6 @@ NS_INTERNAL
         }
     }
 
-
     // 1.4    internal::decode_integral_leaf_e
     //--------------------------------------------------------------------------
     /**
@@ -298,7 +294,6 @@ NS_INTERNAL
         return decode_success(
             static_cast<Integral>(static_cast<unsigned_type>(raw)));
     }
-
 
     // 1.5    internal::decode_floating_leaf_e
     //--------------------------------------------------------------------------
@@ -362,7 +357,6 @@ NS_END  // internal
 // `Type` and `E` are both explicit: the return type depends on `Type`, and `E`
 // cannot be deduced from a value argument (there is none). A member decoder
 // owns its own byte layout, so `E` does not reach it.
-
 
 // 2.1    decode_leaf from a reader
 //------------------------------------------------------------------------------
@@ -507,7 +501,6 @@ decode_leaf(
 // 3.  CONVENIENCE
 //==============================================================================
 
-
 // 3.1    decode_leaf from a byte string
 //------------------------------------------------------------------------------
 /**
@@ -530,10 +523,8 @@ decode_leaf(
     return decode_leaf<E, Type>(reader);
 }
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_BINARY_DECODE_OPTIONS_HPP

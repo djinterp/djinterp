@@ -76,7 +76,6 @@ D_EXTERN_C_BEGIN
 // 1.  TYPES
 //==============================================================================
 
-
 // 1.1    The guarded timers
 //------------------------------------------------------------------------------
 //   timer.h's timer, the mutex that guards it, and whether that mutex was
@@ -139,7 +138,6 @@ extern const struct dj_timer_ops d_timer_mutex_ops;
 // on NULL does nothing and fails, and a query answers 0. A timer whose init
 // failed, or that was destroyed, is not ready, and is treated as NULL. init
 // and destroy are not thread-safe; every other function is.
-
 
 // 2.1    Plain
 //------------------------------------------------------------------------------
@@ -344,8 +342,6 @@ extern const struct dj_timer_ops d_timer_mutex_ops;
 D_TIMER_TYPES(D_INTERNAL_TIMER_MUTEX_DECLARE)
 D_TIMER_TYPES(D_INTERNAL_TIMER_MUTEX_DECLARE_LIMITED)
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_UTIL_TIMER_MUTEX_H

@@ -54,7 +54,6 @@
 #include "djinterp/modules/test/cpp/test_defaults.hpp"          // DModuleSpec + run_module
 #endif
 
-
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
 namespace djinterp { namespace test {} }
@@ -65,7 +64,6 @@ NS_TESTING
 // dt names the entities under test (djinterp::test); the spec provider needs
 // dt::DModuleSpec even in spec mode, so the alias is unconditional.
 namespace dt = ::djinterp::test;
-
 
 // D_OR_CHECK
 //   macro: evaluate a predicate once; on failure print the failing expression
@@ -86,7 +84,6 @@ namespace dt = ::djinterp::test;
         }                                                                \
     }                                                                    \
     while (0)
-
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
@@ -274,7 +271,6 @@ struct can_contains_subsequence<_C, _S,
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
 // - declarations - visible in BOTH modes ----------------------------------
 
 // I.   classifiers   (ordered_container_tests_classifiers.cpp)
@@ -302,7 +298,6 @@ bool tests_ordered_ends_with();
 bool tests_ordered_contains_subsequence();
 bool tests_ordered_algorithms_on_string();
 bool tests_ordered_algorithms_gating();
-
 
 // - spec provider - spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -423,7 +418,6 @@ dt::DModuleSpec ordered_container_spec()
     };
 }
 #endif  // DTEST_SPEC_MODE
-
 
 NS_END  // testing
 NS_END  // djinterp

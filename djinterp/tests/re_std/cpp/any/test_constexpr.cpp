@@ -43,7 +43,6 @@
 using re_std::any;
 using re_std::DAnyCategory;
 
-
 // ===========================================================================
 // TIER 0: TRAITS (WORKS ON EVERY STANDARD)
 // ===========================================================================
@@ -65,7 +64,6 @@ restd_any_constexpr_tier_type_id_distinct_per_type()
 
     return true;
 }
-
 
 static bool
 restd_any_constexpr_tier_category_traits_are_compile_time()
@@ -96,7 +94,6 @@ restd_any_constexpr_tier_category_traits_are_compile_time()
     return true;
 }
 
-
 static bool
 restd_any_constexpr_tier_is_sbo_predicate_compile_time()
 {
@@ -117,7 +114,6 @@ restd_any_constexpr_tier_is_sbo_predicate_compile_time()
 
     return true;
 }
-
 
 // ===========================================================================
 // C++20 TIER: ANY-AS-CONSTEXPR-VARIABLE
@@ -170,7 +166,6 @@ restd_any_constexpr_tier_cpp20_construction()
     return true;
 }
 
-
 static bool
 restd_any_constexpr_tier_cpp20_pointer_storage_runtime()
 {
@@ -186,7 +181,6 @@ restd_any_constexpr_tier_cpp20_pointer_storage_runtime()
     return true;
 }
 
-
 namespace
 {
 
@@ -200,7 +194,6 @@ cpp20_make_via_move_assign()
     return a.get<int>() + b.get<int>();
 }
 
-
 constexpr int
 cpp20_make_via_reset()
 {
@@ -208,7 +201,6 @@ cpp20_make_via_reset()
     a.reset();
     return a.has_value() ? -1 : 99;
 }
-
 
 constexpr int
 cpp20_make_via_swap()
@@ -219,7 +211,6 @@ cpp20_make_via_swap()
     return a.get<int>() * 10 + b.get<int>();
 }
 
-
 constexpr int
 cpp20_make_via_move_ctor()
 {
@@ -227,7 +218,6 @@ cpp20_make_via_move_ctor()
     any b(static_cast<any&&>(a));
     return b.get<int>();
 }
-
 
 constexpr int
 cpp20_copy_construct_sbo()
@@ -238,7 +228,6 @@ cpp20_copy_construct_sbo()
 }
 
 }  // namespace
-
 
 static bool
 restd_any_constexpr_tier_cpp20_relaxed_body_operations()
@@ -253,7 +242,6 @@ restd_any_constexpr_tier_cpp20_relaxed_body_operations()
 
     return true;
 }
-
 
 static bool
 restd_any_constexpr_tier_cpp20_chained_operations()
@@ -280,7 +268,6 @@ restd_any_constexpr_tier_cpp20_chained_operations()
 
 #endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
 
-
 // ===========================================================================
 // RUNTIME COUNTERPART: VALUES MATCH WHAT THE CONSTEXPR FORM WOULD YIELD
 // ===========================================================================
@@ -300,7 +287,6 @@ restd_any_constexpr_tier_runtime_construction_matches()
     return true;
 }
 
-
 static bool
 restd_any_constexpr_tier_runtime_move_and_swap()
 {
@@ -319,7 +305,6 @@ restd_any_constexpr_tier_runtime_move_and_swap()
 
     return true;
 }
-
 
 // ===========================================================================
 // HEAP PATH NEVER ENTERS A CONSTANT EXPRESSION
@@ -342,7 +327,6 @@ restd_any_constexpr_tier_heap_runtime_only()
 
     return true;
 }
-
 
 // restd_any_constexpr_tier_rows
 //   constant: the block's rows, under the conditions their tests are;

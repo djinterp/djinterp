@@ -147,6 +147,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
 
+
 // dj_arena
 //   struct: memory/arena.h's arena, which this header names only by pointer;
 // a source that allocates includes arena.h itself.
@@ -159,7 +160,6 @@ struct dj_arena;
 //==============================================================================
 // 1.  INPUT
 //==============================================================================
-
 
 // 1.1    dj_parsegen_edge, dj_parsegen_lattice
 //------------------------------------------------------------------------------
@@ -201,7 +201,6 @@ struct dj_parsegen_lattice
     uint32_t                       positions;
 };
 
-
 // 1.2    The reduce hook
 //------------------------------------------------------------------------------
 // 1.2.1
@@ -219,7 +218,6 @@ typedef int (*dj_parsegen_reduce_fn)(void*              _ctx,
                                      uint32_t           _end,
                                      void*              _value,
                                      uint64_t*          _cost);
-
 
 // 1.3    dj_parsegen_parse_options
 //------------------------------------------------------------------------------
@@ -268,7 +266,6 @@ struct dj_parsegen_parse_options
 //==============================================================================
 // 2.  THE FOREST
 //==============================================================================
-
 
 // 2.1    Nodes and families
 //------------------------------------------------------------------------------
@@ -335,7 +332,6 @@ struct dj_parsegen_forest_family
     uint64_t cost;
 };
 
-
 // 2.2    dj_parsegen_stacks
 //------------------------------------------------------------------------------
 // 2.2.1
@@ -381,7 +377,6 @@ struct dj_parsegen_stacks
     uint32_t                             reserved;
 };
 
-
 // 2.3    dj_parsegen_forest
 //------------------------------------------------------------------------------
 // dj_parsegen_forest
@@ -421,7 +416,6 @@ struct dj_parsegen_forest
 // 3.  EVALUATION
 //==============================================================================
 
-
 // 3.1    dj_parsegen_semiring
 //------------------------------------------------------------------------------
 // dj_parsegen_semiring
@@ -442,7 +436,6 @@ struct dj_parsegen_semiring
                         uint32_t _family, void* _out);
     void* ctx;
 };
-
 
 // 3.2    dj_parsegen_kbest
 //------------------------------------------------------------------------------
@@ -465,7 +458,6 @@ struct dj_parsegen_kbest
 //==============================================================================
 // 4.  OPERATIONS
 //==============================================================================
-
 
 D_EXTERN_C_BEGIN
 
@@ -740,7 +732,6 @@ d_parsegen_kbest_child(
 );
 
 D_EXTERN_C_END
-
 
 #endif  // defined(INT64_MAX)
 

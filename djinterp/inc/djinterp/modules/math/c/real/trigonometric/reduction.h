@@ -64,6 +64,7 @@ TABLE OF CONTENTS
 // d_internal_math_remainder_pure_dbl, d_internal_math_fmod_pure_dbl
 #include "../../core/remainder.h"
 
+
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,
 // section 5.3)
@@ -95,7 +96,6 @@ TABLE OF CONTENTS
 // contract, and the build's knobs choose which reduces x, by default Cody and
 // Waite's below 2^31 and Payne and Hanek's in doubles past it (cfg_circular.h,
 // sections 1.6 and 1.7, S563, S564).
-
 
 // 1.1    Constants
 //------------------------------------------------------------------------------
@@ -204,7 +204,6 @@ struct dj_internal_math_fixed_angle_dbl
     bool                                negative;  // whether f < 0
     int                                 quadrant;  // in [0, 4)
 };
-
 
 // 1.2    Payne and Hanek's, in fixed point
 //------------------------------------------------------------------------------
@@ -399,7 +398,6 @@ struct dj_internal_math_angle_dbl
     struct dj_math_dd r;
     int               quadrant;  // in [0, 4)
 };
-
 
 // 1.3    Payne and Hanek's, in doubles
 //------------------------------------------------------------------------------
@@ -775,7 +773,6 @@ d_internal_math_reduce_pair_dbl(
 }
 #endif  // !D_MATH_DBL_EVAL_WIDE
 
-
 // 1.5    The fixed path's value as doubles
 //------------------------------------------------------------------------------
 // r = f pi/2 from the fixed path is within 3.08 units of 2^-224 of r: f
@@ -948,7 +945,6 @@ d_internal_math_angle_of_fixed_dbl(
     return result;
 }
 
-
 // 1.6    The reduction
 //------------------------------------------------------------------------------
 // reduce_half_pi gives r as a pair and the quadrant q in [0, 4), x = (4 j +
@@ -1035,7 +1031,6 @@ d_math_reduce_half_pi_dbl(
     return d_internal_math_circ_dd_dbl(d_internal_math_nan_dbl(), 0.0);
 #endif  // !D_MATH_DBL_EVAL_WIDE
 }
-
 
 // 1.7    Each path alone, and the caller's choice
 //------------------------------------------------------------------------------

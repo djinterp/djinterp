@@ -23,7 +23,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_vector_traverse_all_succeed
   Every element yields a successful effect, so the whole traversal succeeds and
@@ -51,7 +50,6 @@ bool tests_vector_traverse_all_succeed()
 
     return ok;
 }
-
 
 /*
 tests_vector_traverse_one_failure_sinks_it
@@ -93,7 +91,6 @@ bool tests_vector_traverse_one_failure_sinks_it()
     return ok;
 }
 
-
 /*
 tests_vector_traverse_empty_uses_pure
   The empty structure never calls f, so the effect cannot come from a value; the
@@ -123,7 +120,6 @@ bool tests_vector_traverse_empty_uses_pure()
 
     return ok;
 }
-
 
 /*
 tests_vector_traverse_is_left_to_right
@@ -159,7 +155,6 @@ bool tests_vector_traverse_is_left_to_right()
     return ok;
 }
 
-
 /*
 tests_vector_traverse_single_element
   The one-element case: exactly one effect, combined once with the pure seed.
@@ -185,7 +180,6 @@ bool tests_vector_traverse_single_element()
 
     return ok;
 }
-
 
 /*
 tests_vector_traverse_changes_inner_type
@@ -218,7 +212,6 @@ bool tests_vector_traverse_changes_inner_type()
 
     return ok;
 }
-
 
 /*
 tests_vector_traverse_result_type
@@ -257,7 +250,6 @@ bool tests_vector_traverse_result_type()
     return ok;
 }
 
-
 /*
 tests_vector_traverse_second_effect
   The instance is generic in the effect F: it names nothing about which
@@ -292,7 +284,6 @@ bool tests_vector_traverse_second_effect()
 
     return ok;
 }
-
 
 /*
 tests_vector_traverse_source_untouched
@@ -329,7 +320,6 @@ bool tests_vector_traverse_source_untouched()
     return ok;
 }
 
-
 /*
 tests_vector_is_the_foldable_companion
   The header calls this instance "the companion to the std::vector foldable
@@ -358,7 +348,6 @@ bool tests_vector_is_the_foldable_companion()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

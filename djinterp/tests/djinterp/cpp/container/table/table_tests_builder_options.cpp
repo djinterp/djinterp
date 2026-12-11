@@ -57,7 +57,6 @@ using flat_partial = DTableBuilder< DColumns<int,int>, DLenientCounts, DRows<A,B
 
 }  // namespace
 
-
 /*
 tests_table_builder_options
   options ride on a builder and reach its shape

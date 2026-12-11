@@ -93,6 +93,7 @@ const char* const d_cli_internal_exit_meanings[D_CLI_INTERNAL_EXIT_MEANINGS] =
 
 #if (D_INTERNAL_CLI_FORMATTER == 1)
 
+
 //==============================================================================
 // 2.  TEXT
 //==============================================================================
@@ -286,6 +287,7 @@ d_cli_internal_wrap(
 
     return status;
 }
+
 
 //==============================================================================
 // 3.  ENTRIES
@@ -766,6 +768,7 @@ d_cli_internal_add_text(
 
     return status;
 }
+
 
 //==============================================================================
 // 4.  THE PAGE
@@ -2169,6 +2172,7 @@ const struct dj_arg_formatter_vtable d_cli_formatter_steps =
 };
 
 #endif  // D_INTERNAL_CLI_FORMATTER
+
 
 //==============================================================================
 // THE PARSER'S LAYOUT

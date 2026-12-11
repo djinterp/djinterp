@@ -49,8 +49,8 @@
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, INT32_MAX,
                                                          // int64_t
 
-
 #if (D_INTERNAL_MONGODB == 1)
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -1621,6 +1621,7 @@ int d_mongodb_last_insert_id(
 }
 
 #else
+
 
 //==============================================================================
 // WITHOUT THE DRIVER

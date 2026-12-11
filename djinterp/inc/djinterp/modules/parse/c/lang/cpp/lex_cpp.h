@@ -57,7 +57,6 @@ TABLE OF CONTENTS
 // 1.  OPERATIONS
 //==============================================================================
 
-
 // 1.1    Descriptors
 //------------------------------------------------------------------------------
 /**
@@ -97,6 +96,5 @@ d_lex_cpp_create(
     unsigned                _level,
     unsigned                _options
 );
-
 
 #endif  // DJINTERP_C_PARSE_LANG_CPP_LEX_CPP_H

@@ -175,7 +175,6 @@ D_TYPE_TRAIT_TRUE(is_keyed_container,
     typename clean_t<Type>::value_type::first_type,
     typename clean_t<Type>::value_type::second_type)
 
-
 NS_INTERNAL
 
     // overlay_sorted_invariant_helper
@@ -455,7 +454,6 @@ public:
     static constexpr const char* canonical_name =
         canonical_overlay_name(canonical);
 };
-
 
 NS_END  // djinterp
 

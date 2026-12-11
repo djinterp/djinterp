@@ -448,7 +448,6 @@ public:
     static constexpr bool preserves_capacity_floor   = false;
 };
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now

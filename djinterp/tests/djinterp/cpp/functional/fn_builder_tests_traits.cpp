@@ -28,13 +28,11 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // representative builder types (unevaluated decltype of factory expressions)
 using seed_t      = decltype(DFnBuilder<int>::create());
 using mapped_t    = decltype(DFnBuilder<int>::create().map(DFnDouble{}));
 using restyled_t  = decltype(DFnBuilder<int>::create().map(fn_to_string{}));
 using boxed_t     = DBoxedFnBuilder<int, int>;
-
 
 // ---- is_fn_builder ----
 static_assert(is_fn_builder<seed_t>::value,
@@ -85,7 +83,6 @@ static_assert(!is_fn_builder_predicate<fn_to_string, int>::value,
 static_assert(!is_fn_builder_predicate<DFnStringOnly, int>::value,
     "is_fn_builder_predicate: not callable with int is not a predicate");
 
-
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 static_assert(is_fn_builder_v<seed_t> && !is_fn_builder_v<int>,
     "is_fn_builder_v: matches the struct form");
@@ -99,7 +96,6 @@ static_assert(is_fn_builder_predicate_v<fn_is_even, int>
     "is_fn_builder_predicate_v: matches the struct form");
 #endif
 
-
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 static_assert(fn_builder_type<seed_t> && !fn_builder_type<int>,
     "fn_builder_type: concept matches is_fn_builder");
@@ -112,7 +108,6 @@ static_assert(fn_builder_predicate_for<fn_is_even, int>
               && !fn_builder_predicate_for<fn_to_string, int>,
     "fn_builder_predicate_for: concept matches is_fn_builder_predicate");
 #endif
-
 
 bool test_traits()
 {
@@ -166,7 +161,6 @@ bool test_traits()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

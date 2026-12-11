@@ -27,7 +27,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool test_equality()
 {
     bool verdict = true;
@@ -72,7 +71,6 @@ bool test_equality()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

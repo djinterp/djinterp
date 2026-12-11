@@ -26,7 +26,6 @@ struct d_tests_sync_stop
     size_t        iteration;  // where
 };
 
-
 /*
 d_tests_sync_stress_bump
   Adds one to the shared count.
@@ -89,7 +88,6 @@ d_tests_sync_stress_nothing(
 
     return true;
 }
-
 
 /*
 d_tests_test_sync_stress_fixed

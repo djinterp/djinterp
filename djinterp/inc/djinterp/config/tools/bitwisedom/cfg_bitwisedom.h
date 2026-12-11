@@ -77,7 +77,6 @@ TABLE OF CONTENTS
 // Each is #ifndef-guarded, so a value defined earlier - by -D, a prefix
 // header, or cfg_custom.h - wins.
 
-
 // 1.1    Settings' keys
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -180,6 +179,5 @@ D_CFG_BITWISEDOM_GUI_SHEETS_REFUSE or _REPORT"
 // D_CFG_BITWISEDOM_GUI_SHEETS_*.
 #define D_INTERNAL_BITWISEDOM_GUI_SHEETS                                       \
     D_CFG_NORM(D_CFG_BITWISEDOM_GUI_SHEETS)
-
 
 #endif  // DJINTERP_CONFIG_TOOLS_BITWISEDOM_CFG_BITWISEDOM_H

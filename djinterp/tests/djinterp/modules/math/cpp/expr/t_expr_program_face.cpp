@@ -45,12 +45,10 @@
     #define D_TESTS_HEADER_READ 0
 #endif
 
-
 namespace
 {
     long g_checks   = 0;
     long g_failures = 0;
-
 
     //==========================================================================
     // 1.  REPORTING
@@ -84,7 +82,6 @@ namespace
     #define D_TESTS_EXPECT(ok, what)                                          \
         d_tests_expect((ok), (what), __LINE__)
 }  // namespace
-
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -340,7 +337,6 @@ namespace
                                       m::expr_context()).value();
     }
 
-
     //==========================================================================
     // 3.  THE FOLD'S ANSWERS
     //==========================================================================
@@ -482,7 +478,6 @@ namespace
         return;
     }
 
-
     //==========================================================================
     // 4.  THE RUNS
     //==========================================================================
@@ -538,7 +533,6 @@ namespace
 
         return;
     }
-
 
     //==========================================================================
     // 5.  THE VARIABLES
@@ -599,7 +593,6 @@ namespace
 
         return;
     }
-
 
     //==========================================================================
     // 6.  THE EDGES
@@ -761,7 +754,6 @@ namespace
         return;
     }
 
-
     // d_tests_same_error
     //   in Type, whether _term compiled is refused with the error the fold
     // gives, x bound: its status and its text.
@@ -825,7 +817,6 @@ namespace
         return;
     }
 
-
     //==========================================================================
     // 7.  THE HANDLE
     //==========================================================================
@@ -858,7 +849,6 @@ namespace
 
         return;
     }
-
 
     //==========================================================================
     // 8.  THE MODULE
@@ -900,7 +890,6 @@ namespace
 }  // namespace
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 int
 main(void)

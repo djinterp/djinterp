@@ -34,7 +34,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_conversion_tier_of_view
 //   zero-cost reinterpretations: identities across the backing shapes, a
 //   discipline-stronger source through a weaker interface, and the type-level
@@ -90,7 +89,6 @@ bool tests_conversion_tier_of_view()
     return _ccv_ok;
 }
 
-
 // tests_conversion_tier_of_constructive
 //   O(n) / O(n log n) moves that preserve content: a differing backing, a
 //   converting element copy, or a lossless invariant added.
@@ -136,7 +134,6 @@ bool tests_conversion_tier_of_constructive()
 
     return _ccv_ok;
 }
-
 
 // tests_conversion_tier_of_lossy
 //   the conversion forgets (a strict coarsening) or clamps a capacity.
@@ -184,7 +181,6 @@ bool tests_conversion_tier_of_lossy()
     return _ccv_ok;
 }
 
-
 // tests_conversion_tier_of_structural
 //   flat <-> hierarchical: a full reconstruction, judged before element
 //   compatibility (so it stands even when the leaves do not match).
@@ -209,7 +205,6 @@ bool tests_conversion_tier_of_structural()
 
     return _ccv_ok;
 }
-
 
 // tests_conversion_tier_of_none
 //   no conversion path - reached two distinct ways: incompatible elements
@@ -239,7 +234,6 @@ bool tests_conversion_tier_of_none()
     return _ccv_ok;
 }
 
-
 // tests_conversion_tier_of_cvref
 //   the verdict is taken on clean_t of each operand, so cv-qualification and
 //   references never change the tier.
@@ -265,7 +259,6 @@ bool tests_conversion_tier_of_cvref()
 
     return _ccv_ok;
 }
-
 
 // tests_conversion_predicates
 //   the boolean projections of the tier, checked as a consistent set on one
@@ -317,7 +310,6 @@ bool tests_conversion_predicates()
 
     return _ccv_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

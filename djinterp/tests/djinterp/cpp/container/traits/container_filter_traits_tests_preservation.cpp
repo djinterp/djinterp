@@ -30,7 +30,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_filter_preserves_order
 //   tracks is_ordered_container: positional sequences preserve order; keyed /
 //   associative containers do not.
@@ -62,7 +61,6 @@ bool tests_filter_preserves_order()
     return _cf_ok;
 }
 
-
 // tests_filter_preserves_sortedness
 //   tracks is_sorted_container: only a guaranteed-comparator-order type; a
 //   std::set is `monotone`, not `sorted`.
@@ -86,7 +84,6 @@ bool tests_filter_preserves_sortedness()
     return _cf_ok;
 }
 
-
 // tests_filter_preserves_uniqueness
 //   tracks is_unique_container: multiplicity can only fall, so uniqueness is kept.
 bool tests_filter_preserves_uniqueness()
@@ -109,7 +106,6 @@ bool tests_filter_preserves_uniqueness()
 
     return _cf_ok;
 }
-
 
 // tests_filter_preserves_capacity_bounds
 //   the ceiling always survives; the floor never does - both unconditional, so
@@ -136,7 +132,6 @@ bool tests_filter_preserves_capacity_bounds()
 
     return _cf_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

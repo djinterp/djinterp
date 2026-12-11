@@ -87,7 +87,6 @@ IV.   SPEC PROVIDER                       (DTEST_SPEC_MODE: filter_spec)
 #   include <djinterp/modules/test/cpp/test_defaults.hpp>
 #endif
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                I.   HELPERS                                              ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -105,14 +104,12 @@ IV.   SPEC PROVIDER                       (DTEST_SPEC_MODE: filter_spec)
         }                                                                     \
     } while (0)
 
-
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
 namespace djinterp { namespace test {} }
 
 NS_DJINTERP
 NS_TESTING
-
 
 // is_even
 //   struct: predicate, true for even ints.
@@ -126,7 +123,6 @@ struct is_even
     }
 };
 
-
 // is_positive
 //   struct: predicate, true for ints greater than zero.
 struct is_positive
@@ -139,7 +135,6 @@ struct is_positive
     }
 };
 
-
 // gt3
 //   struct: predicate, true for ints greater than three.
 struct gt3
@@ -151,7 +146,6 @@ struct gt3
         return (_v > 3);
     }
 };
-
 
 // DIntEq
 //   struct: binary equality on ints (for distinct custom-equality).
@@ -166,7 +160,6 @@ struct DIntEq
     }
 };
 
-
 // DMod3Eq
 //   struct: binary equivalence modulo three (for distinct custom-equality:
 // collapses values sharing a residue class).
@@ -180,7 +173,6 @@ struct DMod3Eq
         return ((_a % 3) == (_b % 3));
     }
 };
-
 
 // native_filter_type
 //   struct: a container-like type exposing a .filter(predicate) member and a
@@ -197,7 +189,6 @@ struct native_filter_type
         return *this;
     }
 };
-
 
 // DRawOp
 //   struct: a functor matching the DFilterOpFn protocol (maps a
@@ -219,14 +210,12 @@ struct DRawOp
     }
 };
 
-
 // DNotAFilter
 //   struct: negative fixture. No call operator, no apply, no result surface.
 struct DNotAFilter
 {
     int x;
 };
-
 
 // ints
 //   function: small helper building a std::vector<int> from a count and a
@@ -242,7 +231,6 @@ std::vector<int> ints(
 {
     return std::vector<int>(_data, _data + _n);
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  PER-SECTION TEST DECLARATIONS                        ///
@@ -320,7 +308,6 @@ bool test_traits_is_filter_result();
 bool test_traits_value_aliases();
 bool test_traits_concepts();
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                III. SECTION RUNNERS + TOP-LEVEL AGGREGATE                ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -335,7 +322,6 @@ bool run_filterable_tests();
 bool run_traits_tests();
 
 bool test_parity_c_kernel();
-
 
 // run_all_filter_tests
 //   function: drives every section runner. Returns true only when all
@@ -353,7 +339,6 @@ bool run_all_filter_tests()
              run_filterable_tests()    &&
              run_traits_tests() );
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                IV.  SPEC PROVIDER  (DTEST_SPEC_MODE)                     ///
@@ -480,9 +465,7 @@ dt::DModuleSpec filter_spec()
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TEST_FUNCTIONAL_FILTER_

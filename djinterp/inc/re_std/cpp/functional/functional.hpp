@@ -30,6 +30,7 @@
 #include "../../config.hpp"  // RE_STD_* configuration
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
+
 // re_std
 // arithmetic operations -------------------------------------------------
 #include "re_std/cpp/functional/plus.hpp"
@@ -80,6 +81,5 @@
 #include "re_std/cpp/functional/hash.hpp"
 
 #endif  // floor, for now
-
 
 #endif  // RE_STD_FUNCTIONAL_FUNCTIONAL_HPP

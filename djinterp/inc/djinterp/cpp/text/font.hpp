@@ -117,7 +117,6 @@ TABLE OF CONTENTS
 #include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t, uint16_t,
                                                 // uint32_t
 
-
 NS_DJINTERP
 
 // =============================================================================
@@ -207,7 +206,6 @@ bool has_ff(
     return (_f & static_cast<unsigned>(_bit)) != 0;
 }
 
-
 // =============================================================================
 //  2.  CORE ENUMS
 // =============================================================================
@@ -283,7 +281,6 @@ enum class DFontSizeUnit : re_std::uint8_t
     device_units      // already resolved
 };
 
-
 // =============================================================================
 //  3.  COLOR TYPE
 // =============================================================================
@@ -309,7 +306,6 @@ struct DFontColor
                  (b == _o.b) && (a == _o.a) );
     }
 };
-
 
 // =============================================================================
 //  4.  OPENTYPE FEATURE TAGS
@@ -352,7 +348,6 @@ struct DOpentypeFeature
     re_std::uint32_t value  = 1;
 };
 
-
 // =============================================================================
 //  5.  VARIABLE-FONT AXIS
 // =============================================================================
@@ -367,7 +362,6 @@ struct DVariableAxis
     DOpentypeTag  tag   = 0;
     float         value = 0.0f;
 };
-
 
 // =============================================================================
 //  6.  FONT FAMILY INFO
@@ -390,7 +384,6 @@ struct DFontFamilyInfo
     std::string               foundry;
     re_std::uint32_t          coverage_bits = 0;
 };
-
 
 // =============================================================================
 //  7.  EBO MIXINS
@@ -596,7 +589,6 @@ namespace font_mixin {
 
 }   // namespace font_mixin
 
-
 // =============================================================================
 //  8.  FONT
 // =============================================================================
@@ -712,7 +704,6 @@ struct DFont
               slant(_slant)
         {}
 };
-
 
 // =============================================================================
 //  9.  FREE FUNCTIONS
@@ -874,7 +865,6 @@ bool fn_is_italic(
              (_fn.slant == DFontSlant::oblique) );
 }
 
-
 // ---------------------------------------------------------------------
 // decorations
 // ---------------------------------------------------------------------
@@ -922,7 +912,6 @@ void fn_set_overline(
 
     return;
 }
-
 
 // ---------------------------------------------------------------------
 // casing
@@ -984,7 +973,6 @@ void fn_set_superscript(
     return;
 }
 
-
 // ---------------------------------------------------------------------
 // metrics overrides
 // ---------------------------------------------------------------------
@@ -1017,7 +1005,6 @@ void fn_set_line_height(
     return;
 }
 
-
 // ---------------------------------------------------------------------
 // axes
 // ---------------------------------------------------------------------
@@ -1049,7 +1036,6 @@ void fn_set_spacing(
 
     return;
 }
-
 
 // ---------------------------------------------------------------------
 // color / background
@@ -1096,7 +1082,6 @@ void fn_clear_background(
 
     return;
 }
-
 
 // ---------------------------------------------------------------------
 // opentype features
@@ -1177,7 +1162,6 @@ re_std::uint32_t fn_get_opentype_feature(
     return 0;
 }
 
-
 // ---------------------------------------------------------------------
 // variable-font axes
 // ---------------------------------------------------------------------
@@ -1232,7 +1216,6 @@ float fn_get_variable_axis(
     return _default;
 }
 
-
 // ---------------------------------------------------------------------
 // script hint
 // ---------------------------------------------------------------------
@@ -1253,7 +1236,6 @@ void fn_set_script(
     return;
 }
 
-
 // ---------------------------------------------------------------------
 // backend handles
 // ---------------------------------------------------------------------
@@ -1273,7 +1255,6 @@ void fn_set_file_path(
 
     return;
 }
-
 
 // ---------------------------------------------------------------------
 // size conversion
@@ -1337,8 +1318,6 @@ float fn_convert_size(
     return _value;
 }
 
-
-
 ///////////////////////////////////////////////////////////////////////////////
 ///       10.   FONT TRAITS   (consolidated from font_traits.hpp)           ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -1393,7 +1372,6 @@ using font_slant_t = decltype(std::declval<Type&>().slant);
 template<typename Type>
 using font_empty_t = decltype(std::declval<const Type&>().empty());
 
-
 // - decorations ----------------------------------------------------
 
 template<typename Type>
@@ -1407,7 +1385,6 @@ using font_strikethrough_t =
 template<typename Type>
 using font_overline_t =
     decltype(std::declval<Type&>().overline);
-
 
 // - casing ---------------------------------------------------------
 
@@ -1427,7 +1404,6 @@ template<typename Type>
 using font_superscript_t =
     decltype(std::declval<Type&>().superscript);
 
-
 // - metrics overrides ----------------------------------------------
 
 template<typename Type>
@@ -1438,7 +1414,6 @@ template<typename Type>
 using font_line_height_t =
     decltype(std::declval<Type&>().line_height);
 
-
 // - axes -----------------------------------------------------------
 
 template<typename Type>
@@ -1448,7 +1423,6 @@ using font_stretch_t =
 template<typename Type>
 using font_spacing_t =
     decltype(std::declval<Type&>().spacing);
-
 
 // - color / background --------------------------------------------
 
@@ -1464,20 +1438,17 @@ template<typename Type>
 using font_background_enabled_t =
     decltype(std::declval<Type&>().background_enabled);
 
-
 // - opentype features ---------------------------------------------
 
 template<typename Type>
 using font_opentype_features_t =
     decltype(std::declval<Type&>().opentype_features);
 
-
 // - variable-font axes --------------------------------------------
 
 template<typename Type>
 using font_variable_axes_t =
     decltype(std::declval<Type&>().variable_axes);
-
 
 // - script hint ---------------------------------------------------
 
@@ -1488,7 +1459,6 @@ using font_script_tag_t =
 template<typename Type>
 using font_language_tag_t =
     decltype(std::declval<Type&>().language_tag);
-
 
 // - backend handles -----------------------------------------------
 
@@ -1512,13 +1482,11 @@ template<typename Type>
 using font_native_handle_t =
     decltype(std::declval<Type&>().native_handle);
 
-
 // - color-type alias ----------------------------------------------
 
 template<typename Type>
 using font_color_type_t =
     typename clean_t<Type>::color_type;
-
 
 // ===========================================================================
 // II.  INDIVIDUAL CAPABILITY TRAITS
@@ -1597,7 +1565,6 @@ template<typename Type>
 constexpr bool has_font_slant_v =
     has_font_slant<Type>::value;
 
-
 // - decorations ----------------------------------------------------
 
 // has_font_underline
@@ -1644,7 +1611,6 @@ struct has_font_decorations : djinterp::disjunction<
 template<typename Type>
 constexpr bool has_font_decorations_v =
     has_font_decorations<Type>::value;
-
 
 // - casing ---------------------------------------------------------
 
@@ -1702,7 +1668,6 @@ template<typename Type>
 constexpr bool has_font_casing_v =
     has_font_casing<Type>::value;
 
-
 // - metrics overrides ----------------------------------------------
 
 // has_font_letter_spacing
@@ -1737,7 +1702,6 @@ template<typename Type>
 constexpr bool has_font_metrics_overrides_v =
     has_font_metrics_overrides<Type>::value;
 
-
 // - axes -----------------------------------------------------------
 
 // has_font_stretch
@@ -1759,7 +1723,6 @@ struct has_font_spacing
 template<typename Type>
 constexpr bool has_font_spacing_v =
     has_font_spacing<Type>::value;
-
 
 // - color / background --------------------------------------------
 
@@ -1788,7 +1751,6 @@ template<typename Type>
 constexpr bool has_font_background_v =
     has_font_background<Type>::value;
 
-
 // - opentype features ---------------------------------------------
 
 // has_font_opentype_features
@@ -1801,7 +1763,6 @@ template<typename Type>
 constexpr bool has_font_opentype_features_v =
     has_font_opentype_features<Type>::value;
 
-
 // - variable-font axes --------------------------------------------
 
 // has_font_variable_axes
@@ -1813,7 +1774,6 @@ struct has_font_variable_axes
 template<typename Type>
 constexpr bool has_font_variable_axes_v =
     has_font_variable_axes<Type>::value;
-
 
 // - script hint ---------------------------------------------------
 
@@ -1828,7 +1788,6 @@ struct has_font_script_hint : djinterp::conjunction<
 template<typename Type>
 constexpr bool has_font_script_hint_v =
     has_font_script_hint<Type>::value;
-
 
 // - backend handles -----------------------------------------------
 
@@ -1877,7 +1836,6 @@ template<typename Type>
 constexpr bool has_font_backend_handles_v =
     has_font_backend_handles<Type>::value;
 
-
 // - color type alias ----------------------------------------------
 
 // has_font_color_type_alias
@@ -1892,7 +1850,6 @@ struct has_font_color_type_alias
 template<typename Type>
 constexpr bool has_font_color_type_alias_v =
     has_font_color_type_alias<Type>::value;
-
 
 // ===========================================================================
 // III. COMPOSITE TRAITS
@@ -2060,7 +2017,6 @@ template<typename Type>
 constexpr bool is_font_rich_v =
     is_font_rich<Type>::value;
 
-
 // ===========================================================================
 // IV.  SFINAE HELPERS
 // ===========================================================================
@@ -2147,7 +2103,6 @@ concept font_slanted_font = has_font_slant<Type>::value;
 template<typename Type>
 concept font_like_type = is_font_like<Type>::value;
 
-
 // =============================================================================
 //  2.  DECORATION AND CASING CONCEPTS
 // =============================================================================
@@ -2197,7 +2152,6 @@ concept superscript_font = has_font_superscript<Type>::value;
 template<typename Type>
 concept casing_font = has_font_casing<Type>::value;
 
-
 // =============================================================================
 //  3.  METRICS, AXES, AND COLOR CONCEPTS
 // =============================================================================
@@ -2242,7 +2196,6 @@ concept background_color_font = has_font_background<Type>::value;
 template<typename Type>
 concept color_typed_font = has_font_color_type_alias<Type>::value;
 
-
 // =============================================================================
 //  4.  OPENTYPE, SCRIPT, AND BACKEND CONCEPTS
 // =============================================================================
@@ -2281,7 +2234,6 @@ concept native_handle_font = has_font_native_handle<Type>::value;
 //   concept: the type exposes at least one backend-resolution handle.
 template<typename Type>
 concept backend_resolvable_font = has_font_backend_handles<Type>::value;
-
 
 // =============================================================================
 //  5.  COMPOSITE PROFILE CONCEPTS
@@ -2343,7 +2295,6 @@ template<typename Type>
 concept rich_font_type = is_font_rich<Type>::value;
 
 #endif  // __cpp_concepts >= 201907L
-
 
 NS_END  // djinterp
 

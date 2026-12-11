@@ -70,7 +70,6 @@ D_EXTERN_C_BEGIN
 // 1.  FLAGS
 //==============================================================================
 
-
 // 1.1    Variants
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -94,7 +93,6 @@ enum dj_net_base64_flag
 //==============================================================================
 // The flags each function reads are named in its contract; it ignores the
 // others, but refuses a bit that names no flag at all.
-
 
 // 2.1    Lengths
 //------------------------------------------------------------------------------
@@ -196,8 +194,6 @@ d_net_base64_value(
     unsigned int _flags
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_NET_CODEC_BASE64_H

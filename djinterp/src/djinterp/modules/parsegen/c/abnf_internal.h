@@ -19,6 +19,7 @@
 
 #if defined(INT64_MAX)
 
+
 // D_INTERNAL_ABNF_NAME
 //   macro: the longest rule name any cap may allow.
 #define D_INTERNAL_ABNF_NAME        1024u
@@ -31,7 +32,6 @@
 //   macro: how deeply groups and options may nest; each adds a few levels of
 // expression, and the grammar's own depth cap is D_PARSEGEN_MAX_DEPTH.
 #define D_INTERNAL_ABNF_NESTING     (D_PARSEGEN_MAX_DEPTH / 4u)
-
 
 // dj_parsegen_internal_abnf
 //   struct: one spec being read. `stack` holds the members of the sequences
@@ -60,7 +60,6 @@ struct dj_parsegen_internal_abnf
     uint32_t                    bytes_count;
     char                        name[D_INTERNAL_ABNF_NAME + 1u];
 };
-
 
 D_EXTERN_C_BEGIN
 

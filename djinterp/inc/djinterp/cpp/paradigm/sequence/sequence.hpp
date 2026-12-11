@@ -88,7 +88,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // ================================================================
 //  sequence
 // ================================================================
@@ -684,7 +683,6 @@ private:
 template<typename Type>
 using sequence = DSequence<Type>;
 
-
 // ================================================================
 //  make_sequence
 // ================================================================
@@ -741,10 +739,8 @@ make_sequence(
     return DSequence<Type>(_arr, N);
 }
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARADIGM_SEQUENCE_HPP

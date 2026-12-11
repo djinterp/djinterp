@@ -40,7 +40,6 @@
 // 1.  INTERNAL TYPES
 //==============================================================================
 
-
 // 1.1    Text
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -139,7 +138,6 @@ struct dj_internal_word
 // 2.  TEXT
 //==============================================================================
 
-
 /*
 d_internal_put_n
   Appends bytes to a text.
@@ -208,7 +206,6 @@ void d_internal_put_n(
     return;
 }
 
-
 /*
 d_internal_put
   Appends a terminated string to a text.
@@ -227,7 +224,6 @@ void d_internal_put(
 
     return;
 }
-
 
 /*
 d_internal_putf
@@ -281,7 +277,6 @@ void d_internal_putf(
     return;
 }
 
-
 /*
 d_internal_text_free
   Releases a text's bytes.
@@ -298,7 +293,6 @@ void d_internal_text_free(
 
     return;
 }
-
 
 /*
 d_internal_upper_first
@@ -320,7 +314,6 @@ void d_internal_upper_first(
 
     return;
 }
-
 
 /*
 d_internal_keep
@@ -385,7 +378,6 @@ const char* d_internal_keep(
 // What is said of the language's own names: its keywords, its builtin
 // functions and its special variables.  These are the explainer's words,
 // written for someone who has never written a program.
-
 
 // 3.1    Keywords
 //------------------------------------------------------------------------------
@@ -585,7 +577,6 @@ static const struct dj_internal_word g_specials[] =
       "name=value assignments, from ARGV[1]; ARGV[0] is the program's name." }
 };
 
-
 /*
 d_internal_word_of
   The word a table holds for a name, or NULL.
@@ -611,7 +602,6 @@ const struct dj_internal_word* d_internal_word_of(
 
 #define D_INTERNAL_COUNT_OF(_array) (sizeof(_array) / sizeof((_array)[0]))
 
-
 /*
 d_internal_special
   What is said of a special variable, or NULL for any other name.
@@ -624,7 +614,6 @@ const struct dj_internal_word* d_internal_special(
     return d_internal_word_of(g_specials, D_INTERNAL_COUNT_OF(g_specials),
                               _name);
 }
-
 
 /*
 d_internal_host_doc_of
@@ -648,7 +637,6 @@ const struct dj_internal_host_doc* d_internal_host_doc_of(
     return NULL;
 }
 
-
 // 3.4    Names for the machine
 //------------------------------------------------------------------------------
 static const char* const g_role_names[D_AWK_ROLE_COUNT] =
@@ -659,7 +647,6 @@ static const char* const g_role_names[D_AWK_ROLE_COUNT] =
     "operator", "assignment", "redirection", "punctuation", "terminator",
     "comment"
 };
-
 
 /*
 d_awk_role_name
@@ -673,7 +660,6 @@ const char* d_awk_role_name(
                ? g_role_names[_role]
                : "unknown";
 }
-
 
 /*
 d_awk_explain_level_name
@@ -691,7 +677,6 @@ const char* d_awk_explain_level_name(
         default:                       return "unknown";
     }
 }
-
 
 /*
 d_awk_explain_stage_name
@@ -715,7 +700,6 @@ const char* d_awk_explain_stage_name(
 //==============================================================================
 // 4.  PLACES
 //==============================================================================
-
 
 /*
 d_internal_offset
@@ -741,7 +725,6 @@ size_t d_internal_offset(
 
     return (at < _ex->length) ? at : _ex->length;
 }
-
 
 /*
 d_internal_place_of
@@ -783,7 +766,6 @@ void d_internal_place_of(
 //==============================================================================
 // 5.  TOKENS
 //==============================================================================
-
 
 /*
 d_internal_add_token
@@ -834,7 +816,6 @@ bool d_internal_add_token(
     return true;
 }
 
-
 /*
 d_internal_comments_between
   Adds the comments in a stretch of the source the scanner skipped: each #
@@ -875,7 +856,6 @@ void d_internal_comments_between(
 
     return;
 }
-
 
 /*
 d_internal_scan
@@ -940,7 +920,6 @@ void d_internal_scan(
 //==============================================================================
 // 6.  NAMES
 //==============================================================================
-
 
 /*
 d_internal_symbol
@@ -1033,7 +1012,6 @@ struct dj_internal_symbol* d_internal_symbol(
     return symbol;
 }
 
-
 /*
 d_internal_function_index
   The index of the program's function of that name, or D_AWK_EXPLAIN_NONE.
@@ -1062,7 +1040,6 @@ size_t d_internal_function_index(
     return D_AWK_EXPLAIN_NONE;
 }
 
-
 /*
 d_internal_name_of
   The symbol a VAR node names, in the function being walked.
@@ -1083,7 +1060,6 @@ struct dj_internal_symbol* d_internal_name_of(
 
     return d_internal_symbol(_ex, _node->text, _ex->function_now);
 }
-
 
 /*
 d_internal_mark_array
@@ -1107,7 +1083,6 @@ void d_internal_mark_array(
 
     return;
 }
-
 
 /*
 d_internal_mark_set
@@ -1148,7 +1123,6 @@ void d_internal_mark_set(
     return;
 }
 
-
 /*
 d_internal_note
   Adds a remark about the whole program, once.
@@ -1177,7 +1151,6 @@ void d_internal_note(
     return;
 }
 
-
 /*
 d_internal_need
   Adds an extension the program needs, once, in the order first called.
@@ -1205,7 +1178,6 @@ void d_internal_need(
 
     return;
 }
-
 
 /*
 d_internal_settle
@@ -1354,7 +1326,6 @@ void d_internal_settle(
     return;
 }
 
-
 /*
 d_internal_settle_program
   Settles every name of the program: each function's parameters first, as
@@ -1417,7 +1388,6 @@ void d_internal_settle_program(
 // an instruction ("Add field 2 to total").  Each builds on the others, so the
 // three are declared together.
 
-
 static
 void d_internal_value(
     struct dj_awk_explanation* _ex,
@@ -1431,7 +1401,6 @@ void d_internal_condition(
     const struct dj_awk_node*  _node
 );
 
-
 /*
 d_internal_line_word
   "line", or "record" in a program that sets RS.
@@ -1443,7 +1412,6 @@ const char* d_internal_line_word(
 {
     return (_ex->records) ? "record" : "line";
 }
-
 
 /*
 d_internal_put_number
@@ -1470,7 +1438,6 @@ void d_internal_put_number(
     return;
 }
 
-
 /*
 d_internal_is_number
   Whether a node is the number literal given.
@@ -1485,7 +1452,6 @@ bool d_internal_is_number(
              (_node->kind == D_AWK_N_NUMBER) &&
              (_node->number == _number) );
 }
-
 
 /*
 d_internal_is_name
@@ -1502,7 +1468,6 @@ bool d_internal_is_name(
              (_node->text) &&
              (strcmp(_node->text, _name) == 0) );
 }
-
 
 /*
 d_internal_is_plain
@@ -1532,7 +1497,6 @@ bool d_internal_is_plain(
 
     return true;
 }
-
 
 /*
 d_internal_put_quoted
@@ -1568,7 +1532,6 @@ void d_internal_put_quoted(
 
     return;
 }
-
 
 /*
 d_internal_put_string
@@ -1622,7 +1585,6 @@ void d_internal_put_string(
     return;
 }
 
-
 /*
 d_internal_put_regex
   A regular expression as a phrase: plain text in quotes, else the pattern
@@ -1648,7 +1610,6 @@ void d_internal_put_regex(
 
     return;
 }
-
 
 /*
 d_internal_regex_literal
@@ -1690,7 +1651,6 @@ bool d_internal_regex_literal(
 
     return (used > 0u);
 }
-
 
 /*
 d_internal_regex_test
@@ -1766,7 +1726,6 @@ void d_internal_regex_test(
     return;
 }
 
-
 /*
 d_internal_is_simple
   Whether a value's phrase needs no parentheses inside another's: a name, a
@@ -1800,7 +1759,6 @@ bool d_internal_is_simple(
     }
 }
 
-
 /*
 d_internal_operand
   A value inside another's phrase, in parentheses where it is itself an
@@ -1821,7 +1779,6 @@ void d_internal_operand(
 
     return;
 }
-
 
 /*
 d_internal_list
@@ -1860,7 +1817,6 @@ void d_internal_list(
 
     return;
 }
-
 
 /*
 d_internal_field_number
@@ -1925,7 +1881,6 @@ void d_internal_field(
     return;
 }
 
-
 /*
 d_internal_element
   An array's element: "count's entry for field 1".
@@ -1956,7 +1911,6 @@ void d_internal_element(
 
     return;
 }
-
 
 /*
 d_internal_special_value
@@ -2016,7 +1970,6 @@ bool d_internal_special_value(
     return false;
 }
 
-
 /*
 d_internal_separator
   A separator after "at each": a named character without its article, "at
@@ -2051,7 +2004,6 @@ void d_internal_separator(
 
     return;
 }
-
 
 /*
 d_internal_call
@@ -2282,7 +2234,6 @@ void d_internal_call(
     return;
 }
 
-
 /*
 d_internal_getline_value
   What a getline reads, as a phrase.
@@ -2325,7 +2276,6 @@ void d_internal_getline(
     return;
 }
 
-
 /*
 d_internal_operator_words
   The words of an arithmetic operator between its operands.
@@ -2346,7 +2296,6 @@ const char* d_internal_operator_words(
         default:                return NULL;
     }
 }
-
 
 /*
 d_internal_concat_parts
@@ -2383,7 +2332,6 @@ size_t d_internal_concat_parts(
 
     return 0u;
 }
-
 
 /*
 d_internal_value
@@ -2564,7 +2512,6 @@ void d_internal_value(
     return;
 }
 
-
 /*
 d_internal_comparison_words
   The words of a comparison between its operands.
@@ -2585,7 +2532,6 @@ const char* d_internal_comparison_words(
         default:           return NULL;
     }
 }
-
 
 /*
 d_internal_comparison
@@ -2723,7 +2669,6 @@ void d_internal_comparison(
     return;
 }
 
-
 /*
 d_internal_replacement
   sub or gsub as a clause: whether it replaced anything, or, negated, that
@@ -2782,7 +2727,6 @@ bool d_internal_replacement(
     return true;
 }
 
-
 /*
 d_internal_is_seen_idiom
   Whether a node is !a[k]++, the first time a key is seen.
@@ -2802,7 +2746,6 @@ bool d_internal_is_seen_idiom(
              (_node->a->a->kind == D_AWK_N_INDEX) );
 }
 
-
 /*
 d_internal_is_getline_test
   Whether a node is (getline ...) > 0, or its like: a line could be read.
@@ -2821,7 +2764,6 @@ bool d_internal_is_getline_test(
                ( (_node->op == D_AWK_TOK_EQ) &&
                  (d_internal_is_number(_node->b, 1.0)) ) ) );
 }
-
 
 /*
 d_internal_condition
@@ -3066,7 +3008,6 @@ void d_internal_condition(
 // "Add field 2 to total".  Compound statements say their head - "If field 1
 // is "x":" - and their bodies become items beneath them.
 
-
 /*
 d_internal_is_counting_loop
   Whether a for loop counts a name from a value to a limit by one: for (i =
@@ -3122,7 +3063,6 @@ bool d_internal_is_counting_loop(
                (test->op == D_AWK_TOK_GT) ) );
 }
 
-
 static
 void d_internal_instruction(
     struct dj_awk_explanation* _ex,
@@ -3130,7 +3070,6 @@ void d_internal_instruction(
     const struct dj_awk_node*  _node,
     enum dj_awk_explain_stage  _stage
 );
-
 
 /*
 d_internal_assignment
@@ -3239,7 +3178,6 @@ void d_internal_assignment(
 
     return;
 }
-
 
 /*
 d_internal_expression_statement
@@ -3424,7 +3362,6 @@ void d_internal_expression_statement(
     return;
 }
 
-
 /*
 d_internal_embedded
   An expression statement said inside another sentence: in small letters.
@@ -3457,7 +3394,6 @@ void d_internal_embedded(
 
     return;
 }
-
 
 /*
 d_internal_print_statement
@@ -3547,7 +3483,6 @@ void d_internal_print_statement(
 
     return;
 }
-
 
 /*
 d_internal_instruction
@@ -3721,7 +3656,6 @@ void d_internal_instruction(
 // 9.  ITEMS
 //==============================================================================
 
-
 /*
 d_internal_keyword_detail
   The detail the keywords' table gives a keyword.
@@ -3736,7 +3670,6 @@ const char* d_internal_keyword_detail(
 
     return (word) ? word->detail : "";
 }
-
 
 /*
 d_internal_most_given
@@ -3778,7 +3711,6 @@ size_t d_internal_most_given(
     return most;
 }
 
-
 /*
 d_internal_kind_name
   The stable name of a node's kind, as an item gives it.
@@ -3807,7 +3739,6 @@ const char* d_internal_kind_name(
 
     return names[_node->kind];
 }
-
 
 /*
 d_internal_add_item
@@ -3866,7 +3797,6 @@ size_t d_internal_add_item(
     return _ex->item_count++;
 }
 
-
 /*
 d_internal_item_of
   An item made from a node, below a parent: placed where the node was read,
@@ -3903,7 +3833,6 @@ size_t d_internal_item_of(
     return d_internal_add_item(_ex, &item, _node);
 }
 
-
 /*
 d_internal_is_condition_child
   Whether a node's child at a slot is read as true or false: the operands of
@@ -3932,7 +3861,6 @@ bool d_internal_is_condition_child(
     }
 }
 
-
 static
 void d_internal_expression_items(
     struct dj_awk_explanation* _ex,
@@ -3940,7 +3868,6 @@ void d_internal_expression_items(
     const struct dj_awk_node*  _node,
     bool                       _as_condition
 );
-
 
 /*
 d_internal_expression_summary
@@ -4042,7 +3969,6 @@ void d_internal_expression_summary(
     return;
 }
 
-
 /*
 d_internal_expression_children
   An item for each operand of a node.
@@ -4071,7 +3997,6 @@ void d_internal_expression_children(
 
     return;
 }
-
 
 /*
 d_internal_expression_items
@@ -4129,14 +4054,12 @@ void d_internal_expression_items(
     return;
 }
 
-
 static
 void d_internal_statement_items(
     struct dj_awk_explanation* _ex,
     size_t                     _parent,
     const struct dj_awk_node*  _node
 );
-
 
 /*
 d_internal_else_item
@@ -4190,7 +4113,6 @@ void d_internal_else_item(
 
     return;
 }
-
 
 /*
 d_internal_statement_detail
@@ -4263,7 +4185,6 @@ void d_internal_statement_detail(
 
     return;
 }
-
 
 /*
 d_internal_statement_item
@@ -4360,7 +4281,6 @@ void d_internal_statement_item(
     return;
 }
 
-
 /*
 d_internal_statement_items
   The items of a statement or of a block's statements, a nested block's
@@ -4398,7 +4318,6 @@ void d_internal_statement_items(
 
     return;
 }
-
 
 /*
 d_internal_rule_title
@@ -4535,7 +4454,6 @@ void d_internal_rule_title(
     return;
 }
 
-
 /*
 d_internal_rule_item
   A rule's group: its caption, what it says of itself, its pattern's items
@@ -4671,7 +4589,6 @@ void d_internal_rule_item(
     return;
 }
 
-
 /*
 d_internal_written_parameters
   How many of a function's parameters its header writes as parameters: by
@@ -4724,7 +4641,6 @@ size_t d_internal_written_parameters(
 
     return _function->param_count;
 }
-
 
 /*
 d_internal_function_item
@@ -4870,7 +4786,6 @@ void d_internal_function_item(
     return;
 }
 
-
 /*
 d_internal_build_items
   Every group in the order the storyboard runs: BEGIN rules, the rules for
@@ -4911,7 +4826,6 @@ void d_internal_build_items(
 // 10. TOKENS SAID
 //==============================================================================
 
-
 /*
 d_internal_innermost
   The innermost item whose bytes hold a stretch: the narrowest, and of two
@@ -4943,7 +4857,6 @@ size_t d_internal_innermost(
 
     return best;
 }
-
 
 /*
 d_internal_node_at
@@ -4979,7 +4892,6 @@ const struct dj_awk_node* d_internal_node_at(
     return _ex->item_nodes[_item];
 }
 
-
 /*
 d_internal_function_of_group
   The index of the function a group defines, or D_AWK_EXPLAIN_NONE.
@@ -5012,7 +4924,6 @@ size_t d_internal_function_of_group(
 
     return D_AWK_EXPLAIN_NONE;
 }
-
 
 /*
 d_internal_escapes
@@ -5074,7 +4985,6 @@ void d_internal_escapes(
 
     return;
 }
-
 
 /*
 d_internal_regex_class
@@ -5167,7 +5077,6 @@ void d_internal_regex_class(
 
     return;
 }
-
 
 /*
 d_internal_regex_parts
@@ -5354,7 +5263,6 @@ void d_internal_regex_parts(
     return;
 }
 
-
 /*
 d_internal_regex_detail
   What a pattern matches, said part by part.
@@ -5384,7 +5292,6 @@ void d_internal_regex_detail(
 
     return;
 }
-
 
 /*
 d_internal_format_detail
@@ -5524,7 +5431,6 @@ void d_internal_format_detail(
     return;
 }
 
-
 /*
 d_internal_is_pattern_argument
   Whether a node, an argument of a builtin, is read as a pattern there: the
@@ -5557,7 +5463,6 @@ bool d_internal_is_pattern_argument(
                (_outer->count > 2u) &&
                (_outer->list[2] == _node) ) );
 }
-
 
 /*
 d_internal_name_words
@@ -5663,7 +5568,6 @@ enum dj_awk_role d_internal_name_words(
     return role;
 }
 
-
 /*
 d_internal_function_words
   What is said of a function's name, called or defined: the program's own,
@@ -5722,7 +5626,6 @@ enum dj_awk_role d_internal_function_words(
 
     return D_AWK_ROLE_UNKNOWN_FUNCTION;
 }
-
 
 /*
 d_internal_operator_token
@@ -5959,7 +5862,6 @@ enum dj_awk_role d_internal_operator_token(
     }
 }
 
-
 /*
 d_internal_punctuation_token
   What a bracket, a comma or a terminator says, given where it stands.
@@ -6128,7 +6030,6 @@ enum dj_awk_role d_internal_punctuation_token(
     }
 }
 
-
 /*
 d_internal_keyword_token
   What a keyword says; `in` and getline by where they stand.
@@ -6168,7 +6069,6 @@ enum dj_awk_role d_internal_keyword_token(
                ? D_AWK_ROLE_SPECIAL_PATTERN
                : D_AWK_ROLE_KEYWORD;
 }
-
 
 /*
 d_internal_say_token
@@ -6379,7 +6279,6 @@ void d_internal_say_token(
 // 11. ERRORS
 //==============================================================================
 
-
 /*
 d_internal_token_said
   A token kind's name, as the parser gives it, said for a reader.
@@ -6425,7 +6324,6 @@ const char* d_internal_token_said(
 
     return NULL;
 }
-
 
 /*
 d_internal_plain_error
@@ -6533,7 +6431,6 @@ void d_internal_plain_error(
     return;
 }
 
-
 /*
 d_internal_take_error
   Records the parser's diagnostic, and where it points.
@@ -6579,7 +6476,6 @@ void d_internal_take_error(
 //==============================================================================
 // 12. RENDERINGS
 //==============================================================================
-
 
 /*
 d_internal_json_string
@@ -6630,7 +6526,6 @@ void d_internal_json_string(
     return;
 }
 
-
 /*
 d_internal_json_index
   An index as JSON: a number, or -1 for none.
@@ -6653,7 +6548,6 @@ void d_internal_json_index(
 
     return;
 }
-
 
 /*
 d_awk_explain_json
@@ -6781,7 +6675,6 @@ char* d_awk_explain_json(
 
     return t.data;
 }
-
 
 /*
 d_awk_explain_text
@@ -6946,7 +6839,6 @@ char* d_awk_explain_text(
 // 13. THE EXPLANATION
 //==============================================================================
 
-
 /*
 d_awk_explain
   Explains a program: its tokens, its parse, its names, its items and what
@@ -7035,7 +6927,6 @@ struct dj_awk_explanation* d_awk_explain(
     return ex;
 }
 
-
 /*
 d_awk_explain_free
   Releases an explanation and every string it holds.
@@ -7075,7 +6966,6 @@ void d_awk_explain_free(
     return;
 }
 
-
 bool d_awk_explain_ok(
     const struct dj_awk_explanation* _explanation
 )
@@ -7084,14 +6974,12 @@ bool d_awk_explain_ok(
              (_explanation->program) );
 }
 
-
 const char* d_awk_explain_error(
     const struct dj_awk_explanation* _explanation
 )
 {
     return (_explanation) ? _explanation->error : NULL;
 }
-
 
 const char* d_awk_explain_error_plain(
     const struct dj_awk_explanation* _explanation
@@ -7100,14 +6988,12 @@ const char* d_awk_explain_error_plain(
     return (_explanation) ? _explanation->error_plain : NULL;
 }
 
-
 size_t d_awk_explain_error_line(
     const struct dj_awk_explanation* _explanation
 )
 {
     return (_explanation) ? _explanation->error_line : 0u;
 }
-
 
 size_t d_awk_explain_error_column(
     const struct dj_awk_explanation* _explanation
@@ -7116,14 +7002,12 @@ size_t d_awk_explain_error_column(
     return (_explanation) ? _explanation->error_column : 0u;
 }
 
-
 size_t d_awk_explain_need_count(
     const struct dj_awk_explanation* _explanation
 )
 {
     return (_explanation) ? _explanation->need_count : 0u;
 }
-
 
 const char* d_awk_explain_need(
     const struct dj_awk_explanation* _explanation,
@@ -7136,14 +7020,12 @@ const char* d_awk_explain_need(
                : NULL;
 }
 
-
 size_t d_awk_explain_note_count(
     const struct dj_awk_explanation* _explanation
 )
 {
     return (_explanation) ? _explanation->note_count : 0u;
 }
-
 
 const char* d_awk_explain_note(
     const struct dj_awk_explanation* _explanation,
@@ -7156,7 +7038,6 @@ const char* d_awk_explain_note(
                : NULL;
 }
 
-
 bool d_awk_explain_reads_input(
     const struct dj_awk_explanation* _explanation
 )
@@ -7165,14 +7046,12 @@ bool d_awk_explain_reads_input(
              (_explanation->reads_input) );
 }
 
-
 size_t d_awk_explain_token_count(
     const struct dj_awk_explanation* _explanation
 )
 {
     return (_explanation) ? _explanation->token_count : 0u;
 }
-
 
 const struct dj_awk_explained_token* d_awk_explain_token(
     const struct dj_awk_explanation* _explanation,
@@ -7184,7 +7063,6 @@ const struct dj_awk_explained_token* d_awk_explain_token(
                ? &_explanation->tokens[_index]
                : NULL;
 }
-
 
 /*
 d_awk_explain_token_at
@@ -7223,14 +7101,12 @@ size_t d_awk_explain_token_at(
     return D_AWK_EXPLAIN_NONE;
 }
 
-
 size_t d_awk_explain_item_count(
     const struct dj_awk_explanation* _explanation
 )
 {
     return (_explanation) ? _explanation->item_count : 0u;
 }
-
 
 const struct dj_awk_explained_item* d_awk_explain_item(
     const struct dj_awk_explanation* _explanation,
@@ -7242,7 +7118,6 @@ const struct dj_awk_explained_item* d_awk_explain_item(
                ? &_explanation->items[_index]
                : NULL;
 }
-
 
 size_t d_awk_explain_item_at(
     const struct dj_awk_explanation* _explanation,

@@ -21,8 +21,8 @@
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 
-
 #if RE_STD_HAS_INT64
+
 
 // D_INTERNAL_DJIN_DEFAULT_ROOM
 //   constant: the most of a default's text a description shows, with its
@@ -40,6 +40,7 @@ static const char* const d_internal_djin_status_names[] =
 {
     "ok", "invalid", "duplicate", "reserved", "full", "settings"
 };
+
 
 //==============================================================================
 // 1.  CHECKING A RECORD
@@ -214,6 +215,7 @@ d_internal_djin_is_reserved(
 
     return false;
 }
+
 
 //==============================================================================
 // 2.  THE SET
@@ -488,6 +490,7 @@ d_djin_command_find(
 
     return NULL;
 }
+
 
 //==============================================================================
 // 3.  AS TEXT

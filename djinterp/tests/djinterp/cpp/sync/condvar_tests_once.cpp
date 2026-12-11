@@ -584,6 +584,5 @@ bool tests_once_instances_are_independent()
              (first_calls.load()  == 1) );
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

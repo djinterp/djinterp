@@ -20,7 +20,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_is_callable_v_agrees
   is_callable_v is exactly is_callable<...>::value.
@@ -49,7 +48,6 @@ bool tests_is_callable_v_agrees()
     return ok;
 }
 
-
 /*
 tests_is_predicate_v_agrees
   is_predicate_v is exactly is_predicate<...>::value.
@@ -75,7 +73,6 @@ bool tests_is_predicate_v_agrees()
 
     return ok;
 }
-
 
 /*
 tests_aliases_are_constant_expressions
@@ -107,7 +104,6 @@ bool tests_aliases_are_constant_expressions()
     return ok;
 }
 
-
 /*
 tests_is_callable_v_variadic
   is_callable_v carries the same argument pack as the trait.
@@ -130,7 +126,6 @@ bool tests_is_callable_v_variadic()
 
     return ok;
 }
-
 
 /*
 tests_aliases_gating
@@ -165,7 +160,6 @@ bool tests_aliases_gating()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -16,7 +16,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 #if DJINTERP_TEST_TRANSDUCER_ENABLED
 
 /*
@@ -41,7 +40,6 @@ bool test_core2_take_while()
     return true;
 }
 
-
 /*
 test_core2_take_while_none
   Verifies take_while yields nothing when the first value already fails.
@@ -58,7 +56,6 @@ bool test_core2_take_while_none()
 
     return true;
 }
-
 
 /*
 test_core2_drop_while
@@ -82,7 +79,6 @@ bool test_core2_drop_while()
     return true;
 }
 
-
 /*
 test_core2_drop_while_all
   Verifies drop_while drops everything when the predicate never fails.
@@ -99,7 +95,6 @@ bool test_core2_drop_while_all()
 
     return true;
 }
-
 
 /*
 test_core2_distinct
@@ -120,7 +115,6 @@ bool test_core2_distinct()
 
     return true;
 }
-
 
 /*
 test_core2_tap
@@ -145,7 +139,6 @@ bool test_core2_tap()
     return true;
 }
 
-
 /*
 test_core2_flat_map
   Verifies flat_map expands each value into a sequence and forwards each
@@ -168,7 +161,6 @@ bool test_core2_flat_map()
     return true;
 }
 
-
 /*
 test_core2_flat_map_short_circuit
   Verifies flat_map honours mid-expansion termination: when composed before a
@@ -190,7 +182,6 @@ bool test_core2_flat_map_short_circuit()
 
     return true;
 }
-
 
 /*
 run_core2_tests
@@ -216,7 +207,6 @@ bool run_core2_tests()
 }
 
 #endif  // DJINTERP_TEST_TRANSDUCER_ENABLED
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -280,7 +280,6 @@ D_TESTS_MATRIX_FAMILY(float,       f)
 D_TESTS_MATRIX_FAMILY(double,      dbl)
 D_TESTS_MATRIX_FAMILY(long double, ldbl)
 
-
 // the square algebra on integer-valued matrices, where every step is exact:
 // det(A) by cofactor expansion, A adj(A) = det(A) I, A inv(A) = I to
 // rounding, singular matrices; and Bareiss against itself written out

@@ -28,7 +28,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_detection_core_mutation
 bool tests_detection_core_mutation()
 {
@@ -52,7 +51,6 @@ bool tests_detection_core_mutation()
 
     return ok;
 }
-
 
 // tests_detection_const_query
 bool tests_detection_const_query()
@@ -84,7 +82,6 @@ bool tests_detection_const_query()
     return ok;
 }
 
-
 // tests_detection_extended
 bool tests_detection_extended()
 {
@@ -114,7 +111,6 @@ bool tests_detection_extended()
 
     return ok;
 }
-
 
 // tests_traits_facade_real
 bool tests_traits_facade_real()
@@ -148,7 +144,6 @@ bool tests_traits_facade_real()
     return ok;
 }
 
-
 // tests_traits_facade_structural
 bool tests_traits_facade_structural()
 {
@@ -170,7 +165,6 @@ bool tests_traits_facade_structural()
 
     return ok;
 }
-
 
 // tests_traits_facade_negative
 bool tests_traits_facade_negative()
@@ -196,7 +190,6 @@ bool tests_traits_facade_negative()
     return ok;
 }
 
-
 // tests_traits_facade_cvref
 bool tests_traits_facade_cvref()
 {
@@ -218,7 +211,6 @@ bool tests_traits_facade_cvref()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

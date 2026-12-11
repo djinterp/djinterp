@@ -50,7 +50,6 @@ NS_TEST
 NS_END   // test
 NS_END   // djinterp
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -58,7 +57,6 @@ NS_TESTING
 //   namespace alias: the entities under test live in djinterp::test; declared
 // unconditionally because the spec provider needs dt::DModuleSpec too.
 namespace dt = ::djinterp::test;
-
 
 // color_umbrella_check
 //   helper: reports a failed check with its expression and source location.
@@ -90,7 +88,6 @@ bool color_umbrella_check(
         }                                                                     \
     } while (0)
 
-
 #ifndef DTEST_SPEC_MODE   // ---- fixtures (normal mode only) ----------------
 
 // cu_near
@@ -109,7 +106,6 @@ bool cu_near(
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
 // - declarations - visible in BOTH modes ------------------------------------
 
 // I.   ONE INCLUDE                    (color_tests_include.cpp)
@@ -122,7 +118,6 @@ bool tests_color_umbrella_exposes_the_foundation();
 bool tests_color_umbrella_sits_beside_the_model_headers();
 bool tests_color_umbrella_sits_beside_the_c_header();
 bool tests_color_umbrella_sits_beside_the_pdf_and_css();
-
 
 // - the spec provider - spec mode only --------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -197,7 +192,6 @@ dt::DModuleSpec color_spec()
 }
 
 #endif  // DTEST_SPEC_MODE
-
 
 NS_END   // testing
 NS_END   // djinterp

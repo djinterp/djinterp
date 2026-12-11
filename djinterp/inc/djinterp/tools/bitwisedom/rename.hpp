@@ -67,7 +67,6 @@ namespace bitwisedom
 // 1.  RENAMING
 //==============================================================================
 
-
 // 1.1    renamed
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -103,9 +102,7 @@ rename_row(
     const std::string& _name
 );
 
-
 }  // namespace bitwisedom
-
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 

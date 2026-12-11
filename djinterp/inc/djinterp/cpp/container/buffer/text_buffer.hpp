@@ -111,6 +111,7 @@ II.   Factory Functions
     #include <string_view>
 #endif
 
+
 // D_ATTRIBUTE_FORMAT_PRINTF
 //   attribute: enables compiler format-string checking for printf-style
 // functions. _fmt_idx is the 1-based index of the format string parameter;
@@ -121,7 +122,6 @@ II.   Factory Functions
 #else
     #define D_ATTRIBUTE_FORMAT_PRINTF(_fmt_idx, _va_idx)
 #endif
-
 
 NS_DJINTERP
 NS_CONTAINER
@@ -165,7 +165,6 @@ public:
         std::reverse_iterator<iterator>;
     using const_reverse_iterator =
         std::reverse_iterator<const_iterator>;
-
 
     // =========================================================================
     // I.b  Construction and Destruction
@@ -268,7 +267,6 @@ public:
         }
     }
 
-
     // =========================================================================
     // I.c  Move and Copy
     // =========================================================================
@@ -368,7 +366,6 @@ public:
 
         return *this;
     }
-
 
     // =========================================================================
     // I.d  Text Append Operations
@@ -536,7 +533,6 @@ public:
         return;
     }
 
-
     // =========================================================================
     // I.e  Formatted Append
     // =========================================================================
@@ -606,7 +602,6 @@ public:
         return len;
     }
 
-
     // =========================================================================
     // I.f  Canonical Text Contract
     // =========================================================================
@@ -658,7 +653,6 @@ public:
     {
         return to_text();
     }
-
 
     // =========================================================================
     // I.g  String Extraction
@@ -744,7 +738,6 @@ public:
 
         return cnt;
     }
-
 
     // =========================================================================
     // I.h  Container Protocol
@@ -949,7 +942,6 @@ public:
         return;
     }
 
-
     // =========================================================================
     // I.i  Ostream Integration
     // =========================================================================
@@ -961,7 +953,6 @@ public:
     operator<<(std::ostream&            _os,
                const DTextBuffer<GP,
                                  CP>& _buf);
-
 
 private:
     // --- CRTP contract (accessed by DBufferBase) ---
@@ -1114,7 +1105,6 @@ template<typename GrowthPolicy = DDefaultGrowthPolicy,
          typename CursorPolicy = DWriteOnlyCursorPolicy>
 using text_buffer = DTextBuffer<GrowthPolicy, CursorPolicy>;
 
-
 // --- ostream operator (out-of-class definition) ---
 
 template<typename GP, typename CP>
@@ -1132,7 +1122,6 @@ std::ostream& operator<<(
 
     return _os;
 }
-
 
 // =============================================================================
 // II.  Factory Functions
@@ -1179,7 +1168,6 @@ DTextBuffer<DFixedGrowthPolicy> make_fixed_text_buffer(
 {
     return DTextBuffer<DFixedGrowthPolicy>(_capacity);
 }
-
 
 NS_END  // container
 NS_END  // djinterp

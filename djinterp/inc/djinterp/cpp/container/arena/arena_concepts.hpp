@@ -70,10 +70,10 @@ TABLE OF CONTENTS
 #include "./arena.hpp"                  // DTreeLink
 #include "./arena_traits.hpp"           // the traits each concept asks
 
+
 // below C++20 concepts this header is empty: a facility above its tier is
 // absent, never an #error
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS_CPP20
-
 
 NS_DJINTERP
 
@@ -81,7 +81,6 @@ NS_DJINTERP
 //==============================================================================
 // 1.  PAYLOADS
 //==============================================================================
-
 
 // arena_payload
 //   concept: a type that can be an arena's payload: destructible, and
@@ -98,7 +97,6 @@ concept non_arena_payload = !arena_payload<Type>;
 //==============================================================================
 // 2.  LINK POLICIES
 //==============================================================================
-
 
 // 2.1    The links
 //------------------------------------------------------------------------------
@@ -189,7 +187,6 @@ concept o1_append_link_policy =
 // 3.  ARENA NODES
 //==============================================================================
 
-
 // arena_node_type
 //   concept: a type with the arena node protocol. Not named arena_node,
 // which arena.hpp gives DArenaNode's old name, in the same namespace.
@@ -227,7 +224,6 @@ concept classified_arena_node =
 //==============================================================================
 // 4.  ARENAS
 //==============================================================================
-
 
 // 4.1    The protocol
 //------------------------------------------------------------------------------
@@ -303,14 +299,12 @@ concept classified_arena =
 // 5.  CROSS-ARENA REFERENCES
 //==============================================================================
 
-
 // cross_referenceable_arenas
 //   concept: two arenas whose nodes can name each other's by stable id.
 template<typename ArenaA,
          typename ArenaB>
 concept cross_referenceable_arenas =
     arenas_cross_referenceable<clean_t<ArenaA>, clean_t<ArenaB>>::value;
-
 
 NS_END  // djinterp
 

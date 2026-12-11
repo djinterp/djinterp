@@ -99,7 +99,6 @@ TABLE OF CONTENTS
 // 1.  KNOBS
 //==============================================================================
 
-
 // 1.1    Locale mechanism
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -131,7 +130,6 @@ TABLE OF CONTENTS
 #ifndef D_CFG_OSTREAM_FORMAT_LOCALE
     #define D_CFG_OSTREAM_FORMAT_LOCALE D_CFG_OSTREAM_FORMAT_LOCALE_AUTO
 #endif  // D_CFG_OSTREAM_FORMAT_LOCALE
-
 
 // 1.2    Grouping's default
 //------------------------------------------------------------------------------
@@ -167,7 +165,6 @@ TABLE OF CONTENTS
 // 2.  VALIDATION
 //==============================================================================
 
-
 // 2.1    Literals and ranges
 //------------------------------------------------------------------------------
 // Whether the target supplies a pinned mechanism is checked where it is used,
@@ -182,6 +179,5 @@ TABLE OF CONTENTS
        D_CFG_OSTREAM_FORMAT_LOCALE_WINDOWS) )
     #error "D_CFG_OSTREAM_FORMAT_LOCALE must be a locale mechanism selector"
 #endif
-
 
 #endif  // DJINTERP_CONFIG_C_TEXT_CFG_OSTREAM_FORMAT_H

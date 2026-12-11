@@ -15,8 +15,8 @@
 
 #include "./expr_face_tests.hpp"  // corresponding header
 
-
 #if (D_TESTS_FACE_FULL == 1)
+
 
 using djinterp::parse::expr::DTerm;
 using djinterp::parse::expr::DNodeView;
@@ -30,7 +30,6 @@ using djinterp::parse::expr::DRenderOptions;
 //==============================================================================
 // HELPERS
 //==============================================================================
-
 
 /*
 DTestsFaceTokens
@@ -448,7 +447,6 @@ d_tests_face_reference_walk(
 //==============================================================================
 // TESTS
 //==============================================================================
-
 
 /*
 d_tests_face_term_storage

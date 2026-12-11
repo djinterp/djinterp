@@ -45,7 +45,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
@@ -54,7 +53,6 @@
 
 namespace re_std
 {
-
 
     // result_of
     //   trait: primary template - intentionally undefined. Only the
@@ -73,16 +71,13 @@ namespace re_std
         : invoke_result<F, Args...>
     {};
 
-
     // result_of_t (C++14+)
     #if RE_STD_LANG_HAS_ALIAS_TEMPLATES
         template<typename T>
         using result_of_t = typename result_of<T>::type;
     #endif
 
-
 }  // re_std
-
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 

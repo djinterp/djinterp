@@ -106,7 +106,6 @@ TABLE OF CONTENTS
 // 1.  FRAMEWORK-WIDE
 //==============================================================================
 
-
 // 1.1    Storage and linkage qualifiers
 //------------------------------------------------------------------------------
 //   cfg_qualifiers.h consults these three only in testing mode, and gives them
@@ -174,7 +173,6 @@ TABLE OF CONTENTS
 // requires. Where the module also forces its derived value on in a test build,
 // the entry says so: that fold is what holds when the user has set the knob to
 // 0, or suppressed this preset.
-
 
 // 2.1    File system
 //------------------------------------------------------------------------------
@@ -287,7 +285,6 @@ TABLE OF CONTENTS
 #ifndef D_CFG_TEST_PARITY_STRICT
     #define D_CFG_TEST_PARITY_STRICT 1
 #endif  // D_CFG_TEST_PARITY_STRICT
-
 
 #endif  // D_INTERNAL_CFG_APPLYING_TESTING_PRESET
 #endif  // DJINTERP_CONFIG_CFG_TESTING_H

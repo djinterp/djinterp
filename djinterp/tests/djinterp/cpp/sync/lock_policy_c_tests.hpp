@@ -105,11 +105,9 @@ II.   TEST DECLARATIONS
 #include "djinterp/cpp/djinterp.hpp"
 #include "../../../../inc/djinterp/cpp/sync/lock_policy_c.hpp"
 
-
 #if !D_ENV_LANG_IS_CPP11_OR_HIGHER
     #error "lock_policy_c_tests.hpp requires C++11 or higher"
 #endif
-
 
 NS_DJINTERP
 NS_TESTING
@@ -209,7 +207,6 @@ bool spin_until_count(
 
     return true;
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  TEST DECLARATIONS                                    ///
@@ -335,9 +332,7 @@ bool tests_c_spinlock_serializes_writers();
 
 bool tests_c_exclusive_try_lock_excludes_a_contending_thread();
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_LOCK_POLICY_C_

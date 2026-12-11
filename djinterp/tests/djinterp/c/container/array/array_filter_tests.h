@@ -150,6 +150,7 @@ d_test_af_compare_int(
     void*       _context
 );
 
+
 //==============================================================================
 // 2.  ARRAY FILTER RESULT STRUCTURE TESTS
 //==============================================================================
@@ -171,6 +172,7 @@ bool
 d_tests_array_filter_result_all(
     struct dj_test_suite* _suite
 );
+
 
 //==============================================================================
 // 3.  SINGLE-OPERATION FILTER FUNCTIONS
@@ -284,6 +286,7 @@ d_tests_array_filter_single_op_all(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 4.  IN-PLACE FILTER OPERATIONS
 //==============================================================================
@@ -324,6 +327,7 @@ d_tests_array_filter_in_place_all(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 5.  CHAIN AND COMBINATOR APPLICATION
 //==============================================================================
@@ -357,6 +361,7 @@ bool
 d_tests_array_filter_chain_all(
     struct dj_test_suite* _suite
 );
+
 
 //==============================================================================
 // 6.  QUERY FUNCTIONS
@@ -404,6 +409,7 @@ d_tests_array_filter_query_all(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 7.  RESULT MANAGEMENT
 //==============================================================================
@@ -443,6 +449,7 @@ bool
 d_tests_array_filter_result_mgmt_all(
     struct dj_test_suite* _suite
 );
+
 
 //==============================================================================
 // 8.  CONVENIENCE MACROS
@@ -502,6 +509,7 @@ d_tests_array_filter_macro_all(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 9.  FLUENT BUILDER HELPERS
 //==============================================================================
@@ -529,6 +537,7 @@ bool
 d_tests_array_filter_builder_all(
     struct dj_test_suite* _suite
 );
+
 
 //==============================================================================
 // 10.  MODULE-LEVEL AGGREGATION

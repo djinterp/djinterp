@@ -48,8 +48,8 @@
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t, int64_t, uint32_t
 
-
 #if D_WASM_HAS_HOST
+
 
 D_EXTERN_C_BEGIN
 

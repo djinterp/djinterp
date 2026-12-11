@@ -81,7 +81,6 @@ extern "C" {
 //==============================================================================
 // The token kinds, one token, and the scanner that produces them.
 
-
 // 1.1    Token kinds
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -203,7 +202,6 @@ enum dj_awk_lex_error
 // 2.  OPERATIONS
 //==============================================================================
 
-
 // 2.1    Scanning
 //------------------------------------------------------------------------------
 struct dj_awk_lexer* d_awk_lexer_new(
@@ -274,10 +272,8 @@ size_t d_awk_unescape(
     char*       _out
 );
 
-
 #ifdef __cplusplus
 }
 #endif
-
 
 #endif  // DJINTERP_TOOLS_DAWK_DLEX_H

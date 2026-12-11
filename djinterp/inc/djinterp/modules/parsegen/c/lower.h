@@ -118,7 +118,6 @@ TABLE OF CONTENTS
 // 1.  LOWERING
 //==============================================================================
 
-
 // 1.1    Constants
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -145,7 +144,6 @@ TABLE OF CONTENTS
 #   define D_PARSEGEN_LOWER_MAX_COUNT   4096u
 #endif  // D_PARSEGEN_LOWER_MAX_COUNT
 
-
 // 1.2    Options
 //------------------------------------------------------------------------------
 // 1.2.1
@@ -162,7 +160,6 @@ struct dj_parsegen_lower_options
     uint32_t max_rules;
     uint32_t reserved;
 };
-
 
 // 1.3    Diagnostic codes
 //------------------------------------------------------------------------------
@@ -184,7 +181,6 @@ enum dj_parsegen_pass_diag
 //==============================================================================
 // 2.  OPERATIONS
 //==============================================================================
-
 
 D_EXTERN_C_BEGIN
 
@@ -311,7 +307,6 @@ struct dj_parsegen_stage
 d_parsegen_lower_stage(void);
 
 D_EXTERN_C_END
-
 
 #endif  // defined(INT64_MAX)
 

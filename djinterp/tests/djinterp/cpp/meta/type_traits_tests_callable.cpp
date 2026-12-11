@@ -114,7 +114,6 @@ struct DCallableIntToOpaque
 
 }  // namespace
 
-
 // =========================================================================
 // I.   invoke_result / invoke_result_t  (compile-time)
 // =========================================================================
@@ -135,7 +134,6 @@ static_assert(std::is_same<invoke_result_t<DCallableIntToInt, int>, int>::value,
 static_assert(std::is_same<invoke_result_t<DCallableTwoIntsToInt, int, int>,
                            int>::value,
               "invoke_result_t<two-arg functor, int, int> == int");
-
 
 // =========================================================================
 // II.  is_invocable / is_invocable_v  (compile-time)
@@ -172,7 +170,6 @@ static_assert(is_invocable<DCallableIntToInt, non_callable_t>::value == false,
                   "is_invocable_v: matches ::value (false)");
 #endif
 
-
 // =========================================================================
 // III. is_invocable_r / is_invocable_r_v  (compile-time)
 // =========================================================================
@@ -206,7 +203,6 @@ static_assert(is_invocable_r<void, DCallableIntToInt, int>::value == true,
                   "is_invocable_r_v (false)");
 #endif
 
-
 // =========================================================================
 // IV.  is_nothrow_invocable / is_nothrow_invocable_v  (compile-time)
 // =========================================================================
@@ -232,7 +228,6 @@ static_assert(is_nothrow_invocable<non_callable_t, int>::value == false,
                   "is_nothrow_invocable_v (false)");
 #endif
 
-
 // =========================================================================
 // V.   is_nothrow_invocable_r / is_nothrow_invocable_r_v  (compile-time)
 // =========================================================================
@@ -257,7 +252,6 @@ static_assert(is_nothrow_invocable_r<non_callable_t, DCallableIntToIntNoexcept, 
     static_assert(is_nothrow_invocable_r_v<int, DCallableIntToInt, int> == false,
                   "is_nothrow_invocable_r_v (false, throws)");
 #endif
-
 
 // =========================================================================
 // VI.  RUNTIME DRIVER
@@ -343,7 +337,6 @@ bool type_traits_tests_callable()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

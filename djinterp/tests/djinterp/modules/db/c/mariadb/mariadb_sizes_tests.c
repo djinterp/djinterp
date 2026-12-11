@@ -74,7 +74,6 @@ void d_tests_mariadb_sizes_attributes(
     return;
 }
 
-
 /*
 d_tests_mariadb_sizes
   The suite's section: a count too large for each checked size.

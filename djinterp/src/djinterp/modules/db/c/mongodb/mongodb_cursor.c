@@ -41,8 +41,8 @@
 #include "../db_internal.h"       // the rows builder
 #include "./mongodb_internal.h"  // mongoc.h, the floor, the plumbing
 
-
 #if (D_INTERNAL_MONGODB == 1)
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -866,6 +866,7 @@ int d_mongodb_change_stream_close(
 }
 
 #else
+
 
 //==============================================================================
 // WITHOUT THE DRIVER

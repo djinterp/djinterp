@@ -17,7 +17,6 @@
 
 #include "./t_expr_face_types.hpp"      // the part before
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 
@@ -1290,7 +1289,6 @@ namespace
 
         return;
     }
-
 
     //==========================================================================
     // 9.  PARSING AND RENDERING
@@ -2714,7 +2712,6 @@ namespace
         return;
     }
 
-
     // d_tests_rng
     //   struct: a small generator of the test's own, a 64-bit linear
     // congruential one, so that every build draws the same terms.
@@ -3049,6 +3046,5 @@ namespace
 }  // namespace
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_TESTS_CPP_MATH_EXPR_T_EXPR_FACE_PARSING_HPP

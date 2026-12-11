@@ -171,7 +171,6 @@ bool d_tests_dmacro_first_second_third(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
  * HEAD/REST/TAIL ALIAS TESTS
  *****************************************************************************/
@@ -304,7 +303,6 @@ bool d_tests_dmacro_head_rest_tail(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
  * PARENTHESES HANDLING TESTS
  *****************************************************************************/
@@ -420,7 +418,6 @@ bool d_tests_dmacro_remove_parentheses(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
  * ARGUMENT SELECTION MODULE AGGREGATOR

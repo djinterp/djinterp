@@ -41,10 +41,8 @@ TABLE OF CONTENTS
 #include "./iterator_t.hpp"
 #include "./sentinel_t.hpp"
 
-
 namespace re_std
 {
-
 
 namespace internal
 {
@@ -95,11 +93,8 @@ RE_STD_CONSTEXPR bool common_range_v = common_range<Type>::value;
 
 #endif
 
-
 }  // re_std
 
-
 #endif  // alias templates + C++11
-
 
 #endif  // RE_STD_RANGES_COMMON_RANGE_HPP

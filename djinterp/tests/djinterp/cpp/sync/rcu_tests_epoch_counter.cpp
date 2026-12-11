@@ -177,6 +177,5 @@ bool tests_epoch_counter_operations_are_noexcept()
     return (ctor_noexcept && ops_noexcept);
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

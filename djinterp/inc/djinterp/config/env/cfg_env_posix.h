@@ -79,5 +79,4 @@
     #error "D_CFG_ENV_POSIX_UNISTD must be 0 or 1"
 #endif
 
-
 #endif  // DJINTERP_CONFIG_ENV_CFG_ENV_POSIX_H

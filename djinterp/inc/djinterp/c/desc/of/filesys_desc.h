@@ -75,13 +75,12 @@ TABLE OF CONTENTS
 
 D_EXTERN_C_BEGIN
 
-
 #if D_INTERNAL_DESC_OF_FILESYS
+
 
 //==============================================================================
 // 1.  DESCRIPTIONS
 //==============================================================================
-
 
 // 1.1    Status and entries
 //------------------------------------------------------------------------------
@@ -126,7 +125,6 @@ extern const struct dj_desc_type d_desc_type_dj_dirent32_t;
     #define d_desc_type_dj_dirent_t  d_desc_type_dj_dirent32_t
 #endif
 
-
 // 1.2    Notices
 //------------------------------------------------------------------------------
 // 1.2.1
@@ -138,8 +136,8 @@ extern const struct dj_desc_type d_desc_type_dj_file_notice;
 
 #endif  // D_INTERNAL_DESC_OF_FILESYS
 
-
 #if D_INTERNAL_DESC_OF_FILESYS
+
 
 //==============================================================================
 // 2.  RECORDS
@@ -147,7 +145,6 @@ extern const struct dj_desc_type d_desc_type_dj_file_notice;
 // Each described type as its describer knows it, as memory's are
 // (mem_desc.h): the type's fields, in its order, under the same knobs.
 // Every field of each is read.
-
 
 #if D_FILE_64_IS_AVAILABLE
 // dj_fs_desc_stat64_record
@@ -231,7 +228,6 @@ struct dj_fs_desc_notice_record
 //==============================================================================
 // 3.  LAYOUT
 //==============================================================================
-
 
 // D_FS_DESC_STAT
 //   macro: the layout row of one field of a status at a width, 64 or 32.
@@ -376,8 +372,6 @@ d_desc_of_filesys_agrees(
                            _index);
 }
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_DESC_OF_FILESYS_DESC_H

@@ -99,7 +99,6 @@ TABLE OF CONTENTS
                                       // std::same_as
 #endif
 
-
 NS_DJINTERP
 NS_MATH
 
@@ -107,7 +106,6 @@ NS_MATH
 //==============================================================================
 // 1.  NUMBER TRAITS
 //==============================================================================
-
 
 // 1.1    Roots and epsilons, chosen by level and type
 //------------------------------------------------------------------------------
@@ -658,7 +656,6 @@ struct number_traits<long double>
     : internal::floating_number_traits<long double>
 {};
 
-
 // 1.4    The modulus squared
 //------------------------------------------------------------------------------
 // number_modulus_squared
@@ -680,7 +677,6 @@ number_modulus_squared(
 //==============================================================================
 // 2.  COMMON NUMBER
 //==============================================================================
-
 
 // 2.1    The arithmetic types
 //------------------------------------------------------------------------------
@@ -878,7 +874,6 @@ using common_number_t = typename common_number<A, B>::type;
 // 3.  NUMBERS
 //==============================================================================
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
 
 // 3.1    number
@@ -907,9 +902,7 @@ concept number =
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 
-
 NS_END  // math
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_MATH_NUMBER_TRAITS_HPP

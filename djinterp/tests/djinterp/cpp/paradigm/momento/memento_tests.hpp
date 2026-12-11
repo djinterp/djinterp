@@ -51,13 +51,13 @@
 #include "../../../../../inc/djinterp/cpp/paradigm/momento/memento.hpp"  // the header under test (bare form)
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 
+
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
 namespace djinterp { namespace test {} }
 
 NS_DJINTERP
 NS_TESTING
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                SHARED STATE FIXTURES                                    ///
@@ -178,7 +178,6 @@ struct full_state
     bool operator==(const full_state& _o) const { return value == _o.value; }
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                TEST DECLARATIONS                                         ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -281,7 +280,6 @@ bool tests_memento_target_concept();
 bool tests_snapshot_strategy_concept();
 bool tests_history_policy_concept();
 bool tests_constrained_checkpoint();
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                SPEC-PROVIDER FACE  (DTEST_SPEC_MODE)                     ///
@@ -585,9 +583,7 @@ inline
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TEST_MEMENTO_TESTS_

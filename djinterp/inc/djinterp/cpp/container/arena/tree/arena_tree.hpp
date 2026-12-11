@@ -75,7 +75,6 @@ NS_DJINTERP
 // 1.  THE TREE
 //==============================================================================
 
-
 // 1.1    DArenaTree
 //------------------------------------------------------------------------------
 // DArenaTree
@@ -644,7 +643,6 @@ using arena_tree = DArenaTree<Payload, LinkPolicy, Allocator>;
 //   Each carries the arena prefix: DNaryTree is tree/nary/nary_tree.hpp's
 // node-based tree, and the arena forms are named apart from it.
 
-
 // 2.1    Preset trees
 //------------------------------------------------------------------------------
 // DArenaNaryTree
@@ -689,7 +687,6 @@ using DArenaBinaryTree = DArenaTree<Payload, DParentedBinaryLinkPolicy>;
 //   type: DArenaBinaryTree's old name, until 0.9.0-rc.1.
 template<typename Payload>
 using arena_binary_tree = DArenaBinaryTree<Payload>;
-
 
 NS_END  // djinterp
 

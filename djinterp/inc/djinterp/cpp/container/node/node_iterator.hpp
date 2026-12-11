@@ -197,7 +197,6 @@ NS_DJINTERP
     // old name, until 0.9.0-rc.1
     using post_order_policy = DPostOrderPolicy;
 
-
     // =========================================================================
     // II.  ITERATOR STATE WRAPPERS
     // =========================================================================
@@ -240,7 +239,6 @@ NS_DJINTERP
         };
 
     NS_END  // internal
-
 
     // =========================================================================
     // III. ARENA ITERATOR
@@ -345,7 +343,6 @@ NS_DJINTERP
             }
         }
 
-
         // -----------------------------------------------------------------
         // element access
         // -----------------------------------------------------------------
@@ -361,7 +358,6 @@ NS_DJINTERP
         {
             return &operator*();
         }
-
 
         // -----------------------------------------------------------------
         // traversal
@@ -381,7 +377,6 @@ NS_DJINTERP
 
             return tmp;
         }
-
 
         // -----------------------------------------------------------------
         // comparison
@@ -477,7 +472,6 @@ NS_DJINTERP
              typename ValueType,
              typename Policy = DDfsPolicy>
     using const_arena_iterator = DConstArenaIterator<ArenaType, ValueType, Policy>;
-
 
 NS_END  // djinterp
 

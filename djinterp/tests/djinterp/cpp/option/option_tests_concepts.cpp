@@ -36,7 +36,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 namespace
@@ -50,7 +49,6 @@ namespace
     template<ArgsOption _T>
     constexpr int classify(_T) { return 2; }
 }
-
 
 // concept_option_tracks_trait
 //   Option is exactly the concept face of is_option_v: true for options
@@ -153,7 +151,6 @@ bool concept_constrains_overloads()
 
 #endif  // C++20 concepts available
 
-
 // ---------------------------------------------------------------------------
 // block provider  (empty below C++20: there is no concept surface to test)
 // ---------------------------------------------------------------------------
@@ -191,7 +188,6 @@ bool concept_constrains_overloads()
 
     return b;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

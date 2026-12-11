@@ -28,8 +28,8 @@
     #include <bcrypt.h>   // BCrypt*
 #endif
 
-
 #if D_ENV_CRYPTO_HAS_CNG
+
 
 // dj_internal_cng
 //   type: the two open hash algorithms.

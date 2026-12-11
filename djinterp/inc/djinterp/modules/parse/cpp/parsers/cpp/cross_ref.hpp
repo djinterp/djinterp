@@ -67,7 +67,6 @@
 
 NS_DJINTERP
 
-
 // ================================================================
 //  domain_id
 // ================================================================
@@ -76,7 +75,6 @@ NS_DJINTERP
 //   typedef: identifies which subsystem (arena) a node belongs
 // to.
 typedef re_std::uint16_t domain_id;
-
 
 // ================================================================
 //  well-known domains
@@ -93,7 +91,6 @@ namespace domain
     //   constant: starting domain_id for user-defined domains.
     constexpr domain_id user_base   = 0x0100;
 };
-
 
 // ================================================================
 //  cross_ref_entry
@@ -121,7 +118,6 @@ struct cross_ref_entry
         const cross_ref_entry& _other
     ) const;
 };
-
 
 // ================================================================
 //  cross_ref
@@ -205,10 +201,8 @@ private:
     > m_reverse;
 };
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARSE_PARSERS_CPP_CROSS_REF_HPP

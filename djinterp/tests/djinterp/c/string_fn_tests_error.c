@@ -99,7 +99,6 @@ bool d_tests_string_fn_strerror_r_cases(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_string_fn_error_handling_all
   Runs all error handling tests.
@@ -114,7 +113,6 @@ bool d_tests_string_fn_error_handling_all(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
  * NULL PARAMETER TESTS
@@ -321,7 +319,6 @@ bool d_tests_string_fn_null_params_all(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
  * BOUNDARY CONDITION TESTS

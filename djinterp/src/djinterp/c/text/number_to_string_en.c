@@ -23,7 +23,6 @@
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t,
                                                        // UINT64_C
 
-
 // dj_nts_en_word
 //   struct: a word of the tables below, and its length in bytes.
 struct dj_nts_en_word

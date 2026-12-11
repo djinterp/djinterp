@@ -32,12 +32,10 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // definitions of the tracked payload's static counters (declared in header).
 int tracked::live        = 0;
 int tracked::constructed = 0;
 int tracked::destroyed   = 0;
-
 
 bool test_construction()
 {
@@ -95,7 +93,6 @@ bool test_construction()
 
     return verdict;
 }
-
 
 bool test_assignment()
 {
@@ -176,7 +173,6 @@ bool test_assignment()
     return verdict;
 }
 
-
 bool test_observers()
 {
     bool verdict = true;
@@ -236,7 +232,6 @@ bool test_observers()
     return verdict;
 }
 
-
 bool test_modifiers()
 {
     bool verdict = true;
@@ -267,7 +262,6 @@ bool test_modifiers()
 
     return verdict;
 }
-
 
 bool test_lifetime()
 {
@@ -305,7 +299,6 @@ bool test_lifetime()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

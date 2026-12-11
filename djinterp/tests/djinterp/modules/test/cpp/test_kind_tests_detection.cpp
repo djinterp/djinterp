@@ -20,7 +20,6 @@ NS_TESTING
 
 using namespace ::djinterp::test;
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///   compile-time invariants - V. STRUCTURAL DETECTION                      ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -53,7 +52,6 @@ static_assert(!is_test_kind_set_v<int>,                    "");
 static_assert(is_test_kind_set_v<const DTestKindSet<DIdSet>& >, "");
 #endif
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///   runtime tests - V. STRUCTURAL DETECTION                                ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -83,7 +81,6 @@ bool tests_is_test_kind_set()
 
     return ok;
 }
-
 
 /*
 tests_is_test_kind_set_cvref
@@ -116,7 +113,6 @@ bool tests_is_test_kind_set_cvref()
     return ok;
 }
 
-
 /*
 tests_is_test_kind_set_variable
   Verifies the is_test_kind_set_v variable template where available.
@@ -144,7 +140,6 @@ bool tests_is_test_kind_set_variable()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

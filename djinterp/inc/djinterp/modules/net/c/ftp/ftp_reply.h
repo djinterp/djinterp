@@ -74,7 +74,6 @@ D_EXTERN_C_BEGIN
 // 1.  TYPES
 //==============================================================================
 
-
 // 1.1    Reply codes
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -222,7 +221,6 @@ struct dj_ftp_reply_parser
 // 2.  REPLIES
 //==============================================================================
 
-
 // 2.1    Classification
 //------------------------------------------------------------------------------
 // Pure functions of a reply code. A code is valid when its first digit is 1
@@ -357,8 +355,6 @@ d_ftp_error_from_reply(
     unsigned _code
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_NET_FTP_REPLY_H

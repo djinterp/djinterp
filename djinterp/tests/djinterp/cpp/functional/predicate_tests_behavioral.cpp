@@ -24,7 +24,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // ---- positive: plain functors with bool / bool-convertible results ----
@@ -98,7 +97,6 @@ D_CONSTEXPR bool invoke_pred(const _P& _p, int _v)
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-
 /*
 test_predicate_behavioral
   Tests the behavioral is_predicate trait and the C++20 concepts.
@@ -115,7 +113,6 @@ test_predicate_behavioral
 bool test_predicate_behavioral()
 {
     bool verdict = true;
-
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     // positive
@@ -142,7 +139,6 @@ bool test_predicate_behavioral()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -71,7 +71,6 @@
 // imgui
 #include <imgui.h>  // IMGUI_VERSION, IMGUI_HAS_DOCK
 
-
 namespace
 {
 
@@ -627,7 +626,6 @@ int run_gui(
 }
 
 }  // anonymous namespace
-
 
 D_CLI_PLUGIN(BITWISEDOM_PROGRAM,
              BITWISEDOM_VERSION,

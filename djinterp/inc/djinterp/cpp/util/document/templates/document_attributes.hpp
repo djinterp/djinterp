@@ -308,7 +308,6 @@ D_NODISCARD inline DTextAlignment attr_align(
     return align_from_string(*_p, _fallback);
 }
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now

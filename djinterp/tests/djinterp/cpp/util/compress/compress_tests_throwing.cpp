@@ -29,10 +29,8 @@
 #include "./compress_tests.hpp"
 // note: <stdexcept> is included by compress.hpp when exceptions are enabled
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 #if D_INTERNAL_COMPRESS_EXCEPTIONS
 
@@ -67,7 +65,6 @@ namespace
 }  // namespace
 
 #endif  // D_INTERNAL_COMPRESS_EXCEPTIONS
-
 
 /*
 tests_compress_throwing_success_matches_try
@@ -307,7 +304,6 @@ bool tests_compress_throwing_decompress_throws()
     return true;
 #endif
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

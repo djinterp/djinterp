@@ -68,7 +68,6 @@ TABLE OF CONTENTS
 // 1.  KNOBS
 //==============================================================================
 
-
 // 1.1
 // D_CFG_TABLE_EXTENT_64
 //   knob: opt in to 64-bit stored extents. Off by default: 32-bit extents
@@ -111,7 +110,6 @@ TABLE OF CONTENTS
 // 2.  VALIDATION
 //==============================================================================
 
-
 #if !D_CFG_IS_BOOL(D_CFG_TABLE_EXTENT_64)
 #   error "D_CFG_TABLE_EXTENT_64 must be 0 or 1"
 #endif
@@ -126,7 +124,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  RESOLVED VALUES
 //==============================================================================
-
 
 // 3.1
 // D_INTERNAL_TABLE_EXTENT

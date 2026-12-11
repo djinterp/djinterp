@@ -14,6 +14,7 @@
 // djinterp
 #include "test_report_runner_tests.hpp"  // corresponding header
 
+
 // The whole translation unit is inert unless packaging is compiled in.  The
 // same guard fences this block's declarations and its spec rows in the suite
 // header, so the three stay in step whichever way the target is built.
@@ -21,7 +22,6 @@
 
 NS_DJINTERP
 NS_TESTING
-
 
 /*
 tests_report_runner_archive_zip_bundles

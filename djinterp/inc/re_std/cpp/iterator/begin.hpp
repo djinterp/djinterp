@@ -33,7 +33,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // std
@@ -68,7 +67,6 @@ RE_STD_CONSTEXPR T* begin(T (&_arr)[N]) RE_STD_NOEXCEPT
 
 // 3. initializer_list: defined once, in initializer_list/begin.hpp, where
 //    std declares it (<initializer_list>), and included above.
-
 
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

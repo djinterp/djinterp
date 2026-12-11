@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_carrier_type_t_carries_type
   Verifies type_t stores its argument as the nested `type`, verbatim.
@@ -39,7 +38,6 @@ bool tests_carrier_type_t_carries_type()
     return true;
 }
 
-
 /*
 tests_carrier_type_t_recover
   Verifies carrier_type_t recovers the carried type from a type_t.
@@ -57,7 +55,6 @@ bool tests_carrier_type_t_recover()
 
     return true;
 }
-
 
 /*
 tests_carrier_type_t_recover_cvref
@@ -83,7 +80,6 @@ bool tests_carrier_type_t_recover_cvref()
     return true;
 }
 
-
 /*
 tests_carrier_type_t_nested
   Verifies a carrier can carry another carrier (carriers are just types).
@@ -101,7 +97,6 @@ bool tests_carrier_type_t_nested()
 
     return true;
 }
-
 
 /*
 tests_carrier_type_c_object
@@ -128,7 +123,6 @@ bool tests_carrier_type_c_object()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

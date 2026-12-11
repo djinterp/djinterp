@@ -66,7 +66,6 @@ NS_MATH
 // 1.  ANTIDERIVATIVES
 //==============================================================================
 
-
 // 1.1    The entry
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -95,12 +94,9 @@ expr_antiderivative(
         "expr_antiderivative: not yet (step 28, 4d)");
 }
 
-
 NS_END  // math
 NS_END  // djinterp
 
-
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_MATH_EXPR_ANTIDERIVATIVE_HPP

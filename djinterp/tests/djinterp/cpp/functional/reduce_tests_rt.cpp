@@ -23,7 +23,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_rt_range_form
   The iterator-range form folds [_first, _last).
@@ -55,7 +54,6 @@ bool tests_rt_range_form()
     return ok;
 }
 
-
 /*
 tests_rt_iterable_form
   The convenience form takes anything with begin()/end() and wraps the range form.
@@ -83,7 +81,6 @@ bool tests_rt_iterable_form()
 
     return ok;
 }
-
 
 /*
 tests_rt_both_forms_agree
@@ -120,7 +117,6 @@ bool tests_rt_both_forms_agree()
     return ok;
 }
 
-
 /*
 tests_rt_empty_returns_the_seed
   An empty range folds to the accumulator, untouched - the reducer is never
@@ -152,7 +148,6 @@ bool tests_rt_empty_returns_the_seed()
     return ok;
 }
 
-
 /*
 tests_rt_is_a_left_fold
   The driver walks left-to-right, folding each element into the accumulator in
@@ -183,7 +178,6 @@ bool tests_rt_is_a_left_fold()
     return ok;
 }
 
-
 /*
 tests_rt_single_element
   The one-element case: exactly one turn of the loop.
@@ -205,7 +199,6 @@ bool tests_rt_single_element()
 
     return ok;
 }
-
 
 /*
 tests_rt_constexpr_over_a_constexpr_range
@@ -248,7 +241,6 @@ bool tests_rt_constexpr_over_a_constexpr_range()
 #endif
 }
 
-
 /*
 tests_rt_accumulator_type_is_fixed
   reduce_rt assigns the reducer's result back into its accumulator and returns
@@ -285,7 +277,6 @@ bool tests_rt_accumulator_type_is_fixed()
 
     return ok;
 }
-
 
 /*
 tests_rt_pulls_a_lazy_generated_source
@@ -327,7 +318,6 @@ bool tests_rt_pulls_a_lazy_generated_source()
     return ok;
 }
 
-
 /*
 tests_rt_finds_begin_end_by_adl
   The iterable form says `using std::begin; using std::end;` and then calls them
@@ -360,7 +350,6 @@ bool tests_rt_finds_begin_end_by_adl()
 
     return ok;
 }
-
 
 /*
 tests_rt_visits_each_element_once
@@ -395,7 +384,6 @@ bool tests_rt_visits_each_element_once()
     return ok;
 }
 
-
 /*
 tests_rt_does_not_consume_its_source
   The iterable is taken by const reference and only walked, so the source survives
@@ -427,7 +415,6 @@ bool tests_rt_does_not_consume_its_source()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -13,10 +13,8 @@
 // djinterp [test]
 #include "bubble_sort_tests.hpp"
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 // bubble_pass_ints
 //   helper: bubble_pass over vector<int>, ascending, on the pairs (i-1, i) for
@@ -33,7 +31,6 @@ std::ptrdiff_t bubble_pass_ints(
                                              _end,
                                              std::less<int>());
 }
-
 
 // tests_bubble_sort_compare_exchange_is_strict
 bool tests_bubble_sort_compare_exchange_is_strict()
@@ -67,7 +64,6 @@ bool tests_bubble_sort_compare_exchange_is_strict()
 
     return result.ok();
 }
-
 
 // tests_bubble_sort_pass_reports_last_exchange
 bool tests_bubble_sort_pass_reports_last_exchange()
@@ -114,7 +110,6 @@ bool tests_bubble_sort_pass_reports_last_exchange()
     return result.ok();
 }
 
-
 // tests_bubble_sort_pass_degenerate_runs
 bool tests_bubble_sort_pass_degenerate_runs()
 {
@@ -149,7 +144,6 @@ bool tests_bubble_sort_pass_degenerate_runs()
 
     return result.ok();
 }
-
 
 // tests_bubble_sort_pass_bound_invariant
 bool tests_bubble_sort_pass_bound_invariant()
@@ -206,7 +200,6 @@ bool tests_bubble_sort_pass_bound_invariant()
 
     return result.ok();
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

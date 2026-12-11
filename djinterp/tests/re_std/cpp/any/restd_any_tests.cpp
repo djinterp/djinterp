@@ -19,7 +19,6 @@
 namespace restd_any_tests
 {
 
-
 // ===========================================================================
 // I.   COUNTED IMPLEMENTATION
 // ===========================================================================
@@ -28,7 +27,6 @@ static int s_counted_alive = 0;
 static int s_counted_total = 0;
 static int s_counted_next  = 1;
 
-
 Counted::Counted()
     : m_id(s_counted_next++),
       m_payload(0)
@@ -36,7 +34,6 @@ Counted::Counted()
     ++s_counted_alive;
     ++s_counted_total;
 }
-
 
 Counted::Counted(
     int _payload
@@ -48,7 +45,6 @@ Counted::Counted(
     ++s_counted_total;
 }
 
-
 Counted::Counted(
     const Counted& _other
 )
@@ -58,7 +54,6 @@ Counted::Counted(
     ++s_counted_alive;
     ++s_counted_total;
 }
-
 
 Counted&
 Counted::operator=(
@@ -72,12 +67,10 @@ Counted::operator=(
     return *this;
 }
 
-
 Counted::~Counted()
 {
     --s_counted_alive;
 }
-
 
 int
 Counted::id() const RE_STD_NOEXCEPT
@@ -85,13 +78,11 @@ Counted::id() const RE_STD_NOEXCEPT
     return m_id;
 }
 
-
 int
 Counted::payload() const RE_STD_NOEXCEPT
 {
     return m_payload;
 }
-
 
 int
 Counted::alive() RE_STD_NOEXCEPT
@@ -99,13 +90,11 @@ Counted::alive() RE_STD_NOEXCEPT
     return s_counted_alive;
 }
 
-
 int
 Counted::total_constructed() RE_STD_NOEXCEPT
 {
     return s_counted_total;
 }
-
 
 void
 Counted::reset_counts() RE_STD_NOEXCEPT
@@ -114,7 +103,6 @@ Counted::reset_counts() RE_STD_NOEXCEPT
     s_counted_total = 0;
     s_counted_next  = 1;
 }
-
 
 // ===========================================================================
 // II.  LARGETYPE IMPLEMENTATION
@@ -129,7 +117,6 @@ LargeType::LargeType()
     }
 }
 
-
 LargeType::LargeType(
     int _marker
 )
@@ -141,7 +128,6 @@ LargeType::LargeType(
     }
 }
 
-
 LargeType::LargeType(
     const LargeType& _other
 )
@@ -152,7 +138,6 @@ LargeType::LargeType(
         m_buf[i] = _other.m_buf[i];
     }
 }
-
 
 bool
 LargeType::operator==(
@@ -173,7 +158,6 @@ LargeType::operator==(
     return true;
 }
 
-
 // ===========================================================================
 // III. POLYMORPHIC TYPES
 // ===========================================================================
@@ -181,18 +165,15 @@ LargeType::operator==(
 Base::~Base()
 {}
 
-
 int
 Base::kind() const
 {
     return 1;
 }
 
-
 Derived::Derived()
     : m_extra(0)
 {}
-
 
 Derived::Derived(
     int _extra
@@ -200,13 +181,11 @@ Derived::Derived(
     : m_extra(_extra)
 {}
 
-
 int
 Derived::kind() const
 {
     return 2;
 }
-
 
 // ===========================================================================
 // IV.  THROW-ON-COPY
@@ -214,7 +193,6 @@ Derived::kind() const
 
 ThrowOnCopy::ThrowOnCopy()
 {}
-
 
 ThrowOnCopy::ThrowOnCopy(
     const ThrowOnCopy&
@@ -225,7 +203,6 @@ ThrowOnCopy::ThrowOnCopy(
 #endif
 }
 
-
 // ===========================================================================
 // V.   AGGREGATE
 // ===========================================================================
@@ -235,7 +212,6 @@ Aggregate::Aggregate()
       m_b(0.0)
 {}
 
-
 Aggregate::Aggregate(
     int    _a,
     double _b
@@ -243,7 +219,6 @@ Aggregate::Aggregate(
     : m_a(_a),
       m_b(_b)
 {}
-
 
 bool
 Aggregate::operator==(
@@ -253,7 +228,6 @@ Aggregate::operator==(
     return ( (m_a == _other.m_a) &&
              (m_b == _other.m_b) );
 }
-
 
 // ===========================================================================
 // VI.  FUNCTION-POINTER TARGETS
@@ -265,7 +239,6 @@ dummy_function()
     return 42;
 }
 
-
 int
 dummy_function_with_args(
     int _a,
@@ -275,9 +248,7 @@ dummy_function_with_args(
     return (_a + _b);
 }
 
-
 }  // namespace restd_any_tests
-
 
 // ===========================================================================
 // THE MODULE

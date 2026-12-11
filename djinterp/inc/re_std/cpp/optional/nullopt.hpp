@@ -39,13 +39,11 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 
 namespace re_std
 {
-
 
     // nullopt_t
     //   struct: tag type denoting the disengaged state of an optional.
@@ -70,7 +68,6 @@ namespace re_std
         {}
     };
 
-
     // nullopt
     //   constant: the disengaged-optional value. Inline on C++17+ for
     //             single-instance semantics; pre-C++17, namespace-scope
@@ -81,9 +78,7 @@ namespace re_std
     #endif
     RE_STD_CONSTEXPR nullopt_t nullopt{nullopt_t::construct_tag_{}};
 
-
 }  // re_std
-
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 

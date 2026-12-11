@@ -20,7 +20,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_array_detection
 //   is_c_array and is_std_array, with their mutual near-misses.
 bool tests_array_detection()
@@ -43,7 +42,6 @@ bool tests_array_detection()
 
     return _ct_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

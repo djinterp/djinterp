@@ -13,7 +13,6 @@
 * it. The standalone suite (dstring_tests_sa*.c) moves in as further blocks
 * as it is converted.
 *
-*
 * TABLE OF CONTENTS
 * =================
 * 1.  TESTS
@@ -59,7 +58,6 @@ D_EXTERN_C_BEGIN
 // 1.  TESTS
 //==============================================================================
 
-
 // 1.1    The register's decisions
 //------------------------------------------------------------------------------
 bool d_tests_dstring_tokenize_updates_size(void);
@@ -78,7 +76,6 @@ bool d_tests_dstring_self_operands(void);
 //==============================================================================
 // 2.  SPEC
 //==============================================================================
-
 
 // 2.1    The provider
 //------------------------------------------------------------------------------
@@ -146,7 +143,6 @@ bool d_tests_dstring_all(struct dj_test_suite* _suite);
 
 bool d_tests_dstring_concat_all(struct dj_test_suite* _suite);
 
-
 #endif  // DTEST_SPEC_MODE
 
 
@@ -164,7 +160,6 @@ bool d_tests_dstring_concat_all(struct dj_test_suite* _suite);
 #ifndef DSTRING_TEST_VERBOSE
     #define DSTRING_TEST_VERBOSE 0
 #endif
-
 
 // Test String Constants
 // D_d_tests_sa_dstring_BUFFER_SIZE
@@ -212,7 +207,6 @@ bool d_tests_dstring_concat_all(struct dj_test_suite* _suite);
 // D_d_tests_sa_dstring_ALNUM_STR
 //   constant: string containing letters and digits.
 #define D_TESTS_DSTRING_ALNUM_STR "ABC123def456"
-
 
 // I. CREATION & DESTRUCTION TESTS
 bool d_tests_dstring_new(struct dj_test_suite* _suite);
@@ -530,8 +524,6 @@ bool d_tests_dstring_all(struct dj_test_suite* _suite);
 
 #endif  // DTEST_SPEC_MODE
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_TESTS_C_DSTRING_TESTS_H

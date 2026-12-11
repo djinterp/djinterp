@@ -36,7 +36,6 @@ using namespace byte_size_test_types;
 
 namespace bi = ::djinterp::internal;
 
-
 // =========================================================================
 // I.   byte_has_capacity_helper
 // =========================================================================
@@ -48,7 +47,6 @@ static_assert(!bi::byte_has_capacity_helper<has_nothing>::value,       "cap: non
 static_assert(!bi::byte_has_capacity_helper<std::list<int>>::value,    "cap: list no");
 static_assert(!bi::byte_has_capacity_helper<std::array<int, 4>>::value,"cap: array no");
 
-
 // =========================================================================
 // II.  byte_has_size_helper
 // =========================================================================
@@ -59,7 +57,6 @@ static_assert(bi::byte_has_size_helper<std::vector<int>>::value,       "size: ve
 static_assert(bi::byte_has_size_helper<std::array<int, 4>>::value,     "size: array yes");
 static_assert(!bi::byte_has_size_helper<has_nothing>::value,           "size: none no");
 static_assert(!bi::byte_has_size_helper<std::forward_list<int>>::value,"size: forward_list NO");
-
 
 // =========================================================================
 // III. byte_has_allocator_helper
@@ -73,7 +70,6 @@ static_assert(!bi::byte_has_allocator_helper<has_nothing>::value,      "alloc: n
 static_assert(!bi::byte_has_allocator_helper<std::array<int, 4>>::value,"alloc: array no");
 static_assert(!bi::byte_has_allocator_helper<int>::value,              "alloc: scalar no");
 
-
 // =========================================================================
 // IV.  byte_has_reserve_helper
 // =========================================================================
@@ -85,7 +81,6 @@ static_assert(!bi::byte_has_reserve_helper<has_nothing>::value,        "reserve:
 static_assert(!bi::byte_has_reserve_helper<std::list<int>>::value,     "reserve: list no");
 static_assert(!bi::byte_has_reserve_helper<std::array<int, 4>>::value, "reserve: array no");
 
-
 // =========================================================================
 // V.   byte_has_c_str_helper
 // =========================================================================
@@ -95,7 +90,6 @@ static_assert(bi::byte_has_c_str_helper<std::string>::value,           "c_str: s
 static_assert(!bi::byte_has_c_str_helper<has_nothing>::value,          "c_str: none no");
 static_assert(!bi::byte_has_c_str_helper<std::vector<char>>::value,    "c_str: vector<char> no");
 static_assert(!bi::byte_has_c_str_helper<std::vector<int>>::value,     "c_str: vector<int> no");
-
 
 // =========================================================================
 // VI.  byte_is_dynamically_sited_helper  (allocator OR reserve)
@@ -116,7 +110,6 @@ static_assert(bi::byte_is_dynamically_sited_helper<std::list<int>>::value,
 static_assert(!bi::byte_is_dynamically_sited_helper<std::array<int, 4>>::value,
               "sited: array -> false");
 
-
 // =========================================================================
 // VII. byte_recurse_into_element_helper  (iterable AND NOT c_str)
 // =========================================================================
@@ -134,7 +127,6 @@ static_assert(!bi::byte_recurse_into_element_helper<std::string>::value,
 static_assert(!bi::byte_recurse_into_element_helper<has_nothing>::value,
               "recurse: non-iterable struct -> false");
 
-
 // =========================================================================
 // VIII. clean_t stripping inside the detectors
 // =========================================================================
@@ -147,7 +139,6 @@ static_assert(bi::byte_is_dynamically_sited_helper<volatile std::vector<int>&>::
               "clean: sited through volatile-ref");
 static_assert(!bi::byte_recurse_into_element_helper<const std::string&>::value,
               "clean: recurse gate through const-ref (string still a leaf)");
-
 
 // =========================================================================
 // IX.  RUN-TIME MIRRORS
@@ -235,7 +226,6 @@ bool tests_byte_size_signal_cleans()
     _ok = _ok && !bi::byte_recurse_into_element_helper<const std::string&>::value;
     return _ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

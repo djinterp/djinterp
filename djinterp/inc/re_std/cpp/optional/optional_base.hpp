@@ -62,6 +62,7 @@
 #include "./in_place.hpp"
 #include "./nullopt.hpp"
 
+
 namespace re_std
 {
 
@@ -172,7 +173,6 @@ struct optional_storage<Type, true>
         return;
     }
 };
-
 
 // =============================================================================
 // LAYER 2 - copy / move triviality

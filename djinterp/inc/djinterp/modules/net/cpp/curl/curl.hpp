@@ -115,7 +115,6 @@ TABLE OF CONTENTS
 // 1.  NAMESPACE
 //==============================================================================
 
-
 // 1.1    Keyword
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -125,7 +124,6 @@ TABLE OF CONTENTS
 #ifndef D_KEYWORD_CURL
     #define D_KEYWORD_CURL curl
 #endif  // D_KEYWORD_CURL
-
 
 NS_DJINTERP
 NS_NET
@@ -138,7 +136,6 @@ D_NAMESPACE(D_KEYWORD_CURL)
 // The binding's statuses in http.hpp's vocabulary. The categories match one
 // for one; the two the binding adds have no counterpart in http.hpp and map
 // to the nearest honest one.
-
 
 // 2.1    Status mapping
 //------------------------------------------------------------------------------
@@ -205,7 +202,6 @@ to_transport_error(
 //==============================================================================
 // What the libcurl this program runs with can do, and its global state. All
 // of it answers without libcurl: nothing is available, nothing supported.
-
 
 // 3.1    Features
 //------------------------------------------------------------------------------
@@ -399,7 +395,6 @@ ensure_global() D_NOEXCEPT
 // status and fields into a net::response, the body into a sink or the
 // response itself. Where redirects are followed, the fields of every
 // response in the chain arrive, in order, and only the last one's body.
-
 
 // 4.1    Sinks and options
 //------------------------------------------------------------------------------
@@ -1038,10 +1033,8 @@ perform(
     return result;
 }
 
-
 NS_END  // curl
 NS_END  // net
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_NET_CURL_HPP

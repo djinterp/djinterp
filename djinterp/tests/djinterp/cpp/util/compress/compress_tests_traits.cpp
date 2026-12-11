@@ -24,7 +24,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_compress_traits_ids
   Confirms each codec tag maps to its stable DCodecId and that the DCodecId
@@ -198,7 +197,6 @@ bool tests_compress_traits_out_of_range_unavailable()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

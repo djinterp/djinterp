@@ -28,7 +28,6 @@
 static int g_checks = 0;
 static int g_failed = 0;
 
-
 /*
 d_tests_check
   Counts a check, and reports it when it fails.
@@ -51,7 +50,6 @@ void d_tests_check(
     return;
 }
 
-
 /*
 d_tests_slice_is
   Whether a stretch of a source is exactly the text expected.
@@ -70,7 +68,6 @@ int d_tests_slice_is(
              ((_end - _start) == length) &&
              (strncmp(&_source[_start], _expected, length) == 0) );
 }
-
 
 /*
 d_tests_has_item
@@ -102,7 +99,6 @@ int d_tests_has_item(
     return 0;
 }
 
-
 /*
 d_tests_role_of
   The role of the nth token whose text is the text given, or
@@ -130,7 +126,6 @@ enum dj_awk_role d_tests_role_of(
 
     return D_AWK_ROLE_COUNT;
 }
-
 
 /*
 d_tests_places
@@ -217,7 +212,6 @@ void d_tests_places(void)
     return;
 }
 
-
 /*
 d_tests_roles
   Each token's role, where context decides it.
@@ -298,7 +292,6 @@ void d_tests_roles(void)
     return;
 }
 
-
 /*
 d_tests_items
   Groups, statements and expressions, placed.
@@ -366,7 +359,6 @@ void d_tests_items(void)
 
     return;
 }
-
 
 /*
 d_tests_storyboard
@@ -486,7 +478,6 @@ void d_tests_storyboard(void)
     return;
 }
 
-
 /*
 d_tests_errors
   A program dawk cannot read: its tokens kept, its error said plainly.
@@ -554,7 +545,6 @@ void d_tests_errors(void)
     return;
 }
 
-
 /*
 d_tests_json
   The JSON rendering holds what a front end reads.
@@ -613,7 +603,6 @@ void d_tests_json(void)
 
     return;
 }
-
 
 /*
 main

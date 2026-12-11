@@ -48,7 +48,6 @@
 #include "../math_tests_quaternion_refs.h"  // g_quat_ref_multiply ...
                                             // g_quat_ref_pow
 
-
 #define D_TESTS_FAR  1000000ul
 
 static long          g_checks   = 0;

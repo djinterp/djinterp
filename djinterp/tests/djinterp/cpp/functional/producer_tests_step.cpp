@@ -21,7 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 test_producer_step
   Tests DProducerStep<T>, make_step, and no_step.
@@ -38,7 +37,6 @@ test_producer_step
 bool test_producer_step()
 {
     bool verdict = true;
-
 
     // ---- default construction: empty step ----
     {
@@ -116,7 +114,6 @@ bool test_producer_step()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

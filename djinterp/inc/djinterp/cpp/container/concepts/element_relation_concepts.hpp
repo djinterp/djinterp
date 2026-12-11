@@ -37,7 +37,6 @@
 #include "../../djinterp.hpp"
 #include "../traits/element_relation_traits.hpp"
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
@@ -47,7 +46,6 @@ NS_DJINTERP
 //  WHAT THE ELEMENTS SUPPORT
 // ==========================================================================
 
-
 // EqualityComparableElements
 //   concept: the ELEMENTS compare for equality. This is the precondition for
 // content equality of the containers - not the same thing as the containers
@@ -55,12 +53,10 @@ NS_DJINTERP
 template<typename Type>
 concept EqualityComparableElements = has_equality_comparable_elements_v<Type>;
 
-
 // OrderedComparableElements
 //   concept: the elements admit <, so the container can be ordered by content.
 template<typename Type>
 concept OrderedComparableElements = has_less_than_comparable_elements_v<Type>;
-
 
 // TotallyOrderedElements
 //   concept: the elements are TOTALLY ordered - every pair is comparable,
@@ -68,17 +64,14 @@ concept OrderedComparableElements = has_less_than_comparable_elements_v<Type>;
 template<typename Type>
 concept TotallyOrderedElements = has_totally_ordered_elements_v<Type>;
 
-
 // ==========================================================================
 //  WHAT THE CONTAINER ITSELF SUPPORTS
 // ==========================================================================
-
 
 // EqualityComparableContainer
 //   concept: the CONTAINER compares for equality, directly.
 template<typename Type>
 concept EqualityComparableContainer = is_equality_comparable_container_v<Type>;
-
 
 // OrderedComparableContainer
 //   concept: the container compares with <.
@@ -86,7 +79,6 @@ template<typename Type>
 concept OrderedComparableContainer = is_ordered_comparable_container_v<Type>;
 
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 

@@ -25,7 +25,6 @@
 #ifndef DJINTERP_TESTS_C_MATH_MATH_TESTS_LOG_REFS_H
 #define DJINTERP_TESTS_C_MATH_MATH_TESTS_LOG_REFS_H 1
 
-
 // dj_tests_log_ref
 //   struct: an argument x and log(x) correctly rounded, each a double
 // (m[0] 2^48 + m[1] 2^24 + m[2]) 2^e.
@@ -2410,6 +2409,5 @@ static const struct dj_tests_log_ref g_ref_log_d_edges[] =
     { { 0, 0, 3 }, -1074, { -11, -10313127, -9964961 }, -42 },
     { { 0, 0, 1 }, 1023, { 22, 2668398, 3832673 }, -43 }
 };
-
 
 #endif  // DJINTERP_TESTS_C_MATH_MATH_TESTS_LOG_REFS_H

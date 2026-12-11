@@ -97,7 +97,6 @@ V.    update_at                   (the single shared fold)
 
 NS_DJINTERP
 
-
 // ===========================================================================
 // I.   value / key projections   (convenience)
 // ===========================================================================
@@ -158,7 +157,6 @@ struct DWholeRecord
 // old name, until 0.9.0-rc.1
 using whole_record = DWholeRecord;
 
-
 // ===========================================================================
 // II.  key_equivalent
 // ===========================================================================
@@ -177,7 +175,6 @@ auto key_equivalent(
 {
     return equal_under(_cmp);
 }
-
 
 // ===========================================================================
 // III. sorted-key kernel   (runtime, internal)
@@ -352,7 +349,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // ===========================================================================
 // IV.  rekey vocabulary
 // ===========================================================================
@@ -407,7 +403,6 @@ struct DRepositionRekey
 using reject_rekey     = DRejectRekey;
 using reposition_rekey = DRepositionRekey;
 
-
 NS_INTERNAL
 
     // apply_rekey (reject)
@@ -456,7 +451,6 @@ NS_INTERNAL
     }
 
 NS_END  // internal
-
 
 // ===========================================================================
 // V.   update_at   (the single shared fold)
@@ -529,7 +523,6 @@ DUpdateResult update_at(
             static_cast<record_type&&>(tmp), _kproj, _cmp, _unique);
     }
 }
-
 
 NS_END  // djinterp
 

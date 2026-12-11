@@ -97,7 +97,6 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_ENV_CPP_ENV_CPP98_H
 #define DJINTERP_ENV_CPP_ENV_CPP98_H 1
 
-
 // D_INTERNAL_ENV_CPP98_HOSTED
 //   macro: 1 where the implementation says it is hosted (__STDC_HOSTED__ 1),
 // and 0 where it says it is freestanding - and where it says nothing: this
@@ -121,7 +120,6 @@ TABLE OF CONTENTS
 // implementations a hook. Embedded libraries (Arduino, AVR-GCC) often ship a
 // subset, commonly without <locale>, exceptions, RTTI, or, on bare metal, I/O
 // streams.
-
 
 // 1.1    Containers
 //------------------------------------------------------------------------------
@@ -562,7 +560,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1 when every header of a group in section 1 is available.
 
-
 // 2.1    Header groups
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -633,6 +630,5 @@ TABLE OF CONTENTS
       (D_ENV_CPP98_HAS_ALL_NUMERICS)   &&                                      \
       (D_ENV_CPP98_HAS_STRING)         &&                                      \
       (D_ENV_CPP98_HAS_LOCALE) )
-
 
 #endif  // DJINTERP_ENV_CPP_ENV_CPP98_H

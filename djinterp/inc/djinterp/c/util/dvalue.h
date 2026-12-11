@@ -95,7 +95,6 @@ define it or set D_CFG_DEFINE_EXTERN_C to 1"
 
 #if RE_STD_HAS_INT64
 
-
 D_EXTERN_C_BEGIN
 
 
@@ -103,7 +102,6 @@ D_EXTERN_C_BEGIN
 // 1.  TYPES
 //==============================================================================
 // What a value may be, the one hook a host's object supplies, and the value.
-
 
 // 1.1    Tags
 //------------------------------------------------------------------------------
@@ -219,7 +217,6 @@ struct dj_value
 // Every operation that allocates reports a failure by returning false or
 // NULL, and leaves the value as it was. None is safe across threads on one
 // value.
-
 
 // 2.1    Lifecycle
 //------------------------------------------------------------------------------
@@ -696,11 +693,8 @@ d_value_equal_with(
     unsigned int           _flags
 );
 
-
 D_EXTERN_C_END
 
-
 #endif  // RE_STD_HAS_INT64
-
 
 #endif  // DJINTERP_C_UTIL_DVALUE_H

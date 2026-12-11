@@ -409,7 +409,6 @@ contains_subsequence(
              != std::end(_container) );
 }
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now

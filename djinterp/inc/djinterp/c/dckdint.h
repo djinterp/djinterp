@@ -75,7 +75,6 @@ TABLE OF CONTENTS
 // 1.  TIERS
 //==============================================================================
 
-
 // 1.1    The tier a build uses
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -115,7 +114,6 @@ TABLE OF CONTENTS
 // which ISO C++98 does not have.
 #define D_INTERNAL_CKD_SIZE_MAX ((size_t)-1)
 
-
 //   C linkage for everything below, so that C and C++ see one set of names.
 // Both spellings expand to nothing under a C compiler.
 D_EXTERN_C_BEGIN
@@ -124,7 +122,6 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 2.  CHECKED ARITHMETIC
 //==============================================================================
-
 
 // 2.1    The operations
 //------------------------------------------------------------------------------
@@ -240,8 +237,6 @@ d_ckd_mul(
 #endif  // D_CKD_TIER
 }
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_DCKDINT_H

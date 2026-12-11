@@ -114,6 +114,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t, uint64_t
 
+
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
 // wherever int64_t is `long long`: a 32-bit target, 64-bit Windows or macOS -
@@ -121,13 +122,12 @@ TABLE OF CONTENTS
 // question 1, (a)).
 #if RE_STD_HAS_INT64
 
-
 D_EXTERN_C_BEGIN
+
 
 //==============================================================================
 // 1.  STATUS
 //==============================================================================
-
 
 // dj_option_status
 //   enum: the result of any option operation.
@@ -271,7 +271,6 @@ d_option_result_status(
 // 2.  FLAGS
 //==============================================================================
 
-
 // D_OPTION_FLAG_NONE
 //   constant: no flag set.
 #define D_OPTION_FLAG_NONE          ((uint32_t)0u)
@@ -309,7 +308,6 @@ d_option_result_status(
 //==============================================================================
 // 3.  THE CELL
 //==============================================================================
-
 
 // dj_option
 //   struct: one option - a key and the description of its value column.
@@ -439,7 +437,6 @@ d_option_value_size(
 // set of options sortable and searchable, and a value has no place in it. The
 // C++ face's `operator<` routes here.
 
-
 /**
  * @brief Three-way comparison of two cells' keys, as fn_comparator compares,
  *        so any sort in the framework can take it.
@@ -497,7 +494,6 @@ d_option_key_eq(
 // carrier, and leaving `_Extract` a required parameter with no default matches
 // the .tex's insistence that pi is fixed by the caller. The C core now says
 // the same thing in the same shape.
-
 
 // dj_option_carrier
 //   struct: the result of a projection - `_|_`, or a value.
@@ -593,7 +589,6 @@ d_option_carrier_eq(
 // other, and "args are opaque" is true of the SUBFRAMEWORK's treatment of them,
 // not of their formal status.
 
-
 /**
  * @brief Identity: equal keys and equal carriers under pi.
  *
@@ -653,7 +648,6 @@ d_option_value_eq(
 // the value block rather than a set so that a caller holding a bare cell and
 // its storage - the C++ face lowering one option, say - can use them without
 // materialising a set.
-
 
 /**
  * @brief The address of a cell's value in its block.
@@ -728,7 +722,6 @@ d_option_write(
 // asserted in BOTH dialects. This header is compiled by both, so these fire in
 // both, and drift becomes a compile error rather than a wire-format bug.
 
-
 D_STATIC_ASSERT(sizeof(struct dj_option) == 24,
                 "dj_option layout drift: expected 24 bytes");
 D_STATIC_ASSERT(offsetof(struct dj_option,
@@ -770,9 +763,7 @@ D_STATIC_ASSERT(D_OPTION_STATUS_BUFFER_TOO_SMALL >=
                     D_OPTION_STATUS_MECHANICAL_FLOOR,
                 "dj_option status: a mechanical status is below the floor");
 
-
 D_EXTERN_C_END
-
 
 #endif  // RE_STD_HAS_INT64
 

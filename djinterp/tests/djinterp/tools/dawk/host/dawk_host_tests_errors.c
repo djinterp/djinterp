@@ -56,7 +56,6 @@ d_tests_dawk_errors_held(
              (memcmp(_sink->bytes, _expected, length) == 0) );
 }
 
-
 /*
 d_tests_dawk_errors_print
   print and printf to "/dev/stderr" write to the error sink.

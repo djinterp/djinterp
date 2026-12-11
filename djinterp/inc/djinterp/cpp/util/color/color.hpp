@@ -38,7 +38,6 @@
 #include "./color_convert.hpp"  // color_cast, color_convert, the traits
 #include "../../../c/util/color/color.h"  // the operations across models
 
-
 #endif  // floor, for now
 
 #endif  // DJINTERP_UTIL_COLOR_HPP

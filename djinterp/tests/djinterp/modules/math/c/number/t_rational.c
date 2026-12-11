@@ -50,7 +50,6 @@
 // tests
 #include "../math_tests_exact.h"  // the exact reference
 
-
 // the family's ends, and 2^(w/2), where the product of two terms passes a word
 #define D_TESTS_MOST    D_MATH_IMAX_MAX
 #define D_TESTS_LEAST   D_MATH_IMAX_MIN
@@ -592,6 +591,7 @@ d_tests_wide(void)
 
     return;
 }
+
 
 //==============================================================================
 // 5.  TO FLOATING POINT
@@ -1278,7 +1278,6 @@ d_tests_constant_evaluation(void)
 }
 
 #endif  // C++14
-
 
 int
 main(void)

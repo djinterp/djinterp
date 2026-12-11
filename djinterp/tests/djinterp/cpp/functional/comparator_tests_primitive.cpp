@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 test_primitive_natural_orders
   Verifies the natural (operator<) comparator over a built-in type.
@@ -33,7 +32,6 @@ bool test_primitive_natural_orders()
     return true;
 }
 
-
 /*
 test_primitive_natural_strictness
   Confirms the natural comparator is irreflexive (a strict weak ordering
@@ -48,7 +46,6 @@ bool test_primitive_natural_strictness()
 
     return true;
 }
-
 
 /*
 test_primitive_by_key_functor
@@ -71,7 +68,6 @@ bool test_primitive_by_key_functor()
     return true;
 }
 
-
 /*
 test_primitive_by_key_function_pointer
   Confirms by_key accepts a plain function (pointer) as its key, not just a
@@ -91,7 +87,6 @@ bool test_primitive_by_key_function_pointer()
     return true;
 }
 
-
 /*
 test_primitive_by_member_primary
   Verifies by_member builds a comparator from a pointer-to-data-member.
@@ -109,7 +104,6 @@ bool test_primitive_by_member_primary()
 
     return true;
 }
-
 
 /*
 test_primitive_by_member_secondary
@@ -129,7 +123,6 @@ bool test_primitive_by_member_secondary()
     return true;
 }
 
-
 /*
 test_primitive_by_function
   Verifies by_function wraps an arbitrary binary callable as a comparator.
@@ -144,7 +137,6 @@ bool test_primitive_by_function()
 
     return true;
 }
-
 
 /*
 test_primitive_by_function_equiv
@@ -165,7 +157,6 @@ bool test_primitive_by_function_equiv()
     return true;
 }
 
-
 /*
 run_primitive_tests
   Aggregates every primitive-section test.
@@ -183,7 +174,6 @@ bool run_primitive_tests()
              test_primitive_by_function()              &&
              test_primitive_by_function_equiv() );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

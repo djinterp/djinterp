@@ -27,7 +27,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 namespace {
 
 // hr_settle
@@ -40,7 +39,6 @@ void hr_settle()
 }
 
 }  // anonymous namespace
-
 
 bool tests_rconsistency_report_defaults()
 {
@@ -198,7 +196,6 @@ bool tests_rconsistency_threads_independent()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

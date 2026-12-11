@@ -56,13 +56,10 @@ D_EXTERN_C_BEGIN
 // 1.  THE TABLE
 //==============================================================================
 
-
 // d_log_module_archive, and a code apiece, numbered as enum dj_pack_status
 // numbers them: d_log_code_archive_corrupt_input, ...
 D_LOG_CODES_DECLARE(archive, D_ARCHIVE_LOG_CODES)
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_LOG_CODES_ARCHIVE_CODES_H

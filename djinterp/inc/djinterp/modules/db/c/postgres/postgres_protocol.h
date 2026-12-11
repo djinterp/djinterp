@@ -111,14 +111,12 @@ TABLE OF CONTENTS
 // question 1, (a)).
 #if defined(INT64_MAX)
 
-
 D_EXTERN_C_BEGIN
 
 
 //==============================================================================
 // 1.  COPY
 //==============================================================================
-
 
 // 1.1    Copying rows in
 //------------------------------------------------------------------------------
@@ -183,7 +181,6 @@ int d_postgres_copy_in_end(
 // 2.  NOTIFICATIONS
 //==============================================================================
 
-
 // 2.1    Channels
 //------------------------------------------------------------------------------
 // channels - _listen subscribes the connection to a channel, as LISTEN
@@ -238,7 +235,6 @@ int d_postgres_next_notification(
 //==============================================================================
 // 3.  STATEMENTS SENT
 //==============================================================================
-
 
 // 3.1    Sending
 //------------------------------------------------------------------------------
@@ -443,7 +439,6 @@ int d_postgres_next_result_continue(
 // D_DB_UNSUPPORTED, and the status D_POSTGRES_PIPELINE_OFF. Every server the
 // layer reaches takes a pipeline, which is the extended protocol's.
 
-
 // 4.1    The mode
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -539,7 +534,6 @@ int d_postgres_pipeline_flush(
 // the layer's own answer: D_DB_NOT_FOUND for one that is not there, 58030
 // otherwise, the C library's errno saying more.
 
-
 // 5.1    Files in and out
 //------------------------------------------------------------------------------
 /**
@@ -580,9 +574,7 @@ int d_postgres_lo_export(
     const char*     _path
 ) D_NOTHROW;
 
-
 D_EXTERN_C_END
-
 
 #endif  // defined(INT64_MAX)
 

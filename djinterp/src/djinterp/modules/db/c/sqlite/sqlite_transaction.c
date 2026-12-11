@@ -24,8 +24,8 @@
 #include "../../../../../../inc/djinterp/modules/db/config/c/sqlite/cfg_sqlite_common.h"  // D_INTERNAL_SQLITE
 #include "./sqlite_internal.h"  // sqlite3.h, the floor, the plumbing
 
-
 #if (D_INTERNAL_SQLITE == 1)
+
 
 //==============================================================================
 // 1.  TRANSACTIONS
@@ -121,6 +121,7 @@ bool d_sqlite_in_transaction(
     return (sqlite3_get_autocommit(_db) == 0);
 }
 
+
 //==============================================================================
 // 2.  SAVEPOINTS
 //==============================================================================
@@ -187,6 +188,7 @@ int d_sqlite_rollback_to_savepoint(
 }
 
 #else
+
 
 //==============================================================================
 // WITHOUT SQLITE

@@ -61,7 +61,6 @@
 
 NS_DJINTERP
 
-
 // combinator classes
 NS_INTERNAL
     // predicate_and_combinator
@@ -467,7 +466,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///        FACTORIES                                                        ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -660,7 +658,6 @@ internal::predicate_nor_combinator<Predicate1, Predicate2> predicate_nor(
 }
 #endif
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///        VARIADIC HELPERS  (C++11+ only)                                  ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -794,7 +791,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // all_of (variadic predicate AND)
 //   function: creates a predicate that is true when all given predicates
 // are true. Evaluates left-to-right with short-circuiting.
@@ -811,7 +807,6 @@ typename internal::all_of_fold<First, Rest...>::type all_of(
         std::forward<First>(_first),
         std::forward<Rest>(_rest)...);
 }
-
 
 // any_of (variadic predicate OR)
 //   function: creates a predicate that is true when any given predicate
@@ -830,7 +825,6 @@ typename internal::any_of_fold<First, Rest...>::type any_of(
         std::forward<Rest>(_rest)...);
 }
 
-
 // none_of (variadic predicate NOR)
 //   function: creates a predicate that is true when none of the given
 // predicates are true.
@@ -845,7 +839,6 @@ auto none_of(
 }
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///        TRAIT DETECTION  (C++11+ only)                                   ///
@@ -1058,7 +1051,6 @@ struct is_predicate_combinator
         is_predicate_combinator<Type>::value;
 #endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER
 
-
 // -----------------------------------------------------------------------------
 //  II.  BEHAVIORAL DETECTION  (is a type usable as a predicate over Args...)
 // -----------------------------------------------------------------------------
@@ -1069,7 +1061,6 @@ struct is_predicate_combinator
 // once in functional_common.hpp and included above. Every factory here relies
 // on that contract; this header used to define its own is_predicate, which no
 // translation unit could include beside functional_common.hpp's.
-
 
 // -----------------------------------------------------------------------------
 //  III. C++20 CONCEPTS
@@ -1088,8 +1079,6 @@ struct is_predicate_combinator
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER (trait detection block)
 
-
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_FUNCTIONAL_PREDICATE_HPP

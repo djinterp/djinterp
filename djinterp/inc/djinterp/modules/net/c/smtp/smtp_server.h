@@ -96,7 +96,6 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // What a server calls itself, what it accepts, and what it demands.
 
-
 // 1.1    Limits
 //------------------------------------------------------------------------------
 // D_SMTP_SERVER_MESSAGE_MAX
@@ -143,7 +142,6 @@ struct dj_smtp_server_config
 // messages go to the caller's callbacks, which answer with 0 to accept or a
 // 4yz or 5yz reply code to refuse. The server supplies the enhanced status
 // and text; a code outside 400-599 is treated as a local error (451).
-
 
 // 2.1    Session view
 //------------------------------------------------------------------------------
@@ -228,7 +226,6 @@ struct dj_smtp_server_handler
 // 3.  SESSIONS
 //==============================================================================
 
-
 // 3.1    Initialization
 //------------------------------------------------------------------------------
 // defaults - neither fails, NULL is ignored. A configuration starts as
@@ -276,8 +273,6 @@ d_smtp_server_session(
     const struct dj_smtp_server_handler* _handler
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_NET_SMTP_SERVER_H

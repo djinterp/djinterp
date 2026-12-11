@@ -20,6 +20,7 @@
 // djinterp
 #include "test_defaults_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
 
@@ -29,7 +30,6 @@ namespace
     bool spec_true()  { return true; }
     bool spec_false() { return false; }
 }
-
 
 // tests_authoring_spec_shape
 //   DTestSpec / DBlockSpec / DModuleSpec nest as plain data, and the stored
@@ -139,7 +139,6 @@ bool tests_authoring_status_word()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -29,8 +29,8 @@
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, SIZE_MAX
 
-
 #if (D_INTERNAL_EVENT_QUEUE == 1)
+
 
 // D_INTERNAL_EVENT_QUEUE_ALIGN
 //   constant: the boundary every payload starts on, relative to the arena. A

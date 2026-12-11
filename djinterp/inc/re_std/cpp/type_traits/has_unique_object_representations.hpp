@@ -67,7 +67,6 @@ TABLE OF CONTENTS
     #endif
 #endif  // RE_STD_HAS_HAS_UNIQUE_OBJECT_REPRESENTATIONS
 
-
 namespace re_std
 {
 
@@ -110,8 +109,6 @@ RE_STD_CONSTEXPR bool has_unique_object_representations_v = has_unique_object_re
 
 #endif
 
-
 }  // re_std
-
 
 #endif  // RE_STD_TYPE_TRAITS_HAS_UNIQUE_OBJECT_REPRESENTATIONS_HPP

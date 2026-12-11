@@ -25,8 +25,8 @@
 #include "../../../../../../inc/djinterp/modules/db/config/c/mariadb/cfg_mariadb_common.h"  // D_INTERNAL_MARIADB
 #include "./mariadb_internal.h"  // mysql.h, the floor, the plumbing
 
-
 #if (D_INTERNAL_MARIADB == 1)
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -53,6 +53,7 @@ int d_internal_mariadb_savepoint(
 
     return d_internal_mariadb_run(_db, NULL, "%s %I", _verb, _name);
 }
+
 
 //==============================================================================
 // 1.  TRANSACTIONS
@@ -136,6 +137,7 @@ bool d_mariadb_in_transaction(
              ((_db->native->server_status & SERVER_STATUS_IN_TRANS) != 0u) );
 }
 
+
 //==============================================================================
 // 2.  SAVEPOINTS
 //==============================================================================
@@ -179,6 +181,7 @@ int d_mariadb_rollback_to_savepoint(
 }
 
 #else
+
 
 //==============================================================================
 // WITHOUT A CLIENT

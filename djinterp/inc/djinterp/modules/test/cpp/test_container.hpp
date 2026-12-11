@@ -110,7 +110,6 @@ NS_TEST
 // contract cleans Type with clean_t first, so a const or reference container
 // answers as its bare type does.
 
-
 // 1.1    has_value_type
 //------------------------------------------------------------------------------
 // has_value_type
@@ -171,7 +170,6 @@ D_TYPE_TRAIT_TRUE(has_append_child_method,
 // 2.  THE ELEMENT
 //==============================================================================
 
-
 // 2.1    container_element_evaluable
 //------------------------------------------------------------------------------
 NS_INTERNAL
@@ -202,7 +200,6 @@ NS_END  // internal
 //==============================================================================
 // 3.  THE CONTRACT
 //==============================================================================
-
 
 // 3.1    is_test_object_container
 //------------------------------------------------------------------------------
@@ -285,7 +282,6 @@ D_TYPE_TRAIT_VALUE_BOOL(is_buildable_test_container)
 //   the contract restated as C++20 concepts. Each forwards to the trait of the
 // same shape, so a type meets the concept exactly when it meets the trait.
 
-
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 // 4.1    The members
@@ -342,7 +338,6 @@ concept buildable_test_container =
     is_buildable_test_container<clean_t<Type>>::value;
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 NS_END  // test
 NS_END  // djinterp

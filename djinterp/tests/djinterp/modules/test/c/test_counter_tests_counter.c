@@ -19,7 +19,6 @@
 #define D_INTERNAL_TESTS_HAS_FLOOR(_counter)                                  \
     (d_counter_i64_bounded_lower(&(_counter).counter) == 0)
 
-
 /*
 d_tests_test_counter_options_init
   The options' defaults.

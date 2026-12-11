@@ -121,8 +121,6 @@ struct sig_decompose<Ret(Args...)>
 };
 
 
-
-
 //==============================================================================
 // 2.  CONNECTION HANDLE
 //==============================================================================
@@ -917,8 +915,6 @@ private:
 };
 
 
-
-
 //==============================================================================
 // 5.  TIER 2 - OBSERVER
 //==============================================================================
@@ -1144,8 +1140,6 @@ private:
 
     mutable std::vector<slot_entry> m_slots;
 };
-
-
 
 
 //==============================================================================
@@ -1374,9 +1368,6 @@ NS_INTERNAL
 
 }   // NS_INTERNAL
 
-
-
-
 // ---- convenience aliases ----------------------------------------------------
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
@@ -1447,8 +1438,6 @@ D_CONSTEXPR_INLINE_VAR bool connect_returns_void_v =
 #endif
 
 
-
-
 //==============================================================================
 // 7.  COMPOSITE IDENTITY TRAITS
 //==============================================================================
@@ -1468,8 +1457,6 @@ template<typename Type>
 D_CONSTEXPR_INLINE_VAR bool is_observable_v = is_observable<Type>::value;
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
-
-
 // is_delegate
 //   type trait: single-slot observable.  capacity == 1, connect returns void.
 template<typename Type>
@@ -1484,8 +1471,6 @@ struct is_delegate : conjunction<
 template<typename Type>
 D_CONSTEXPR_INLINE_VAR bool is_delegate_v = is_delegate<Type>::value;
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-
-
 
 // is_event
 //   type trait: fixed-capacity observable.  capacity > 0, connect returns
@@ -1503,8 +1488,6 @@ template<typename Type>
 D_CONSTEXPR_INLINE_VAR bool is_event_v = is_event<Type>::value;
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
-
-
 // is_observer
 //   type trait: dynamic observable.  connect returns connection, has compact.
 template<typename Type>
@@ -1520,8 +1503,6 @@ template<typename Type>
 D_CONSTEXPR_INLINE_VAR bool is_observer_v = is_observer<Type>::value;
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
-
-
 // has_connection_tracking
 //   type trait: connect returns a connection handle (observer only).
 template<typename Type>
@@ -1533,8 +1514,6 @@ template<typename Type>
 D_CONSTEXPR_INLINE_VAR bool has_connection_tracking_v =
     has_connection_tracking<Type>::value;
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-
-
 
 // is_bounded
 //   type trait: has a non-zero static capacity (delegate or event, not
@@ -1554,8 +1533,6 @@ struct is_bounded<Type, typename std::enable_if<
 template<typename Type>
 D_CONSTEXPR_INLINE_VAR bool is_bounded_v = is_bounded<Type>::value;
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-
-
 
 // observable_arity
 //   Extracts the arity (argument count) from an observable's signature_type.
@@ -1581,10 +1558,7 @@ D_CONSTEXPR_INLINE_VAR std::size_t observable_arity_v =
     observable_arity<Type>::value;
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
-
 }   // namespace observer_traits
-
-
 
 
 //==============================================================================
@@ -1601,11 +1575,8 @@ using DObserverPtr = DDelegate<Signature>;
 template<typename Signature>
 using observer_ptr = DObserverPtr<Signature>;
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
-
 
 #endif  // DJINTERP_PARADIGM_OBSERVER_HPP

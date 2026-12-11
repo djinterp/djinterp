@@ -22,7 +22,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // std
@@ -58,7 +57,6 @@ RE_STD_CONSTEXPR reverse_iterator<const E*> rbegin(std::initializer_list<E> _il)
 {
     return reverse_iterator<const E*>(_il.end());
 }
-
 
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

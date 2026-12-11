@@ -95,7 +95,6 @@ static unsigned long g_state    = 1618033UL;
 // g_overrun, and so does a difference below 0; the harness checks at its end
 // that neither happened. An integer is a natural and a sign.
 
-
 // 1.1    Naturals
 //------------------------------------------------------------------------------
 
@@ -612,7 +611,6 @@ d_tests_nat_text(
     return _buffer;
 }
 
-
 // 1.2    Integers
 //------------------------------------------------------------------------------
 
@@ -794,7 +792,6 @@ d_tests_int_of_imax(
     return d_tests_int_make(d_tests_nat_of_umax(magnitude), (_x < 0));
 }
 
-
 // 1.3    Drawing at random
 //------------------------------------------------------------------------------
 
@@ -896,7 +893,6 @@ d_tests_random_int(void)
 // 2.  CHECKS
 //==============================================================================
 
-
 // 2.1    Counting and reports
 //------------------------------------------------------------------------------
 
@@ -945,7 +941,6 @@ d_tests_expect(
 
 #define D_TESTS_EXPECT(ok, what, a, b)                                         \
     d_tests_expect((ok), (what), (a), (b), __LINE__)
-
 
 // 2.2    The unit's integers and the reference's
 //------------------------------------------------------------------------------
@@ -1189,7 +1184,6 @@ d_tests_layout(void)
 // into limbs by exact divisions. The integer and the three candidates, the
 // result and its neighbours, are then put on one scale, 2^s, s making every
 // exponent at least 0, and their distances compared exactly.
-
 
 // dj_tests_parts
 //   struct: a value as m 2^e.
@@ -3446,7 +3440,6 @@ d_tests_constant_evaluation(void)
 }
 
 #endif  // C++14
-
 
 int
 main(void)

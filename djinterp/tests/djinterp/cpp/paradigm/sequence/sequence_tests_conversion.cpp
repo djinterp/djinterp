@@ -27,7 +27,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_vec
   Verifies the const view onto the underlying storage.
@@ -139,7 +138,6 @@ bool tests_release_empties_source()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

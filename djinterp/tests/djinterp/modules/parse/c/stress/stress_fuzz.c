@@ -20,8 +20,8 @@
 // std
 #include <stdlib.h>  // abort, malloc, free
 
-
 #ifdef D_TESTS_PARSE_STRESS_REPLAY
+
 
 /**
  * @brief Runs the harness over one file's bytes: 0 where it held, 1 where it

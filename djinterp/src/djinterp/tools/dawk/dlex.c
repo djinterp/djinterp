@@ -29,7 +29,6 @@
 // 1.  INTERNAL TYPES
 //==============================================================================
 
-
 // 1.1    Scanner state
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -103,7 +102,6 @@ static const char* const g_builtins[] =
 // 2.  SCRATCH AND CURSOR
 //==============================================================================
 
-
 /*
 d_internal_reserve
   Ensures the scratch buffer can hold a token of a given length.
@@ -149,7 +147,6 @@ bool d_internal_reserve(
     return true;
 }
 
-
 /*
 d_internal_fail
   Records a diagnostic and stops the scan.
@@ -187,7 +184,6 @@ void d_internal_fail(
     return;
 }
 
-
 /*
 d_internal_peek
   Returns the byte at an offset from the cursor without consuming it.
@@ -210,7 +206,6 @@ int d_internal_peek(
          ? (int)(unsigned char)_lexer->source[at]
          : -1;
 }
-
 
 /*
 d_internal_advance
@@ -250,7 +245,6 @@ int d_internal_advance(
     return byte;
 }
 
-
 /*
 d_internal_line_break
   Measures the line break that starts at an offset from the cursor.  A carriage
@@ -289,7 +283,6 @@ size_t d_internal_line_break(
 //==============================================================================
 // 3.  TOKEN SCANNERS
 //==============================================================================
-
 
 /*
 d_internal_scan_string
@@ -386,7 +379,6 @@ bool d_internal_scan_string(
     return true;
 }
 
-
 /*
 d_internal_scan_ere
   Consumes a regular-expression literal into the scratch buffer.
@@ -482,7 +474,6 @@ bool d_internal_scan_ere(
     return true;
 }
 
-
 /*
 d_internal_scan_word
   Consumes a name, resolving it to a keyword, builtin or plain name.
@@ -564,7 +555,6 @@ bool d_internal_scan_word(
 
     return true;
 }
-
 
 /*
 d_internal_scan_number
@@ -660,7 +650,6 @@ bool d_internal_scan_number(
 // 4.  PUBLIC INTERFACE
 //==============================================================================
 
-
 /*
 d_awk_lexer_new
   Creates a scanner over a program's source text.
@@ -701,7 +690,6 @@ struct dj_awk_lexer* d_awk_lexer_new(
     return lexer;
 }
 
-
 /*
 d_awk_lexer_free
   Releases a scanner.
@@ -723,7 +711,6 @@ void d_awk_lexer_free(
 
     return;
 }
-
 
 /*
 d_awk_lexer_next
@@ -1035,7 +1022,6 @@ bool d_awk_lexer_next(
     return true;
 }
 
-
 /*
 d_awk_lexer_error
   Returns the first diagnostic recorded, if any.
@@ -1058,7 +1044,6 @@ const char* d_awk_lexer_error(
     return _lexer->error;
 }
 
-
 /*
 d_awk_lexer_fault
   The kind and the flag d_internal_fail recorded with the first diagnostic.
@@ -1079,7 +1064,6 @@ enum dj_awk_lex_error d_awk_lexer_fault(
     return (failed) ? (enum dj_awk_lex_error)_lexer->error_kind
                     : D_AWK_LEX_OK;
 }
-
 
 /*
 d_awk_lexer_line
@@ -1103,7 +1087,6 @@ size_t d_awk_lexer_line(
     return _lexer ? _lexer->line : 0;
 }
 
-
 /*
 d_awk_lexer_column
   Returns the current column number.
@@ -1125,7 +1108,6 @@ size_t d_awk_lexer_column(
 
     return _lexer ? _lexer->column : 0;
 }
-
 
 /*
 d_awk_token_name
@@ -1159,7 +1141,6 @@ d_awk_token_name(
          : "unknown";
 }
 
-
 /*
 d_internal_escape_of
   Maps the byte after a backslash to the byte its escape stands for.  A byte
@@ -1183,7 +1164,6 @@ char d_internal_escape_of(
         default:   return _letter;
     }
 }
-
 
 /*
 d_awk_unescape

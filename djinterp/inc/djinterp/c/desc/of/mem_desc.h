@@ -77,8 +77,8 @@ TABLE OF CONTENTS
 
 D_EXTERN_C_BEGIN
 
-
 #if D_INTERNAL_DESC_OF_MEMORY
+
 
 //==============================================================================
 // 1.  DESCRIPTIONS
@@ -86,7 +86,6 @@ D_EXTERN_C_BEGIN
 // Each is named for D_DESC_OF: D_DESC_OF(dj_arena) is
 // &d_desc_type_dj_arena. Each type's name is the scope of its options:
 // desc.arena.ring, once d_desc_declare has declared it.
-
 
 // 1.1    Allocators
 //------------------------------------------------------------------------------
@@ -105,7 +104,6 @@ extern const struct dj_desc_type d_desc_type_dj_arena;
 // block_count, slots_per_block, stride, align and source; its contents, as
 // the arena's.
 extern const struct dj_desc_type d_desc_type_dj_pool;
-
 
 // 1.2    Sources, blocks and statistics
 //------------------------------------------------------------------------------
@@ -132,8 +130,8 @@ extern const struct dj_desc_type d_desc_type_dj_mem_stats;
 
 #endif  // D_INTERNAL_DESC_OF_MEMORY
 
-
 #if D_INTERNAL_DESC_OF_MEMORY
+
 
 //==============================================================================
 // 2.  RECORDS
@@ -145,7 +143,6 @@ extern const struct dj_desc_type d_desc_type_dj_mem_stats;
 // describer's code, never alone: a record changed to match a type its
 // describer has not followed defeats the check. They are here, not in the
 // unit, so that a program compiles them with its own knobs (section 3).
-
 
 // fn_mem_desc_any
 //   function pointer: a function pointer's place in a record.
@@ -285,7 +282,6 @@ struct dj_mem_desc_pool_record
 //==============================================================================
 // 3.  LAYOUT
 //==============================================================================
-
 
 // D_INTERNAL_MEM_DESC_ROW
 //   macro: the layout row of one field of a memory type and its describer's
@@ -437,8 +433,6 @@ d_desc_of_mem_agrees(
                            _index);
 }
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_DESC_OF_MEM_DESC_H

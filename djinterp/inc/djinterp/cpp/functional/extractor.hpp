@@ -123,7 +123,6 @@ V.    STRUCTURAL TRAITS & CONCEPTS
       6.    extractor_c / maybe_extractor_c (C++20) (concept parallels)
 */
 
-
 #ifndef DJINTERP_FUNCTIONAL_EXTRACTOR_HPP
 #define DJINTERP_FUNCTIONAL_EXTRACTOR_HPP 1
 
@@ -152,7 +151,6 @@ NS_DJINTERP
 // maybe / just / nothing are flat djinterp types (the functional sub-
 // namespace has been retired; see the maybe / monad module). The
 // unqualified references throughout this header resolve to them directly.
-
 
 //   DUAL DOMAIN.  An extractor is a pure projection Target(const Source&),
 // and every primitive helper here is D_CONSTEXPR, so an extractor built from
@@ -188,7 +186,6 @@ NS_INTERNAL
         }
     };
 
-
     // DConstantHelper
     //   helper: extractor that ignores its source and returns a
     // stored value. The source type is irrelevant; the helper is
@@ -217,7 +214,6 @@ NS_INTERNAL
     private:
         Target m_value;
     };
-
 
     // DFunctionHelper
     //   helper: thin wrapper around an arbitrary unary callable.
@@ -249,7 +245,6 @@ NS_INTERNAL
         Fn m_fn;
     };
 
-
     // DMemberHelper
     //   helper: callable that reads a data-member of Class via
     // a stored pointer-to-member. Equivalent in effect to the
@@ -280,7 +275,6 @@ NS_INTERNAL
         Member Class::* m_ptr;
     };
 
-
     // index_helper
     //   helper: extractor that returns std::get<N>(source).
     // Works on std::tuple, std::pair, and std::array. Bounds
@@ -298,7 +292,6 @@ NS_INTERNAL
             return std::get<N>(_value);
         }
     };
-
 
     // DComposedHelper
     //   helper: applies Inner first, then feeds the result into
@@ -333,7 +326,6 @@ NS_INTERNAL
         Outer m_outer;
     };
 
-
     // DFanout2Helper
     //   helper: applies two extractors to the same source and
     // returns std::tuple<T1, T2>.
@@ -366,7 +358,6 @@ NS_INTERNAL
         Extractor1 m_e1;
         Extractor2 m_e2;
     };
-
 
     // DFanout3Helper
     //   helper: ternary fan-out. Wider arities can be obtained by
@@ -411,7 +402,6 @@ NS_INTERNAL
         Extractor3 m_e3;
     };
 
-
     // DMappedHelper
     //   helper: applies MapFn to the extractor's output. The
     // operational semantics are identical to DComposedHelper; the
@@ -447,7 +437,6 @@ NS_INTERNAL
         Extractor m_e;
         MapFn      m_fn;
     };
-
 
     // DFilteredHelper
     //   helper: applies the inner extractor, then returns
@@ -489,7 +478,6 @@ NS_INTERNAL
         Predicate m_pred;
     };
 
-
     // DGuardedHelper
     //   helper: applies Guard to the SOURCE; on true, returns
     // just(extractor(source)); on false, returns nothing. Use
@@ -530,7 +518,6 @@ NS_INTERNAL
         Guard      m_guard;
     };
 
-
     // DDefaultedHelper
     //   helper: lifts a maybe-returning extractor back to a total
     // extractor by substituting a stored default whenever the
@@ -565,7 +552,6 @@ NS_INTERNAL
         Extractor m_e;
         Default    m_default;
     };
-
 
     // DTryHelper
     //   helper: invokes the inner extractor inside a try/catch
@@ -607,7 +593,6 @@ NS_INTERNAL
         Extractor m_e;
     };
 
-
     ///////////////////////////////////////////////////////////////////////////
     ///         PIPELINE ADAPTERS                                           ///
     ///////////////////////////////////////////////////////////////////////////
@@ -643,7 +628,6 @@ NS_INTERNAL
         Outer m_outer;
     };
 
-
     // DMappedAdapter
     //   helper: pipeline RHS for `e | mapped(f)`.
     template<typename MapFn>
@@ -672,7 +656,6 @@ NS_INTERNAL
     private:
         MapFn m_fn;
     };
-
 
     // DFilteredAdapter
     //   helper: pipeline RHS for `e | filtered(p)`. Yields a
@@ -706,7 +689,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             II.   FACTORIES                                             ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -722,7 +704,6 @@ D_NODISCARD D_CONSTEXPR internal::DIdentityHelper<Source> make_identity()
     return internal::DIdentityHelper<Source>{};
 }
 
-
 // constant
 //   function: returns an extractor that ignores its source
 // and always yields the supplied value. The source type is
@@ -736,7 +717,6 @@ D_NODISCARD D_CONSTEXPR internal::DConstantHelper<typename std::decay<Target>::t
     return internal::DConstantHelper<typename std::decay<Target>::type>(std::forward<Target>(_value));
 }
 
-
 // from_function
 //   function: lifts an arbitrary unary callable into an
 // extractor so that it participates in the pipeline operators
@@ -749,7 +729,6 @@ D_NODISCARD D_CONSTEXPR internal::DFunctionHelper<typename std::decay<Fn>::type>
 {
     return internal::DFunctionHelper<typename std::decay<Fn>::type>(std::forward<Fn>(_fn));
 }
-
 
 // from_member
 //   function: returns an extractor that reads the supplied
@@ -765,7 +744,6 @@ D_NODISCARD D_CONSTEXPR internal::DMemberHelper<Class, Member> from_member(
     return internal::DMemberHelper<Class, Member>(_member_ptr);
 }
 
-
 // from_index
 //   function: returns an extractor that reads the N-th
 // element of a std::tuple / std::pair / std::array via
@@ -777,7 +755,6 @@ D_NODISCARD D_CONSTEXPR internal::index_helper<N> from_index()
 {
     return internal::index_helper<N>{};
 }
-
 
 // then_extract
 //   function: composes two extractors so that the outer is
@@ -801,7 +778,6 @@ then_extract(
             std::forward<Outer>(_outer));
 }
 
-
 // then_extract (single-arg, adapter form)
 //   function: builds a pipeline adapter so that
 // `inner | then_extract(outer)` composes the two. Overload
@@ -815,7 +791,6 @@ D_NODISCARD D_CONSTEXPR internal::DThenExtractAdapter<typename std::decay<Outer>
         typename std::decay<Outer>::type>(
             std::forward<Outer>(_outer));
 }
-
 
 // fanout (binary)
 //   function: builds an extractor that applies two extractors
@@ -835,7 +810,6 @@ fanout(
             std::forward<E1>(_e1),
             std::forward<E2>(_e2));
 }
-
 
 // fanout (ternary)
 //   function: three-way fan-out yielding
@@ -862,7 +836,6 @@ fanout(
             std::forward<E3>(_e3));
 }
 
-
 // mapped
 //   function: returns an extractor that applies _fn to the
 // output of _e. Same effect as then_extract; the name choice
@@ -885,7 +858,6 @@ mapped(
             std::forward<Fn>(_fn));
 }
 
-
 // mapped (single-arg, adapter form)
 //   function: pipeline form for `e | mapped(f)`.
 template<typename Fn>
@@ -897,7 +869,6 @@ D_NODISCARD D_CONSTEXPR internal::DMappedAdapter<typename std::decay<Fn>::type> 
         typename std::decay<Fn>::type>(
             std::forward<Fn>(_fn));
 }
-
 
 // filtered
 //   function: turns a total extractor into a partial one
@@ -920,7 +891,6 @@ filtered(
             std::forward<Predicate>(_pred));
 }
 
-
 // filtered (single-arg, adapter form)
 //   function: pipeline form for `e | filtered(p)`.
 template<typename Predicate>
@@ -932,7 +902,6 @@ D_NODISCARD D_CONSTEXPR internal::DFilteredAdapter<typename std::decay<Predicate
         typename std::decay<Predicate>::type>(
             std::forward<Predicate>(_pred));
 }
-
 
 // guarded
 //   function: like filtered, but the predicate runs against
@@ -955,7 +924,6 @@ guarded(
             std::forward<Guard>(_guard));
 }
 
-
 // defaulted
 //   function: converts a maybe-returning extractor into a
 // total extractor by substituting a stored default whenever
@@ -975,7 +943,6 @@ defaulted(
             std::forward<Extractor>(_e),
             std::forward<Default>(_default));
 }
-
 
 // try_extract
 //   function: wraps an extractor so that any exception thrown
@@ -1014,7 +981,6 @@ D_NODISCARD D_CONSTEXPR auto operator|(
     return _adapter.apply(std::forward<Inner>(_inner));
 }
 
-
 // operator| (extractor | DMappedAdapter)
 //   function: pipeline composition. Yields a DMappedHelper.
 template<typename Extractor,
@@ -1026,7 +992,6 @@ D_NODISCARD D_CONSTEXPR auto operator|(
 {
     return _adapter.apply(std::forward<Extractor>(_e));
 }
-
 
 // operator| (extractor | DFilteredAdapter)
 //   function: pipeline composition. Yields a DFilteredHelper
@@ -1040,7 +1005,6 @@ D_NODISCARD D_CONSTEXPR auto operator|(
 {
     return _adapter.apply(std::forward<Extractor>(_e));
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             IV.   CONTAINER DRIVERS  (runtime-only)                     ///
@@ -1075,7 +1039,6 @@ D_NODISCARD auto extract_all(
     return result;
 }
 
-
 // extract_first
 //   function: returns just(_e(first-element)) if _container has
 // at least one element; otherwise nothing.
@@ -1098,7 +1061,6 @@ D_NODISCARD auto extract_first(
 
     return just<value_t>(_e(*it));
 }
-
 
 // extract_unique
 //   function: applies _e to every element and returns the
@@ -1140,7 +1102,6 @@ D_NODISCARD auto extract_unique(
     return result;
 }
 
-
 // extract_into_map
 //   function: applies _key_e and _value_e to each source element
 // and builds a std::map<Key, Value>. Later duplicates overwrite
@@ -1169,7 +1130,6 @@ D_NODISCARD auto extract_into_map(
     return result;
 }
 
-
 // group_by_extractor
 //   function: applies _e to each source element and groups the
 // sources into buckets keyed by the extracted value. Returns
@@ -1194,7 +1154,6 @@ D_NODISCARD auto group_by_extractor(
 
     return result;
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             V.    STRUCTURAL TRAITS & CONCEPTS                          ///
@@ -1221,7 +1180,6 @@ NS_INTERNAL
     struct no_result
     {};
 
-
     // DExtractResultDetector
     //   helper: yields the raw result type of invoking Fn as a const lvalue
     // on a const Source& (reference / cv preserved), or no_result when that
@@ -1247,14 +1205,11 @@ NS_INTERNAL
         typedef decltype(test<Fn>(0)) raw_type;
     };
 
-
-
     // (is_maybe detection is provided by maybe.hpp's djinterp::is_maybe, which
     // this header already includes; no local is_maybe_impl is defined here, to
     // avoid duplicating - and redefining - that trait.)
 
 NS_END  // internal
-
 
 // extractor_result_t
 //   alias: the decayed result of applying Fn to a const Source&. Yields
@@ -1265,7 +1220,6 @@ template<typename Fn,
 using extractor_result_t = typename clean<
     typename internal::DExtractResultDetector<
         typename clean<Fn>::type, Source>::raw_type>::type;
-
 
 // is_extractor
 //   trait: true when Fn is callable as (const Source&) with a non-void
@@ -1289,14 +1243,12 @@ public:
           !std::is_void<raw_t>::value );
 };
 
-
 // is_maybe
 //   trait: reused from maybe.hpp (djinterp::is_maybe) - true when Type is a
 // maybe<T> specialization after cv/ref are stripped.  This header includes
 // maybe.hpp, so the trait is taken from there rather than redefined (reuse,
 // not recreate); is_maybe_extractor and the is_maybe_v shorthand below resolve
 // to that one definition.
-
 
 // is_maybe_extractor
 //   trait: true when Fn is an extractor over Source whose result is a
@@ -1310,7 +1262,6 @@ struct is_maybe_extractor
         ( is_extractor<Fn, Source>::value &&
           is_maybe<extractor_result_t<Fn, Source> >::value );
 };
-
 
 // ---- convenience aliases ----
 // Variable templates are a C++14 feature; gate the *_v shorthands so the
@@ -1336,7 +1287,6 @@ static D_CONSTEXPR bool is_maybe_extractor_v =
     is_maybe_extractor<Fn, Source>::value;
 
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-
 
 // ---- concepts (C++20) ----
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
@@ -1365,10 +1315,8 @@ concept maybe_extractor_c =
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_FUNCTIONAL_EXTRACTOR_HPP

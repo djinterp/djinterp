@@ -61,7 +61,6 @@
 namespace re_std
 {
 
-
 // ===========================================================================
 // I.   IOTA_VIEW
 // ===========================================================================
@@ -94,7 +93,6 @@ public:
     private:
         W m_value;
 
-
     public:
         // default ctor
         RE_STD_CONSTEXPR
@@ -110,7 +108,6 @@ public:
             : m_value(_v)
         {}
 
-
         // operator* — yields a copy of the current value (proxy
         // reference; iota_view's reference type is W, not W&).
         RE_STD_CONSTEXPR W
@@ -118,7 +115,6 @@ public:
         {
             return m_value;
         }
-
 
         // operator++ (pre / post)
         RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE iterator&
@@ -267,11 +263,9 @@ public:
         }
     };
 
-
 private:
     W      m_start;
     Bound  m_bound;
-
 
 public:
     // default ctor
@@ -290,7 +284,6 @@ public:
         : m_start(_start),
           m_bound(_bound)
     {}
-
 
     // begin / end
     RE_STD_CONSTEXPR iterator
@@ -324,7 +317,6 @@ public:
         return (m_start == static_cast<W>(m_bound));
     }
 };
-
 
 // ===========================================================================
 // II.  IOTA_VIEW<W, unreachable_sentinel_t>  (unbounded specialisation)
@@ -370,13 +362,11 @@ public:
             : m_value(_v)
         {}
 
-
         RE_STD_CONSTEXPR W
         operator*() const
         {
             return m_value;
         }
-
 
         RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE iterator&
         operator++()
@@ -517,10 +507,8 @@ public:
         }
     };
 
-
 private:
     W m_start;
-
 
 public:
     // default ctor
@@ -536,7 +524,6 @@ public:
     )
         : m_start(_start)
     {}
-
 
     RE_STD_CONSTEXPR iterator
     begin() const
@@ -559,7 +546,6 @@ public:
     // finite size and is never empty (provided W is incrementable).
 };
 
-
 // ===========================================================================
 // III. ENABLE_BORROWED_RANGE OPT-IN
 // ===========================================================================
@@ -572,7 +558,6 @@ template<typename W,
 struct enable_borrowed_range<iota_view<W, Bound> >
     : true_type
 {};
-
 
 // ===========================================================================
 // IV.  VIEWS::IOTA (colocated CPO-like helper)
@@ -609,11 +594,8 @@ namespace views
     }
 }  // namespace views
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_RANGES_IOTA_VIEW_HPP

@@ -27,7 +27,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_begin_end
   Verifies forward traversal with the mutable iterators.
@@ -228,7 +227,6 @@ bool tests_iteration_empty()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

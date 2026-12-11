@@ -60,7 +60,6 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
 
-
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 // std
@@ -89,7 +88,6 @@ enum class DSassRenderMode : re_std::uint8_t
     indented,       // render_to_sass_source   (indented .sass source)
     compiled_css    // compile_to_css          (compiled CSS)
 };
-
 
 namespace internal {
 
@@ -169,7 +167,6 @@ private:
     DSassRenderMode  m_mode;
 };
 
-
 // make_sass_printer
 //   function: factory that deduces the sink type.
 template <typename Sink>
@@ -202,7 +199,6 @@ D_NODISCARD inline DSassString sass_to_string(
 
     return internal::sass_render(_sheet, _mode);
 }
-
 
 // sass_to_stream
 //   function: writes the rendered source for _sheet to _os.
@@ -274,7 +270,6 @@ private:
     DSassRenderMode  m_mode;
 };
 
-
 // save_sass_to_file
 //   function: render _sheet and write it to _path; returns whether the
 // file stream remained good.
@@ -293,10 +288,8 @@ bool save_sass_to_file(
     return p.good();
 }
 
-
 }   // namespace sass
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER
 

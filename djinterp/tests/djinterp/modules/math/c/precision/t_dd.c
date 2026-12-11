@@ -48,7 +48,6 @@
 #include "../math_tests_exact.h"   // dj_tests_big, d_tests_big_*
 #include "../math_tests_random.h"  // d_tests_seed, d_tests_below, d_tests_top
 
-
 static long g_checks   = 0;
 static long g_failures = 0;
 

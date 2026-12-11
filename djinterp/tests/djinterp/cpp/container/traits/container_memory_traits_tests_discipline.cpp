@@ -30,7 +30,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_container_memory_discipline
 //   the resolved discipline across every branch and every enum value.
 bool tests_container_memory_discipline()
@@ -74,7 +73,6 @@ bool tests_container_memory_discipline()
     return _cm_ok;
 }
 
-
 // tests_container_memory_discipline_companions
 //   the ::type carrier and the `_v` value agree with ::value.
 bool tests_container_memory_discipline_companions()
@@ -98,7 +96,6 @@ bool tests_container_memory_discipline_companions()
 
     return _cm_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

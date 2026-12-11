@@ -471,9 +471,7 @@ dodecahedron_mesh()
     return dodecahedron_mesh<double>(1.0);
 }
 
-
 NS_END  // math
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_MATH_GEOMETRY_PLATONIC_HPP

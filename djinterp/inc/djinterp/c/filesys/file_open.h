@@ -67,7 +67,6 @@ D_EXTERN_C_BEGIN
 // everywhere, and one that is not fails with EILSEQ (cfg_file_common.h,
 // 1.5.4).
 
-
 // 1.1    Stream opening
 //------------------------------------------------------------------------------
 /**
@@ -191,8 +190,6 @@ d_file_close_stream(
     FILE* _stream
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_FILESYS_FILE_OPEN_H

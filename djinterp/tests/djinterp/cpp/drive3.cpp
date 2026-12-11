@@ -12,6 +12,7 @@
 // djinterp
 #include "djinterp/cpp/util/document/templates/table_model_dialect.hpp"
 
+
 using namespace djinterp;
 
 // --- a minimal model conforming to the bridge's duck type -------------------

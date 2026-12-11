@@ -31,7 +31,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool tests_sfactory_make_stress()
 {
     DHsTick sink;
@@ -77,7 +76,6 @@ bool tests_sfactory_make_timed_stress()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

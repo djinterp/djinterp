@@ -127,9 +127,7 @@ X.    concepts                   (C++20 analogs)
 #include "./table_options.hpp"    // the strictness vocabulary (C++11) + the
                                   // option surface / pack partition (C++17)
 
-
 NS_DJINTERP
-
 
 // ===========================================================================
 // I.   declarators
@@ -265,7 +263,6 @@ using split_cell = DSplitCell<Rows, Cols, Pieces, Content>;
 // once had its own val<V>, an integral_constant; that name is carrier.hpp's
 // value-carrier OBJECT, and the two could not share a unit.)
 
-
 // ===========================================================================
 // II.  type_list
 // ===========================================================================
@@ -335,7 +332,6 @@ NS_INTERNAL
     };
 
 NS_END  // internal
-
 
 // ===========================================================================
 // III. cell traits
@@ -416,7 +412,6 @@ struct cell_value<DMergedCell<R, C, V>>
 template<typename Cell>
 using cell_value_t = typename cell_value<Cell>::type;
 
-
 // ===========================================================================
 // IV.  declarator classification
 // ===========================================================================
@@ -475,7 +470,6 @@ enum class DTableAxis
 
 // old name, until 0.9.0-rc.1
 using table_axis = DTableAxis;
-
 
 // ===========================================================================
 // V.   transposition
@@ -554,7 +548,6 @@ struct transpose_decl<DSplitCell<R, C, P, Content>>
 //   type: shorthand for transpose_decl<Decl>::type.
 template<typename Decl>
 using transpose_decl_t = typename transpose_decl<Decl>::type;
-
 
 // ===========================================================================
 // VI.  the fold
@@ -724,7 +717,6 @@ NS_INTERNAL
     {};
 
 NS_END  // internal
-
 
 // ===========================================================================
 // VII. column collection
@@ -983,7 +975,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // ===========================================================================
 // VIII. table_builder
 // ===========================================================================
@@ -1176,7 +1167,6 @@ public:
 template<typename... Decls>
 using table_builder = DTableBuilder<Decls...>;
 
-
 // ===========================================================================
 // IX.  detection
 // ===========================================================================
@@ -1207,7 +1197,6 @@ template<typename Type>
 D_CONSTEXPR bool is_table_builder_v = is_table_builder<Type>::value;
 #endif
 
-
 // ===========================================================================
 // X.   concepts   (C++20 analogs)
 // ===========================================================================
@@ -1220,7 +1209,6 @@ template<typename Type>
 concept TableBuilder = is_table_builder_v<Type>;
 
 #endif  // D_INTERNAL_TABLE_CONCEPTS
-
 
 NS_END  // djinterp
 

@@ -35,7 +35,6 @@
 //   bare include resolves through the INCLUDES the CMakeLists adds.
 #include "cofree_tests.hpp"
 
-
 int main()
 {
     namespace dt = ::djinterp::test;

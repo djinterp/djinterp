@@ -216,7 +216,6 @@ bool d_tests_dstring_length(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /******************************************************************************
 * d_tests_dstring_size
 ******************************************************************************/
@@ -346,7 +345,6 @@ bool d_tests_dstring_size(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
 * d_tests_dstring_cstr
@@ -499,7 +497,6 @@ bool d_tests_dstring_cstr(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
 * d_tests_dstring_data
@@ -656,7 +653,6 @@ bool d_tests_dstring_data(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
 * d_tests_dstring_is_empty
@@ -830,7 +826,6 @@ bool d_tests_dstring_is_empty(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
 * d_tests_dstring_char_at
@@ -1081,7 +1076,6 @@ bool d_tests_dstring_char_at(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /******************************************************************************
 * d_tests_dstring_set_char
 ******************************************************************************/
@@ -1282,7 +1276,6 @@ bool d_tests_dstring_set_char(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /******************************************************************************
 * d_tests_dstring_front
 ******************************************************************************/
@@ -1432,7 +1425,6 @@ bool d_tests_dstring_front(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
 * d_tests_dstring_back
@@ -1603,7 +1595,6 @@ bool d_tests_dstring_back(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
 * d_tests_dstring_access_all

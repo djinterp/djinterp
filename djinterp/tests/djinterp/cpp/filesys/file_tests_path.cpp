@@ -72,7 +72,6 @@ DPath sep_path(
 
 } // anonymous namespace
 
-
 void tests_fs_path(
     suite_type& _suite
 )

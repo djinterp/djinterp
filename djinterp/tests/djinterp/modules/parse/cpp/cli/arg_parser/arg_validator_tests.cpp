@@ -52,6 +52,7 @@ using cli::testing::transcribe;
 using cli::testing::DScratchDirectory;
 using cli::testing::steps_hold;
 
+
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
@@ -982,6 +983,7 @@ const char DEPARTED_CPP11_EXTRA[] =
 #endif  // D_INTERNAL_ARG_PARSER_EXTRA_VALIDATORS
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 //==============================================================================
 // 1.  CASES
@@ -2540,6 +2542,7 @@ const std::size_t CPP11_EXTRA_COUNT =
 
 }  // namespace
 
+
 //==============================================================================
 // 2.  THE MODULE'S OWN
 //==============================================================================
@@ -3479,6 +3482,7 @@ const std::size_t DEPARTED_CPP11_EXTRA_COUNT =
 
 }  // namespace
 
+
 //==============================================================================
 // 3.  DEFAULT VALIDATORS
 //==============================================================================
@@ -3556,6 +3560,7 @@ bool d_tests_arg_cpp_validator_in_a_parse()
 
 #if (D_INTERNAL_ARG_PARSER_EXTRA_VALIDATORS == 1)
 
+
 //==============================================================================
 // 4.  EXTRA VALIDATORS
 //==============================================================================
@@ -3627,6 +3632,7 @@ bool d_tests_arg_cpp_validator_units()
 
 #if (D_INTERNAL_ARG_PARSER_PATH_VALIDATORS == 1)
 
+
 //==============================================================================
 // 5.  PATH VALIDATORS
 //==============================================================================
@@ -3670,6 +3676,7 @@ bool d_tests_arg_cpp_validator_path_sizes()
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
+
 //==============================================================================
 // 6.  WHAT C++11 BRINGS
 //==============================================================================
@@ -3712,6 +3719,7 @@ bool d_tests_arg_cpp_validator_cpp11_extra()
 #endif  // D_INTERNAL_ARG_PARSER_EXTRA_VALIDATORS
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 //==============================================================================
 // 7.  THE FACE'S OWN
@@ -3809,6 +3817,7 @@ bool d_tests_arg_cpp_validator_filters()
 
 #endif  // D_INTERNAL_ARG_PARSER_EXTRA_VALIDATORS
 
+
 //==============================================================================
 // 8.  DEPARTURES FROM CLI11
 //==============================================================================
@@ -3891,6 +3900,7 @@ bool d_tests_arg_cpp_validator_departures_cpp11_extra()
 #endif  // D_INTERNAL_ARG_PARSER_EXTRA_VALIDATORS
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 //==============================================================================
 // 9.  THE SUITE

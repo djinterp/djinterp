@@ -45,7 +45,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 namespace  // internal-helper alias, local to this TU
 {
     namespace ic = ::djinterp::internal;
@@ -133,7 +132,6 @@ bool values_os_slot()
     return ok;
 }
 
-
 // ---------------------------------------------------------------------------
 // value face (C++20)
 // ---------------------------------------------------------------------------
@@ -217,7 +215,6 @@ bool values_member_contains()
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 
-
 // ---------------------------------------------------------------------------
 // block provider
 // ---------------------------------------------------------------------------
@@ -264,7 +261,6 @@ bool values_member_contains()
     };
     return b;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

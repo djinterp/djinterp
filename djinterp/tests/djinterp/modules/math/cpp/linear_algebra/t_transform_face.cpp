@@ -30,14 +30,12 @@
 // std
 #include <cstdio>   // std::printf
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 // to_array is a constant expression from C++11 (std::array's indexing is
 // one only from C++14)
 constexpr std::array<double, 2> g_bridged = djinterp::math::linalg::to_array(
     djinterp::math::linalg::vector<double, 2>());
 #endif
-
 
 namespace
 {
@@ -236,7 +234,6 @@ static_assert(djinterp::math::linalg::transform_point(
 static_assert(djinterp::math::linalg::rotation_z(0.0).is_identity(0.0),
               "a rotation is a constant expression from C++20");
 #endif
-
 
 int
 main()

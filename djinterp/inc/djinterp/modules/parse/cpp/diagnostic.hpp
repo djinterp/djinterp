@@ -66,7 +66,6 @@ TABLE OF CONTENTS
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t, uint32_t,
                                              // uint16_t
 
-
 NS_DJINTERP
 NS_PARSE
 
@@ -74,7 +73,6 @@ NS_PARSE
 //==============================================================================
 // 1.  VALUE TYPES
 //==============================================================================
-
 
 // 1.1    Severity
 //------------------------------------------------------------------------------
@@ -100,7 +98,6 @@ const char* name(
 {
     return d_parse_severity_name(static_cast<int>(_severity));
 }
-
 
 // 1.2    Location
 //------------------------------------------------------------------------------
@@ -165,7 +162,6 @@ struct span : dj_parse_span
         return (line > 0u);
     }
 };
-
 
 // 1.3    Records
 //------------------------------------------------------------------------------
@@ -297,7 +293,6 @@ private:
 // 2.  THE SINK
 //==============================================================================
 
-
 // 2.1    Iteration
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -379,7 +374,6 @@ private:
     const dj_parse_diag_sink* m_sink;
     re_std::uint32_t            m_index;
 };
-
 
 // 2.2    The sink
 //------------------------------------------------------------------------------
@@ -690,7 +684,6 @@ public:
     }
 };
 
-
 // 2.3    Self-contained storage
 //------------------------------------------------------------------------------
 // 2.3.1
@@ -717,7 +710,6 @@ private:
     char               m_text[Text];
 };
 
-
 // 2.4    Layout guarantees
 //------------------------------------------------------------------------------
 //   The claim this header makes is that its types cost nothing over the C
@@ -737,11 +729,9 @@ static_assert(alignof(diagnostics) == alignof(dj_parse_diag_sink),
 static_assert(std::is_standard_layout<diagnostics>::value,
               "parse::diagnostics must remain standard-layout");
 
-
 NS_END  // parse
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARSE_DIAGNOSTIC_HPP

@@ -73,6 +73,7 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
+
 //==============================================================================
 // 1.  XML DIALECT FLAG
 //==============================================================================
@@ -119,7 +120,6 @@ NS_INTERNAL
                  (_flag == DXmlDialectFlag::canonical_exclusive_1_0)  );
     }
 
-
     // xml_dialect_default_xml_version_helper
     //   function: returns the version string emitted in the XML
     // declaration (`<?xml version="X.Y" ?>`) for a given dialect.
@@ -133,7 +133,6 @@ NS_INTERNAL
              :    "1.0";
     }
 
-
     // xml_dialect_default_encoding_helper
     //   function: returns the default encoding for a given
     // dialect. C14N mandates UTF-8; everything else defaults to
@@ -146,7 +145,6 @@ NS_INTERNAL
         (void)_flag;
         return DXmlEncoding::utf_8;
     }
-
 
     // xml_dialect_default_namespace_uri_helper
     //   function: returns the canonical namespace URI for
@@ -190,7 +188,6 @@ NS_INTERNAL
                  (_c == '_') );
     }
 
-
     // xml_dialect_is_name_char_helper
     //   function: validates a character against the XML 1.0
     // NameChar production (subset: ASCII).
@@ -203,7 +200,6 @@ NS_INTERNAL
                  ((_c >= '0') && (_c <= '9'))              ||
                  (_c == '-') || (_c == '.') || (_c == ':') );
     }
-
 
     // xml_dialect_is_valid_element_name_helper
     //   function: per-dialect element-name validation. Handles
@@ -247,7 +243,6 @@ NS_INTERNAL
         return true;
     }
 
-
     // xml_dialect_is_valid_attribute_name_helper
     //   function: per-dialect attribute-name validation. Same
     // syntactic rules as element names; some dialects (xmlns,
@@ -285,7 +280,6 @@ struct DXmlDialect
     // or static_assert.
     D_STATIC_CONSTEXPR DXmlDialectFlag flag = Flag;
 
-
     /// version & encoding
 
     // xml_version_string
@@ -314,7 +308,6 @@ struct DXmlDialect
     {
         return internal::xml_dialect_default_namespace_uri_helper(Flag);
     }
-
 
     /// emission rules
 
@@ -360,7 +353,6 @@ struct DXmlDialect
     //   constant: whether to prepend a UTF-8 byte-order mark.
     D_STATIC_CONSTEXPR bool emit_bom = false;
 
-
     /// canonicalization rules
 
     // sort_attributes
@@ -392,7 +384,6 @@ struct DXmlDialect
         && (Flag != DXmlDialectFlag::unspecified)
     );
 
-
     /// character set rules
 
     // allow_xml_1_1_chars
@@ -415,7 +406,6 @@ struct DXmlDialect
     // allowed in document content. Canonical exclusive profiles
     // restrict their handling but do not forbid emission.
     D_STATIC_CONSTEXPR bool allow_processing_instructions = true;
-
 
     /// validation predicates (delegate to internal helpers for
     /// the larger tables)
@@ -499,7 +489,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // is_xml_dialect
 //   trait: true if `Type` exposes the XML dialect surface -
 // specifically a `flag` member of type `DXmlDialectFlag`.
@@ -512,7 +501,6 @@ struct is_xml_dialect
         internal::has_xml_dialect_flag_helper<clean_t<Type>>::value;
 };
 
-
 // is_xml_dialect_v
 //   constant: convenience accessor for is_xml_dialect<Type>::value.
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
@@ -520,7 +508,6 @@ struct is_xml_dialect
     D_STATIC_CONSTEXPR bool is_xml_dialect_v =
         is_xml_dialect<Type>::value;
 #endif
-
 
 NS_END  // djinterp
 

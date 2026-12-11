@@ -8,7 +8,6 @@
 * reader's checks, and gzip's header (a name and a time) in .gz and .tar.gz.
 * The section files share the helpers declared here.
 *
-*
 * TABLE OF CONTENTS
 * =================
 * 1.  ENTRY POINT
@@ -269,8 +268,6 @@ d_tests_ak_zip(void);
 void
 d_tests_ak_gzip(void);
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_TESTS_C_UTIL_ARCHIVE_KERNEL_TESTS_H

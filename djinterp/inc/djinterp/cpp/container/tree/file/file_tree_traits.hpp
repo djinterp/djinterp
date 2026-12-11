@@ -73,9 +73,7 @@ TABLE OF CONTENTS
 #include "./file_tree_common.hpp"   // file_node_id, file_type - probes name them
 #include "../../traits/node_container_traits.hpp"  // the shared tree probes
 
-
 NS_DJINTERP
-
 
 // file_node_id and file_type appear in every has_*_method probe below -
 // name(file_node_id), resolve(...) -> file_node_id, add_child(file_node_id, const char*,
@@ -93,7 +91,6 @@ NS_DJINTERP
 // has_node_type
 //   node_container_traits.hpp's, which reads the alias of the cleaned type
 // (decision L1).
-
 
 NS_INTERNAL
 
@@ -124,7 +121,6 @@ NS_END  // internal
 template<typename Type>
 using file_node_type_of_t =
     typename internal::file_node_type_helper<Type>::type;
-
 
 NS_INTERNAL
 
@@ -547,7 +543,6 @@ struct DFileTreeClass
 // old name, until 0.9.0-rc.1
 template<typename Type>
 using file_tree_class = DFileTreeClass<Type>;
-
 
 NS_END  // djinterp
 

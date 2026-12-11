@@ -263,7 +263,6 @@ bool d_tests_dstring_cat_s(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /******************************************************************************
 * d_tests_dstring_cat_cstr_s
 ******************************************************************************/
@@ -439,7 +438,6 @@ bool d_tests_dstring_cat_cstr_s(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
 * d_tests_dstring_ncat_s
@@ -670,7 +668,6 @@ bool d_tests_dstring_ncat_s(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /******************************************************************************
 * d_tests_dstring_ncat_cstr_s
 ******************************************************************************/
@@ -854,7 +851,6 @@ bool d_tests_dstring_ncat_cstr_s(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
 * d_tests_dstring_concat_all

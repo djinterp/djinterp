@@ -96,7 +96,6 @@ D_EXTERN_C_BEGIN
 // 1.  PROPERTIES
 //==============================================================================
 
-
 // D_MERGE_SORT_IS_STABLE
 //   macro: 1 - the merge takes from the right run only on a strict
 // precedence, so equal elements keep their input order.
@@ -117,7 +116,6 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 2.  MERGING
 //==============================================================================
-
 
 /**
  * @brief Merges the ordered runs [`_begin`, `_mid`) and [`_mid`, `_end`) of
@@ -172,8 +170,6 @@ d_merge_pass(
     enum dj_sort_order               _order
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_UTIL_SORT_MERGE_SORT_COMMON_H

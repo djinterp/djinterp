@@ -172,6 +172,5 @@ bool tests_level_is_usable_in_a_constant_expression()
     return (is_timed_slot && resolves);
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

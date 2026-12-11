@@ -34,8 +34,8 @@
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint32_t
 
-
 #if RE_STD_HAS_INT64
+
 
 // D_INTERNAL_OPTION_ENV_REPORT_HEAD_MAX
 //   constant: the longest first part of a setting's name the report names as

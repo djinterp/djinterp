@@ -84,7 +84,6 @@ NS_DJINTERP
 // 1.  THE SCOPED READ LOCK
 //==============================================================================
 
-
 // acquires a read lock (shared when available) for the
 // lifetime of the object. On policies without shared
 // locking, this acquires an exclusive lock - the
@@ -141,7 +140,6 @@ private:
 // 2.  THE SCOPED WRITE LOCK
 //==============================================================================
 
-
 // acquires an exclusive write lock for the lifetime of
 // the object.
 
@@ -194,7 +192,6 @@ private:
 //==============================================================================
 // 3.  THE SCOPED TRY LOCK
 //==============================================================================
-
 
 // non-blocking exclusive lock attempt. The caller must
 // check owns_lock() before accessing the protected
@@ -297,7 +294,6 @@ private:
 //==============================================================================
 // 4.  THE TIMED SCOPED LOCK
 //==============================================================================
-
 
 // acquires an exclusive lock with a timeout. Only
 // available on policies where is_timed == true.
@@ -405,7 +401,6 @@ private:
 // 5.  THE UPGRADE LOCK
 //==============================================================================
 
-
 // upgrades a read lock to a write lock. The read lock is
 // released and a write lock is acquired. NOT atomic -
 // there is a window where no lock is held. Callers must
@@ -491,10 +486,8 @@ private:
 
 #endif  // C++17
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_SYNC_LOCK_GUARD_HPP

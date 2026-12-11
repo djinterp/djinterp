@@ -65,7 +65,6 @@ TABLE OF CONTENTS
 // reports D_CURL_ERROR_UNSUPPORTED, so code using the binding compiles and
 // links everywhere and decides at run time.
 
-
 // 1.1    Environment-defaulted enable
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -88,7 +87,6 @@ TABLE OF CONTENTS
 // 2.  VALIDATION
 //==============================================================================
 
-
 // 2.1    Knob validation
 //------------------------------------------------------------------------------
 #if !D_CFG_IS_BOOL(D_CFG_CURL)
@@ -107,13 +105,11 @@ TABLE OF CONTENTS
 // The effective values modules read. Module code reads these, never the
 // D_CFG_CURL knob directly.
 
-
 // 3.1    Effective values
 //------------------------------------------------------------------------------
 // 3.1.1
 // D_INTERNAL_CURL
 //   value: 1 if the binding is built over libcurl.
 #define D_INTERNAL_CURL D_CFG_NORM(D_CFG_CURL)
-
 
 #endif  // DJINTERP_CONFIG_C_NET_CURL_CFG_CURL_H

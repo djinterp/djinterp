@@ -15,7 +15,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_sort_dispatch_algorithm_enumerators
 bool tests_sort_dispatch_algorithm_enumerators()
 {
@@ -43,7 +42,6 @@ bool tests_sort_dispatch_algorithm_enumerators()
     return result.ok();
 }
 
-
 // tests_sort_dispatch_algorithm_underlying_type
 bool tests_sort_dispatch_algorithm_underlying_type()
 {
@@ -66,7 +64,6 @@ bool tests_sort_dispatch_algorithm_underlying_type()
 
     return result.ok();
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -35,7 +35,6 @@ TABLE OF CONTENTS
 #include "../utility/declval.hpp"
 #include "../iterator/end.hpp"
 
-
 namespace re_std
 {
 
@@ -52,11 +51,8 @@ namespace re_std
 template<typename Range>
 using sentinel_t = decltype(re_std::end(declval<Range&>()));
 
-
 }  // re_std
 
-
 #endif  // alias templates + C++11
-
 
 #endif  // RE_STD_RANGES_SENTINEL_T_HPP

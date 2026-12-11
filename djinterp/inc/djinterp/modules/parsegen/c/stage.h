@@ -85,6 +85,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 
+
 // dj_arena
 //   struct: memory/arena.h's arena, which this header names only by pointer;
 // a source that allocates includes arena.h itself.
@@ -97,7 +98,6 @@ struct dj_arena;
 //==============================================================================
 // 1.  THE TABLES
 //==============================================================================
-
 
 // 1.1    Frontend
 //------------------------------------------------------------------------------
@@ -118,7 +118,6 @@ struct dj_parsegen_frontend_ops
                    struct dj_parse_diag_sink*  _diag);
 };
 
-
 // 1.2    Pass
 //------------------------------------------------------------------------------
 // 1.2.1
@@ -134,7 +133,6 @@ struct dj_parsegen_pass_ops
                     struct dj_parsegen_grammar*       _out,
                     struct dj_parse_diag_sink*        _diag);
 };
-
 
 // 1.3    Family
 //------------------------------------------------------------------------------
@@ -154,7 +152,6 @@ struct dj_parsegen_family_ops
                    const void**                      _plan,
                    struct dj_parse_diag_sink*        _diag);
 };
-
 
 // 1.4    Backend
 //------------------------------------------------------------------------------
@@ -178,7 +175,6 @@ struct dj_parsegen_backend_ops
 //==============================================================================
 // 2.  OPERATIONS
 //==============================================================================
-
 
 D_EXTERN_C_BEGIN
 
@@ -275,7 +271,6 @@ d_parsegen_backend_emit(
 );
 
 D_EXTERN_C_END
-
 
 #endif  // defined(INT64_MAX)
 

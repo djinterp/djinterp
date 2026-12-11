@@ -49,10 +49,8 @@
 #include "djinterp/modules/parse/cpp/parser/free.hpp"     // the strata
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DTest
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                I.   PARSE VOCABULARY (aliases)                          ///
@@ -62,7 +60,6 @@ using ::djinterp::parse::parse_state;
 using ::djinterp::parse::parse_result;
 using ::djinterp::parse::parser;
 using ::djinterp::parse::DParseStatusFailure;
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  RUNNERS                                             ///
@@ -101,7 +98,6 @@ std::size_t run_pos(
 
     return _st.offset;
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                III. ATOMIC PARSERS                                      ///
@@ -176,7 +172,6 @@ parser<_R, char> atom_fail()
         });
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                IV.  NAMED CALLABLES                                     ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -188,7 +183,6 @@ struct DPlus100 { int operator()(int _x) const { return (_x + 100); } };
 // to_code : char -> int (the element's code)
 struct to_code { int operator()(char _c) const { return static_cast<int>(_c); } };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                V.   SECTION BLOCK-PROVIDERS                             ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -198,9 +192,7 @@ struct to_code { int operator()(char _c) const { return static_cast<int>(_c); } 
 ::djinterp::test::DBlockSpec free_selective_block();
 ::djinterp::test::DBlockSpec free_crossstratum_block();
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_PARSE_FREE_TESTS_

@@ -90,7 +90,6 @@ NS_DJINTERP
              typename... Options>
     class DNaryTree;
 
-
     NS_INTERNAL
 
         // DNaryLinkIndex
@@ -109,7 +108,6 @@ NS_DJINTERP
         };
 
     NS_END  // internal
-
 
     // =========================================================================
     // I.   N-ARY TREE NODE
@@ -151,7 +149,6 @@ NS_DJINTERP
         using link_type        = DNaryTreeNode*;
         using const_link_type  = const DNaryTreeNode*;
 
-
         // -----------------------------------------------------------------
         // constructors / destructor / assignment
         // -----------------------------------------------------------------
@@ -178,13 +175,11 @@ NS_DJINTERP
 
         ~DNaryTreeNode() = default;
 
-
         // -----------------------------------------------------------------
         // payload access
         // -----------------------------------------------------------------
 
         using base::data;
-
 
         // -----------------------------------------------------------------
         // typed link accessors - read-only, const-correct
@@ -271,7 +266,6 @@ NS_DJINTERP
                 internal::nary_link_prev_sibling>();
         }
 
-
         // -----------------------------------------------------------------
         // structural queries
         // -----------------------------------------------------------------
@@ -314,13 +308,11 @@ NS_DJINTERP
             return n;
         }
 
-
         // -----------------------------------------------------------------
         // utilities
         // -----------------------------------------------------------------
 
         using base::null_link;
-
 
     private:
         // -----------------------------------------------------------------
@@ -363,7 +355,6 @@ NS_DJINTERP
                 internal::nary_link_prev_sibling>();
         }
     };
-
 
 NS_END  // djinterp
 

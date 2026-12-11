@@ -18,7 +18,6 @@
 //   the reason a test is skipped below the headers' floor.
 static const char* const k_below = "below C++11, the headers' floor";
 
-
 /*
 d_tests_markup_string_engine
   The block for markup_string_template.hpp.
@@ -61,7 +60,6 @@ d_tests_markup_string_engine(
 
     return;
 }
-
 
 /*
 d_tests_markup_string_all

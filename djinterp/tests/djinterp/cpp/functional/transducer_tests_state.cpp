@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 #if DJINTERP_TEST_TRANSDUCER_ENABLED
 
 /*
@@ -40,7 +39,6 @@ bool test_state_reducing_basic()
     return true;
 }
 
-
 /*
 test_state_mark_done
   Verifies mark_done flips the termination flag.
@@ -58,7 +56,6 @@ bool test_state_mark_done()
     return true;
 }
 
-
 /*
 test_state_reduced_wrapper
   Verifies the reduced<_Acc> convenience wrapper stores and returns its value
@@ -75,7 +72,6 @@ bool test_state_reduced_wrapper()
     return true;
 }
 
-
 /*
 test_state_reduced_move
   Verifies the rvalue value() overload moves the wrapped accumulator out.
@@ -90,7 +86,6 @@ bool test_state_reduced_move()
 
     return true;
 }
-
 
 /*
 run_state_tests
@@ -113,7 +108,6 @@ bool run_state_tests()
 }
 
 #endif  // DJINTERP_TEST_TRANSDUCER_ENABLED
-
 
 NS_END  // testing
 NS_END  // djinterp

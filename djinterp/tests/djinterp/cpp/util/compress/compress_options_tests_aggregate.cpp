@@ -19,7 +19,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_compress_options_aggregate_level_default
   Confirms the generic effort of a default-constructed compress_options is
@@ -186,7 +185,6 @@ bool tests_compress_options_aggregate_unset_sentinel()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

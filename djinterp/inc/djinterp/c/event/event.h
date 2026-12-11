@@ -82,6 +82,7 @@
     #include "../djinterp_cpp.h"  // C++ face's root
 #endif  // __cplusplus
 
+
 // ---- tier -1: configuration, resolved before anything reads it ----
 //   the umbrella is the one place the umbrella config belongs. A layer that
 // needs one module's knobs includes that module's config; pulling this from
@@ -112,7 +113,6 @@
       (D_ENV_LANG_IS_CPP11_OR_HIGHER) )
     // C++ callers include event.hpp themselves (no C header includes C++)
 #endif  // C++11 and up
-
 
 #endif  // RE_STD_HAS_INT64
 

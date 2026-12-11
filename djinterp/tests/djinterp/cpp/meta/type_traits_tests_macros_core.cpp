@@ -83,7 +83,6 @@ struct with_type_only_no_data
 
 }  // namespace
 
-
 // =========================================================================
 // I.   D_VOID_T  (compile-time)
 // =========================================================================
@@ -101,7 +100,6 @@ static_assert(std::is_same<D_VOID_T<int, char, float, double>, void>::value,
               "D_VOID_T<...4 types> should be void (variadic)");
 static_assert(std::is_same<D_VOID_T<>, void>::value,
               "D_VOID_T<> should be void (empty pack)");
-
 
 // =========================================================================
 // II.  D_TYPE_TRAIT_TRUE  (compile-time)
@@ -151,7 +149,6 @@ static_assert(macro_trait_value_type_and_data<int>::value == false,
                   "D_TYPE_TRAIT_TRUE multi-expr _v alias (false)");
 #endif
 
-
 // =========================================================================
 // III. D_TYPE_TRAIT_TRUE_AS  (compile-time)
 // =========================================================================
@@ -185,7 +182,6 @@ static_assert(std::is_base_of<std::false_type,
                               DMacroTraitCount7<without_value_type>>::value,
               "D_TYPE_TRAIT_TRUE_AS failure: base is std::false_type");
 
-
 // =========================================================================
 // IV.  D_TYPE_TRAIT_TRUE_FROM  (compile-time)
 // =========================================================================
@@ -218,7 +214,6 @@ static_assert(macro_trait_has_vt_and_integral<with_value_type_int>::value == fal
                   "D_TYPE_TRAIT_TRUE_FROM _v alias (false)");
 #endif
 
-
 // =========================================================================
 // V.   D_TYPE_TRAIT_TYPE_ALIAS  (compile-time)
 // =========================================================================
@@ -239,7 +234,6 @@ static_assert(std::is_same<macro_type_alias_subject_t<int>, const int>::value,
               "D_TYPE_TRAIT_TYPE_ALIAS: alias resolves to wrapped ::type");
 static_assert(std::is_same<macro_type_alias_subject_t<float>, const float>::value,
               "D_TYPE_TRAIT_TYPE_ALIAS: alias works for arbitrary types");
-
 
 // =========================================================================
 // VI.  D_TYPE_TRAIT_VALUE_BOOL  (compile-time)
@@ -263,7 +257,6 @@ D_TYPE_TRAIT_VALUE_BOOL(macro_value_bool_subject)
     static_assert(macro_value_bool_subject_v<int**>   == true,
                   "D_TYPE_TRAIT_VALUE_BOOL emits _v alias (pointer-to-pointer)");
 #endif
-
 
 // =========================================================================
 // VII. RUNTIME DRIVER
@@ -350,7 +343,6 @@ bool type_traits_tests_macros_core()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

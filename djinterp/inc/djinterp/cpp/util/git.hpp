@@ -72,9 +72,9 @@ TABLE OF CONTENTS
     #define NS_GIT                  D_NAMESPACE(D_KEYWORD_GIT)
 #endif
 
-
 NS_DJINTERP
 NS_GIT
+
 
 //==============================================================================
 // 1.  VALUE TYPES

@@ -23,7 +23,6 @@ NS_TESTING
 
 namespace di = ::djinterp::internal;
 
-
 /*
 tests_feature_gates
   Verifies the configuration macros track the detected language level.
@@ -301,7 +300,6 @@ bool tests_trait_v_forms()
     return true;
 #endif
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

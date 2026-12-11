@@ -40,7 +40,6 @@ TABLE OF CONTENTS
 // 0.  COMPATIBILITY MACROS
 //==============================================================================
 
-
 namespace re_std
 {
 
@@ -71,8 +70,6 @@ fill_n(
     return _first;
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_FILL_N_HPP

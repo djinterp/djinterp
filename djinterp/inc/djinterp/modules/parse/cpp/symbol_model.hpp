@@ -65,10 +65,8 @@
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t, uint16_t,
                                              // uint8_t, uint64_t
 
-
 NS_DJINTERP
 NS_PARSE
-
 
 // ================================================================
 //  source_location
@@ -110,7 +108,6 @@ struct source_location
     {
     }
 };
-
 
 // ================================================================
 //  symbol_data
@@ -201,7 +198,6 @@ struct symbol_data
     bool is_template()  const { return has_qualifier(qualifier::template_); }
 };
 
-
 // ================================================================
 //  symbol_tree
 // ================================================================
@@ -212,11 +208,9 @@ struct symbol_data
 //   (container/arena/arena.hpp), reached unqualified from djinterp::parse.
 typedef DNodeArena<symbol_data>  symbol_tree;
 
-
 NS_END  // parse
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARSE_SYMBOL_MODEL_HPP

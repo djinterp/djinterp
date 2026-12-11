@@ -147,7 +147,6 @@ NS_MATH
 // 1.  RENDERING
 //==============================================================================
 
-
 // 1.1    Atoms
 //------------------------------------------------------------------------------
 NS_INTERNAL
@@ -918,12 +917,9 @@ expr_render(
         &internal::expr_atom_text);
 }
 
-
 NS_END  // math
 NS_END  // djinterp
 
-
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_MATH_EXPR_RENDER_HPP

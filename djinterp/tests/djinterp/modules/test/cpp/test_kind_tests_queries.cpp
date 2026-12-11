@@ -22,7 +22,6 @@ NS_TESTING
 
 using namespace ::djinterp::test;
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///   shared fixture
 ///////////////////////////////////////////////////////////////////////////////
@@ -45,7 +44,6 @@ namespace
         return v;
     }
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///   compile-time invariants - IV. RESOLVED QUERIES                         ///
@@ -75,7 +73,6 @@ static_assert(std::is_same<
     decltype(can_be_child_of(std::declval<const std::vector<DTestKind>&>(),
                              DTestTypeId(0), DTestTypeId(0))), bool>::value,
     "");
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///   runtime tests - IV. RESOLVED QUERIES                                   ///
@@ -113,7 +110,6 @@ bool tests_find_kind()
     return ok;
 }
 
-
 /*
 tests_rank_of
   Verifies rank_of().
@@ -146,7 +142,6 @@ bool tests_rank_of()
     return ok;
 }
 
-
 /*
 tests_is_leaf
   Verifies is_leaf().
@@ -166,7 +161,6 @@ bool tests_is_leaf()
 
     return ok;
 }
-
 
 /*
 tests_is_interior
@@ -190,7 +184,6 @@ bool tests_is_interior()
 
     return ok;
 }
-
 
 /*
 tests_name_of
@@ -219,7 +212,6 @@ bool tests_name_of()
     return ok;
 }
 
-
 /*
 tests_default_options
   Verifies default_options().
@@ -240,7 +232,6 @@ bool tests_default_options()
 
     return ok;
 }
-
 
 /*
 tests_can_be_child_of
@@ -270,7 +261,6 @@ bool tests_can_be_child_of()
 
     return ok;
 }
-
 
 /*
 tests_queries_compose
@@ -306,7 +296,6 @@ bool tests_queries_compose()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

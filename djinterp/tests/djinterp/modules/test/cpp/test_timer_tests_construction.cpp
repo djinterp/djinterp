@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_test_timer_default_ctor
   Verifies the default constructor's initial state.
@@ -39,7 +38,6 @@ bool tests_test_timer_default_ctor()
     return true;
 }
 
-
 /*
 tests_test_timer_max_ctor
   Verifies the max-duration constructor.
@@ -58,7 +56,6 @@ bool tests_test_timer_max_ctor()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

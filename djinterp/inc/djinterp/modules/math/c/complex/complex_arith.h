@@ -85,7 +85,6 @@ TABLE OF CONTENTS
 // No typedef hides the struct (the C guide's rule): it is spelled struct
 // dj_complex_dbl.
 
-
 // 1.1    The complex types
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -125,13 +124,11 @@ D_STATIC_ASSERT( (sizeof(struct dj_complex_ldbl) == (2 * sizeof(long double))),
                  "struct dj_complex_ldbl has the layout of long double[2]" );
 
 
-
 //==============================================================================
 // 2.  THE ARITHMETIC
 //==============================================================================
 // Pure, once per family: the parts as given, a product's and a quotient's
 // parts by exact products, and Annex G's infinities (G.5).
-
 
 // 2.1    The float family (_f)
 //------------------------------------------------------------------------------

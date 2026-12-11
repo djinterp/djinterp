@@ -33,5 +33,4 @@
     #error "D_CFG_ENV_ARCHIVE_ENABLED must be 0 or 1"
 #endif
 
-
 #endif  // DJINTERP_CONFIG_ENV_UTIL_ARCHIVE_CFG_ENV_ARCHIVE_H

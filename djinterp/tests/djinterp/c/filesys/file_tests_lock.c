@@ -108,7 +108,6 @@ void d_fs_tests_lock_flock(
 #endif
 }
 
-
 /******************************************************************************
  * VII.b  d_file_lock_stream
  *****************************************************************************/
@@ -155,7 +154,6 @@ void d_fs_tests_lock_flock_stream(
     D_FS_CHECK(_suite, errno == ENOSYS);
 #endif
 }
-
 
 /******************************************************************************
  * SECTION ENTRY POINT
@@ -255,7 +253,6 @@ bool d_tests_file_flock(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_file_flock_stream
   Tests d_file_lock_stream.
@@ -294,7 +291,6 @@ bool d_tests_file_flock_stream(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_file_lock_all

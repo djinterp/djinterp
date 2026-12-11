@@ -69,7 +69,6 @@ TABLE OF CONTENTS
 // A product's output must not be either input; every other output may be.
 // Entry-wise operations are vector.h's over the rows * cols entries.
 
-
 // 2.1    Construction
 //------------------------------------------------------------------------------
 

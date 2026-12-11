@@ -35,7 +35,6 @@ NS_TESTING
 // dp names the PRODUCTION subframework, which the umbrella also pulls in.
 namespace dp = ::djinterp;
 
-
 bool tests_uprod_atomic_size()
 {
     // re-exported into djinterp::test, so both spellings must resolve to the
@@ -131,7 +130,6 @@ bool tests_uprod_thread_helpers()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

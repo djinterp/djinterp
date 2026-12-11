@@ -52,7 +52,6 @@ namespace
     }
 }
 
-
 /*
 tests_subscription_default
   Verifies a default-constructed subscription.
@@ -585,7 +584,6 @@ bool tests_scoped_subscriptions_unsubscribe_all()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -28,7 +28,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_transform_strategy_name
 //   the stable spellings.
 bool tests_transform_strategy_name()
@@ -47,7 +46,6 @@ bool tests_transform_strategy_name()
 
     return _tx_ok;
 }
-
 
 // tests_container_transform_strategy
 //   the resolved strategy across every branch (and every priority tie).
@@ -86,7 +84,6 @@ bool tests_container_transform_strategy()
 
     return _tx_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

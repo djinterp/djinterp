@@ -26,7 +26,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_container_depth
 //   the uniform value_type-chain depth.
 bool tests_container_depth()
@@ -56,7 +55,6 @@ bool tests_container_depth()
     return _hc_ok;
 }
 
-
 // tests_container_depth_maxdepth_cap
 //   the _MaxDepth argument truncates the recursion.
 bool tests_container_depth_maxdepth_cap()
@@ -77,7 +75,6 @@ bool tests_container_depth_maxdepth_cap()
     return _hc_ok;
 }
 
-
 // tests_max_depth_of
 //   an alias of container_depth (same values, including the cap).
 bool tests_max_depth_of()
@@ -95,7 +92,6 @@ bool tests_max_depth_of()
 
     return _hc_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

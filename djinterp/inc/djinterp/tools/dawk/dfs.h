@@ -41,7 +41,6 @@ TABLE OF CONTENTS
 // 1.  OPERATIONS
 //==============================================================================
 
-
 // 1.1    Kinds
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -152,6 +151,5 @@ char* d_fs_full_path(
 void d_fs_path_normalize(
     char* _path
 );
-
 
 #endif  // DJINTERP_TOOLS_DAWK_DFS_H

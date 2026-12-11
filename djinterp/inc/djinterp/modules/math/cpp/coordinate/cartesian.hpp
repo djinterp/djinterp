@@ -80,7 +80,6 @@ NS_MATH
 // 1.  THE CARTESIAN COORDINATE SYSTEM
 //==============================================================================
 
-
 // 1.1    cartesian
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -317,7 +316,6 @@ D_CONSTEXPR_VAR bool cartesian<Dimension, ValueType>::is_orthogonal;
 //==============================================================================
 // The alias templates are C++11's; below it, cartesian<N, T> is the name.
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 template<typename ValueType = double>
 using cartesian_1d = cartesian<1, ValueType>;
@@ -333,9 +331,7 @@ template<std::size_t N, typename ValueType = double>
 using cartesian_point = typename cartesian<N, ValueType>::point_type;
 #endif
 
-
 NS_END  // math
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_MATH_COORDINATE_CARTESIAN_HPP

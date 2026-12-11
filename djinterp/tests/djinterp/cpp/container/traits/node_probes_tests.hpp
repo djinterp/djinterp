@@ -374,7 +374,6 @@ namespace fx_node_type {
 
 }  // np
 
-
 // ===========================================================================
 // II.  The answers
 // ===========================================================================
@@ -437,14 +436,11 @@ namespace fx_node_type {
 //   macro: the answer for one TYPE, spelled in full.
 #define D_NP_ROW1(TYPE, V)  D_NP_ANSWER(TYPE, V)
 
-
 // node_probes_tests_answers
 //   function: asserts every answer at compile time; returns how many.
 int node_probes_tests_answers();
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_NODE_PROBES_TESTS_HPP

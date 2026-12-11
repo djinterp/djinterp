@@ -18,9 +18,9 @@
 // djinterp
 #include "test_defaults_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // tests_metadata_insert_sorted
 //   inserting out of order yields a sorted vector.
@@ -120,7 +120,6 @@ bool tests_metadata_interleaved_order()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

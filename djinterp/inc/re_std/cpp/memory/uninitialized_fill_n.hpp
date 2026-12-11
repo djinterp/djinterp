@@ -82,11 +82,9 @@ ForwardIt uninitialized_fill_n
     #endif
 }
 
-
 }  // re_std
 #endif  // RE_STD_HAS_HEADER_NEW
 
 #endif  // floor, for now
-
 
 #endif  // RE_STD_MEMORY_UNINITIALIZED_FILL_N_HPP

@@ -99,7 +99,6 @@ TABLE OF CONTENTS
 #include "./test_invariant.hpp"   // DInvariantMonitor
 #include "./test_deadlock.hpp"    // DDeadlockWatchdog
 
-
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 #endif  // DJINTERP_TEST_SYNC_TEST_THREADSAFE_HPP

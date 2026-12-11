@@ -25,7 +25,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_transform_stage_name
 //   the stable spellings.
 bool tests_transform_stage_name()
@@ -41,7 +40,6 @@ bool tests_transform_stage_name()
 
     return _tx_ok;
 }
-
 
 // tests_transform_stage_of
 //   compile-time for literal sources, runtime for the rest, none for non-sources.
@@ -68,7 +66,6 @@ bool tests_transform_stage_of()
 
     return _tx_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

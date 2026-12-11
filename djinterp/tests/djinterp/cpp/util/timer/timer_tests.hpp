@@ -58,10 +58,8 @@
     }                                                                   \
     while (0)
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 // -----------------------------------------------------------------
 // duration aliases (readability)
@@ -78,7 +76,6 @@ using DUsec = std::chrono::microseconds;
 // nsec
 //   type: nanosecond duration alias (finer-than-clock duration test).
 using DNsec = std::chrono::nanoseconds;
-
 
 // -----------------------------------------------------------------
 // test_clock
@@ -155,7 +152,6 @@ struct test_clock
     inline static time_point s_now{};
 };
 
-
 // -----------------------------------------------------------------
 // timer aliases over the deterministic clock
 // -----------------------------------------------------------------
@@ -176,7 +172,6 @@ using DUsTimer = DTimer<test_clock, DUsec>;
 // the template behaves with the finest standard duration.
 using DNsTimer = DTimer<test_clock, DNsec>;
 
-
 // -----------------------------------------------------------------
 // helpers
 // -----------------------------------------------------------------
@@ -193,7 +188,6 @@ void reset_clock() D_NOEXCEPT
 
     return;
 }
-
 
 // -----------------------------------------------------------------
 // test declarations
@@ -309,7 +303,6 @@ bool tests_timer_observed_count();
 
 bool tests_timer_observe_non_owning();
 
-
 // increment, decrement, compare and merge (timer_tests_merge.cpp)
 bool tests_timer_increment();
 
@@ -348,9 +341,7 @@ bool tests_timer_event_operations();
 
 bool tests_timer_event_mutex_timer();
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_UTILITY_TIMER_TESTS_

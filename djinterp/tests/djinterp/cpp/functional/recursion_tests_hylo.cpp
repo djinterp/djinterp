@@ -20,7 +20,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_hylo_nat_depth
   Refolds an int seed to a depth without building a Peano value.
@@ -46,7 +45,6 @@ bool tests_hylo_nat_depth()
 
     return ok;
 }
-
 
 /*
 tests_hylo_list_sum
@@ -74,7 +72,6 @@ bool tests_hylo_list_sum()
     return ok;
 }
 
-
 /*
 tests_hylo_factorial
   The textbook hylomorphism: unfold [n, n-1, ..., 1] and fold by product, fused.
@@ -100,7 +97,6 @@ bool tests_hylo_factorial()
 
     return ok;
 }
-
 
 /*
 tests_hylo_tree
@@ -128,7 +124,6 @@ bool tests_hylo_tree()
 
     return ok;
 }
-
 
 /*
 tests_hylo_equals_cata_ana
@@ -173,7 +168,6 @@ bool tests_hylo_equals_cata_ana()
     return ok;
 }
 
-
 /*
 tests_hylo_base_case
   A seed the coalgebra maps straight to a hole-less layer refolds by one algebra
@@ -205,7 +199,6 @@ bool tests_hylo_base_case()
 
     return ok;
 }
-
 
 /*
 tests_hylo_forms
@@ -240,7 +233,6 @@ bool tests_hylo_forms()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

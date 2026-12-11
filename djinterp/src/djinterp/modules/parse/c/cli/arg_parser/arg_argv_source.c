@@ -381,6 +381,7 @@ d_arg_split_program_name(
 
 #if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
 
+
 //==============================================================================
 // 2.  RESPONSE FILES
 //==============================================================================
@@ -860,6 +861,7 @@ d_arg_internal_expand_responses(
 #endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
 
 #if (D_INTERNAL_ARG_PARSER_WIDE_ARGV == 1)
+
 
 //==============================================================================
 // 3.  WIDE TEXT

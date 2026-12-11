@@ -24,7 +24,6 @@ NS_TESTING
 
 namespace dt = ::djinterp::test;
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                DETECTION:  is_alternative                                ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -104,7 +103,6 @@ bool tests_protocol_orthogonality()
              (!bag_not_alt) );
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                INNER TYPE:  alternative_value_type                       ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -164,7 +162,6 @@ bool tests_value_type_present_absent()
              (!absent_bag) );
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                THE opt<T> INSTANCE                                       ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -198,7 +195,6 @@ bool tests_alt_traits_markers()
              (c == opt<int>(1)) );
 }
 
-
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
 /*
@@ -215,7 +211,6 @@ bool tests_is_alternative_v()
 }
 
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -236,7 +231,6 @@ bool tests_concept_alternative()
 }
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                BLOCK PROVIDER                                            ///
@@ -311,7 +305,6 @@ dt::DBlockSpec alternative_protocol_block()
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

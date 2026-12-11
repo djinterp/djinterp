@@ -85,7 +85,6 @@ TABLE OF CONTENTS
 // two-sum in double cannot be made exact in pure arithmetic. The long double
 // pairs are elementary.h's (1.1); here are the double ones and the scaling.
 
-
 // 1.1    In double
 //------------------------------------------------------------------------------
 #if !D_MATH_DBL_EVAL_WIDE
@@ -201,7 +200,6 @@ d_internal_vector_d2_scale(
 
 #endif  // !D_MATH_DBL_EVAL_WIDE
 
-
 // 1.2    In long double
 //------------------------------------------------------------------------------
 // The two-sum and Dekker's product are elementary.h's
@@ -257,7 +255,6 @@ d_internal_vector_scale_ldbl(
 // 2.  THE FLOAT FAMILY (_f)
 //==============================================================================
 // _count components each; _out may be _a or _b.
-
 
 // 2.1    Element-wise arithmetic
 //------------------------------------------------------------------------------
@@ -872,7 +869,6 @@ d_internal_vector_in_d2_add_pair_f(
     return;
 }
 
-
 #else  // !D_MATH_DBL_EVAL_WIDE
 
 // d_internal_vector_in_ld_reach_f
@@ -1221,7 +1217,6 @@ d_internal_vector_in_ld_add_pair_f(
 
     return;
 }
-
 
 #endif  // !D_MATH_DBL_EVAL_WIDE
 

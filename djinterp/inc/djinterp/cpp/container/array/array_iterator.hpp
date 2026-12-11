@@ -82,7 +82,6 @@ TABLE OF CONTENTS
     #define D_INTERNAL_AIT_CONSTEXPR
 #endif
 
-
 NS_DJINTERP
 
 // ===========================================================================
@@ -133,7 +132,6 @@ struct DChunkRef
     template<typename Type>
     using DWindowRef = DChunkRef<Type>;
 #endif
-
 
 // ===========================================================================
 // II.  DCircularIterator
@@ -392,7 +390,6 @@ private:
     std::size_t  m_index;
 };
 
-
 // ===========================================================================
 // III. DChunkIterator
 // ===========================================================================
@@ -506,7 +503,6 @@ private:
     std::size_t m_chunk_size;
 };
 
-
 // ===========================================================================
 // IV.  DWindowIterator
 // ===========================================================================
@@ -612,7 +608,6 @@ private:
     std::size_t m_window_size;
 };
 
-
 // ===========================================================================
 // V.   Factory Functions
 // ===========================================================================
@@ -717,9 +712,7 @@ DWindowIterator<Iterator> make_window_end(
                                       _window_size);
 }
 
-
 NS_END  // djinterp
-
 
 #undef D_INTERNAL_AIT_CONSTEXPR
 

@@ -17,7 +17,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 test_drivers_extract_all
   Verifies extract_all applies an extractor to every element and collects the
@@ -39,7 +38,6 @@ bool test_drivers_extract_all()
     return true;
 }
 
-
 /*
 test_drivers_extract_all_empty
   Verifies extract_all on an empty container yields an empty vector (the
@@ -56,7 +54,6 @@ bool test_drivers_extract_all_empty()
 
     return true;
 }
-
 
 /*
 test_drivers_extract_first
@@ -77,7 +74,6 @@ bool test_drivers_extract_first()
     return true;
 }
 
-
 /*
 test_drivers_extract_first_empty
   Verifies extract_first yields nothing for an empty container.
@@ -93,7 +89,6 @@ bool test_drivers_extract_first_empty()
 
     return true;
 }
-
 
 /*
 test_drivers_extract_unique
@@ -122,7 +117,6 @@ bool test_drivers_extract_unique()
     return true;
 }
 
-
 /*
 test_drivers_extract_into_map
   Verifies extract_into_map builds a map from a key extractor and a value
@@ -143,7 +137,6 @@ bool test_drivers_extract_into_map()
 
     return true;
 }
-
 
 /*
 test_drivers_extract_into_map_overwrite
@@ -167,7 +160,6 @@ bool test_drivers_extract_into_map_overwrite()
 
     return true;
 }
-
 
 /*
 test_drivers_group_by_extractor
@@ -198,7 +190,6 @@ bool test_drivers_group_by_extractor()
     return true;
 }
 
-
 /*
 run_drivers_tests
   Aggregates every container-driver test.
@@ -218,7 +209,6 @@ bool run_drivers_tests()
              test_drivers_extract_into_map_overwrite() &&
              test_drivers_group_by_extractor() );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

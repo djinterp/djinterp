@@ -64,6 +64,7 @@ d_tests_vector_common_init_all(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 2.  CAPACITY MANAGEMENT FUNCTION TESTS
 //==============================================================================
@@ -108,6 +109,7 @@ bool
 d_tests_vector_common_capacity_all(
     struct dj_test_suite* _suite
 );
+
 
 //==============================================================================
 // 3.  ELEMENT MANIPULATION FUNCTION TESTS
@@ -159,6 +161,7 @@ d_tests_vector_common_element_all(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 4.  APPEND/EXTEND FUNCTION TESTS
 //==============================================================================
@@ -189,6 +192,7 @@ d_tests_vector_common_append_all(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 5.  RESIZE FUNCTION TESTS
 //==============================================================================
@@ -208,6 +212,7 @@ bool
 d_tests_vector_common_resize_all(
     struct dj_test_suite* _suite
 );
+
 
 //==============================================================================
 // 6.  ACCESS FUNCTION TESTS
@@ -239,6 +244,7 @@ d_tests_vector_common_access_all(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 7.  QUERY FUNCTION TESTS
 //==============================================================================
@@ -269,6 +275,7 @@ d_tests_vector_common_query_all(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 8.  UTILITY FUNCTION TESTS
 //==============================================================================
@@ -289,6 +296,7 @@ d_tests_vector_common_utility_all(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 9.  CLEANUP FUNCTION TESTS
 //==============================================================================
@@ -303,6 +311,7 @@ bool
 d_tests_vector_common_cleanup_all(
     struct dj_test_suite* _suite
 );
+
 
 //==============================================================================
 // 10.  MODULE-LEVEL AGGREGATION

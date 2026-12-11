@@ -39,7 +39,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_report_module_defaults_and_named_construction
 bool tests_report_module_defaults_and_named_construction()
 {
@@ -62,7 +61,6 @@ bool tests_report_module_defaults_and_named_construction()
     return true;
 }
 
-
 // tests_report_module_add_unit_appends_and_returns_the_stored_unit
 //   add_unit returns a reference to the STORED copy, not to the argument - so
 // mutating the return value really does change the module.
@@ -84,7 +82,6 @@ bool tests_report_module_add_unit_appends_and_returns_the_stored_unit()
 
     return true;
 }
-
 
 // tests_report_module_add_unit_invalidates_the_previous_reference
 //   A HAZARD, pinned as fact.
@@ -163,7 +160,6 @@ bool tests_report_module_add_unit_invalidates_the_previous_reference()
     return true;
 }
 
-
 // tests_report_module_add_result_unit_names_the_check_after_the_unit
 //   the leaf-runner convenience.  Note it uses _name TWICE - once as the unit's
 // name and once as its single check's description - so a rendered line reads
@@ -198,7 +194,6 @@ bool tests_report_module_add_result_unit_names_the_check_after_the_unit()
     return true;
 }
 
-
 // tests_report_module_unit_tally
 //   the ordinary case, where every unit is decisively passed or failed and the
 //   two
@@ -221,7 +216,6 @@ bool tests_report_module_unit_tally()
 
     return true;
 }
-
 
 // tests_report_module_failed_units_counts_pending_as_failed
 //   A FINDING, pinned as fact.
@@ -295,7 +289,6 @@ bool tests_report_module_failed_units_counts_pending_as_failed()
     return true;
 }
 
-
 // tests_report_module_failed_units_excludes_empty_units
 //   the other half of failed_units()'s condition: an EMPTY unit is explicitly
 // excluded (`verdict != empty`).  So it counts as neither passed nor failed,
@@ -328,7 +321,6 @@ bool tests_report_module_failed_units_excludes_empty_units()
     return true;
 }
 
-
 // tests_report_module_check_tallies_sum_over_units
 //   the assertion tally is a straight sum across the units - including across
 // EMPTY ones, which contribute zero.
@@ -360,7 +352,6 @@ bool tests_report_module_check_tallies_sum_over_units()
 
     return true;
 }
-
 
 // tests_report_module_verdict_folds_the_unit_verdicts
 //   the module's conclusion is derived from its units' VERDICTS - not from
@@ -397,7 +388,6 @@ bool tests_report_module_verdict_folds_the_unit_verdicts()
     return true;
 }
 
-
 // tests_report_module_verdict_ignores_empty_units
 //   the fold's switch has no case for `empty` - it falls into `default:` and is
 // dropped.  So empty units contribute NOTHING to the module verdict: a module
@@ -429,7 +419,6 @@ bool tests_report_module_verdict_ignores_empty_units()
 
     return true;
 }
-
 
 // tests_report_module_verdict_precedence
 //   the same precedence the fold applies everywhere: any failure sinks it;
@@ -470,7 +459,6 @@ bool tests_report_module_verdict_precedence()
     return true;
 }
 
-
 // tests_report_module_of_no_units_is_empty_and_not_passed
 //   the degenerate module.  It is `empty`, and - the part that matters upward -
 // empty is NOT a pass, which is what makes an empty module count as a FAILED
@@ -488,7 +476,6 @@ bool tests_report_module_of_no_units_is_empty_and_not_passed()
 
     return true;
 }
-
 
 NS_END   // testing
 NS_END   // djinterp

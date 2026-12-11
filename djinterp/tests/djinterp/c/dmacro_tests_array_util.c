@@ -143,7 +143,6 @@ bool d_tests_dmacro_array_count_basic(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_dmacro_array_count_initialized
   Tests D_ARRAY_COUNT with initialized arrays.
@@ -221,7 +220,6 @@ bool d_tests_dmacro_array_count_initialized(
 
     return all_assertions_passed;
 }
-
 
 /*
 d_tests_dmacro_array_count_structs
@@ -326,7 +324,6 @@ bool d_tests_dmacro_array_count_structs(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
  * D_ARRAY_COUNT_SAFE TESTS
  *****************************************************************************/
@@ -418,7 +415,6 @@ bool d_tests_dmacro_array_count_safe(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
  * D_ARRAY_COUNT_T TESTS
@@ -525,7 +521,6 @@ bool d_tests_dmacro_array_count_t(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
  * D_MAKE_ARRAY TESTS
  *****************************************************************************/
@@ -629,7 +624,6 @@ bool d_tests_dmacro_make_array(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
  * D_MAKE_STRING_ARRAY TESTS
@@ -746,7 +740,6 @@ bool d_tests_dmacro_make_string_array(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
  * ARRAY UTILITIES MODULE AGGREGATOR

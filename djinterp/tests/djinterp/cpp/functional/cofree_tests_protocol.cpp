@@ -26,7 +26,6 @@ NS_TESTING
 
 namespace dt = ::djinterp::test;
 
-
 /*
 tests_is_functor_cofree
   Tests the following:
@@ -166,7 +165,6 @@ bool tests_protocol_layering()
              (!int_functor) && (!int_comonad) );
 }
 
-
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
 /*
@@ -182,7 +180,6 @@ bool tests_is_functor_comonad_v()
 }
 
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -205,7 +202,6 @@ bool tests_cofree_concepts()
 }
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                BLOCK PROVIDER                                            ///
@@ -275,7 +271,6 @@ dt::DBlockSpec cofree_protocol_block()
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

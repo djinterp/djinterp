@@ -31,7 +31,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // congruity_key
 //   option_set_key_congruent is order-insensitive set equality of keys: a
 // reordering is congruent, a differing key is not, the flat view of an expander
@@ -88,7 +87,6 @@ bool congruity_type_stronger_than_key()
     return ok;
 }
 
-
 // ---------------------------------------------------------------------------
 // block provider
 // ---------------------------------------------------------------------------
@@ -110,7 +108,6 @@ bool congruity_type_stronger_than_key()
     };
     return b;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

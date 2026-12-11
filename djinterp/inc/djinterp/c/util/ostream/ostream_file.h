@@ -76,7 +76,6 @@ D_EXTERN_C_BEGIN
 // 1.  FILE DESTINATIONS
 //==============================================================================
 
-
 // 1.1    A FILE* the caller opened
 //------------------------------------------------------------------------------
 /**
@@ -125,8 +124,6 @@ d_ostream_open_file(
     int32_t            _append
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_UTIL_OSTREAM_FILE_H

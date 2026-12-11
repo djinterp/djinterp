@@ -39,7 +39,6 @@
 *   threadsafe.hpp                  - lock policies, DThreadSafetyLevel
 *   concurrency_strategy_tags.hpp   - DConcurrencyProgress (bridge, VI.b)
 *
-*
 *                threadsafe_container_traits.hpp
 *
 *            threadsafe_container_traits.hpp
@@ -104,7 +103,6 @@ VIII. combined classification
 
 
 NS_DJINTERP
-
 
 // ===========================================================================
 // I.   Lock Policy Detection
@@ -289,7 +287,6 @@ template<typename Type>
 inline constexpr bool has_valid_lock_policy_v =
     has_valid_lock_policy<Type>::value;
 
-
 // ===========================================================================
 // II.  Lock Policy Classification
 // ===========================================================================
@@ -377,7 +374,6 @@ struct DPolicySupportsTimed
 template<typename Type>
 inline constexpr bool policy_supports_timed_v =
     DPolicySupportsTimed<Type>::value;
-
 
 // ===========================================================================
 // III. Direct Locking Detection
@@ -525,7 +521,6 @@ template<typename Type>
 inline constexpr bool is_timed_lockable_v =
     is_timed_lockable<Type>::value;
 
-
 // ---------------------------------------------------------------------------
 // III.B  Direct Lockable Container Detection
 // ---------------------------------------------------------------------------
@@ -590,7 +585,6 @@ D_TYPE_TRAIT_DETECTED(has_get_mutex_method,
 D_TYPE_TRAIT_DETECTED(has_get_mutex_accessor,
     decltype(std::declval<Type&>().get_mutex()))
 
-
 // ===========================================================================
 // IV.  Atomic State Detection
 // ===========================================================================
@@ -613,7 +607,6 @@ D_TYPE_TRAIT_DETECTED(has_atomic_version_type,
 //   type trait: true if the container has a .version() const method returning
 // a version stamp. Defined in container_traits.hpp, which n-ary trees read
 // too (decision L1).
-
 
 // ===========================================================================
 // V.   Mutex Type Extraction
@@ -688,7 +681,6 @@ struct lock_policy_of
 template<typename Type>
 using lock_policy_of_t =
     typename lock_policy_of<Type>::type;
-
 
 // ===========================================================================
 // VI.  Thread Safety Level Deduction
@@ -773,7 +765,6 @@ inline constexpr DThreadSafetyLevel::value
     container_thread_safety_level_v =
         container_thread_safety_level<Type>::value;
 
-
 // ===========================================================================
 // VI.b Monograph Progress Bridge
 // ===========================================================================
@@ -843,7 +834,6 @@ inline constexpr DConcurrencyProgress::value lock_progress_of_v =
     lock_progress_of<Type>::value;
 
 #endif  // C++11
-
 
 // ===========================================================================
 // VII. Convenience Predicates
@@ -931,7 +921,6 @@ template<typename Type>
 inline constexpr bool has_version_tracking_v =
     has_version_tracking<Type>::value;
 
-
 // ===========================================================================
 // VIII. Combined Classification
 // ===========================================================================
@@ -990,7 +979,6 @@ struct DContainerThreadsafeClass
     static constexpr bool timed_locking =
         supports_timed_locking_v<Type>;
 };
-
 
 NS_END  // djinterp
 

@@ -72,7 +72,6 @@ TABLE OF CONTENTS
 // 1.  TYPES
 //==============================================================================
 
-
 // 1.1    Folds
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -117,7 +116,6 @@ typedef int (*dj_parse_expr_algebra)(
 //   constant: the fold's scratch could not grow.
 #define D_PARSE_EXPR_FOLD_NO_MEMORY     (-3)
 
-
 // 1.2    Walks
 //------------------------------------------------------------------------------
 // 1.2.1
@@ -148,7 +146,6 @@ typedef int (*dj_parse_expr_visit_fn)(void*                            _ctx,
 //==============================================================================
 // 2.  OPERATIONS
 //==============================================================================
-
 
 D_EXTERN_C_BEGIN
 
@@ -255,6 +252,5 @@ d_parse_expr_term_digest(
 );
 
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_PARSE_EXPR_FOLD_H

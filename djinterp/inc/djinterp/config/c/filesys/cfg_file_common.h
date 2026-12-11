@@ -169,7 +169,6 @@ TABLE OF CONTENTS
 // pre-define any knob before including a c/filesys header to override it;
 // otherwise it takes the default resolved here.
 
-
 // 1.1    Master switches
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -949,7 +948,6 @@ TABLE OF CONTENTS
 // 2.  VALIDATION
 //==============================================================================
 
-
 // 2.1    Knob validation
 //------------------------------------------------------------------------------
 // cheap, and it catches a typo before it silently mis-gates a definition.
@@ -1101,7 +1099,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  RESOLVED VALUES
 //==============================================================================
-
 
 // 3.1    Effective values
 //------------------------------------------------------------------------------
@@ -1405,7 +1402,6 @@ TABLE OF CONTENTS
 // 4.  QUERIES
 //==============================================================================
 
-
 // 4.1    Public query macros
 //------------------------------------------------------------------------------
 //   #if-safe answers to "how was this build configured", for user code and
@@ -1472,6 +1468,5 @@ TABLE OF CONTENTS
 // shared type is (the C++ guide). Safe in #if.
 #define D_FILE_WIDTH_IS_NARROWED                                               \
     (D_INTERNAL_FILE_WIDTH != D_INTERNAL_FILE_NATURAL_WIDTH)
-
 
 #endif  // DJINTERP_CONFIG_C_FILESYS_CFG_FILE_COMMON_H

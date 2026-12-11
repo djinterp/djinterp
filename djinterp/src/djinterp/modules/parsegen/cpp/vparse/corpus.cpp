@@ -468,7 +468,6 @@ ebnf::node_ptr node_of(
 
 }  // anonymous namespace
 
-
 /*
 generate (EBNF)
   The heights first, by fixpoint; then the walks, each a fresh text from the

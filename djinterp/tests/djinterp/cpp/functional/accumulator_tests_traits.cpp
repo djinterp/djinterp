@@ -17,7 +17,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // DNotAcc
 //   struct: negative fixture. A plain aggregate that exposes none of the
 // accumulator typedefs or interface; every accumulator trait must reject it.
@@ -26,13 +25,11 @@ struct DNotAcc
     int x;
 };
 
-
 // ---- compile-time fixtures ----
 //   Concrete accumulator types produced by the pre-built factories. Naming
 // them here lets the static_asserts below read as plain type predicates.
 typedef decltype(accumulate_sum<int>())   sum_acc_type;
 typedef decltype(mean<int>())  mean_acc_type;
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                COMPILE-TIME ASSERTIONS                                   ///
@@ -176,7 +173,6 @@ static_assert(
     "boxed_accumulator fails accumulator_like (no typedefs)");
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                RUNTIME PREDICATES                                        ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -203,7 +199,6 @@ bool test_traits_is_accumulator()
     return true;
 }
 
-
 /*
 test_traits_is_boxed_accumulator
   Exercises the is_boxed_accumulator composite trait at run time.
@@ -222,7 +217,6 @@ bool test_traits_is_boxed_accumulator()
 
     return true;
 }
-
 
 /*
 test_traits_member_detection
@@ -264,7 +258,6 @@ bool test_traits_member_detection()
     return true;
 }
 
-
 /*
 test_traits_type_extraction
   Exercises the accumulator_state_t / input_t / output_t aliases.
@@ -290,7 +283,6 @@ bool test_traits_type_extraction()
     return true;
 }
 
-
 /*
 test_traits_value_aliases
   Exercises the C++14 *_v variable-template shorthands.
@@ -312,7 +304,6 @@ bool test_traits_value_aliases()
 
     return true;
 }
-
 
 /*
 test_traits_concepts
@@ -339,7 +330,6 @@ bool test_traits_concepts()
     return true;
 }
 
-
 /*
 run_traits_tests
   Aggregates every traits-section test.
@@ -356,7 +346,6 @@ bool run_traits_tests()
              test_traits_value_aliases()        &&
              test_traits_concepts() );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

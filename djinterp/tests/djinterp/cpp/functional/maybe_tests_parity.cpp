@@ -20,19 +20,17 @@
 // djinterp
 #include "./maybe_tests.hpp"
 
+
 extern "C"
 {
     #include "../../../../inc/djinterp/c/functional/maybe.h"  // the C kernel
 }
 
-
 // the C kernel's cell for an int, declared once at file scope
 D_MAYBE_DECLARE(dj_parity_maybe_int, int);
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                I.   THE CASES, AND EACH FACE'S CALLABLES                 ///
@@ -164,7 +162,6 @@ namespace
 
 }   // namespace
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  THE SECTION                                          ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -258,7 +255,6 @@ bool test_parity_c_kernel()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

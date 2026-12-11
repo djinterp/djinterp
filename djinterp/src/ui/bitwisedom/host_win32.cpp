@@ -54,7 +54,6 @@
 #include "../../../inc/ui/bitwisedom/app.hpp"    // app, preferences_path
 #include "../../../inc/ui/bitwisedom/theme.hpp"  // dpi_scale
 
-
 // the backend's message handler, which its header declares commented out
 extern
 IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(
@@ -63,7 +62,6 @@ IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(
     WPARAM _w,
     LPARAM _l
 );
-
 
 namespace
 {
@@ -576,7 +574,6 @@ void run_frames(
 }
 
 }  // anonymous namespace
-
 
 /*
 window_features

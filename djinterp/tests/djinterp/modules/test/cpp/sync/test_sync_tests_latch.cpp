@@ -24,7 +24,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool tests_latch_construct()
 {
     dt::DTestLatch latch(3);
@@ -223,7 +222,6 @@ bool tests_latch_arrive_and_wait_mt()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

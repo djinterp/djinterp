@@ -38,9 +38,7 @@
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
 
-
 NS_DJINTERP
-
 
 // ================================================================
 //  operating_system
@@ -78,7 +76,6 @@ enum class DOperatingSystem : re_std::uint8_t
 
 // old name, until 0.9.0-rc.1
 using operating_system = DOperatingSystem;
-
 
 NS_END  // djinterp
 

@@ -63,7 +63,6 @@
 namespace re_std
 {
 
-
 // ===========================================================================
 // I.   JOIN_VIEW
 // ===========================================================================
@@ -77,7 +76,6 @@ class join_view : public view_interface<join_view<View> >
 public:
     typedef View   base_view;
 
-
 private:
     // ---- inner-range plumbing ----
     typedef typename remove_reference<
@@ -87,7 +85,6 @@ private:
     typedef typename iterator_traits<
                           iterator_t<View>
                       >::reference                         outer_reference;
-
 
     // is_ref_inner_t
     //   tag: true_type when the outer reference is a reference (so
@@ -101,7 +98,6 @@ private:
                           false_type
                       >::type                              is_ref_inner_t;
 
-
     View                                                  m_base;
 
     // m_inner_cache
@@ -109,7 +105,6 @@ private:
     // empty) for the reference-inner case. Mutable so that const
     // iterators (via const join_view* back-pointer) can populate it.
     mutable internal::non_propagating_cache<inner_range>   m_inner_cache;
-
 
 public:
     // =======================================================
@@ -161,12 +156,10 @@ public:
                               iterator_t<inner_range>
                           >::pointer                            pointer;
 
-
     private:
         iterator_t<View>           m_outer;
         iterator_t<inner_range>     m_inner;
         join_view const*            m_parent;
-
 
         // _materialize_inner — tag-dispatched cache population.
         //   reference case: no-op (the inner range is already live
@@ -212,7 +205,6 @@ public:
             return *(m_parent->m_inner_cache);
         }
 
-
         // satisfy
         //   function: advances m_outer past empty inner ranges and
         // sets m_inner to the start of the first non-empty inner
@@ -237,7 +229,6 @@ public:
             }
         }
 
-
     public:
         // default ctor
         RE_STD_CONSTEXPR
@@ -261,14 +252,12 @@ public:
             satisfy();
         }
 
-
         // operator*
         RE_STD_CONSTEXPR reference
         operator*() const
         {
             return *m_inner;
         }
-
 
         // operator++
         //   function: advances m_inner; on inner exhaustion advances
@@ -295,7 +284,6 @@ public:
             ++(*this);
             return tmp;
         }
-
 
         // _back_up_to_non_empty
         //   function: steps m_outer backward (one position at a time)
@@ -332,7 +320,6 @@ public:
                 // the front of the outer range.
             }
         }
-
 
         // operator-- (pre, bidirectional path)
         //   function: retreats one logical element. Three cases:
@@ -380,7 +367,6 @@ public:
             return tmp;
         }
 
-
         // outer_base / inner_base — diagnostic accessors.
         RE_STD_CONSTEXPR iterator_t<View>
         outer_base() const
@@ -393,7 +379,6 @@ public:
         {
             return m_inner;
         }
-
 
         // operator== / !=
         //   function: equal iff both outer iterators match AND
@@ -418,12 +403,10 @@ public:
             return !(*this == _rhs);
         }
 
-
         // friend: comparison against the join_view's sentinel.
         // Defined below the sentinel class (forward-declared
         // friend access).
     };
-
 
     // =======================================================
     // I.B   NESTED SENTINEL
@@ -438,7 +421,6 @@ public:
     private:
         sentinel_t<View>  m_outer_end;
 
-
     public:
         RE_STD_CONSTEXPR
         sentinel()
@@ -452,13 +434,11 @@ public:
             : m_outer_end(_e)
         {}
 
-
         RE_STD_CONSTEXPR sentinel_t<View>
         base() const
         {
             return m_outer_end;
         }
-
 
         friend RE_STD_CONSTEXPR bool
         operator==(
@@ -497,7 +477,6 @@ public:
         }
     };
 
-
 public:
     // default ctor
     RE_STD_CONSTEXPR
@@ -513,14 +492,12 @@ public:
         : m_base(static_cast<View&&>(_base))
     {}
 
-
     // base
     RE_STD_CONSTEXPR View
     base() const
     {
         return m_base;
     }
-
 
     // begin
     //   function: constructs an iterator at the start of the join.
@@ -538,7 +515,6 @@ public:
         return iterator(this);
     }
 
-
     // end
     //   function: sentinel at the outer end.
     RE_STD_CONSTEXPR_CPP14 sentinel
@@ -553,7 +529,6 @@ public:
         return sentinel(re_std::end(m_base));
     }
 };
-
 
 // ===========================================================================
 // II.  VIEWS::JOIN
@@ -587,11 +562,8 @@ namespace views
 #endif
 }  // namespace views
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_RANGES_JOIN_VIEW_HPP

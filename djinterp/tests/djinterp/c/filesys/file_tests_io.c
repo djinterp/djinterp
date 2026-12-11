@@ -28,8 +28,8 @@
 // djinterp
 #include "file_tests.h"
 
-
 #if D_FILE_BACKEND_IS_STDC
+
 
 /******************************************************************************
  * ISO C BACKEND: descriptor transfer is ENOSYS
@@ -178,7 +178,6 @@ void d_fs_tests_io_read_write(
     d_file_remove(path);
 }
 
-
 /******************************************************************************
  * IV.b  d_file_read_full_fd / d_file_write_full_fd
  *****************************************************************************/
@@ -254,7 +253,6 @@ void d_fs_tests_io_full(
 
     d_file_remove(path);
 }
-
 
 /******************************************************************************
  * IV.c  d_file_pread_fd / d_file_pwrite_fd
@@ -386,7 +384,6 @@ void d_fs_tests_io_positional(
 
 #endif  // D_FILE_BACKEND_IS_STDC
 
-
 /******************************************************************************
  * IV.d  d_file_read_all  (whole-file, any backend)
  *****************************************************************************/
@@ -453,7 +450,6 @@ void d_fs_tests_io_fread_all(
 
     d_file_remove(path);
 }
-
 
 /******************************************************************************
  * IV.e  d_file_read_all_stream  (whole-file, any backend)
@@ -529,7 +525,6 @@ void d_fs_tests_io_fread_all_stream(
 #endif
 }
 
-
 /******************************************************************************
  * IV.f  d_file_read_all_into  (whole-file, any backend)
  *****************************************************************************/
@@ -583,7 +578,6 @@ void d_fs_tests_io_fread_all_into(
 #endif
 #endif
 }
-
 
 /******************************************************************************
  * IV.g  d_file_write_all  (whole-file, any backend)
@@ -680,7 +674,6 @@ void d_fs_tests_io_fwrite_all(
     #endif
 }
 
-
 /******************************************************************************
  * IV.h  d_file_append_all  (whole-file, any backend)
  *****************************************************************************/
@@ -739,7 +732,6 @@ void d_fs_tests_io_fappend_all(
     D_FS_CHECK(_suite, errno == EINVAL);
 #endif
 }
-
 
 /******************************************************************************
  * SECTION ENTRY POINT
@@ -877,7 +869,6 @@ bool d_tests_file_read_write(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_file_fread_all
   Tests d_file_read_all.
@@ -937,7 +928,6 @@ bool d_tests_file_fread_all(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_file_fwrite_all
@@ -1030,7 +1020,6 @@ bool d_tests_file_fwrite_all(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_file_fread_all_into
   Tests d_file_read_all_into - the no-allocation form.
@@ -1078,7 +1067,6 @@ bool d_tests_file_fread_all_into(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_file_io_all

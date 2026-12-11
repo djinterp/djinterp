@@ -146,7 +146,6 @@ D_EXTERN_C_BEGIN
 // 1.  RINGS, SLOTS AND ARTICLES
 //==============================================================================
 
-
 // 1.1    Rings
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -268,7 +267,6 @@ D_EXTERN_C_BEGIN
 // D_DESC_BUILT(ring, COST).
 #define D_INTERNAL_DESC_LAYER_COST  8
 
-
 // 1.2    Slots and articles
 //------------------------------------------------------------------------------
 // 1.2.1
@@ -351,7 +349,6 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 2.  A TYPE'S TABLES
 //==============================================================================
-
 
 // 2.1    Units
 //------------------------------------------------------------------------------
@@ -472,7 +469,6 @@ struct dj_desc_unit
     { (ops), (uint32_t)(on), (uint32_t)(off), (uint8_t)(ring),                 \
       (uint8_t)(layer), (uint8_t)(slot), (uint8_t)(article) }
 
-
 // 2.2    Fields
 //------------------------------------------------------------------------------
 // 2.2.1
@@ -495,7 +491,6 @@ struct dj_desc_field
 #define D_DESC_FIELD(key, label, layer, importance, truth)                     \
     { (key), (label), (uint8_t)(layer), (uint8_t)(importance),                 \
       (uint8_t)(truth), 0u }
-
 
 // 2.3    The type
 //------------------------------------------------------------------------------
@@ -574,7 +569,6 @@ struct dj_desc_type
 // 3.  DESCRIBING
 //==============================================================================
 
-
 // 3.1    Describing in prose
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -620,7 +614,6 @@ d_desc_say(
     fn_desc_put                _put,
     void*                      _context
 );
-
 
 // 3.2    Describing into a buffer
 //------------------------------------------------------------------------------
@@ -710,7 +703,6 @@ d_desc_put_buffer(
     return (buffer->truncated != 0u) ? 1 : 0;
 }
 
-
 // 3.3    Facts from a field list
 //------------------------------------------------------------------------------
 /**
@@ -755,7 +747,6 @@ d_desc_run_facts(
 // 4.  OPTIONS
 //==============================================================================
 
-
 /**
  * @brief Declares a type to desc, so desc.<name>.ring may be set for it: its
  *        name becomes a scope of desc's djin. Declare a type before reading
@@ -792,8 +783,6 @@ d_desc_option_ring(
 uint32_t
 d_desc_option_layers(void);
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_DESC_UNITS_H

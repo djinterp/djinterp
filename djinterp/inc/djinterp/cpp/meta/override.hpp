@@ -63,7 +63,6 @@ V.    misc helpers (identity_t, always_drop, always_keep_left, ...)
 #ifndef DJINTERP_META_OVERRIDE_HPP
 #define DJINTERP_META_OVERRIDE_HPP 1
 
-
 // THE MODULE FLOOR is C++14, and below it this header is EMPTY rather than
 // an error (the brief's rule 5: a facility is absent from a level it
 // cannot express). env is included first, as the floor reads it; the
@@ -77,7 +76,6 @@ V.    misc helpers (identity_t, always_drop, always_keep_left, ...)
 // that subframework's C++17 floor.
 #include "../../env/env.h"  // D_ENV_LANG_IS_CPP14_OR_HIGHER
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
-
 
 // std
 #include <type_traits>
@@ -110,7 +108,6 @@ struct is_dropped : std::is_same<Type, DDropped>
 
 template<typename Type>
 D_CONSTEXPR bool is_dropped_v = is_dropped<Type>::value;
-
 
 // ===========================================================================
 // II.  OverridePolicy concept
@@ -150,7 +147,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // is_override_policy
 //   trait: true iff Policy exposes nested template aliases on_base_only<B>
 // and on_both<B, D>. on_delta_only<D> is queried by the engine via SFINAE
@@ -163,7 +159,6 @@ struct is_override_policy
     : internal::override_policy_helper<clean_t<Policy>>
 {};
 
-
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
     // OverridePolicy
@@ -175,7 +170,6 @@ struct is_override_policy
     concept OverridePolicy = is_override_policy<Policy>::value;
 
 #endif
-
 
 // ===========================================================================
 // III. atomic primitives
@@ -279,7 +273,6 @@ struct DDropUnmatchedBase
     using on_both = D;
 };
 
-
 // ===========================================================================
 // IV.  combinators
 // ===========================================================================
@@ -321,7 +314,6 @@ struct DWithOnDeltaOnly : Base
     using on_delta_only = typename F<D>::type;
 };
 
-
 // ===========================================================================
 // V.   misc helpers
 // ===========================================================================
@@ -359,10 +351,8 @@ struct always_keep_right
     using type = R;
 };
 
-
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER
-
 
 #endif  // DJINTERP_META_OVERRIDE_HPP

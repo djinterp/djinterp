@@ -67,7 +67,6 @@ TABLE OF CONTENTS
 // 1.  TYPES
 //==============================================================================
 
-
 // 1.1    Files
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -271,7 +270,6 @@ struct dj_git_repo
 // 2.  OPERATIONS
 //==============================================================================
 
-
 // 2.1    Files
 //------------------------------------------------------------------------------
 // d_git_file_read gives a file's bytes, allocated and terminated, `NULL`
@@ -429,6 +427,5 @@ bool d_git_repo_prefix_find(
     size_t              _length,
     struct dj_git_oid*  _out
 );
-
 
 #endif  // DJINTERP_TOOLS_DAWK_EXT_GIT_DGIT_INTERNAL_H

@@ -31,7 +31,6 @@
 #include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t,
                                                     // uint16_t, uint32_t
 
-
 namespace
 {
 

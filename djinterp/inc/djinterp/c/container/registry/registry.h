@@ -220,7 +220,6 @@ TABLE OF CONTENTS
 // 1.  CONSTANTS AND DEFAULT VALUES
 //==============================================================================
 
-
 #ifndef D_REGISTRY_DEFAULT_CAPACITY
     // D_REGISTRY_DEFAULT_CAPACITY
     //   constant: the default initial capacity for a new registry.
@@ -238,7 +237,6 @@ TABLE OF CONTENTS
 // 2.  KEY EXTRACTION
 //==============================================================================
 
-
 // 2.1
 // D_REGISTRY_ROW_KEY
 //   macro: extracts the key from a row pointer, assuming the first member of
@@ -250,7 +248,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  FLAG DEFINITIONS
 //==============================================================================
-
 
 // 3.1
 // dj_registry_flag
@@ -281,7 +278,6 @@ enum dj_registry_flag
 // 4.  FLAG MANIPULATION MACROS
 //==============================================================================
 
-
 // 4.1
 // D_REGISTRY_HAS_FLAG
 //   macro: checks if the registry has a specific flag set.
@@ -304,7 +300,6 @@ enum dj_registry_flag
 //==============================================================================
 // 5.  SEMANTIC CHECK MACROS
 //==============================================================================
-
 
 // 5.1
 // D_REGISTRY_IS_CASE_INSENSITIVE
@@ -329,7 +324,6 @@ enum dj_registry_flag
 // 6.  FUNCTION POINTER TYPES
 //==============================================================================
 
-
 // 6.1
 // fn_registry_row_free
 //   typedef: function pointer for freeing a user's row structure.
@@ -353,7 +347,6 @@ typedef bool (*fn_registry_row_predicate)(const void* _row,
 //==============================================================================
 // 7.  CORE STRUCTURES
 //==============================================================================
-
 
 // 7.1
 // dj_registry_lookup_entry
@@ -397,7 +390,6 @@ struct dj_registry_iterator
 //==============================================================================
 // 8.  STATIC TABLE GENERATION MACROS
 //==============================================================================
-
 
 D_ENV_PP_VARIADIC_QUIET_BEGIN
 
@@ -469,7 +461,6 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 //==============================================================================
 // 9.  AUTOMATIC LOOKUP GENERATION MACROS
 //==============================================================================
-
 
 // 9.1
 // D_INTERNAL_REGISTRY_KEY_ENTRY
@@ -718,7 +709,6 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 // 10.  COMPLETE REGISTRY DEFINITION MACROS
 //==============================================================================
 
-
 #if D_ENV_PP_HAS_VARIADIC_MACROS
 // D_REGISTRY_DEFINE
 //   macro: defines a complete static registry with rows table, lookup table,
@@ -777,7 +767,6 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 // 11.  ALIAS DEFINITION MACROS
 //==============================================================================
 
-
 // 11.1
 // D_REGISTRY_ALIAS
 //   macro: defines an alias entry to be added at runtime. Usage:
@@ -798,7 +787,6 @@ D_ENV_PP_VARIADIC_QUIET_END
 //==============================================================================
 // 12.  ROW ACCESS MACROS
 //==============================================================================
-
 
 // 12.1
 // D_REGISTRY_ROW_AT
@@ -861,7 +849,6 @@ D_ENV_PP_VARIADIC_QUIET_END
 //==============================================================================
 // 13.  CONSTRUCTOR FUNCTIONS
 //==============================================================================
-
 
 // 13.1   Creation and initialization
 //------------------------------------------------------------------------------
@@ -955,7 +942,6 @@ d_registry_new_from_array(
 // 14.  PRIMARY LOOKUP FUNCTION
 //==============================================================================
 
-
 // 14.1
 /**
  * @brief Binary searches the lookup array for the given key and returns a
@@ -979,7 +965,6 @@ d_registry_get(
 //==============================================================================
 // 15.  ROW MANIPULATION FUNCTIONS
 //==============================================================================
-
 
 // 15.1   Adding rows
 //------------------------------------------------------------------------------
@@ -1144,7 +1129,6 @@ d_registry_clear(
 // 16.  ALIAS FUNCTIONS
 //==============================================================================
 
-
 // 16.1   Insertion and removal
 //------------------------------------------------------------------------------
 // 16.1.1
@@ -1283,7 +1267,6 @@ d_registry_alias_count(
 // 17.  QUERY FUNCTIONS
 //==============================================================================
 
-
 // 17.1   Capacity and state queries
 //------------------------------------------------------------------------------
 // 17.1.1
@@ -1379,7 +1362,6 @@ d_registry_is_empty(
 // 18.  LOOKUP MAINTENANCE FUNCTIONS
 //==============================================================================
 
-
 // 18.1
 /**
  * @brief Clears and rebuilds the lookup table from all row keys. Aliases are
@@ -1411,7 +1393,6 @@ d_registry_sort_lookup(
 //==============================================================================
 // 19.  ITERATOR FUNCTIONS
 //==============================================================================
-
 
 // 19.1   Creation and initialization
 //------------------------------------------------------------------------------
@@ -1538,7 +1519,6 @@ d_registry_foreach_if(
 // 20.  UTILITY FUNCTIONS
 //==============================================================================
 
-
 // 20.1   Operations
 //------------------------------------------------------------------------------
 // 20.1.1
@@ -1646,7 +1626,6 @@ d_registry_get_all_keys(
 // 21.  DESTRUCTOR FUNCTIONS
 //==============================================================================
 
-
 // 21.1   Destruction
 //------------------------------------------------------------------------------
 // 21.1.1
@@ -1667,7 +1646,6 @@ d_registry_free(
 //==============================================================================
 // 22.  INTERNAL COMPARISON FUNCTION
 //==============================================================================
-
 
 // 22.1
 /**

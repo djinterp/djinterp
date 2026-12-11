@@ -26,8 +26,8 @@
 #include "../../../../inc/djinterp/cpp/text/css/css_printer.hpp"
                                                       // the printer
 
-
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
+
 
 /*
 d_tests_css_printer

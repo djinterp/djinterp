@@ -22,7 +22,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool tests_sreport_defaults()
 {
     dt::DStressReport rep;
@@ -122,7 +121,6 @@ bool tests_sreport_to_test_object_custom_name()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

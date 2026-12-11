@@ -220,7 +220,6 @@ TABLE OF CONTENTS
 // below is gated on D_ENV_SQLITE_HEADER_INCLUDED, so that no SQLite symbol is
 // referenced unless the header is in scope.
 
-
 // 1.1    Library header
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -266,7 +265,6 @@ TABLE OF CONTENTS
 // SQLite uses MAJOR*1000000 + MINOR*1000 + PATCH in
 // SQLITE_VERSION_NUMBER.  E.g. SQLite 3.45.2 = 3045002.
 
-
 // 2.1    Encoding and decoding
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -298,7 +296,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  VERSION DETECTION
 //==============================================================================
-
 
 // 3.1    Release version IDs
 //------------------------------------------------------------------------------
@@ -596,7 +593,6 @@ TABLE OF CONTENTS
 
 #endif  // D_CFG_ENV_SQLITE_CUSTOM
 
-
 // sections 4 to 19 read SQLite when D_ENV_SQLITE_DETECTED is 1 (see 3.2.1),
 // and define each of their macros as 0 when it is not
 #if D_ENV_SQLITE_DETECTED
@@ -605,7 +601,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 4.  VERSION COMPARISON MACROS
 //==============================================================================
-
 
 // 4.1    Comparisons
 //------------------------------------------------------------------------------
@@ -647,7 +642,6 @@ TABLE OF CONTENTS
 // single-thread, with every mutex disabled; 1, the default, is serialized,
 // safe for multi-threaded use behind a global mutex; and 2 is multi-thread,
 // safe as long as no connection is shared between threads.
-
 
 // 5.1    Threading
 //------------------------------------------------------------------------------
@@ -698,7 +692,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 6.  FULL-TEXT SEARCH (FTS) EXTENSIONS
 //==============================================================================
-
 
 // 6.1    Full-text search
 //------------------------------------------------------------------------------
@@ -780,7 +773,6 @@ TABLE OF CONTENTS
 // 3.38.0 the JSON functions are built in, and the -> and ->> operators
 // arrive; 3.42.0 adds JSON5 input, and 3.45.0 the JSONB binary format.
 
-
 // 7.1    JSON
 //------------------------------------------------------------------------------
     // 7.1.1
@@ -832,7 +824,6 @@ TABLE OF CONTENTS
 // 8.  R*TREE AND SPATIAL EXTENSIONS
 //==============================================================================
 
-
 // 8.1    R*Tree and spatial
 //------------------------------------------------------------------------------
     // 8.1.1
@@ -862,7 +853,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 9.  VIRTUAL TABLE FRAMEWORK
 //==============================================================================
-
 
 // 9.1    Virtual tables
 //------------------------------------------------------------------------------
@@ -931,7 +921,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 10. SQL FEATURE DETECTION (VERSION-GATED)
 //==============================================================================
-
 
 // 10.1   SQL
 //------------------------------------------------------------------------------
@@ -1085,7 +1074,6 @@ TABLE OF CONTENTS
 // 11. JOURNAL AND WAL MODE
 //==============================================================================
 
-
 // 11.1   Journal and WAL
 //------------------------------------------------------------------------------
     // 11.1.1
@@ -1148,7 +1136,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 12. MEMORY MANAGEMENT
 //==============================================================================
-
 
 // 12.1   Memory
 //------------------------------------------------------------------------------
@@ -1224,7 +1211,6 @@ TABLE OF CONTENTS
 // 13. BACKUP, SERIALIZATION, AND SESSION EXTENSIONS
 //==============================================================================
 
-
 // 13.1   Backup, serialization and sessions
 //------------------------------------------------------------------------------
     // 13.1.1
@@ -1290,7 +1276,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 14. SECURITY AND HARDENING
 //==============================================================================
-
 
 // 14.1   Security and hardening
 //------------------------------------------------------------------------------
@@ -1378,7 +1363,6 @@ TABLE OF CONTENTS
 // 15. EXTENSION AND LOADABLE MODULE SUPPORT
 //==============================================================================
 
-
 // 15.1   Extensions
 //------------------------------------------------------------------------------
     // 15.1.1
@@ -1422,7 +1406,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 16. CORE API FEATURES
 //==============================================================================
-
 
 // 16.1   Core API
 //------------------------------------------------------------------------------
@@ -1518,7 +1501,6 @@ TABLE OF CONTENTS
 // SQLite uses VFS for all I/O operations. The default VFS depends on
 // the platform. Custom VFS modules can be registered at runtime.
 
-
 // 17.1   VFS
 //------------------------------------------------------------------------------
     // 17.1.1
@@ -1561,7 +1543,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // SQLite supports omitting features at compile-time for code size
 // reduction. These detect ABSENCE of features.
-
 
 // 18.1   Omitted features
 //------------------------------------------------------------------------------
@@ -1760,7 +1741,6 @@ TABLE OF CONTENTS
 // 19. COMPOSITE CHECKS
 //==============================================================================
 
-
 // 19.1   Composite checks
 //------------------------------------------------------------------------------
     // 19.1.1
@@ -1817,7 +1797,6 @@ TABLE OF CONTENTS
           (D_ENV_SQLITE_HAS_MODERN_DDL)  &&                                    \
           (D_ENV_SQLITE_HAS_STRICT_MODE) &&                                    \
           (D_ENV_SQLITE_HAS_WAL) )
-
 
 #else
     // decision 92 of the register: without SQLite, every macro sections
@@ -2065,6 +2044,5 @@ TABLE OF CONTENTS
     #define D_ENV_SQLITE_HAS_STRICT_MODE 0
     #define D_ENV_SQLITE_IS_FULLY_MODERN 0
 #endif  // D_ENV_SQLITE_DETECTED
-
 
 #endif  // DJINTERP_ENV_DB_SQLITE_ENV_SQLITE_H

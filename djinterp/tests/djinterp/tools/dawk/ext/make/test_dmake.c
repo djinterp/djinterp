@@ -43,7 +43,6 @@
                                                                 // d_text_write
 #include "../../../../../../inc/djinterp/tools/dawk/ext/make/dmake_doc.h"  // dj_make_doc
 
-
 static int g_checks = 0;
 static int g_failed = 0;
 
@@ -51,7 +50,6 @@ static int g_failed = 0;
 //==============================================================================
 // 1.  HELPERS
 //==============================================================================
-
 
 /**
  * @brief Counts one check, and names it when it fails.
@@ -76,7 +74,6 @@ void d_tests_check(
 
     return;
 }
-
 
 /**
  * @brief Reads a text's lines and checks their places.
@@ -129,7 +126,6 @@ d_tests_lines(
 // 2.  LINES
 //==============================================================================
 
-
 /*
 d_tests_lines_endings
   The line endings and the text's end.
@@ -162,7 +158,6 @@ void d_tests_lines_endings(void)
 
     return;
 }
-
 
 /*
 d_tests_lines_continued
@@ -207,7 +202,6 @@ void d_tests_lines_continued(void)
 // 3.  DIALECTS
 //==============================================================================
 
-
 /**
  * @brief Checks the make guessed of a text.
  *
@@ -232,7 +226,6 @@ d_tests_guess(
 
     return;
 }
-
 
 /*
 d_tests_dialects
@@ -286,7 +279,6 @@ void d_tests_dialects(void)
 // 4.  GNU MAKE'S STATEMENTS
 //==============================================================================
 
-
 /**
  * @brief Writes bytes onto a description, a tab as `\t` and a line feed as
  *        `\n`, cut short at the description's room.
@@ -333,7 +325,6 @@ void d_tests_put(
     return;
 }
 
-
 /**
  * @brief Writes a part of a statement onto a description, `name=[text]`,
  *        when it is not empty.
@@ -367,7 +358,6 @@ void d_tests_part(
 
     return;
 }
-
 
 /**
  * @brief Describes a file's statements and comments.
@@ -465,7 +455,6 @@ void d_tests_describe(
     return;
 }
 
-
 /**
  * @brief Reads a text as a make's and checks its description, or its
  *        refusal.
@@ -516,7 +505,6 @@ d_tests_as(
     return;
 }
 
-
 /**
  * @brief Reads a text as GNU make's and checks it, as d_tests_as does.
  *
@@ -533,7 +521,6 @@ void d_tests_gnu(
 
     return;
 }
-
 
 /*
 d_tests_gnu_assignments
@@ -590,7 +577,6 @@ void d_tests_gnu_assignments(void)
 
     return;
 }
-
 
 /*
 d_tests_gnu_rules
@@ -651,7 +637,6 @@ void d_tests_gnu_rules(void)
     return;
 }
 
-
 /*
 d_tests_gnu_directives
   Conditionals, includes and the other directives.
@@ -705,7 +690,6 @@ void d_tests_gnu_directives(void)
 // 5.  THE OTHER MAKES' STATEMENTS
 //==============================================================================
 
-
 /*
 d_tests_posix
   POSIX make's statements, as pdpmake read them here in its POSIX mode.
@@ -753,7 +737,6 @@ void d_tests_posix(void)
 
     return;
 }
-
 
 /*
 d_tests_bsd
@@ -833,7 +816,6 @@ void d_tests_bsd(void)
     return;
 }
 
-
 /*
 d_tests_nmake
   NMake's statements, as Microsoft's documentation describes them.
@@ -911,7 +893,6 @@ void d_tests_nmake(void)
 // 6.  THE DOCUMENT
 //==============================================================================
 
-
 /**
  * @brief Checks a document's text.
  *
@@ -942,7 +923,6 @@ void d_tests_doc_is(
 
     return;
 }
-
 
 /**
  * @brief Checks that a change was refused, the text as it was.
@@ -978,7 +958,6 @@ void d_tests_doc_refused(
 
     return;
 }
-
 
 /*
 d_tests_doc_parts
@@ -1036,7 +1015,6 @@ void d_tests_doc_parts(void)
     return;
 }
 
-
 /*
 d_tests_doc_words
   A rule's words.
@@ -1091,7 +1069,6 @@ void d_tests_doc_words(void)
 
     return;
 }
-
 
 /*
 d_tests_doc_statements
@@ -1160,7 +1137,6 @@ void d_tests_doc_statements(void)
     return;
 }
 
-
 /*
 d_tests_doc_save
   Saving.
@@ -1210,7 +1186,6 @@ void d_tests_doc_save(
 //==============================================================================
 // 7.  THE CORPUS
 //==============================================================================
-
 
 /**
  * @brief Proves one file's records sound.
@@ -1311,7 +1286,6 @@ const char* d_tests_sound(
     return NULL;
 }
 
-
 /**
  * @brief Reads every file named on the standard input, and proves each.
  *
@@ -1387,7 +1361,6 @@ int d_tests_corpus(
 // 8.  THE FUZZ
 //==============================================================================
 
-
 // the pieces random text is made of
 static const char* const g_pieces[] =
 {
@@ -1397,7 +1370,6 @@ static const char* const g_pieces[] =
     "'", "%", "$", "$$", " ", "\t", "::", "+=", "?=", "${Z:a=b}", "-include",
     "<<", "^#", "\r\n", "&:"
 };
-
 
 /**
  * @brief Gives the next of a run of random numbers.
@@ -1416,7 +1388,6 @@ size_t d_tests_random(
 
     return (_below > 0u) ? (size_t)((*_state >> 33) % _below) : 0u;
 }
-
 
 /**
  * @brief Makes a random text of one to three pieces.
@@ -1443,7 +1414,6 @@ void d_tests_random_text(
 
     return;
 }
-
 
 /**
  * @brief Makes one random change.
@@ -1510,7 +1480,6 @@ bool d_tests_random_change(
             return d_make_doc_splice(_doc, start, end, text, strlen(text));
     }
 }
-
 
 /**
  * @brief Proves a change kept sound, apart from the document's check.
@@ -1603,7 +1572,6 @@ const char* d_tests_kept_sound(
 
     return NULL;
 }
-
 
 /**
  * @brief Changes every file named on the standard input at random, and
@@ -1715,7 +1683,6 @@ int d_tests_fuzz(
 //==============================================================================
 // 9.  MAIN
 //==============================================================================
-
 
 int main(
     int    _argc,

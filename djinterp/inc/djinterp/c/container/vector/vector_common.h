@@ -97,7 +97,6 @@ TABLE OF CONTENTS
 #include "../array/array_common.h"  // d_array_common_init_sized
 #include "../container_codes.h"  // dj_container_status_t
 
-
 #ifndef D_VECTOR_DEFAULT_CAPACITY
     // D_VECTOR_DEFAULT_CAPACITY
     //   definition: the default size, in number of elements, that a new vector
@@ -211,7 +210,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  VECTOR COMMON
 //==============================================================================
-
 
 // 1.1    Creation and initialization
 //------------------------------------------------------------------------------

@@ -17,8 +17,8 @@
 // djinterp
 #include "../../../../inc/djinterp/c/desc/desc_machines.h"  // describe's choices
 
-
 #if D_DESC_OPTIONS_BUILT
+
 
 //==============================================================================
 // 1.  THE SCHEMA
@@ -210,6 +210,7 @@ static const struct dj_option_env_var SCHEMA[D_DESC_VARS] =
                              "invalid UTF-8 in describe's JSON: as the stream "
                              "says, replace, or refuse")
 };
+
 
 //==============================================================================
 // 2.  THE DJIN

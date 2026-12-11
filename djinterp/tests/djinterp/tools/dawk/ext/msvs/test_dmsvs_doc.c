@@ -34,10 +34,8 @@
 #include "../../../../../../inc/djinterp/c/text/text_source.h"  // d_text_read,
                                                                 // d_text_write
 
-
 static int g_checks = 0;
 static int g_failed = 0;
-
 
 /*
 d_tests_check
@@ -60,7 +58,6 @@ void d_tests_check(
 
     return;
 }
-
 
 /*
 d_tests_text_is
@@ -85,7 +82,6 @@ bool d_tests_text_is(
 
     return same;
 }
-
 
 /*
 d_tests_make
@@ -112,7 +108,6 @@ struct dj_msvs_doc* d_tests_make(
 
     return doc;
 }
-
 
 /*
 d_tests_value
@@ -141,7 +136,6 @@ const char* d_tests_value(
 
     return _out;
 }
-
 
 /*
 d_tests_building
@@ -267,7 +261,6 @@ void d_tests_building(void)
     return;
 }
 
-
 /*
 d_tests_changing
   Tests the following:
@@ -324,7 +317,6 @@ void d_tests_changing(void)
 
     return;
 }
-
 
 /*
 d_tests_handles
@@ -394,7 +386,6 @@ void d_tests_handles(void)
     return;
 }
 
-
 /*
 d_tests_refusals
   Tests the following:
@@ -454,7 +445,6 @@ void d_tests_refusals(void)
 
     return;
 }
-
 
 /*
 d_tests_saving
@@ -534,7 +524,6 @@ void d_tests_saving(
     return;
 }
 
-
 // dj_tests_shape
 //   struct: what a fuzzing run expects of each element it did not touch:
 //   its handle, and its name, attributes and text, decoded; and where it
@@ -548,7 +537,6 @@ struct dj_tests_shape
     char*  attributes;
     char*  text;
 };
-
 
 /*
 d_tests_shape_of
@@ -583,7 +571,6 @@ void d_tests_shape_of(
     return;
 }
 
-
 /*
 d_tests_shapes_free
   Frees the shapes of a reading.
@@ -607,7 +594,6 @@ void d_tests_shapes_free(
     return;
 }
 
-
 /*
 d_tests_random
   A 64-bit linear congruential step: random enough to choose changes, and
@@ -624,7 +610,6 @@ size_t d_tests_random(
     return (_below > 0u) ? (size_t)((*_state >> 33) % _below) : 0u;
 }
 
-
 // dj_tests_fuzzed
 //   struct: what a fuzzing run counted, and the directory it saves each
 //   file it changed into, or NULL.
@@ -636,7 +621,6 @@ struct dj_tests_fuzzed
     size_t      failed;
     const char* into;
 };
-
 
 /*
 d_tests_fuzz_change
@@ -718,7 +702,6 @@ bool d_tests_fuzz_change(
 
     return d_msvs_doc_remove(_doc, element);
 }
-
 
 /*
 d_tests_fuzz_file
@@ -843,7 +826,6 @@ void d_tests_fuzz_file(
     return;
 }
 
-
 /*
 d_tests_fuzz_walk
   Every Visual Studio file under a directory, in the order it is read.
@@ -890,7 +872,6 @@ void d_tests_fuzz_walk(
 
     return;
 }
-
 
 int main(
     int    argc,

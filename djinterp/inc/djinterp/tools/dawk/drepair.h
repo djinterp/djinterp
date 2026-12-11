@@ -82,7 +82,6 @@ TABLE OF CONTENTS
 // 1.  TYPES AND CONSTANTS
 //==============================================================================
 
-
 // 1.1    Constants
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -166,7 +165,6 @@ struct dj_repair_plan
 // 2.  OPERATIONS
 //==============================================================================
 
-
 // 2.1    Lifetime
 //------------------------------------------------------------------------------
 // a plan starts empty, is cleared between files and keeps its storage until
@@ -245,6 +243,5 @@ size_t d_repair_plan_apply(
     size_t                 _touched_count,
     size_t*                _refused
 );
-
 
 #endif  // DJINTERP_TOOLS_DAWK_DREPAIR_H

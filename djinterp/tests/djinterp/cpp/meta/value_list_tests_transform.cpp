@@ -19,7 +19,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_transform_maps_every_element
   transform applies the leaf to each element and returns a new list - the
@@ -51,7 +50,6 @@ bool tests_transform_maps_every_element()
     return ok;
 }
 
-
 /*
 tests_transform_empty
   Mapping over the empty list yields the empty list - the pack expansion has
@@ -81,7 +79,6 @@ bool tests_transform_empty()
     return ok;
 }
 
-
 /*
 tests_transform_law_identity
   The functor identity law: mapping the identity leaf changes nothing.
@@ -110,7 +107,6 @@ bool tests_transform_law_identity()
 
     return ok;
 }
-
 
 /*
 tests_transform_law_composition
@@ -155,7 +151,6 @@ bool tests_transform_law_composition()
     return ok;
 }
 
-
 /*
 tests_transform_changes_value_type
   The leaf may change the value's TYPE, not merely its value - an int list can
@@ -183,7 +178,6 @@ bool tests_transform_changes_value_type()
 
     return ok;
 }
-
 
 /*
 tests_transform_unevaluated_probe
@@ -223,7 +217,6 @@ bool tests_transform_unevaluated_probe()
     return ok;
 }
 
-
 /*
 tests_transform_heterogeneous
   A generic leaf maps a mixed list, each element entering at its own type.
@@ -249,7 +242,6 @@ bool tests_transform_heterogeneous()
 
     return ok;
 }
-
 
 /*
 tests_transform_preserves_length
@@ -284,7 +276,6 @@ bool tests_transform_preserves_length()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

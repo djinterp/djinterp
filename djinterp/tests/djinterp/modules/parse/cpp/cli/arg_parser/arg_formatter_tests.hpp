@@ -50,5 +50,4 @@ bool d_tests_arg_cpp_formatter_departures();
 extern const dj_tests_section d_tests_arg_cpp_formatter[];
 extern const std::size_t     d_tests_arg_cpp_formatter_count;
 
-
 #endif  // DJINTERP_PARSE_CLI_ARG_PARSER_ARG_FORMATTER_TESTS_HPP

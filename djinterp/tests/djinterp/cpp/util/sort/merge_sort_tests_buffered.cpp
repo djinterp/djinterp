@@ -13,10 +13,8 @@
 // djinterp [test]
 #include "merge_sort_tests.hpp"
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 // tests_merge_sort_buffered_degenerate_ranges
 bool tests_merge_sort_buffered_degenerate_ranges()
@@ -63,7 +61,6 @@ bool tests_merge_sort_buffered_degenerate_ranges()
     return result.ok();
 }
 
-
 // tests_merge_sort_buffered_ordering_battery
 bool tests_merge_sort_buffered_ordering_battery()
 {
@@ -73,7 +70,6 @@ bool tests_merge_sort_buffered_ordering_battery()
 
     return result.ok();
 }
-
 
 // tests_merge_sort_buffered_parity_with_merge_sort
 bool tests_merge_sort_buffered_parity_with_merge_sort()
@@ -122,7 +118,6 @@ bool tests_merge_sort_buffered_parity_with_merge_sort()
     return result.ok();
 }
 
-
 // tests_merge_sort_buffered_stability
 bool tests_merge_sort_buffered_stability()
 {
@@ -132,7 +127,6 @@ bool tests_merge_sort_buffered_stability()
 
     return result.ok();
 }
-
 
 // tests_merge_sort_buffered_reuses_scratch
 bool tests_merge_sort_buffered_reuses_scratch()
@@ -164,7 +158,6 @@ bool tests_merge_sort_buffered_reuses_scratch()
 
     return result.ok();
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -111,10 +111,8 @@ RE_STD_CONSTEXPR bool enable_borrowed_range_v =
 
 #endif  // RE_STD_HAS_ENABLE_BORROWED_VAR
 
-
 }  // re_std
 
 #endif  // floor, for now
-
 
 #endif  // RE_STD_RANGES_ENABLE_BORROWED_RANGE_HPP

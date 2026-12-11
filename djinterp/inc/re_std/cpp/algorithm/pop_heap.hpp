@@ -46,7 +46,6 @@
 // 0.  COMPATIBILITY MACROS
 //==============================================================================
 
-
 namespace re_std
 {
 
@@ -123,7 +122,6 @@ pop_heap(
         _first, static_cast<_Diff>(0), _length - 1, _comp);
 }
 
-
 // pop_heap (default operator<)
 //   function: as above with re_std::less<value_type>().
 template<typename RandomIt>
@@ -137,8 +135,6 @@ pop_heap(
     pop_heap(_first, _last, re_std::less<_Value>());
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_POP_HEAP_HPP

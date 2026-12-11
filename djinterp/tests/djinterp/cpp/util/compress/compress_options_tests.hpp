@@ -62,7 +62,6 @@
 // re_std
 #include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // INT32_MIN
 
-
 // D_CO_CHECK
 //   macro: the section suites' assertion primitive.  Evaluates _cond and, if it
 // is false, prints the condition and where it is, then returns false from the
@@ -81,10 +80,8 @@
     }                                                                          \
     while (false)
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 // - shared helpers -----------------------------------------------------------
 //   Small compile-time-property probes used across the section suites.  They
@@ -119,7 +116,6 @@ bool plain_enum()
     return ( std::is_enum<_E>::value &&
              std::is_convertible<_E, int>::value );
 }
-
 
 // - compress_options_tests_enums.cpp -----------------------------------------
 bool tests_compress_options_enum_deflate_strategy();
@@ -178,9 +174,7 @@ bool tests_compress_options_aggregate_value_semantics();
 bool tests_compress_options_aggregate_layout();
 bool tests_compress_options_aggregate_unset_sentinel();
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_COMPRESS_OPTIONS_

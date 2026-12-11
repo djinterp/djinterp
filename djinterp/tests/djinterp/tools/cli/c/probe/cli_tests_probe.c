@@ -34,6 +34,7 @@
 #include "../../../../../../inc/djinterp/env/c/env_vendor_attributes.h"  // D_EXPORT
 #include "../../../../../../inc/djinterp/tools/cli/c/cli_plugin.h"  // the plugin interface
 
+
 // D_TESTS_CLI_PROBE_PROBE
 //   constant: a module of `prog 1.2`, made with D_CLI_PLUGIN, whose run
 // writes what the host gave it to the file its first argument names, and
@@ -88,7 +89,6 @@
 #include "../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // options
 #include "../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // the parser
 #include "../../../../../../inc/djinterp/tools/cli/c/cli_program.h"  // the program
-
 
 /**
  * @brief KIT's work: says hello to the name given - in capitals after

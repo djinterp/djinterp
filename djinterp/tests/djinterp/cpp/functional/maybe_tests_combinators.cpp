@@ -22,7 +22,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool test_combinators()
 {
     bool verdict = true;
@@ -89,7 +88,6 @@ bool test_combinators()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

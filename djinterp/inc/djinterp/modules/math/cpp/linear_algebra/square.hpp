@@ -100,7 +100,6 @@ namespace linalg
 // 1.  DETERMINANT AND INVERSE
 //==============================================================================
 
-
 // determinant
 //   function: det(_m), by Bareiss's fraction-free elimination.
 template<typename    Type,
@@ -193,7 +192,6 @@ inv(const matrix<Type, N, N>& _m) D_NOEXCEPT
 // 2.  MINORS AND COFACTORS
 //==============================================================================
 // Each needs N >= 2; the minors are determinants, so integer-exact.
-
 
 // submatrix
 //   function: the (N-1)x(N-1) block with row _row and column _col removed.
@@ -304,7 +302,6 @@ adjugate(const matrix<Type, N, N>& _m) D_NOEXCEPT
 // 3.  ORTHOGONALITY
 //==============================================================================
 
-
 // is_orthogonal
 //   function: true when _m^T * _m equals the identity within _tol; given
 // none, within is_identity's own (S157).
@@ -411,10 +408,8 @@ is_unitary(
     return internal::linalg_adjoint_times(_m).is_identity(_tol);
 }
 
-
 }  // linalg
 NS_END  // math
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_MATH_LINEAR_ALGEBRA_SQUARE_HPP

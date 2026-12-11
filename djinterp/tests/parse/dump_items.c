@@ -17,6 +17,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+
 static void spell(const char* text, const struct d_token* t, char* out, size_t n)
 {
     size_t len = t->span.length < n - 1 ? t->span.length : n - 1;

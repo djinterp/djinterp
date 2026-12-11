@@ -21,7 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool tests_dscoped_arms_and_disarms()
 {
     dt::DDeadlockWatchdog wd;
@@ -93,7 +92,6 @@ bool tests_dscoped_fire_inside_scope()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

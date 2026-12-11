@@ -68,7 +68,6 @@ bool d_tests_dfile_fileno(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dfile_dup
   Tests d_file_dup_fd for duplicating file descriptors.
@@ -132,7 +131,6 @@ bool d_tests_dfile_dup(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dfile_dup2
@@ -217,7 +215,6 @@ bool d_tests_dfile_dup2(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dfile_close
   Tests d_file_close_fd for closing file descriptors.
@@ -266,7 +263,6 @@ bool d_tests_dfile_close(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dfile_read_write
@@ -360,7 +356,6 @@ bool d_tests_dfile_read_write(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dfile_open
   Tests d_file_open for opening files by descriptor.
@@ -439,7 +434,6 @@ bool d_tests_dfile_open(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dfile_is_terminal
@@ -544,7 +538,6 @@ bool d_tests_dfile_is_terminal(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dfile_descriptor_operations_all

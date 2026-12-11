@@ -64,9 +64,7 @@ TABLE OF CONTENTS
 // is absent, never an #error
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS_CPP20
 
-
 NS_DJINTERP
-
 
 // ===========================================================================
 // 1.  NODE-SHAPE CONCEPTS
@@ -111,7 +109,6 @@ concept bidirectional_node_type =
     ( is_doubly_linked_node<Type>::value ||
       is_xor_linked_node<Type>::value );
 
-
 // ===========================================================================
 // 2.  SENTINEL CONCEPTS
 // ===========================================================================
@@ -133,7 +130,6 @@ concept tail_sentinel_list =
 template<typename Type>
 concept any_sentinel_list =
     has_any_sentinel<Type>::value;
-
 
 // ===========================================================================
 // 3.  END-POINTER CONCEPTS
@@ -164,7 +160,6 @@ template<typename Type>
 concept head_tail_list_type =
     is_head_tail_list<Type>::value;
 
-
 // ===========================================================================
 // 4.  TOPOLOGY / OWNERSHIP CONCEPTS
 // ===========================================================================
@@ -192,7 +187,6 @@ concept intrusive_list_type =
 template<typename Type>
 concept owning_list_type =
     is_owning_list<Type>::value;
-
 
 // ===========================================================================
 // 5.  COMPOSITE LIST CONCEPTS
@@ -235,7 +229,6 @@ concept bidirectional_list_type =
     ( is_doubly_linked_list<Type>::value ||
       is_xor_linked_list<Type>::value );
 
-
 // ===========================================================================
 // 6.  CAPABILITY CONCEPTS
 // ===========================================================================
@@ -274,9 +267,7 @@ concept spliceable_list_type =
     ( is_doubly_linked_list<Type>::value ||
       is_xor_linked_list<Type>::value );
 
-
 NS_END  // djinterp
-
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS_CPP20
 

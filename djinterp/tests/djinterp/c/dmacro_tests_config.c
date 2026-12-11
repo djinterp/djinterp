@@ -165,7 +165,6 @@ bool d_tests_dmacro_cfg_constants(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_dmacro_cfg_user_options
   Tests the user configuration option definitions.
@@ -247,7 +246,6 @@ bool d_tests_dmacro_cfg_user_options(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
  * EFFECTIVE VALUE TESTS
@@ -349,7 +347,6 @@ bool d_tests_dmacro_cfg_effective_values(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
  * PUBLIC MACRO ALIAS TESTS
  *****************************************************************************/
@@ -432,7 +429,6 @@ bool d_tests_dmacro_cfg_public_aliases(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
  * QUERY MACRO TESTS
@@ -565,7 +561,6 @@ bool d_tests_dmacro_cfg_query_macros(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
  * ENVIRONMENT INTEGRATION TESTS
  *****************************************************************************/
@@ -671,7 +666,6 @@ bool d_tests_dmacro_cfg_env_integration(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
  * VARIANT CONSISTENCY TESTS
  *****************************************************************************/
@@ -771,7 +765,6 @@ bool d_tests_dmacro_cfg_variant_consistency(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
  * CONFIGURATION MODULE AGGREGATOR

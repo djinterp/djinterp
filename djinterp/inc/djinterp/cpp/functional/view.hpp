@@ -176,7 +176,6 @@ template<typename Derived>
 struct DViewBase
 {};
 
-
 NS_INTERNAL
     // is_view_helper
     //   helper: detects if Type publicly inherits DViewBase<Type>.
@@ -203,7 +202,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // is_view
 //   trait: true if Type is (or inherits from) a DViewBase
 // specialization. Used to SFINAE-constrain operator| so it only
@@ -213,12 +211,10 @@ struct is_view
     : internal::is_view_helper<typename std::decay<Type>::type>::type
 {};
 
-
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
     static constexpr bool is_view_v = is_view<Type>::value;
 #endif
-
 
 NS_INTERNAL
     // has_begin_end_helper
@@ -247,7 +243,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // has_begin_end
 //   trait: detects container-like types (anything supporting
 // std::begin/std::end).
@@ -255,7 +250,6 @@ template<typename Type>
 struct has_begin_end
     : internal::has_begin_end_helper<typename std::decay<Type>::type>::type
 {};
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             II.   FUNDAMENTAL VIEWS                                     ///
@@ -297,7 +291,6 @@ private:
     const Container* m_container;
 };
 
-
 // DOwningView
 //   class: by-value view that takes ownership of a container. Used
 // when a temporary or rvalue is piped into the view machinery and
@@ -333,7 +326,6 @@ public:
 private:
     Container m_container;
 };
-
 
 // DIteratorPairView
 //   class: view defined by a pair of iterators (begin, end). Useful
@@ -371,7 +363,6 @@ private:
     Iterator m_first;
     Iterator m_last;
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             III.  SOURCE VIEWS                                          ///
@@ -476,7 +467,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // DIotaView
 //   class: view over a numeric range, either bounded
 // [_start, _end) or infinite [_start, ...). The infinite variant
@@ -540,7 +530,6 @@ private:
 // old name, until 0.9.0-rc.1
 template<typename Int>
 using iota_view = DIotaView<Int>;
-
 
 NS_INTERNAL
     // DRepeatIterator
@@ -637,7 +626,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // DRepeatView
 //   class: view that yields the same value indefinitely, or a
 // bounded number of copies if _n is supplied.
@@ -691,7 +679,6 @@ private:
     std::size_t m_n;
     bool        m_has_bound;
 };
-
 
 NS_INTERNAL
     // DGenerateIterator
@@ -773,7 +760,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // DGenerateView
 //   class: infinite view in which every position is computed by
 // calling a stored nullary function. The function is held mutably
@@ -813,7 +799,6 @@ public:
 private:
     mutable F m_fn;
 };
-
 
 // DEmptyView
 //   class: view containing zero elements. Iterator type is a trivial
@@ -878,7 +863,6 @@ public:
         return iterator{};
     }
 };
-
 
 // DSingleView
 //   class: view containing exactly one element. The element is
@@ -977,7 +961,6 @@ public:
 private:
     Type m_value;
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             IV.   ADAPTER VIEWS                                         ///
@@ -1086,7 +1069,6 @@ private:
     View      m_view;
     Function m_function;
 };
-
 
 // DFilterView
 //   class: lazy view that yields only those elements of an inner
@@ -1209,7 +1191,6 @@ private:
     Predicate m_predicate;
 };
 
-
 // DTakeView
 //   class: lazy view that yields at most _n elements from an inner
 // view. The iterator carries a remaining counter; when it reaches
@@ -1320,7 +1301,6 @@ private:
     std::size_t m_n;
 };
 
-
 // DDropView
 //   class: lazy view that skips the first _n elements of an inner
 // view and yields the rest. The begin() call advances the iterator
@@ -1369,7 +1349,6 @@ private:
     View        m_view;
     std::size_t m_n;
 };
-
 
 // DTakeWhileView
 //   class: lazy view that yields elements while Predicate holds,
@@ -1516,7 +1495,6 @@ private:
     Predicate m_predicate;
 };
 
-
 // DDropWhileView
 //   class: lazy view that skips initial elements satisfying
 // Predicate, then yields all subsequent elements unconditionally.
@@ -1565,7 +1543,6 @@ private:
     View       m_view;
     Predicate m_predicate;
 };
-
 
 // DEnumerateView
 //   class: lazy view that yields std::pair<size_t, T> where the
@@ -1667,7 +1644,6 @@ public:
 private:
     View m_view;
 };
-
 
 // DZipView
 //   class: lazy view that yields pairs of elements from two inner
@@ -1789,7 +1765,6 @@ private:
     V1 m_v1;
     V2 m_v2;
 };
-
 
 // DConcatView
 //   class: lazy view that yields all elements of the first inner
@@ -2060,7 +2035,6 @@ private:
     View m_view;
 };
 
-
 // DChunkView
 //   class: lazy view that yields successive groups of N elements
 // as std::vector<T>. The final group may have fewer than N
@@ -2189,7 +2163,6 @@ private:
     std::size_t m_chunk_size;
 };
 
-
 // DStrideView
 //   class: lazy view that yields every N-th element of an inner
 // view, starting with the first. N == 1 yields every element;
@@ -2299,7 +2272,6 @@ private:
     View        m_view;
     std::size_t m_stride;
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             V.    ADAPTER FACTORIES                                     ///
@@ -2621,7 +2593,6 @@ NS_INTERNAL
     };
     using DStrideAdapter = stride_adapter_t<>;
 
-
     // is_adapter_helper
     //   helper: SFINAE detection for "has apply method that accepts
     // a view". Used to constrain operator| to adapter RHS.
@@ -2646,7 +2617,6 @@ NS_INTERNAL
     };
 
 NS_END  // internal
-
 
 // is_adapter
 //   trait: true if Type has an apply(view) method whose result is
@@ -2683,7 +2653,6 @@ struct is_adapter
           typename std::decay<Type>::type>::type
 {};
 
-
 // transform
 //   function: adapter factory for DTransformView. Returns an
 // adapter that, when piped onto a view, yields a lazy view of
@@ -2699,7 +2668,6 @@ internal::DTransformAdapter<typename std::decay<Function>::type> transform(
             std::forward<Function>(_function));
 }
 
-
 // filter
 //   function: adapter factory for DFilterView. The resulting
 // view yields only inputs satisfying _predicate.
@@ -2714,7 +2682,6 @@ internal::DFilterAdapter<typename std::decay<Predicate>::type> filter(
             std::forward<Predicate>(_predicate));
 }
 
-
 // take
 //   function: adapter factory for DTakeView. The resulting view
 // yields at most _n elements from the input.
@@ -2726,7 +2693,6 @@ internal::DTakeAdapter take(
     return internal::DTakeAdapter(_n);
 }
 
-
 // drop
 //   function: adapter factory for DDropView. The resulting view
 // skips the first _n elements of the input.
@@ -2737,7 +2703,6 @@ internal::DDropAdapter drop(
 {
     return internal::DDropAdapter(_n);
 }
-
 
 // take_while
 //   function: adapter factory for DTakeWhileView.
@@ -2752,7 +2717,6 @@ internal::DTakeWhileAdapter<typename std::decay<Predicate>::type> take_while(
             std::forward<Predicate>(_predicate));
 }
 
-
 // drop_while
 //   function: adapter factory for DDropWhileView.
 template<typename Predicate>
@@ -2766,7 +2730,6 @@ internal::DDropWhileAdapter<typename std::decay<Predicate>::type> drop_while(
             std::forward<Predicate>(_predicate));
 }
 
-
 // enumerate
 //   function: adapter factory for DEnumerateView. Pairs every
 // element with its zero-based index.
@@ -2775,7 +2738,6 @@ internal::DEnumerateAdapter enumerate()
 {
     return internal::DEnumerateAdapter{};
 }
-
 
 // zip
 //   function: adapter factory for DZipView. Pairs elements of
@@ -2791,7 +2753,6 @@ internal::DZipAdapter<typename std::decay<Other>::type> zip(
             std::forward<Other>(_other));
 }
 
-
 // concat
 //   function: adapter factory for DConcatView. Yields all of
 // the LHS view, then all of _other.
@@ -2806,7 +2767,6 @@ internal::DConcatAdapter<typename std::decay<Other>::type> concat(
             std::forward<Other>(_other));
 }
 
-
 // reverse
 //   function: adapter factory for DReverseView. Requires the
 // LHS view's iterator to be bidirectional.
@@ -2815,7 +2775,6 @@ internal::DReverseAdapter reverse()
 {
     return internal::DReverseAdapter{};
 }
-
 
 // chunk
 //   function: adapter factory for DChunkView. Groups elements
@@ -2828,7 +2787,6 @@ internal::DChunkAdapter chunk(
     return internal::DChunkAdapter(_n);
 }
 
-
 // stride
 //   function: adapter factory for DStrideView. Yields every
 // _n-th element, starting with the first.
@@ -2839,7 +2797,6 @@ internal::DStrideAdapter stride(
 {
     return internal::DStrideAdapter(_n);
 }
-
 
 // iota (bounded)
 //   function: builds an iota_view over [_start, _end).
@@ -2852,7 +2809,6 @@ DIotaView<Int> iota(
 {
     return DIotaView<Int>(_start, _end);
 }
-
 
 // iota (unbounded)
 //   function: builds an infinite iota_view starting at _start.
@@ -2878,7 +2834,6 @@ DRepeatView<typename std::decay<Type>::type> repeat(
         std::forward<Type>(_value));
 }
 
-
 // repeat_n
 //   function: builds a view that yields _value exactly _n times.
 template<typename Type>
@@ -2891,7 +2846,6 @@ DRepeatView<typename std::decay<Type>::type> repeat_n(
     return DRepeatView<typename std::decay<Type>::type>(
         std::forward<Type>(_value), _n);
 }
-
 
 // generate
 //   function: builds an infinite view that, on each advance,
@@ -2907,7 +2861,6 @@ DGenerateView<typename std::decay<F>::type> generate(
         std::forward<F>(_fn));
 }
 
-
 // empty
 //   function: builds an DEmptyView of the given type.
 template<typename Type>
@@ -2916,7 +2869,6 @@ DEmptyView<Type> empty()
 {
     return DEmptyView<Type>{};
 }
-
 
 // single
 //   function: builds a DSingleView containing one element.
@@ -2929,7 +2881,6 @@ DSingleView<typename std::decay<Type>::type> single(
     return DSingleView<typename std::decay<Type>::type>(
         std::forward<Type>(_value));
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             VI.   PIPELINE OPERATORS                                    ///
@@ -2954,7 +2905,6 @@ auto operator|(
     return _adapter.apply(std::forward<View>(_view));
 }
 
-
 // operator| (container | adapter)
 //   lifts a container to a DRefView, then forwards to the
 // adapter. SFINAE-constrained so that the operator only fires
@@ -2976,7 +2926,6 @@ auto operator|(
     return _adapter.apply(
         DRefView<typename std::decay<Container>::type>(_container));
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             VII.  TERMINAL OPERATORS                                    ///
@@ -3237,7 +3186,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // is_terminal
 //   trait: detects terminal operator types. A terminal has an
 // apply(view) whose result is a non-view value (e.g. to_vector ->
@@ -3251,7 +3199,6 @@ struct is_terminal
               typename std::decay<Type>::type>::type::value
           && !is_adapter<Type>::value>
 {};
-
 
 // operator| (view | terminal)  and  (container | terminal)
 //   drives a view (or a container, lifted to a DRefView) into a
@@ -3293,7 +3240,6 @@ auto operator|(
         DRefView<typename std::decay<Container>::type>(_container));
 }
 
-
 // to_vector
 //   function: terminal operator that drains a view into a
 // std::vector<value_type>. Usage:
@@ -3303,7 +3249,6 @@ internal::DToVectorTerminal to_vector()
 {
     return internal::DToVectorTerminal{};
 }
-
 
 // to
 //   function: terminal operator that drains a view into an
@@ -3317,7 +3262,6 @@ internal::DToContainerTerminal<Container> to()
     return internal::DToContainerTerminal<Container>{};
 }
 
-
 // count
 //   function: terminal operator that returns the number of
 // elements in a view. Iterates through all elements; views over
@@ -3327,7 +3271,6 @@ internal::DCountTerminal count()
 {
     return internal::DCountTerminal{};
 }
-
 
 // fold
 //   function: terminal operator that drains a view through a
@@ -3350,7 +3293,6 @@ fold(
             std::forward<Step>(_step));
 }
 
-
 // for_each
 //   function: terminal operator that applies a consumer to each
 // element of a view. Returns void.
@@ -3364,7 +3306,6 @@ internal::DForEachTerminal<typename std::decay<Consumer>::type> for_each(
         typename std::decay<Consumer>::type>(
             std::forward<Consumer>(_consumer));
 }
-
 
 // any_of (terminal)
 //   function: terminal operator that returns true iff at least one
@@ -3381,7 +3322,6 @@ internal::DAnyOfTerminal<typename std::decay<Predicate>::type> any_of(
             std::forward<Predicate>(_predicate));
 }
 
-
 // all_of (terminal)
 //   function: terminal operator that returns true iff every
 // element of the view satisfies _predicate. Vacuously true for
@@ -3396,7 +3336,6 @@ internal::DAllOfTerminal<typename std::decay<Predicate>::type> all_of(
         typename std::decay<Predicate>::type>(
             std::forward<Predicate>(_predicate));
 }
-
 
 // none_of (terminal)
 //   function: terminal operator that returns true iff no element
@@ -3441,7 +3380,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // view_value_type
 //   trait: the element type a view yields, i.e. View::value_type.
 // SFINAE-friendly: has a `::type` only when View exposes value_type
@@ -3459,7 +3397,6 @@ struct view_value_type
 template<typename View>
 using view_value_type_t = typename view_value_type<View>::type;
 
-
 // is_pipeable_to_view
 //   trait: true if Type may appear on the left of operator| as a
 // pipeline source - either it is already a view, or it is a
@@ -3472,7 +3409,6 @@ struct is_pipeable_to_view
           is_view<Type>::value || has_begin_end<Type>::value>
 {
 };
-
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 // variable-template shorthands. is_view_v is defined with is_view in
@@ -3490,7 +3426,6 @@ template<typename Type>
 static constexpr bool is_pipeable_to_view_v =
     is_pipeable_to_view<Type>::value;
 #endif
-
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 // view_type
@@ -3519,9 +3454,6 @@ concept view_terminal = is_terminal<Type>::value;
 template<typename Type>
 concept pipeable_to_view = is_pipeable_to_view<Type>::value;
 #endif
-
-
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             VIII.  FUNCTOR INSTANCE                                     ///
@@ -3563,7 +3495,6 @@ struct functor_traits<
                 std::forward<Function>(_function));
     }
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             IX.   FOLDABLE INSTANCE                                     ///
@@ -3607,10 +3538,8 @@ struct foldable_traits<
     }
 };
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_FUNCTIONAL_VIEW_HPP

@@ -31,7 +31,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 // re_std
 #include "./basic_string_view.hpp"
 
@@ -82,8 +81,8 @@ operator==(
     return _lhs.size() == _rhs.size() && _lhs.compare(_rhs) == 0;
 }
 
-
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
+
 
 //==============================================================================
 // 3.  THREE-WAY  (C++20+)
@@ -102,6 +101,7 @@ operator<=>(
 }
 
 #else
+
 
 //==============================================================================
 // 3.  LEGACY RELATIONAL  (C++11 — C++17)
@@ -169,8 +169,6 @@ operator>=(
 
 #endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
 
-
 }  // re_std
-
 
 #endif  // RE_STD_STRING_VIEW_STRING_VIEW_COMPARE_HPP

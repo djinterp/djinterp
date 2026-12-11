@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // A.   The predicate
 // ===========================================================================
@@ -22,7 +21,6 @@ NS_TESTING
 // no detection of its own, so these tests are about which capability it
 // selects and how faithfully it reports the baseline's verdict - not about how
 // that verdict was reached, which the baseline suite covers.
-
 
 /*
 tests_is_read_only_container
@@ -304,7 +302,6 @@ bool tests_is_read_only_companions()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

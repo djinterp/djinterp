@@ -62,10 +62,8 @@
 #include "djinterp/cpp/functional/alternative.hpp"
 #include "djinterp/modules/test/cpp/test_defaults.hpp"
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                I.   ALTERNATIVE FIXTURE:  opt<T>  (maybe-like)           ///
@@ -126,7 +124,6 @@ struct opt
     }
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  FOLDABLE FIXTURE:  bag<T>  (a non-std Foldable)      ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -157,7 +154,6 @@ struct bag
     {
     }
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                III. COMPILE-TIME DETECTOR:  has_alt_value_type<T>        ///
@@ -190,7 +186,6 @@ struct has_alt_value_type<
 {
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                IV.  SECTION BLOCK-PROVIDERS  (the runner's surface)      ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -200,10 +195,8 @@ struct has_alt_value_type<
 ::djinterp::test::DBlockSpec alternative_alt_block();
 ::djinterp::test::DBlockSpec alternative_asum_block();
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                V.   FIXTURE PROTOCOL SPECIALIZATIONS                     ///
@@ -244,7 +237,6 @@ struct alternative_traits< ::djinterp::testing::opt<_Type>, void >
     }
 };
 
-
 // foldable_traits< ::djinterp::testing::bag<_Type> >
 //   instance: makes the bag<T> fixture a Foldable, folding first-to-last with
 // the accumulator threaded by move, mirroring the std::vector instance.  Present
@@ -278,6 +270,5 @@ struct foldable_traits< ::djinterp::testing::bag<_Type>, void >
 };
 
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_FUNCTIONAL_ALTERNATIVE_TESTS_

@@ -26,15 +26,14 @@
 // djinterp
 #include "./filter_tests.hpp"
 
+
 extern "C"
 {
     #include "../../../../inc/djinterp/c/functional/filter.h"  // the C kernel
 }
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 namespace
 {
@@ -129,7 +128,6 @@ namespace
 
 }   // namespace
 
-
 /*
 test_parity_c_kernel
   Each operation over each input on both faces.
@@ -199,7 +197,6 @@ bool test_parity_c_kernel()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

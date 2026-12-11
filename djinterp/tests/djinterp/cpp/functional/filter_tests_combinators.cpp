@@ -16,7 +16,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // build_where_chain
 //   helper (file-local): builds a single-op chain from a predicate functor.
 // Keeps the combinator tests readable.
@@ -28,7 +27,6 @@ DFilterChain<int> build_where_chain(
 {
     return DFilterBuilder<int>::build().where(_pred).build_chain();
 }
-
 
 /*
 test_combinators_union
@@ -58,7 +56,6 @@ bool test_combinators_union()
     return true;
 }
 
-
 /*
 test_combinators_union_empty_list
   Verifies a union over no chains includes nothing.
@@ -76,7 +73,6 @@ bool test_combinators_union_empty_list()
 
     return true;
 }
-
 
 /*
 test_combinators_intersection
@@ -103,7 +99,6 @@ bool test_combinators_intersection()
     return true;
 }
 
-
 /*
 test_combinators_intersection_zero_chains
   Documents and pins the zero-chains edge: with no chains, every element's
@@ -123,7 +118,6 @@ bool test_combinators_intersection_zero_chains()
 
     return true;
 }
-
 
 /*
 test_combinators_difference
@@ -150,7 +144,6 @@ bool test_combinators_difference()
     return true;
 }
 
-
 /*
 run_combinators_tests
   Aggregates every combinator test.
@@ -166,7 +159,6 @@ bool run_combinators_tests()
              test_combinators_intersection_zero_chains() &&
              test_combinators_difference() );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

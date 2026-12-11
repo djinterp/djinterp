@@ -397,5 +397,4 @@ int active_row(
 }  // namespace gui
 }  // namespace bitwisedom
 
-
 #endif  // DJINTERP_UI_BITWISEDOM_MODEL_HPP

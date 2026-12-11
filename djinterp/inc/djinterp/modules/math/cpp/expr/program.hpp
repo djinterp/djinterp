@@ -123,7 +123,6 @@ TABLE OF CONTENTS
 #include "./function_table.hpp"                         // expr_function
 #include "./term.hpp"                                   // expr_term
 
-
 NS_DJINTERP
 NS_MATH
 
@@ -131,7 +130,6 @@ NS_MATH
 //==============================================================================
 // 1.  THE PROGRAM
 //==============================================================================
-
 
 // 1.1    Its steps
 //------------------------------------------------------------------------------
@@ -499,11 +497,9 @@ private:
 };
 
 
-
 //==============================================================================
 // 2.  COMPILING
 //==============================================================================
-
 
 // 2.1    A term's variables
 //------------------------------------------------------------------------------
@@ -902,12 +898,9 @@ expr_compile(
     return expr_compile<Type>(_term, expr_variables(_term));
 }
 
-
 NS_END  // math
 NS_END  // djinterp
 
-
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_MATH_EXPR_PROGRAM_HPP

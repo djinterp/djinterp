@@ -109,5 +109,4 @@ TABLE OF CONTENTS
     #define MB_LEN_MAX  16
 #endif
 
-
 #endif  // RE_STD_CLIMITS_CLIMITS_HPP

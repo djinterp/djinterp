@@ -97,7 +97,6 @@ TABLE OF CONTENTS
 // failing to compile (the same self-suppression template.hpp uses).
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
-
 NS_DJINTERP
 
 
@@ -398,9 +397,7 @@ DLayoutDoc<OpId, Atom> annotate(
         });
 }
 
-
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER
 

@@ -55,8 +55,6 @@
 *   PORTABILITY:
 *   C++11 baseline; `_v` companions degrade with the language as the rest do.
 *
-*
-*
 *            hierarchical_container_traits.hpp
 *
 *
@@ -400,7 +398,6 @@ public:
     static constexpr const char*    kind_name =
         structure_kind_name(kind);
 };
-
 
 NS_END  // djinterp
 

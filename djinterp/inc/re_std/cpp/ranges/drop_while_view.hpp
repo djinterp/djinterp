@@ -73,13 +73,11 @@ public:
     typedef View   base_view;
     typedef Pred   predicate_type;
 
-
 private:
     View                           m_base;
     internal::movable_box<Pred>    m_pred;
     mutable bool                m_cache_init;
     mutable iterator_t<View>   m_cache;
-
 
     // find_first_false
     //   function: scans forward from begin(base) for the first
@@ -100,7 +98,6 @@ private:
         m_cache      = it;
         m_cache_init = true;
     }
-
 
 public:
     // default ctor
@@ -124,7 +121,6 @@ public:
           m_cache()
     {}
 
-
     // base
     RE_STD_CONSTEXPR View
     base() const
@@ -140,7 +136,6 @@ public:
         return *m_pred;
     }
 
-
     // begin
     //   function: lazy-cached. The first call scans forward for the
     // first failing element; subsequent calls return the cached
@@ -151,7 +146,6 @@ public:
         find_first_false();
         return m_cache;
     }
-
 
     // end
     //   function: forwarded directly from the underlying view.
@@ -246,11 +240,8 @@ namespace views
     }
 }  // namespace views
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_RANGES_DROP_WHILE_VIEW_HPP

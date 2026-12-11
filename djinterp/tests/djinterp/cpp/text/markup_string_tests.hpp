@@ -11,7 +11,6 @@
 * markup_string_tests_facades.cpp, and record their checks through
 * D_TESTS_TEXT_CHECK (text_tests_common.hpp).
 *
-*
 * TABLE OF CONTENTS
 * =================
 * 1.  ENTRY POINT
@@ -65,6 +64,5 @@ void d_tests_markup_string_html(void);
 void d_tests_markup_string_xml(void);
 
 #endif  // C++11
-
 
 #endif  // DJINTERP_TESTS_CPP_TEXT_MARKUP_STRING_TESTS_HPP

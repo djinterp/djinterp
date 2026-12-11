@@ -136,7 +136,6 @@ D_EXTERN_C_BEGIN
 // 1.  TYPES
 //==============================================================================
 
-
 // 1.1    Options
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -245,7 +244,6 @@ struct dj_test_tally
 //==============================================================================
 // counter.h's contracts: NULL is accepted everywhere, a query on NULL
 // answers 0, and an operation on NULL fails.
-
 
 // 2.1    Options
 //------------------------------------------------------------------------------
@@ -413,7 +411,6 @@ d_test_counter_as_counter(
 // 3.  THE TALLY
 //==============================================================================
 // A NULL tally tracks nothing and counts zero.
-
 
 // 3.1    Options and initialization
 //------------------------------------------------------------------------------
@@ -644,8 +641,6 @@ d_test_tally_merge(
 
 #endif  // D_INTERNAL_TEST_COUNTER_MACHINE && RE_STD_HAS_INT64
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_TEST_COUNTER_H

@@ -47,8 +47,8 @@ TABLE OF CONTENTS
 #include "./desc_of.hpp"                   // D_DESC_OF_UNITS
 #include "../../../c/desc/of/mem_desc.h"   // the describers
 
-
 #if D_INTERNAL_DESC_OF_MEMORY
+
 
 NS_DJINTERP
 D_NAMESPACE(desc)
@@ -57,7 +57,6 @@ D_NAMESPACE(desc)
 //==============================================================================
 // 1.  UNITS
 //==============================================================================
-
 
 // 1.1    Memory's types
 //------------------------------------------------------------------------------
@@ -86,11 +85,9 @@ D_DESC_OF_UNITS(dj_mem_block);
 //   trait: an allocator tally's units and name, from its C description.
 D_DESC_OF_UNITS(dj_mem_stats);
 
-
 NS_END  // desc
 NS_END  // djinterp
 
 #endif  // D_INTERNAL_DESC_OF_MEMORY
-
 
 #endif  // DJINTERP_DESC_OF_MEM_DESC_HPP

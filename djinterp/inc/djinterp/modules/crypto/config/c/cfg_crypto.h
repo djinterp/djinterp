@@ -103,7 +103,6 @@ TABLE OF CONTENTS
 // is djinterp's own code, the same on every platform and with nothing to
 // find at run time, which is why it is the default.
 
-
 // 1.1    The default backend
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -149,7 +148,6 @@ TABLE OF CONTENTS
 // left out whatever its knob says (env_crypto.h decides that). OpenSSL and
 // libsodium are opened at run time, so a build needs neither's headers or
 // libraries; CNG and CommonCrypto are parts of their operating systems.
-
 
 // 2.1    Which tools a build may use
 //------------------------------------------------------------------------------
@@ -220,7 +218,6 @@ TABLE OF CONTENTS
 // randomness is the operating system's, or a system tool's, which reads the
 // operating system's.
 
-
 // 3.1    The source
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -259,7 +256,6 @@ TABLE OF CONTENTS
 // allocated, so parameters from an untrusted file cannot make a program
 // take more than this.
 
-
 // 4.1    scrypt's memory
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -281,7 +277,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 5.  RESOLVED VALUES
 //==============================================================================
-
 
 // 5.1    What the module reads
 //------------------------------------------------------------------------------
@@ -320,6 +315,5 @@ TABLE OF CONTENTS
 //   constant: the resolved cap on scrypt's memory, in MiB.
 #define D_INTERNAL_CRYPTO_SCRYPT_MEMORY_MAX                                    \
     D_CFG_NORM(D_CFG_CRYPTO_SCRYPT_MEMORY_MAX)
-
 
 #endif  // DJINTERP_CONFIG_C_CRYPTO_CFG_CRYPTO_H

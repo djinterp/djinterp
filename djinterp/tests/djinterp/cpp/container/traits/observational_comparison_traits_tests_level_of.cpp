@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // III. The level a single type's interface resolves
 // ===========================================================================
@@ -24,7 +23,6 @@ NS_TESTING
 // size.  Each rung has a fixture carrying the minimum interface that reaches
 // it, and each STEP of the cascade has a fixture that satisfies two rungs so
 // the order is pinned rather than assumed.
-
 
 /*
 tests_observational_level_of_cascade
@@ -448,7 +446,6 @@ bool tests_observational_level_of_companions()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

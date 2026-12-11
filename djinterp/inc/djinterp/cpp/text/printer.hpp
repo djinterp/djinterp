@@ -116,7 +116,6 @@ TABLE OF CONTENTS
 // module contributes nothing rather than failing to compile.
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-
 NS_DJINTERP
 
 
@@ -182,7 +181,6 @@ NS_INTERNAL
         return DXmlString(_source);
     }
 
-
     // read_name
     //   function: the node's name via name() or get_name().
     template<typename Node>
@@ -201,7 +199,6 @@ NS_INTERNAL
         }
     }
 
-
     // read_text
     //   function: the node's text content via text() or get_text().
     template<typename Node>
@@ -219,7 +216,6 @@ NS_INTERNAL
             return to_string_value(_node.get_text());
         }
     }
-
 
     // read_kind
     //   function: the node's kind via kind() or node_type(), normalised to
@@ -241,7 +237,6 @@ NS_INTERNAL
         }
     }
 
-
     // read_attributes
     //   function: the node's attribute range via attributes() or
     // get_attributes().
@@ -261,7 +256,6 @@ NS_INTERNAL
         }
     }
 
-
     // read_children
     //   function: the node's child range via children() or get_children().
     template<typename Node>
@@ -280,7 +274,6 @@ NS_INTERNAL
         }
     }
 
-
     // read_attribute_name
     //   function: an attribute's name via name() or get_name().
     template<typename Attribute>
@@ -298,7 +291,6 @@ NS_INTERNAL
             return to_string_value(_attribute.get_name());
         }
     }
-
 
     // read_attribute_value
     //   function: an attribute's value via value() or get_value().
@@ -339,7 +331,6 @@ enum class DElementForm
     voidlike
 };
 
-
 //   A PRINT POLICY supplies the three things a markup dialect varies:
 // `escape_text` and `escape_attribute` (string -> escaped string) and
 // `form_of(name, is_empty) -> DElementForm`. Methods may be static or
@@ -347,7 +338,6 @@ enum class DElementForm
 // compile time (zero cost, inlined) or, via `DBoxedPrintPolicy` below, a
 // VALUE chosen at runtime - both satisfy the same contract and plug into the
 // same `DDocumentPrinter`.
-
 
 // DXmlPrintPolicy
 //   struct: the default format policy - XML serialisation rules. Supplies
@@ -383,7 +373,6 @@ struct DXmlPrintPolicy
         return _out;
     }
 
-
     // escape_attribute
     //   function: escapes character data plus the double quote, for values
     // emitted inside double-quoted attributes.
@@ -410,7 +399,6 @@ struct DXmlPrintPolicy
         return _out;
     }
 
-
     // form_of
     //   function: how to close an element. In XML an empty element self-closes
     // (`<tag/>`) and a non-empty one is paired; the name is irrelevant.
@@ -424,7 +412,6 @@ struct DXmlPrintPolicy
                          : DElementForm::paired;
     }
 };
-
 
 // DBoxedPrintPolicy
 //   class: a type-erased print policy - the RUNTIME face of the contract.
@@ -530,7 +517,6 @@ private:
     std::shared_ptr<const concept_t> m_self;
 };
 
-
 // box_policy
 //   function: wrap any concrete policy as a `DBoxedPrintPolicy`.
 template<typename Policy>
@@ -540,7 +526,6 @@ D_NODISCARD inline DBoxedPrintPolicy box_policy(
 {
     return DBoxedPrintPolicy(static_cast<Policy&&>(_policy));
 }
-
 
 // xml_policy
 //   function: the XML policy as a runtime value.
@@ -981,7 +966,6 @@ void print_node(
     return;
 }
 
-
 // node_to_string
 //   function: serialise `_node` to a freshly allocated DXmlString with
 // the default policy.
@@ -999,7 +983,6 @@ D_NODISCARD inline DXmlString node_to_string(
 
     return _out;
 }
-
 
 // render
 //   function: serialise `_node` to a string with an explicit policy. The
@@ -1099,7 +1082,6 @@ private:
     DOutputStream m_stream;
 };
 
-
 // print_document_to_file
 //   function: serialise `_node` to the file at `_path` with the default
 // policy, in one call. True only when the file opened, the whole document
@@ -1120,9 +1102,7 @@ bool print_document_to_file(
     return _printer.close() && printed;
 }
 
-
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 

@@ -122,7 +122,6 @@ d_awk_frame(void)
     return &d_internal_awk_frame.frame;
 }
 
-
 /*
 d_awk_frame_apply
   A row is found by its id in the awk frame, and the frame given must see that
@@ -173,6 +172,5 @@ d_awk_frame_apply(
 
     return true;
 }
-
 
 #endif  // RE_STD_HAS_INT64

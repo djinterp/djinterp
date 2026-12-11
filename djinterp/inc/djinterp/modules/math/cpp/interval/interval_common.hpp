@@ -110,7 +110,6 @@ TABLE OF CONTENTS
 // is_signed
 #include "../../../../../re_std/cpp/type_traits/is_signed.hpp"
 
-
 NS_DJINTERP
 NS_MATH
 
@@ -118,7 +117,6 @@ NS_MATH
 //==============================================================================
 // 1.  FAMILY DISPATCH
 //==============================================================================
-
 
 // 1.1    Families
 //------------------------------------------------------------------------------
@@ -652,7 +650,6 @@ NS_INTERNAL
         }
     };
 
-
     // 1.2.3
     // interval_kernel<float, 3>, <double, 4>, <long double, 5>
     //   struct: a floating-point type's operations: the _f, _d and _ld
@@ -906,7 +903,6 @@ NS_END  // internal
 // family holds, which `%` cannot take. intersects tests each member of the
 // smaller interval in the other. float, double and long double take the C
 // families (1.2.3).
-
 
 // 2.1    Layout
 //------------------------------------------------------------------------------
@@ -1484,7 +1480,6 @@ NS_END  // internal
 // 3.  ITERATION
 //==============================================================================
 
-
 // 3.1    Iterator
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -1569,9 +1564,7 @@ private:
     size_type m_index;
 };
 
-
 NS_END  // math
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_MATH_INTERVAL_INTERVAL_COMMON_HPP

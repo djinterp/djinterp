@@ -36,7 +36,6 @@
 
 // re_std
 
-
 #if RE_STD_HAS_EXCEPTIONS
     // std
     #include <exception>
@@ -94,10 +93,8 @@ namespace re_std
 
 #endif  // RE_STD_HAS_EXCEPTIONS
 
-
 }  // re_std
 
 #endif  // floor, for now
-
 
 #endif  // RE_STD_MEMORY_BAD_WEAK_PTR_HPP

@@ -112,9 +112,7 @@ TABLE OF CONTENTS
     #error "nary_tree_traits.hpp requires C++11 or higher"
 #endif
 
-
 NS_DJINTERP
-
 
 // ===========================================================================
 // I.   Child Access Model Detection
@@ -357,7 +355,6 @@ struct has_edge_count_method<Type,
         has_edge_count_method<Type>::value;
 #endif
 
-
 // ===========================================================================
 // II.  Container-Level Navigation Detection
 // ===========================================================================
@@ -433,7 +430,6 @@ struct has_is_leaf_method<Type,
 
 // is_root() is node_container_traits.hpp's has_is_root_method, asked of a
 // const tree with no arguments: has_is_root_method<const Type> (decision L1).
-
 
 // ===========================================================================
 // III. Container-Level Mutation Detection
@@ -638,7 +634,6 @@ struct has_insert_before_method<Type,
         has_insert_before_method<Type>::value;
 #endif
 
-
 // ===========================================================================
 // IV.  Identity and Versioning Detection
 // ===========================================================================
@@ -736,7 +731,6 @@ struct has_bump_version_method<Type,
     D_CONSTEXPR bool has_bump_version_method_v =
         has_bump_version_method<Type>::value;
 #endif
-
 
 // ===========================================================================
 // V.   Node Reference Form Detection
@@ -868,7 +862,6 @@ using uses_smart_pointer_handles = DUsesSmartPointerHandles<Type>;
         DUsesSmartPointerHandles<Type>::value;
 #endif
 
-
 // ===========================================================================
 // VI.  Memory Model Detection
 // ===========================================================================
@@ -996,7 +989,6 @@ struct is_pool_backed
         is_pool_backed<Type>::value;
 #endif
 
-
 // ===========================================================================
 // VII. Node Type Extraction
 // ===========================================================================
@@ -1084,7 +1076,6 @@ template<typename Type>
 using nary_tree_data_type_t =
     typename nary_tree_data_type<Type>::type;
 
-
 // ===========================================================================
 // VIII. Child Access Strategy Enum
 // ===========================================================================
@@ -1169,7 +1160,6 @@ struct child_access_strategy
         child_access_strategy<Type>::value;
 #endif
 
-
 // ===========================================================================
 // IX.  Node Reference Strategy Enum
 // ===========================================================================
@@ -1211,7 +1201,6 @@ struct handle_form_strategy
         handle_form_strategy<Type>::value;
 #endif
 
-
 // ===========================================================================
 // X.   Memory Strategy Enum
 // ===========================================================================
@@ -1249,7 +1238,6 @@ struct memory_model_strategy
     D_CONSTEXPR DNaryMemoryModel memory_model_strategy_v =
         memory_model_strategy<Type>::value;
 #endif
-
 
 // ===========================================================================
 // XI.  Complexity Characteristics
@@ -1307,7 +1295,6 @@ struct has_o1_sibling_insert
         has_o1_sibling_insert<Type>::value;
 #endif
 
-
 // ===========================================================================
 // XII. N-ary Tree Identity
 // ===========================================================================
@@ -1363,7 +1350,6 @@ struct is_nary_tree_node
     D_CONSTEXPR bool is_nary_tree_node_v =
         is_nary_tree_node<Type>::value;
 #endif
-
 
 // ===========================================================================
 // XIII. Combined Classification
@@ -1505,7 +1491,6 @@ struct DNaryTreeClass
 template<typename Type>
 using nary_tree_class = DNaryTreeClass<Type>;
 
-
 // ===========================================================================
 // XIV. C++20 Concept Wrappers
 // ===========================================================================
@@ -1517,7 +1502,6 @@ using nary_tree_class = DNaryTreeClass<Type>;
 //   (arena_nary_tree, an arena-backed n-ary tree, went earlier: arena_tree.hpp's
 // arena_nary_tree names the arena tree type, and nary_tree_concepts.hpp's
 // arena_backed_nary_tree is the same constraint.)
-
 
 NS_END  // djinterp
 

@@ -79,7 +79,6 @@ V.    TAR STRUCTURE PROBES
 
 NS_DJINTERP
 
-
 // =============================================================================
 // I.   INTERNAL: LITTLE-ENDIAN READ HELPERS
 // =============================================================================
@@ -128,12 +127,10 @@ namespace archive_detect_internal
     }
 }   // namespace archive_detect_internal
 
-
 // zip_find_eocd is defined in section IV; looks_like_zip below needs it.
 std::size_t zip_find_eocd(
     const std::string& _blob
 );
-
 
 // =============================================================================
 // II.  FORMAT PREDICATES
@@ -195,7 +192,6 @@ bool tar_has_ustar_magic(
     return d_archive_tar_has_ustar_magic(_b.data(), _b.size());
 }
 
-
 // =============================================================================
 // III. GENERAL SIGNATURE QUERY AND DETECTION
 // =============================================================================
@@ -243,7 +239,6 @@ detect_format(
 {
     return detect_format(_blob.data(), _blob.size(), _out_format);
 }
-
 
 // =============================================================================
 // IV.  ZIP DIRECTORY PROBES / V.  TAR STRUCTURE PROBES
@@ -335,6 +330,5 @@ bool tar_is_terminated(
 }
 
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_UTIL_ARCHIVE_ARCHIVE_DETECT_HPP

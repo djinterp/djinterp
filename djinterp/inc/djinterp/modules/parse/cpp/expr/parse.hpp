@@ -22,7 +22,6 @@
 * DDiagnostic copies its message and its facts, as DDiagnosticFact values,
 * where the build keeps them.
 *
-*
 * HOW TO USE
 * ----------
 *   Call parse() with a signature and a source: a C source, an array of tokens,
@@ -39,7 +38,6 @@
 *   Compiles at C++98 and later, over the C core, so the C core's knobs apply
 * (cfg_parse.h). A record's text and facts are there as the build and the run
 * carry them (D_CFG_PARSE_DIAG_TEXT, _FACTS).
-*
 *
 * TABLE OF CONTENTS
 * =================
@@ -112,7 +110,6 @@ NS_EXPR
 // 1.  OPTIONS AND DIAGNOSTICS
 //==============================================================================
 
-
 // 1.1    DOptions
 //------------------------------------------------------------------------------
 // DOptions
@@ -131,7 +128,6 @@ public:
 // a DOptions is the C options, and is passed as them
 D_STATIC_ASSERT(sizeof(DOptions) == sizeof(::dj_parse_expr_options),
                 "DOptions must add nothing to dj_parse_expr_options");
-
 
 // 1.2    DDiagnostic
 //------------------------------------------------------------------------------
@@ -345,7 +341,6 @@ typedef std::vector<DDiagnostic> DDiagnostics;
 // 2.  RESULTS
 //==============================================================================
 
-
 // 2.1    DResult
 //------------------------------------------------------------------------------
 // DResult
@@ -469,7 +464,6 @@ private:
 // 3.  SOURCES
 //==============================================================================
 
-
 // 3.1    The thunk
 //------------------------------------------------------------------------------
 // DSourceThunk
@@ -511,7 +505,6 @@ public:
         return source;
     }
 };
-
 
 // 3.2    DFunctionSource, make_source
 //------------------------------------------------------------------------------
@@ -558,7 +551,6 @@ make_source(
 // 4.  PARSING
 //==============================================================================
 
-
 // 4.1    The one parse
 //------------------------------------------------------------------------------
 // parse
@@ -599,7 +591,6 @@ parse(
 
     return result;
 }
-
 
 // 4.2    Every source
 //------------------------------------------------------------------------------
@@ -657,10 +648,8 @@ parse(
     return parse(_signature, source, _options, _sink);
 }
 
-
 NS_END  // expr
 NS_END  // parse
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_PARSE_EXPR_PARSE_HPP

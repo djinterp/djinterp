@@ -34,10 +34,8 @@
 #include "../../../../../../inc/djinterp/c/text/text_source.h"  // d_text_read,
                                                                 // d_text_write
 
-
 static int g_checks = 0;
 static int g_failed = 0;
-
 
 /*
 d_tests_check
@@ -61,7 +59,6 @@ void d_tests_check(
     return;
 }
 
-
 /*
 d_tests_starts
   Whether a text begins with another.
@@ -74,7 +71,6 @@ bool d_tests_starts(
 {
     return (strncmp(_text, _start, strlen(_start)) == 0);
 }
-
 
 /*
 d_tests_read
@@ -103,7 +99,6 @@ d_tests_read(
 
     return read;
 }
-
 
 /*
 d_tests_attribute_is
@@ -135,7 +130,6 @@ bool d_tests_attribute_is(
     return (strcmp(value, _expected) == 0);
 }
 
-
 /*
 d_tests_text_is
   Whether an element's text decodes to the text expected.
@@ -161,7 +155,6 @@ bool d_tests_text_is(
 
     return (strcmp(value, _expected) == 0);
 }
-
 
 /*
 d_tests_kinds
@@ -190,7 +183,6 @@ void d_tests_kinds(void)
 
     return;
 }
-
 
 /*
 d_tests_tree
@@ -269,7 +261,6 @@ void d_tests_tree(void)
     return;
 }
 
-
 /*
 d_tests_platforms_alone
   Whether a .slnx naming platforms alone, as Visual Studio writes one for a
@@ -298,7 +289,6 @@ bool d_tests_platforms_alone(void)
 
     return four;
 }
-
 
 /*
 d_tests_slnx
@@ -383,7 +373,6 @@ void d_tests_slnx(void)
 
     return;
 }
-
 
 /*
 d_tests_sln
@@ -506,7 +495,6 @@ void d_tests_sln(void)
     return;
 }
 
-
 /*
 d_tests_writing
   Tests the following:
@@ -594,7 +582,6 @@ void d_tests_writing(void)
     return;
 }
 
-
 /*
 d_tests_conditions
   Tests the following:
@@ -652,7 +639,6 @@ void d_tests_conditions(void)
 
     return;
 }
-
 
 /*
 d_tests_refusals
@@ -772,7 +758,6 @@ void d_tests_refusals(void)
     return;
 }
 
-
 // d_tests_corpus
 //   struct: what a corpus run counted.
 struct dj_tests_corpus
@@ -784,7 +769,6 @@ struct dj_tests_corpus
     size_t configurations;
     size_t failed;
 };
-
 
 /*
 d_tests_sound_solution
@@ -865,7 +849,6 @@ const char* d_tests_sound_solution(
     return NULL;
 }
 
-
 /*
 d_tests_sound
   Proves a reading sound: every element within its parent, its tags at its
@@ -940,7 +923,6 @@ const char* d_tests_sound(
     return d_tests_sound_solution(_msvs, _where);
 }
 
-
 /*
 d_tests_corpus_file
   Reads one file and proves the reading sound.
@@ -997,7 +979,6 @@ void d_tests_corpus_file(
     return;
 }
 
-
 /*
 d_tests_corpus_walk
   Every Visual Studio file under a directory, in name order.
@@ -1051,7 +1032,6 @@ void d_tests_corpus_walk(
     return;
 }
 
-
 /*
 d_tests_print_escaped
   Prints a value as xml_tree.py does: a backslash, a quote, a tab, a CR and
@@ -1079,7 +1059,6 @@ void d_tests_print_escaped(
     return;
 }
 
-
 // d_tests_attribute
 //   struct: one attribute, decoded, for printing in name order.
 struct dj_tests_attribute
@@ -1087,7 +1066,6 @@ struct dj_tests_attribute
     char* name;
     char* value;
 };
-
 
 /*
 d_tests_compare_attributes
@@ -1102,7 +1080,6 @@ int d_tests_compare_attributes(
     return strcmp(((const struct dj_tests_attribute*)_left)->name,
                   ((const struct dj_tests_attribute*)_right)->name);
 }
-
 
 /*
 d_tests_dump
@@ -1247,7 +1224,6 @@ int d_tests_dump(
 
     return read ? 0 : 1;
 }
-
 
 /*
 main

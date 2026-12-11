@@ -314,11 +314,9 @@ D_DEFINE_MEMBER_TYPE_OR(token_value_type, value_type, void)
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 NS_END  // parse
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARSE_TOKEN_HPP

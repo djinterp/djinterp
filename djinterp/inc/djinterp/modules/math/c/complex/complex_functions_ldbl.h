@@ -62,7 +62,6 @@
     #pragma STDC FP_CONTRACT OFF
 #endif  // D_MATH_PRAGMA_NO_CONTRACT
 
-
 // 4.3    The long double family (_ldbl)
 //------------------------------------------------------------------------------
 // Each function has two bodies, as every real function in the core: the pure

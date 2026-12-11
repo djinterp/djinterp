@@ -132,7 +132,6 @@ bool d_tests_dtime_localtime(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dtime_gmtime
   Tests d_gmtime for thread-safe UTC time conversion.
@@ -246,7 +245,6 @@ bool d_tests_dtime_gmtime(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dtime_ctime
@@ -362,7 +360,6 @@ bool d_tests_dtime_ctime(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dtime_asctime
@@ -487,7 +484,6 @@ bool d_tests_dtime_asctime(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dtime_thread_safe_conversion_all

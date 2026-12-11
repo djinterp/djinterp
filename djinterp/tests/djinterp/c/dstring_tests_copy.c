@@ -304,7 +304,6 @@ bool d_tests_dstring_copy_s(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /******************************************************************************
 * d_tests_dstring_copy_cstr_s
 ******************************************************************************/
@@ -449,7 +448,6 @@ bool d_tests_dstring_copy_cstr_s(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
 * d_tests_dstring_ncopy_s
@@ -666,7 +664,6 @@ bool d_tests_dstring_ncopy_s(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /******************************************************************************
 * d_tests_dstring_ncopy_cstr_s
 ******************************************************************************/
@@ -799,7 +796,6 @@ bool d_tests_dstring_ncopy_cstr_s(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
 * d_tests_dstring_to_buffer_s
@@ -995,7 +991,6 @@ bool d_tests_dstring_to_buffer_s(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
 * d_tests_dstring_copy_all

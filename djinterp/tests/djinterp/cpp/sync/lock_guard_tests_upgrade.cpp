@@ -292,6 +292,5 @@ bool tests_upgrade_is_move_constructible()
 #endif
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

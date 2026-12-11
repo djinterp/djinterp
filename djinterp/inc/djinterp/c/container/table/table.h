@@ -130,6 +130,7 @@ TABLE OF CONTENTS
     #include <stdlib.h>  // size_t, realloc, free
 #endif
 
+
 D_EXTERN_C_BEGIN
 
 
@@ -143,7 +144,6 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 2.  D_TABLE_ALLOC_STDLIB
 //==============================================================================
-
 
 #if D_CFG_IS_ON(D_CFG_TABLE_STDLIB_ALLOC)
 
@@ -227,7 +227,6 @@ d_table_alloc_stdlib(void)
 // 3.  CELL ACCESS MACROS
 //==============================================================================
 
-
 // 3.1
 // D_TABLE_CELL_SIZE_OF
 //   macro: the cell width to declare a table of _type with. A cast of sizeof,
@@ -306,7 +305,6 @@ D_ENV_PP_VARIADIC_QUIET_END
 //==============================================================================
 // 4.  D_TABLE_DECLARE_TYPED
 //==============================================================================
-
 
 // 4.1
 // D_TABLE_DECLARE_TYPED
@@ -402,7 +400,6 @@ D_ENV_PP_VARIADIC_QUIET_END
 //==============================================================================
 // 5.  ITERATION MACROS
 //==============================================================================
-
 
 // 5.1
 // D_TABLE_FOR_EACH_ROW

@@ -29,7 +29,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     #include "re_std/cpp/type_traits/integral_constant.hpp"
@@ -107,13 +106,11 @@ struct uses_allocator
 {
 };
 
-
 // uses_allocator_v
 #if RE_STD_LANG_HAS_VARIABLE_TEMPLATES
     template<typename T, typename Alloc>
     RE_STD_CONSTEXPR bool uses_allocator_v = uses_allocator<T, Alloc>::value;
 #endif
-
 
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

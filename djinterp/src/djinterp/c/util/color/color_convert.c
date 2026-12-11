@@ -22,8 +22,8 @@
 #include "../../../../../inc/djinterp/c/util/color/color_ycbcr.h"  // dj_color_ycbcr
 #include "../../../../../inc/djinterp/c/util/color/color_lab.h"  // dj_color_xyz
 
-
 #ifndef D_COLOR_HEADER_ONLY
+
 
 float
 d_color_hsl_hue_to_rgb(

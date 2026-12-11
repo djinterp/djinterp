@@ -197,6 +197,5 @@ bool tests_default_policy_aliases()
     return ok;
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

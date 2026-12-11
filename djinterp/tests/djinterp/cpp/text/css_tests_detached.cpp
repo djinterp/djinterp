@@ -24,8 +24,8 @@
 // djinterp
 #include "../../../../inc/djinterp/cpp/text/css/css_template.hpp"  // the tree
 
-
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
+
 
 // css_backend, css_sheet, css_rule, css_new
 //   the default backend, its stylesheet and rule facades, and the
@@ -55,7 +55,6 @@ struct d_tests_css_adopts<Parent,
                                        std::declval<Child>()))>
 :   public std::true_type
 {};
-
 
 /*
 d_tests_css_detached_factories
@@ -117,7 +116,6 @@ d_tests_css_detached_factories(void)
 
     return;
 }
-
 
 /*
 d_tests_css_detached_adopt

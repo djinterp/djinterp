@@ -89,7 +89,6 @@ TABLE OF CONTENTS
 #include "../../../functional/semigroup.hpp"     // mappend
 #include "../../../functional/monoid.hpp"        // mconcat
 
-
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 
@@ -305,7 +304,6 @@ NS_INTERNAL
     }
 
 NS_END  // internal
-
 
 // emit
 //   function: fold the annotated layout to one deferred DRenderAction.  Leaves
@@ -554,7 +552,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // renumber
 //   function: assign hierarchical numbers (1, 1.1, 1.2, 2, ...) to the numbered
 // constructs, returning a re-annotated layout with `number` / `level` / `anchor`
@@ -622,9 +619,7 @@ void render_document(
     return;
 }
 
-
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER
 

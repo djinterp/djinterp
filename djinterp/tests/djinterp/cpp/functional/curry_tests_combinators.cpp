@@ -13,10 +13,8 @@
 // djinterp [test] - curry.hpp Section VI (constant-valued combinators)
 #include "./curry_tests.hpp"
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 /*
 test_identity
@@ -50,7 +48,6 @@ bool test_identity()
 
     return verdict;
 }
-
 
 /*
 test_always_constant
@@ -88,7 +85,6 @@ bool test_always_constant()
     return verdict;
 }
 
-
 /*
 test_never
   Exercises the never predicate primitive (DNeverHelper).
@@ -108,7 +104,6 @@ bool test_never()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -264,7 +264,6 @@ TABLE OF CONTENTS
 // D_ENV_MONGODB_HEADER_INCLUDED, so that no mongoc symbol is referenced unless
 // the header is in scope.
 
-
 // 1.1    Driver headers
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -347,7 +346,6 @@ TABLE OF CONTENTS
 // 2.  VERSION ENCODING
 //==============================================================================
 
-
 // 2.1    Encoding and decoding
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -381,7 +379,6 @@ TABLE OF CONTENTS
 // The C driver (libmongoc) and BSON library (libbson) are detected from
 // their respective header macros. The driver version determines which wire
 // protocol features and client-side APIs are available at compile time.
-
 
 // 3.1    Server release IDs
 //------------------------------------------------------------------------------
@@ -486,7 +483,6 @@ TABLE OF CONTENTS
 // time gating against a known deployment target. Set manually via
 // D_CFG_ENV_MONGO_SERVER_VERSION or D_ENV_MONGO_DETECTED_SERVER_*.
 
-
 // 4.1    Target server version
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -553,7 +549,6 @@ TABLE OF CONTENTS
     ( (D_ENV_MONGO_DRIVER_DETECTED) ||                                         \
       (D_ENV_MONGO_SERVER_KNOWN) )
 
-
 // sections 5 to 19 exist only when D_ENV_MONGO_DETECTED is 1; see 4.1.4
 #if D_ENV_MONGO_DETECTED
 
@@ -561,7 +556,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 5.  VERSION COMPARISON MACROS
 //==============================================================================
-
 
 // 5.1    Driver comparisons
 //------------------------------------------------------------------------------
@@ -636,7 +630,6 @@ TABLE OF CONTENTS
 // LDAP/Kerberos auth, auditing, encryption at rest, SNMP monitoring,
 // and In-Memory storage engine.
 
-
 // 6.1    Editions
 //------------------------------------------------------------------------------
     // 6.1.1
@@ -680,7 +673,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 7.  CLIENT LIBRARY FEATURES (LIBMONGOC)
 //==============================================================================
-
 
 // 7.1    Driver features
 //------------------------------------------------------------------------------
@@ -829,7 +821,6 @@ TABLE OF CONTENTS
 // BSON types are defined by the BSON specification and are always
 // available when libbson is present.
 
-
 // 8.1    BSON types
 //------------------------------------------------------------------------------
     #if D_ENV_MONGO_BSON_DETECTED
@@ -916,7 +907,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 9.  INDEX TYPES (SERVER VERSION-GATED)
 //==============================================================================
-
 
 // 9.1    Index types
 //------------------------------------------------------------------------------
@@ -1035,7 +1025,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 10. AGGREGATION PIPELINE FEATURES
 //==============================================================================
-
 
 // 10.1   Aggregation
 //------------------------------------------------------------------------------
@@ -1161,7 +1150,6 @@ TABLE OF CONTENTS
 // 11. TRANSACTIONS
 //==============================================================================
 
-
 // 11.1   Transactions
 //------------------------------------------------------------------------------
     // 11.1.1
@@ -1211,7 +1199,6 @@ TABLE OF CONTENTS
 // 12. CHANGE STREAMS
 //==============================================================================
 
-
 // 12.1   Change streams
 //------------------------------------------------------------------------------
     // 12.1.1
@@ -1255,7 +1242,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 13. REPLICA SET AND SHARDING
 //==============================================================================
-
 
 // 13.1   Replication and sharding
 //------------------------------------------------------------------------------
@@ -1341,7 +1327,6 @@ TABLE OF CONTENTS
 // 14. QUERY AND COMMAND FEATURES
 //==============================================================================
 
-
 // 14.1   Queries and commands
 //------------------------------------------------------------------------------
     // 14.1.1
@@ -1407,7 +1392,6 @@ TABLE OF CONTENTS
 // 15. TIME SERIES COLLECTIONS
 //==============================================================================
 
-
 // 15.1   Time series
 //------------------------------------------------------------------------------
     // 15.1.1
@@ -1436,7 +1420,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 16. SECURITY AND ENCRYPTION
 //==============================================================================
-
 
 // 16.1   Security and encryption
 //------------------------------------------------------------------------------
@@ -1528,7 +1511,6 @@ TABLE OF CONTENTS
 // Atlas features are only available when targeting MongoDB Atlas
 // (cloud-managed). These require D_ENV_MONGO_IS_ATLAS to be set.
 
-
 // 17.1   Atlas features
 //------------------------------------------------------------------------------
     // 17.1.1
@@ -1570,7 +1552,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 18. COMPOSITE CHECKS
 //==============================================================================
-
 
 // 18.1   Composite checks
 //------------------------------------------------------------------------------
@@ -1639,7 +1620,6 @@ TABLE OF CONTENTS
 // 19. DEPRECATION AND REMOVAL
 //==============================================================================
 
-
 // 19.1   Deprecations
 //------------------------------------------------------------------------------
     // 19.1.1
@@ -1677,7 +1657,6 @@ TABLE OF CONTENTS
     // and every server from 5.0 to 8.3 creates one, so 0; kept so that code
     // reading it still compiles.
     #define D_ENV_MONGO_DEPRECATED_TEXT_INDEX 0
-
 
 #else
     // decision 92 of the register: without a driver or a server
@@ -1838,8 +1817,6 @@ TABLE OF CONTENTS
     #define D_ENV_MONGO_REMOVED_WIRE_PROTOCOL_OP_QUERY 0
     #define D_ENV_MONGO_DEPRECATED_TEXT_INDEX 0
 
-
 #endif  // D_ENV_MONGO_DETECTED
-
 
 #endif  // DJINTERP_ENV_DB_MONGODB_ENV_MONGODB_H

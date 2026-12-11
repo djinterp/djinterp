@@ -58,6 +58,7 @@
 #include "../limits/limits"             // numeric_limits
 #include "../type_traits/type_traits.hpp"   // enable_if, is_floating_point
 
+
 namespace re_std
 {
 
@@ -76,7 +77,6 @@ namespace internal
     }
 
 }  // internal
-
 
 // midpoint (floating-point)
 //   function: half way between a and b, computed without overflow at the top
@@ -107,6 +107,5 @@ midpoint(Float a, Float b) RE_STD_NOEXCEPT
 }  // re_std
 
 #endif  // floor, for now
-
 
 #endif  // RE_STD_NUMERIC_MIDPOINT_FLOATING_HPP

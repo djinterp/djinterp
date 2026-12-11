@@ -98,6 +98,7 @@
 //   variable: opaque cookie handed back to the active handler.
 static void* d_internal_file_notify_context = NULL;
 
+
 //==============================================================================
 // 5.  NOTIFICATIONS
 //==============================================================================
@@ -242,6 +243,7 @@ d_file_backend_name(void)
 {
     return D_INTERNAL_COMMON_BACKEND_NAME;
 }
+
 
 //==============================================================================
 // 6.  INTERNAL SUPPORT

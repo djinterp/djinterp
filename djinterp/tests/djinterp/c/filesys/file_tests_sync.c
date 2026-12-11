@@ -68,7 +68,6 @@ void d_fs_tests_sync_fsync(
 #endif
 }
 
-
 /******************************************************************************
  * VI.b  d_file_sync_stream
  *****************************************************************************/
@@ -118,7 +117,6 @@ void d_fs_tests_sync_fsync_stream(
 #endif
 }
 
-
 /******************************************************************************
  * VI.c  d_file_flush_stream
  *****************************************************************************/
@@ -156,7 +154,6 @@ void d_fs_tests_sync_fflush(
     D_FS_CHECK(_suite, d_file_flush_stream(NULL) == 0);
     #endif
 }
-
 
 /******************************************************************************
  * SECTION ENTRY POINT
@@ -248,7 +245,6 @@ bool d_tests_file_fsync(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_file_fflush
   Tests d_file_flush_stream.
@@ -288,7 +284,6 @@ bool d_tests_file_fflush(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_file_sync_all

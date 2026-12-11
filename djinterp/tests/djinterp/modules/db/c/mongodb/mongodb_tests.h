@@ -28,5 +28,4 @@ void d_tests_mongodb(
     struct dj_test_suite* _suite
 );
 
-
 #endif  // DJINTERP_TESTS_C_DB_MONGODB_TESTS_H

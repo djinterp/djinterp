@@ -82,11 +82,8 @@ make_any(
     return result;
 }
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_HAS_VARIADIC_TEMPLATES
-
 
 #endif  // RE_STD_ANY_MAKE_ANY_HPP

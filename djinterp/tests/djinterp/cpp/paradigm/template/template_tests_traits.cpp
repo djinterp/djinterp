@@ -35,7 +35,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 namespace
 {
     // free_transformation
@@ -52,7 +51,6 @@ namespace
     using DTransformationPtr = std::string (*)(const std::string&,
                                                const std::string&);
 }
-
 
 /*
 tests_transformation_sink_deduces_sigma
@@ -426,7 +424,6 @@ bool tests_traits_accept_lambdas_and_function_pointers()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

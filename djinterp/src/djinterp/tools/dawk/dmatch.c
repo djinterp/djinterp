@@ -53,7 +53,6 @@ bool d_internal_same_name(
                    d_node_name(_tree, _tree_id)) == 0);
 }
 
-
 /*
 d_internal_attribute_matches
   Evaluates one attribute predicate against a node.  A numeric operator on a
@@ -145,8 +144,6 @@ bool d_internal_attribute_matches(
     return false;
 }
 
-
-
 /*
 d_internal_nth_holds
   Whether a one-based position is An+B for some n >= 0.
@@ -170,7 +167,6 @@ bool d_internal_nth_holds(
     return ( ((offset % (long)_a) == 0) &&
              ((offset / (long)_a) >= 0) );
 }
-
 
 /*
 d_internal_position
@@ -225,7 +221,6 @@ void d_internal_position(
     return;
 }
 
-
 static
 bool d_internal_has(
     const struct dj_dss_sheet* _sheet,
@@ -233,7 +228,6 @@ bool d_internal_has(
     uint32_t                   _anchor,
     uint32_t                   _selector
 );
-
 
 /*
 d_internal_functional_matches
@@ -266,7 +260,6 @@ bool d_internal_functional_matches(
 
     return !(has || is);
 }
-
 
 /*
 d_internal_pseudo_matches
@@ -409,7 +402,6 @@ bool d_internal_compound_matches(
     return true;
 }
 
-
 /*
 d_internal_previous_sibling
   Walks the parent's children to find the node immediately before this one.
@@ -451,7 +443,6 @@ uint32_t d_internal_previous_sibling(
 
     return D_DSS_NO_INDEX;
 }
-
 
 /*
 d_internal_chain
@@ -585,7 +576,6 @@ bool d_internal_chain(
     }
 }
 
-
 /*
 d_internal_next_in_subtree
   The node after `_at` in a preorder walk of the subtree rooted at `_root`, or
@@ -621,7 +611,6 @@ uint32_t d_internal_next_in_subtree(
 
     return D_DSS_NO_INDEX;
 }
-
 
 /*
 d_internal_forward
@@ -681,7 +670,6 @@ bool d_internal_forward(
     return false;
 }
 
-
 /*
 d_internal_has
   Whether a relative selector, anchored at a node, finds a match.
@@ -700,7 +688,6 @@ bool d_internal_has(
     return ( selector &&
              d_internal_forward(_sheet, _tree, _anchor, selector, 0u) );
 }
-
 
 /*
 d_match_selector
@@ -753,7 +740,6 @@ bool d_match_selector(
     return d_internal_chain(_sheet, _tree, _node, selector, last);
 }
 
-
 /*
 d_match_rule
   Tests a node against a rule's selector list.  A node matches the rule when
@@ -782,7 +768,6 @@ bool d_match_rule(
 
     return false;
 }
-
 
 /*
 d_internal_unsupported_in
@@ -841,7 +826,6 @@ const struct dj_dss_simple* d_internal_unsupported_in(
     return NULL;
 }
 
-
 /*
 d_match_unsupported
   Finds the first simple selector in a sheet that the matcher cannot
@@ -878,7 +862,6 @@ bool d_match_unsupported(
     return false;
 }
 
-
 // dj_match_index
 //   struct: rules bucketed by the type their subject compound names, in CSR
 // form, plus the rules whose subject names no type.
@@ -891,7 +874,6 @@ struct dj_match_index
     size_t     limit;            // symbols known when the index was built
     size_t     rule_count;
 };
-
 
 /**
  * @brief Reports the type symbol a selector's subject compound requires.
@@ -935,7 +917,6 @@ uint32_t d_internal_subject_type(
 
     return D_DSS_NO_INDEX;
 }
-
 
 /*
 d_match_index_new
@@ -1062,7 +1043,6 @@ struct dj_match_index* d_match_index_new(
     return index;
 }
 
-
 /*
 d_match_index_free
   Accepts NULL, as free does.
@@ -1081,7 +1061,6 @@ void d_match_index_free(
 
     return;
 }
-
 
 /*
 d_match_index_candidates
@@ -1127,7 +1106,6 @@ size_t d_match_index_candidates(
 
     return count;
 }
-
 
 /*
 d_match_rule_specificity

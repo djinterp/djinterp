@@ -40,7 +40,6 @@ struct dj_internal_tree
     size_t  path_capacity;
 };
 
-
 /*
 d_internal_tree_compare
   Orders two directory entries by name so document order is deterministic.
@@ -56,7 +55,6 @@ int d_internal_tree_compare(
 
     return strcmp(*left, *right);
 }
-
 
 /*
 d_internal_tree_push
@@ -92,7 +90,6 @@ bool d_internal_tree_push(
 
     return true;
 }
-
 
 /*
 d_internal_tree_join
@@ -134,7 +131,6 @@ char* d_internal_tree_join(
 
     return joined;
 }
-
 
 /*
 d_internal_tree_expand
@@ -201,7 +197,6 @@ void d_internal_tree_expand(
 
     return;
 }
-
 
 /*
 d_internal_tree_next
@@ -270,7 +265,6 @@ bool d_internal_tree_next(
     return false;
 }
 
-
 /*
 d_internal_tree_release
   Frees the walk state and every path still pending.
@@ -296,7 +290,6 @@ void d_internal_tree_release(
 
     return;
 }
-
 
 /*
 d_awk_source_tree_init

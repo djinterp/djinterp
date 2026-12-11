@@ -501,7 +501,6 @@ namespace pdf {
 
 #endif  // __cpp_concepts
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now

@@ -19,7 +19,6 @@ NS_TESTING
 
 using namespace ::djinterp::test;
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///   compile-time invariants - read-only query surface                      ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -54,7 +53,6 @@ static_assert(static_cast<bool>(k_fail) == false, "");
 static_assert(k_fail.failed() == true,            "");
 static_assert(k_pend.passed() == false,           "");
 static_assert(k_pend.failed() == false,           "");
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///   runtime tests - read-only query surface                                ///
@@ -102,7 +100,6 @@ bool tests_object_bool_conversion()
     return ok;
 }
 
-
 /*
 tests_object_status_result
   Verifies the status() and result() accessors.
@@ -129,7 +126,6 @@ bool tests_object_status_result()
 
     return ok;
 }
-
 
 /*
 tests_object_passed_failed
@@ -166,7 +162,6 @@ bool tests_object_passed_failed()
     return ok;
 }
 
-
 /*
 tests_object_type_id
   Verifies the type_id() accessor.
@@ -186,7 +181,6 @@ bool tests_object_type_id()
 
     return ok;
 }
-
 
 /*
 tests_object_callable_query
@@ -219,7 +213,6 @@ bool tests_object_callable_query()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

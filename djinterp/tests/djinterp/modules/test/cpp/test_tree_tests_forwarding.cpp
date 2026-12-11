@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_tree_size_and_empty
   Verifies the forwarded capacity surface tracks the backing forest, counting
@@ -172,7 +171,6 @@ bool tests_tree_clear()
              cleared  &&
              reusable );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

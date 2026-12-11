@@ -10,9 +10,9 @@
 // djinterp
 #include "./test_compress_options_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // co_check_block
 //   function: the shared body of the six per-block field sweeps.  Walks the
@@ -73,7 +73,6 @@ bool co_check_block(
 
     return true;
 }
-
 
 /*
 tests_compress_options_deflate_equal_reflexive

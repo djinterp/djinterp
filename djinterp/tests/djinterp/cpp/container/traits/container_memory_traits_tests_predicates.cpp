@@ -22,7 +22,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_container_has_inline_storage
 //   true only for the NONE discipline (the container allocates nothing).
 bool tests_container_has_inline_storage()
@@ -42,7 +41,6 @@ bool tests_container_has_inline_storage()
 
     return _cm_ok;
 }
-
 
 // tests_container_uses_individual_heap
 //   true only for the INDIVIDUAL discipline.
@@ -66,7 +64,6 @@ bool tests_container_uses_individual_heap()
     return _cm_ok;
 }
 
-
 // tests_container_uses_pool
 //   true only for the POOLED discipline.
 bool tests_container_uses_pool()
@@ -84,7 +81,6 @@ bool tests_container_uses_pool()
     return _cm_ok;
 }
 
-
 // tests_container_uses_arena
 //   true only for the ARENA discipline.
 bool tests_container_uses_arena()
@@ -100,7 +96,6 @@ bool tests_container_uses_arena()
 
     return _cm_ok;
 }
-
 
 // tests_container_allocates
 //   true iff the discipline acquires storage at runtime (individual, pooled, arena).
@@ -122,7 +117,6 @@ bool tests_container_allocates()
     return _cm_ok;
 }
 
-
 // tests_container_memory_resolved
 //   true iff the discipline was determined (not unknown).
 bool tests_container_memory_resolved()
@@ -141,7 +135,6 @@ bool tests_container_memory_resolved()
 
     return _cm_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

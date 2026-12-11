@@ -28,7 +28,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool test_enumerate()
 {
     bool verdict = true;
@@ -52,7 +51,6 @@ bool test_enumerate()
 
     return verdict;
 }
-
 
 bool test_zip()
 {
@@ -82,7 +80,6 @@ bool test_zip()
     return verdict;
 }
 
-
 bool test_concat()
 {
     bool verdict = true;
@@ -109,7 +106,6 @@ bool test_concat()
     return verdict;
 }
 
-
 bool test_reverse()
 {
     bool verdict = true;
@@ -129,7 +125,6 @@ bool test_reverse()
 
     return verdict;
 }
-
 
 bool test_chunk()
 {
@@ -156,7 +151,6 @@ bool test_chunk()
     return verdict;
 }
 
-
 bool test_stride()
 {
     bool verdict = true;
@@ -177,7 +171,6 @@ bool test_stride()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

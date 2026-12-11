@@ -49,7 +49,6 @@
 * headers; the concrete _impl method definitions in dynamodb.cpp include
 * <aws/dynamodb/DynamoDBClient.h> and related headers.
 *
-*
 *   DETECTION:
 *   Also carries this database's capability-detection traits and C++20 concepts
 * (trailing sections), folded in from dynamodb_traits.hpp and the matching *_concepts.hpp;
@@ -85,7 +84,6 @@
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,
                                                    // uint32_t, uint8_t
-
 
 NS_DJINTERP
 NS_DB
@@ -724,7 +722,6 @@ public:
         dynamodb_connection&&
     ) noexcept = default;
 
-
     // -----------------------------------------------------------------
     // item operations
     // -----------------------------------------------------------------
@@ -776,7 +773,6 @@ public:
         return self().delete_item_impl(_table, _key);
     }
 
-
     // -----------------------------------------------------------------
     // batch operations
     // -----------------------------------------------------------------
@@ -802,7 +798,6 @@ public:
 
         return self().batch_write_item_impl(_table, _items);
     }
-
 
     // -----------------------------------------------------------------
     // query and scan
@@ -830,7 +825,6 @@ public:
         return self().scan_impl(_table);
     }
 
-
     // -----------------------------------------------------------------
     // transactions
     // -----------------------------------------------------------------
@@ -856,7 +850,6 @@ public:
     {
         return self().transact_get_items_impl(_keys);
     }
-
 
     // -----------------------------------------------------------------
     // PartiQL
@@ -895,7 +888,6 @@ public:
         return self().execute_transaction_impl(_statements);
     }
 
-
     // -----------------------------------------------------------------
     // conditional writes
     // -----------------------------------------------------------------
@@ -931,7 +923,6 @@ public:
                                                    _key,
                                                    _condition);
     }
-
 
     // -----------------------------------------------------------------
     // table management (control plane)
@@ -994,7 +985,6 @@ public:
         return self().list_tables_impl();
     }
 
-
     // -----------------------------------------------------------------
     // secondary indexes
     // -----------------------------------------------------------------
@@ -1039,7 +1029,6 @@ public:
         return self().query_index_impl(_table, _index, _key_condition);
     }
 
-
     // -----------------------------------------------------------------
     // DynamoDB Streams
     // -----------------------------------------------------------------
@@ -1082,7 +1071,6 @@ public:
         return self().list_streams_impl(_table);
     }
 
-
     // -----------------------------------------------------------------
     // TTL management
     // -----------------------------------------------------------------
@@ -1110,7 +1098,6 @@ public:
     {
         return self().describe_time_to_live_impl(_table);
     }
-
 
     // -----------------------------------------------------------------
     // backup / point-in-time recovery
@@ -1151,7 +1138,6 @@ public:
         return self().describe_continuous_backups_impl(_table);
     }
 
-
     // -----------------------------------------------------------------
     // diagnostics
     // -----------------------------------------------------------------
@@ -1179,7 +1165,6 @@ public:
     {
         return self().table_status_impl(_table);
     }
-
 
     // -----------------------------------------------------------------
     // global tables
@@ -1218,7 +1203,6 @@ public:
         return self().update_global_table_impl(_table, _regions);
     }
 
-
     // -----------------------------------------------------------------
     // resource tagging
     // -----------------------------------------------------------------
@@ -1255,7 +1239,6 @@ public:
     {
         return self().list_tags_of_resource_impl(_arn);
     }
-
 
     // -----------------------------------------------------------------
     // feature queries (compile-time)
@@ -1321,7 +1304,6 @@ public:
         return feature_support::has_strong_consistency;
     }
 
-
     // -----------------------------------------------------------------
     // data type mapping
     // -----------------------------------------------------------------
@@ -1349,7 +1331,6 @@ public:
     {
         return field_type_to_dynamodb_descriptor(_type);
     }
-
 
     // -----------------------------------------------------------------
     // DynamoDB-specific configuration
@@ -1388,7 +1369,6 @@ public:
 
         return;
     }
-
 
     // -----------------------------------------------------------------
     // _impl methods (defined in dynamodb.cpp)
@@ -1576,7 +1556,6 @@ public:
         const std::string& _arn
     ) const;
 
-
     // -----------------------------------------------------------------
     // feature-gated methods
     // -----------------------------------------------------------------
@@ -1605,7 +1584,6 @@ public:
 
 #endif  // D_ENV_DYNAMODB_DETECTED
 
-
 private:
     dynamodb_connect_config m_dynamodb_config;
 
@@ -1630,13 +1608,13 @@ private:
 // implementation (used by the PartiQL surface).
 struct dynamodb_result_set_impl;
 
-
 // ===========================================================================
 //                   CAPABILITY DETECTION (traits & concepts)
 // ===========================================================================
 //   Folded in from the former dynamodb_traits.hpp / dynamodb_concepts.hpp
 // so detection lives with the connection it describes. Traits build at C++17;
 // concepts appear under C++20.
+
 
 //==============================================================================
 // 0.  DYNAMODB ITEM / KEY TYPE ALIASES
@@ -1702,7 +1680,6 @@ using dynamodb_delete_item_t =
         std::declval<const std::string&>(),
         std::declval<const dynamodb_key&>()));
 
-
 // -------------------------------------------------------------------------
 // B.  batch operations
 // -------------------------------------------------------------------------
@@ -1726,7 +1703,6 @@ using dynamodb_batch_write_item_t =
         std::declval<const std::string&>(),
         std::declval<const std::vector<dynamodb_item>&>()));
 
-
 // -------------------------------------------------------------------------
 // C.  query and scan
 // -------------------------------------------------------------------------
@@ -1749,7 +1725,6 @@ using dynamodb_scan_t =
     decltype(std::declval<const Type&>().scan(
         std::declval<const std::string&>()));
 
-
 // -------------------------------------------------------------------------
 // D.  transactions
 // -------------------------------------------------------------------------
@@ -1769,7 +1744,6 @@ template<typename Type>
 using dynamodb_transact_get_items_t =
     decltype(std::declval<const Type&>().transact_get_items(
         std::declval<const std::vector<dynamodb_key>&>()));
-
 
 // -------------------------------------------------------------------------
 // E.  PartiQL
@@ -1799,7 +1773,6 @@ using dynamodb_execute_transaction_t =
     decltype(std::declval<Type&>().execute_transaction(
         std::declval<const std::vector<std::string>&>()));
 
-
 // -------------------------------------------------------------------------
 // F.  conditional writes
 // -------------------------------------------------------------------------
@@ -1823,7 +1796,6 @@ using dynamodb_delete_item_conditional_t =
         std::declval<const std::string&>(),
         std::declval<const dynamodb_key&>(),
         std::declval<const std::string&>()));
-
 
 // -------------------------------------------------------------------------
 // G.  table management (control plane)
@@ -1872,7 +1844,6 @@ template<typename Type>
 using dynamodb_list_tables_t =
     decltype(std::declval<const Type&>().list_tables());
 
-
 // -------------------------------------------------------------------------
 // H.  secondary indexes
 // -------------------------------------------------------------------------
@@ -1905,7 +1876,6 @@ using dynamodb_query_index_t =
         std::declval<const std::string&>(),
         std::declval<const std::string&>(),
         std::declval<const std::string&>()));
-
 
 // -------------------------------------------------------------------------
 // I.  DynamoDB Streams
@@ -1944,7 +1914,6 @@ using dynamodb_list_streams_t =
     decltype(std::declval<const Type&>().list_streams(
         std::declval<const std::string&>()));
 
-
 // -------------------------------------------------------------------------
 // J.  TTL management
 // -------------------------------------------------------------------------
@@ -1966,7 +1935,6 @@ template<typename Type>
 using dynamodb_describe_ttl_t =
     decltype(std::declval<const Type&>().describe_time_to_live(
         std::declval<const std::string&>()));
-
 
 // -------------------------------------------------------------------------
 // K.  backup / point-in-time recovery
@@ -1998,7 +1966,6 @@ using dynamodb_describe_continuous_backups_t =
     decltype(std::declval<const Type&>().describe_continuous_backups(
         std::declval<const std::string&>()));
 
-
 // -------------------------------------------------------------------------
 // L.  diagnostics
 // -------------------------------------------------------------------------
@@ -2025,7 +1992,6 @@ template<typename Type>
 using dynamodb_table_status_t =
     decltype(std::declval<const Type&>().table_status(
         std::declval<const std::string&>()));
-
 
 // -------------------------------------------------------------------------
 // M.  global tables
@@ -2056,7 +2022,6 @@ using dynamodb_update_global_table_t =
     decltype(std::declval<Type&>().update_global_table(
         std::declval<const std::string&>(),
         std::declval<const std::vector<std::string>&>()));
-
 
 // -------------------------------------------------------------------------
 // N.  resource tagging
@@ -2519,7 +2484,6 @@ template<typename Type>
 constexpr bool dynamodb_can_create_global_table<Type,
     std::void_t<dynamodb_create_global_table_t<Type>>> = true;
 
-
 // -------------------------------------------------------------------------
 // B.  compound capability tags
 // -------------------------------------------------------------------------
@@ -2756,7 +2720,6 @@ using enable_if_has_dynamodb_global_tables =
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 // =============================================================================
 // A.   Core DynamoDB Connection Concepts
 // =============================================================================
@@ -2874,7 +2837,6 @@ concept dynamodb_global_table_connection =
 template<typename Type>
 concept dynamodb_taggable_connection =
     has_dynamodb_tagging<clean_t<Type>>::value;
-
 
 // =============================================================================
 // B.  DynamoDB Capability Concepts
@@ -3086,9 +3048,7 @@ template<typename Type>
 concept dynamodb_full_connection =
     dynamodb_is_full_connection<clean_t<Type>>;
 
-
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 }  // namespace dynamodb
 NS_END  // db

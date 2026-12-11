@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // I.   Operand prerequisites
 // ===========================================================================
@@ -22,7 +21,6 @@ NS_TESTING
 // elements must combine.  The element clause is itself a three-way
 // disjunction - same type, or convertible in either direction - which makes
 // the trait symmetric overall even though two of its three terms are not.
-
 
 /*
 tests_merge_elements_compatible
@@ -251,7 +249,6 @@ bool tests_merge_elements_companions()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

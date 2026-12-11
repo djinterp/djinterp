@@ -33,6 +33,7 @@
 // the large-file interface this source needs (file_common.h, 6.4.1)
 D_INTERNAL_FILE_ASSERT_LARGE_FILES;
 
+
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
@@ -733,6 +734,7 @@ d_internal_file_open_adopt(
 #endif  // !D_FILE_BACKEND_IS_STDC
 
 #endif  // D_CFG_FILE_HAS_WIN32
+
 
 //==============================================================================
 // 1.  STREAMS

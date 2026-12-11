@@ -72,7 +72,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // _count components each; _out may be _a or _b.
 
-
 // 4.1    Element-wise arithmetic
 //------------------------------------------------------------------------------
 
@@ -714,7 +713,6 @@ d_internal_vector_in_ld_add_pair_ldbl(
 
     return;
 }
-
 
 // d_internal_vector_reach_ldbl
 //   of the _n entries _v[i _stride]: 2 where one is a NaN or an infinity, else

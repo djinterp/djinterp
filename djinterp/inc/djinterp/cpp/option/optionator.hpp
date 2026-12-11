@@ -135,20 +135,18 @@ TABLE OF CONTENTS
 #include "../functional/transducer.hpp"  // DTransducerBase, is_transducer,
                                          // DReducingState, transducer operator|
 
-
 //   optionator leans on the transducer layer (C++14+) and the option<>
 // pack form (auto NTTP, C++17), so the bridge as a whole requires C++17.
 // Below that it is suppressed; the options and functional subframeworks
 // remain independently usable.
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-
 NS_DJINTERP
+
 
 //==============================================================================
 // 1.  CONFIGURATION DETECTION
 //==============================================================================
-
 
 // 1.1    Configuration detection
 //------------------------------------------------------------------------------
@@ -175,7 +173,6 @@ NS_DJINTERP
 template<typename Tag>
 struct DConfigures;
 
-
 NS_INTERNAL
 
     // 1.1.2
@@ -196,7 +193,6 @@ NS_INTERNAL
         std::true_type
     {};
 
-
     // 1.1.4
     // always_false
     //   trait: type-dependent false, so a static_assert inside a
@@ -207,7 +203,6 @@ NS_INTERNAL
     {};
 
 NS_END  // internal
-
 
 // 1.1.5
 // is_configurable_stage
@@ -220,7 +215,6 @@ struct is_configurable_stage : internal::is_complete_helper<DConfigures<Tag>>
 //==============================================================================
 // 2.  STAGES
 //==============================================================================
-
 
 NS_INTERNAL
 
@@ -277,7 +271,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // 2.1.2
 /**
  * @brief Build an unconfigured stage descriptor for Tag, capturing _args by
@@ -306,7 +299,6 @@ stage(
 // 3.  TERMINALS
 //==============================================================================
 
-
 NS_INTERNAL
 
 // 3.1    Terminals
@@ -333,7 +325,6 @@ NS_INTERNAL
         Sink m_sink;
     };
 
-
     // 3.1.2
     // collect_terminal
     //   trait: terminal descriptor requesting a drain to
@@ -343,7 +334,6 @@ NS_INTERNAL
     {
         using value_type = Out;
     };
-
 
     // 3.1.3
     // DPendingTerminal
@@ -402,7 +392,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // 3.1.4
 /**
  * @brief Terminal that drives the configured pipeline into a consumer sink -
@@ -423,7 +412,6 @@ into(
         std::forward<Sink>(_sink));
 }
 
-
 // 3.1.5
 /**
  * @brief Terminal that drains the configured pipeline into a std::vector<Out>,
@@ -438,7 +426,6 @@ collect()
 {
     return internal::collect_terminal<Out>{};
 }
-
 
 // 3.1.6
 /**
@@ -471,7 +458,6 @@ terminal(
 // 4.  PIPELINE INTERNALS
 //==============================================================================
 
-
 NS_INTERNAL
 
 // 4.1    Pipeline internals
@@ -493,7 +479,6 @@ NS_INTERNAL
             return _downstream;
         }
     };
-
 
     // 4.1.2
     /**
@@ -556,7 +541,6 @@ NS_INTERNAL
         return;
     }
 
-
     // 4.1.3
     // normalize_options
     //   trait: canonicalize an optionator's option arguments.  A single
@@ -586,7 +570,6 @@ NS_END  // internal
 // 5.  THE OPTIONATOR
 //==============================================================================
 
-
 // 5.1    The optionator
 //------------------------------------------------------------------------------
 // 5.1.1
@@ -614,7 +597,6 @@ struct DOptionator
     // compile-time environment).
     using options_t = typename internal::normalize_options<Options...>::type;
 };
-
 
 NS_INTERNAL
 
@@ -747,7 +729,6 @@ NS_END  // internal
 // templates, so they never collide with the operator| pipelines in
 // view.hpp / monad.hpp / comparator.hpp / transducer.hpp.
 
-
 // 6.1    Piping
 //------------------------------------------------------------------------------
 // 6.1.1
@@ -791,7 +772,6 @@ operator|(
         std::move(first),
         internal::identity_xform{});
 }
-
 
 // 6.1.2
 /**
@@ -840,7 +820,6 @@ operator|(
             "producer<> (a source) or a transducer (a transform).");
     }
 }
-
 
 /**
  * @brief A chain piped into an into() terminal: runs the assembled pipeline,
@@ -899,7 +878,6 @@ operator|(
     return;
 }
 
-
 /**
  * @brief Run the assembled pipeline, draining survivors into a std::vector.
  *
@@ -924,7 +902,6 @@ operator|(
 // 7.  TRAITS AND CONCEPTS
 //==============================================================================
 
-
 // 7.1    Traits and concepts
 //------------------------------------------------------------------------------
 // 7.1.1
@@ -947,7 +924,6 @@ struct is_optionator<DOptionator<Options...>> : std::true_type
 template<typename Type>
 D_CONSTEXPR bool is_optionator_v =
     is_optionator<clean_t<Type>>::value;
-
 
 // 7.1.3
 // is_option_chain
@@ -972,7 +948,6 @@ struct is_option_chain<internal::DOptionChain<Set, Producer, Xform>> :
 template<typename Type>
 D_CONSTEXPR bool is_option_chain_v = is_option_chain<clean_t<Type>>::value;
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
     // 7.1.5
     // optionator_c
@@ -994,9 +969,7 @@ D_CONSTEXPR bool is_option_chain_v = is_option_chain<clean_t<Type>>::value;
 
 #endif  // C++20 concepts available
 
-
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 

@@ -223,7 +223,6 @@ TABLE OF CONTENTS
 // expr_quaternion_fn, ...
 #include "./quaternion_kind.hpp"
 
-
 NS_DJINTERP
 NS_MATH
 
@@ -233,7 +232,6 @@ NS_MATH
 //==============================================================================
 // What the standard functions and the operators ^ and mod compute, beyond
 // value.h's + - * / and |x|: in a floating-point type, and as a value.
-
 
 // 1.1    The operations
 //------------------------------------------------------------------------------
@@ -2455,12 +2453,9 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 NS_END  // math
 NS_END  // djinterp
 
-
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_MATH_EXPR_ARITHMETIC_HPP

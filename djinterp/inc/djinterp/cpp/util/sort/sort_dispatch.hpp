@@ -73,6 +73,7 @@ TABLE OF CONTENTS
 #include "./quick_sort.hpp"          // quick_sort, quick_sort_traits
 #include "./heap_sort.hpp"           // heap_sort, heap_sort_traits
 
+
 //   the facility is C++11; the includes above are not, and before C++11 they
 // are what this header contributes
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -81,7 +82,6 @@ TABLE OF CONTENTS
 #include <type_traits>               // std::is_base_of, std::enable_if
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
-
 
 NS_DJINTERP
 
@@ -885,11 +885,8 @@ NS_END  // internal
 // its address can tell them apart.
 D_CONSTEXPR_INLINE_VAR internal::DSortFunction sort{};
 
-
 NS_END  // djinterp
 
-
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_UTIL_SORT_DISPATCH_HPP

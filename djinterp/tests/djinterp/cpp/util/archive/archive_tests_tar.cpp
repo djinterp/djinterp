@@ -59,7 +59,6 @@ namespace
     }
 }   // namespace
 
-
 /*
 tests_tar_roundtrip_files
   Verifies a set of regular files survives a tar create/extract round-trip and

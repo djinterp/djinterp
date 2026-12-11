@@ -20,9 +20,9 @@
 // djinterp
 #include "test_defaults_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // tests_factory_set_identity
 //   set_identity writes name + descriptor; a null name/descriptor leaves that
@@ -162,7 +162,6 @@ bool tests_factory_leaf_verdicts()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

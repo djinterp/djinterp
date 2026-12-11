@@ -36,7 +36,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_ctor_default
   Verifies the default constructor.
@@ -474,7 +473,6 @@ bool tests_ctor_move()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

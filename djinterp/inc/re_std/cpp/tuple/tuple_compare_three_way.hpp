@@ -60,9 +60,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
-
 
 // std
 #include <cstddef>
@@ -154,11 +152,8 @@ operator<=>(
         static_cast<_R>(strong_ordering::equal));
 }
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
-
 
 #endif  // RE_STD_TUPLE_TUPLE_COMPARE_THREE_WAY_HPP

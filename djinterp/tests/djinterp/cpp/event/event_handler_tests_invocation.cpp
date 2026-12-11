@@ -23,7 +23,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_invoke_normalized_void
 bool tests_invoke_normalized_void()
 {
@@ -42,7 +41,6 @@ bool tests_invoke_normalized_void()
     return ok;
 }
 
-
 // tests_invoke_normalized_verdict
 bool tests_invoke_normalized_verdict()
 {
@@ -60,7 +58,6 @@ bool tests_invoke_normalized_verdict()
 
     return ok;
 }
-
 
 // tests_apply_handler_arities
 bool tests_apply_handler_arities()
@@ -99,7 +96,6 @@ bool tests_apply_handler_arities()
     return ok;
 }
 
-
 // tests_apply_handler_void_normalization
 bool tests_apply_handler_void_normalization()
 {
@@ -128,7 +124,6 @@ bool tests_apply_handler_void_normalization()
     return ok;
 }
 
-
 // tests_apply_handler_forwards_values
 bool tests_apply_handler_forwards_values()
 {
@@ -152,7 +147,6 @@ bool tests_apply_handler_forwards_values()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

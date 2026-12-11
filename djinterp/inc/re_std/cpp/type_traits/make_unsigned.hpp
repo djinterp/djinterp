@@ -108,7 +108,6 @@ namespace internal
 
 }  // internal
 
-
 // make_unsigned
 //   trait: dispatches via cv-pattern specialization onto the internal
 // mapping helper.
@@ -152,8 +151,6 @@ struct make_unsigned<const volatile Type>
 
 #endif  // RE_STD_LANG_HAS_ALIAS_TEMPLATES
 
-
 }  // re_std
-
 
 #endif  // RE_STD_TYPE_TRAITS_MAKE_UNSIGNED_HPP

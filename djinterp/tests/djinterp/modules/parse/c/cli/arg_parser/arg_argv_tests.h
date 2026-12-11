@@ -178,5 +178,4 @@ d_tests_arg_argv_wide_parse(void);
 extern const struct dj_tests_section d_tests_arg_text[];
 extern const size_t                 d_tests_arg_text_count;
 
-
 #endif  // DJINTERP_PARSE_CLI_ARG_PARSER_C_ARG_ARGV_TESTS_H

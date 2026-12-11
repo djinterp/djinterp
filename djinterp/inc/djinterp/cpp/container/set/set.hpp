@@ -145,14 +145,11 @@ X.    type extractors
 #include "../../meta/flat.hpp"             // flat tag (structure_category opt-in)
 #include "../traits/container_traits.hpp"  // DContainerClass + the ordered / sorted /
 
-
 NS_DJINTERP
-
 
 // ###########################################################################
 // ##  PART I  -  TRAITS                                                    ##
 // ###########################################################################
-
 
 // ===========================================================================
 // I.   Core structural detection
@@ -188,7 +185,6 @@ struct is_set_like<Type, D_VOID_T<
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(is_set_like)
-
 
 // ===========================================================================
 // II.  Backing / enumeration axis  (monotone vs hashed)
@@ -232,7 +228,6 @@ struct is_hashed_set
 
 D_TYPE_TRAIT_VALUE_BOOL(is_hashed_set)
 
-
 // ===========================================================================
 // III. Multiplicity axis  (unique vs multi)
 // ===========================================================================
@@ -267,7 +262,6 @@ struct is_multi_set
 
 D_TYPE_TRAIT_VALUE_BOOL(is_multi_set)
 
-
 // ===========================================================================
 // IV.  Flat-set backing detection
 // ===========================================================================
@@ -286,7 +280,6 @@ struct is_flat_set
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(is_flat_set)
-
 
 // ===========================================================================
 // V.   Compound classifications
@@ -360,7 +353,6 @@ struct is_flat_multi_set
 
 D_TYPE_TRAIT_VALUE_BOOL(is_flat_multi_set)
 
-
 // ===========================================================================
 // VI.  Overlay bridge  (canonical_overlay)
 // ===========================================================================
@@ -395,7 +387,6 @@ struct wears_multiset_overlay
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(wears_multiset_overlay)
-
 
 // ===========================================================================
 // VII. Set-specific method detection
@@ -479,7 +470,6 @@ D_TYPE_TRAIT_TRUE(has_set_merge,
     decltype(std::declval<clean_t<Type>&>().merge(
         std::declval<clean_t<Type>&>())))
 
-
 // ===========================================================================
 // VIII. Strategy enums
 // ===========================================================================
@@ -550,7 +540,6 @@ const char* set_erase_strategy_name(
            : _s == DSetEraseStrategy::erase_iterator ? "erase_iterator"
            :                                            "unsupported" );
 }
-
 
 // ===========================================================================
 // IX.  DSetClass aggregate snapshot
@@ -666,7 +655,6 @@ public:
         multiplicity_kind_name(multiplicity);
 };
 
-
 // ===========================================================================
 // X.   Type extractors
 // ===========================================================================
@@ -690,7 +678,6 @@ D_TYPE_TRAIT_MEMBER_TYPE_OR(set_key_compare_of, key_compare, void)
 // set_hasher_of / _t
 //   the hasher of a hashed set, or void.
 D_TYPE_TRAIT_MEMBER_TYPE_OR(set_hasher_of, hasher, void)
-
 
 // ###########################################################################
 // ##  PART II  -  CONCEPTS  (C++20)                                        ##
@@ -885,7 +872,6 @@ concept ClassifiedSet = DSetClass<Type>::is_set;
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 // ###########################################################################
 // ##  PART III  -  CONTAINERS                                              ##
 // ###########################################################################
@@ -897,7 +883,6 @@ concept ClassifiedSet = DSetClass<Type>::is_set;
 // element type (the spec's Structure row for a set), and the standard
 // containers' const element iterators give them the element-const access
 // restriction of the spec's Mutability row for free.
-
 
 // ===========================================================================
 // I.   set  -  monotone unique
@@ -1088,7 +1073,6 @@ template<typename Key,
          typename Allocator = std::allocator<Key>>
 using set = DSet<Key, Compare, Allocator>;
 
-
 // ===========================================================================
 // II.  multiset  -  monotone multi
 // ===========================================================================
@@ -1263,7 +1247,6 @@ template<typename Key,
          typename Compare    = std::less<Key>,
          typename Allocator = std::allocator<Key>>
 using multiset = DMultiset<Key, Compare, Allocator>;
-
 
 // ===========================================================================
 // III. unordered_set  -  hashed unique
@@ -1441,7 +1424,6 @@ template<typename Key,
          typename Allocator = std::allocator<Key>>
 using unordered_set = DUnorderedSet<Key, Hash, KeyEqual, Allocator>;
 
-
 // ===========================================================================
 // IV.  unordered_multiset  -  hashed multi
 // ===========================================================================
@@ -1617,7 +1599,6 @@ template<typename Key,
          typename KeyEqual   = std::equal_to<Key>,
          typename Allocator = std::allocator<Key>>
 using unordered_multiset = DUnorderedMultiset<Key, Hash, KeyEqual, Allocator>;
-
 
 NS_END  // djinterp
 

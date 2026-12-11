@@ -15,7 +15,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // insertion_place_ints
 //   helper: insertion_place over vector<int>, ascending.
 static
@@ -30,7 +29,6 @@ std::ptrdiff_t insertion_place_ints(
                                                  _index,
                                                  std::less<int>());
 }
-
 
 // tests_insertion_sort_place_landing_index
 bool tests_insertion_sort_place_landing_index()
@@ -84,7 +82,6 @@ bool tests_insertion_sort_place_landing_index()
     return result.ok();
 }
 
-
 // tests_insertion_sort_place_stops_at_equivalent
 bool tests_insertion_sort_place_stops_at_equivalent()
 {
@@ -113,7 +110,6 @@ bool tests_insertion_sort_place_stops_at_equivalent()
 
     return result.ok();
 }
-
 
 // tests_insertion_sort_pass_sub_run
 bool tests_insertion_sort_pass_sub_run()
@@ -151,7 +147,6 @@ bool tests_insertion_sort_pass_sub_run()
 
     return result.ok();
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

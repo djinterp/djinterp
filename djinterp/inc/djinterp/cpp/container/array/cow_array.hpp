@@ -92,7 +92,6 @@ NS_DJINTERP
 // 1.  THE COPY-ON-WRITE ARRAY
 //==============================================================================
 
-
 template<typename... Options>
 class DCowArray
 {
@@ -273,7 +272,6 @@ private:
 // array<...>, so each trait specialization defers to the trait's
 // value on the inner array<...>.
 
-
 template<typename... Options>
 struct is_contiguous_array<DCowArray<Options...>> : is_contiguous_array<
     DArray<Options...>>
@@ -298,7 +296,6 @@ struct array_lifetime_of<DCowArray<Options...>> : array_lifetime_of<
 //==============================================================================
 // 3.  STATIC VERIFICATION
 //==============================================================================
-
 
 NS_INTERNAL
 

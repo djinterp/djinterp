@@ -58,7 +58,6 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.hpp"  // framework root
 
-
 // only meaningful in C++ mode
 #ifndef __cplusplus
     #error "cpp_named98.hpp can only be used in C++ compilation mode"
@@ -70,7 +69,6 @@ TABLE OF CONTENTS
 
 // std
 #include <cstddef>
-
 
 NS_DJINTERP
 D_NAMESPACE(stl)
@@ -499,11 +497,9 @@ struct is_legacy_iterator
         internal::legacy_iterator_test<I>::value;
 };
 
-
 NS_END  // stl
 NS_END  // djinterp
 
 #endif  // !D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_META_STL_CPP_NAMED98_HPP

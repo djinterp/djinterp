@@ -121,7 +121,6 @@ TABLE OF CONTENTS
 // the quaternion kind, its operands
 #include "./quaternion_kind.hpp"
 
-
 NS_DJINTERP
 NS_MATH
 
@@ -3098,6 +3097,7 @@ NS_INTERNAL
 
 NS_END  // internal
 
+
 //==============================================================================
 // 2.  THE FUNCTIONS
 //==============================================================================
@@ -3250,12 +3250,9 @@ expr_solve(
                                     _right));
 }
 
-
 NS_END  // math
 NS_END  // djinterp
 
-
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_MATH_EXPR_MATRIX_FUNCTION_HPP

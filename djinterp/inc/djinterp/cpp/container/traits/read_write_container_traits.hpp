@@ -530,7 +530,6 @@ public:
         kind == DAccessCapability::read_write;
 };
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now

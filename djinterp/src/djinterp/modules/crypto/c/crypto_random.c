@@ -45,8 +45,8 @@
     #endif
 #endif
 
-
 #if defined(_WIN32)
+
 
 /*
 d_crypto_internal_os_random
@@ -162,7 +162,6 @@ d_internal_random_device(
 }
 
 #endif
-
 
 #if (D_ENV_CRYPTO_RANDOM == D_ENV_CRYPTO_RANDOM_GETRANDOM)
 

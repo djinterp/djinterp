@@ -22,7 +22,6 @@
 static int g_checks = 0;
 static int g_failed = 0;
 
-
 /*
 d_tests_report
   Records one boolean assertion.
@@ -50,7 +49,6 @@ void d_tests_report(
 
     return;
 }
-
 
 /*
 d_tests_numeric_strings
@@ -125,7 +123,6 @@ void d_tests_numeric_strings(void)
     return;
 }
 
-
 /*
 d_tests_conversion
   brief description
@@ -173,7 +170,6 @@ void d_tests_conversion(void)
 
     return;
 }
-
 
 /*
 d_tests_comparison_matrix
@@ -300,7 +296,6 @@ void d_tests_comparison_matrix(void)
     return;
 }
 
-
 /*
 d_tests_truth
   brief description
@@ -336,7 +331,6 @@ void d_tests_truth(void)
     return;
 }
 
-
 static
 const char* d_tests_node_text(
     void*   _object,
@@ -352,7 +346,6 @@ const char* d_tests_node_text(
 
     return text;
 }
-
 
 /*
 d_tests_extern
@@ -389,7 +382,6 @@ void d_tests_extern(void)
 
     return;
 }
-
 
 /*
 d_tests_arrays
@@ -482,7 +474,6 @@ void d_tests_arrays(void)
 
     return;
 }
-
 
 /*
 main

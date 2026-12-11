@@ -22,8 +22,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
-
 namespace {
 
     // instrumented pure function: counts invocations so the test can
@@ -41,7 +39,6 @@ namespace {
     }
 
 }  // namespace
-
 
 /*
 compose_tests_memoize
@@ -169,7 +166,6 @@ bool compose_tests_memoize()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

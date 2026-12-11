@@ -15,7 +15,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_heap_sort_index_arithmetic
 bool tests_heap_sort_index_arithmetic()
 {
@@ -52,7 +51,6 @@ bool tests_heap_sort_index_arithmetic()
 
     return result.ok();
 }
-
 
 // tests_heap_sort_sift_down_leaf_exit
 bool tests_heap_sort_sift_down_leaf_exit()
@@ -93,7 +91,6 @@ bool tests_heap_sort_sift_down_leaf_exit()
 
     return result.ok();
 }
-
 
 // tests_heap_sort_sift_down_missing_right_child
 bool tests_heap_sort_sift_down_missing_right_child()
@@ -146,7 +143,6 @@ bool tests_heap_sort_sift_down_missing_right_child()
     return result.ok();
 }
 
-
 // tests_heap_sort_sift_down_already_satisfied
 bool tests_heap_sort_sift_down_already_satisfied()
 {
@@ -197,7 +193,6 @@ bool tests_heap_sort_sift_down_already_satisfied()
 
     return result.ok();
 }
-
 
 // tests_heap_sort_sift_down_cascade
 bool tests_heap_sort_sift_down_cascade()
@@ -276,7 +271,6 @@ bool tests_heap_sort_sift_down_cascade()
     return result.ok();
 }
 
-
 // swapping_sift_reference
 //   helper: the textbook sift, which exchanges the sinking element with its
 // larger child level by level.  heap_sift_down moves a hole instead; the two
@@ -334,7 +328,6 @@ void swapping_sift_reference(
     return;
 }
 
-
 // tests_heap_sort_larger_child_ties
 bool tests_heap_sort_larger_child_ties()
 {
@@ -386,7 +379,6 @@ bool tests_heap_sort_larger_child_ties()
     return result.ok();
 }
 
-
 // tests_heap_sort_sift_down_matches_swapping_sift
 bool tests_heap_sort_sift_down_matches_swapping_sift()
 {
@@ -428,7 +420,6 @@ bool tests_heap_sort_sift_down_matches_swapping_sift()
 
     return result.ok();
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

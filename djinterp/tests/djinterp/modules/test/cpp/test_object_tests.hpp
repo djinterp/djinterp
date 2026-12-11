@@ -61,7 +61,6 @@
                                                         // run_module
 #endif
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -70,10 +69,8 @@ NS_TESTING
 // run_module.)
 namespace dt = ::djinterp::test;
 
-
 // fixtures + check helper: normal (section-file) mode only
 #ifndef DTEST_SPEC_MODE
-
 
 // test_object_check
 //   function: reports the result of a single check.  When _condition is
@@ -95,7 +92,6 @@ bool test_object_check(
     return _condition;
 }
 
-
 // litmeta
 //   helper: a minimal *literal* metadata container.  Exposes the value_type
 // alias DTestObject requires and is a literal type (constexpr ctors, trivial
@@ -116,7 +112,6 @@ struct DLitmeta
     {}
 };
 
-
 // throwmeta
 //   helper: a metadata container whose every special member is user-provided
 // and therefore potentially-throwing (none are noexcept).  Used to verify
@@ -133,13 +128,11 @@ struct throwmeta
     throwmeta& operator=(throwmeta&&)      { return *this; }
 };
 
-
 // convenience instantiations used throughout the suite
 using DLitObject   = ::djinterp::test::DTestObject<std::uint8_t, DLitmeta>;
 using DThrowObject = ::djinterp::test::DTestObject<std::uint8_t, throwmeta>;
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 // - DTestMetadata (helper class) --------------------------------------------
 bool tests_test_metadata_types();
@@ -214,7 +207,6 @@ bool tests_make_test();
 bool tests_make_interior();
 
 bool tests_make_interior_named();
-
 
 #ifdef DTEST_SPEC_MODE
 
@@ -412,10 +404,8 @@ dt::DModuleSpec object_spec()
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 // D_TO_CHECK
 //   macro: evaluates its argument exactly once and routes it through
@@ -426,6 +416,5 @@ NS_END  // djinterp
 #define D_TO_CHECK(...)                                                       \
     ::djinterp::testing::test_object_check(                                   \
         (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__)
-
 
 #endif  // DJINTERP_TESTING_TEST_OBJECT_

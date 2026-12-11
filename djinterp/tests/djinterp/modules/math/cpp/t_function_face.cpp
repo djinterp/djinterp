@@ -67,7 +67,6 @@ namespace
 
 }  // namespace
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 namespace
@@ -98,7 +97,6 @@ namespace
     struct d_tests_no_system
     {
     };
-
 
     //==========================================================================
     // 1.  RELATIONS AND LOGIC, CONSTANT EXPRESSIONS FROM C++11
@@ -166,7 +164,6 @@ namespace
         return;
     }
 
-
     //==========================================================================
     // 2.  IMPLICIT FUNCTIONS AND LEVEL SETS, CONSTANT EXPRESSIONS FROM C++11
     //==========================================================================
@@ -209,7 +206,6 @@ namespace
         return;
     }
 
-
     //==========================================================================
     // 3.  AXIS SETS AND THE OLD NAMES, CONSTANT EXPRESSIONS FROM C++11
     //==========================================================================
@@ -250,7 +246,6 @@ namespace
 
         return;
     }
-
 
     //==========================================================================
     // 4.  PIECEWISE, VECTOR-VALUED AND PARAMETRIC FORMS
@@ -314,7 +309,6 @@ namespace
 
         return;
     }
-
 
     //==========================================================================
     // 5.  MATH_FUNCTION AND THE BUILDER
@@ -395,7 +389,6 @@ namespace
         return;
     }
 
-
     //==========================================================================
     // 6.  CONSTANT EXPRESSIONS FROM C++14
     //==========================================================================
@@ -451,7 +444,6 @@ namespace
 }  // namespace
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 int
 main()

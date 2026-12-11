@@ -84,7 +84,6 @@ TABLE OF CONTENTS
 #include <djinterp/cpp/util/archive/archive_options.hpp>  // archive_options
 #include "compress.hpp"                                    // byte_blob, status
 
-
 NS_DJINTERP
 
 
@@ -122,7 +121,6 @@ typedef std::vector<entry> entry_list;
 //==============================================================================
 // 2.  FORMATS
 //==============================================================================
-
 
 // 2.1    The tags
 //------------------------------------------------------------------------------
@@ -685,8 +683,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TEST_PACK_FACADE_ARCHIVE_HPP

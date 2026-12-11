@@ -110,7 +110,6 @@ struct dj_pdf_wrap_line
 // 1.  TABLES
 //==============================================================================
 
-
 /**
  * @brief A standard face's advance widths.
  *
@@ -127,7 +126,6 @@ d_pdf_width_table_for(
 //==============================================================================
 // 2.  GLYPH ADVANCE
 //==============================================================================
-
 
 /**
  * @brief A glyph's advance, in thousandths of an em.
@@ -161,7 +159,6 @@ d_pdf_glyph_width(
 //==============================================================================
 // 3.  STRING WIDTH
 //==============================================================================
-
 
 /**
  * @brief The width of text set in a face at a size.
@@ -199,7 +196,6 @@ d_pdf_text_width_z(
 //==============================================================================
 // 4.  FITTING AND TRUNCATION
 //==============================================================================
-
 
 /**
  * @brief How much of text fits in a width.
@@ -251,7 +247,6 @@ d_pdf_truncate_ellipsis(
 // 5.  WORD WRAPPING
 //==============================================================================
 
-
 /**
  * @brief Breaks text into lines that fit a width, as spans over it.
  *
@@ -277,6 +272,5 @@ d_pdf_wrap_to_width(
 );
 
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_UTIL_PDF_METRICS_H

@@ -42,8 +42,8 @@
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t
 
-
 #if (D_INTERNAL_MARIADB == 1)
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -979,6 +979,7 @@ int d_internal_mariadb_hold(
 
     return result;
 }
+
 
 //==============================================================================
 // 1.  CONNECTIONS
@@ -2763,6 +2764,7 @@ int d_mariadb_cancel_continue(
 }
 
 #else
+
 
 //==============================================================================
 // WITHOUT A CLIENT

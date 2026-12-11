@@ -20,7 +20,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ---- compile-time assertions (the traits are a compile-time contract) ----
 
 // DPushBackOnly / DInsertOnly
@@ -86,7 +85,6 @@ static_assert(
     std::is_same<filterable_value_t<std::vector<int> >, int>::value,
     "filterable_value_t<vector<int>> == int");
 
-
 /*
 test_filterable_member_detection
   Exercises the members the composite reads, at run time.
@@ -107,7 +105,6 @@ bool test_filterable_member_detection()
 
     return true;
 }
-
 
 /*
 test_filterable_iterable
@@ -135,7 +132,6 @@ bool test_filterable_iterable()
     return true;
 }
 
-
 /*
 test_filterable_output_capable
   Exercises the is_output_capable composite.
@@ -152,7 +148,6 @@ bool test_filterable_output_capable()
 
     return true;
 }
-
 
 /*
 test_filterable_composite
@@ -176,7 +171,6 @@ bool test_filterable_composite()
     return true;
 }
 
-
 /*
 test_filterable_native_method
   Exercises has_filter_method.
@@ -191,7 +185,6 @@ bool test_filterable_native_method()
 
     return true;
 }
-
 
 /*
 test_filterable_value_type
@@ -209,7 +202,6 @@ bool test_filterable_value_type()
     return true;
 }
 
-
 /*
 run_filterable_tests
   Aggregates every folded filterable-container-traits test.
@@ -226,7 +218,6 @@ bool run_filterable_tests()
              test_filterable_native_method()     &&
              test_filterable_value_type() );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -22,7 +22,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_traversable_value_type
   The inner value type A of a traversable T<A>.
@@ -59,7 +58,6 @@ bool tests_traversable_value_type()
     return ok;
 }
 
-
 /*
 tests_traversable_value_type_t_alias
   The _t alias is exactly the trait's type.
@@ -85,7 +83,6 @@ bool tests_traversable_value_type_t_alias()
 
     return ok;
 }
-
 
 /*
 tests_traversable_value_type_helper_sfinae
@@ -131,7 +128,6 @@ bool tests_traversable_value_type_helper_sfinae()
     return ok;
 }
 
-
 /*
 tests_traversable_value_type_mirrors_siblings
   The trait mirrors functor_value_type / foldable_value_type: where a type is both
@@ -163,7 +159,6 @@ bool tests_traversable_value_type_mirrors_siblings()
 
     return ok;
 }
-
 
 /*
 tests_identity_helper
@@ -201,7 +196,6 @@ bool tests_identity_helper()
 
     return ok;
 }
-
 
 /*
 tests_append_helper
@@ -243,7 +237,6 @@ bool tests_append_helper()
     return ok;
 }
 
-
 /*
 tests_append_helper_threads_by_value
   The accumulator is threaded BY VALUE - lift_a2 lifts a PURE binary function
@@ -280,7 +273,6 @@ bool tests_append_helper_threads_by_value()
 
     return ok;
 }
-
 
 /*
 tests_traversable_concept
@@ -319,7 +311,6 @@ bool tests_traversable_concept()
     return ok;
 }
 
-
 /*
 tests_traversable_concept_gating
   The concept face is gated to C++20, leaving is_traversable as the always-present
@@ -352,7 +343,6 @@ bool tests_traversable_concept_gating()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

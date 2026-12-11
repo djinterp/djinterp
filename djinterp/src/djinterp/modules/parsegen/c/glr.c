@@ -2721,7 +2721,6 @@ d_parsegen_glr_internal_stacks(
     return 0;
 }
 
-
 /**
  * @brief Whether one family comes before another of the same node: by
  *        production, then by its children's spans, then by the children
@@ -3512,7 +3511,6 @@ d_parsegen_forest_handle(
     return _forest->tables->production_handle[
                _forest->families[_family].production];
 }
-
 
 /*
 d_parsegen_forest_stack_edge

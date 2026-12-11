@@ -76,7 +76,6 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
-
 // ===========================================================================
 // 1.   ITERATOR-CATEGORY DISPATCH
 // ===========================================================================
@@ -150,7 +149,6 @@ NS_INTERNAL
         return _n.data();
     }
 
-
 // ===========================================================================
 // ADVANCEMENT POLICIES - internal tag-dispatched advance / retreat
 // ===========================================================================
@@ -214,7 +212,6 @@ NS_INTERNAL
     }
 
 NS_END  // internal
-
 
 // ===========================================================================
 // 2.  linked_list_iterator
@@ -665,7 +662,6 @@ template<typename Node,
          bool     IsReverse = false>
 using linked_list_iterator = DLinkedListIterator<Node, IsConst, IsReverse>;
 
-
 // ===========================================================================
 // 3. CONVENIENCE ALIASES
 // ===========================================================================
@@ -699,7 +695,6 @@ using DConstReverseLinkedListIterator =
 // old name, until 0.9.0-rc.1
 template<typename Node>
 using const_reverse_linked_list_iterator = DConstReverseLinkedListIterator<Node>;
-
 
 // ===========================================================================
 // 4.  RANGE ADAPTOR
@@ -764,7 +759,6 @@ DLinkedListReverseView<List> reversed(
     return DLinkedListReverseView<List>(_list);
 }
 
-
 // ===========================================================================
 // 5.   FREE CONSTRUCTORS
 // ===========================================================================
@@ -796,7 +790,6 @@ DConstLinkedListIterator<Node> make_const_linked_list_iterator(
 {
     return DConstLinkedListIterator<Node>(_start, _prev, _origin);
 }
-
 
 NS_END  // djinterp
 

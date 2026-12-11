@@ -62,7 +62,6 @@ TABLE OF CONTENTS
 // 1.  CLASSIFICATION MACROS
 //==============================================================================
 
-
 // D_ASCII_IS_NUMERIC
 //   macro: evaluates to true if character is a numeric digit (0-9).
 #define D_ASCII_IS_NUMERIC(c)        \
@@ -147,7 +146,6 @@ TABLE OF CONTENTS
 // 2.  CONVERSION MACROS
 //==============================================================================
 
-
 // D_ASCII_TO_UPPER
 //   macro: converts a lowercase letter to uppercase; leaves other characters
 // unchanged.
@@ -164,7 +162,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  ENCLOSING MACROS
 //==============================================================================
-
 
 // D_ASCII_ENCLOSE_PARENS
 //   macro: encloses a string literal in parentheses.
@@ -205,7 +202,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 4.  CHARACTERS
 //==============================================================================
-
 
 // 0x00-0x1F: control characters, by their abbreviations
 
@@ -733,11 +729,9 @@ TABLE OF CONTENTS
 // 5.  FUNCTIONS
 //==============================================================================
 
-
 //   C linkage for the functions below, so that a C++ translation unit can
 // consume this header and link against the C archive.
 D_EXTERN_C_BEGIN
-
 
 // 5.1    Classification
 //------------------------------------------------------------------------------
@@ -841,7 +835,6 @@ d_ascii_char_is_hex_digit(
     char _c
 );
 
-
 // 5.2    Conversion
 //------------------------------------------------------------------------------
 /**
@@ -867,6 +860,5 @@ d_ascii_char_to_lower(
 );
 
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_TEXT_SYMBOL_ASCII_H

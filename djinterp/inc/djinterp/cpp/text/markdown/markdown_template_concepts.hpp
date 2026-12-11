@@ -66,7 +66,6 @@ TABLE OF CONTENTS
 #include "./markdown.hpp"
 #include "./markdown_template_traits.hpp"
 
-
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 // std
@@ -90,14 +89,12 @@ template<typename Type>
 concept markdown_block_type =
     is_markdown_block<Type>::value;
 
-
 // markdown_block_loose_type
 //   concept: looser variant - the block-kind accessor alone
 // is sufficient.
 template<typename Type>
 concept markdown_block_loose_type =
     is_markdown_block_loose<Type>::value;
-
 
 // container_markdown_block_type
 //   concept: a markdown block that itself contains other
@@ -108,7 +105,6 @@ concept container_markdown_block_type =
     && (    has_blocks_method<Type>::value
          || has_children_access<Type>::value );
 
-
 // leaf_markdown_block_type
 //   concept: a markdown block that contains only inlines or
 // raw text (paragraph, heading, code block, table cell, ...).
@@ -118,7 +114,6 @@ concept leaf_markdown_block_type =
     && (    has_inlines_method<Type>::value
          || has_text_access<Type>::value );
 
-
 // heading_block_type
 //   concept: a markdown block exposing a heading-level
 // accessor.
@@ -126,7 +121,6 @@ template<typename Type>
 concept heading_block_type =
        ( markdown_block_type<Type> )
     && ( has_heading_level_access<Type>::value );
-
 
 // code_block_type
 //   concept: a markdown block exposing a language accessor
@@ -136,7 +130,6 @@ concept code_block_type =
        ( markdown_block_type<Type> )
     && ( has_language_access<Type>::value );
 
-
 // list_block_type
 //   concept: a markdown block exposing list-ordering
 // information.
@@ -145,14 +138,12 @@ concept list_block_type =
        ( markdown_block_type<Type> )
     && ( has_list_ordered_method<Type>::value );
 
-
 // task_list_item_type
 //   concept: a markdown block exposing task-checked state.
 template<typename Type>
 concept task_list_item_type =
        ( markdown_block_type<Type> )
     && ( has_task_checked_method<Type>::value );
-
 
 // table_block_type
 //   concept: a markdown block exposing column alignments
@@ -174,13 +165,11 @@ template<typename Type>
 concept markdown_inline_type =
     is_markdown_inline<Type>::value;
 
-
 // markdown_inline_loose_type
 //   concept: looser variant - the inline-kind accessor alone.
 template<typename Type>
 concept markdown_inline_loose_type =
     is_markdown_inline_loose<Type>::value;
-
 
 // linked_inline_type
 //   concept: a markdown inline exposing url and title
@@ -190,7 +179,6 @@ concept linked_inline_type =
        ( markdown_inline_type<Type> )
     && ( has_url_access<Type>::value );
 
-
 // image_inline_type
 //   concept: a markdown inline exposing alt-text in addition
 // to url.
@@ -198,7 +186,6 @@ template<typename Type>
 concept image_inline_type =
        ( linked_inline_type<Type> )
     && ( has_alt_text_access<Type>::value );
-
 
 // styled_inline_type
 //   concept: a markdown inline that wraps other inlines
@@ -220,7 +207,6 @@ concept mutable_block_type =
        ( markdown_block_type<Type> )
     && ( has_set_text_method<Type>::value );
 
-
 // mutable_inline_type
 //   concept: an inline exposing text mutation.
 template<typename Type>
@@ -240,14 +226,12 @@ template<typename Type>
 concept markdown_document_type =
     is_markdown_document<Type>::value;
 
-
 // markdown_document_loose_type
 //   concept: looser variant - flavor accessor OR any render
 // method.
 template<typename Type>
 concept markdown_document_loose_type =
     is_markdown_document_loose<Type>::value;
-
 
 // flavoured_markdown_document
 //   concept: a document exposing the flavor accessor.
@@ -266,20 +250,17 @@ template<typename Type>
 concept markdown_renderable_document =
     has_render_to_markdown_method<Type>::value;
 
-
 // html_renderable_document
 //   concept: a document exposing render_to_html.
 template<typename Type>
 concept html_renderable_document =
     has_render_to_html_method<Type>::value;
 
-
 // xml_renderable_document
 //   concept: a document exposing render_to_xml.
 template<typename Type>
 concept xml_renderable_document =
     has_render_to_xml_method<Type>::value;
-
 
 // plaintext_renderable_document
 //   concept: a document exposing render_to_plaintext.
@@ -315,7 +296,6 @@ template<typename Type>
 concept markdown_backend_type =
     is_markdown_backend<Type>::value;
 
-
 // complete_markdown_backend
 //   concept: a markdown backend that additionally exposes the
 // full nested-type-alias protocol AND a make_markdown_document
@@ -326,10 +306,8 @@ concept complete_markdown_backend =
     && ( is_markdown_backend_complete<Type>::value )
     && ( has_make_markdown_document_method<Type>::value );
 
-
 }   // namespace markdown
 NS_END  // djinterp
-
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 

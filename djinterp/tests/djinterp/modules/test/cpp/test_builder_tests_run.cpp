@@ -24,9 +24,9 @@
 // djinterp
 #include "test_builder_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // tests_run_summary_tally
 //   a mixed forest tallies passed / failed / skipped / pending across named
@@ -278,7 +278,6 @@ bool tests_accessors_tree_and_callables()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -64,7 +64,6 @@ II.   GENERIC OPERATIONS      (functor_map)
       -------------------------------------
 */
 
-
 #ifndef DJINTERP_TEST_FUNCTOR_TESTS_
 #define DJINTERP_TEST_FUNCTOR_TESTS_ 1
 
@@ -82,7 +81,6 @@ II.   GENERIC OPERATIONS      (functor_map)
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif
 
-
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
 namespace djinterp { namespace test {} }
@@ -94,7 +92,6 @@ NS_TESTING
 namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             0.    FIXTURES                                              ///
@@ -141,7 +138,6 @@ struct DWantsString
     std::string operator()(const std::string& _s) const { return _s; }
 };
 
-
 // - MONAD fixture #1: tmaybe (specializes monad_traits ONLY) -------------
 
 // tmaybe
@@ -173,7 +169,6 @@ DTmaybe<_Type> nothing()
     return DTmaybe<_Type>{ _Type{}, false };
 }
 
-
 // - MONAD fixture #2: tbox (a SECOND, unrelated monad) -------------------
 
 // tbox
@@ -195,7 +190,6 @@ DTbox<_Type> boxed(
 {
     return DTbox<_Type>{ _x };
 }
-
 
 // - NON-MONAD functor: a lazy view --------------------------------------
 
@@ -243,7 +237,6 @@ DLazyView<_Src, _Fn> make_view(
     return DLazyView<_Src, _Fn>{ _s, _f };
 }
 
-
 // - negatives ------------------------------------------------------------
 
 // DNotAFunctor: no functor_traits specialization at all.
@@ -256,7 +249,6 @@ struct DNotAFunctor
 struct no_marker
 {
 };
-
 
 // - probes ---------------------------------------------------------------
 
@@ -322,7 +314,6 @@ auto bump(
     return ::djinterp::functor_map(std::forward<_Functor>(_fa), _fn);
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             CONCEPT-FACING HELPERS  (C++20)                             ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -351,8 +342,6 @@ constexpr int which_fmappable(_Type, _Function) { return 0; }
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             I.    FUNCTOR PROTOCOL                                      ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -366,7 +355,6 @@ bool tests_functor_traits_surface();
 bool tests_is_functor_v_agrees();
 bool tests_rebind_is_not_core_protocol();
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             I.2   THE MONAD BRIDGE                                      ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -379,7 +367,6 @@ bool tests_bridge_rebind_from_monad();
 bool tests_bridge_zero_wiring_for_a_new_monad();
 bool tests_bridge_does_not_overlap_explicit();
 bool tests_bridge_preserves_monad_context();
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             0'.   STRUCTURAL TRAITS & CONCEPTS                          ///
@@ -395,7 +382,6 @@ bool tests_is_fmappable_v_agrees();
 bool tests_functor_concept();
 bool tests_fmappable_with_concept();
 bool tests_concepts_gating();
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             II.   GENERIC OPERATIONS (functor_map)                      ///
@@ -413,7 +399,6 @@ bool tests_functor_map_constexpr();
 bool tests_functor_map_generic_over_any_functor();
 
 bool test_parity_c_kernel();
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -625,9 +610,7 @@ functor_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             FIXTURE INSTANCES  (djinterp scope)                         ///
@@ -738,8 +721,6 @@ struct functor_traits<testing::no_marker, void>
 };
 #endif  // !DTEST_SPEC_MODE  (fixture instances)
 
-
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TEST_FUNCTOR_TESTS_

@@ -20,19 +20,17 @@
 // djinterp
 #include "./result_tests.hpp"
 
+
 extern "C"
 {
     #include "../../../../inc/djinterp/c/functional/result.h"  // the C kernel
 }
 
-
 // the C kernel's cell for a result of int, its error an int
 D_RESULT_DECLARE(dj_parity_result_int, int, int);
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                I.   THE CASES, AND EACH FACE'S CALLABLES                 ///
@@ -168,7 +166,6 @@ namespace
 
 }   // namespace
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  THE SECTION                                          ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -241,7 +238,6 @@ bool test_parity_c_kernel()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -76,7 +76,6 @@ TABLE OF CONTENTS
 // vparse
 #include "./cli.hpp"  // context
 
-
 namespace vparse
 {
 namespace cli
@@ -88,7 +87,6 @@ namespace cli
 //==============================================================================
 //   Groups of options more than one subcommand takes. Each pointer is an
 // option its subcommand owns, valid while the parser lives.
-
 
 // 1.1    source_options
 //------------------------------------------------------------------------------
@@ -163,7 +161,6 @@ struct corpus_options
 //==============================================================================
 // 2.  SUBCOMMANDS
 //==============================================================================
-
 
 // 2.1    The records
 //------------------------------------------------------------------------------

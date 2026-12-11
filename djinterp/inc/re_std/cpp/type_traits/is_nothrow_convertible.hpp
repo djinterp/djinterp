@@ -41,7 +41,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
@@ -54,7 +53,6 @@
 
 namespace re_std
 {
-
 
     namespace internal
     {
@@ -95,7 +93,6 @@ namespace re_std
 
     }  // internal
 
-
     // is_nothrow_convertible
     //   trait: true_type if From is implicitly convertible to To and the
     //          conversion is noexcept, false_type otherwise.
@@ -108,7 +105,6 @@ namespace re_std
               is_convertible<From, To>::value >
     {};
 
-
     // is_nothrow_convertible_v (C++14+)
     #if RE_STD_LANG_HAS_VARIABLE_TEMPLATES
         template<typename From,
@@ -117,9 +113,7 @@ namespace re_std
             = is_nothrow_convertible<From, To>::value;
     #endif
 
-
 }  // re_std
-
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 

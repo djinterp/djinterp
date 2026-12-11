@@ -59,7 +59,6 @@
 #include "djinterp/modules/test/cpp/compress/test_compress.hpp"
                                         // shared compression-testing helpers
 
-
 // D_CP_CHECK
 //   macro: the section suites' assertion primitive.  Evaluates _cond and, if
 // it is false, prints the condition and where it is, then returns false from
@@ -78,10 +77,8 @@
     }                                                                          \
     while (false)
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 // - compress_tests_status.cpp ------------------------------------------------
 bool tests_compress_status_messages();
@@ -151,9 +148,7 @@ bool tests_compress_gzip_os_choices();
 bool tests_compress_gzip_corrupt();
 bool tests_compress_gzip_throwing();
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_COMPRESS_

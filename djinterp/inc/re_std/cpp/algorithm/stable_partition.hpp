@@ -263,8 +263,6 @@ stable_partition(
     return _stable_partition_impl_(_first, _last, _pred, _len);
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_STABLE_PARTITION_HPP

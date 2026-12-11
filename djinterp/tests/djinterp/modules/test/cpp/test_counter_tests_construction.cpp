@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_test_counter_default_ctor
   Verifies the default constructor's initial state.
@@ -37,7 +36,6 @@ bool tests_test_counter_default_ctor()
     return true;
 }
 
-
 /*
 tests_test_counter_value_ctor
   Verifies the value-only constructor (bounds default).
@@ -57,7 +55,6 @@ bool tests_test_counter_value_ctor()
     return true;
 }
 
-
 /*
 tests_test_counter_value_bounds_ctor
   Verifies the value-plus-bounds constructor.
@@ -75,7 +72,6 @@ bool tests_test_counter_value_bounds_ctor()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -22,7 +22,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 suite_inner_passes
   An inner test that passes.
@@ -101,7 +100,6 @@ tests_suite_case_cpp_row()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

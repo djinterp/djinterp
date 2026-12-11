@@ -105,7 +105,6 @@ TABLE OF CONTENTS
 #include "./table_options.hpp"        // the strictness vocabulary
 #include "../../../config/cpp/container/table/cfg_table.h"   // the dialect + gates
 
-
 NS_DJINTERP
 
 
@@ -770,7 +769,6 @@ D_NODISCARD bool survives_round_trip(
 
     return models_equal(_model, _r.value());
 }
-
 
 NS_END  // djinterp
 

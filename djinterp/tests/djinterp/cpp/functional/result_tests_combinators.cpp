@@ -23,9 +23,7 @@
 NS_DJINTERP
 NS_TESTING
 
-
 using ri = DResult<int, std::string>;
-
 
 bool test_combinators()
 {
@@ -79,7 +77,6 @@ bool test_combinators()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -36,8 +36,8 @@
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t
 
-
 #if (D_INTERNAL_MARIADB == 1)
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -107,6 +107,7 @@ int d_internal_mariadb_get_text(
                                     "SELECT @@SESSION.%s",
                                     _variable);
 }
+
 
 //==============================================================================
 // 2.  TRANSACTION SETTINGS
@@ -344,6 +345,7 @@ int d_mariadb_get_lock_wait_timeout(
     return 0;
 }
 
+
 //==============================================================================
 // 3.  SESSION SETTINGS
 //==============================================================================
@@ -472,6 +474,7 @@ int d_mariadb_get_sql_mode(
     return d_internal_mariadb_get_text(_db, "sql_mode", _mode);
 }
 
+
 //==============================================================================
 // 4.  ANY VARIABLE
 //==============================================================================
@@ -522,6 +525,7 @@ int d_mariadb_get_variable(
 
     return d_internal_mariadb_get_text(_db, _name, _value);
 }
+
 
 //==============================================================================
 // 5.  SESSION STATE
@@ -611,6 +615,7 @@ d_mariadb_session_track(
 }
 
 #else
+
 
 //==============================================================================
 // WITHOUT A CLIENT

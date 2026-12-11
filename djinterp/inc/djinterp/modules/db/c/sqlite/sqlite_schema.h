@@ -80,14 +80,12 @@ TABLE OF CONTENTS
 // question 1, (a)).
 #if defined(INT64_MAX)
 
-
 D_EXTERN_C_BEGIN
 
 
 //==============================================================================
 // 1.  TABLE FLAGS AND TYPES
 //==============================================================================
-
 
 // 1.1    Table flags
 //------------------------------------------------------------------------------
@@ -130,7 +128,6 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 2.  TABLES
 //==============================================================================
-
 
 // 2.1    Existence
 //------------------------------------------------------------------------------
@@ -302,7 +299,6 @@ int d_sqlite_list_tables(
 // so generated columns count, and with PRAGMA table_info before that. The
 // hidden columns of virtual tables are left out of both.
 
-
 // 3.1    Existence
 //------------------------------------------------------------------------------
 // existence - whether the table has a column of that name; false, not an
@@ -428,7 +424,6 @@ int d_sqlite_list_columns(
 // 4.  INDEXES
 //==============================================================================
 
-
 // 4.1    Existence
 //------------------------------------------------------------------------------
 // existence - whether the schema has an index of that name. As has_table for
@@ -521,7 +516,6 @@ int d_sqlite_list_indexes(
 // 5.  VIEWS
 //==============================================================================
 
-
 // 5.1    Existence
 //------------------------------------------------------------------------------
 // existence - whether the schema has a view of that name. As has_table for
@@ -597,7 +591,6 @@ int d_sqlite_list_views(
 //==============================================================================
 // 6.  TRIGGERS
 //==============================================================================
-
 
 // 6.1    Existence
 //------------------------------------------------------------------------------
@@ -675,9 +668,7 @@ int d_sqlite_list_triggers(
     struct dj_db_name_list* _names
 ) D_NOTHROW;
 
-
 D_EXTERN_C_END
-
 
 #endif  // defined(INT64_MAX)
 

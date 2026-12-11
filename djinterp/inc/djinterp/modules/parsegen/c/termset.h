@@ -95,7 +95,6 @@ struct dj_arena;
 // 1.  THE SET
 //==============================================================================
 
-
 // 1.1    Constants
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -114,7 +113,6 @@ struct dj_arena;
 // D_PARSEGEN_TERMSET_NONE
 //   constant: what d_parsegen_termset_next returns when no member is left.
 #define D_PARSEGEN_TERMSET_NONE         0xFFFFFFFFu
-
 
 // 1.2    The type
 //------------------------------------------------------------------------------
@@ -135,7 +133,6 @@ struct dj_parsegen_termset
 //==============================================================================
 // 2.  OPERATIONS
 //==============================================================================
-
 
 D_EXTERN_C_BEGIN
 
@@ -428,7 +425,6 @@ d_parsegen_termset_render(
 );
 
 D_EXTERN_C_END
-
 
 #endif  // defined(INT64_MAX)
 

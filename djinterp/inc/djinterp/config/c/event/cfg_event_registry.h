@@ -59,7 +59,6 @@ TABLE OF CONTENTS
 // 1.  KNOBS
 //==============================================================================
 
-
 // D_CFG_EVENT_REGISTRY_RUN
 //   brief: 1 compiles run - the outer fold of dispatch over a homogeneous
 // trace. A caller can always write the loop itself; what run adds is one
@@ -90,7 +89,6 @@ TABLE OF CONTENTS
 // 2.  VALIDATION
 //==============================================================================
 
-
 #if !D_CFG_IS_ON(D_CFG_EVENT_REGISTRY_RUN) &&                                 \
     !D_CFG_IS_OFF(D_CFG_EVENT_REGISTRY_RUN)
 #   error "D_CFG_EVENT_REGISTRY_RUN must be 0 or 1"
@@ -104,7 +102,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  DERIVED VALUES
 //==============================================================================
-
 
 // D_INTERNAL_EVENT_REGISTRY_RUN
 //   brief: 1 when the outer fold, run, should be declared.
@@ -134,6 +131,5 @@ TABLE OF CONTENTS
 // wrong.
 #define D_INTERNAL_EVENT_REGISTRY_MERGE                                       \
     D_INTERNAL_EVENT_TABLE_MERGE
-
 
 #endif  // DJINTERP_CONFIG_C_EVENT_CFG_EVENT_REGISTRY_H

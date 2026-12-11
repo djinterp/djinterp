@@ -37,7 +37,6 @@ namespace
     };
 }
 
-
 /*
 tests_broadcast_policy
   Verifies broadcast_policy delivers the event to every handler.
@@ -115,7 +114,6 @@ bool tests_filtered_policy()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

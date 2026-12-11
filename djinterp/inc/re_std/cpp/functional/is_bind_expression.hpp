@@ -29,6 +29,7 @@
 // re_std
 #include "re_std/cpp/type_traits/type_traits.hpp"
 
+
 namespace re_std
 {
 
@@ -49,6 +50,5 @@ RE_STD_CONSTEXPR bool is_bind_expression_v = is_bind_expression<Type>::value;
 }  // re_std
 
 #endif  // floor, for now
-
 
 #endif  // RE_STD_FUNCTIONAL_IS_BIND_EXPRESSION_HPP

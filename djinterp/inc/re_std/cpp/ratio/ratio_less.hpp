@@ -63,7 +63,6 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
@@ -130,7 +129,6 @@ namespace internal
               ( N1 % D1 != 0 )         &&
               ( N2 % D2 != 0 ) )>::value;
     };
-
 
     // ratio_less_signed
     //   trait: sign dispatch. S1 / _S2 are "numerator is negative".
@@ -201,11 +199,8 @@ RE_STD_CONSTEXPR bool ratio_less_v = ratio_less<R1, R2>::value;
 
 #endif
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_RATIO_RATIO_LESS_HPP

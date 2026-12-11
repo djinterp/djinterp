@@ -110,7 +110,6 @@
 #include "../../math_tests_random.h"     // d_tests_seed, d_tests_below ...
 #include "../../math_tests_real_refs.h"  // g_ref_log1p ... g_wide_exp
 
-
 // the C library's functions, called through volatile pointers, so that no
 // compiler substitutes its own evaluation (an x87's, at a 32-bit target)
 static float       (*volatile g_expf)(float)             = expf;
@@ -1951,7 +1950,6 @@ d_tests_specials(void)
 
     return;
 }
-
 
 // 1.  log1p and expm1
 //------------------------------------------------------------------------------

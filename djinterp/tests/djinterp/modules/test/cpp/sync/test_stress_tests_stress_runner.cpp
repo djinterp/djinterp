@@ -25,7 +25,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool tests_srunner_defaults()
 {
     dt::DStressRunner runner;
@@ -264,7 +263,6 @@ bool tests_srunner_run_repeatable()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

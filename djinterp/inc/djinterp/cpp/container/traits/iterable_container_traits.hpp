@@ -389,7 +389,6 @@ public:
         iteration_mode_name(mode);
 };
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now

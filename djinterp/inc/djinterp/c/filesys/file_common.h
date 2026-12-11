@@ -156,7 +156,6 @@ TABLE OF CONTENTS
 // the operating-system headers the filesys modules call into, included once
 // here behind the detected backend so that no module repeats the platform gate.
 
-
 // 1.1    Windows headers
 //------------------------------------------------------------------------------
 #if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
@@ -230,7 +229,6 @@ TABLE OF CONTENTS
 // 2.  LANGUAGE SUPPORT
 //==============================================================================
 
-
 // 2.1    Linkage
 //------------------------------------------------------------------------------
 // linkage comes from the framework: djinterp.h defines the D_EXTERN_C
@@ -264,14 +262,12 @@ TABLE OF CONTENTS
     #define D_FILE_RESTRICT
 #endif
 
-
 D_EXTERN_C_BEGIN
 
 
 //==============================================================================
 // 3.  TYPES
 //==============================================================================
-
 
 // 3.1    Portable types
 //------------------------------------------------------------------------------
@@ -427,7 +423,6 @@ struct dj_dir_t;
 //==============================================================================
 // 4.  CONSTANTS
 //==============================================================================
-
 
 // 4.1    Path limits and separators
 //------------------------------------------------------------------------------
@@ -720,7 +715,6 @@ struct dj_dir_t;
 // failures and notable decisions. The severities compiled in are fixed by
 // D_CFG_FILE_NOTIFY_LEVEL; a notice filtered out at build time costs nothing.
 
-
 // 5.1    Notification types
 //------------------------------------------------------------------------------
 // 5.1.1
@@ -845,7 +839,6 @@ d_file_backend_name(void);
 // shared by the filesys modules and not API. They live in the header because
 // every module needs them, and because the macros must expand at the call site
 // to disappear when the corresponding knob is off.
-
 
 // 6.1    Allocation and emission
 //------------------------------------------------------------------------------
@@ -1410,6 +1403,5 @@ d_internal_file_from_native(
 );
 
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_FILESYS_FILE_COMMON_H

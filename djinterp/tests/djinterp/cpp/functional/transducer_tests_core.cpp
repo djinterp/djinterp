@@ -16,7 +16,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 #if DJINTERP_TEST_TRANSDUCER_ENABLED
 
 /*
@@ -39,7 +38,6 @@ bool test_core_map()
     return true;
 }
 
-
 /*
 test_core_filter
   Verifies filter forwards only values satisfying the predicate.
@@ -58,7 +56,6 @@ bool test_core_filter()
 
     return true;
 }
-
 
 /*
 test_core_filter_not
@@ -80,7 +77,6 @@ bool test_core_filter_not()
     return true;
 }
 
-
 /*
 test_core_take
   Verifies take forwards at most n values then short-circuits.
@@ -100,7 +96,6 @@ bool test_core_take()
     return true;
 }
 
-
 /*
 test_core_take_zero
   Verifies take(0) forwards nothing and immediately signals done.
@@ -117,7 +112,6 @@ bool test_core_take_zero()
 
     return true;
 }
-
 
 /*
 test_core_take_more_than_size
@@ -138,7 +132,6 @@ bool test_core_take_more_than_size()
     return true;
 }
 
-
 /*
 test_core_drop
   Verifies drop silently skips the first n values and forwards the rest.
@@ -158,7 +151,6 @@ bool test_core_drop()
     return true;
 }
 
-
 /*
 test_core_drop_all
   Verifies drop(n) with n >= size forwards nothing.
@@ -175,7 +167,6 @@ bool test_core_drop_all()
 
     return true;
 }
-
 
 /*
 run_core_tests
@@ -201,7 +192,6 @@ bool run_core_tests()
 }
 
 #endif  // DJINTERP_TEST_TRANSDUCER_ENABLED
-
 
 NS_END  // testing
 NS_END  // djinterp

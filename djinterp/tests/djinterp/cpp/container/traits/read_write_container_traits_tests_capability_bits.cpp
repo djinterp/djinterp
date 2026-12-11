@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // I-c. The capability tag, and the resolution of (can_read, can_write)
 // ===========================================================================
@@ -22,7 +21,6 @@ NS_TESTING
 // between it and the structural surface.  access_bits_impl's primary template
 // reads structure; its <_Type, true> specialisation reads the stamped tag.
 // Which is selected is decided entirely by has_capability_bits_helper.
-
 
 /*
 tests_has_capability_bits_helper
@@ -391,7 +389,6 @@ bool tests_capability_bits_cv_ref()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

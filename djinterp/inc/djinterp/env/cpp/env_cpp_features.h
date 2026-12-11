@@ -268,7 +268,6 @@ TABLE OF CONTENTS
 // One item per feature-test macro, grouped by the standard that introduced
 // it. Each item defines the feature's five macros; see the banner.
 
-
 // 1.1    C++11 language features
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -2911,12 +2910,12 @@ TABLE OF CONTENTS
 //   constant: the standard that introduced the feature, as a string.
 #define D_ENV_CPP_FEATURE_LANG_VARIADIC_FRIEND_VERS "(C++26)"
 
+
 //==============================================================================
 // 2.  STANDARD LIBRARY FEATURES
 //==============================================================================
 // Laid out as section 1. These flags see only the library feature-test
 // macros the translation unit has already brought in; see the banner.
-
 
 // 2.1    C++14 library features
 //------------------------------------------------------------------------------
@@ -5804,12 +5803,12 @@ TABLE OF CONTENTS
 //   constant: the standard that introduced the feature, as a string.
 #define D_ENV_CPP_FEATURE_STL_TEXT_ENCODING_VERS "(C++26)"
 
+
 //==============================================================================
 // 3.  AGGREGATE FEATURE CHECKS
 //==============================================================================
 // 1 when every feature of one standard in sections 1 and 2 is available:
 // its language features, its library features, or both.
-
 
 // 3.1    C++11
 //------------------------------------------------------------------------------
@@ -6112,6 +6111,5 @@ TABLE OF CONTENTS
         ( (D_ENV_CPP_FEATURE_HAS_ALL_LANG_CPP26) &&                            \
           (D_ENV_CPP_FEATURE_HAS_ALL_STL_CPP26) )
 #endif  // D_ENV_CPP_FEATURE_HAS_ALL_CPP26
-
 
 #endif  // DJINTERP_ENV_CPP_FEATURES_H

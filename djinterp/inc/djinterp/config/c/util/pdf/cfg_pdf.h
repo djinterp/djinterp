@@ -71,7 +71,6 @@ TABLE OF CONTENTS
 // 1.  KNOBS
 //==============================================================================
 
-
 // 1.1    Defaults
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -98,7 +97,6 @@ TABLE OF CONTENTS
 // 2.  VALIDATION
 //==============================================================================
 
-
 // 2.1    Literals and ranges
 //------------------------------------------------------------------------------
 #if ( (D_CFG_NORM(D_CFG_PDF_COMPRESS) != 0) &&                                \
@@ -116,7 +114,6 @@ TABLE OF CONTENTS
 // 3.  RESOLVED VALUES
 //==============================================================================
 
-
 // 3.1    Effective values
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -131,6 +128,5 @@ TABLE OF CONTENTS
 //   resolved: the level as the integer the compress kernel takes.
 #define D_INTERNAL_PDF_COMPRESS_LEVEL                                         \
     D_CFG_NORM(D_CFG_PDF_COMPRESS_LEVEL)
-
 
 #endif  // DJINTERP_CONFIG_C_UTIL_PDF_CFG_PDF_H

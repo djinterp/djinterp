@@ -102,7 +102,6 @@ TABLE OF CONTENTS
 NS_DJINTERP
 NS_TEST
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // the foundation's counter this module counts with, named in this namespace
@@ -207,7 +206,6 @@ struct DStressReport
     std::vector<std::string> op_names;        // their names (chaos only)
     duration_type            wall_clock;      // the run's time
 };
-
 
 NS_INTERNAL
 
@@ -1109,7 +1107,6 @@ make_timed_stress(
 }
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 NS_END  // test
 NS_END  // djinterp

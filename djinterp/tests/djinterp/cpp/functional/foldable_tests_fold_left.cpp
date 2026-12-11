@@ -24,7 +24,6 @@ NS_TESTING
 
 namespace dt = ::djinterp::test;
 
-
 /*
 tests_fold_left_sum
   Tests the following:
@@ -368,7 +367,6 @@ bool tests_fold_left_negatives()
     return (sum == 2);
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -448,7 +446,6 @@ dt::DBlockSpec foldable_fold_left_block()
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

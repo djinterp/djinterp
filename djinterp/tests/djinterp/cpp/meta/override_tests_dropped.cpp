@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_override_dropped_shape
   The `dropped` sentinel's own type properties.
@@ -195,7 +194,6 @@ bool tests_override_is_dropped_hostile()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

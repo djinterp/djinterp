@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // IV.  The shared-interface principle
 // ===========================================================================
@@ -22,7 +21,6 @@ NS_TESTING
 // decidable comparison is complete for the finest level that shared interface
 // resolves and no finer.  The trait is the principle in one operation: take
 // each type's own level, then the coarser of the two.
-
 
 /*
 tests_shared_observational_level
@@ -333,7 +331,6 @@ bool tests_shared_level_companions()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

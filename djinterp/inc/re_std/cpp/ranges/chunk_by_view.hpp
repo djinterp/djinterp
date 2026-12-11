@@ -52,7 +52,6 @@
 namespace re_std
 {
 
-
 // ===========================================================================
 // I.   CHUNK_BY_VIEW
 // ===========================================================================
@@ -68,11 +67,9 @@ public:
     typedef View   base_view;
     typedef Pred   predicate_type;
 
-
 private:
     View                           m_base;
     internal::movable_box<Pred>    m_pred;
-
 
 public:
     // =======================================================
@@ -107,13 +104,11 @@ public:
         typedef value_type                              reference;
         typedef void                                    pointer;
 
-
     private:
         iterator_t<View>           m_start;
         iterator_t<View>           m_chunk_end;
         iterator_t<View>           m_base_begin;  // R28: enables operator-- to stop at the very first chunk
         chunk_by_view const*        m_parent;
-
 
         // find_chunk_end
         //   function: from m_start, scan forward looking for the
@@ -146,7 +141,6 @@ public:
             m_chunk_end = cur;  // reached base_end
         }
 
-
     public:
         // default ctor
         RE_STD_CONSTEXPR
@@ -171,20 +165,17 @@ public:
             find_chunk_end();
         }
 
-
         RE_STD_CONSTEXPR iterator_t<View>
         base() const
         {
             return m_start;
         }
 
-
         RE_STD_CONSTEXPR reference
         operator*() const
         {
             return reference(m_start, m_chunk_end);
         }
-
 
         // operator++ (pre)
         iterator&
@@ -202,7 +193,6 @@ public:
             ++(*this);
             return tmp;
         }
-
 
         // operator-- (pre, bidirectional path)
         //   function: walks backward from m_start past elements
@@ -251,7 +241,6 @@ public:
             return tmp;
         }
 
-
         RE_STD_CONSTEXPR bool
         operator==(
             iterator const& _rhs
@@ -269,7 +258,6 @@ public:
         }
     };
 
-
     // =======================================================
     // I.B   NESTED SENTINEL
     // =======================================================
@@ -278,7 +266,6 @@ public:
     {
     private:
         sentinel_t<View>  m_end;
-
 
     public:
         RE_STD_CONSTEXPR
@@ -293,13 +280,11 @@ public:
             : m_end(_e)
         {}
 
-
         RE_STD_CONSTEXPR sentinel_t<View>
         base() const
         {
             return m_end;
         }
-
 
         friend RE_STD_CONSTEXPR bool
         operator==(
@@ -338,7 +323,6 @@ public:
         }
     };
 
-
 public:
     // default ctor
     RE_STD_CONSTEXPR
@@ -357,7 +341,6 @@ public:
           m_pred(static_cast<Pred&&>(_pred))
     {}
 
-
     RE_STD_CONSTEXPR View
     base() const
     {
@@ -370,7 +353,6 @@ public:
     {
         return *m_pred;
     }
-
 
     // begin / end
     iterator
@@ -385,7 +367,6 @@ public:
         return sentinel(re_std::end(m_base));
     }
 };
-
 
 // ===========================================================================
 // II.  CHUNK_BY_CLOSURE (bound form for pipe syntax)
@@ -428,7 +409,6 @@ struct chunk_by_closure : range_adaptor_closure<chunk_by_closure<Pred> >
 
 }  // internal
 
-
 // ===========================================================================
 // III. VIEWS::CHUNK_BY
 // ===========================================================================
@@ -468,11 +448,8 @@ namespace views
     }
 }  // namespace views
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_RANGES_CHUNK_BY_VIEW_HPP

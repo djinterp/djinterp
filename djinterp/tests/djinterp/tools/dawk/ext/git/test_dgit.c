@@ -54,7 +54,6 @@ static int g_failed = 0;
 // helpers
 //==============================================================================
 
-
 /*
 d_tests_check
   Counts one check, and names it when it fails.
@@ -76,7 +75,6 @@ void d_tests_check(
 
     return;
 }
-
 
 /*
 d_tests_is
@@ -104,7 +102,6 @@ void d_tests_is(
 
     return;
 }
-
 
 /*
 d_tests_span_is
@@ -139,7 +136,6 @@ void d_tests_span_is(
     return;
 }
 
-
 /*
 d_tests_count_is
   Counts one check that a number is the one expected.
@@ -164,7 +160,6 @@ void d_tests_count_is(
     return;
 }
 
-
 /*
 d_tests_read
   Reads a text that must read; a failure is reported as the check named.
@@ -185,7 +180,6 @@ d_tests_read(
 
     return read;
 }
-
 
 /*
 d_tests_load
@@ -247,7 +241,6 @@ char* d_tests_load(
     return text;
 }
 
-
 /*
 d_tests_put
   Writes bytes to a file, its directories made first; false when it
@@ -275,7 +268,6 @@ bool d_tests_put(
     return ok;
 }
 
-
 /*
 d_tests_put_text
   Writes a text to a file beneath a directory.
@@ -298,7 +290,6 @@ bool d_tests_put_text(
 //==============================================================================
 // kinds
 //==============================================================================
-
 
 /*
 d_tests_kinds
@@ -343,7 +334,6 @@ void d_tests_kinds(void)
 //==============================================================================
 // ignore files
 //==============================================================================
-
 
 /*
 d_tests_ignore_file
@@ -406,7 +396,6 @@ void d_tests_ignore_file(void)
 //==============================================================================
 // attribute files
 //==============================================================================
-
 
 /*
 d_tests_attribute_file
@@ -471,7 +460,6 @@ void d_tests_attribute_file(void)
 //==============================================================================
 // configurations
 //==============================================================================
-
 
 /*
 d_tests_config_file
@@ -551,7 +539,6 @@ void d_tests_config_file(void)
     return;
 }
 
-
 // dj_tests_refusal
 //   struct: a configuration git refuses, and the line its fatal error
 //   names.
@@ -560,7 +547,6 @@ struct dj_tests_refusal
     const char* text;
     size_t      line;
 };
-
 
 /*
 d_tests_config_refusals
@@ -615,7 +601,6 @@ void d_tests_config_refusals(void)
     return;
 }
 
-
 /*
 d_tests_config_marks
   A byte-order mark read past and kept; lines ending in \r\n read as lines,
@@ -644,7 +629,6 @@ void d_tests_config_marks(void)
 //==============================================================================
 // wildmatch
 //==============================================================================
-
 
 // dj_tests_wild
 //   struct: one of wildmatch's vectors: whether the pattern matches the
@@ -793,7 +777,6 @@ static const struct dj_tests_wild d_tests_wilds[] =
     { "1111", "x/**/", "x/y/" },
 };
 
-
 /*
 d_tests_wildmatch
   Each vector under each of the four flags; then patterns of many stars
@@ -866,7 +849,6 @@ void d_tests_wildmatch(void)
 // lookups
 //==============================================================================
 
-
 // dj_tests_decision
 //   struct: a path asked about, whether it is a directory, and what git
 //   check-ignore -v --no-index said decides it: the scope, from 0, and the
@@ -878,7 +860,6 @@ struct dj_tests_decision
     size_t      scope;
     size_t      line;
 };
-
 
 /*
 d_tests_scope
@@ -900,7 +881,6 @@ struct dj_git_text_scope d_tests_scope(
 
     return scope;
 }
-
 
 /*
 d_tests_ignoring
@@ -987,7 +967,6 @@ void d_tests_ignoring(void)
     return;
 }
 
-
 /*
 d_tests_attribute_values
   Gives a path's attributes as git check-attr -a writes them, a line each,
@@ -1036,7 +1015,6 @@ void d_tests_attribute_values(
 
     return;
 }
-
 
 /*
 d_tests_attributing
@@ -1106,7 +1084,6 @@ void d_tests_attributing(void)
 // keys, values and quoting
 //==============================================================================
 
-
 /*
 d_tests_keys
   Keys as git compares them, and the keys git refuses.
@@ -1149,7 +1126,6 @@ void d_tests_keys(void)
 
     return;
 }
-
 
 /*
 d_tests_values
@@ -1197,7 +1173,6 @@ void d_tests_values(void)
 
     return;
 }
-
 
 /*
 d_tests_quoting
@@ -1265,7 +1240,6 @@ void d_tests_quoting(void)
 //==============================================================================
 // documents
 //==============================================================================
-
 
 // dj_tests_edit_kind
 //   enum: which of git config's changes an edit is.
@@ -1446,7 +1420,6 @@ static const struct dj_tests_edit d_tests_edits[] =
       "[a]\n\ty = 2\n" },
 };
 
-
 /*
 d_tests_edit_one
   An edit made to a configuration of its text; whether it was kept.
@@ -1472,7 +1445,6 @@ bool d_tests_edit_one(
             return d_git_doc_remove_section(_doc, _edit->name);
     }
 }
-
 
 /*
 d_tests_config_edits
@@ -1527,7 +1499,6 @@ void d_tests_config_edits(void)
     return;
 }
 
-
 /*
 d_tests_make
   A document of a text, the check named failing when it cannot be made.
@@ -1549,7 +1520,6 @@ d_tests_make(
 
     return doc;
 }
-
 
 /*
 d_tests_line_edits
@@ -1595,7 +1565,6 @@ void d_tests_line_edits(void)
     return;
 }
 
-
 /*
 d_tests_state_edits
   States set on a pattern's line - one of the name replaced, another
@@ -1639,7 +1608,6 @@ void d_tests_state_edits(void)
     return;
 }
 
-
 /*
 d_tests_entry_edits
   One entry of several given a value, or its name alone, and taken away;
@@ -1679,7 +1647,6 @@ void d_tests_entry_edits(void)
 
     return;
 }
-
 
 /*
 d_tests_saving
@@ -1736,7 +1703,6 @@ void d_tests_saving(
 // a repository built from nothing
 //==============================================================================
 
-
 // dj_tests_world
 //   struct: a repository the checks build: its work tree, its directory,
 //   and the repository open on it.
@@ -1746,7 +1712,6 @@ struct dj_tests_world
     char               git_dir[1040];
     struct dj_git_repo* repo;
 };
-
 
 /*
 d_tests_adler
@@ -1770,7 +1735,6 @@ uint32_t d_tests_adler(
 
     return (high << 16) | low;
 }
-
 
 /*
 d_tests_stored
@@ -1825,7 +1789,6 @@ unsigned char* d_tests_stored(
     return out;
 }
 
-
 /*
 d_tests_object_path
   The loose file of an object's name: objects/xx/yyyy...
@@ -1846,7 +1809,6 @@ void d_tests_object_path(
 
     return;
 }
-
 
 /*
 d_tests_object
@@ -1892,7 +1854,6 @@ d_tests_object(
     return put;
 }
 
-
 /*
 d_tests_blob
   A blob of a text, written; its name.
@@ -1912,7 +1873,6 @@ struct dj_git_oid d_tests_blob(
     return oid;
 }
 
-
 // dj_tests_entry
 //   struct: one entry a tree the checks write holds.
 struct dj_tests_entry
@@ -1921,7 +1881,6 @@ struct dj_tests_entry
     const char*      name;
     struct dj_git_oid oid;
 };
-
 
 /*
 d_tests_tree
@@ -1958,7 +1917,6 @@ struct dj_git_oid d_tests_tree(
 
     return oid;
 }
-
 
 /*
 d_tests_commit
@@ -2002,7 +1960,6 @@ struct dj_git_oid d_tests_commit(
 
     return oid;
 }
-
 
 /*
 d_tests_world_make
@@ -2057,7 +2014,6 @@ bool d_tests_world_make(
     return (_world->repo != NULL);
 }
 
-
 /*
 d_tests_world_reopen
   The repository opened again, to read what was written since.
@@ -2075,7 +2031,6 @@ bool d_tests_world_reopen(
 
     return (_world->repo != NULL);
 }
-
 
 /*
 d_tests_ref
@@ -2109,7 +2064,6 @@ void d_tests_ref(
     return;
 }
 
-
 /*
 d_tests_put_u32, d_tests_put_u16
   A number written big-endian, as the index holds its numbers.
@@ -2128,7 +2082,6 @@ void d_tests_put_u32(
     return;
 }
 
-
 static
 void d_tests_put_u16(
     unsigned char* _out,
@@ -2141,7 +2094,6 @@ void d_tests_put_u16(
     return;
 }
 
-
 // dj_tests_staged
 //   struct: one entry of an index the checks write: its path, mode,
 //   object and size.
@@ -2152,7 +2104,6 @@ struct dj_tests_staged
     struct dj_git_oid oid;
     uint32_t         size;
 };
-
 
 /*
 d_tests_index
@@ -2204,7 +2155,6 @@ bool d_tests_index(
 // the repository's checks
 //==============================================================================
 
-
 // dj_tests_hash
 //   struct: what git hash-object names a blob of n `x`s, in SHA-1 and in
 //   SHA-256 - lengths whose headers bring the hashed bytes to either side
@@ -2239,7 +2189,6 @@ static const struct dj_tests_hash d_tests_hashes[] =
     { 1000000u, "8eb708f936a80a54e0daa13707cba9b938bf257b",
       "9b6af36b10d5ee58c91f2f5ec2cc6ba02b046df1bc049056ffb58697857d5e3a" }
 };
-
 
 /*
 d_tests_hashing
@@ -2359,7 +2308,6 @@ static const unsigned char d_tests_z_blocks[] =
     0x40, 0xdc
 };
 
-
 /*
 d_tests_vector_content
   What each deflated vector holds: "hello\n"; eighty numbered lines; three
@@ -2415,7 +2363,6 @@ char* d_tests_vector_content(
 
     return out;
 }
-
 
 /*
 d_tests_inflating
@@ -2496,7 +2443,6 @@ void d_tests_inflating(
     return;
 }
 
-
 // dj_tests_history
 //   struct: the history the checks build: five commits, c4 a merge of c2
 //   and c3, their trees, an annotated tag, and the blobs they hold.
@@ -2511,7 +2457,6 @@ struct dj_tests_history
     struct dj_git_oid e;
     struct dj_git_oid d;
 };
-
 
 /*
 d_tests_history_make
@@ -2593,7 +2538,6 @@ bool d_tests_history_make(
     return d_tests_world_reopen(_world);
 }
 
-
 /*
 d_tests_names_of
   Whether an object's name is the one expected, the check named.
@@ -2616,7 +2560,6 @@ void d_tests_names_of(
 
     return;
 }
-
 
 /*
 d_tests_revisions
@@ -2674,7 +2617,6 @@ void d_tests_revisions(
 
     return;
 }
-
 
 /*
 d_tests_reflogs
@@ -2757,7 +2699,6 @@ void d_tests_reflogs(
     return;
 }
 
-
 /*
 d_tests_log_is
   Whether a walk gives the commits expected, by their indices, newest
@@ -2805,7 +2746,6 @@ void d_tests_log_is(
     return;
 }
 
-
 /*
 d_tests_walks
   Walks as git rev-list walks: by date, a commit never before its child;
@@ -2850,7 +2790,6 @@ void d_tests_walks(
     return;
 }
 
-
 /*
 d_tests_bases
   Merge bases, as git merge-base --all gives them.
@@ -2885,7 +2824,6 @@ void d_tests_bases(
 
     return;
 }
-
 
 /*
 d_tests_objects
@@ -2982,7 +2920,6 @@ void d_tests_objects(
     return;
 }
 
-
 /*
 d_tests_refs
   Refs loose and packed, sorted; one followed through HEAD; what a packed
@@ -3049,7 +2986,6 @@ void d_tests_refs(
     return;
 }
 
-
 /*
 d_tests_status_is
   Whether status gives the lines expected, each "XY path\n".
@@ -3091,7 +3027,6 @@ void d_tests_status_is(
 
     return;
 }
-
 
 /*
 d_tests_work_tree
@@ -3186,7 +3121,6 @@ void d_tests_work_tree(
     return;
 }
 
-
 /*
 d_tests_settings
   A repository's own settings, in its configuration's order, by key and
@@ -3248,7 +3182,6 @@ void d_tests_settings(
     return;
 }
 
-
 /*
 d_tests_repository
   A repository of each hash built beneath a directory, and read.
@@ -3303,7 +3236,6 @@ void d_tests_repository(
 // --corpus: every file and repository under a directory, read and proved
 //==============================================================================
 
-
 // dj_tests_counts
 //   struct: what a corpus or fuzz run has read, done and found wrong.
 struct dj_tests_counts
@@ -3328,7 +3260,6 @@ typedef void (*dj_tests_fn_file)(const char*            _path,
 typedef void (*dj_tests_fn_repo)(const char*            _path,
                                 struct dj_tests_counts* _counts);
 
-
 /*
 d_tests_compare_names
   Names in byte order, for qsort.
@@ -3341,7 +3272,6 @@ int d_tests_compare_names(
 {
     return strcmp(*(char* const*)_left, *(char* const*)_right);
 }
-
 
 /*
 d_tests_show
@@ -3388,7 +3318,6 @@ void d_tests_show(
     return;
 }
 
-
 /*
 d_tests_fail
   A failure in a corpus or fuzz run, said and counted.
@@ -3405,7 +3334,6 @@ void d_tests_fail(
 
     return;
 }
-
 
 /*
 d_tests_walk
@@ -3490,7 +3418,6 @@ void d_tests_walk(
 
     return;
 }
-
 
 /*
 d_tests_sound
@@ -3577,7 +3504,6 @@ bool d_tests_sound(
     return true;
 }
 
-
 /*
 d_tests_same_text
   Whether a document's text is these bytes.
@@ -3595,7 +3521,6 @@ bool d_tests_same_text(
     return ( (length == _length) &&
              ( (_length == 0u) || (memcmp(text, _bytes, _length) == 0) ) );
 }
-
 
 /*
 d_tests_corpus_file
@@ -3678,7 +3603,6 @@ void d_tests_corpus_file(
     return;
 }
 
-
 /*
 d_tests_corpus_tree
   A tree's objects read, each named as its content says, down to `_left`
@@ -3759,7 +3683,6 @@ void d_tests_corpus_tree(
 
     return;
 }
-
 
 /*
 d_tests_corpus_repo
@@ -3873,10 +3796,8 @@ void d_tests_corpus_repo(
 // --fuzz: random changes, each proved to touch only what it said
 //==============================================================================
 
-
 static unsigned long g_random = 1u;
 static size_t        g_change = 0u;
-
 
 /*
 d_tests_random
@@ -3893,7 +3814,6 @@ size_t d_tests_random(
     return (_below == 0u) ? 0u
                           : (size_t)(((g_random >> 16) & 0x7ffful) % _below);
 }
-
 
 /*
 d_tests_random_text
@@ -3934,7 +3854,6 @@ void d_tests_random_text(
     return;
 }
 
-
 // dj_tests_snapshot
 //   struct: a document's text and its lines' kinds, before a change.
 struct dj_tests_snapshot
@@ -3945,7 +3864,6 @@ struct dj_tests_snapshot
     struct dj_git_text_line*    lines;
     size_t                     count;
 };
-
 
 /*
 d_tests_snap, d_tests_snap_free
@@ -3990,7 +3908,6 @@ bool d_tests_snap(
     return true;
 }
 
-
 static
 void d_tests_snap_free(
     struct dj_tests_snapshot* _snap
@@ -4001,7 +3918,6 @@ void d_tests_snap_free(
 
     return;
 }
-
 
 /*
 d_tests_same_line
@@ -4028,7 +3944,6 @@ bool d_tests_same_line(
              (memcmp(&_before->text[old->start], &text[now->start], length)
                   == 0) );
 }
-
 
 /*
 d_tests_splice_kept
@@ -4077,7 +3992,6 @@ bool d_tests_splice_kept(
     return true;
 }
 
-
 /*
 d_tests_fresh
   Whether a document's records are what reading its text afresh gives:
@@ -4117,7 +4031,6 @@ bool d_tests_fresh(
 
     return same;
 }
-
 
 /*
 d_tests_fuzz_change
@@ -4177,7 +4090,6 @@ bool d_tests_fuzz_change(
                             names[d_tests_random(4u)]);
     }
 }
-
 
 /*
 d_tests_fuzz_text
@@ -4282,7 +4194,6 @@ d_tests_fuzz_text(
     return;
 }
 
-
 /*
 d_tests_fuzz_file
   Random changes to a file's text, held in memory; nothing is written.
@@ -4310,7 +4221,6 @@ void d_tests_fuzz_file(
 
     return;
 }
-
 
 /*
 d_tests_fuzz_seeds
@@ -4356,7 +4266,6 @@ void d_tests_fuzz_seeds(
 // --oracle: git's answers, as git's commands write them
 //==============================================================================
 
-
 /*
 d_tests_print_path
   A path as git's porcelain writes one: in C's quotes when it holds a
@@ -4392,7 +4301,6 @@ void d_tests_print_path(
     return;
 }
 
-
 /*
 d_tests_print_oid
   A name in hex, and what follows it.
@@ -4411,7 +4319,6 @@ void d_tests_print_oid(
 
     return;
 }
-
 
 /*
 d_tests_oracle_names
@@ -4449,7 +4356,6 @@ int d_tests_oracle_names(
 
     return 0;
 }
-
 
 /*
 d_tests_oracle_check
@@ -4493,7 +4399,6 @@ int d_tests_oracle_check(
 
     return 0;
 }
-
 
 /*
 d_tests_oracle_log
@@ -4561,7 +4466,6 @@ int d_tests_oracle_log(
     return (walked) ? 0 : 1;
 }
 
-
 /*
 d_tests_oracle_tree
   ls-tree [-r] name: a tree's entries, as git ls-tree writes them.
@@ -4617,7 +4521,6 @@ void d_tests_oracle_tree(
 
     return;
 }
-
 
 /*
 d_tests_oracle_work
@@ -4707,7 +4610,6 @@ int d_tests_oracle_work(
     return 0;
 }
 
-
 /*
 d_tests_oracle_status
   status: as git status --porcelain --no-renames writes it.
@@ -4757,7 +4659,6 @@ int d_tests_oracle_status(
 
     return 0;
 }
-
 
 /*
 d_tests_oracle_config
@@ -4821,7 +4722,6 @@ int d_tests_oracle_config(
 
     return (doc) ? 0 : 1;
 }
-
 
 /*
 d_tests_oracle
@@ -4968,7 +4868,6 @@ int d_tests_oracle(
 //==============================================================================
 // main
 //==============================================================================
-
 
 /*
 main

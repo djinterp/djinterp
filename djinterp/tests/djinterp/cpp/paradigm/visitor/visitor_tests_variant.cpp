@@ -48,7 +48,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_overloaded_combines_callables
   Verifies overloaded merges N callables into ONE overload set.  It inherits
@@ -605,7 +604,6 @@ bool tests_variant_visit_with_index_covers_every_alternative()
     return true;
 #endif
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

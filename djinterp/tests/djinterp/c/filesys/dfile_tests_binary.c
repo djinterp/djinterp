@@ -83,7 +83,6 @@ bool d_tests_dfile_fread_all(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dfile_fwrite_all
   Tests d_file_write_all for writing entire files.
@@ -162,7 +161,6 @@ bool d_tests_dfile_fwrite_all(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dfile_fappend_all
   Tests d_file_append_all for appending to files.
@@ -226,7 +224,6 @@ bool d_tests_dfile_fappend_all(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dfile_binary_io_all

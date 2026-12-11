@@ -46,7 +46,6 @@ struct d_tests_sync_kinds
     dj_atomic_int writer_ids;  // one bit an id
 };
 
-
 /*
 d_tests_sync_run_bump
   Adds 1000 to the shared count, one at a time.
@@ -213,7 +212,6 @@ d_tests_sync_phases_init(
 
     return;
 }
-
 
 /*
 d_tests_test_sync_run_counts

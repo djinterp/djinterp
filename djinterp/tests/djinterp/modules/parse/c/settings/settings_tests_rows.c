@@ -12,8 +12,8 @@
 *******************************************************************************/
 #include "./settings_tests.h"  // corresponding header
 
-
 #if (D_INTERNAL_PARSE_SETTINGS == 1)
+
 
 // classes and operators of the fixtures' signature
 // D_TESTS_SETTINGS_NAME
@@ -29,6 +29,7 @@
 // D_TESTS_SETTINGS_TOKENS
 //   constant: the most tokens a fixture's parse reads.
 #define D_TESTS_SETTINGS_TOKENS 64u
+
 
 //==============================================================================
 // FIXTURES
@@ -229,6 +230,7 @@ d_tests_settings_id(
 {
     return d_parse_setting_id(_setting);
 }
+
 
 //==============================================================================
 // BLOCK "rows"
@@ -496,6 +498,7 @@ d_tests_settings_suggest(void)
 
     return true;
 }
+
 
 //==============================================================================
 // BLOCK "core"

@@ -47,9 +47,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
-
 
 // re_std
 #include "./pair.hpp"
@@ -94,11 +92,8 @@ operator<=>(
     return static_cast<_R>(_lhs.second <=> _rhs.second);
 }
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
-
 
 #endif  // RE_STD_UTILITY_PAIR_COMPARE_THREE_WAY_HPP

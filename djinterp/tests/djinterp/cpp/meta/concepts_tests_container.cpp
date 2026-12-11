@@ -114,6 +114,5 @@ bool concepts_tests_container()
     return verdict;
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

@@ -103,7 +103,6 @@ TABLE OF CONTENTS
 // 1.  BOUNDS AND LAYOUT
 //==============================================================================
 
-
 // 1.1    Bound flags
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -148,7 +147,6 @@ struct dj_interval_umax
 //==============================================================================
 // Every kernel takes the interval by value: it is four words, and by value
 // the same text is a constant expression from C++14.
-
 
 // 2.1    Internal helpers
 //------------------------------------------------------------------------------
@@ -922,7 +920,6 @@ d_interval_imax_normalize_discrete(
 // signed family takes it, so the two families agree wherever both can hold
 // the interval.
 
-
 // 3.1    Internal helpers
 //------------------------------------------------------------------------------
 
@@ -1478,7 +1475,6 @@ d_interval_umax_normalize_discrete(
 // interval. Numbers are written in decimal, as printf's %jd and %ju would
 // write them, without the C library.
 
-
 // 4.1    Internal helpers
 //------------------------------------------------------------------------------
 
@@ -1698,6 +1694,5 @@ d_interval_umax_format(
 
     return d_internal_interval_finish(_buffer, _capacity, at);
 }
-
 
 #endif  // DJINTERP_C_MATH_INTERVAL_H

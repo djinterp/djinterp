@@ -99,7 +99,6 @@ TABLE OF CONTENTS
 // is_same
 #include "../../../../../re_std/cpp/type_traits/is_same.hpp"
 
-
 NS_DJINTERP
 NS_MATH
 
@@ -107,7 +106,6 @@ NS_MATH
 //==============================================================================
 // 1.  THE SYSTEM-AGNOSTIC POINT
 //==============================================================================
-
 
 // 1.1    coord_point
 //------------------------------------------------------------------------------
@@ -191,7 +189,6 @@ D_CONSTEXPR_VAR std::size_t coord_point<System>::dimension;
 //==============================================================================
 // 2.  CONVERSION
 //==============================================================================
-
 
 // 2.1    coord_convert
 //------------------------------------------------------------------------------
@@ -314,7 +311,6 @@ coord_cast(const typename From::point_type& _point) D_NOEXCEPT
 //==============================================================================
 // 3.  DIFFERENTIAL GEOMETRY
 //==============================================================================
-
 
 // 3.1    differential
 //------------------------------------------------------------------------------
@@ -445,7 +441,6 @@ D_CONSTEXPR_VAR std::size_t differential<System>::dim;
 // 4.  TRAITS
 //==============================================================================
 
-
 NS_INTERNAL
 
     // is_coord_system_check
@@ -563,7 +558,6 @@ D_INLINE_VAR D_CONSTEXPR_VAR bool are_compatible_systems_v =
 // The alias templates are C++11's; below it, cartesian<N, T>::point_type is
 // the name.
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 template<typename ValueType = double>
 using point_2d = cartesian_point<2, ValueType>;
@@ -572,9 +566,7 @@ template<typename ValueType = double>
 using point_3d = cartesian_point<3, ValueType>;
 #endif
 
-
 NS_END  // math
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_MATH_COORDINATE_COORDINATE_HPP

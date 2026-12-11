@@ -53,6 +53,7 @@
 #include "../../precision/fixed_point.h"
 #include "./exponential_dbl.h"
 
+
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,
 // section 5.3)
@@ -60,7 +61,6 @@
     #pragma float_control(push)
     #pragma STDC FP_CONTRACT OFF
 #endif  // D_MATH_PRAGMA_NO_CONTRACT
-
 
 // 3.3    Natural logarithm
 //------------------------------------------------------------------------------

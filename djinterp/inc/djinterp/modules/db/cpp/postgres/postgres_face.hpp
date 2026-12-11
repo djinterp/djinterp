@@ -102,6 +102,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t, INT64_MAX
 
+
 // std, by level: what the forms each level adds take and return
 // (db_face.hpp, 1)
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -121,7 +122,6 @@ TABLE OF CONTENTS
 // compiles to nothing, as db_face.hpp does.
 #if defined(INT64_MAX)
 
-
 namespace djinterp
 {
 namespace db
@@ -133,7 +133,6 @@ namespace face
 //==============================================================================
 // 1.  FACE
 //==============================================================================
-
 
 // 1.1    The statement
 //------------------------------------------------------------------------------
@@ -4537,7 +4536,6 @@ swap(
 // 2.  COST
 //==============================================================================
 
-
 // 2.1    Sizes and moves
 //------------------------------------------------------------------------------
 // the face is its connection, and a statement its handle, and from C++11
@@ -4557,11 +4555,9 @@ D_STATIC_ASSERT( ( (std::is_nothrow_move_constructible<postgres>::value) &&
                  "face::postgres moves without throwing");
 #endif  // D_MOVE_ENABLED
 
-
 }  // namespace face
 }  // namespace db
 }  // namespace djinterp
-
 
 #endif  // defined(INT64_MAX)
 

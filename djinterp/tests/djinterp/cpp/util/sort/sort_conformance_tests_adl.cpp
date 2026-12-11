@@ -15,7 +15,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_sort_conformance_unqualified_sort_unambiguous
 bool tests_sort_conformance_unqualified_sort_unambiguous()
 {
@@ -52,7 +51,6 @@ bool tests_sort_conformance_unqualified_sort_unambiguous()
 
     return result.ok();
 }
-
 
 // tests_sort_conformance_qualified_sort_dispatches
 bool tests_sort_conformance_qualified_sort_dispatches()
@@ -103,7 +101,6 @@ bool tests_sort_conformance_qualified_sort_dispatches()
 
     return result.ok();
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

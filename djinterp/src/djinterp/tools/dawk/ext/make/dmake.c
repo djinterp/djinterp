@@ -30,7 +30,6 @@
 // 1.  DIALECTS
 //==============================================================================
 
-
 // the names of the makes, in the order of dj_make_dialect
 static const char* const g_dialect_names[] =
 {
@@ -78,7 +77,6 @@ static const char* const g_gnu_functions[] =
     "wordlist", "words",      NULL
 };
 
-
 /*
 d_make_dialect_name
   The table above, read by the enum's value.
@@ -97,7 +95,6 @@ d_make_dialect_name(
 
     return g_dialect_names[_dialect];
 }
-
 
 /*
 d_make_dialect_of
@@ -138,7 +135,6 @@ d_make_dialect_of(
 //==============================================================================
 // 2.  LINES
 //==============================================================================
-
 
 /**
  * @brief Finds the end of the physical line that starts at a place.
@@ -184,7 +180,6 @@ size_t d_internal_physical_end(
 
     return end;
 }
-
 
 /*
 d_make_continues
@@ -241,7 +236,6 @@ d_make_continues(
     return (backslashes % 2u) == 1u;
 }
 
-
 /**
  * @brief Reads the logical line that starts at a place.
  *
@@ -292,7 +286,6 @@ void d_internal_logical_line(
 
     return;
 }
-
 
 /*
 d_make_lines_read
@@ -363,7 +356,6 @@ d_make_lines_read(
     return true;
 }
 
-
 /*
 d_make_lines_release
   Leaves the record empty, so a second release does nothing.
@@ -388,7 +380,6 @@ void d_make_lines_release(
 //==============================================================================
 // 3.  GUESSING
 //==============================================================================
-
 
 /**
  * @brief Reports whether a word is one of a table's.
@@ -441,7 +432,6 @@ bool d_internal_word_in(
     return false;
 }
 
-
 /**
  * @brief Reads a directive's name: the run of letters and dashes at a place.
  *
@@ -473,7 +463,6 @@ size_t d_internal_name_end(
     return at;
 }
 
-
 /**
  * @brief Reports whether a name ends where a directive's may: at the line's
  *        end or at a byte no name holds.
@@ -504,7 +493,6 @@ bool d_internal_name_ends(
               (next == '.') ||
               (next == '-') );
 }
-
 
 /**
  * @brief Reports whether a line calls one of GNU's functions.
@@ -549,7 +537,6 @@ bool d_internal_calls_gnu(
 
     return false;
 }
-
 
 /**
  * @brief Reads which make a line belongs to alone.
@@ -650,7 +637,6 @@ d_internal_line_dialect(
     return false;
 }
 
-
 /**
  * @brief Reports whether a line suggests GNU make without deciding it: an
  *        assignment by `:=`, which POSIX mode refuses, or a pattern rule.
@@ -698,7 +684,6 @@ bool d_internal_suggests_gnu(
 
     return false;
 }
-
 
 /*
 d_make_guess
@@ -754,7 +739,6 @@ d_make_guess(
 // 4.  RECORDS
 //==============================================================================
 
-
 /**
  * @brief Makes room for one more record in an array that doubles as it
  *        fills.
@@ -794,7 +778,6 @@ bool d_internal_grow(
     return true;
 }
 
-
 /*
 d_make_reader_fail
   The message is kept bare in the records and given with its line to the
@@ -823,7 +806,6 @@ bool d_make_reader_fail(
 
     return false;
 }
-
 
 /*
 d_make_reader_statement
@@ -876,7 +858,6 @@ d_make_reader_statement(
     return make->statement_count++;
 }
 
-
 /*
 d_make_reader_comment
   A comment's line is found from its start, so a reader gives only places.
@@ -918,7 +899,6 @@ bool d_make_reader_comment(
 // 5.  SCANNING
 //==============================================================================
 
-
 /**
  * @brief Gives the length of the continuation at a place: a backslash and
  *        the line ending after it, or 0 for none.
@@ -958,7 +938,6 @@ size_t d_internal_continuation(
     return 0u;
 }
 
-
 /**
  * @brief Reports whether a byte is one make reads as a blank.
  *
@@ -978,7 +957,6 @@ bool d_internal_is_blank(
              (_byte == '\r') ||
              (_byte == '\n') );
 }
-
 
 /*
 d_make_skip_blanks
@@ -1015,7 +993,6 @@ size_t d_make_skip_blanks(
 
     return at;
 }
-
 
 /*
 d_make_trim_end
@@ -1058,7 +1035,6 @@ size_t d_make_trim_end(
     return end;
 }
 
-
 /*
 d_make_word_end
   A word ends at a blank, as make's end_of_token finds it: a reference's
@@ -1083,7 +1059,6 @@ size_t d_make_word_end(
     return at;
 }
 
-
 /*
 d_make_find
   Backslash is the escape, as GNU make's find_map_unquote has it.
@@ -1101,7 +1076,6 @@ size_t d_make_find(
                             _stops,
                             '\\');
 }
-
 
 /*
 d_make_find_with
@@ -1157,7 +1131,6 @@ size_t d_make_find_with(
     return _end;
 }
 
-
 /*
 d_make_is_word
   Compared by length first, so a word that only begins with another is not
@@ -1175,7 +1148,6 @@ bool d_make_is_word(
     return ( (_end - _start == length) &&
              (memcmp(_text + _start, _word, length) == 0) );
 }
-
 
 /*
 d_make_reference_end
@@ -1229,7 +1201,6 @@ size_t d_make_reference_end(
 // 6.  READING
 //==============================================================================
 
-
 // the kinds' names, in the order of dj_make_kind
 static const char* const g_kind_names[] =
 {
@@ -1243,7 +1214,6 @@ static const char* const g_kind_names[] =
     "expansion",
     "loop"
 };
-
 
 /*
 d_make_kind_name
@@ -1262,7 +1232,6 @@ d_make_kind_name(
 
     return g_kind_names[_kind];
 }
-
 
 /*
 d_make_read
@@ -1327,7 +1296,6 @@ d_make_read(
     return d_make_read_gnu(&reader);
 }
 
-
 /*
 d_make_release
   Leaves the record empty, so a second release does nothing.
@@ -1349,7 +1317,6 @@ void d_make_release(
 
     return;
 }
-
 
 /*
 d_make_line_of
@@ -1406,7 +1373,6 @@ size_t d_make_line_of(
 
     return line;
 }
-
 
 /*
 d_make_words

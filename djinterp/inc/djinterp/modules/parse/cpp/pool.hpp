@@ -40,7 +40,6 @@
 NS_DJINTERP
 NS_PARSE
 
-
 // pool
 //   class: the blob store and its table, with lifetime.  Move-only: two owners
 // of one blob store is not a thing worth supporting, and every index handed
@@ -236,7 +235,6 @@ public:
     }
 };
 
-
 // DFixedPool
 //   class: a pool carrying its own storage, for a stage that must not
 // allocate.  Not layout-identical to the C pool, because it adds the arrays as
@@ -258,7 +256,6 @@ private:
     dj_parse_pool_entry m_entries[Entries];
 };
 
-
 //   The claim this header makes is that its type costs nothing over the C one.
 static_assert(sizeof(pool) == sizeof(dj_parse_pool),
               "parse::pool must add no data member");
@@ -267,11 +264,9 @@ static_assert(alignof(pool) == alignof(dj_parse_pool),
 static_assert(std::is_standard_layout<pool>::value,
               "parse::pool must remain standard-layout");
 
-
 NS_END  // parse
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARSE_POOL_HPP

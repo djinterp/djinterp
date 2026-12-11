@@ -48,8 +48,8 @@
 #include "../../../../../../inc/djinterp/modules/db/config/c/postgres/cfg_postgres_connection.h"  // the defaults
 #include "./postgres_internal.h"  // libpq-fe.h, the floor, the plumbing
 
-
 #if (D_INTERNAL_POSTGRES == 1)
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -1050,6 +1050,7 @@ int d_internal_postgres_cancel_failed(
     return D_POSTGRES_SQLSTATE_CANNOT_CONNECT;
 }
 
+
 //==============================================================================
 // 1.  CONNECTIONS
 //==============================================================================
@@ -1820,6 +1821,7 @@ int d_postgres_cancel_finish(
 }
 
 #else
+
 
 //==============================================================================
 // WITHOUT LIBPQ

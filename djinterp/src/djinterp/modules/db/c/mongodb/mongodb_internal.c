@@ -58,8 +58,8 @@
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint8_t,
                                                          // uint32_t
 
-
 #if (D_INTERNAL_MONGODB == 1)
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -2728,7 +2728,6 @@ int d_internal_mongodb_log_get(void)
 
     return level;
 }
-
 
 // 3.8    Collections
 //------------------------------------------------------------------------------

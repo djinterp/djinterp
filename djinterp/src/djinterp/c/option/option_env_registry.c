@@ -30,8 +30,8 @@
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t
 
-
 #if RE_STD_HAS_INT64
+
 
 // D_INTERNAL_OPTION_ENV_REGISTRY_PREFIX
 //   constant: the bytes a djin's environment prefix is built in.
@@ -74,6 +74,7 @@ static struct dj_option_env_registry d_internal_option_env_program =
     },
     .djin_count = 0u
 };
+
 
 //==============================================================================
 // 1.  THE REGISTRY
@@ -310,6 +311,7 @@ d_option_env_registry_target(
 
     return &_registry->frame;
 }
+
 
 //==============================================================================
 // 2.  SETTINGS BY FULL NAME

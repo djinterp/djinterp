@@ -109,7 +109,6 @@ VIII. FAILURE MODEL              contagious invalid, the throw carve-out
 // filled, rather than declaring a count up front and hoping it matches.
 #define D_TEST_PATH_MAX_ASSERTS 32
 
-
 // D_TEST_PATH_SEP
 //   macro: the canonical output separator for the grammar this build parses.
 // The c/filesys path module CANONICALIZES the separator on any operation that
@@ -127,7 +126,6 @@ VIII. FAILURE MODEL              contagious invalid, the throw carve-out
 #  define D_TEST_PATH_SEP "/"
 #endif
 
-
 // --- 0.1  dj_test_object ---
 
 // dj_test_object
@@ -143,7 +141,6 @@ struct dj_test_object
     size_t                 count;
     struct dj_test_object** elements;
 };
-
 
 // d_test_object_new_leaf
 //   function: an assertion node carrying its pass/fail result.
@@ -172,7 +169,6 @@ struct dj_test_object* d_test_object_new_leaf(
 
     return obj;
 }
-
 
 // d_test_object_new_interior
 //   function: a group node with room for _count children.
@@ -214,7 +210,6 @@ struct dj_test_object* d_test_object_new_interior(
     return obj;
 }
 
-
 // d_test_object_free
 //   function: release a tree. Present so the whole run is leak-clean under a
 // sanitizer - the same standard the c/filesys suite is held to.
@@ -241,7 +236,6 @@ void d_test_object_free(
     return;
 }
 
-
 // --- 0.2  Assertion macros ---
 
 // D_ASSERT_TRUE / _FALSE / _NULL / _NOT_NULL / _EQUAL
@@ -256,7 +250,6 @@ void d_test_object_free(
     d_test_object_new_leaf(_name, _msg, (_ptr) != 0)
 #define D_ASSERT_EQUAL(_name, _a, _b, _msg)                                  \
     d_test_object_new_leaf(_name, _msg, (_a) == (_b))
-
 
 // d_tests_path_streq
 //   function: string equality that is safe on array arguments. A macro doing
@@ -275,7 +268,6 @@ bool d_tests_path_streq(
 //   macro: the string-equal assertion, over the function above.
 #define D_TEST_PATH_STR_EQUAL(_name, _a, _b, _msg)                           \
     d_test_object_new_leaf(_name, _msg, d_tests_path_streq(_a, _b))
-
 
 // --- 0.3  Group helper (derived count) ---
 
@@ -311,7 +303,6 @@ struct dj_test_object* d_tests_path_group(
     return group;
 }
 
-
 // --- 0.4  Printer + counters ---
 
 // d_tests_path_counter
@@ -321,7 +312,6 @@ struct d_tests_path_counter
     size_t passed;
     size_t failed;
 };
-
 
 // d_tests_path_print
 //   function: walk the tree depth-first, printing each assertion's result and
@@ -374,7 +364,6 @@ void d_tests_path_print(
 
     return;
 }
-
 
 // ===========================================================================
 // I.   CONSTRUCTION / VALIDITY
@@ -445,7 +434,6 @@ struct dj_test_object* d_tests_path_construct(void)
 
     return d_tests_path_group("construction / validity", items, idx);
 }
-
 
 // ===========================================================================
 // II.  DECOMPOSITION
@@ -525,7 +513,6 @@ struct dj_test_object* d_tests_path_decompose(void)
     return d_tests_path_group("decomposition", items, idx);
 }
 
-
 // ===========================================================================
 // III. COMPOSITION
 // ===========================================================================
@@ -594,7 +581,6 @@ struct dj_test_object* d_tests_path_compose(void)
 
     return d_tests_path_group("composition", items, idx);
 }
-
 
 // ===========================================================================
 // IV.  INSPECTION
@@ -676,7 +662,6 @@ struct dj_test_object* d_tests_path_inspect(void)
                items,
                idx);
 }
-
 
 // ===========================================================================
 // V.   CANONICALIZATION
@@ -765,7 +750,6 @@ struct dj_test_object* d_tests_path_normalize(void)
     return d_tests_path_group("canonicalization (lexical)", items, idx);
 }
 
-
 // ===========================================================================
 // VI.  COMPARISON
 // ===========================================================================
@@ -816,7 +800,6 @@ struct dj_test_object* d_tests_path_compare(void)
 
     return d_tests_path_group("comparison (textual)", items, idx);
 }
-
 
 // ===========================================================================
 // VII. VALUE SEMANTICS
@@ -919,7 +902,6 @@ struct dj_test_object* d_tests_path_value(void)
                idx);
 }
 
-
 // ===========================================================================
 // VIII. FAILURE MODEL
 // ===========================================================================
@@ -1007,7 +989,6 @@ struct dj_test_object* d_tests_path_failure(void)
                idx);
 }
 
-
 // ===========================================================================
 //      MASTER RUNNER
 // ===========================================================================
@@ -1054,7 +1035,6 @@ struct dj_test_object* d_tests_path_ordering(void)
 }
 #endif  // D_INTERNAL_PATH_HAS_SPACESHIP
 
-
 /*
 d_tests_path_all
   Builds the whole result tree. The count is derived from what actually ran, so
@@ -1084,7 +1064,6 @@ struct dj_test_object* d_tests_path_all(void)
                               items,
                               idx);
 }
-
 
 int main(void)
 {

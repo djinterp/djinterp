@@ -111,7 +111,6 @@ TABLE OF CONTENTS
 // 1.  STAGES
 //==============================================================================
 
-
 // 1.1    Kinds
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -130,7 +129,6 @@ enum dj_parsegen_stage_kind
     D_PARSEGEN_STAGE_KIND_COUNT = 4,
     D_PARSEGEN_STAGE_KIND_USER  = 64
 };
-
 
 // 1.2    The stage
 //------------------------------------------------------------------------------
@@ -175,7 +173,6 @@ struct dj_parsegen_stage
 // can then be registered and exercised without becoming anyone's default.
 #define D_PARSEGEN_STAGE_EXPERIMENTAL   0x0002u
 
-
 // 1.3    Acceptance
 //------------------------------------------------------------------------------
 // 1.3.1
@@ -215,7 +212,6 @@ d_parsegen_stage_accepts(
 // 2.  THE REGISTRY
 //==============================================================================
 
-
 // 2.1    The table
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -242,7 +238,6 @@ struct dj_parsegen_registry
 // d_parsegen_registry_release.
 #define D_PARSEGEN_REGISTRY_OWNS_STAGES 0x01u
 
-
 // 2.2    Diagnostic codes
 //------------------------------------------------------------------------------
 // 2.2.1
@@ -264,7 +259,6 @@ enum dj_parsegen_registry_diag
 //==============================================================================
 // 3.  OPERATIONS
 //==============================================================================
-
 
 D_EXTERN_C_BEGIN
 
@@ -458,7 +452,6 @@ d_parsegen_registry_select(
 );
 
 D_EXTERN_C_END
-
 
 #endif  // defined(INT64_MAX)
 

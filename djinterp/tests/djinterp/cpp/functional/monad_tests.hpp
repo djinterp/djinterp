@@ -60,7 +60,6 @@
 #endif
 
 
-
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
 namespace djinterp { namespace test {} }
@@ -162,7 +161,6 @@ DTestMaybe<typename std::decay<_Type>::type> some(
         std::forward<_Type>(_value));
 }
 
-
 NS_TESTING
 
 // record_assertion
@@ -210,7 +208,6 @@ void record_assertion(
     return;
 }
 
-
 // DUnitTestTally
 //   struct: kept for the converted bodies' run_unit_test calls; a body's
 // verdict is its bool now, so the tally holds nothing.
@@ -247,8 +244,6 @@ void run_unit_test(
 //   macro: one check of a converted body, its text the message.
 #define D_MONAD_CHECK(...) \
     record_assertion(verdict, (__VA_ARGS__), #__VA_ARGS__)
-
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  SHARED ARROWS & FUNCTIONS                            ///
@@ -365,9 +360,7 @@ struct not_a_monad
     int m_value;
 };
 
-
 NS_END  // testing
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                III. monad_traits SPECIALIZATION FOR DTestMaybe           ///
@@ -433,15 +426,12 @@ struct monad_traits< ::djinterp::DTestMaybe<_Type> >
     }
 };
 
-
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 NS_TESTING
 
 // dt names DTest; unconditional, the spec provider needs it
 namespace dt = ::djinterp::test;
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                IV.  SECTION FUNCTION DECLARATIONS                        ///
@@ -454,7 +444,6 @@ bool monad_tests_protocol();
 bool monad_tests_operations();
 bool monad_tests_composition();
 bool monad_tests_pipeline();
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -520,9 +509,7 @@ monad_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTING_FUNCTIONAL_MONAD_

@@ -60,7 +60,6 @@
 namespace re_std
 {
 
-
 // ===========================================================================
 // I.   REPEAT_VIEW (primary template — bounded form)
 // ===========================================================================
@@ -75,11 +74,9 @@ public:
     typedef T      value_type;
     typedef Bound  bound_type;
 
-
 private:
     internal::movable_box<T>   m_value;
     Bound                      m_bound;
-
 
 public:
     // =======================================================
@@ -95,11 +92,9 @@ public:
         typedef T const*                                   pointer;
         typedef T const&                                   reference;
 
-
     private:
         T const*       m_value;
         Bound          m_pos;
-
 
     public:
         RE_STD_CONSTEXPR
@@ -117,13 +112,11 @@ public:
               m_pos(_p)
         {}
 
-
         RE_STD_CONSTEXPR reference
         operator*() const
         {
             return *m_value;
         }
-
 
         RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE iterator&
         operator++()
@@ -154,7 +147,6 @@ public:
             --m_pos;
             return tmp;
         }
-
 
         RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE iterator&
         operator+=(
@@ -215,7 +207,6 @@ public:
             return *m_value;
         }
 
-
         RE_STD_CONSTEXPR bool
         operator==(
             iterator const& _rhs
@@ -265,7 +256,6 @@ public:
         }
     };
 
-
 public:
     RE_STD_CONSTEXPR
     repeat_view()
@@ -281,7 +271,6 @@ public:
         : m_value(static_cast<T&&>(_value)),
           m_bound(_bound)
     {}
-
 
     RE_STD_CONSTEXPR iterator
     begin() const
@@ -303,7 +292,6 @@ public:
     }
 };
 
-
 // ===========================================================================
 // II.  REPEAT_VIEW<T, unreachable_sentinel_t>  (unbounded specialisation)
 // ===========================================================================
@@ -315,10 +303,8 @@ class repeat_view<T, unreachable_sentinel_t>
 public:
     typedef T  value_type;
 
-
 private:
     internal::movable_box<T>   m_value;
-
 
 public:
     // iterator
@@ -432,7 +418,6 @@ public:
             return *m_value;
         }
 
-
         RE_STD_CONSTEXPR bool
         operator==(
             iterator const& _rhs
@@ -450,7 +435,6 @@ public:
         }
     };
 
-
     RE_STD_CONSTEXPR
     repeat_view()
         : m_value()
@@ -462,7 +446,6 @@ public:
     )
         : m_value(static_cast<T&&>(_value))
     {}
-
 
     RE_STD_CONSTEXPR iterator
     begin() const
@@ -480,7 +463,6 @@ public:
     // size and empty deliberately omitted — infinite.
 };
 
-
 // ===========================================================================
 // III. ENABLE_BORROWED_RANGE OPT-IN
 // ===========================================================================
@@ -489,7 +471,6 @@ public:
 // iterators hold a pointer to the view's stored T. We do NOT
 // specialise enable_borrowed_range so the default (false) applies.
 // Users who need iterators that survive the view must materialise.
-
 
 // ===========================================================================
 // IV.  VIEWS::REPEAT
@@ -526,11 +507,8 @@ namespace views
     }
 }  // namespace views
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_RANGES_REPEAT_VIEW_HPP

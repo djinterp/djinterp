@@ -20,7 +20,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_is_traversable_poly
   Confirms the carriers that ARE Traversable.
@@ -43,7 +42,6 @@ bool tests_is_traversable_poly()
 
     return ok;
 }
-
 
 /*
 tests_is_traversable_negative
@@ -75,7 +73,6 @@ bool tests_is_traversable_negative()
     return ok;
 }
 
-
 /*
 tests_traversable_value_type
   Confirms traversable_value_type_t reports the inner X of each Traversable
@@ -94,7 +91,6 @@ bool tests_traversable_value_type()
 
     return true;
 }
-
 
 /*
 tests_traverse_poly_var
@@ -134,7 +130,6 @@ bool tests_traverse_poly_var()
     return ok;
 }
 
-
 /*
 tests_traverse_poly_unit
   Exercises traverse over the unit carrier.
@@ -162,7 +157,6 @@ bool tests_traverse_poly_unit()
 
     return ok;
 }
-
 
 /*
 tests_traverse_poly_const
@@ -192,7 +186,6 @@ bool tests_traverse_poly_const()
     return ok;
 }
 
-
 /*
 tests_sequence_poly_var
   Exercises sequence = traverse(., id) over the recursive position, inverting
@@ -218,7 +211,6 @@ bool tests_sequence_poly_var()
 
     return ok;
 }
-
 
 /*
 tests_sequence_poly_unit_const
@@ -246,7 +238,6 @@ bool tests_sequence_poly_unit_const()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -69,7 +69,6 @@ NS_MATH
 // 1.  DERIVATIVES
 //==============================================================================
 
-
 // 1.1    The entries
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -148,12 +147,9 @@ expr_gradient(
         "expr_gradient: not yet (step 25, 4a)");
 }
 
-
 NS_END  // math
 NS_END  // djinterp
 
-
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_MATH_EXPR_DERIVATIVE_HPP

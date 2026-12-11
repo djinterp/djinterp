@@ -28,7 +28,6 @@
 #ifndef DJINTERP_TESTS_C_MATH_MATH_TESTS_CIRCULAR_REFS_H
 #define DJINTERP_TESTS_C_MATH_MATH_TESTS_CIRCULAR_REFS_H 1
 
-
 // dj_tests_circular_value
 //   struct: a double, (a 2^48 + b 2^24 + c) 2^e.
 struct dj_tests_circular_value

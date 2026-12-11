@@ -97,7 +97,6 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
 
-
 NS_DJINTERP
 NS_DB
 
@@ -120,7 +119,6 @@ NS_END  // internal
 //==============================================================================
 // 1.  DATABASE CONNECTION
 //==============================================================================
-
 
 // 1.1    The class
 //------------------------------------------------------------------------------
@@ -1947,7 +1945,6 @@ const Derived& database_connection<Derived, DbType>::m_self() const noexcept
 {
     return static_cast<const Derived&>(*this);
 }
-
 
 // 1.3    Operations that do not block
 //------------------------------------------------------------------------------

@@ -175,7 +175,6 @@ TABLE OF CONTENTS
 // and C++ alike. Detection below is gated on D_ENV_DB2_HEADER_INCLUDED, so
 // that no Db2 symbol is referenced unless the header is in scope.
 
-
 // 1.1    Vendor header
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -220,7 +219,6 @@ TABLE OF CONTENTS
 // 2.  VERSION ENCODING
 //==============================================================================
 
-
 // 2.1    Encoding and decoding
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -258,7 +256,6 @@ TABLE OF CONTENTS
 // time version macro, automatic client detection is best-effort: it reports
 // "present" from the header inclusion and a version when SQLCLI_VER is
 // available.
-
 
 // 3.1    Server release IDs
 //------------------------------------------------------------------------------
@@ -329,7 +326,6 @@ TABLE OF CONTENTS
 // constants below follow the LUW line; z/OS and Db2 for i targets should be
 // mapped onto an equivalent encoded value by the integrator.
 
-
 // 4.1    Target server version
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -395,7 +391,6 @@ TABLE OF CONTENTS
 // The platform family is supplied via D_CFG_ENV_DB2_PLATFORM (see
 // cfg_env_db2.h). These convenience macros expose it as boolean flags.
 
-
 // 5.1    Platform flags
 //------------------------------------------------------------------------------
 // 5.1.1
@@ -416,7 +411,6 @@ TABLE OF CONTENTS
 #define D_ENV_DB2_IS_ISERIES                                                   \
     (D_CFG_ENV_DB2_PLATFORM == D_CFG_ENV_DB2_PLATFORM_ISERIES)
 
-
 // sections 6 to 18 exist only when D_ENV_DB2_DETECTED is 1; see 4.1.4
 #if D_ENV_DB2_DETECTED
 
@@ -424,7 +418,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 6.  VERSION COMPARISON MACROS
 //==============================================================================
-
 
 // 6.1    Server comparisons
 //------------------------------------------------------------------------------
@@ -475,7 +468,6 @@ TABLE OF CONTENTS
 // 7.  CLIENT (CLI) FEATURES
 //==============================================================================
 
-
 // 7.1    CLI features
 //------------------------------------------------------------------------------
     // 7.1.1
@@ -504,7 +496,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 8.  SQL LANGUAGE FEATURES
 //==============================================================================
-
 
 // 8.1    SQL
 //------------------------------------------------------------------------------
@@ -562,7 +553,6 @@ TABLE OF CONTENTS
 // 9.  DATA TYPES
 //==============================================================================
 
-
 // 9.1    Data types
 //------------------------------------------------------------------------------
     // 9.1.1
@@ -612,7 +602,6 @@ TABLE OF CONTENTS
 // 10. TRANSACTIONS AND CONCURRENCY
 //==============================================================================
 
-
 // 10.1   Transactions and concurrency
 //------------------------------------------------------------------------------
     // D_ENV_DB2_HAS_TRANSACTIONS / SAVEPOINTS / TWO_PHASE_COMMIT
@@ -636,7 +625,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 11. STORAGE AND TABLE ORGANIZATION
 //==============================================================================
-
 
 // 11.1   Storage and tables
 //------------------------------------------------------------------------------
@@ -674,7 +662,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 12. HIGH AVAILABILITY AND REPLICATION
 //==============================================================================
-
 
 // 12.1   Availability and replication
 //------------------------------------------------------------------------------
@@ -723,7 +710,6 @@ TABLE OF CONTENTS
 // 13. FEDERATION AND EXTERNAL DATA
 //==============================================================================
 
-
 // 13.1   Federation
 //------------------------------------------------------------------------------
     // 13.1.1
@@ -746,7 +732,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 14. SECURITY
 //==============================================================================
-
 
 // 14.1   Security
 //------------------------------------------------------------------------------
@@ -794,7 +779,6 @@ TABLE OF CONTENTS
 // 15. PROGRAMMABILITY
 //==============================================================================
 
-
 // 15.1   Programmability
 //------------------------------------------------------------------------------
     // 15.1.1
@@ -831,7 +815,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 16. COMPOSITE CHECKS
 //==============================================================================
-
 
 // 16.1   Composite checks
 //------------------------------------------------------------------------------
@@ -886,7 +869,6 @@ TABLE OF CONTENTS
 // 17. DEPRECATION AND REMOVAL
 //==============================================================================
 
-
 // 17.1   Deprecations
 //------------------------------------------------------------------------------
     // 17.1.1
@@ -912,7 +894,6 @@ TABLE OF CONTENTS
 // above. Feature availability follows the target server version, encoded on
 // the LUW line, so D_ENV_DB2_VERSION_* mirror it, falling back to a manually
 // supplied client version when no server version is configured.
-
 
 // 18.1   Consumer vocabulary
 //------------------------------------------------------------------------------
@@ -970,8 +951,6 @@ TABLE OF CONTENTS
         #define D_ENV_DB2_HAS_ARRAY_INPUT D_ENV_DB2_SERVER_KNOWN
     #endif
 
-
 #endif  // D_ENV_DB2_DETECTED
-
 
 #endif  // DJINTERP_ENV_DB_DB2_ENV_DB2_H

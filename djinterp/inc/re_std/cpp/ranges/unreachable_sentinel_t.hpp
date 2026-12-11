@@ -126,11 +126,8 @@ static RE_STD_CONSTEXPR unreachable_sentinel_t unreachable_sentinel = unreachabl
 
 #endif
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_RANGES_UNREACHABLE_SENTINEL_T_HPP

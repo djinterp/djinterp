@@ -27,15 +27,14 @@
 // djinterp
 #include "interpolate_tests.hpp"
 
+
 extern "C"
 {
     #include "../../../../inc/djinterp/c/functional/interpolate.h"  // the C kernel
 }
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -214,7 +213,6 @@ namespace
 
 }   // namespace
 
-
 /*
 test_parity_c_kernel
   Each template through both faces with the same two frames.
@@ -331,7 +329,6 @@ bool test_parity_c_kernel()
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-
 dt::DBlockSpec parity_block()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
@@ -346,7 +343,6 @@ dt::DBlockSpec parity_block()
     return dt::DBlockSpec{ "parity", "parity with the C kernel (requires C++17)", {} };
 #endif
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

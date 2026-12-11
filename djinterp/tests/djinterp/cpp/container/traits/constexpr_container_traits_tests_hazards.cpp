@@ -19,7 +19,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_hazard_destructor
   HAZARD 1.  has_constexpr_size_expression can HARD-ERROR instead of reporting
@@ -287,7 +286,6 @@ bool tests_hazard_tag_base()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

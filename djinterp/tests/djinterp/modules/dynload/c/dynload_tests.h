@@ -62,7 +62,6 @@ bool d_tests_dynload_sig_all(
     struct dj_test_suite* _suite
 );
 
-
 /******************************************************************************
  * II. LOADING AND UNLOADING
  *****************************************************************************/
@@ -104,7 +103,6 @@ bool d_tests_dynload_load_all(
     struct dj_test_suite* _suite
 );
 
-
 /******************************************************************************
  * III. REFUSALS
  *****************************************************************************/
@@ -130,7 +128,6 @@ bool d_tests_dynload_refuse_all(
     struct dj_test_suite* _suite
 );
 
-
 /******************************************************************************
  * IV. FILES
  *****************************************************************************/
@@ -155,7 +152,6 @@ bool d_tests_dynload_files_staging(
 bool d_tests_dynload_files_all(
     struct dj_test_suite* _suite
 );
-
 
 /******************************************************************************
  * FIXTURES
@@ -405,7 +401,6 @@ bool d_tests_dynload_ancestors_safe(
     const struct dj_tests_dynload_env* _env
 );
 
-
 /******************************************************************************
  * RUNNER
  *****************************************************************************/
@@ -413,6 +408,5 @@ bool d_tests_dynload_ancestors_safe(
 bool d_tests_dynload_run_all(
     struct dj_test_suite* _suite
 );
-
 
 #endif  // DJINTERP_TESTS_DYNLOAD_TESTS_H

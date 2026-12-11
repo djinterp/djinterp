@@ -120,7 +120,6 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-
 // the trait-testing toolkit, by name.  The traits under test need no
 // qualification: djinterp::testing nests inside djinterp, so `refinement_of`,
 // `DOrderRelation`, `DContentLevel` and friends are found by ordinary unqualified
@@ -135,7 +134,6 @@ using ::djinterp::test::is_bool_trait;
 using ::djinterp::test::trait_is_well_formed;
 
 namespace fixtures = ::djinterp::test::fixtures;
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                I.   CHECK MACROS                                         ///
@@ -267,7 +265,6 @@ DOrderRelation ccm_dual(
                   (::djinterp::refinement_of<RIGHT, LEFT>::value));           \
     } while (false)
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  FIXTURES                                             ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -301,7 +298,6 @@ struct DRuntimeSeq
 
     std::size_t size() const;
 };
-
 
 // ii.  content rungs
 //////////////////////////////////////////
@@ -395,7 +391,6 @@ struct DHierarchicalUnique
     static constexpr std::size_t multiplicity = unique_multiplicity;
 };
 
-
 // iii. discipline levers
 //////////////////////////////////////////
 //   overlay_subsumes is a conjunction over five components: the multiplicity rank
@@ -444,7 +439,6 @@ struct DKeyedSeq
     std::size_t size() const;
 };
 
-
 // iv.  lifetime lever
 //////////////////////////////////////////
 
@@ -462,7 +456,6 @@ struct DCompileSeq : DRuntimeSeq
 {
     using is_constexpr_container = std::true_type;
 };
-
 
 // v.   iterability lattice
 //////////////////////////////////////////
@@ -513,7 +506,6 @@ struct DCompileConstSeq : DConstSeq
     using is_constexpr_container = std::true_type;
 };
 
-
 // vi.  storage levers
 //////////////////////////////////////////
 //   An EQUIVALENCE axis: content is invariant under siting, so the verdict is only
@@ -548,7 +540,6 @@ struct DHybridSeq : DRuntimeSeq
         DStorageDuration::hybrid_storage;
 };
 
-
 // vii. spellings
 //////////////////////////////////////////
 //   Every trait here is BINARY, so every check macro takes two type arguments -
@@ -575,8 +566,6 @@ using fn_type    = int(int);
 using arr_type   = int[3];
 using lref_type  = int&;
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                III. TEST DECLARATIONS                                    ///
@@ -640,7 +629,6 @@ bool tests_stdlib_content_rungs();
 bool tests_stdlib_sequences();
 bool tests_stdlib_associative();
 bool tests_stdlib_refinement();
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -878,9 +866,7 @@ container_comparison_traits_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTING_CONTAINER_COMPARISON_TRAITS_TESTS_

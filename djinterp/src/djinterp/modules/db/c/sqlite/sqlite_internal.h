@@ -69,14 +69,12 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t
 
-
 #if (D_INTERNAL_SQLITE == 1)
 
 
 //==============================================================================
 // 1.  REQUIREMENTS
 //==============================================================================
-
 
 // 1.1    Version floor
 //------------------------------------------------------------------------------
@@ -155,7 +153,6 @@ TABLE OF CONTENTS
 // 2.  NAMES
 //==============================================================================
 
-
 // 2.1    Schemas and names
 //------------------------------------------------------------------------------
 // names - none of these allocate or fail
@@ -193,7 +190,6 @@ bool d_internal_sqlite_runtime_at_least(
 // NULL for a NULL pointer. A format that names %I or %T, which
 // sqlite3_mprintf stops at, is the shared formatter's instead (db_internal.h,
 // 3.2), quoted as SQLite quotes: the dialect the other layers read.
-
 
 // 3.1    Preparing and running
 //------------------------------------------------------------------------------
@@ -405,8 +401,6 @@ enum dj_db_type d_internal_sqlite_declared_type(
     const char* _declared
 );
 
-
 #endif  // D_INTERNAL_SQLITE
-
 
 #endif  // DJINTERP_C_DB_SQLITE_SQLITE_INTERNAL_H

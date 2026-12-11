@@ -68,7 +68,6 @@ D_EXTERN_C_BEGIN
 // 1.  OPERATIONS
 //==============================================================================
 
-
 // 1.1    A span
 //------------------------------------------------------------------------------
 /**
@@ -93,8 +92,6 @@ d_test_timer_event_init(
     struct dj_test_timer*  _timer
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_TEST_TIMER_EVENT_H

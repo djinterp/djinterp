@@ -213,7 +213,6 @@ namespace
     };
 }
 
-
 /*
 tests_class_adapter_basic
   Verifies class_adapter delegation through the protected adaptee_ref().
@@ -447,7 +446,6 @@ bool tests_forward_with_transform()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

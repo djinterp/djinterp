@@ -32,8 +32,8 @@
 // djinterp
 #include "file_tests.hpp"
 
-
 #if D_INTERNAL_HAVE_EXPECTED
+
 
 namespace djinterp
 {

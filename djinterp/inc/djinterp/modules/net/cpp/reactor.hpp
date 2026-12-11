@@ -95,7 +95,6 @@ TABLE OF CONTENTS
 #include "./tcp/tcp.hpp"          // socket_connection, tcp_acceptor
 #include "../config/c/cfg_net.h"  // D_INTERNAL_NET_REQUIRE_BACKENDS
 
-
 // epoll is the readiness mechanism; without it there is nothing
 #if D_ENV_NET_HAS_EPOLL
 
@@ -131,7 +130,6 @@ NS_NET
 //==============================================================================
 // 1.  EVENT MASK
 //==============================================================================
-
 
 // event_mask
 //   enum: the readiness conditions a reactor reports and a caller registers
@@ -215,7 +213,6 @@ any_event(
 //==============================================================================
 // 2.  INTERNAL HELPERS
 //==============================================================================
-
 
 NS_INTERNAL
 
@@ -337,7 +334,6 @@ NS_END  // internal
 //==============================================================================
 // 3.  REACTOR
 //==============================================================================
-
 
 // reactor
 //   class: an epoll-based event loop. Descriptors are registered with an
@@ -871,7 +867,6 @@ private:
 // 4.  EVENT CONNECTION
 //==============================================================================
 
-
 // event_connection
 //   class: a non-blocking connection managed by an event_server. Wraps a
 // socket_connection and an outbound buffer. send() writes as much as the socket
@@ -1129,7 +1124,6 @@ private:
 //==============================================================================
 // 5.  EVENT SERVER
 //==============================================================================
-
 
 // event_server
 //   class: a single-threaded, event-driven TCP server. It binds a listener,
@@ -1597,14 +1591,11 @@ private:
     int                               m_listen_fd;
 };
 
-
 NS_END  // net
 NS_END  // djinterp
-
 
 #elif (D_INTERNAL_NET_REQUIRE_BACKENDS == 1)
     #error "reactor.hpp: no epoll (D_ENV_NET_HAS_EPOLL)"
 #endif  // D_ENV_NET_HAS_EPOLL
-
 
 #endif  // DJINTERP_NET_REACTOR_HPP

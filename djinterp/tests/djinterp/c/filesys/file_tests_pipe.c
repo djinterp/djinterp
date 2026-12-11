@@ -22,8 +22,8 @@
 // djinterp
 #include "file_tests.h"
 
-
 #if D_FILE_PIPE_IS_AVAILABLE
+
 
 void d_fs_tests_pipe(
     struct dj_test_suite* _suite
@@ -182,7 +182,6 @@ bool d_tests_file_popen(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_file_pipe_all

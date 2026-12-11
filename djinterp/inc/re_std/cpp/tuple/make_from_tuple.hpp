@@ -33,10 +33,8 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if ( RE_STD_LANG_HAS_VARIADIC_TEMPLATES &&                            \
       RE_STD_LANG_HAS_RVALUE_REFERENCES )
-
 
 // std
 #include <cstddef>
@@ -45,7 +43,6 @@ TABLE OF CONTENTS
 #include "./tuple_size.hpp"
 #include "./tuple_get.hpp"
 #include "../type_traits/remove_reference.hpp"
-
 
 namespace re_std
 {
@@ -76,7 +73,6 @@ namespace internal
         typedef mft_index_seq<Is...> type;
     };
 
-
     // make_from_tuple_impl
     //   function: expands the index pack, calling T's ctor with
     // get<I>(_t)... .
@@ -95,7 +91,6 @@ namespace internal
 
 }  // internal
 
-
 // make_from_tuple<T>
 //   function: constructs a T using the elements of _t as ctor args.
 template<typename T,
@@ -113,11 +108,8 @@ make_from_tuple(
         >::type());
 }
 
-
 }  // re_std
 
-
 #endif  // variadic templates && rvalue references
-
 
 #endif  // RE_STD_TUPLE_MAKE_FROM_TUPLE_HPP

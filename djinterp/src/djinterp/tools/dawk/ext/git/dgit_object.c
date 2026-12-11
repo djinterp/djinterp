@@ -36,7 +36,6 @@
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t,
                                                      // uint64_t, int64_t
 
-
 // D_INTERNAL_ALTERNATE_DEPTH
 //   constant: how deep alternates of alternates go, as git allows them.
 #define D_INTERNAL_ALTERNATE_DEPTH 5u
@@ -53,10 +52,10 @@
 #define D_INTERNAL_OFS_DELTA 6u
 #define D_INTERNAL_REF_DELTA 7u
 
+
 //==============================================================================
 // 1.  TYPES
 //==============================================================================
-
 
 // d_internal_type_names
 //   constant: the types' names, by git's numbers.
@@ -64,7 +63,6 @@ static const char* const d_internal_type_names[5] =
 {
     "", "commit", "tree", "blob", "tag"
 };
-
 
 const char*
 d_git_object_type_name(
@@ -76,7 +74,6 @@ d_git_object_type_name(
            ? d_internal_type_names[_type]
            : "";
 }
-
 
 enum dj_git_object_type
 d_git_object_type_named(
@@ -97,7 +94,6 @@ d_git_object_type_named(
     return D_GIT_OBJECT_NONE;
 }
 
-
 void d_git_object_release(
     struct dj_git_object* _object
 )
@@ -113,7 +109,6 @@ void d_git_object_release(
 
     return;
 }
-
 
 /*
 d_internal_header
@@ -136,7 +131,6 @@ d_internal_header(
 
     return (written > 0) ? ((size_t)written + 1u) : 0u;
 }
-
 
 void
 d_git_repo_hash_object(
@@ -168,7 +162,6 @@ d_git_repo_hash_object(
 // 2.  STORES
 //==============================================================================
 
-
 /*
 d_internal_hex
   A name in hex, terminated, of the repository's length.
@@ -184,7 +177,6 @@ void d_internal_hex(
 
     return;
 }
-
 
 /*
 d_internal_store_add
@@ -236,7 +228,6 @@ bool d_internal_store_add(
     return true;
 }
 
-
 /*
 d_internal_resolve_path
   A path relative to a directory, made whole: as it is when absolute.
@@ -257,14 +248,12 @@ char* d_internal_resolve_path(
     return d_git_path_join(_directory, _path);
 }
 
-
 static
 bool d_internal_alternates(
     struct dj_git_repo* _repo,
     const char*         _objects,
     unsigned            _depth
 );
-
 
 /*
 d_internal_alternate_line
@@ -312,7 +301,6 @@ bool d_internal_alternate_line(
 
     return added;
 }
-
 
 /*
 d_internal_alternates
@@ -363,7 +351,6 @@ bool d_internal_alternates(
     return added;
 }
 
-
 /*
 d_internal_environment_alternates
   The stores GIT_ALTERNATE_OBJECT_DIRECTORIES names, apart by colons -
@@ -405,7 +392,6 @@ bool d_internal_environment_alternates(
     return added;
 }
 
-
 #if defined(_WIN32)
 
 /*
@@ -431,7 +417,6 @@ char d_internal_list_separator(void)
 }
 
 #endif  // _WIN32
-
 
 /*
 d_internal_stores
@@ -464,7 +449,6 @@ bool d_internal_stores(
 
     return (found) ? true : d_git_repo_fail(_repo, "out of memory", NULL);
 }
-
 
 void d_git_stores_release(
     struct dj_git_repo* _repo
@@ -508,7 +492,6 @@ void d_git_stores_release(
 // 3.  PACK INDEXES
 //==============================================================================
 
-
 /*
 d_internal_be32, d_internal_be64
   Four and eight bytes read big-endian.
@@ -524,7 +507,6 @@ uint32_t d_internal_be32(
            (uint32_t)_bytes[3];
 }
 
-
 static
 uint64_t d_internal_be64(
     const uint8_t* _bytes
@@ -533,7 +515,6 @@ uint64_t d_internal_be64(
     return ((uint64_t)d_internal_be32(_bytes) << 32) |
            (uint64_t)d_internal_be32(&_bytes[4]);
 }
-
 
 /*
 d_internal_index_layout
@@ -583,7 +564,6 @@ bool d_internal_index_layout(
     return (_pack->idx_length >= (head + (count * (_hash + 8u))
                                   + (2u * _hash)));
 }
-
 
 /*
 d_internal_pack_load
@@ -651,7 +631,6 @@ bool d_internal_pack_load(
     return true;
 }
 
-
 /*
 d_internal_compare_names
   Orders names, so packs are searched in the same order each time.
@@ -664,7 +643,6 @@ int d_internal_compare_names(
 {
     return strcmp(*(const char* const*)_left, *(const char* const*)_right);
 }
-
 
 /*
 d_internal_packs
@@ -717,7 +695,6 @@ bool d_internal_packs(
     return (loaded) ? true : d_git_repo_fail(_repo, "out of memory", NULL);
 }
 
-
 /*
 d_internal_pack_find
   The index of a name among a pack's, by the range its first byte's
@@ -764,7 +741,6 @@ size_t d_internal_pack_find(
     return D_GIT_REPO_NONE;
 }
 
-
 /*
 d_internal_pack_offset
   Where in the pack an object of its index begins: a place of 4 bytes, or,
@@ -794,7 +770,6 @@ uint64_t d_internal_pack_offset(
     return small;
 }
 
-
 /*
 d_internal_compare_offsets
   Orders places in a pack.
@@ -810,7 +785,6 @@ int d_internal_compare_offsets(
 
     return (left < right) ? -1 : ( (left > right) ? 1 : 0 );
 }
-
 
 /*
 d_internal_pack_open
@@ -864,7 +838,6 @@ bool d_internal_pack_open(
     return true;
 }
 
-
 /*
 d_internal_pack_end
   Where the object at a place ends: at the next object's place, or the
@@ -905,7 +878,6 @@ uint64_t d_internal_pack_end(
 // 4.  PACKED OBJECTS
 //==============================================================================
 
-
 // dj_internal_entry
 //   struct: one object of a pack, its header read: its type - a delta's
 //   among them - the size it inflates to, where its stream begins and
@@ -929,7 +901,6 @@ struct dj_internal_raw_object
     uint8_t*               data;
     size_t                 size;
 };
-
 
 /*
 d_internal_entry_header
@@ -1031,7 +1002,6 @@ bool d_internal_entry_header(
              (_out->stream < end) );
 }
 
-
 /*
 d_internal_entry_inflate
   An object's stream, read and inflated to the size its header says.
@@ -1079,7 +1049,6 @@ bool d_internal_entry_inflate(
              (_out->bytes) );
 }
 
-
 /*
 d_internal_varint
   A delta's size, seven bits a byte, least significant first.
@@ -1116,7 +1085,6 @@ bool d_internal_varint(
 
     return false;
 }
-
 
 /*
 d_internal_delta_copy
@@ -1168,7 +1136,6 @@ bool d_internal_delta_copy(
 
     return true;
 }
-
 
 /*
 d_internal_delta_apply
@@ -1264,7 +1231,6 @@ bool d_internal_delta_apply(
     return true;
 }
 
-
 /*
 d_internal_cache_slot
   The slot a place's base is kept in.
@@ -1282,7 +1248,6 @@ size_t d_internal_cache_slot(
 
     return (size_t)(mixed >> 56) % D_GIT_CACHE_SLOTS;
 }
-
 
 /*
 d_internal_cache_find
@@ -1323,7 +1288,6 @@ bool d_internal_cache_find(
 
     return true;
 }
-
 
 /*
 d_internal_cache_keep
@@ -1374,14 +1338,12 @@ void d_internal_cache_keep(
     return;
 }
 
-
 static
 bool d_internal_read_any(
     struct dj_git_repo*            _repo,
     const struct dj_git_oid*       _oid,
     struct dj_internal_raw_object* _out
 );
-
 
 static
 bool d_internal_packed_at(
@@ -1391,7 +1353,6 @@ bool d_internal_packed_at(
     uint64_t                       _offset,
     struct dj_internal_raw_object* _out
 );
-
 
 /*
 d_internal_delta_base
@@ -1415,7 +1376,6 @@ bool d_internal_delta_base(
 
     return d_internal_read_any(_repo, &_entry->base_oid, _out);
 }
-
 
 /*
 d_internal_chain_apply
@@ -1467,7 +1427,6 @@ bool d_internal_chain_apply(
     return true;
 }
 
-
 /*
 d_internal_chain_grow
   Room for one more delta in a chain.
@@ -1502,7 +1461,6 @@ bool d_internal_chain_grow(
 
     return true;
 }
-
 
 /*
 d_internal_packed_at
@@ -1609,7 +1567,6 @@ bool d_internal_packed_at(
 // 5.  LOOSE OBJECTS
 //==============================================================================
 
-
 /*
 d_internal_loose_path
   Where a loose object would be: its name's first two digits a directory,
@@ -1630,7 +1587,6 @@ char* d_internal_loose_path(
 
     return d_git_path_join(_objects, hex);
 }
-
 
 /*
 d_internal_loose_header
@@ -1687,7 +1643,6 @@ d_internal_loose_header(
     return ( (*_out_type != D_GIT_OBJECT_NONE) &&
              (nul > (space + 1)) );
 }
-
 
 /*
 d_internal_loose_read
@@ -1765,7 +1720,6 @@ bool d_internal_loose_read(
 // 6.  READING
 //==============================================================================
 
-
 /*
 d_internal_read_any
   An object, by name, from the first store that has it: loose there, then
@@ -1830,7 +1784,6 @@ bool d_internal_read_any(
     return d_git_repo_fail(_repo, "no such object", NULL);
 }
 
-
 bool d_git_repo_read(
     struct dj_git_repo*      _repo,
     const struct dj_git_oid* _oid,
@@ -1870,7 +1823,6 @@ bool d_git_repo_read(
 
     return true;
 }
-
 
 bool d_git_repo_has(
     struct dj_git_repo*      _repo,
@@ -1928,7 +1880,6 @@ bool d_git_repo_has(
 // 7.  PARSING
 //==============================================================================
 
-
 /*
 d_internal_parse_name
   A name in hex at the start of text, of the repository's length.
@@ -1955,7 +1906,6 @@ bool d_internal_parse_name(
 
     return d_git_repo_parse_hex(_repo, hex, _out);
 }
-
 
 /*
 d_internal_parse_person
@@ -2044,7 +1994,6 @@ void d_internal_parse_person(
     return;
 }
 
-
 /*
 d_internal_header_line
   The next header line of a commit or tag from `*_at`: its key and value,
@@ -2096,7 +2045,6 @@ bool d_internal_header_line(
 
     return true;
 }
-
 
 /*
 d_internal_commit_header
@@ -2152,7 +2100,6 @@ bool d_internal_commit_header(
     return true;
 }
 
-
 bool d_git_repo_parse_commit(
     const struct dj_git_repo*   _repo,
     const struct dj_git_object* _object,
@@ -2198,7 +2145,6 @@ bool d_git_repo_parse_commit(
     return tree;
 }
 
-
 void d_git_commit_release(
     struct dj_git_commit* _commit
 )
@@ -2214,7 +2160,6 @@ void d_git_commit_release(
 
     return;
 }
-
 
 bool d_git_repo_parse_tag(
     const struct dj_git_repo*   _repo,
@@ -2275,7 +2220,6 @@ bool d_git_repo_parse_tag(
              (_out->type != D_GIT_OBJECT_NONE) );
 }
 
-
 bool d_git_repo_tree_next(
     const struct dj_git_repo*   _repo,
     const struct dj_git_object* _tree,
@@ -2333,7 +2277,6 @@ bool d_git_repo_tree_next(
 
     return true;
 }
-
 
 bool d_git_tree_find(
     struct dj_git_repo*      _repo,
@@ -2407,7 +2350,6 @@ bool d_git_tree_find(
 // 8.  PREFIXES
 //==============================================================================
 
-
 // d_internal_prefix
 //   struct: a prefix being looked for: its bytes, the length in hex
 //   digits, and what has been found - the first name, and whether
@@ -2419,7 +2361,6 @@ struct dj_internal_prefix
     struct dj_git_oid first;
     size_t           found;
 };
-
 
 /*
 d_internal_prefix_matches
@@ -2443,7 +2384,6 @@ bool d_internal_prefix_matches(
              ((_name[whole] & 0xF0u)
                   == (_prefix->bytes.bytes[whole] & 0xF0u)) );
 }
-
 
 /*
 d_internal_prefix_found
@@ -2469,7 +2409,6 @@ void d_internal_prefix_found(
 
     return;
 }
-
 
 /*
 d_internal_prefix_loose
@@ -2525,7 +2464,6 @@ void d_internal_prefix_loose(
     return;
 }
 
-
 /*
 d_internal_prefix_pack
   The names of a pack the prefix matches: from the first not before the
@@ -2578,7 +2516,6 @@ void d_internal_prefix_pack(
     return;
 }
 
-
 /*
 d_internal_prefix_search
   Every store searched for the prefix, loose and packed, until two names
@@ -2623,7 +2560,6 @@ bool d_internal_prefix_search(
     return true;
 }
 
-
 /*
 d_internal_prefix_of
   A prefix read from hex digits: whole bytes, and a last half; the rest of
@@ -2662,7 +2598,6 @@ bool d_internal_prefix_of(
     return true;
 }
 
-
 bool d_git_repo_prefix_find(
     struct dj_git_repo* _repo,
     const char*         _hex,
@@ -2693,7 +2628,6 @@ bool d_git_repo_prefix_find(
 
     return true;
 }
-
 
 /*
 d_internal_midx_layer
@@ -2774,7 +2708,6 @@ bool d_internal_midx_layer(
     return read;
 }
 
-
 /*
 d_internal_midx_chain
   The layers of an incremental multi-pack index, read in the order its
@@ -2845,7 +2778,6 @@ bool d_internal_midx_chain(
     return (layers > 0u);
 }
 
-
 /*
 d_internal_midx
   A store's multi-pack index, as git loads it: pack/multi-pack-index, or,
@@ -2898,7 +2830,6 @@ bool d_internal_midx(
     return found;
 }
 
-
 /*
 d_internal_midx_covers
   Whether a pack is among those a multi-pack index covers: its index's name,
@@ -2945,7 +2876,6 @@ bool d_internal_midx_covers(
 
     return false;
 }
-
 
 /*
 d_internal_auto_abbrev
@@ -3013,7 +2943,6 @@ size_t d_internal_auto_abbrev(
     return (length < 7u) ? 7u : length;
 }
 
-
 /*
 d_internal_least_abbrev
   The length to begin abbreviating at: the one asked for, or core.abbrev's
@@ -3051,7 +2980,6 @@ size_t d_internal_least_abbrev(
 
     return d_internal_auto_abbrev(_repo);
 }
-
 
 bool d_git_repo_abbreviate(
     struct dj_git_repo*      _repo,

@@ -453,6 +453,5 @@ bool tests_cow_ptr_carries_a_move_only_payload()
              (&pointer.read() == &sharer.read()) );
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

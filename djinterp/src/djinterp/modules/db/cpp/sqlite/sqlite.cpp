@@ -36,10 +36,10 @@
 // re_std
 #include "../../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
 
-
 NS_DJINTERP
 NS_DB
 namespace sqlite {
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -185,6 +185,7 @@ void check_opening(
 }
 
 }  // namespace
+
 
 //==============================================================================
 // 8.  SQLITE CONNECTION

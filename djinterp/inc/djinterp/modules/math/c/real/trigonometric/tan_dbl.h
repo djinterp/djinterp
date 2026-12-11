@@ -61,6 +61,7 @@ TABLE OF CONTENTS
 #include "./reduction.h"
 #include "./sin_cos_dbl.h"
 
+
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,
 // section 5.3)
@@ -92,7 +93,6 @@ TABLE OF CONTENTS
 // margin rests on it: a run past 103 would break it. Where
 // D_CFG_MATH_SINCOS_FIRST_PHASE is 0, and where double is evaluated wider
 // than double, a 32-bit x87, the last phase alone gives the same bits.
-
 
 #if !D_MATH_DBL_EVAL_WIDE
 // 4.1    The first phase, in pairs of doubles
@@ -151,7 +151,6 @@ d_internal_math_tan_first_dbl(
     return result;
 }
 #endif  // !D_MATH_DBL_EVAL_WIDE
-
 
 // 4.2    The last phase, in fixed point
 //------------------------------------------------------------------------------
@@ -212,7 +211,6 @@ d_internal_math_tan_last_dbl(
                          : q);
     }
 }
-
 
 // 4.3    tan_pure and tan
 //------------------------------------------------------------------------------

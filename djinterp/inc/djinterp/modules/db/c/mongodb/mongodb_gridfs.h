@@ -49,14 +49,12 @@ TABLE OF CONTENTS
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: section 1.4's
                                                  // floor, dj_db_rows's
 
-
 D_EXTERN_C_BEGIN
 
 
 //==============================================================================
 // 1.  GRIDFS
 //==============================================================================
-
 
 // 1.1    Uploading
 //------------------------------------------------------------------------------
@@ -195,8 +193,6 @@ int d_mongodb_gridfs_find(
 ) D_NOTHROW;
 #endif  // defined(INT64_MAX)
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_DB_MONGODB_MONGODB_GRIDFS_H

@@ -104,8 +104,6 @@ struct extent<Type[N], Index>
 
 #endif  // RE_STD_LANG_HAS_VARIABLE_TEMPLATES
 
-
 }  // re_std
-
 
 #endif  // RE_STD_TYPE_TRAITS_EXTENT_HPP

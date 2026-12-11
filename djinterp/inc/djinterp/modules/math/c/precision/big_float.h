@@ -66,6 +66,7 @@ TABLE OF CONTENTS
 #include "../core/float_order.h"  // d_internal_math_binade_of_dbl
 #include "../core/math_common.h"  // D_MATH_FN, D_MATH_FN_KERNEL
 
+
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,
 // section 5.3)
@@ -88,7 +89,6 @@ TABLE OF CONTENTS
 // operations are kernels a translation unit compiles once however many callers
 // it has (math_common.h's D_MATH_FN_KERNEL): forced inline, each call would
 // take some 70 KB.
-
 
 // 1.1    The type, and normal form
 //------------------------------------------------------------------------------
@@ -279,7 +279,6 @@ d_internal_math_big_scale_dbl(
 
     return _w;
 }
-
 
 // 1.2    Products, sums and quotients
 //------------------------------------------------------------------------------
@@ -592,7 +591,6 @@ d_internal_math_big_div_dbl(
                q, 17, (_a.exponent - _b.exponent) - 256,
                (_a.negative != _b.negative));
 }
-
 
 // 1.3    Rounding to a double
 //------------------------------------------------------------------------------

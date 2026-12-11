@@ -48,8 +48,8 @@
 #include "./sort_dispatch.hpp"              // the algorithms, DSorter, sort
 #include "./sort_monoid.hpp"                // DSortedRun, the merge monoid
 
+
 //   sort_view.hpp is opt-in; include it directly to bridge into the view
 // subsystem.
-
 
 #endif  // DJINTERP_UTIL_SORT_HPP

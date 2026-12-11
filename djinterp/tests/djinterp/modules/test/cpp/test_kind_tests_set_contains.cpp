@@ -19,7 +19,6 @@ NS_TESTING
 
 using namespace ::djinterp::test;
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///   compile-time invariants - III. contains dispatch selector              ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -30,7 +29,6 @@ static_assert(::djinterp::test::internal::has_set_contains<DIdSet>::value,
               "id_set must expose a native contains()");
 static_assert(!::djinterp::test::internal::has_set_contains<DIdSetNc>::value,
               "id_set_nc must NOT expose contains()");
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///   runtime tests - III. contains + dispatch                               ///
@@ -63,7 +61,6 @@ bool tests_set_contains_native()
     return ok;
 }
 
-
 /*
 tests_set_contains_fallback
   Verifies contains() over a container that lacks a native contains().
@@ -94,7 +91,6 @@ bool tests_set_contains_fallback()
     return ok;
 }
 
-
 /*
 tests_set_contains_detection
   Verifies the has_set_contains trait that selects the dispatch.
@@ -113,7 +109,6 @@ bool tests_set_contains_detection()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

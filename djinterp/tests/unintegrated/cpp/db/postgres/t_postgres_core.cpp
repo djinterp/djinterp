@@ -77,7 +77,6 @@
 #define D_TESTS_DB_CORE_SOCKETS 1
 #include "../t_db_core.hpp"  // the shared checks
 
-
 namespace
 {
 

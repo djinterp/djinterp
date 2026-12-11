@@ -46,7 +46,6 @@
 // d_math_formulas_fuse
 #include "../../../../../../../inc/djinterp/modules/math/c/real/self_test.h"
 
-
 static long          g_checks   = 0;
 static long          g_failures = 0;
 static unsigned long g_state    = 88172645u;

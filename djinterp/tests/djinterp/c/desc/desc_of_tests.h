@@ -41,7 +41,6 @@ TABLE OF CONTENTS
 // 1.  EXPECTATIONS
 //==============================================================================
 
-
 // D_TESTS_OF_FULL_BUILD
 //   constant: 1 when the build's prose is the default build's, whose texts
 // the suite expects, with or without articles.
@@ -105,7 +104,6 @@ TABLE OF CONTENTS
 // 2.  THE KEEPER
 //==============================================================================
 // A machine that keeps each fact the sink wanted.
-
 
 // D_TESTS_OF_KEEP_MAX
 //   constant: the facts a keeper keeps, at most.
@@ -222,7 +220,6 @@ d_tests_of_say(
 // 3.  THE LAYOUT
 //==============================================================================
 
-
 /**
  * @brief A module's layout check, as a test of its own.
  *
@@ -244,6 +241,5 @@ d_tests_of_layout(
     int                             _agree,
     size_t                          _index
 );
-
 
 #endif  // DJINTERP_TESTS_C_DESC_OF_TESTS_H

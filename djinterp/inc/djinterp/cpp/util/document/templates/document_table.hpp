@@ -449,7 +449,6 @@ D_NODISCARD inline DDocumentTable make_document_table(
     return _t;
 }
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now

@@ -83,14 +83,11 @@ IV.   OUTPUT SINKS            (output_sink / disk_output_sink /
 #include "../../../config/cpp/util/output/cfg_output_packaging.h"
                                              // D_INTERNAL_OUTPUT_*: the defaults
 
-
 // output_packaging is the C++17 configuration face over the C++98 facades;
 // below the floor it contributes nothing rather than failing to compile.
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-
 NS_DJINTERP
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                I.   PACK MODE                                            ///
@@ -106,7 +103,6 @@ enum class pack_mode
     compress,   // compress each document with output_config::codec
     archive     // bundle every document into one output_config::format container
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  NAMING & SUFFIX HELPERS                              ///
@@ -136,7 +132,6 @@ D_NODISCARD inline std::string codec_suffix(
     }
 }
 
-
 // format_extension
 //   function: the on-disk extension for an archive container of format _f, used
 // to name the single container write in `archive` mode.
@@ -155,7 +150,6 @@ D_NODISCARD inline std::string format_extension(
         default:                 { return std::string(); }
     }
 }
-
 
 // default_base_name
 //   function: the filename for one document when output_config carries no
@@ -182,7 +176,6 @@ D_NODISCARD inline std::string default_base_name(
         return _oss.str();
     }
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                III. OUTPUT CONFIG                                        ///
@@ -240,7 +233,6 @@ struct output_config
     }
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                IV.  OUTPUT SINKS                                         ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -269,7 +261,6 @@ public:
         const byte_blob&   _bytes
     ) = 0;
 };
-
 
 // disk_output_sink
 //   class: writes each payload to a file whose path is chosen by a caller-
@@ -325,7 +316,6 @@ private:
     path_fn m_path;
 };
 
-
 // buffer_output_sink
 //   class: concatenates every payload into one in-memory byte_blob, placing
 // an optional separator between successive payloads (relevant only in `none` /
@@ -375,11 +365,8 @@ private:
     std::size_t       m_count;
 };
 
-
 NS_END  // djinterp
 
-
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
-
 
 #endif  // DJINTERP_UTIL_OUTPUT_OUTPUT_PACKAGING_HPP

@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 //   current_verdict() is private; it is reached through the non-idle
 // early-return of run(handler), which returns the verdict computed from the
 // session's current counters WITHOUT walking the tree.  Each test below sets
@@ -22,7 +21,6 @@ NS_TESTING
 // the early-return path), and inspects the returned verdict.  A fresh
 // default-constructed DTestHandler is supplied to satisfy the signature; its
 // walk is never invoked.
-
 
 /*
 tests_session_current_verdict_empty
@@ -121,7 +119,6 @@ bool tests_session_current_verdict_passed()
 
     return (v == DSessionVerdict::passed);
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

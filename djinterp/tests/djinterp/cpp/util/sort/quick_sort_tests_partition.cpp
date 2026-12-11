@@ -15,7 +15,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_quick_sort_partition_postcondition
 bool tests_quick_sort_partition_postcondition()
 {
@@ -84,7 +83,6 @@ bool tests_quick_sort_partition_postcondition()
     return result.ok();
 }
 
-
 // tests_quick_sort_partition_all_equal
 bool tests_quick_sort_partition_all_equal()
 {
@@ -122,7 +120,6 @@ bool tests_quick_sort_partition_all_equal()
 
     return result.ok();
 }
-
 
 // tests_quick_sort_partition_extreme_pivots
 bool tests_quick_sort_partition_extreme_pivots()
@@ -202,7 +199,6 @@ bool tests_quick_sort_partition_extreme_pivots()
     return result.ok();
 }
 
-
 // tests_quick_sort_partition_minimal_ranges
 bool tests_quick_sort_partition_minimal_ranges()
 {
@@ -259,7 +255,6 @@ bool tests_quick_sort_partition_minimal_ranges()
 
     return result.ok();
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

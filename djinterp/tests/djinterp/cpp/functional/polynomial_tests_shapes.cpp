@@ -21,7 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_poly_constant_t
   Exercises the type-level constant shape poly_constant_t<C> (F(X) = K_C).
@@ -44,7 +43,6 @@ bool tests_poly_constant_t()
     return true;
 }
 
-
 /*
 tests_poly_recursion_t
   Exercises the type-level recursion marker poly_recursion_t (F(X) = X).
@@ -66,7 +64,6 @@ bool tests_poly_recursion_t()
     return true;
 }
 
-
 /*
 tests_poly_sum_t
   Exercises the type-level sum shape poly_sum_t<L, R> (F(X) = L(X) + R(X)).
@@ -84,7 +81,6 @@ bool tests_poly_sum_t()
 
     return true;
 }
-
 
 /*
 tests_poly_product_t
@@ -124,7 +120,6 @@ bool tests_poly_product_t()
     return ok;
 }
 
-
 /*
 tests_poly_compose_t
   Exercises the type-level composition shape poly_compose_t<Outer, Inner>.
@@ -143,7 +138,6 @@ bool tests_poly_compose_t()
     return true;
 }
 
-
 /*
 tests_poly_mu_t
   Exercises the type-level initial-algebra shape poly_mu_t<F>.
@@ -159,7 +153,6 @@ bool tests_poly_mu_t()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

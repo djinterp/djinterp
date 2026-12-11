@@ -332,10 +332,8 @@ render
     return _result.text;
 }
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARSE_EXPRESSION_RENDER_HPP

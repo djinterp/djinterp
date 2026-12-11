@@ -547,7 +547,6 @@ make_sorted_table(std::initializer_list<std::initializer_list<Type>> _rows)
     return DSortedTable<Type, KeyCol>(_rows);
 }
 
-
 // ---------------------------------------------------------------------------
 // axis / overlay conformance - the framework's Sortedness classifier must read
 // the overlay's invariant as `sorted` (representative instantiation).
@@ -566,7 +565,6 @@ namespace table_axis_conformance
     static_assert(sortedness_of<DSortedTableProbe>::value == DSortedness::sorted,
                   "sorted_table must classify as SORTED (the varsigma overlay).");
 }
-
 
 NS_END  // djinterp
 

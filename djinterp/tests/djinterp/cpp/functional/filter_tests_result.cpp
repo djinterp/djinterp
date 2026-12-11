@@ -17,7 +17,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 test_result_success
   Verifies the success constructor of DFilterResult and its inspection
@@ -48,7 +47,6 @@ bool test_result_success()
     return true;
 }
 
-
 /*
 test_result_empty_status
   Verifies that the success constructor downgrades status to `empty` when the
@@ -71,7 +69,6 @@ bool test_result_empty_status()
 
     return true;
 }
-
 
 /*
 test_result_error_ctor
@@ -96,7 +93,6 @@ bool test_result_error_ctor()
     return true;
 }
 
-
 /*
 test_result_take_elements
   Verifies take_elements moves the stored elements out intact.
@@ -117,7 +113,6 @@ bool test_result_take_elements()
 
     return true;
 }
-
 
 /*
 test_result_iteration
@@ -146,7 +141,6 @@ bool test_result_iteration()
     return true;
 }
 
-
 /*
 run_result_tests
   Aggregates every DFilterResult test.
@@ -162,7 +156,6 @@ bool run_result_tests()
              test_result_take_elements() &&
              test_result_iteration() );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

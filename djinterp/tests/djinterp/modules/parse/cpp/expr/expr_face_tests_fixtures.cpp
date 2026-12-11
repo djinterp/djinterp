@@ -14,14 +14,12 @@
 
 #include "./expr_face_tests.hpp"  // corresponding header
 
-
 #if (D_TESTS_FACE_FULL == 1)
 
 
 //==============================================================================
 // THE LANGUAGE
 //==============================================================================
-
 
 // d_tests_face_texts
 //   constant: well formed first, then each of the parser's errors at least
@@ -58,7 +56,6 @@ const char* const d_tests_face_texts[] =
 //   constant: how many texts there are.
 const std::size_t d_tests_face_text_count =
     sizeof(d_tests_face_texts) / sizeof(d_tests_face_texts[0]);
-
 
 /*
 d_tests_face_two_numbers
@@ -392,7 +389,6 @@ d_tests_face_config(void)
 // THE C PARSE
 //==============================================================================
 
-
 /*
 d_tests_face_c_parse
   Parses a text with the C API alone: the default scanner, a term on the
@@ -531,6 +527,5 @@ d_tests_face_same_nodes(
 
     return true;
 }
-
 
 #endif  // D_TESTS_FACE_FULL

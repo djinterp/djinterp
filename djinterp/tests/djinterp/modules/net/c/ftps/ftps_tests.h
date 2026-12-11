@@ -39,7 +39,6 @@ D_EXTERN_C_BEGIN
 // 1.  SECTIONS
 //==============================================================================
 
-
 // 1.1    Entry points
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -74,8 +73,6 @@ d_tests_ftps_interop(
     struct dj_test_suite* _suite
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_NET_FTPS_FTPS_TESTS_H

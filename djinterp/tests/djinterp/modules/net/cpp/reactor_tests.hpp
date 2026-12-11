@@ -19,8 +19,8 @@
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // dj_test_module_spec
 #include "../../../../../inc/djinterp/modules/net/cpp/reactor.hpp"  // the layer under test
 
-
 #if D_ENV_NET_HAS_EPOLL
+
 
 NS_DJINTERP
 NS_TESTING
@@ -42,6 +42,5 @@ NS_END  // testing
 NS_END  // djinterp
 
 #endif  // D_ENV_NET_HAS_EPOLL
-
 
 #endif  // DJINTERP_NET_REACTOR_TESTS_HPP

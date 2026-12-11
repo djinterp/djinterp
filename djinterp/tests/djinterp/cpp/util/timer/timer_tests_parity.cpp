@@ -41,7 +41,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 namespace
 {
 
@@ -324,7 +323,6 @@ parity_apply(
 
 }  // namespace
 
-
 /*
 tests_timer_parity_scripts
   Scripted operations, against the C timer.
@@ -420,7 +418,6 @@ bool tests_timer_parity_scripts()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

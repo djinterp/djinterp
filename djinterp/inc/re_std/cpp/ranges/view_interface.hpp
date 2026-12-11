@@ -82,7 +82,6 @@ private:
         return static_cast<Derived const&>(*this);
     }
 
-
 public:
     // empty
     //   function: true iff begin() == end(). Available whenever the
@@ -250,11 +249,8 @@ public:
     }
 };
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_RANGES_VIEW_INTERFACE_HPP

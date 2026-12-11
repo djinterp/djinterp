@@ -423,6 +423,5 @@ bool tests_the_vocabulary_needs_no_trait_header()
     return (no_trait_header && the_vocabulary_sufficed);
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

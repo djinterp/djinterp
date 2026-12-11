@@ -33,7 +33,6 @@
 //   the suite being built, for the checks; set by d_tests_pdf_compress_block.
 static dj_test_suite* g_compress_suite = NULL;
 
-
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // D_TESTS_PDF_Z_CHECK
@@ -56,7 +55,6 @@ struct DTestsPdfStream
     std::string dictionary;
     std::string bytes;
 };
-
 
 /*
 d_tests_pdf_compress_scene
@@ -284,7 +282,6 @@ d_tests_pdf_unpredict(
     return out;
 }
 
-
 /*
 d_tests_pdf_compress_raw
   Tests the following:
@@ -321,7 +318,6 @@ d_tests_pdf_compress_raw(void)
 
     return;
 }
-
 
 /*
 d_tests_pdf_compress_flate
@@ -380,7 +376,6 @@ d_tests_pdf_compress_flate(void)
 
     return;
 }
-
 
 /*
 d_tests_pdf_compress_predictors
@@ -473,7 +468,6 @@ d_tests_pdf_compress_predictors(void)
     return;
 }
 
-
 /*
 d_tests_pdf_compress_setting
   Tests the following:
@@ -517,7 +511,6 @@ d_tests_pdf_compress_setting(void)
 
 #endif  // C++17
 
-
 /*
 d_tests_pdf_compress_run
   Opens a test, then runs its group, or skips it below C++17 or, for a group
@@ -558,7 +551,6 @@ d_tests_pdf_compress_run(
 #else
     #define D_TESTS_PDF_Z_GROUP(group) NULL
 #endif
-
 
 /*
 d_tests_pdf_compress_block

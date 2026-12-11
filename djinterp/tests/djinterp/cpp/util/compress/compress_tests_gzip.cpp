@@ -23,7 +23,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 gzip_byte
   A stream's byte at _at, as an unsigned value; 256 past its end.
@@ -56,7 +55,6 @@ gzip_unavailable_both_ways(void)
 
     return true;
 }
-
 
 /*
 tests_compress_gzip_default_header
@@ -305,7 +303,6 @@ bool tests_compress_gzip_throwing()
     return true;
 #endif
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

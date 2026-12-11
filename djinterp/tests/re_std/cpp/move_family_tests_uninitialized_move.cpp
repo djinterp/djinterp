@@ -71,7 +71,6 @@ namespace
     int throw_probe::throw_at = -1;
 }
 
-
 /*
 tests_uninitialized_move_basic
   Verifies a plain move-construct into raw storage.
@@ -174,7 +173,6 @@ tests_uninitialized_move_exception_safety()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

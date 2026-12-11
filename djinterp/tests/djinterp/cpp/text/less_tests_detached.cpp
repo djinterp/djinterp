@@ -24,8 +24,8 @@
 // djinterp
 #include "../../../../inc/djinterp/cpp/text/css/less/less_template.hpp"  // tree
 
-
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
+
 
 // less_backend, less_sheet, less_rule, less_new, less_css_new
 //   the default backend, its stylesheet and rule facades, the factories'
@@ -56,7 +56,6 @@ struct d_tests_less_adopts<Parent,
                                         std::declval<Child>()))>
 :   public std::true_type
 {};
-
 
 /*
 d_tests_less_detached_factories
@@ -96,7 +95,6 @@ d_tests_less_detached_factories(void)
 
     return;
 }
-
 
 /*
 d_tests_less_detached_adopt

@@ -30,8 +30,8 @@
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t
 
-
 #if (D_INTERNAL_SQLITE == 1)
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -89,6 +89,7 @@ int d_internal_sqlite_open(
 
     return SQLITE_OK;
 }
+
 
 //==============================================================================
 // 1.  CONNECTIONS
@@ -373,6 +374,7 @@ int64_t d_sqlite_total_changes(
     return (int64_t)D_INTERNAL_SQLITE_TOTAL_CHANGES(_db);
 }
 
+
 //==============================================================================
 // 2.  EXTENSIONS
 //==============================================================================
@@ -514,6 +516,7 @@ int d_sqlite_enable_load_extension(
 }
 
 #else
+
 
 //==============================================================================
 // WITHOUT SQLITE

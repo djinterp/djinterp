@@ -78,7 +78,6 @@ void d_fs_tests_stat_stat(
     D_FS_CHECK(_suite, d_file_stat(path, &st) == -1);
 }
 
-
 /******************************************************************************
  * VIII.b  d_file_stat_nofollow
  *****************************************************************************/
@@ -114,7 +113,6 @@ void d_fs_tests_stat_lstat(
     d_fs_test_path(path, sizeof(path), "no_such_lstat.txt");
     D_FS_CHECK(_suite, d_file_stat_nofollow(path, &st) == -1);
 }
-
 
 /******************************************************************************
  * VIII.c  d_file_stat_fd
@@ -180,7 +178,6 @@ void d_fs_tests_stat_fstat(
 #endif
 }
 
-
 /******************************************************************************
  * VIII.d  d_file_access
  *****************************************************************************/
@@ -210,7 +207,6 @@ void d_fs_tests_stat_access(
     D_FS_CHECK(_suite, errno == EINVAL);
     #endif
 }
-
 
 /******************************************************************************
  * VIII.e  d_file_chmod
@@ -265,7 +261,6 @@ void d_fs_tests_stat_chmod(
     D_FS_CHECK(_suite, d_file_chmod(path, 0644) == -1);
 }
 
-
 /******************************************************************************
  * VIII.f  d_file_size
  *****************************************************************************/
@@ -295,7 +290,6 @@ void d_fs_tests_stat_file_size(
     D_FS_CHECK(_suite, errno == EINVAL);
 #endif
 }
-
 
 /******************************************************************************
  * VIII.g  d_file_size_stream
@@ -342,7 +336,6 @@ void d_fs_tests_stat_file_size_stream(
     D_FS_CHECK(_suite, errno == ENOSYS);
 #endif
 }
-
 
 /******************************************************************************
  * VIII.h  d_file_exists / d_file_is_regular / d_dir_exists
@@ -394,7 +387,6 @@ void d_fs_tests_stat_predicates(
     d_test_suite_test(_suite, "false for an absent path");
     D_FS_CHECK(_suite, !d_dir_exists(missing));
 }
-
 
 /******************************************************************************
  * SECTION ENTRY POINT
@@ -519,7 +511,6 @@ bool d_tests_file_stat_basic(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_file_stat_times
   Tests the timestamp fields, and that the macros describing them are honest.
@@ -578,7 +569,6 @@ bool d_tests_file_stat_times(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_file_stat_sizes
   Tests d_file_size and d_file_size_stream.
@@ -635,7 +625,6 @@ bool d_tests_file_stat_sizes(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_file_stat_predicates
@@ -738,7 +727,6 @@ bool d_tests_file_stat_predicates(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_file_stat_all

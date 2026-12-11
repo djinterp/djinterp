@@ -37,7 +37,6 @@ TABLE OF CONTENTS
 #include "../utility/declval.hpp"
 #include "../iterator/size.hpp"
 
-
 namespace re_std
 {
 
@@ -55,11 +54,8 @@ namespace re_std
 template<typename Range>
 using range_size_t = decltype(re_std::size(declval<Range&>()));
 
-
 }  // re_std
 
-
 #endif  // alias templates + C++11
-
 
 #endif  // RE_STD_RANGES_RANGE_SIZE_T_HPP

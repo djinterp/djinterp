@@ -43,10 +43,8 @@ namespace myapp
     D_TEST_EVENT_X(DOnCustomRetry, "t.test.event.custom_retry", int);
 }
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 // tests_event_dispatch_binds_and_fires_a_node_tag
 //   the base case: bind to DOnTestFailed, fire with the node, and the listener
@@ -72,7 +70,6 @@ bool tests_event_dispatch_binds_and_fires_a_node_tag()
 
     return true;
 }
-
 
 // tests_event_dispatch_delivers_a_usable_node
 //   a pointer payload is only worth anything if the node behind it is READABLE
@@ -101,7 +98,6 @@ bool tests_event_dispatch_delivers_a_usable_node()
     return true;
 }
 
-
 // tests_event_dispatch_empty_payload_tag_fires_with_no_arguments
 //   the empty summand: D_EVENT_EMPTY gives it std::tuple<>, so the fire site
 // supplies nothing and the listener takes nothing.  This is exactly how
@@ -124,7 +120,6 @@ bool tests_event_dispatch_empty_payload_tag_fires_with_no_arguments()
 
     return true;
 }
-
 
 // tests_event_dispatch_two_count_payload_arrives_intact
 //   DOnSessionEnd carries (passed, failed) - and IN THAT ORDER.  Two same-typed
@@ -151,7 +146,6 @@ bool tests_event_dispatch_two_count_payload_arrives_intact()
 
     return true;
 }
-
 
 // tests_event_dispatch_status_change_payload_arrives_intact
 //   the three-element payload (node, before, after).  Again the two same-typed
@@ -184,7 +178,6 @@ bool tests_event_dispatch_status_change_payload_arrives_intact()
 
     return true;
 }
-
 
 // tests_event_dispatch_error_payload_carries_the_message
 //   DOnTestError is (node, message).  The header notes the message "may be
@@ -219,7 +212,6 @@ bool tests_event_dispatch_error_payload_carries_the_message()
     return true;
 }
 
-
 // tests_event_dispatch_listener_threw_payload_arrives_intact
 //   the diagnostic summand: (event_name, what), two C-strings and no node.
 bool tests_event_dispatch_listener_threw_payload_arrives_intact()
@@ -244,7 +236,6 @@ bool tests_event_dispatch_listener_threw_payload_arrives_intact()
 
     return true;
 }
-
 
 // tests_event_dispatch_custom_tag_binds_exactly_like_a_builtin
 //   THE open-alphabet claim: a D_TEST_EVENT tag declared in a user namespace is
@@ -287,7 +278,6 @@ bool tests_event_dispatch_custom_tag_binds_exactly_like_a_builtin()
     return true;
 }
 
-
 // tests_event_dispatch_void_listener_is_an_always_pass
 //   a void-returning callable is accepted and treated as an always-pass, so the
 // dispatch outcome is `pass` and propagation is not consumed.
@@ -312,7 +302,6 @@ bool tests_event_dispatch_void_listener_is_an_always_pass()
 
     return true;
 }
-
 
 // tests_event_dispatch_consume_verdict_halts_propagation
 //   a listener returning verdict::consume is the left zero of handler
@@ -350,7 +339,6 @@ bool tests_event_dispatch_consume_verdict_halts_propagation()
     return true;
 }
 
-
 // tests_event_dispatch_every_bound_listener_is_invoked
 //   several listeners on one tag all run (absent a consume), and the dispatch
 // result counts them.
@@ -377,7 +365,6 @@ bool tests_event_dispatch_every_bound_listener_is_invoked()
 
     return true;
 }
-
 
 // tests_event_dispatch_tags_are_independent_channels
 //   THE TYPE IS THE REGISTRATION - so binding to one tag must not catch
@@ -419,7 +406,6 @@ bool tests_event_dispatch_tags_are_independent_channels()
     return true;
 }
 
-
 // tests_event_dispatch_unbound_tag_invokes_nothing
 //   firing a tag nobody listens for is a no-op, not an error.  The alphabet is
 // open: a tag may exist with no listeners at all.
@@ -438,7 +424,6 @@ bool tests_event_dispatch_unbound_tag_invokes_nothing()
 
     return true;
 }
-
 
 // tests_event_dispatch_unbind_removes_the_listener
 //   bind returns a DHandlerId, and unbinding by that id takes the listener off
@@ -469,7 +454,6 @@ bool tests_event_dispatch_unbind_removes_the_listener()
 
     return true;
 }
-
 
 NS_END   // testing
 NS_END   // djinterp

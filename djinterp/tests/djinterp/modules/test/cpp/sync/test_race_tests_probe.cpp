@@ -27,7 +27,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool tests_rprobe_report_defaults()
 {
     dt::DRaceProbeReport rep;
@@ -393,7 +392,6 @@ bool tests_rprobe_run_throwing_invariant()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

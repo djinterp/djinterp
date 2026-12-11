@@ -158,7 +158,6 @@ TABLE OF CONTENTS
 // it reports. The three together are the stable identity of a message; the
 // text is for humans and may be reworded freely.
 
-
 // 1.1    Severity
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -175,7 +174,6 @@ enum dj_parse_severity
     D_PARSE_SEVERITY_FATAL   = 3,
     D_PARSE_SEVERITY_COUNT   = 4
 };
-
 
 // 1.2    Domains
 //------------------------------------------------------------------------------
@@ -242,7 +240,6 @@ enum dj_parse_severity
 // numbers its own emitters upward from here.
 #define D_PARSE_DIAG_DOMAIN_USER        1024u
 
-
 // 1.3    Core codes
 //------------------------------------------------------------------------------
 // 1.3.1
@@ -297,7 +294,6 @@ enum dj_parse_diag_code
 // 2.  TYPES
 //==============================================================================
 
-
 // 2.1    Source location
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -322,7 +318,6 @@ struct dj_parse_span
 //   macro: brace initialiser for a span that points nowhere, for a diagnostic
 // about a whole input rather than a place in it.
 #define D_PARSE_SPAN_UNKNOWN            { 0u, 0u, 0u, 0u, 0u }
-
 
 // 2.2    The diagnostic record
 //------------------------------------------------------------------------------
@@ -380,7 +375,6 @@ D_STATIC_ASSERT(sizeof(struct dj_parse_diagnostic) == 36u,
 // were given, none are carried, or the facts arena was full.
 #define D_PARSE_DIAG_NO_FACTS           0xFFFFFFFFu
 
-
 // 2.3    Facts
 //------------------------------------------------------------------------------
 // 2.3.1
@@ -437,7 +431,6 @@ struct dj_parse_diag_fact_entry
 D_STATIC_ASSERT(sizeof(struct dj_parse_diag_fact_entry) == 16u,
                 "dj_parse_diag_fact_entry must stay four 32-bit words");
 
-
 // 2.4    Reports and events
 //------------------------------------------------------------------------------
 // 2.4.1
@@ -486,7 +479,6 @@ struct dj_parse_diag_event
 // A report's notes past it are tallied, stored and given to the per-record
 // hook, but not streamed.
 #define D_PARSE_DIAG_NOTES_MAX          8u
-
 
 // 2.5    The sink
 //------------------------------------------------------------------------------
@@ -609,7 +601,6 @@ struct dj_parse_diag_sink
 //   constant: a streaming hook asks for each diagnostic's facts.
 #define D_PARSE_DIAG_STREAM_FACTS       D_PARSE_DIAG_CARRY_FACTS
 
-
 // 2.6    Settings
 //------------------------------------------------------------------------------
 // 2.6.1
@@ -638,7 +629,6 @@ typedef void (*dj_parse_diag_settings_fn)(
 //==============================================================================
 // 3.  OPERATIONS
 //==============================================================================
-
 
 //   C linkage for everything below, so a C++ translation unit can consume this
 // header and link against the C archive. Both spellings expand to nothing
@@ -1374,6 +1364,5 @@ d_parse_diag_print(
 );
 
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_PARSE_DIAGNOSTIC_H

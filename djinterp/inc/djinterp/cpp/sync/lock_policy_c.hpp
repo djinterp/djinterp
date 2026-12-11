@@ -95,14 +95,12 @@ TABLE OF CONTENTS
     #include <atomic>  // std::atomic_flag
 #endif
 
-
 NS_DJINTERP
 
 
 //==============================================================================
 // 1.  THE PLATFORM MUTEXES
 //==============================================================================
-
 
 #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
 
@@ -497,7 +495,6 @@ private:
 // 2.  THE C-BACKED GUARDS
 //==============================================================================
 
-
 // DCLockGuard
 //   class: RAII exclusive guard for C-backed mutexes.
 template<typename Mutex>
@@ -581,7 +578,6 @@ private:
 //==============================================================================
 // 3.  THE C-BACKED POLICIES
 //==============================================================================
-
 
 #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
 
@@ -704,7 +700,6 @@ struct DCRecursive
 // 4.  THE SPINLOCK POLICY
 //==============================================================================
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // DSpinlockMutex
@@ -793,10 +788,8 @@ struct DCSpinlock
 
 #endif  // C++11
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_SYNC_LOCK_POLICY_C_HPP

@@ -20,7 +20,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_memory_pool_raw
   DRawPool.
@@ -290,7 +289,6 @@ tests_memory_pool_lifetime()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

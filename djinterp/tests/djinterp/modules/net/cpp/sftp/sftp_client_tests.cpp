@@ -36,6 +36,7 @@
 #include "../../../../../../inc/djinterp/modules/net/cpp/tcp/tcp.hpp"  // socket_connection
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
+
 // the clients need a 64-bit integer type; where there is none (ISO strict C++98
 // wherever int64_t is `long long`: a 32-bit target, 64-bit Windows or macOS)
 // they compile to nothing, and the tests with them
@@ -44,7 +45,6 @@
 // std
 #include <type_traits>  // std::is_same
 #endif
-
 
 namespace net  = djinterp::net;
 namespace sftp = djinterp::net::sftp;

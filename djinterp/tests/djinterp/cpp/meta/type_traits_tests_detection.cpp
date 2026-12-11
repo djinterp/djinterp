@@ -91,7 +91,6 @@ struct with_unrelated_value_type
 
 }  // namespace
 
-
 // =========================================================================
 // I.   nonesuch  (compile-time structural checks)
 // =========================================================================
@@ -107,7 +106,6 @@ static_assert(std::is_destructible<nonesuch>::value == false,
               "nonesuch should NOT be destructible");
 static_assert(std::is_copy_assignable<nonesuch>::value == false,
               "nonesuch should NOT be copy-assignable");
-
 
 // =========================================================================
 // II.  DDetectedOr / detected_or_t  (compile-time)
@@ -155,7 +153,6 @@ static_assert(std::is_same<detected_or_t<float,
                            float>::value,
               "detected_or_t alias: failure path yields default");
 
-
 // =========================================================================
 // III. detected_t  (compile-time)
 // =========================================================================
@@ -169,7 +166,6 @@ static_assert(std::is_same<detected_t<has_value_type_expr, with_int_value_type>,
 static_assert(std::is_same<detected_t<has_value_type_expr, without_value_type>,
                            nonesuch>::value,
               "detected_t failure: yields nonesuch sentinel");
-
 
 // =========================================================================
 // IV.  is_detected / is_detected_v  (compile-time)
@@ -192,7 +188,6 @@ static_assert(is_detected<has_size_member_expr, int>::value == false,
     static_assert(is_detected_v<has_value_type_expr, without_value_type> == false,
                   "is_detected_v: matches ::value (false case)");
 #endif
-
 
 // =========================================================================
 // V.   is_detected_convertible / is_detected_convertible_v  (compile-time)
@@ -236,7 +231,6 @@ static_assert(is_detected_convertible<long,
                   "is_detected_convertible_v: matches ::value (false)");
 #endif
 
-
 // =========================================================================
 // VI.  is_detected_exact / is_detected_exact_v  (compile-time)
 // =========================================================================
@@ -275,7 +269,6 @@ static_assert(is_detected_exact<const int,
                                        with_int_value_type> == false,
                   "is_detected_exact_v: matches ::value (false)");
 #endif
-
 
 // =========================================================================
 // VII. RUNTIME DRIVER
@@ -383,7 +376,6 @@ bool type_traits_tests_detection()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

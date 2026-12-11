@@ -110,7 +110,6 @@ static const uint64_t D_INTERNAL_SHA512_H0[8] =
     0x1f83d9abfb41bd6bu, 0x5be0cd19137e2179u
 };
 
-
 /**
  * @brief Rotates a 32-bit word right.
  *

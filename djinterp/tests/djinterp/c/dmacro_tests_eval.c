@@ -114,7 +114,6 @@ bool d_tests_dmacro_inc_basic(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_dmacro_inc_medium
   Tests D_INC with medium-range numbers (11-32).
@@ -202,7 +201,6 @@ bool d_tests_dmacro_inc_medium(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_dmacro_inc_large
   Tests D_INC with large numbers (33-63).
@@ -277,7 +275,6 @@ bool d_tests_dmacro_inc_large(
 
     return all_assertions_passed;
 }
-
 
 /*
 d_tests_dmacro_inc_chained
@@ -379,7 +376,6 @@ bool d_tests_dmacro_inc_chained(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
  * D_EVAL TESTS
  *****************************************************************************/
@@ -472,7 +468,6 @@ bool d_tests_dmacro_eval_basic(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_dmacro_eval_nested
   Tests nested D_EVAL calls and multiple expansion passes.
@@ -547,7 +542,6 @@ bool d_tests_dmacro_eval_nested(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
  * ITERATION MACRO TESTS (MSVC-compatible)
@@ -624,7 +618,6 @@ bool d_tests_dmacro_for_each_stringify(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
  * PRACTICAL EVALUATION TESTS
@@ -729,7 +722,6 @@ bool d_tests_dmacro_eval_practical(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
  * MACRO EXPANSION AND EVALUATION MODULE AGGREGATOR

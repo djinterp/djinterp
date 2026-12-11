@@ -17,7 +17,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 test_primitive_identity
   Verifies identity returns its source unchanged.
@@ -37,7 +36,6 @@ bool test_primitive_identity()
     return true;
 }
 
-
 /*
 test_primitive_constant
   Verifies constant ignores its source and always yields the stored value.
@@ -56,7 +54,6 @@ bool test_primitive_constant()
     return true;
 }
 
-
 /*
 test_primitive_from_function_functor
   Verifies from_function lifts a unary functor into an extractor.
@@ -70,7 +67,6 @@ bool test_primitive_from_function_functor()
 
     return true;
 }
-
 
 /*
 test_primitive_from_function_pointer
@@ -86,7 +82,6 @@ bool test_primitive_from_function_pointer()
 
     return true;
 }
-
 
 /*
 test_primitive_from_member
@@ -104,7 +99,6 @@ bool test_primitive_from_member()
 
     return true;
 }
-
 
 /*
 test_primitive_from_index
@@ -126,7 +120,6 @@ bool test_primitive_from_index()
 
     return true;
 }
-
 
 /*
 test_primitive_constexpr
@@ -157,7 +150,6 @@ bool test_primitive_constexpr()
     return true;
 }
 
-
 /*
 run_primitive_tests
   Aggregates every primitive-section test.
@@ -175,7 +167,6 @@ bool run_primitive_tests()
              test_primitive_from_index()            &&
              test_primitive_constexpr() );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

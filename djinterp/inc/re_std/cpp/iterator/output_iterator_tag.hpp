@@ -33,6 +33,5 @@ struct output_iterator_tag
 {
 };
 
-
 }  // re_std
 #endif  // RE_STD_ITERATOR_OUTPUT_ITERATOR_TAG_HPP

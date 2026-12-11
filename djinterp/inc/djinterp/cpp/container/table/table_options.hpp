@@ -113,6 +113,7 @@ X.    concepts                         (C++20 analogs)
 #include "../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
+
 // djinterp djinterp (always: the namespace macros + the D_ENV_* version
 // macros)
 #include "../../djinterp.hpp"       // NS_*, D_CONSTEXPR, clean_t,
@@ -138,9 +139,7 @@ X.    concepts                         (C++20 analogs)
 // module contains no config logic, it consumes the answer.
 #include "../../../config/cpp/container/table/cfg_table.h"
 
-
 NS_DJINTERP
-
 
 // ===========================================================================
 // I.   Strictness / policy vocabulary
@@ -250,7 +249,6 @@ enum class DAnchorPolicy
 // old name, until 0.9.0-rc.1
 using anchor_policy = DAnchorPolicy;
 
-
 // ===========================================================================
 // II.  defaults
 // ===========================================================================
@@ -299,14 +297,12 @@ D_CONSTEXPR_INLINE_VAR DPipePolicy default_pipe =
 D_CONSTEXPR_INLINE_VAR DAnchorPolicy default_anchor =
     DAnchorPolicy::D_INTERNAL_TABLE_DEFAULT_ANCHOR;
 
-
 // ---------------------------------------------------------------------------
 //   The option surface (sections II-IX) rides on option<>'s auto-NTTP key form,
 // which - like the option pack surface and container_options.hpp - is C++17.
 // The vocabulary above remains available below it.
 // ---------------------------------------------------------------------------
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-
 
 // ===========================================================================
 // III. table_opt_key
@@ -331,7 +327,6 @@ enum class DTableOptKey
 
 // old name, until 0.9.0-rc.1
 using table_opt_key = DTableOptKey;
-
 
 // ===========================================================================
 // IV.  option surface
@@ -421,7 +416,6 @@ using DAnchorOpt =
 // old name, until 0.9.0-rc.1
 template<DAnchorPolicy P>
 using anchor_opt = DAnchorOpt<P>;
-
 
 // ===========================================================================
 // V.   named options
@@ -513,7 +507,6 @@ using DOptionalBorders  = DPipeOpt<DPipePolicy::optional_borders>;
 // old name, until 0.9.0-rc.1
 using optional_borders = DOptionalBorders;
 
-
 // ===========================================================================
 // VI.  consumption
 // ===========================================================================
@@ -563,7 +556,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // table_option_value
 //   trait: the grade bound to Key in Set, or Default when Set does not
 // carry Key. The single read the front ends route every policy query through.
@@ -586,7 +578,6 @@ template<typename       Set,
          auto           Default>
 D_CONSTEXPR auto table_option_value_v =
     table_option_value<Set, Key, Default>::value;
-
 
 // per-category readers
 //   each pins a key to its grade type and default, so a call site names only
@@ -632,7 +623,6 @@ template<typename Set>
 D_CONSTEXPR DAnchorPolicy anchor_of =
     table_option_value_v<Set, DTableOptKey::anchor, default_anchor>;
 
-
 // ===========================================================================
 // VII. is_table_option
 // ===========================================================================
@@ -672,7 +662,6 @@ struct is_table_option
 //   value: shorthand for is_table_option<Type>::value.
 template<typename Type>
 D_CONSTEXPR bool is_table_option_v = is_table_option<Type>::value;
-
 
 // ===========================================================================
 // VIII. table_option_set
@@ -732,7 +721,6 @@ using DTableOptionSet = option_set<Options...>;
 // old name, until 0.9.0-rc.1
 template<typename... Options>
 using table_option_set = DTableOptionSet<Options...>;
-
 
 // ===========================================================================
 // IX.  axis pass-through (the mixed-pack partition)
@@ -890,7 +878,6 @@ struct is_any_table_config
 template<typename Type>
 D_CONSTEXPR bool is_any_table_config_v = is_any_table_config<Type>::value;
 
-
 // ===========================================================================
 // X.   concepts   (C++20 analogs)
 // ===========================================================================
@@ -911,9 +898,7 @@ concept ContainerAxisOption = is_container_axis_option_v<Type>;
 
 #endif  // D_INTERNAL_TABLE_CONCEPTS
 
-
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
-
 
 NS_END  // djinterp
 

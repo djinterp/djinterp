@@ -46,7 +46,6 @@
 * client headers; concrete _impl methods in arangodb.cpp would use the
 * fuerte driver or direct HTTP calls.
 *
-*
 *   DETECTION:
 *   Also carries the ArangoDB capability-detection traits and C++20 concepts
 * (trailing sections), folded in from arango_traits.hpp / arango_concepts.hpp; detection
@@ -1397,12 +1396,12 @@ private:
 // implementation.
 struct arango_result_set_impl;
 
-
 // ===========================================================================
 //                   CAPABILITY DETECTION (traits & concepts)
 // ===========================================================================
 //   Folded in from the former arango_traits.hpp / arango_concepts.hpp so detection
 // lives with the connection it describes. Traits build at C++17; concepts under C++20.
+
 
 //==============================================================================
 // 9.  EXPRESSION DETECTORS
@@ -1966,7 +1965,6 @@ using enable_if_has_arango_database_ops =
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 // ===========================================================================
 // A.   Core ArangoDB Connection Concepts
 // ===========================================================================
@@ -2002,7 +2000,6 @@ concept collection_connection = has_arango_collections<clean_t<Type>>::value;
 //   concept: constrains types supporting cursor-based iteration.
 template<typename Type>
 concept cursor_connection = has_arango_cursor<clean_t<Type>>::value;
-
 
 // ===========================================================================
 // B.  ArangoDB Capability Concepts
@@ -2214,9 +2211,7 @@ template<typename Type>
 concept full_arango_connection =
     arango_is_full_connection<clean_t<Type>>;
 
-
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 }  // namespace arangodb
 NS_END  // db

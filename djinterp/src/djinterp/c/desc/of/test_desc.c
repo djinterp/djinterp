@@ -19,8 +19,8 @@
 // std
 #include <string.h>  // strcmp
 
-
 #if D_INTERNAL_DESC_OF_TEST
+
 
 //==============================================================================
 // 1.  THE SUMMARY
@@ -442,6 +442,7 @@ const struct dj_desc_type d_desc_type_dj_test_summary =
     d_internal_test_desc_summary_read,
     NULL
 };
+
 
 //==============================================================================
 // 2.  THE OPTIONS
@@ -1114,6 +1115,7 @@ const struct dj_desc_type d_desc_type_dj_test_suite_options =
     NULL
 };
 
+
 //==============================================================================
 // 3.  THE SPECS
 //==============================================================================
@@ -1721,6 +1723,7 @@ const struct dj_desc_type d_desc_type_dj_test_case_spec =
 };
 
 #endif  // D_INTERNAL_DESC_OF_TEST
+
 
 //==============================================================================
 // 4.  LAYOUT

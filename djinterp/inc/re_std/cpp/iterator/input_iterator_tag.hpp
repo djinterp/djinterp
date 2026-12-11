@@ -40,6 +40,5 @@ struct input_iterator_tag
 {
 };
 
-
 }  // re_std
 #endif  // RE_STD_ITERATOR_INPUT_ITERATOR_TAG_HPP

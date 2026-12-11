@@ -37,7 +37,6 @@
 #include "../../djinterp.hpp"
 #include "../traits/runtime_container_traits.hpp"
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
@@ -47,13 +46,11 @@ NS_DJINTERP
 //  RUNTIME LIFETIME
 // ==========================================================================
 
-
 // RuntimeOnlyContainer
 //   concept: container-shaped, and its value cannot be settled in a constant
 // expression.
 template<typename Type>
 concept RuntimeOnlyContainer = is_runtime_container_v<Type>;
-
 
 // RequiresRuntimeStorageContainer
 //   concept: the STRONGER claim: it actively requires runtime storage - an
@@ -63,7 +60,6 @@ template<typename Type>
 concept RequiresRuntimeStorageContainer = requires_runtime_storage_v<Type>;
 
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 

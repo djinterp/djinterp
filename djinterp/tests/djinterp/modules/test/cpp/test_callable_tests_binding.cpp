@@ -19,9 +19,9 @@
 // djinterp
 #include "test_callable_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // tests_binding_add_issues_1based_ids
 //   add returns 1, 2, 3, ... in order - 1-based, never the sentinel - and an
@@ -182,7 +182,6 @@ bool tests_binding_add_after_clear_reissues()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

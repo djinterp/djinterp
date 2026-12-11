@@ -104,7 +104,6 @@ VI.   ANNOTATED FOLD                                (annotated_cata)
       --------------------------------------------------------------
 */
 
-
 #ifndef DJINTERP_FUNCTIONAL_COFREE_HPP
 #define DJINTERP_FUNCTIONAL_COFREE_HPP 1
 
@@ -126,7 +125,6 @@ VI.   ANNOTATED FOLD                                (annotated_cata)
 
 
 NS_DJINTERP
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             I.    THE COFREE COMONAD TYPE  (cofree<F, A>)               ///
@@ -191,7 +189,6 @@ private:
     layer_type m_layer;
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             II.   COFREE OPERATIONS                                     ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -227,7 +224,6 @@ D_NODISCARD
 DCofree<F, typename std::decay<decltype(std::declval<HeadFn&>()(
                             std::declval<const Seed&>()))>::type>
 unfold_cofree(const Seed& _seed, HeadFn _head_fn, LayerFn _layer_fn);
-
 
 // - 2. per-layer step helpers (internal) -----------------------------------
 
@@ -296,7 +292,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // - 3. operation definitions -----------------------------------------------
 
 // cofree_map
@@ -324,7 +319,6 @@ cofree_map
             internal::DCofreeMapStep<F, A, mapped_t, Function>{_function}));
 }
 
-
 // cofree_extend
 //   function: the co-bind - re-decorates every node with f applied to that
 // node's whole sub-tree (f : cofree<F, A> -> B). cofree<F, B> from
@@ -351,7 +345,6 @@ cofree_extend
             internal::DCofreeExtendStep<F, A, mapped_t, Function>{
                 _function}));
 }
-
 
 // unfold_cofree
 //   function: coiteratively builds a cofree from a seed - _head_fn : S -> A
@@ -382,7 +375,6 @@ unfold_cofree
             internal::DCofreeUnfoldStep<F, Seed, head_t, HeadFn, LayerFn>{
                 _head_fn, _layer_fn}));
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             III.  TYPECLASS REGISTRATION                                ///
@@ -416,7 +408,6 @@ struct functor_traits<DCofree<F, A>, void>
     }
 };
 
-
 // comonad_traits<cofree<F, A>>
 template<template<typename> class F,
          typename A>
@@ -445,7 +436,6 @@ struct comonad_traits<DCofree<F, A>, void>
     }
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             IV.   THE ANNOTATED LAYER  (DEnvLayer<B, F, X>)             ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -468,7 +458,6 @@ struct DEnvLayer
     B       ann;
     F<X>  layer;
 };
-
 
 // functor_traits<DEnvLayer<B, F, X>>
 //   applies the function to each recursive hole (through the inner F-layer),
@@ -504,7 +493,6 @@ struct functor_traits<DEnvLayer<B, F, X>, void>
             ::djinterp::functor_map(_env.layer, _function) };
     }
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             V.    RECURSION REGISTRATION                                ///
@@ -546,7 +534,6 @@ struct recursive_traits<DCofree<F, B>, void>
     }
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             VI.   ANNOTATED FOLD                                        ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -578,10 +565,8 @@ Result annotated_cata(
         _value);
 }
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_FUNCTIONAL_COFREE_HPP

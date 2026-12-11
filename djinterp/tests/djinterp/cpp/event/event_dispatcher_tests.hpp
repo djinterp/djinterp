@@ -62,12 +62,10 @@
 #include "djinterp/modules/test/cpp/test_defaults.hpp"   // spec mode: enriched authoring surface + run_module / run_suite
 #endif
 
-
 NS_DJINTERP
 NS_TESTING
 
 #ifndef DTEST_SPEC_MODE  // fixtures + check helper: normal (section-file) mode only
-
 
 // =========================================================================
 //  shared check helper
@@ -93,7 +91,6 @@ bool event_dispatcher_check(
     return _condition;
 }
 
-
 // =========================================================================
 //  shared fixtures - event tags (payload arities 1, 2, 0)
 // =========================================================================
@@ -101,7 +98,6 @@ bool event_dispatcher_check(
 D_EVENT(DEvInt, "t.event.dispatcher.int", int);  // std::tuple<int>
 D_EVENT(DEvTwo, "t.event.dispatcher.two", int, int);  // std::tuple<int, int>
 D_EVENT_EMPTY(DEvNone, "t.event.dispatcher.none");  // std::tuple<>
-
 
 // =========================================================================
 //  shared fixtures - handlers (compatible: by value)
@@ -207,7 +203,6 @@ struct DReenqueue
     }
 };
 
-
 // =========================================================================
 //  shared fixtures - structural dispatcher stand-ins (for traits/concepts)
 // =========================================================================
@@ -235,7 +230,6 @@ struct DDuck
 struct DNotDisp
 {
 };
-
 
 // =========================================================================
 //  test declarations
@@ -288,7 +282,6 @@ bool tests_traits_typed_bind_fire_queue();
 bool tests_concepts_core();
 bool tests_concepts_typed_capability();
 bool tests_concepts_composite();
-
 
 #ifdef DTEST_SPEC_MODE
 
@@ -459,7 +452,6 @@ dt::DModuleSpec event_dispatcher_spec()
 NS_END  // testing
 NS_END  // djinterp
 
-
 // D_ED_CHECK
 //   macro: evaluates its expression exactly once and routes the result
 // through event_dispatcher_check, capturing the expression text and source
@@ -469,6 +461,5 @@ NS_END  // djinterp
 #define D_ED_CHECK(...)                                                       \
     ::djinterp::testing::event_dispatcher_check(                              \
         (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__)
-
 
 #endif  // DJINTERP_EVENT_DISPATCHER_TESTS_

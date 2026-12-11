@@ -41,7 +41,6 @@ namespace
     };
 }
 
-
 /*
 tests_adaptable_to
   Verifies the adaptable_to concept (value compatibility AND structural
@@ -162,7 +161,6 @@ bool tests_constrained_adapt()
     return true;
 #endif
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

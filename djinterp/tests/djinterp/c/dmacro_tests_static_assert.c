@@ -42,7 +42,6 @@ D_ASSERT_SAME_SIZE(short, unsigned short);
 // test: long and unsigned long should have same size
 D_ASSERT_SAME_SIZE(long, unsigned long);
 
-
 /*
 d_tests_dmacro_assert_same_size
   Tests D_ASSERT_SAME_SIZE macro for compile-time type size validation.
@@ -159,7 +158,6 @@ bool d_tests_dmacro_assert_same_size(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
  * COMPILE-TIME ASSERTIONS MODULE AGGREGATOR

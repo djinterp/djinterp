@@ -170,7 +170,6 @@ TABLE OF CONTENTS
 #include "../math_common.hpp"                  // NS_MATH
 #include "../value.hpp"                        // value, value_root_of
 
-
 NS_DJINTERP
 NS_MATH
 
@@ -178,7 +177,6 @@ NS_MATH
 //==============================================================================
 // 1.  THE KIND
 //==============================================================================
-
 
 // 1.1    Its storage
 //------------------------------------------------------------------------------
@@ -1233,7 +1231,6 @@ NS_END  // internal
 // 2.  COMPLEX VALUES
 //==============================================================================
 
-
 // 2.1    Making and reading
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -1753,12 +1750,9 @@ expr_complex_apply(
                                                         flags);
 }
 
-
 NS_END  // math
 NS_END  // djinterp
 
-
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_MATH_EXPR_COMPLEX_KIND_HPP

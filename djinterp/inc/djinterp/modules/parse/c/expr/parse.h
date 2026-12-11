@@ -108,7 +108,6 @@ TABLE OF CONTENTS
 // 1.  CONSTANTS
 //==============================================================================
 
-
 // 1.1    Diagnostic codes
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -173,7 +172,6 @@ enum dj_parse_expr_diag
     X(m, 8, refused,         CONSTRAINT_VIOLATED, REJECTED, "the language refuses this", ())                                                                                                                                                   \
     X(m, 9, bad_signature,   ARGUMENT_INVALID,    REJECTED, "{reason} ({id})", (reason, id))
 
-
 // 1.2    Tokens
 //------------------------------------------------------------------------------
 // 1.2.1
@@ -198,7 +196,6 @@ enum dj_parse_expr_diag
 //   constant: the token runs to the end of the text before it closes, as a
 // string never closed does.
 #define D_PARSE_EXPR_TOKEN_UNFINISHED   0x04u
-
 
 // 1.3    Settings
 //------------------------------------------------------------------------------
@@ -269,7 +266,6 @@ enum dj_parse_expr_diag
 // 2.  TYPES
 //==============================================================================
 
-
 // 2.1    Tokens and sources
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -320,7 +316,6 @@ struct dj_parse_expr_array_source
     uint32_t                          next;
     uint32_t                          end;
 };
-
 
 // 2.2    Settings and results
 //------------------------------------------------------------------------------
@@ -412,7 +407,6 @@ typedef void (*dj_parse_expr_settings_fn)(
 //==============================================================================
 // 3.  OPERATIONS
 //==============================================================================
-
 
 D_EXTERN_C_BEGIN
 
@@ -639,6 +633,5 @@ d_parse_expr_settings_from(
 );
 
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_PARSE_EXPR_PARSE_H

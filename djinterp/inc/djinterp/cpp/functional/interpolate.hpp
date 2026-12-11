@@ -129,15 +129,14 @@ IX.   CONCEPTS  (C++20)
 #include "../djinterp.hpp"      // NS_*, D_CONSTEXPR, D_NODISCARD, clean_t
 #include "../meta/type_utility.hpp"  // clean_t
 
-
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
     #include "../meta/concepts.hpp"
 #endif
 
+
 // std::string_view is the spine of the piece views; below C++17 this module
 // contributes nothing rather than failing to compile.
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-
 
 NS_DJINTERP
 
@@ -181,7 +180,6 @@ struct DPiece
 // old name, until 0.9.0-rc.1
 template<typename Type = char>
 using piece = DPiece<Type>;
-
 
 // ===========================================================================
 // II.  SCANNERS
@@ -383,7 +381,6 @@ private:
     bool       m_has_pending = false;
 };
 
-
 // DSigilScanner
 //   class: scans `<sigil>name` placeholders (e.g. `$name`), where a name is a
 // maximal run of name-characters.  The sigil and the name-character set are
@@ -528,7 +525,6 @@ private:
     bool       m_has_pending = false;
 };
 
-
 // DReplayScanner
 //   class: a scanner that REPLAYS a pre-scanned sequence of pieces instead of
 // re-deriving it from the template text.  A template's scan is independent of
@@ -580,7 +576,6 @@ private:
     iterator_type m_it;
     iterator_type m_end;
 };
-
 
 // ===========================================================================
 // III. RESOLUTION & RESOLVERS
@@ -653,7 +648,6 @@ D_NODISCARD D_CONSTEXPR DResolution<Value> unresolved()
     return DResolution<Value>{false, Value{}};
 }
 
-
 // DEmptyResolver
 //   class: resolves nothing - the identity source.  Every key passes through
 // untouched, so `interpolate(t)` with no bindings reproduces t (modulo escapes).
@@ -670,7 +664,6 @@ struct DEmptyResolver
         return unresolved<view_type>();
     }
 };
-
 
 // DMapResolver
 //   class: a linear-scan lookup over inline {key, value} bindings; a missing
@@ -711,7 +704,6 @@ public:
 private:
     std::vector<pair_type> m_bindings;
 };
-
 
 // DLookupResolver
 //   class: adapt a plain callable (view_type) -> (convertible to a string) into
@@ -824,7 +816,6 @@ private:
     R     m_resolver;
 };
 
-
 // bindings - a DMapResolver from an inline {key, value} list
 template<typename Type = char>
 D_NODISCARD DMapResolver<Type>
@@ -873,7 +864,6 @@ D_NODISCARD D_CONSTEXPR DWhenResolver<clean_t<Pred>, clean_t<R>> when(
         static_cast<Pred&&>(_pred),
         static_cast<R&&>(_resolver));
 }
-
 
 // ===========================================================================
 // IV.  SINKS
@@ -926,7 +916,6 @@ private:
     string_type& m_out;
 };
 
-
 // ===========================================================================
 // V.   THE ENGINE
 // ===========================================================================
@@ -973,7 +962,6 @@ void interpolate_into(
 
     return;
 }
-
 
 // ===========================================================================
 // VI.  RECURSIVE EXPANSION
@@ -1066,7 +1054,6 @@ private:
     std::size_t m_max_depth;
 };
 
-
 // recursive - wrap a resolver so its hits are themselves interpolated (nested
 // templates), bounded by _max_depth.  The scanner defaults to DBraceScanner;
 // pass the scanner the outer template uses so a nested placeholder shares its
@@ -1087,7 +1074,6 @@ recursive(
         _max_depth);
 }
 
-
 // forward declaration: the pre-parsed counterpart of `interpolation` (section
 // VIII).  `interpolation::prepare` (below) returns one.
 template<typename Type,
@@ -1095,7 +1081,6 @@ template<typename Type,
          typename Scanner = DBraceScanner<Type>,
          typename Cache    = std::vector<DPiece<Type>>>
 class DPreparedInterpolation;
-
 
 // ===========================================================================
 // VII. THE LAZY FUNCTOR
@@ -1259,7 +1244,6 @@ private:
     Resolver m_resolver;
 };
 
-
 // interpolate - seed an interpolation over a template with no bindings yet
 // (the identity; chain frames onto it with `.interpolate(...)`).  The scanner
 // defaults to DBraceScanner; pass another for a different placeholder syntax.
@@ -1289,7 +1273,6 @@ make_interpolation(
     return DInterpolation<Type, clean_t<Resolver>, Scanner>(
         _template, static_cast<Resolver&&>(_resolver));
 }
-
 
 // ===========================================================================
 // VIII. PREPARED TEMPLATES
@@ -1483,7 +1466,6 @@ private:
     view_type     m_template;
 };
 
-
 // prepare - scan a template ONCE with Scanner and hand back a prepared
 // interpolation (resolver still empty; chain frames with `.interpolate(...)` or
 // supply them per render at a terminal).  The cache is shared, so the result is
@@ -1552,9 +1534,7 @@ prepare_into(
     return;
 }
 
-
 NS_END  // djinterp
-
 
 // ===========================================================================
 // IX.  CONCEPTS  (C++20)
@@ -1604,10 +1584,8 @@ NS_END  // djinterp
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_FUNCTIONAL_INTERPOLATE_HPP

@@ -77,7 +77,6 @@ NS_MATH
 // 1.  THE RAY
 //==============================================================================
 
-
 // 1.1    ray
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -241,7 +240,6 @@ NS_END  // internal
 // A corner or vertex is ray<T>::point_type, named through the ray so that T
 // is deduced from the ray alone: a std::array then converts (C++11).
 
-
 // 2.1    intersect_aabb
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -307,9 +305,7 @@ intersect_triangle(
                                             &_t_out);
 }
 
-
 NS_END  // math
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_MATH_GEOMETRY_RAY_HPP

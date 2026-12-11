@@ -27,7 +27,6 @@ NS_TESTING
 
 namespace tr = ::djinterp::test::traits;
 
-
 bool tests_concepts_negative()
 {
     D_HT_CHECK(!tr::safety_level_aware_type<plain_probe>);
@@ -191,7 +190,6 @@ bool tests_concepts_fully_described()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

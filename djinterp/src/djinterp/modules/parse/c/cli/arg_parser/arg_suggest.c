@@ -38,8 +38,8 @@
 // re_std
 #include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 
-
 #if (D_INTERNAL_ARG_PARSER_SUGGESTIONS == 1)
+
 
 //==============================================================================
 // 1.  DISTANCE
@@ -260,6 +260,7 @@ d_arg_internal_edit_distance(
            ? (band.reach + 1u)
            : band.cells[_a.length % 3u][_b.length + band.reach - _a.length];
 }
+
 
 //==============================================================================
 // 2.  CANDIDATES
@@ -738,6 +739,7 @@ d_arg_internal_suggest_reached(
 
     return;
 }
+
 
 //==============================================================================
 // 3.  THE SUGGESTION

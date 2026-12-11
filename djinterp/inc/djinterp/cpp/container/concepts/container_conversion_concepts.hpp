@@ -35,7 +35,6 @@
 #include "../../djinterp.hpp"
 #include "../traits/container_conversion_traits.hpp"
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
@@ -45,13 +44,11 @@ NS_DJINTERP
 //  CONVERTIBILITY
 // ==========================================================================
 
-
 // container_convertible_to
 //   concept: there is any path at all from From to To.
 template<typename From, typename To>
 concept container_convertible_to =
     is_convertible_between<clean_t<From>, clean_t<To>>::value;
-
 
 // losslessly_convertible_to
 //   concept: the conversion loses NOTHING - no content, no topology, no
@@ -61,7 +58,6 @@ template<typename From, typename To>
 concept losslessly_convertible_to =
     is_lossless_conversion<clean_t<From>, clean_t<To>>::value;
 
-
 // lossily_convertible_to
 //   concept: the conversion is possible but DROPS something - content,
 // ordering, or elements over capacity.
@@ -69,11 +65,9 @@ template<typename From, typename To>
 concept lossily_convertible_to =
     is_lossy_conversion<clean_t<From>, clean_t<To>>::value;
 
-
 // ==========================================================================
 //  PATHS
 // ==========================================================================
-
 
 // range_constructible_from
 //   concept: To can be built from From's iterator range. Note the direction:
@@ -82,13 +76,11 @@ template<typename From, typename To>
 concept range_constructible_from =
     is_range_constructible<clean_t<To>, clean_t<From>>::value;
 
-
 // range_insertable_from
 //   concept: From's range can be inserted into an existing To.
 template<typename From, typename To>
 concept range_insertable_from =
     is_range_insertable<clean_t<To>, clean_t<From>>::value;
-
 
 // view_convertible_to
 //   concept: the conversion is a VIEW - no copy, no ownership, and therefore
@@ -98,7 +90,6 @@ concept view_convertible_to =
     is_view_conversion<clean_t<From>, clean_t<To>>::value;
 
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 

@@ -10,9 +10,9 @@
 // djinterp
 #include "../../../cpp/container/write_only_container_tests.hpp" // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 /*
 tests_write_only_exposes_no_reader

@@ -30,7 +30,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_report_verdict_has_four_members
 //   the ordinals are pinned because they are the enum's wire form: a member
 // inserted in the middle silently re-points every persisted or transmitted
@@ -46,7 +45,6 @@ bool tests_report_verdict_has_four_members()
 
     return true;
 }
-
 
 // tests_report_verdict_word_names_every_member
 //   the banner word for each verdict.  Note that PENDING and EMPTY are both
@@ -82,7 +80,6 @@ bool tests_report_verdict_word_names_every_member()
     return true;
 }
 
-
 // tests_report_verdict_word_default_arm_reads_empty
 //   `empty` is reached through the switch's `default:` rather than by an
 //   explicit
@@ -104,7 +101,6 @@ bool tests_report_verdict_word_default_arm_reads_empty()
 
     return true;
 }
-
 
 // tests_report_verdict_is_pass_only_for_passed
 //   the whole point of the predicate: exactly ONE of the four verdicts is a
@@ -136,7 +132,6 @@ bool tests_report_verdict_is_pass_only_for_passed()
     return true;
 }
 
-
 // tests_report_counts_helper_zero_total_is_empty
 //   nothing observed is `empty` - and it is the FIRST thing the fold decides,
 //   so
@@ -148,7 +143,6 @@ bool tests_report_counts_helper_zero_total_is_empty()
 
     return true;
 }
-
 
 // tests_report_counts_helper_any_failure_is_failed
 //   one failure among any number of passes is a failure.  The fold is not a
@@ -162,7 +156,6 @@ bool tests_report_counts_helper_any_failure_is_failed()
 
     return true;
 }
-
 
 // tests_report_counts_helper_an_error_is_a_failure
 //   errors and failures are the same terminal state to the fold; either alone
@@ -178,7 +171,6 @@ bool tests_report_counts_helper_an_error_is_a_failure()
     return true;
 }
 
-
 // tests_report_counts_helper_pending_outranks_passed
 //   unfinished work blocks a pass, so a run with anything still pending reads
 //   as
@@ -192,7 +184,6 @@ bool tests_report_counts_helper_pending_outranks_passed()
 
     return true;
 }
-
 
 // tests_report_counts_helper_failure_outranks_pending
 //   the precedence between the two non-pass verdicts: a failure is reported
@@ -212,7 +203,6 @@ bool tests_report_counts_helper_failure_outranks_pending()
     return true;
 }
 
-
 // tests_report_counts_helper_all_passed_is_passed
 bool tests_report_counts_helper_all_passed_is_passed()
 {
@@ -223,7 +213,6 @@ bool tests_report_counts_helper_all_passed_is_passed()
 
     return true;
 }
-
 
 // tests_report_counts_helper_skipped_alone_reads_as_passed
 //   A FINDING, pinned as fact.
@@ -276,7 +265,6 @@ bool tests_report_counts_helper_skipped_alone_reads_as_passed()
 
     return true;
 }
-
 
 NS_END   // testing
 NS_END   // djinterp

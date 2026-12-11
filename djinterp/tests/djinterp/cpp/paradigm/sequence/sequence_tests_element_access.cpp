@@ -22,7 +22,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_index_operator
   Verifies indexed read access.
@@ -257,7 +256,6 @@ bool tests_data_contiguous()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

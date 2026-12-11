@@ -448,5 +448,4 @@ std::vector<int> op_targets(
 }  // namespace gui
 }  // namespace bitwisedom
 
-
 #endif  // DJINTERP_UI_BITWISEDOM_APP_HPP

@@ -621,7 +621,6 @@ struct DCrossElementsOrdered
         DCrossElementsOrdered<Left, Right>::value;
 #endif
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now

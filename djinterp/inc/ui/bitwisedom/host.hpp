@@ -68,7 +68,6 @@ class DProgram;
 }  // namespace cli
 }  // namespace djinterp
 
-
 namespace bitwisedom
 {
 namespace gui
@@ -78,7 +77,6 @@ namespace gui
 //==============================================================================
 // 1.  THE HOST
 //==============================================================================
-
 
 // 1.1    What the window is asked
 //------------------------------------------------------------------------------
@@ -165,9 +163,7 @@ int run_window(
     const window_options&      _options
 );
 
-
 }  // namespace gui
 }  // namespace bitwisedom
-
 
 #endif  // DJINTERP_UI_BITWISEDOM_HOST_HPP

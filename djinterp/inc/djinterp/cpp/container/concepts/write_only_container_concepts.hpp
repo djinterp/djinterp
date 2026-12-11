@@ -37,7 +37,6 @@
 #include "../../djinterp.hpp"
 #include "../traits/write_only_container_traits.hpp"
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
@@ -47,7 +46,6 @@ NS_DJINTERP
 //  RESTRICTION: A SINK
 // ==========================================================================
 
-
 // WriteOnlyContainer
 //   concept: a handle grants mutation but NOT observation of element VALUES.
 // The value-free metadata size() / empty() is not an observer, so a sink
@@ -56,7 +54,6 @@ template<typename Type>
 concept WriteOnlyContainer = is_write_only_container_v<Type>;
 
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 

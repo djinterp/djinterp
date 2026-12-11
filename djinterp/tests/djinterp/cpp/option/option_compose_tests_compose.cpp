@@ -32,7 +32,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 // compose_build_from_empty
@@ -104,7 +103,6 @@ bool compose_doc_example()
 
 #endif  // C++20 concepts
 
-
 // ---------------------------------------------------------------------------
 // block provider
 // ---------------------------------------------------------------------------
@@ -126,7 +124,6 @@ bool compose_doc_example()
 #endif
     return b;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

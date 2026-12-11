@@ -52,6 +52,7 @@ using cli::testing::step_fn;
 using cli::testing::escape;
 using cli::testing::steps_hold;
 
+
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
@@ -393,6 +394,7 @@ const char* const FLAG_ARGS[] =
 {
     "--flag"
 };
+
 
 //==============================================================================
 // 1.  RESULTS
@@ -1368,6 +1370,7 @@ const std::size_t RESULTS_COUNT =
     sizeof(RESULTS_STEPS) / sizeof(RESULTS_STEPS[0]);
 
 #if (D_INTERNAL_ARG_PARSER_CPP_CATCH == 1)
+
 
 //==============================================================================
 // 2.  EXCEPTIONS
@@ -2617,6 +2620,7 @@ const std::size_t THROWN_CONFIG_COUNT =
 
 }  // namespace
 
+
 //==============================================================================
 // 3.  RESULTS
 //==============================================================================
@@ -2646,6 +2650,7 @@ bool d_tests_arg_cpp_boundary_results()
 }
 
 #if (D_INTERNAL_ARG_PARSER_CPP_CATCH == 1)
+
 
 //==============================================================================
 // 4.  EXCEPTIONS
@@ -2754,6 +2759,7 @@ bool d_tests_arg_cpp_boundary_thrown_config()
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
 #endif  // D_INTERNAL_ARG_PARSER_CPP_CATCH
+
 
 //==============================================================================
 // 5.  THE SUITE

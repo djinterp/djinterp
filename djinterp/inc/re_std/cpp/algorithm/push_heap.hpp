@@ -36,7 +36,6 @@
 // 0.  COMPATIBILITY MACROS
 //==============================================================================
 
-
 namespace re_std
 {
 
@@ -102,7 +101,6 @@ push_heap(
         _first, _length - 1, _comp);
 }
 
-
 // push_heap (default operator<)
 //   function: as above with re_std::less<value_type>().
 template<typename RandomIt>
@@ -116,8 +114,6 @@ push_heap(
     push_heap(_first, _last, re_std::less<_Value>());
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_PUSH_HEAP_HPP

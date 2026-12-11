@@ -63,7 +63,6 @@ II.   GENERIC FOLDABLE OPERATIONS
       7.    fold_any / fold_all                     (existential / universal)
 */
 
-
 #ifndef DJINTERP_FUNCTIONAL_FOLDABLE_HPP
 #define DJINTERP_FUNCTIONAL_FOLDABLE_HPP 1
 
@@ -84,7 +83,6 @@ II.   GENERIC FOLDABLE OPERATIONS
 
 
 NS_DJINTERP
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             I.    FOLDABLE PROTOCOL                                     ///
@@ -109,7 +107,6 @@ NS_DJINTERP
 template<typename Foldable,
          typename Enable = void>
 struct foldable_traits;
-
 
 NS_INTERNAL
 
@@ -139,7 +136,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // is_foldable
 //   trait: true if Type has a specialization of foldable_traits (after
 // cv-ref stripping). Used to SFINAE-constrain generic foldable operations.
@@ -149,14 +145,12 @@ struct is_foldable
 {
 };
 
-
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 // is_foldable_v
 //   value: convenience alias for is_foldable<Type>::value.
 template<typename Type>
 static constexpr bool is_foldable_v = is_foldable<Type>::value;
 #endif
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             0.    PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS         ///
@@ -192,7 +186,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // foldable_value_type
 //   trait: the inner value type T of a foldable F, i.e.
 // foldable_traits<F>::value_type. SFINAE-friendly: has a `::type` only
@@ -208,7 +201,6 @@ struct foldable_value_type
 //   type: convenience alias for foldable_value_type<F>::type.
 template<typename Foldable>
 using foldable_value_type_t = typename foldable_value_type<Foldable>::type;
-
 
 // foldable_traits<std::vector<Type>>
 //   instance: the canonical container foldable. A std::vector folds over its
@@ -247,7 +239,6 @@ struct foldable_traits<std::vector<Type>, void>
     }
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             II.   GENERIC FOLDABLE OPERATIONS                           ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -280,7 +271,6 @@ auto fold_left(
         std::move(_init),
         std::forward<Function>(_function));
 }
-
 
 NS_INTERNAL
 
@@ -340,7 +330,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // fold_right
 //   function: right fold. Folds the elements with _function : (const T&,
 // Acc) -> Acc, associating to the right. Implemented by materializing the
@@ -380,7 +369,6 @@ typename std::decay<Acc>::type fold_right(
     return accumulator;
 }
 
-
 // fold_map
 //   function: maps each element to a monoid value via _function : T -> M and
 // combines them with _combine : (M, M) -> M, starting from the identity
@@ -410,7 +398,6 @@ Monoid fold_map(
         });
 }
 
-
 // fold_to_vector
 //   function: collects the elements of a foldable into a std::vector, in fold
 // (left-to-right) order. The materialized counterpart of the lazy views /
@@ -431,7 +418,6 @@ std::vector<foldable_value_type_t<Foldable>> fold_to_vector(
         internal::DFoldablePushHelper<value_t>());
 }
 
-
 // fold_length
 //   function: the number of elements a foldable yields (0 or 1 for
 // maybe / result; the sequence length for a view / producer). An infinite
@@ -451,7 +437,6 @@ std::size_t fold_length(
         internal::DFoldableCountHelper<value_t>());
 }
 
-
 // fold_is_empty
 //   function: true when a foldable yields no elements (nothing / err, or an
 // empty sequence). Does not short-circuit; an infinite source must be bounded.
@@ -469,7 +454,6 @@ bool fold_is_empty(
         true,
         internal::DFoldableEmptinessHelper<value_t>());
 }
-
 
 // fold_any
 //   function: true when at least one element satisfies _predicate. Folds the
@@ -494,7 +478,6 @@ bool fold_any(
         });
 }
 
-
 // fold_all
 //   function: true when every element satisfies _predicate (vacuously true
 // for an empty foldable). Folds the conjunction; does not short-circuit.
@@ -518,7 +501,6 @@ bool fold_all(
         });
 }
 
-
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
     // Foldable
@@ -529,10 +511,8 @@ bool fold_all(
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_FUNCTIONAL_FOLDABLE_HPP

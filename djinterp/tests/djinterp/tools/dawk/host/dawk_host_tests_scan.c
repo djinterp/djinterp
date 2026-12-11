@@ -27,7 +27,6 @@ struct d_tests_dawk_scan_sink
     char                       text[256];
 };
 
-
 /*
 d_tests_dawk_scan_sink_init
   An empty sink over its own storage.

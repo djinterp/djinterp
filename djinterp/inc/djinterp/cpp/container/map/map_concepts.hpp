@@ -51,10 +51,10 @@ TABLE OF CONTENTS
 // djinterp
 #include "map_traits.hpp"
 
+
 // below C++20 concepts this header is empty: a facility above its tier
 // is absent, never an #error
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS_CPP20
-
 
 NS_DJINTERP
 NS_CONTAINER
@@ -125,7 +125,6 @@ template<typename Type>
 concept homogeneous_value_map =
     has_homogeneous_values_v<clean_t<Type>>;
 
-
 // =============================================================================
 // II.  Lookup Concepts
 // =============================================================================
@@ -190,7 +189,6 @@ template<typename Type>
 concept ordered_lookup_map =
     map_does_ordered_lookup<clean_t<Type>>;
 
-
 // =============================================================================
 // III. Mutation Concepts
 // =============================================================================
@@ -224,7 +222,6 @@ concept erase_key_map =
 template<typename Type>
 concept full_mutation_map =
     map_does_full_mutation<clean_t<Type>>;
-
 
 // =============================================================================
 // IV.  Supplementary Detection Concepts
@@ -266,11 +263,9 @@ concept classified_map =
       findable_map<Type>              ||
       insertable_map<Type> );
 
-
 NS_END  // traits
 NS_END  // container
 NS_END  // djinterp
-
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS_CPP20
 

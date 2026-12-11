@@ -29,15 +29,14 @@
 // djinterp
 #include "restd_any_tests.hpp"
 
-
 #if RESTD_ANY_TESTS_HAS_STD_ANY
 
 // std
 #include <vector>
 
+
 using re_std::any;
 namespace tests = restd_any_tests;
-
 
 // ===========================================================================
 // CONSTRUCTION PARITY
@@ -55,7 +54,6 @@ restd_any_std_compat_default_construct_parity()
     return true;
 }
 
-
 static bool
 restd_any_std_compat_int_construct_parity()
 {
@@ -68,7 +66,6 @@ restd_any_std_compat_int_construct_parity()
 
     return true;
 }
-
 
 static bool
 restd_any_std_compat_string_construct_parity()
@@ -84,7 +81,6 @@ restd_any_std_compat_string_construct_parity()
     return true;
 }
 
-
 static bool
 restd_any_std_compat_pointer_construct_parity()
 {
@@ -97,7 +93,6 @@ restd_any_std_compat_pointer_construct_parity()
 
     return true;
 }
-
 
 // ===========================================================================
 // COPY / MOVE PARITY
@@ -122,7 +117,6 @@ restd_any_std_compat_copy_construct_parity()
     return true;
 }
 
-
 static bool
 restd_any_std_compat_move_construct_parity()
 {
@@ -139,7 +133,6 @@ restd_any_std_compat_move_construct_parity()
     return true;
 }
 
-
 static bool
 restd_any_std_compat_copy_assign_parity()
 {
@@ -155,7 +148,6 @@ restd_any_std_compat_copy_assign_parity()
 
     return true;
 }
-
 
 // ===========================================================================
 // RESET PARITY
@@ -175,7 +167,6 @@ restd_any_std_compat_reset_parity()
 
     return true;
 }
-
 
 // ===========================================================================
 // SWAP PARITY
@@ -198,7 +189,6 @@ restd_any_std_compat_member_swap_parity()
     return true;
 }
 
-
 static bool
 restd_any_std_compat_free_swap_parity()
 {
@@ -218,7 +208,6 @@ restd_any_std_compat_free_swap_parity()
     return true;
 }
 
-
 // ===========================================================================
 // EMPLACE PARITY
 // ===========================================================================
@@ -237,7 +226,6 @@ restd_any_std_compat_emplace_sbo_parity()
     return true;
 }
 
-
 static bool
 restd_any_std_compat_emplace_heap_parity()
 {
@@ -252,7 +240,6 @@ restd_any_std_compat_emplace_heap_parity()
 
     return true;
 }
-
 
 static bool
 restd_any_std_compat_emplace_initializer_list_parity()
@@ -275,7 +262,6 @@ restd_any_std_compat_emplace_initializer_list_parity()
     return true;
 }
 
-
 // ===========================================================================
 // ANY_CAST PARITY - POINTER OVERLOADS
 // ===========================================================================
@@ -296,7 +282,6 @@ restd_any_std_compat_any_cast_pointer_match_parity()
     return true;
 }
 
-
 static bool
 restd_any_std_compat_any_cast_pointer_mismatch_parity()
 {
@@ -315,7 +300,6 @@ restd_any_std_compat_any_cast_pointer_mismatch_parity()
     return true;
 }
 
-
 // ===========================================================================
 // ANY_CAST PARITY - REFERENCE OVERLOADS / EXCEPTIONS
 // ===========================================================================
@@ -333,7 +317,6 @@ restd_any_std_compat_any_cast_ref_match_parity()
 
     return true;
 }
-
 
 // The two throwing casts need exceptions.
 #if RE_STD_HAS_EXCEPTIONS
@@ -372,7 +355,6 @@ restd_any_std_compat_any_cast_ref_mismatch_throws_parity()
     return true;
 }
 
-
 static bool
 restd_any_std_compat_any_cast_empty_throws_parity()
 {
@@ -395,7 +377,6 @@ restd_any_std_compat_any_cast_empty_throws_parity()
 }
 #endif  // RE_STD_HAS_EXCEPTIONS
 
-
 // ===========================================================================
 // MAKE_ANY PARITY
 // ===========================================================================
@@ -411,7 +392,6 @@ restd_any_std_compat_make_any_int_parity()
     return true;
 }
 
-
 static bool
 restd_any_std_compat_make_any_string_parity()
 {
@@ -424,7 +404,6 @@ restd_any_std_compat_make_any_string_parity()
     return true;
 }
 
-
 static bool
 restd_any_std_compat_make_any_args_parity()
 {
@@ -436,7 +415,6 @@ restd_any_std_compat_make_any_args_parity()
 
     return true;
 }
-
 
 // ===========================================================================
 // LIFETIME PARITY
@@ -462,11 +440,9 @@ restd_any_std_compat_destruction_parity_no_leaks()
     return true;
 }
 
-
 #else  // !RESTD_ANY_TESTS_HAS_STD_ANY
 
 #include "restd_any_tests.hpp"
-
 
 // std::any unavailable - emit a single placeholder test
 static bool
@@ -477,9 +453,7 @@ restd_any_std_compat_std_any_unavailable()
     return true;
 }
 
-
 #endif  // RESTD_ANY_TESTS_HAS_STD_ANY
-
 
 // restd_any_std_compat_rows
 //   constant: the block's rows, under the conditions their tests are;

@@ -88,9 +88,7 @@ I.    DPdfCanvasDocumentRenderer (class)
 #include "./pdf_canvas.hpp"                         // DPdfCanvas, canvas_style,
                                                     // DTableOptions
 
-
 NS_DJINTERP
-
 
 // ===========================================================================
 // I.   DPdfCanvasDocumentRenderer
@@ -860,7 +858,6 @@ private:
     std::vector<bool>           m_ordered;
     std::vector<size_type>      m_counter;
 };
-
 
 NS_END  // djinterp
 

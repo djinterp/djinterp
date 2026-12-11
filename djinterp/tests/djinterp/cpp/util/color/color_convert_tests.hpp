@@ -51,7 +51,6 @@ NS_TEST
 NS_END   // test
 NS_END   // djinterp
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -59,7 +58,6 @@ NS_TESTING
 //   namespace alias: the entities under test live in djinterp::test; declared
 // unconditionally because the spec provider needs dt::DModuleSpec too.
 namespace dt = ::djinterp::test;
-
 
 // color_convert_check
 //   helper: reports a failed check with its expression and source location.
@@ -90,7 +88,6 @@ bool color_convert_check(
             return false;                                                     \
         }                                                                     \
     } while (0)
-
 
 #ifndef DTEST_SPEC_MODE   // ---- fixtures (normal mode only) ----------------
 
@@ -170,7 +167,6 @@ D_STATIC_CONSTEXPR std::size_t cx_primary_count = 9;
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
 // - declarations - visible in BOTH modes ------------------------------------
 
 // I.   KERNEL DISPATCH                (color_convert_tests_dispatch.cpp)
@@ -229,7 +225,6 @@ bool tests_color_convert_argument_order_differs_between_api_and_trait();
 bool tests_color_cast_deduces_the_source_type();
 bool tests_color_cast_accepts_const_and_reference_sources();
 bool tests_color_convert_concepts_agree_with_the_traits();
-
 
 // - the spec provider - spec mode only --------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -493,7 +488,6 @@ dt::DModuleSpec color_convert_spec()
 }
 
 #endif  // DTEST_SPEC_MODE
-
 
 NS_END   // testing
 NS_END   // djinterp

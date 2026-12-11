@@ -83,7 +83,6 @@ D_EXTERN_C_BEGIN
 // 1.  TYPES
 //==============================================================================
 
-
 // 1.1    The test timer
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -106,7 +105,6 @@ struct dj_test_timer
 // timer.h's, function for function, with timer.h's contracts: NULL is
 // accepted everywhere, an operation on NULL fails, and a query answers 0.
 // Times are in nanoseconds.
-
 
 // 2.1    Initialization
 //------------------------------------------------------------------------------
@@ -297,8 +295,6 @@ d_test_timer_as_timer(
     struct dj_test_timer* _timer
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_TEST_TIMER_H

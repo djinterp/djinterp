@@ -74,7 +74,6 @@ TABLE OF CONTENTS
 // and taken addresses resolve. D_COLOR_HEADER_ONLY makes them static inline
 // instead, and the .c files are not needed.
 
-
 // D_COLOR_NS_OPEN
 //   macro: opens the djinterp namespace in C++; nothing in C.
 #ifdef __cplusplus
@@ -135,7 +134,6 @@ D_COLOR_NS_OPEN
 // 2.  SHARED CONSTANTS
 //==============================================================================
 
-
 // D_COLOR_EPSILON
 //   constant: tolerance for floating-point comparisons and
 // near-zero guards throughout the color kernels.
@@ -145,7 +143,6 @@ D_COLOR_NS_OPEN
 //==============================================================================
 // 3.  SCALAR HELPERS
 //==============================================================================
-
 
 /**
  * @brief Returns the greatest of three float values.
@@ -308,8 +305,6 @@ d_color_fabsf(
     return (_x < 0.0f) ? -_x : _x;
 }
 
-
 D_COLOR_NS_CLOSE
-
 
 #endif  // DJINTERP_C_UTIL_COLOR_COMMON_H

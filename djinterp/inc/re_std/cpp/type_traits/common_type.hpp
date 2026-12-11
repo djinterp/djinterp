@@ -55,7 +55,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
@@ -69,7 +68,6 @@
 namespace re_std
 {
 
-
     // common_type
     //   trait: primary template - has no `type` member, matching the
     //          standard's behavior for common_type<> (zero arguments).
@@ -81,7 +79,6 @@ namespace re_std
     template<typename... Ts>
     struct common_type
     {};
-
 
     namespace internal
     {
@@ -222,7 +219,6 @@ namespace re_std
 
     }  // internal
 
-
     // common_type<T>
     //   trait: 1-arg case; same as common_type<T, T>.
     template<typename T>
@@ -255,16 +251,13 @@ namespace re_std
               R... >
     {};
 
-
     // common_type_t (C++14+)
     #if RE_STD_LANG_HAS_ALIAS_TEMPLATES
         template<typename... Ts>
         using common_type_t = typename common_type<Ts...>::type;
     #endif
 
-
 }  // re_std
-
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 

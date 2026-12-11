@@ -56,7 +56,6 @@ TABLE OF CONTENTS
 namespace re_std
 {
 
-
 namespace internal
 {
 
@@ -96,11 +95,8 @@ RE_STD_CONSTEXPR bool contiguous_range_v = contiguous_range<Type>::value;
 
 #endif
 
-
 }  // re_std
 
-
 #endif  // C++20+
-
 
 #endif  // RE_STD_RANGES_CONTIGUOUS_RANGE_HPP

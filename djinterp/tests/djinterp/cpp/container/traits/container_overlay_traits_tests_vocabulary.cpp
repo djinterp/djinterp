@@ -21,7 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_restriction_scope_name
 //   the stable spellings of DRestrictionScope.
 bool tests_restriction_scope_name()
@@ -37,7 +36,6 @@ bool tests_restriction_scope_name()
 
     return _ovl_ok;
 }
-
 
 // tests_restriction_kind_name
 //   the stable spellings of DRestrictionKind.
@@ -56,7 +54,6 @@ bool tests_restriction_kind_name()
 
     return _ovl_ok;
 }
-
 
 // tests_scope_of_restriction
 //   the scope each restriction kind carries - keyed is static, sorted is
@@ -83,7 +80,6 @@ bool tests_scope_of_restriction()
 
     return _ovl_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -58,7 +58,6 @@ TABLE OF CONTENTS
 // 1.  LINKED NODE
 //==============================================================================
 
-
 // 1.1
 // dj_linked_node
 //   type: a struct containing only:

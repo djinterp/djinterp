@@ -23,7 +23,6 @@ NS_TESTING
 
 namespace dt = ::djinterp::test;
 
-
 /*
 tests_default_ctor
   Tests the following:
@@ -143,7 +142,6 @@ bool tests_unwrap_returns_const_ref()
         const ::djinterp::DCofree< opt, int >::layer_type& >::value;
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -198,7 +196,6 @@ dt::DBlockSpec cofree_type_block()
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

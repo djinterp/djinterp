@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_metadata_shapes
   Each shape of the `metadata` name is detected by its own trait.
@@ -143,7 +142,6 @@ bool tests_metadata_const_requirement()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

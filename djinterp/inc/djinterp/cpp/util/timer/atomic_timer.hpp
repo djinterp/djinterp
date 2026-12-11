@@ -90,7 +90,6 @@ NS_DJINTERP
 // 1.  THE ATOMIC TIMER
 //==============================================================================
 
-
 // 1.1    DAtomicTimer
 //------------------------------------------------------------------------------
 // DAtomicTimer
@@ -723,7 +722,6 @@ private:
              typename Duration>
     constexpr typename Duration::rep DAtomicTimer<Clock, Duration>::max_ticks;
 #endif  // !D_ENV_LANG_IS_CPP17_OR_HIGHER
-
 
 NS_END  // djinterp
 

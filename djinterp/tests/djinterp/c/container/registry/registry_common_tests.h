@@ -110,6 +110,7 @@ d_tests_registry_strcmp_all(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 2.  SCHEMA MAX ENUM KEY FUNCTION TESTS (D_REGISTRY_SCHEMA_MAX_ENUM_KEY)
 //==============================================================================
@@ -177,6 +178,7 @@ bool
 d_tests_registry_schema_max_enum_key_all(
     struct dj_test_suite* _suite
 );
+
 
 //==============================================================================
 // 3.  MODULE-LEVEL AGGREGATION

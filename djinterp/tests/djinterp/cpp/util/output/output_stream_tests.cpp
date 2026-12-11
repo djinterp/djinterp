@@ -46,7 +46,6 @@
     #endif
 #endif
 
-
 using djinterp::DOutputStream;
 using djinterp::DOutputCursor;
 using djinterp::DBufferedOutputStream;
@@ -439,7 +438,6 @@ void group_locales()
 }
 
 }  // namespace
-
 
 /*
 d_tests_output_stream_all

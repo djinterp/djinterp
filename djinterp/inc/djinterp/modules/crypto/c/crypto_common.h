@@ -104,7 +104,6 @@ TABLE OF CONTENTS
 // 1.  LINKAGE
 //==============================================================================
 
-
 // 1.1    Export
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -129,7 +128,6 @@ TABLE OF CONTENTS
 // success, a negative number for each reason it did not. A verification
 // that fails returns D_CRYPTO_STATUS_BAD_SIGNATURE, never zero, so a caller
 // tests a result against D_CRYPTO_STATUS_OK and nothing else.
-
 
 // 2.1    Status codes
 //------------------------------------------------------------------------------
@@ -215,7 +213,6 @@ D_EXTERN_C_END
 // D_CRYPTO_ALG_BIT(D_CRYPTO_ALG_SHA256) is SHA-256's bit. HMAC and HKDF are
 // not algorithms here but constructions over a hash, built once over every
 // provider's hash (crypto.h).
-
 
 // 3.1    Identifiers
 //------------------------------------------------------------------------------
@@ -361,7 +358,6 @@ D_EXTERN_C_END
 // 4.  BACKENDS
 //==============================================================================
 
-
 // 4.1    Identifiers
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -418,6 +414,5 @@ d_crypto_backend_parse(
 );
 
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_CRYPTO_COMMON_H

@@ -262,7 +262,6 @@ D_NODISCARD D_CONSTEXPR_INLINE rgba lerp(
     return d_color_rgba_lerp(_a, _b, _t);
 }
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now

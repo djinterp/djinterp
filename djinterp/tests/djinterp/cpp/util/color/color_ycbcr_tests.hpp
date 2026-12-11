@@ -41,7 +41,6 @@ NS_TEST
 NS_END   // test
 NS_END   // djinterp
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -49,7 +48,6 @@ NS_TESTING
 //   namespace alias: the entities under test live in djinterp::test; declared
 // unconditionally because the spec provider needs dt::DModuleSpec too.
 namespace dt = ::djinterp::test;
-
 
 // color_ycbcr_check
 //   helper: reports a failed check with its expression and source location.
@@ -80,7 +78,6 @@ bool color_ycbcr_check(
             return false;                                                     \
         }                                                                    \
     } while (0)
-
 
 #ifndef DTEST_SPEC_MODE   // ---- fixtures (normal mode only) ----------------
 
@@ -130,9 +127,7 @@ bool cy_same(
              (_col.cr == _cr) );
 }
 
-
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 // - declarations - visible in BOTH modes ------------------------------------
 
@@ -176,7 +171,6 @@ bool tests_color_ycbcr_clamp_result_is_valid();
 bool tests_color_ycbcr_clamp_non_finite();
 bool tests_color_ycbcr_clamp_is_constexpr();
 bool tests_color_ycbcr_clamp_agrees_with_kernel();
-
 
 // - the spec provider - spec mode only --------------------------------------
 #ifdef DTEST_SPEC_MODE

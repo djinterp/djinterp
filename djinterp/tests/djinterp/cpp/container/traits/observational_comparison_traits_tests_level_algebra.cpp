@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // II.  The observational level
 // ===========================================================================
@@ -22,7 +21,6 @@ NS_TESTING
 // rank, the meet, the join and the order.  The laws are checked EXHAUSTIVELY:
 // six levels give thirty-six pairs and two hundred and sixteen triples, which
 // is small enough to enumerate, so nothing here rests on chosen witnesses.
-
 
 /*
 tests_observational_level_enum

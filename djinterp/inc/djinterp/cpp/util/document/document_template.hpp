@@ -94,7 +94,6 @@ NS_DJINTERP
 // bound template renders rather than failing.
 using DBindingEnv = std::function<std::string(const std::string&)>;
 
-
 // map_bindings
 //   function: a DBindingEnv over a flat map - the simple case, and what a
 // caller reaches for when the data is already assembled.
@@ -119,7 +118,6 @@ D_NODISCARD inline DBindingEnv map_bindings(
             return _it->second;
         });
 }
-
 
 // scoped_bindings
 //   function: _inner shadowing _outer under the prefix _scope - the mechanism
@@ -149,7 +147,6 @@ D_NODISCARD inline DBindingEnv scoped_bindings(
         });
 }
 
-
 // DSequenceEnv
 //   type: a bound sequence - how many items, and a DBindingEnv for the _i-th.
 // This is the shape a repeat element consumes.  A caller supplies it directly
@@ -177,7 +174,6 @@ struct DSequenceEnv
           at(std::move(_at))
     {}
 };
-
 
 // DSequenceLookup
 //   type: sequence NAME -> the bound sequence.  A template names the sequences
@@ -207,7 +203,6 @@ enum class DElementKind
     repeat,        // children, once per item of `sequence`
     slot           // a named hole, filled by a caller-supplied emitter
 };
-
 
 // DTemplateElement
 //   struct: one element of a skeleton.  `text` / `secondary` are
@@ -330,7 +325,6 @@ private:
     element_list   m_elements;
     DDocAttributes m_frame;
 };
-
 
 // ---------------------------------------------------------------------------
 //  builders - the declarative face
@@ -521,7 +515,6 @@ D_NODISCARD inline DTemplateElement tmpl_slot(
 using DSlotFiller =
     std::function<bool(const std::string&, DDocumentRenderer&)>;
 
-
 // DTemplateContext
 //   struct: everything a render needs beyond the skeleton itself - the
 // scalars, the sequences, and the slot fillers.  Held together so a nested
@@ -538,7 +531,6 @@ struct DTemplateContext
           slots()
     {}
 };
-
 
 NS_INTERNAL
 
@@ -591,7 +583,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // render_elements
 //   function: emit _elements through _renderer against _context.  Declared
 // ahead of itself because repeat and list bodies recurse.
@@ -601,7 +592,6 @@ void render_elements(
     const DTemplateContext&              _context,
     DDocumentRenderer&                   _renderer
 );
-
 
 NS_INTERNAL
 
@@ -710,7 +700,6 @@ NS_INTERNAL
     }
 
 NS_END  // internal
-
 
 // render_elements
 //   function: the walk.  Each element interpolates its text sources against
@@ -829,7 +818,6 @@ void render_elements(
     return;
 }
 
-
 // render_template
 //   function: render a whole skeleton as a complete document - the frame is
 // opened and closed around it, so the result stands alone.
@@ -854,7 +842,6 @@ void render_template(
 
     return;
 }
-
 
 NS_END  // djinterp
 

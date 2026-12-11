@@ -43,7 +43,6 @@
 #include "../../../../../inc/djinterp/tools/vparse/run.hpp"  // part_names,
                                                              // run_request
 
-
 // VPARSE_VERSION
 //   macro: the build's version, "<major>.<minor>.<patch>", which the build
 // defines from its project() line; a unit built without it says so rather
@@ -591,7 +590,6 @@ struct dj_arg_option* add_text(
         "-t,--text",
         "read each input argument as the input itself, not as a file name");
 }
-
 
 /**
  * @brief Adds a subcommand to the program: its work runs its handler over

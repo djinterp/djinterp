@@ -110,7 +110,6 @@ D_EXTERN_C_BEGIN
 // 1.  TYPES
 //==============================================================================
 
-
 // 1.1    The types an atomic timer keeps time in
 //------------------------------------------------------------------------------
 // D_INTERNAL_TIMER_ATOMIC_TYPES_64
@@ -206,7 +205,6 @@ extern const struct dj_timer_ops d_timer_atomic_ops;
 // fails, and a query answers 0. init is not thread-safe; every other function
 // is. A form without _at reads the default clock only when it needs a
 // reading.
-
 
 // 2.1    Plain
 //------------------------------------------------------------------------------
@@ -388,8 +386,6 @@ extern const struct dj_timer_ops d_timer_atomic_ops;
 D_TIMER_ATOMIC_TYPES(D_INTERNAL_TIMER_ATOMIC_DECLARE)
 D_TIMER_ATOMIC_TYPES(D_INTERNAL_TIMER_ATOMIC_DECLARE_LIMITED)
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_UTIL_TIMER_ATOMIC_H

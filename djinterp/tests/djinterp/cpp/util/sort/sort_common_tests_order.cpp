@@ -15,7 +15,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_sort_common_order_enumerators
 bool tests_sort_common_order_enumerators()
 {
@@ -36,7 +35,6 @@ bool tests_sort_common_order_enumerators()
     return result.ok();
 }
 
-
 // tests_sort_common_order_matches_c_module
 bool tests_sort_common_order_matches_c_module()
 {
@@ -55,7 +53,6 @@ bool tests_sort_common_order_matches_c_module()
 
     return result.ok();
 }
-
 
 // tests_sort_common_order_shape
 bool tests_sort_common_order_shape()
@@ -81,7 +78,6 @@ bool tests_sort_common_order_shape()
 
     return result.ok();
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

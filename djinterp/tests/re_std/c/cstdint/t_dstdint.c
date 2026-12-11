@@ -69,7 +69,6 @@
     #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // C face
 #endif
 
-
 // <stdio.h> and <string.h> come before the header. Where they bring the
 // platform's <stdint.h> with them, as wasi-libc's do, an ISO strict C++98
 // build is handed families whose types it cannot spell, and every use of one
@@ -95,7 +94,6 @@
     #define T_SCANF_8 0
 #endif
 
-
 #ifndef T_DSTDINT_FREESTANDING
 
 static int fails  = 0;
@@ -106,7 +104,6 @@ static int checks = 0;
     //   the suite the checks are recorded in, when built as one.
     static struct dj_test_suite* t_suite = NULL;
 #endif  // T_DSTDINT_DTEST
-
 
 /*
 t_check
@@ -191,7 +188,6 @@ t_check_text(
     return;
 }
 
-
 /*
 t_digits
   The limits of a family of one width, as its formats must print them: the
@@ -274,7 +270,6 @@ t_digits_for(
 
     return NULL;
 }
-
 
 /*
 T_SPRINTF, T_SSCANF
@@ -362,7 +357,6 @@ the digits spell.
                     (uvalue == (_u)(_umax)));                                 \
         }                                                                     \
     } while (0)
-
 
 /*
 T_OTHER_*
@@ -480,7 +474,6 @@ static const char t_families[] =
 #endif
     "";
 
-
 /*
 t_exact
   The exact-width families.
@@ -586,7 +579,6 @@ t_pointer_and_max(void)
     return;
 }
 
-
 /*
 t_fast
   The fastest minimum-width families, which only the platform declares.
@@ -628,7 +620,6 @@ t_fast(void)
 
     return;
 }
-
 
 #ifdef T_DSTDINT_DTEST
 
@@ -890,7 +881,6 @@ t_formats(void)
 }
 
 #endif  // T_DSTDINT_FREESTANDING
-
 
 /*
 Identity with the platform

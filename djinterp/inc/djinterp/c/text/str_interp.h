@@ -73,7 +73,6 @@ TABLE OF CONTENTS
 // 1.  CONSTANTS
 //==============================================================================
 
-
 // D_STR_INTERP_DEFAULT_CAPACITY
 //   constant: the slots a new context's table starts with, the knob
 // D_CFG_STR_INTERP_CAPACITY, 8 unless set. The table doubles as it fills, so
@@ -85,7 +84,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  ENUMERATIONS
 //==============================================================================
-
 
 // dj_str_interp_error
 //   enum: error codes returned by string interpolation functions.
@@ -103,7 +101,6 @@ enum dj_str_interp_error
 //==============================================================================
 // 3.  STRUCTURES
 //==============================================================================
-
 
 // dj_str_interp_specifier
 //   struct: represents a single named specifier and its replacement value.
@@ -145,7 +142,6 @@ struct dj_str_interp_context
 // 4.  CONTEXT MANAGEMENT
 //==============================================================================
 
-
 /**
  * @brief Creates a new interpolation context with default settings.
  *
@@ -181,7 +177,6 @@ d_str_interp_context_clear(
 //==============================================================================
 // 5.  SPECIFIER MANAGEMENT
 //==============================================================================
-
 
 /**
  * @brief Adds a new specifier to the context. If a specifier with the same name
@@ -294,7 +289,6 @@ d_str_interp_has_specifier(
 // 6.  INTERPOLATION FUNCTIONS
 //==============================================================================
 
-
 /**
  * @brief Performs string interpolation by replacing all occurrences of
  *        registered specifier names with their corresponding values.
@@ -353,7 +347,6 @@ d_str_interp_length(
 // 7.  SINGLE-CALL INTERPOLATION
 //==============================================================================
 
-
 /**
  * @brief Performs a single interpolation without explicit context management.
  *
@@ -379,7 +372,6 @@ d_str_interp_quick(
 // 8.  UTILITY FUNCTIONS
 //==============================================================================
 
-
 /**
  * @brief Returns a human-readable string describing the given error code.
  *
@@ -390,6 +382,5 @@ const char*
 d_str_interp_error_string(
     enum dj_str_interp_error _error
 );
-
 
 #endif // DJINTERP_C_TEXT_STR_INTERP_H

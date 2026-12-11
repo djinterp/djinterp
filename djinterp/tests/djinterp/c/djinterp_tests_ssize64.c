@@ -124,9 +124,7 @@ bool d_tests_djinterp_core_all_extended(
     struct dj_test_suite* _suite
 );
 
-
 #endif  // DJINTERP_TESTING_CORE_
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                    I. dj_index CORE FUNCTION TESTS                       ///

@@ -49,7 +49,6 @@
 // 1.  INTERNAL TYPES
 //==============================================================================
 
-
 // 1.1    Blocks
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -305,7 +304,6 @@ struct dj_internal_line
 // 2.  HELPERS
 //==============================================================================
 
-
 /*
 d_internal_grow
   Room in an array for one more item.
@@ -339,7 +337,6 @@ bool d_internal_grow(
     return true;
 }
 
-
 /*
 d_internal_is_space_or_tab, d_internal_is_alpha, d_internal_is_digit,
 d_internal_is_alnum, d_internal_lower
@@ -353,7 +350,6 @@ bool d_internal_is_space_or_tab(
     return ( (_c == ' ') || (_c == '\t') );
 }
 
-
 static
 bool d_internal_is_alpha(
     char _c
@@ -363,7 +359,6 @@ bool d_internal_is_alpha(
              ( (_c >= 'A') && (_c <= 'Z') ) );
 }
 
-
 static
 bool d_internal_is_digit(
     char _c
@@ -371,7 +366,6 @@ bool d_internal_is_digit(
 {
     return ( (_c >= '0') && (_c <= '9') );
 }
-
 
 static
 bool d_internal_is_alnum(
@@ -381,7 +375,6 @@ bool d_internal_is_alnum(
     return (d_internal_is_alpha(_c)) || (d_internal_is_digit(_c));
 }
 
-
 static
 char d_internal_lower(
     char _c
@@ -389,7 +382,6 @@ char d_internal_lower(
 {
     return ( (_c >= 'A') && (_c <= 'Z') ) ? (char)(_c + 32) : _c;
 }
-
 
 /*
 d_internal_is_ascii_punctuation
@@ -403,7 +395,6 @@ bool d_internal_is_ascii_punctuation(
     return ( (_c != '\0') &&
              (strchr("!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~", _c) != NULL) );
 }
-
 
 /*
 d_internal_starts_with
@@ -436,7 +427,6 @@ bool d_internal_starts_with(
 
     return true;
 }
-
 
 /*
 d_internal_unescape
@@ -488,7 +478,6 @@ bool d_internal_unescape(
     return !_out->failed;
 }
 
-
 /*
 d_internal_percent_decode
   Writes a path with its %hh read as the bytes they stand for.
@@ -513,7 +502,6 @@ int d_internal_hex(
 
     return -1;
 }
-
 
 static
 bool d_internal_percent_decode(
@@ -557,7 +545,6 @@ bool d_internal_percent_decode(
 // 3.  WHERE LINKS LEAD
 //==============================================================================
 
-
 /*
 d_internal_set_text
   Replaces a link's text field with a copy of text of a length.
@@ -582,7 +569,6 @@ bool d_internal_set_text(
 
     return true;
 }
-
 
 /*
 d_internal_classify
@@ -712,7 +698,6 @@ bool d_internal_classify(
 // 4.  LINES
 //==============================================================================
 
-
 /*
 d_internal_peek
   The byte at an offset of the line, or '\0' past its end.
@@ -725,7 +710,6 @@ char d_internal_peek(
 {
     return (_at < _md->line_end) ? _md->text[_at] : '\0';
 }
-
 
 /*
 d_internal_find_next_nonspace
@@ -768,7 +752,6 @@ void d_internal_find_next_nonspace(
 
     return;
 }
-
 
 /*
 d_internal_advance
@@ -822,7 +805,6 @@ void d_internal_advance(
     return;
 }
 
-
 static
 void d_internal_advance_nonspace(
     struct dj_internal_md* _md
@@ -834,7 +816,6 @@ void d_internal_advance_nonspace(
 
     return;
 }
-
 
 /*
 d_internal_line_after
@@ -855,7 +836,6 @@ size_t d_internal_line_after(
 //==============================================================================
 // 5.  THE BLOCK TREE
 //==============================================================================
-
 
 /*
 d_internal_can_contain
@@ -883,7 +863,6 @@ d_internal_can_contain(
     }
 }
 
-
 /*
 d_internal_mark
   Says that a node, and every node holding it, reached the line read.
@@ -902,7 +881,6 @@ void d_internal_mark(
 
     return;
 }
-
 
 /*
 d_internal_add_job
@@ -933,7 +911,6 @@ void d_internal_add_job(
     return;
 }
 
-
 // the definitions of a paragraph, and the leaves that hold inline content,
 // are read by what follows, as it is declared
 static
@@ -946,7 +923,6 @@ void d_internal_finalize(
     struct dj_internal_md* _md,
     size_t                 _node
 );
-
 
 /*
 d_internal_add_node
@@ -1035,7 +1011,6 @@ d_internal_add_node(
     return index;
 }
 
-
 /*
 d_internal_add_line
   Adds the rest of the line to the tip's content, the columns a tab left
@@ -1067,7 +1042,6 @@ void d_internal_add_line(
 
     return;
 }
-
 
 /*
 d_internal_trim_code
@@ -1118,7 +1092,6 @@ void d_internal_trim_code(
 
     return;
 }
-
 
 /*
 d_internal_finalize
@@ -1182,7 +1155,6 @@ void d_internal_finalize(
     return;
 }
 
-
 /*
 d_internal_close_unmatched
   Finalizes the nodes the line did not match, up to the last it did.
@@ -1217,7 +1189,6 @@ void d_internal_close_unmatched(
 // 6.  JOINED TEXT
 //==============================================================================
 
-
 /*
 d_internal_join_add
   Adds a run of the page to the joined text.
@@ -1246,7 +1217,6 @@ bool d_internal_join_add(
     return d_wiki_buffer_add(&_line->joined,
                              &_line->md->text[_source], _length);
 }
-
 
 /*
 d_internal_source
@@ -1289,7 +1259,6 @@ size_t d_internal_source(
 
     return piece->source + ((into > piece->length) ? piece->length : into);
 }
-
 
 /*
 d_internal_join_block
@@ -1360,7 +1329,6 @@ bool d_internal_join_block(
 // 7.  LINK SYNTAX
 //==============================================================================
 
-
 /*
 d_internal_skip_spaces
   Past spaces and tabs, a line ending among them at most once.
@@ -1403,7 +1371,6 @@ size_t d_internal_skip_spaces(
 
     return _at;
 }
-
 
 /*
 d_internal_label_length
@@ -1457,7 +1424,6 @@ size_t d_internal_label_length(
 
     return 0u;
 }
-
 
 /*
 d_internal_destination
@@ -1564,7 +1530,6 @@ bool d_internal_destination(
     return true;
 }
 
-
 /*
 d_internal_title
   Reads a link's title at `_at`: "...", '...' or (...). Gives where it ends.
@@ -1626,7 +1591,6 @@ bool d_internal_title(
     return false;
 }
 
-
 /*
 d_internal_find_reference
   The definition a label names, D_WIKI_NONE for none.
@@ -1666,7 +1630,6 @@ size_t d_internal_find_reference(
 
     return found;
 }
-
 
 /*
 d_internal_definition_parse
@@ -1765,7 +1728,6 @@ size_t d_internal_definition_parse(
     return (end < length) ? (end + 1u) : end;
 }
 
-
 /*
 d_internal_definition_keep
   A definition read kept: its link, and its label among the definitions
@@ -1848,7 +1810,6 @@ bool d_internal_definition_keep(
     return true;
 }
 
-
 /*
 d_internal_definition
   A definition, [label]: destination "title", at `_at` of a paragraph's
@@ -1891,7 +1852,6 @@ size_t d_internal_definition(
 
     return end - _at;
 }
-
 
 /*
 d_internal_take_definitions
@@ -2052,7 +2012,6 @@ void d_internal_take_definitions(
 // 8.  BLOCK STARTS
 //==============================================================================
 
-
 /*
 d_internal_is_tag_name_end
   Whether a byte ends an HTML block's tag name: space, `>`, `/>`, the
@@ -2072,7 +2031,6 @@ bool d_internal_is_tag_name_end(
                ((_at + 1u) < _length) &&
                (_text[_at + 1u] == '>') ) );
 }
-
 
 /*
 d_internal_tag_space
@@ -2097,7 +2055,6 @@ size_t d_internal_tag_space(
 
     return _at;
 }
-
 
 /*
 d_internal_tag_value
@@ -2135,7 +2092,6 @@ size_t d_internal_tag_value(
     // an empty bare value is no value
     return (at > _at) ? at : 0u;
 }
-
 
 /*
 d_internal_tag
@@ -2252,7 +2208,6 @@ size_t d_internal_tag(
 
     return 0u;
 }
-
 
 /*
 d_internal_html_start
@@ -2384,7 +2339,6 @@ int d_internal_html_start(
     return 0;
 }
 
-
 /*
 d_internal_html_closes
   Whether a line holds what ends an HTML block of a kind, 1 to 5.
@@ -2440,7 +2394,6 @@ bool d_internal_html_closes(
     return false;
 }
 
-
 /*
 d_internal_run
   How many of a byte follow from `_at`, spaces and tabs between them
@@ -2485,7 +2438,6 @@ size_t d_internal_run(
     return count;
 }
 
-
 /*
 d_internal_rest_is_blank
   Whether nothing but space is on the line from `_at`.
@@ -2508,7 +2460,6 @@ bool d_internal_rest_is_blank(
 
     return true;
 }
-
 
 /*
 d_internal_start_atx
@@ -2612,7 +2563,6 @@ int d_internal_start_atx(
     return 2;
 }
 
-
 /*
 d_internal_start_fence
   ``` or ~~~: three or more, a backtick fence's info with no backtick.
@@ -2697,7 +2647,6 @@ int d_internal_start_fence(
     return 2;
 }
 
-
 /*
 d_internal_start_html
   An HTML block, of the kind the line begins; the seventh may not
@@ -2743,7 +2692,6 @@ int d_internal_start_html(
 
     return 2;
 }
-
 
 /*
 d_internal_start_setext
@@ -2829,7 +2777,6 @@ int d_internal_start_setext(
     return 2;
 }
 
-
 /*
 d_internal_start_rule
   ***, ---, ___: three or more of one, with space between.
@@ -2858,7 +2805,6 @@ int d_internal_start_rule(
 
     return 2;
 }
-
 
 /*
 d_internal_start_item
@@ -3017,7 +2963,6 @@ int d_internal_start_item(
     return 1;
 }
 
-
 /*
 d_internal_cells
   How many cells a table's row has, from `_start` to `_end`: apart by `|`
@@ -3129,7 +3074,6 @@ size_t d_internal_cells(
 
     return count;
 }
-
 
 /*
 d_internal_start_table
@@ -3259,7 +3203,6 @@ int d_internal_start_table(
     return 2;
 }
 
-
 /*
 d_internal_start_quote
   >, and one space after it.
@@ -3293,7 +3236,6 @@ int d_internal_start_quote(
     return 1;
 }
 
-
 /*
 d_internal_start_code
   Four columns of indent, where a paragraph is not open.
@@ -3317,7 +3259,6 @@ int d_internal_start_code(
 
     return 2;
 }
-
 
 /*
 d_internal_try_starts
@@ -3387,7 +3328,6 @@ int d_internal_try_starts(
 //==============================================================================
 // 9.  CONTINUING
 //==============================================================================
-
 
 /*
 d_internal_continue
@@ -3519,7 +3459,6 @@ int d_internal_continue(
     }
 }
 
-
 /*
 d_internal_maybe_special
   Whether a byte may begin a block, which spares the rest a look.
@@ -3533,7 +3472,6 @@ bool d_internal_maybe_special(
              ( (strchr("#`~*+_=<>-|:", _c) != NULL) ||
                (d_internal_is_digit(_c)) ) );
 }
-
 
 /*
 d_internal_incorporate
@@ -3717,7 +3655,6 @@ void d_internal_incorporate(
 // 10. INLINE CONTENT
 //==============================================================================
 
-
 /*
 d_internal_add_inline
   Adds a node of inline content, its decoded text the bytes given.
@@ -3761,7 +3698,6 @@ d_internal_add_inline(
     return _line->node_count++;
 }
 
-
 /*
 d_internal_flush
   Adds the text read since `*_from`, up to `_to`, as a text node.
@@ -3785,7 +3721,6 @@ void d_internal_flush(
 
     return;
 }
-
 
 /*
 d_internal_previous_character, d_internal_next_character
@@ -3821,7 +3756,6 @@ uint32_t d_internal_previous_character(
     return d_wiki_utf8(&_line->joined.text[start], _at - start, &bytes);
 }
 
-
 static
 uint32_t d_internal_next_character(
     const struct dj_internal_line* _line,
@@ -3839,7 +3773,6 @@ uint32_t d_internal_next_character(
     return d_wiki_utf8(&_line->joined.text[_at],
                        _line->joined.length - _at, &bytes);
 }
-
 
 /*
 d_internal_push_delimiter
@@ -3864,7 +3797,6 @@ void d_internal_push_delimiter(
 
     return;
 }
-
 
 static
 void d_internal_remove_delimiter(
@@ -3895,7 +3827,6 @@ void d_internal_remove_delimiter(
 
     return;
 }
-
 
 /*
 d_internal_delimiter_run
@@ -3980,7 +3911,6 @@ size_t d_internal_delimiter_run(
 
     return end;
 }
-
 
 /*
 d_internal_emphasis
@@ -4123,7 +4053,6 @@ void d_internal_emphasis(
     return;
 }
 
-
 /*
 d_internal_render
   Writes inline content as the text it shows, from node `_from` to `_to`:
@@ -4207,7 +4136,6 @@ void d_internal_render(
     return;
 }
 
-
 /*
 d_internal_keep_link
   Adds a link found inline, its destination decoded already and its place
@@ -4243,7 +4171,6 @@ size_t d_internal_keep_link(
 
     return index;
 }
-
 
 /*
 d_internal_attribute_value
@@ -4299,7 +4226,6 @@ size_t d_internal_attribute_value(
 
     return to;
 }
-
 
 /*
 d_internal_attribute
@@ -4376,7 +4302,6 @@ bool d_internal_attribute(
     return true;
 }
 
-
 /*
 d_internal_html_link
   The link an <a href> or an <img src> makes, kept within a leaf: where it
@@ -4436,7 +4361,6 @@ void d_internal_html_link(
 
     return;
 }
-
 
 /*
 d_internal_html_links
@@ -4534,7 +4458,6 @@ void d_internal_html_links(
 
     return;
 }
-
 
 /*
 d_internal_autolink
@@ -4660,7 +4583,6 @@ size_t d_internal_autolink(
     return 0u;
 }
 
-
 /*
 d_internal_raw_html
   Inline HTML at `_at`: a tag, a comment, an instruction, a declaration,
@@ -4751,7 +4673,6 @@ size_t d_internal_raw_html(
     return d_internal_tag(_text, _length, _at, true);
 }
 
-
 /*
 d_internal_check_domain
   The length of a domain at `_text`: letters, digits, `-`, `_` and `.`, no
@@ -4813,7 +4734,6 @@ size_t d_internal_check_domain(
 
     return ( (_short) || (dots > 0u) ) ? at : 0u;
 }
-
 
 /*
 d_internal_link_end
@@ -4891,7 +4811,6 @@ size_t d_internal_link_end(
     return _end;
 }
 
-
 /*
 d_internal_bare_link
   Keeps a bare link from `_at` to `_end` of the joined text, its target
@@ -4936,7 +4855,6 @@ void d_internal_bare_link(
 
     return;
 }
-
 
 /*
 d_internal_www
@@ -4990,7 +4908,6 @@ size_t d_internal_www(
 
     return (end > _at) ? end : 0u;
 }
-
 
 /*
 d_internal_url
@@ -5082,7 +4999,6 @@ size_t d_internal_url(
     return end;
 }
 
-
 /*
 d_internal_email
   An address around the `@` at `_at`, from the text read: gives where it
@@ -5169,7 +5085,6 @@ size_t d_internal_email(
     return end;
 }
 
-
 /*
 d_internal_gollum_close
   Where Gollum's [[...]] at `_at` closes: its `]]`, on its line, with
@@ -5223,7 +5138,6 @@ size_t d_internal_gollum_close(
 
     return close;
 }
-
 
 /*
 d_internal_gollum_parts
@@ -5282,7 +5196,6 @@ size_t d_internal_gollum_parts(
     return count;
 }
 
-
 /*
 d_internal_gollum_label
   The text [[...]] shows: an image's alt=, among its options; the first
@@ -5335,7 +5248,6 @@ void d_internal_gollum_label(
     return;
 }
 
-
 /*
 d_internal_gollum_kept
   What a Gollum link kept leads to: [[_TOC_]] is a tag, and a page's name
@@ -5385,7 +5297,6 @@ void d_internal_gollum_kept(
 
     return;
 }
-
 
 /*
 d_internal_gollum
@@ -5452,7 +5363,6 @@ size_t d_internal_gollum(
     return close + 2u;
 }
 
-
 /*
 d_internal_push_bracket
   Opens a bracket: `[`, or `![`.
@@ -5498,7 +5408,6 @@ void d_internal_push_bracket(
 
     return;
 }
-
 
 /*
 d_internal_inline_link
@@ -5552,7 +5461,6 @@ size_t d_internal_inline_link(
 
     return ( (at < length) && (text[at] == ')') ) ? (at + 1u) : 0u;
 }
-
 
 /*
 d_internal_link_after
@@ -5608,7 +5516,6 @@ bool d_internal_link_after(
 
     return (_parts->reference != D_WIKI_NONE);
 }
-
 
 /*
 d_internal_link_of
@@ -5687,7 +5594,6 @@ bool d_internal_link_of(
     return true;
 }
 
-
 /*
 d_internal_link_made
   The bracket a link closed made the link's node: its content read for
@@ -5733,7 +5639,6 @@ void d_internal_link_made(
 
     return;
 }
-
 
 /*
 d_internal_close_bracket
@@ -5784,7 +5689,6 @@ size_t d_internal_close_bracket(
 
     return parts.end;
 }
-
 
 /*
 d_internal_code_span
@@ -5879,7 +5783,6 @@ size_t d_internal_code_span(
     return end;
 }
 
-
 /*
 d_internal_angle
   A `<` at `_at`: an autolink, HTML, or text.  Gives where reading goes on.
@@ -5948,7 +5851,6 @@ size_t d_internal_angle(
     return _at + 1u;
 }
 
-
 /*
 d_internal_line_feed
   A line feed at `_at`: a hard break after two spaces, else soft; the
@@ -5987,7 +5889,6 @@ size_t d_internal_line_feed(
 
     return at;
 }
-
 
 /*
 d_internal_emoji
@@ -6037,7 +5938,6 @@ size_t d_internal_emoji(
 
     return close + 1u;
 }
-
 
 /*
 d_internal_scan
@@ -6293,7 +6193,6 @@ void d_internal_scan(
     return;
 }
 
-
 /*
 d_internal_read_inline
   Reads one leaf's inline content: its links kept, and a heading's title.
@@ -6397,7 +6296,6 @@ void d_internal_read_inline(
     return;
 }
 
-
 /*
 d_internal_read_job
   A leaf's inline content: a paragraph's or heading's lines joined; a
@@ -6450,7 +6348,6 @@ void d_internal_read_job(
     return;
 }
 
-
 /*
 d_internal_html_block_links
   The links in an HTML block's tags, a line at a time.
@@ -6492,7 +6389,6 @@ void d_internal_html_block_links(
 
     return;
 }
-
 
 /*
 d_internal_is_comment
@@ -6542,7 +6438,6 @@ bool d_internal_is_comment(
     return true;
 }
 
-
 /*
 d_internal_is_fence_line
   Whether a line is a metadata block's fence: `---`, or `...` to close,
@@ -6585,7 +6480,6 @@ bool d_internal_is_fence_line(
 
     return true;
 }
-
 
 /*
 d_internal_metadata
@@ -6659,7 +6553,6 @@ size_t d_internal_metadata(
 
     return close + 1u;
 }
-
 
 /*
 d_internal_read
@@ -6807,7 +6700,6 @@ bool d_internal_read(
 // 11. ANCHORS
 //==============================================================================
 
-
 /*
 d_internal_anchor
   GitHub's anchor of a title: in lower case, every character not a word's,
@@ -6853,7 +6745,6 @@ bool d_internal_anchor(
 // 12. WRITING
 //==============================================================================
 
-
 /*
 d_internal_add_lines
   Writes text with every line ending a line feed and each line after the
@@ -6892,7 +6783,6 @@ void d_internal_add_lines(
     return;
 }
 
-
 static
 bool d_internal_write_heading(
     struct dj_wiki_buffer* _out,
@@ -6930,7 +6820,6 @@ bool d_internal_write_heading(
 
     return !_out->failed;
 }
-
 
 /*
 d_internal_write_destination
@@ -6994,7 +6883,6 @@ void d_internal_write_destination(
     return;
 }
 
-
 /*
 d_internal_write_label
   Writes a link's label: its brackets escaped, unless balanced already.
@@ -7051,7 +6939,6 @@ void d_internal_write_label(
 
     return;
 }
-
 
 static
 bool d_internal_write_page_link(
@@ -7121,7 +7008,6 @@ bool d_internal_write_page_link(
     return !_out->failed;
 }
 
-
 static
 bool d_internal_write_url_link(
     struct dj_wiki_buffer* _out,
@@ -7158,7 +7044,6 @@ bool d_internal_write_url_link(
     return !_out->failed;
 }
 
-
 static
 bool d_internal_write_image(
     struct dj_wiki_buffer* _out,
@@ -7174,7 +7059,6 @@ bool d_internal_write_image(
 
     return !_out->failed;
 }
-
 
 /*
 d_internal_longest_run
@@ -7198,7 +7082,6 @@ size_t d_internal_longest_run(
 
     return longest;
 }
-
 
 static
 bool d_internal_write_code(
@@ -7245,7 +7128,6 @@ bool d_internal_write_code(
 
     return !_out->failed;
 }
-
 
 static
 bool d_internal_write_inline_code(
@@ -7300,7 +7182,6 @@ bool d_internal_write_inline_code(
     return !_out->failed;
 }
 
-
 static
 bool d_internal_write_item(
     struct dj_wiki_buffer* _out,
@@ -7329,7 +7210,6 @@ bool d_internal_write_item(
 
     return !_out->failed;
 }
-
 
 /*
 d_internal_write_cell
@@ -7380,7 +7260,6 @@ void d_internal_write_cell(
 
     return;
 }
-
 
 static
 bool d_internal_write_table(
@@ -7453,7 +7332,6 @@ bool d_internal_write_table(
 
     return !_out->failed;
 }
-
 
 static
 bool d_internal_write_escape(
@@ -7534,7 +7412,6 @@ bool d_internal_write_escape(
 
     return !_out->failed;
 }
-
 
 /*
 d_internal_write_target
@@ -7618,7 +7495,6 @@ bool d_internal_write_target(
     return !_out->failed;
 }
 
-
 /*
 d_internal_write_link_label
   What stands in a link's label, in its form.
@@ -7651,7 +7527,6 @@ bool d_internal_write_link_label(
 
     return !_out->failed;
 }
-
 
 /*
 d_wiki_markdown_driver

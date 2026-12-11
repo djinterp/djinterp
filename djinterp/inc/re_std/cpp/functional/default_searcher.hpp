@@ -98,5 +98,4 @@ public:
 
 #endif  // floor, for now
 
-
 #endif  // RE_STD_FUNCTIONAL_DEFAULT_SEARCHER_HPP

@@ -25,7 +25,6 @@
 #include "../../../../inc/djinterp/c/desc/desc_macro.h"  // D_DESC_MACRO_BUILD
 #include "../../../../inc/djinterp/c/util/ostream/ostream.h"  // fixed streams
 
-
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_MACRO && D_CFG_DESC_AT_BUILD
     #pragma message(D_DESC_MACRO_BUILD)
 #endif

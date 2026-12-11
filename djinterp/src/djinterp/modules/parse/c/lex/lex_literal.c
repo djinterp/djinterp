@@ -33,9 +33,9 @@
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t,
                                                              // uint16_t,
 
-
                                                      // uint64_t, UINT64_MAX,
                                                      // ...
+
 
 //==============================================================================
 // 1.  INTERNAL TYPES
@@ -135,6 +135,7 @@ static const struct dj_internal_float_suffix d_internal_float_suffixes[] =
     { "bf16",  16u,  D_LEX_SUFFIX_BFLOAT,
       D_LEX_FEATURE_EXTENDED_FLOAT,  2u }
 };
+
 
 //==============================================================================
 // 2.  HELPERS
@@ -400,6 +401,7 @@ d_internal_user_suffix(
 
     return true;
 }
+
 
 //==============================================================================
 // 3.  NUMBERS
@@ -1052,6 +1054,7 @@ d_internal_number(
 
     return;
 }
+
 
 //==============================================================================
 // 4.  CHARACTERS AND STRINGS
@@ -1930,6 +1933,7 @@ d_internal_quoted(
 
     return;
 }
+
 
 //==============================================================================
 // 5.  PUBLIC INTERFACE

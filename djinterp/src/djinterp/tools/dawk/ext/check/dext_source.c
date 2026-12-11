@@ -92,7 +92,6 @@ char* d_internal_read(
     return text;
 }
 
-
 /*
 d_ext_source_generated
   A plain scan of the first 4 KiB: the marker sits in a generator's banner,
@@ -118,7 +117,6 @@ bool d_ext_source_generated(
     return false;
 }
 
-
 /*
 d_ext_source_accepts
   C++ by its own list, C by `.c` and `.h`; anything else is not source.
@@ -139,7 +137,6 @@ bool d_ext_source_accepts(
              (strcmp(dot, ".c") == 0)   ||
              (strcmp(dot, ".h") == 0) );
 }
-
 
 /*
 d_ext_source_build

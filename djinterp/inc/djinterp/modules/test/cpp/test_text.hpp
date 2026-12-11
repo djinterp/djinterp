@@ -77,7 +77,6 @@ TABLE OF CONTENTS
     #include <string_view>  // std::string_view
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-
 // C++11 and later: below it, a C++ suite uses the C face's macros
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -89,7 +88,6 @@ NS_TEST
 //==============================================================================
 // 1.  ONE SIDE OF A CHECK
 //==============================================================================
-
 
 // 1.1    DTextArg
 //------------------------------------------------------------------------------
@@ -203,7 +201,6 @@ text_file(
 // 2.  THE CHECK
 //==============================================================================
 
-
 // 2.1    check_text
 //------------------------------------------------------------------------------
 
@@ -277,7 +274,6 @@ check_text(
                                    _actual.text(),
                                    _expected.text());
 }
-
 
 NS_END  // test
 NS_END  // djinterp

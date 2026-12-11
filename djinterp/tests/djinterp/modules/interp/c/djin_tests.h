@@ -258,5 +258,4 @@ d_tests_djin_run_all(
     struct dj_test_suite* _suite
 );
 
-
 #endif  // DJINTERP_TESTS_INTERP_DJIN_TESTS_H

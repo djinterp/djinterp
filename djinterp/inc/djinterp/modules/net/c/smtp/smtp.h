@@ -39,5 +39,4 @@
 #include "./smtp_client.h"            // client sessions
 #include "./smtp_server.h"            // server sessions
 
-
 #endif  // DJINTERP_C_NET_SMTP_H

@@ -48,7 +48,6 @@ static int g_failed = 0;
 // helpers
 //==============================================================================
 
-
 /*
 d_tests_check
   Counts one check, and names it when it fails.
@@ -70,7 +69,6 @@ void d_tests_check(
 
     return;
 }
-
 
 /*
 d_tests_is
@@ -99,7 +97,6 @@ void d_tests_is(
     return;
 }
 
-
 /*
 d_tests_count_is
   Counts one check that a number is the one expected.
@@ -123,7 +120,6 @@ void d_tests_count_is(
 
     return;
 }
-
 
 /*
 d_tests_read
@@ -153,7 +149,6 @@ d_tests_read(
     return read;
 }
 
-
 /*
 d_tests_link_to
   The first link whose target, as written, is the one named; D_WIKI_NONE
@@ -179,7 +174,6 @@ size_t d_tests_link_to(
     return D_WIKI_NONE;
 }
 
-
 /*
 d_tests_template_named
   The first template of the name; D_WIKI_NONE for none.
@@ -203,7 +197,6 @@ size_t d_tests_template_named(
     return D_WIKI_NONE;
 }
 
-
 /*
 d_tests_slice_is
   Whether the text between two offsets of a page is the text expected.
@@ -222,7 +215,6 @@ bool d_tests_slice_is(
              (strlen(_want) == _end - _start) &&
              (memcmp(_wiki->text + _start, _want, _end - _start) == 0) );
 }
-
 
 /*
 d_tests_content_is
@@ -255,7 +247,6 @@ bool d_tests_content_is(
 //==============================================================================
 // dialects and names
 //==============================================================================
-
 
 /*
 d_tests_dialects
@@ -296,7 +287,6 @@ void d_tests_dialects(void)
     return;
 }
 
-
 /*
 d_tests_name_is
   Counts one check of the page a file holds.
@@ -318,7 +308,6 @@ d_tests_name_is(
     return;
 }
 
-
 /*
 d_tests_file_is
   Counts one check of the file that holds a page.
@@ -339,7 +328,6 @@ d_tests_file_is(
 
     return;
 }
-
 
 /*
 d_tests_key_is
@@ -364,7 +352,6 @@ d_tests_key_is(
     return;
 }
 
-
 /*
 d_tests_anchor_is
   Counts one check of the anchor a title is linked by.
@@ -387,7 +374,6 @@ d_tests_anchor_is(
 
     return;
 }
-
 
 /*
 d_tests_names
@@ -451,7 +437,6 @@ void d_tests_names(void)
 // reading Markdown
 //==============================================================================
 
-
 static const char g_markdown[] =
     "---\n"
     "title: front matter\n"
@@ -495,7 +480,6 @@ static const char g_markdown[] =
     "<!-- dawk:end gen -->\n"
     "\n"
     "<a href=\"Raw-Page\">raw</a> \\[not a link\\] `[[code]]`\n";
-
 
 /*
 d_tests_markdown_blocks
@@ -566,7 +550,6 @@ void d_tests_markdown_blocks(
     return;
 }
 
-
 /*
 d_tests_markdown_headings
   The headings and sections of g_markdown: titles as text, anchors as
@@ -624,7 +607,6 @@ void d_tests_markdown_headings(
 
     return;
 }
-
 
 /*
 d_tests_markdown_links
@@ -731,7 +713,6 @@ void d_tests_markdown_links(
     return;
 }
 
-
 /*
 d_tests_markdown
   g_markdown read, record by record; and what is odd about a page kept as
@@ -818,7 +799,6 @@ void d_tests_markdown(void)
 // reading MediaWiki's
 //==============================================================================
 
-
 static const char g_mediawiki[] =
     "{{Infobox\n"
     "| name = Thing\n"
@@ -842,7 +822,6 @@ static const char g_mediawiki[] =
     "</syntaxhighlight>\n"
     "== Usage ==\n"
     "text<ref>[[Ref Page]]</ref>\n";
-
 
 /*
 d_tests_mediawiki_links
@@ -900,7 +879,6 @@ void d_tests_mediawiki_links(
 
     return;
 }
-
 
 /*
 d_tests_mediawiki_templates
@@ -963,7 +941,6 @@ void d_tests_mediawiki_templates(
     return;
 }
 
-
 /*
 d_tests_kind_of
   The kind of the first template of a name, or -1 for none.
@@ -978,7 +955,6 @@ int d_tests_kind_of(
 
     return (at == D_WIKI_NONE) ? -1 : (int)_wiki->templates[at].kind;
 }
-
 
 /*
 d_tests_mediawiki_magic
@@ -1021,7 +997,6 @@ void d_tests_mediawiki_magic(void)
 
     return;
 }
-
 
 /*
 d_tests_mediawiki_headings
@@ -1088,7 +1063,6 @@ void d_tests_mediawiki_headings(void)
     return;
 }
 
-
 /*
 d_tests_mediawiki_urls
   URLs ended as MediaWiki ends them, and titles read as it reads them.
@@ -1148,7 +1122,6 @@ void d_tests_mediawiki_urls(void)
     return;
 }
 
-
 /*
 d_tests_mediawiki_images
   An image's link=, its caption's URLs, and a gallery's lines.
@@ -1194,7 +1167,6 @@ void d_tests_mediawiki_images(void)
 
     return;
 }
-
 
 /*
 d_tests_mediawiki
@@ -1279,7 +1251,6 @@ void d_tests_mediawiki(void)
 // writing
 //==============================================================================
 
-
 /*
 d_tests_written_is
   Counts one check of what a writer wrote, and frees it.
@@ -1298,7 +1269,6 @@ void d_tests_written_is(
 
     return;
 }
-
 
 /*
 d_tests_link_reads
@@ -1341,7 +1311,6 @@ d_tests_link_reads(
     return;
 }
 
-
 /*
 d_tests_escape_reads
   Counts one check that text escaped reads back as itself: one paragraph,
@@ -1378,7 +1347,6 @@ d_tests_escape_reads(
 
     return;
 }
-
 
 /*
 d_tests_writing_markdown
@@ -1454,7 +1422,6 @@ void d_tests_writing_markdown(void)
     return;
 }
 
-
 /*
 d_tests_writing_mediawiki
   MediaWiki's writers.
@@ -1523,7 +1490,6 @@ void d_tests_writing_mediawiki(void)
     return;
 }
 
-
 /*
 d_tests_toc
   A table of contents: the top headings, a level deeper than the one before
@@ -1569,7 +1535,6 @@ void d_tests_toc(void)
 // documents
 //==============================================================================
 
-
 /*
 d_tests_changed
   Counts one check of a change: kept or refused as expected, and the page's
@@ -1605,7 +1570,6 @@ void d_tests_changed(
     return;
 }
 
-
 /*
 d_tests_doc_make
   A document of a text that must read.
@@ -1632,7 +1596,6 @@ struct dj_wiki_doc* d_tests_doc_make(
     return doc;
 }
 
-
 static const char g_doc_page[] =
     "# Title\n"
     "\n"
@@ -1650,7 +1613,6 @@ static const char g_doc_page[] =
     "\n"
     "[r]: http://old.example.com\n"
     "See [ref][r].\n";
-
 
 /*
 d_tests_doc_markdown_links
@@ -1715,7 +1677,6 @@ void d_tests_doc_markdown_links(
 
     return;
 }
-
 
 /*
 d_tests_doc_markdown_sections
@@ -1784,7 +1745,6 @@ void d_tests_doc_markdown_sections(
 
     return;
 }
-
 
 /*
 d_tests_doc_mediawiki
@@ -1865,7 +1825,6 @@ void d_tests_doc_mediawiki(void)
     return;
 }
 
-
 /*
 d_tests_doc_endings
   A page's CR LF endings, given to what a change writes, and its byte-order
@@ -1898,7 +1857,6 @@ void d_tests_doc_endings(void)
 
     return;
 }
-
 
 /*
 d_tests_doc_save
@@ -1983,7 +1941,6 @@ void d_tests_doc_save(
     return;
 }
 
-
 /*
 d_tests_documents
   The documents: every change of both dialects, line endings, saving.
@@ -2017,7 +1974,6 @@ void d_tests_documents(
 // --corpus: every page under a directory, read and proved sound
 //==============================================================================
 
-
 // dj_tests_counts
 //   struct: what a corpus or fuzz run counted.
 struct dj_tests_counts
@@ -2029,7 +1985,6 @@ struct dj_tests_counts
     size_t refused;
     size_t failed;
 };
-
 
 /*
 d_tests_load
@@ -2090,7 +2045,6 @@ char* d_tests_load(
 
     return text;
 }
-
 
 /*
 d_tests_sound_blocks
@@ -2162,7 +2116,6 @@ const char* d_tests_sound_blocks(
     return NULL;
 }
 
-
 /*
 d_tests_sound_headings
   Whether a page's headings are sound, and the sections made from them.
@@ -2222,7 +2175,6 @@ const char* d_tests_sound_headings(
 
     return NULL;
 }
-
 
 /*
 d_tests_sound_links
@@ -2287,7 +2239,6 @@ const char* d_tests_sound_links(
 
     return NULL;
 }
-
 
 /*
 d_tests_sound_templates
@@ -2364,7 +2315,6 @@ const char* d_tests_sound_templates(
     return NULL;
 }
 
-
 /*
 d_tests_corpus_file
   One page read and proved sound, and its document made of its bytes.
@@ -2439,7 +2389,6 @@ void d_tests_corpus_file(
     return;
 }
 
-
 /*
 d_tests_compare_names
   Two names, for qsort, in byte order.
@@ -2453,12 +2402,10 @@ int d_tests_compare_names(
     return strcmp(*(char* const*)_left, *(char* const*)_right);
 }
 
-
 // dj_tests_fn_page
 //   function: what a walk does with each page it finds.
 typedef void (*dj_tests_fn_page)(const char*            _path,
                                 struct dj_tests_counts* _counts);
-
 
 /*
 d_tests_walk
@@ -2527,9 +2474,7 @@ void d_tests_walk(
 // --fuzz: random changes, each proved to touch only what it said
 //==============================================================================
 
-
 static unsigned long g_random = 1u;
-
 
 /*
 d_tests_random
@@ -2545,7 +2490,6 @@ size_t d_tests_random(
 
     return (_below == 0u) ? 0u : (size_t)((g_random >> 8) % _below);
 }
-
 
 static const char* const g_targets[] =
 {
@@ -2571,7 +2515,6 @@ static const char* const g_snippets[] =
     "<!-- dawk:begin gen -->\n", "<!-- dawk:end gen -->\n", "[r]: /x\n"
 };
 
-
 /*
 d_tests_pick
   One of an array's texts, at random.
@@ -2584,7 +2527,6 @@ const char* d_tests_pick(
 {
     return _texts[d_tests_random(_count)];
 }
-
 
 /*
 d_tests_try
@@ -2689,7 +2631,6 @@ bool d_tests_try(
     }
 }
 
-
 // dj_tests_change
 //   struct: where a change was: the old text's `start` to `old_end` is the
 //   new text's `start` to `new_end`.
@@ -2699,7 +2640,6 @@ struct dj_tests_change
     size_t old_end;
     size_t new_end;
 };
-
 
 /*
 d_tests_same_record
@@ -2767,7 +2707,6 @@ bool d_tests_same_record(
                   == 0) );
 }
 
-
 /*
 d_tests_span_of
   Where a record of a kind, 0 to 3, begins and ends; and how many a page
@@ -2802,7 +2741,6 @@ size_t d_tests_span_of(
 
     return count;
 }
-
 
 /*
 d_tests_next_outside
@@ -2839,7 +2777,6 @@ size_t d_tests_next_outside(
 
     return D_WIKI_NONE;
 }
-
 
 /*
 d_tests_outside_same
@@ -2895,7 +2832,6 @@ bool d_tests_outside_same(
 
     return true;
 }
-
 
 /*
 d_tests_verify
@@ -2966,7 +2902,6 @@ const char* d_tests_verify(
 
     return wrong;
 }
-
 
 /*
 d_tests_fuzz_file
@@ -3063,7 +2998,6 @@ void d_tests_fuzz_file(
 // --dump: a page's records as JSON lines
 //==============================================================================
 
-
 /*
 d_tests_json
   Prints a text as a JSON string; `_length` of it, or to its end for -1.
@@ -3113,7 +3047,6 @@ void d_tests_json(
     return;
 }
 
-
 static const char* const g_block_kinds[] =
 {
     "paragraph", "heading", "code", "preformatted", "quote", "item", "table",
@@ -3130,7 +3063,6 @@ static const char* const g_targets_named[] =
 {
     "page", "anchor", "url", "mail", "file", "image", "category", "tag"
 };
-
 
 /*
 d_tests_dump_blocks
@@ -3191,7 +3123,6 @@ void d_tests_dump_blocks(
 
     return;
 }
-
 
 /*
 d_tests_dump_links
@@ -3264,7 +3195,6 @@ void d_tests_dump_links(
     return;
 }
 
-
 /*
 d_tests_dump
   Prints a page's records, one to a line, as JSON: its blocks, headings,
@@ -3324,7 +3254,6 @@ int d_tests_dump(
 //==============================================================================
 // main
 //==============================================================================
-
 
 /*
 main

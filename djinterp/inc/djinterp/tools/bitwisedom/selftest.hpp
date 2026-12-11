@@ -66,7 +66,6 @@ namespace bitwisedom
 // 1.  SELF-TESTS
 //==============================================================================
 
-
 // 1.1    Self-tests
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -94,9 +93,7 @@ self_test(
     const std::string& _header
 );
 
-
 }  // namespace bitwisedom
-
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 

@@ -10,9 +10,9 @@
 // djinterp
 #include "./test_compress_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // the documented magics, exactly as the module spells them
 static const unsigned char tc_m_gzip[3]  = { 0x1Fu, 0x8Bu, 0x08u };
@@ -21,7 +21,6 @@ static const unsigned char tc_m_xz[6]    =
     { 0xFDu, 0x37u, 0x7Au, 0x58u, 0x5Au, 0x00u };
 static const unsigned char tc_m_zstd[4]  = { 0x28u, 0xB5u, 0x2Fu, 0xFDu };
 static const unsigned char tc_m_lz4[4]   = { 0x04u, 0x22u, 0x4Du, 0x18u };
-
 
 /*
 tests_compress_gzip_magic

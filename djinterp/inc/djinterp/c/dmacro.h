@@ -209,7 +209,6 @@ TABLE OF CONTENTS
          1.  D_ASSERT_SAME_SIZE
 */
 
-
 #ifndef DJINTERP_C_DMACRO_H
 #define DJINTERP_C_DMACRO_H 1
 
@@ -217,6 +216,7 @@ TABLE OF CONTENTS
 #include <stddef.h>  // size_t
 // djinterp
 #include "../env/env.h"  // D_ENV_PP_HAS_VARIADIC_MACROS, D_ENV_PP_VARIADIC_*
+
 
 // the variadic-macro warning
 //   Under C++98, or C90, with -Wpedantic, GCC and Clang warn once for each
@@ -241,7 +241,6 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 #include "../config/c/util/cfg_dmacro.h"  // D_DMACRO_VARG_MAX,
                                           // D_DMACRO_VARIANT,
                                           // D_CFG_DMACRO_INCLUDE_*
-
 
 // 0.7    Variant file includes
 //------------------------------------------------------------------------------
@@ -1036,7 +1035,6 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 // _SPACE are in dmacro_token.h, included above, as none of them is
 // variadic.
 
-
 #if D_ENV_PP_HAS_VARIADIC_MACROS
 
 // 1.1    Expansion control
@@ -1059,7 +1057,6 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 //==============================================================================
 // 2.  ARRAY UTILITIES
 //==============================================================================
-
 
 // 2.1    Array sizing
 //------------------------------------------------------------------------------
@@ -1112,7 +1109,6 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 //==============================================================================
 // 3.  ARGUMENT SELECTION
 //==============================================================================
-
 
 // 3.1    Positional accessors
 //------------------------------------------------------------------------------
@@ -1211,7 +1207,6 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 // 4.  MACRO EXPANSION AND EVALUATION
 //==============================================================================
 
-
 // 4.1    Cascading expansion
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -1281,7 +1276,6 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 //==============================================================================
 // 5.  BOOLEAN AND CONDITIONAL LOGIC
 //==============================================================================
-
 
 // 5.1    Probes
 //------------------------------------------------------------------------------
@@ -1463,7 +1457,6 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 // 6.  CORE ITERATION INFRASTRUCTURE
 //==============================================================================
 
-
 // 6.1    Increment
 //------------------------------------------------------------------------------
 // 6.1.1
@@ -1566,7 +1559,6 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 // the comma tables instead.
 //   - "no separator" is D_SEPARATOR_SPACE, which expands to nothing; D_EMPTY
 // is function-like, so a bare D_EMPTY stays in the output as a name.
-
 
 // 7.1    Single-element iteration
 //------------------------------------------------------------------------------
@@ -1803,11 +1795,9 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 #define D_FOR_EACH_3TUPLE_SEP    D_FOR_EACH_TRIPLE_SEP
 
 
-
 //==============================================================================
 // 8.  MEMBER ACCESS ITERATION
 //==============================================================================
-
 
 // 8.1    Member operators
 //------------------------------------------------------------------------------
@@ -1860,7 +1850,6 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 // 9.  ADVANCED ITERATION PATTERNS
 //==============================================================================
 
-
 // 9.1    Adjacent pairs
 //------------------------------------------------------------------------------
 // 9.1.1
@@ -1889,7 +1878,6 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 //==============================================================================
 // 10.  POINTER ARRAY INITIALIZATION
 //==============================================================================
-
 
 // 10.1   Data-comma iteration
 //------------------------------------------------------------------------------
@@ -1950,7 +1938,6 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 // 11.  UTILITY OPERATORS
 //==============================================================================
 
-
 // 11.1   Debug and test operators
 //------------------------------------------------------------------------------
 // 11.1.1
@@ -1984,11 +1971,9 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 #define D_INIT_ZERO_OP(x)       x = 0;
 
 
-
 //==============================================================================
 // 12.  COMPILE-TIME ASSERTIONS
 //==============================================================================
-
 
 // 12.1   Size checks
 //------------------------------------------------------------------------------
@@ -2001,6 +1986,5 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 
 // the variadic-macro warning, ended (begun at the top of this header)
 D_ENV_PP_VARIADIC_QUIET_END
-
 
 #endif  // DJINTERP_C_DMACRO_H

@@ -97,6 +97,5 @@ RE_STD_CONSTEXPR_CPP14 OutputIt adjacent_difference
     return _d_first;
 }
 
-
 }  // re_std
 #endif  // RE_STD_NUMERIC_ADJACENT_DIFFERENCE_HPP

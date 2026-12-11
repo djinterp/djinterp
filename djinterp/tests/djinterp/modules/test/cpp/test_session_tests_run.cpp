@@ -14,14 +14,12 @@
 NS_DJINTERP
 NS_TESTING
 
-
 //   These tests drive the session against a live, default-constructed
 // DTestHandler.  No listeners or printer are attached, so the handler walks
 // the forest and tallies into its DSessionResult while firing lifecycle
 // events to nobody.  The session then syncs its own counters from that
 // result.  See test_session_tests.hpp for the conjunctive-root accounting
 // these expectations bake in (the pending root is counted as one leaf).
-
 
 /*
 tests_session_run_handler_empty_tree
@@ -207,7 +205,6 @@ bool tests_session_run_handler_and_tree_not_idle_no_move()
              (s.tree().size() == 0)        &&   // built NOT moved in
              (s.is_running()  == true) );        // state unchanged
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

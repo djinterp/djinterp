@@ -23,6 +23,7 @@
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
 
+
 // the allocations still allowed; SIZE_MAX, all of them
 static size_t d_tests_dvalue_alloc_left = SIZE_MAX;
 
@@ -89,7 +90,6 @@ d_tests_dvalue_alloc_realloc(
 
 // djinterp: the unit under test, built against the allocator above
 #include "../../../../../src/djinterp/c/util/dvalue.c"  // under test
-
 
 #undef malloc
 #undef realloc

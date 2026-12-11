@@ -36,7 +36,6 @@
 #include "../../../../../../../inc/djinterp/modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h"  // knobs
 #include "../../../c/tests_section.h"                      // dj_tests_section
 
-
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 // 1.  CLI11'S CONFIGURATION
 bool d_tests_arg_cpp_config_read();
@@ -62,6 +61,5 @@ bool d_tests_arg_cpp_config_unbuilt();
 // the suite's sections, in the order they run
 extern const dj_tests_section d_tests_arg_cpp_config[];
 extern const std::size_t     d_tests_arg_cpp_config_count;
-
 
 #endif  // DJINTERP_PARSE_CLI_ARG_PARSER_ARG_CONFIG_TESTS_HPP

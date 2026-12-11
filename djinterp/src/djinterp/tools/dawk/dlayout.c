@@ -40,7 +40,6 @@
 // a formatting table and is refused rather than truncated.
 #define D_LAYOUT_COLUMN_MAX 16
 
-
 /*
 d_internal_first_value
   Returns the first value term of the first declaration of `_property` in the
@@ -94,7 +93,6 @@ const struct dj_dss_value* d_internal_first_value(
     return found;
 }
 
-
 const char* d_layout_computed(
     const struct dj_dss_sheet* _sheet,
     struct dj_node_tree*       _tree,
@@ -112,7 +110,6 @@ const char* d_layout_computed(
 
     return d_dss_text(_sheet, value->text);
 }
-
 
 double d_layout_computed_number(
     const struct dj_dss_sheet* _sheet,
@@ -133,7 +130,6 @@ double d_layout_computed_number(
     return value->number;
 }
 
-
 /*
 d_internal_is
   Reports whether a node's computed `display` is `_want`.
@@ -152,7 +148,6 @@ bool d_internal_is(
     return ((display) && (strcmp(display, _want) == 0));
 }
 
-
 // d_internal_row
 //   struct: one row's cells, in order, as node indices.
 struct dj_internal_row
@@ -161,7 +156,6 @@ struct dj_internal_row
     uint32_t  cells[D_LAYOUT_COLUMN_MAX];
     uint32_t  cell_count;
 };
-
 
 /*
 d_internal_collect
@@ -291,7 +285,6 @@ size_t d_internal_collect(
 
     return count;
 }
-
 
 /*
 d_internal_columns
@@ -435,7 +428,6 @@ uint32_t d_internal_columns(
     return columns;
 }
 
-
 bool d_layout_table_holds(
     const struct dj_dss_sheet* _sheet,
     struct dj_node_tree*       _tree,
@@ -477,7 +469,6 @@ bool d_layout_table_holds(
 
     return holds;
 }
-
 
 /*
 d_internal_rebuild
@@ -559,7 +550,6 @@ bool d_internal_rebuild(
 
     return true;
 }
-
 
 bool d_layout_table_repair(
     const struct dj_dss_sheet* _sheet,

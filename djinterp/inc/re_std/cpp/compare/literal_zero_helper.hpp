@@ -56,10 +56,8 @@ TABLE OF CONTENTS
 // constexpr ctors and rvalue-friendly machinery (C++11+).
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-
 namespace re_std
 {
-
 
 namespace internal
 {
@@ -86,14 +84,10 @@ public:
     {}
 };
 
-
 }  // internal
-
 
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_COMPARE_LITERAL_ZERO_HELPER_HPP

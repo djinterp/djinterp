@@ -106,7 +106,6 @@ TABLE OF CONTENTS
 // header, or cfg_custom.h - wins. Feature knobs fall back to the aggregate
 // before their own default.
 
-
 // 1.1    Aggregate
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -391,7 +390,6 @@ TABLE OF CONTENTS
 // what the module's headers and sources read. Nothing outside this file
 // resolves them, and nothing below is meant to be set by a user.
 
-
 // 2.1    Features
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -510,6 +508,5 @@ TABLE OF CONTENTS
 // return it as a status. Not a knob: the guides require it wherever
 // exceptions exist, so it follows D_ENV_ARG_PARSER_CPP_EXCEPTIONS.
 #define D_INTERNAL_ARG_PARSER_CPP_CATCH  D_ENV_ARG_PARSER_CPP_EXCEPTIONS
-
 
 #endif  // DJINTERP_CONFIG_C_PARSE_CLI_ARG_PARSER_CFG_ARG_PARSER_H

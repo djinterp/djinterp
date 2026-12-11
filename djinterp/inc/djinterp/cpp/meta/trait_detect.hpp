@@ -245,10 +245,8 @@ NS_END  // djinterp
     D_INTERNAL_TYPE_TRAIT_98(TRAIT_NAME,                                     \
         D_INTERNAL_TYPE_TRAIT_98_EXPR(OP D_INTERNAL_TYPE_TRAIT_98_LVALUE))
 
-
 // everything from here to the engine selection needs decltype: C++11 and up
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 // ===========================================================================
 //  void_t selector
@@ -262,7 +260,6 @@ NS_END  // djinterp
 #elif D_ENV_LANG_IS_CPP11_OR_HIGHER
     #define D_VOID_T  djinterp::void_t
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
-
 
 // ===========================================================================
 //  companion emitters  (_v / _t)
@@ -309,7 +306,6 @@ NS_END  // djinterp
 #define D_TYPE_TRAIT_TYPE_ALIAS(TRAIT_NAME)                                   \
     template<typename Type>                                                 \
     using TRAIT_NAME##_t = typename TRAIT_NAME<Type>::type;
-
 
 // ===========================================================================
 //  the SFINAE bool-trait engine
@@ -375,7 +371,6 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
     D_TYPE_TRAIT_TRUE_AS(TRAIT_NAME, DETECTION_EXPR, BASE_TRAIT<Type>)       \
     D_TYPE_TRAIT_VALUE_BOOL(TRAIT_NAME)
 
-
 // ===========================================================================
 //  decltype-expression builders  (feed these to the engine)
 // ===========================================================================
@@ -411,7 +406,6 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 // (Was D_TRAIT_DETECT_UNARY_OP.)
 #define D_TYPE_TRAIT_EXPR_UNARY_OP(OP)                                        \
     decltype(OP std::declval<Type&>())
-
 
 // ===========================================================================
 //  purpose-named sugar
@@ -592,7 +586,6 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
                                                                              \
     D_INTERNAL_TYPE_TRAIT_VALUE_BOOL_ARGS(TRAIT_NAME)
 
-
 // ===========================================================================
 //  "is a specialization of X" family  (partial specialization, not SFINAE)
 // ===========================================================================
@@ -631,7 +624,6 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
                                          TEMPLATE_NAME,                      \
                                          std::true_type)                    \
     D_TYPE_TRAIT_VALUE_BOOL(TRAIT_NAME)
-
 
 // ===========================================================================
 //  member-typedef extraction  (extract or fall back)
@@ -679,7 +671,6 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
     /*   type: convenience alias for TRAIT<Type>::type.                  */ \
     template<typename Type>                                                 \
     using TRAIT##_t = typename TRAIT<Type>::type;
-
 
 // ===========================================================================
 //  the C++20 requires engine, and the engine selection
@@ -900,7 +891,6 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 
 D_ENV_PP_VARIADIC_QUIET_END
 
-
 #else  // below C++11: the named shapes from the sizeof engine
 
     #define D_TYPE_TRAIT_HAS_TYPE              D_INTERNAL_TYPE_TRAIT_98_HAS_TYPE
@@ -916,6 +906,5 @@ D_ENV_PP_VARIADIC_QUIET_END
     // D_TYPE_TRAIT_HAS_METHOD_WITH: PORTABILITY)
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_META_TRAIT_DETECT_HPP

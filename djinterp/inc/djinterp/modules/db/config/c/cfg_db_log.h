@@ -56,7 +56,6 @@ TABLE OF CONTENTS
 // 1.  RECORDS
 //==============================================================================
 
-
 // 1.1    A vendor's message
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -87,6 +86,5 @@ TABLE OF CONTENTS
 //   constant: D_CFG_DB_LOG_VENDOR_MESSAGE, as 0 or 1.
 #define D_INTERNAL_DB_LOG_VENDOR_MESSAGE                                       \
     D_CFG_NORM(D_CFG_DB_LOG_VENDOR_MESSAGE)
-
 
 #endif  // DJINTERP_CONFIG_C_DB_CFG_DB_LOG_H

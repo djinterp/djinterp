@@ -176,7 +176,6 @@ TABLE OF CONTENTS
 // 1.  THE EXPRESSION
 //==============================================================================
 
-
 // 1.1    Constants
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -209,7 +208,6 @@ TABLE OF CONTENTS
 #   define D_PARSEGEN_MAX_DEPTH     256u
 #endif  // D_PARSEGEN_MAX_DEPTH
 
-
 // 1.2    Node kinds
 //------------------------------------------------------------------------------
 // 1.2.1
@@ -238,7 +236,6 @@ enum dj_parsegen_node_kind
     D_PARSEGEN_NODE_KIND_USER        = 64
 };
 
-
 // 1.3    The node
 //------------------------------------------------------------------------------
 // 1.3.1
@@ -265,7 +262,6 @@ struct dj_parsegen_node
     uint32_t length;
     uint32_t source;
 };
-
 
 // 1.4    Kind descriptors
 //------------------------------------------------------------------------------
@@ -301,7 +297,6 @@ struct dj_parsegen_node_info
 //==============================================================================
 // 2.  THE GRAMMAR
 //==============================================================================
-
 
 // 2.1    The rule
 //------------------------------------------------------------------------------
@@ -364,7 +359,6 @@ struct dj_parsegen_rule
 // name ride on the rule's one production's handle node.
 #define D_PARSEGEN_RULE_CAPTURE     0x0040u
 
-
 // 2.2    Sources and declarations
 //------------------------------------------------------------------------------
 // 2.2.1
@@ -392,7 +386,6 @@ struct dj_parsegen_expect
     uint32_t terminal;
     uint32_t source;
 };
-
 
 // 2.3    The container
 //------------------------------------------------------------------------------
@@ -474,7 +467,6 @@ struct dj_parsegen_grammar
 // it. Cleared by any construction.
 #define D_PARSEGEN_GRAMMAR_LOWERED      0x20u
 
-
 // 2.4    Diagnostic codes
 //------------------------------------------------------------------------------
 // 2.4.1
@@ -508,7 +500,6 @@ enum dj_parsegen_grammar_diag
 //==============================================================================
 // 3.  OPERATIONS
 //==============================================================================
-
 
 D_EXTERN_C_BEGIN
 
@@ -1385,7 +1376,6 @@ d_parsegen_expr_hash(
 );
 
 D_EXTERN_C_END
-
 
 #endif  // defined(INT64_MAX)
 

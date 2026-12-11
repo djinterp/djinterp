@@ -22,7 +22,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 node_probes_tests_answers
   Asserts, at compile time, each probe's answer for each probe type.
@@ -1260,7 +1259,6 @@ node_probes_tests_answers()
 
     return count;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

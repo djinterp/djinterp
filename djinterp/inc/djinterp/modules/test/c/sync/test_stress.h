@@ -262,8 +262,6 @@ d_test_stress_run_chaos(
     struct dj_test_stress_report*       _report
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_TEST_SYNC_TEST_STRESS_H

@@ -89,7 +89,6 @@ TABLE OF CONTENTS
 // 1.  TYPES
 //==============================================================================
 
-
 // 1.1    Constants
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -98,7 +97,6 @@ TABLE OF CONTENTS
 // by a lookup that found nothing, and stored in an instruction operand that
 // refers to no blob.
 #define D_PARSE_POOL_NONE           0xFFFFFFFFu
-
 
 // 1.2    The entry
 //------------------------------------------------------------------------------
@@ -112,7 +110,6 @@ struct dj_parse_pool_entry
     uint32_t offset;
     uint32_t length;
 };
-
 
 // 1.3    The pool
 //------------------------------------------------------------------------------
@@ -151,7 +148,6 @@ struct dj_parse_pool
 //==============================================================================
 // 2.  OPERATIONS
 //==============================================================================
-
 
 D_EXTERN_C_BEGIN
 
@@ -363,7 +359,6 @@ d_parse_pool_hash(
 );
 
 D_EXTERN_C_END
-
 
 #endif  // defined(INT64_MAX)
 

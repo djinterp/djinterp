@@ -62,12 +62,10 @@
                                                         // run_module (spec)
 #endif
 
-
 NS_DJINTERP
 NS_TESTING
 
 namespace dt = ::djinterp::test;
-
 
 // D_HI_CHECK - unique two-letter suffix (hI = invariant).
 inline
@@ -89,7 +87,6 @@ bool hi_check(
 #define D_HI_CHECK(...)                                                        \
     ::djinterp::testing::hi_check(                                            \
         (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__)
-
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
@@ -136,7 +133,6 @@ void hi_settle()
 }
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 // - (part 2) declarations - visible in BOTH modes -------------------------
 
@@ -249,7 +245,6 @@ bool tests_ifactory_make_invariant_monitor();
 bool tests_ifactory_make_and_check();
 
 bool tests_ifactory_make_and_run_background();
-
 
 // - (part 3) the spec provider - spec mode only ---------------------------
 #ifdef DTEST_SPEC_MODE
@@ -480,7 +475,6 @@ dt::DModuleSpec invariant_spec()
     };
 }
 #endif  // DTEST_SPEC_MODE
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -67,7 +67,6 @@ TABLE OF CONTENTS
     #endif
 #endif  // RE_STD_HAS_IS_AGGREGATE
 
-
 namespace re_std
 {
 
@@ -108,8 +107,6 @@ RE_STD_CONSTEXPR bool is_aggregate_v = is_aggregate<Type>::value;
 
 #endif
 
-
 }  // re_std
-
 
 #endif  // RE_STD_TYPE_TRAITS_IS_AGGREGATE_HPP

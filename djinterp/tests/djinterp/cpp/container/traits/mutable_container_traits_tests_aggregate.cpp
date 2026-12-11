@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // V.   Aggregate snapshot
 // ===========================================================================
@@ -23,7 +22,6 @@ NS_TESTING
 // that matter most are the AGREEMENT tests: every member must equal the trait
 // it mirrors, for every carrier.  A snapshot that drifts from its sources is
 // worse than no snapshot at all.
-
 
 /*
 tests_mutable_container_class_signals
@@ -492,7 +490,6 @@ bool tests_mutable_container_class_edge_types()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

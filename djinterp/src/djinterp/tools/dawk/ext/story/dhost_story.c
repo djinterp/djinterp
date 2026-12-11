@@ -37,7 +37,6 @@
 // 1.  INTERNAL TYPES
 //==============================================================================
 
-
 // 1.1    Model
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -133,7 +132,6 @@ struct dj_host_story
 // 2.  HELPERS
 //==============================================================================
 
-
 /*
 d_internal_problem
   Writes a reason into a caller's buffer, which may be NULL; always false.
@@ -160,7 +158,6 @@ bool d_internal_problem(
     return false;
 }
 
-
 /*
 d_internal_copy
   Copies a string; NULL copies as "".
@@ -182,7 +179,6 @@ char* d_internal_copy(
 
     return copy;
 }
-
 
 /*
 d_internal_base_name
@@ -209,7 +205,6 @@ const char* d_internal_base_name(
     return base;
 }
 
-
 /*
 d_internal_extension
   The extension of a path's last part, without its dot; "" when it has none.
@@ -225,7 +220,6 @@ const char* d_internal_extension(
     return ( (dot) &&
              (dot != base) ) ? (dot + 1) : "";
 }
-
 
 /*
 d_internal_same_text
@@ -253,7 +247,6 @@ bool d_internal_same_text(
 
     return (*_left == *_right);
 }
-
 
 /*
 d_internal_kind_of
@@ -306,7 +299,6 @@ d_internal_kind_of(
 
     return D_STORY_MEDIA_OTHER;
 }
-
 
 /*
 d_internal_slurp
@@ -373,7 +365,6 @@ unsigned char* d_internal_slurp(
 // 3.  BUILDING
 //==============================================================================
 
-
 /*
 d_story_add_slide
   The slide takes the next ordinal; the driver adds them in story order.
@@ -427,7 +418,6 @@ size_t d_story_add_slide(
     return _story->slide_count++;
 }
 
-
 /*
 d_internal_find_media
   The index of a media file by name, or D_STORY_NONE.
@@ -448,7 +438,6 @@ size_t d_internal_find_media(
 
     return D_STORY_NONE;
 }
-
 
 /*
 d_internal_new_media
@@ -494,7 +483,6 @@ size_t d_internal_new_media(
 
     return _story->media_count++;
 }
-
 
 /*
 d_story_add_media
@@ -565,7 +553,6 @@ size_t d_story_add_media(
     return index;
 }
 
-
 /*
 d_story_note
   Appends a line to the notes; a note that cannot be held is dropped, since a
@@ -600,7 +587,6 @@ bool d_story_note(
 
     return true;
 }
-
 
 /*
 d_story_add_layer
@@ -656,7 +642,6 @@ size_t d_story_add_layer(
 
     return slide->layer_count++;
 }
-
 
 /*
 d_story_add_sound
@@ -736,7 +721,6 @@ size_t d_story_add_sound(
     return layer->sound_count++;
 }
 
-
 /*
 d_story_set_sound_label
   The name a driver gives a sound whose audio it replaced.
@@ -776,7 +760,6 @@ bool d_story_set_sound_label(
     return true;
 }
 
-
 /*
 d_story_set_layer_length, d_story_set_sound_length
   A length a driver changed.
@@ -800,7 +783,6 @@ bool d_story_set_layer_length(
 
     return true;
 }
-
 
 bool d_story_set_sound_length(
     struct dj_story* _story,
@@ -828,7 +810,6 @@ bool d_story_set_sound_length(
 //==============================================================================
 // 4.  OPENING AND SAVING
 //==============================================================================
-
 
 /*
 d_story_open
@@ -901,7 +882,6 @@ struct dj_story* d_story_open(
     return story;
 }
 
-
 /*
 d_story_free
   The driver's state goes first, then the model it filled.
@@ -957,7 +937,6 @@ void d_story_free(
     return;
 }
 
-
 /*
 d_internal_same_file
   Whether two paths name one file: by spelling, and by full name where both
@@ -986,7 +965,6 @@ bool d_internal_same_file(
 
     return same;
 }
-
 
 /*
 d_story_save
@@ -1020,7 +998,6 @@ bool d_story_save(
     return _story->driver->save(_story->state, _path, _problem, _capacity);
 }
 
-
 /*
 d_story_changes
   Replacements made since the story was opened.
@@ -1031,7 +1008,6 @@ size_t d_story_changes(
 {
     return (_story) ? _story->changes : 0u;
 }
-
 
 /*
 d_story_notes
@@ -1044,7 +1020,6 @@ const char* d_story_notes(
     return ( (_story) &&
              (_story->notes) ) ? _story->notes : "";
 }
-
 
 /*
 d_story_driver_name
@@ -1062,7 +1037,6 @@ const char* d_story_driver_name(
 // 5.  SLIDES
 //==============================================================================
 
-
 /*
 d_story_slide_count
   Every slide, in story order.
@@ -1073,7 +1047,6 @@ size_t d_story_slide_count(
 {
     return (_story) ? _story->slide_count : 0u;
 }
-
 
 /*
 d_internal_number
@@ -1112,7 +1085,6 @@ bool d_internal_number(
 
     return true;
 }
-
 
 /*
 d_story_resolve
@@ -1173,7 +1145,6 @@ size_t d_story_resolve(
     return 0;
 }
 
-
 /*
 d_internal_slide
   The slide an ordinal names, or NULL.
@@ -1190,7 +1161,6 @@ const struct dj_internal_slide* d_internal_slide(
                                                : NULL;
 }
 
-
 /*
 d_story_slide_name, d_story_slide_scene, d_story_slide_number
   What the driver recorded for a slide.
@@ -1206,7 +1176,6 @@ const char* d_story_slide_name(
     return (slide) ? slide->name : "";
 }
 
-
 size_t d_story_slide_scene(
     const struct dj_story* _story,
     size_t                 _slide
@@ -1217,7 +1186,6 @@ size_t d_story_slide_scene(
 
     return (slide) ? slide->scene : 0u;
 }
-
 
 size_t d_story_slide_number(
     const struct dj_story* _story,
@@ -1234,7 +1202,6 @@ size_t d_story_slide_number(
 //==============================================================================
 // 6.  MEDIA
 //==============================================================================
-
 
 /*
 d_internal_audio
@@ -1267,7 +1234,6 @@ size_t d_internal_audio(
     return D_STORY_NONE;
 }
 
-
 /*
 d_story_audio_count
   A slide's audio files.
@@ -1291,7 +1257,6 @@ size_t d_story_audio_count(
     return count;
 }
 
-
 /*
 d_story_audio_name
   The name the format gives a slide's k-th audio file.
@@ -1306,7 +1271,6 @@ const char* d_story_audio_name(
 
     return (index != D_STORY_NONE) ? _story->media[index].name : "";
 }
-
 
 /*
 d_internal_replace_media
@@ -1385,7 +1349,6 @@ d_internal_replace_media(
     return D_STORY_REPLACED;
 }
 
-
 /*
 d_story_replace_audio
   A slide's k-th audio, replaced.
@@ -1427,7 +1390,6 @@ d_story_replace_audio(
 // 7.  LAYERS AND SOUNDS
 //==============================================================================
 
-
 /*
 d_internal_layer, d_internal_sound
   The layer a slide's ordinal and a layer's number name, and the sound a
@@ -1448,7 +1410,6 @@ const struct dj_internal_layer* d_internal_layer(
                                              : NULL;
 }
 
-
 static
 const struct dj_internal_sound* d_internal_sound(
     const struct dj_story* _story,
@@ -1467,7 +1428,6 @@ const struct dj_internal_sound* d_internal_sound(
                                               : NULL;
 }
 
-
 /*
 d_story_layer_count
   The layers over the base layer.
@@ -1483,7 +1443,6 @@ size_t d_story_layer_count(
     return ( (slide) &&
              (slide->layer_count > 0u) ) ? (slide->layer_count - 1u) : 0u;
 }
-
 
 /*
 d_story_layer_name, d_story_layer_length
@@ -1502,7 +1461,6 @@ const char* d_story_layer_name(
     return (layer) ? layer->name : "";
 }
 
-
 long d_story_layer_length(
     const struct dj_story* _story,
     size_t                 _slide,
@@ -1515,7 +1473,6 @@ long d_story_layer_length(
 
     return (layer) ? layer->length : -1L;
 }
-
 
 /*
 d_internal_fold
@@ -1622,7 +1579,6 @@ bool d_internal_fold(
 
     return true;
 }
-
 
 /*
 d_story_resolve_layer
@@ -1731,7 +1687,6 @@ size_t d_story_resolve_layer(
     return D_STORY_NONE;
 }
 
-
 /*
 d_story_sound_count
   A layer's sounds.
@@ -1748,7 +1703,6 @@ size_t d_story_sound_count(
 
     return (layer) ? layer->sound_count : 0u;
 }
-
 
 /*
 d_story_sound_label, d_story_sound_media, d_story_sound_captions,
@@ -1768,7 +1722,6 @@ const char* d_story_sound_label(
     return (sound) ? sound->label : "";
 }
 
-
 const char* d_story_sound_media(
     const struct dj_story* _story,
     size_t                 _slide,
@@ -1781,7 +1734,6 @@ const char* d_story_sound_media(
 
     return (sound) ? _story->media[sound->media].name : "";
 }
-
 
 const char* d_story_sound_captions(
     const struct dj_story* _story,
@@ -1796,7 +1748,6 @@ const char* d_story_sound_captions(
     return (sound) ? sound->captions : "";
 }
 
-
 long d_story_sound_start(
     const struct dj_story* _story,
     size_t                 _slide,
@@ -1810,7 +1761,6 @@ long d_story_sound_start(
     return (sound) ? sound->start : -1L;
 }
 
-
 long d_story_sound_length(
     const struct dj_story* _story,
     size_t                 _slide,
@@ -1823,7 +1773,6 @@ long d_story_sound_length(
 
     return (sound) ? sound->length : -1L;
 }
-
 
 /*
 d_story_replace_sound
@@ -1861,7 +1810,6 @@ enum dj_story_result d_story_replace_sound(
     return d_internal_replace_media(_story, sound->media, _source, _problem,
                                     _capacity);
 }
-
 
 /*
 d_story_add_audio
@@ -1952,7 +1900,6 @@ enum dj_story_result d_story_add_audio(
 // 8.  RULES
 //==============================================================================
 
-
 /*
 d_internal_key
   Takes the key out of a match: the group asked for, when one is and it took
@@ -2025,7 +1972,6 @@ void d_internal_key(
     return;
 }
 
-
 /*
 d_internal_match_with
   Matches a compiled rule against a name and takes the key out.
@@ -2076,7 +2022,6 @@ bool d_internal_match_with(
     return true;
 }
 
-
 /*
 d_story_match
   Compiled for one call; the extension keeps its compiled rule between calls.
@@ -2126,7 +2071,6 @@ bool d_story_match(
 // 9.  HOST FUNCTIONS
 //==============================================================================
 
-
 /*
 d_internal_text, d_internal_index
   An argument's text, and an argument as a 1-based index: a value below 1,
@@ -2139,7 +2083,6 @@ const char* d_internal_text(
 {
     return d_awk_value_text(_value, NULL, NULL);
 }
-
 
 static
 size_t d_internal_index(
@@ -2157,7 +2100,6 @@ size_t d_internal_index(
     // a value past what an index holds names nothing either
     return (number < 4294967296.0) ? (size_t)number : 0u;
 }
-
 
 /*
 d_internal_needs_story
@@ -2184,7 +2126,6 @@ bool d_internal_needs_story(
     return false;
 }
 
-
 /*
 d_internal_fail_soft
   Records a failure the program can recover from, and gives -1.
@@ -2205,7 +2146,6 @@ bool d_internal_fail_soft(
 
     return true;
 }
-
 
 /*
 story_open(path)
@@ -2247,7 +2187,6 @@ bool d_internal_story_open(
     return true;
 }
 
-
 /*
 story_close()
   Always 1; closing nothing is not a mistake.
@@ -2276,7 +2215,6 @@ bool d_internal_story_close(
     return true;
 }
 
-
 /*
 story_error()
   Why the last open, replacement or save failed; "" after one that worked.
@@ -2300,7 +2238,6 @@ bool d_internal_story_error(
 
     return d_awk_value_set_string(_out, host->error, strlen(host->error));
 }
-
 
 /*
 story_notes()
@@ -2332,7 +2269,6 @@ bool d_internal_story_notes(
     return d_awk_value_set_string(_out, notes, strlen(notes));
 }
 
-
 /*
 story_slides(), story_changes()
   The slide count, and the replacements not yet saved.
@@ -2363,7 +2299,6 @@ bool d_internal_story_slides(
     return true;
 }
 
-
 static
 bool d_internal_story_changes(
     void*                 _user,
@@ -2389,7 +2324,6 @@ bool d_internal_story_changes(
 
     return true;
 }
-
 
 /*
 story_slide(key)
@@ -2422,7 +2356,6 @@ bool d_internal_story_slide(
     return true;
 }
 
-
 /*
 story_slide_name(n), story_slide_scene(n), story_slide_number(n)
   What the story says of a slide; "" or 0 for one that is not there.
@@ -2453,7 +2386,6 @@ bool d_internal_story_slide_name(
     return d_awk_value_set_input(_out, name, strlen(name));
 }
 
-
 static
 bool d_internal_story_slide_scene(
     void*                 _user,
@@ -2482,7 +2414,6 @@ bool d_internal_story_slide_scene(
     return true;
 }
 
-
 static
 bool d_internal_story_slide_number(
     void*                 _user,
@@ -2510,7 +2441,6 @@ bool d_internal_story_slide_number(
 
     return true;
 }
-
 
 /*
 story_audio(n), story_audio_name(n [, k])
@@ -2543,7 +2473,6 @@ bool d_internal_story_audio(
     return true;
 }
 
-
 static
 bool d_internal_story_audio_name(
     void*                 _user,
@@ -2570,7 +2499,6 @@ bool d_internal_story_audio_name(
 
     return d_awk_value_set_input(_out, name, strlen(name));
 }
-
 
 /*
 story_replace_audio(n, file [, k])
@@ -2619,7 +2547,6 @@ bool d_internal_story_replace_audio(
     return true;
 }
 
-
 /*
 d_internal_layer_index
   An argument as a layer: 0, the base layer, and up; a value below 0, or
@@ -2641,7 +2568,6 @@ size_t d_internal_layer_index(
 
     return (number < 4294967296.0) ? (size_t)number : D_STORY_NONE;
 }
-
 
 /*
 story_layers(n), story_layer_name(n, l), story_layer_length(n [, l])
@@ -2676,7 +2602,6 @@ bool d_internal_story_layers(
     return true;
 }
 
-
 static
 bool d_internal_story_layer_name(
     void*                 _user,
@@ -2706,7 +2631,6 @@ bool d_internal_story_layer_name(
     return d_awk_value_set_input(_out, name, strlen(name));
 }
 
-
 static
 bool d_internal_story_layer_length(
     void*                 _user,
@@ -2735,7 +2659,6 @@ bool d_internal_story_layer_length(
 
     return true;
 }
-
 
 /*
 story_layer(n, key)
@@ -2771,7 +2694,6 @@ bool d_internal_story_layer(
     return true;
 }
 
-
 /*
 story_sounds(n [, l])
   The sounds on a slide's layer, the base layer when none is named.
@@ -2803,7 +2725,6 @@ bool d_internal_story_sounds(
 
     return true;
 }
-
 
 // D_INTERNAL_SOUND_TEXT
 //   macro: a host function giving one text of a sound: (n, l, k).
@@ -2880,7 +2801,6 @@ D_INTERNAL_SOUND_NUMBER(d_internal_story_sound_start, "story_sound_start",
 D_INTERNAL_SOUND_NUMBER(d_internal_story_sound_length, "story_sound_length",
                         d_story_sound_length)
 
-
 /*
 story_replace_sound(n, l, k, file)
   1 when replaced, 0 when the slide, the layer or the sound is not there, -1
@@ -2928,7 +2848,6 @@ bool d_internal_story_replace_sound(
 
     return true;
 }
-
 
 /*
 story_add_audio(n, l, file [, start])
@@ -2980,7 +2899,6 @@ bool d_internal_story_add_audio(
     return true;
 }
 
-
 /*
 story_audio_length(file)
   How long an audio file plays, in milliseconds, measured as a story records
@@ -3022,7 +2940,6 @@ bool d_internal_story_audio_length(
     return true;
 }
 
-
 /*
 story_save(path)
   1 when written, -1 otherwise.
@@ -3062,7 +2979,6 @@ bool d_internal_story_save(
 
     return true;
 }
-
 
 /*
 story_match(expression, name [, group])
@@ -3130,7 +3046,6 @@ bool d_internal_story_match(
     return d_awk_value_set_input(_out, key, strlen(key));
 }
 
-
 // D_INTERNAL_STORY_FUNCTIONS
 //   constant: how many host functions the extension adds.
 #define D_INTERNAL_STORY_FUNCTIONS 28
@@ -3183,7 +3098,6 @@ const struct dj_awk_host_function* d_internal_functions(void)
 // 10. THE EXTENSION
 //==============================================================================
 
-
 /*
 d_host_story_new
   An extension with no drivers, which can open nothing until one is added.
@@ -3192,7 +3106,6 @@ struct dj_host_story* d_host_story_new(void)
 {
     return calloc(1u, sizeof(struct dj_host_story));
 }
-
 
 /*
 d_host_story_free
@@ -3213,7 +3126,6 @@ void d_host_story_free(
 
     return;
 }
-
 
 /*
 d_host_story_add_driver
@@ -3251,7 +3163,6 @@ bool d_host_story_add_driver(
 
     return true;
 }
-
 
 /*
 d_host_story_install

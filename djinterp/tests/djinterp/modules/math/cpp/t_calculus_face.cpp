@@ -43,7 +43,6 @@
 #include <cstdio>   // std::printf
 #include <cstring>  // std::memcpy
 
-
 namespace
 {
     long g_checks   = 0;
@@ -76,7 +75,6 @@ namespace
         d_tests_expect((ok), (what), __LINE__)
 
 }  // namespace
-
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -189,7 +187,6 @@ namespace
 
         return half * sum;
     }
-
 
     //==========================================================================
     // 1.  CONSTANT EXPRESSIONS FROM C++11
@@ -314,7 +311,6 @@ namespace
 
         return;
     }
-
 
     //==========================================================================
     // 2.  AT RUN TIME, AT EVERY LEVEL FROM C++11
@@ -465,7 +461,6 @@ namespace
         return;
     }
 
-
     //==========================================================================
     // 3.  CONSTANT EXPRESSIONS FROM C++14
     //==========================================================================
@@ -542,7 +537,6 @@ namespace
 }  // namespace
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 int
 main()

@@ -63,10 +63,8 @@
 //   namespace: the css subsystem namespace.
 #define NS_CSS                      D_NAMESPACE(D_KEYWORD_CSS)
 
-
 NS_DJINTERP
 NS_CSS
-
 
 // ================================================================
 //  combinators  /  operators  /  simple-selector tags
@@ -122,14 +120,12 @@ enum DCssValueKind
     DCssValueKindDelim       = 6     // '/' or ',' as a structural delimiter
 };
 
-
 // ================================================================
 //  forward declarations
 // ================================================================
 
 struct css_compound_selector;
 struct css_value;
-
 
 // ================================================================
 //  css_simple_selector
@@ -177,7 +173,6 @@ struct css_simple_selector
     {}
 };
 
-
 // ================================================================
 //  css_compound_selector
 // ================================================================
@@ -195,7 +190,6 @@ struct css_compound_selector
         : simples()
     {}
 };
-
 
 // ================================================================
 //  css_complex_step  /  css_complex_selector
@@ -239,7 +233,6 @@ struct css_complex_selector
     {}
 };
 
-
 // ================================================================
 //  css_selector_list
 // ================================================================
@@ -256,7 +249,6 @@ struct css_selector_list
         : selectors()
     {}
 };
-
 
 // ================================================================
 //  css_value
@@ -299,7 +291,6 @@ struct css_value
 // right-hand side of a declaration.
 typedef std::vector<css_value>      css_value_list;
 
-
 // ================================================================
 //  css_declaration
 // ================================================================
@@ -320,7 +311,6 @@ struct css_declaration
     {}
 };
 
-
 // ================================================================
 //  css_style_rule
 // ================================================================
@@ -339,7 +329,6 @@ struct css_style_rule
         , declarations ()
     {}
 };
-
 
 // ================================================================
 //  css_at_rule
@@ -376,7 +365,6 @@ struct css_at_rule
     {}
 };
 
-
 // ================================================================
 //  css_stylesheet
 // ================================================================
@@ -400,11 +388,9 @@ struct css_stylesheet
     {}
 };
 
-
 NS_END  // css
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARSE_PARSERS_CSS_AST_HPP

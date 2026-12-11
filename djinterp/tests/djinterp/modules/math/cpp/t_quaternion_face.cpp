@@ -42,7 +42,6 @@
 #include <cmath>    // std::sqrt, std::fabs
 #include <cstdio>   // std::printf
 
-
 namespace
 {
     using djinterp::math::linalg::matrix;
@@ -1010,7 +1009,6 @@ static_assert(djinterp::math::linalg::slerp_fast(
                   1.0,
               "a constexpr slerp_fast");
 #endif
-
 
 int
 main()

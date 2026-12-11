@@ -57,7 +57,6 @@
 // re_std
 #include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // uint8_t
 
-
 NS_DJINTERP
 
 //   djinterp::test has to be NAMEABLE in both faces: normal mode does not pull
@@ -72,7 +71,6 @@ NS_TESTING
 namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE   // fixtures - normal mode only
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                    I.   ADAPTERS                                        ///
@@ -243,13 +241,11 @@ private:
     DSortAlgorithm m_algorithm;
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                    II.  UNIT TESTS                                      ///
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 // selector - DSortAlgorithm
 bool tests_sort_dispatch_algorithm_enumerators();
@@ -289,8 +285,6 @@ bool tests_sort_dispatch_entry_runtime_forms();
 bool tests_sort_dispatch_entry_default_tag();
 bool tests_sort_dispatch_entry_battery();
 bool tests_sort_dispatch_entry_pointer_iterators();
-
-
 
 #ifdef DTEST_SPEC_MODE
 
@@ -541,6 +535,5 @@ dt::DModuleSpec sort_dispatch_spec()
 
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_SORT_DISPATCH_TESTS_

@@ -10,9 +10,9 @@
 // djinterp
 #include "write_only_container_tests.hpp"
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 /*
 tests_write_only_exposes_container_type

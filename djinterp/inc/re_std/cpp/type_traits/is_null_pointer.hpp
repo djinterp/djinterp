@@ -38,10 +38,8 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 // gate: nullptr_t is C++11
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 // std
 #include <cstddef>
@@ -95,11 +93,8 @@ struct is_null_pointer
 
 #endif  // RE_STD_LANG_HAS_VARIABLE_TEMPLATES
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_TYPE_TRAITS_IS_NULL_POINTER_HPP

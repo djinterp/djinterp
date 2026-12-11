@@ -167,7 +167,6 @@ NS_MATH
 // 1.  WHAT THE RULES ASK
 //==============================================================================
 
-
 // 1.1    Of a leaf
 //------------------------------------------------------------------------------
 NS_INTERNAL
@@ -436,7 +435,6 @@ NS_END  // internal
 //==============================================================================
 // Each takes a node whose operands are simplified, and gives the node it
 // rewrites it to, or the node itself where the rule does not apply.
-
 
 // 2.1    Constants
 //------------------------------------------------------------------------------
@@ -1147,7 +1145,6 @@ NS_END  // internal
 // 3.  SIMPLIFICATION
 //==============================================================================
 
-
 // 3.1    A pass
 //------------------------------------------------------------------------------
 NS_INTERNAL
@@ -1298,12 +1295,9 @@ expr_simplify(
     return next;
 }
 
-
 NS_END  // math
 NS_END  // djinterp
 
-
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_MATH_EXPR_SIMPLIFY_HPP

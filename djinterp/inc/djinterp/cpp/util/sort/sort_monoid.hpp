@@ -79,7 +79,6 @@ TABLE OF CONTENTS
 #include "./merge_sort.hpp"                // merge_sort, which establishes
                                            // a run's order
 
-
 NS_DJINTERP
 
 
@@ -421,11 +420,8 @@ std::vector<DSortedRun<Type> > to_singleton_runs(
                              std::less<Type>());
 }
 
-
 NS_END  // djinterp
 
-
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_UTIL_SORT_MONOID_HPP

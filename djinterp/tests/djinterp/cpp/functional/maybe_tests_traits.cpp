@@ -28,7 +28,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ---- compile-time guarantees (struct form, always available) ----
 
 // is_maybe: positive forms, including cv-/ref-qualified
@@ -61,7 +60,6 @@ static_assert(!is_maybe_predicate<DFnStringOnly, int>::value,
 static_assert(!is_maybe_predicate<int, int>::value,
     "is_maybe_predicate: a non-callable is not a predicate");
 
-
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 static_assert(is_maybe_v<DMaybe<int>>,
     "is_maybe_v: positive");
@@ -73,7 +71,6 @@ static_assert(!is_maybe_predicate_v<DFnReturnsVoid, int>,
     "is_maybe_predicate_v: negative");
 #endif
 
-
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 static_assert(maybe_type<DMaybe<int>>,
     "maybe_type: positive");
@@ -84,7 +81,6 @@ static_assert(maybe_predicate_for<pred_is_even, int>,
 static_assert(!maybe_predicate_for<DFnReturnsVoid, int>,
     "maybe_predicate_for: negative");
 #endif
-
 
 bool test_traits()
 {
@@ -132,7 +128,6 @@ bool test_traits()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -414,7 +414,6 @@ int run_frames(
 
 }  // anonymous namespace
 
-
 /*
 window_features
   A screenshot reads GL's framebuffer; WARP is Direct3D's.

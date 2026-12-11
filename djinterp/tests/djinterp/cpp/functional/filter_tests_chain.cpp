@@ -16,7 +16,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 test_chain_empty_passthrough
   Verifies an empty chain passes every element through unchanged (it seeds
@@ -39,7 +38,6 @@ bool test_chain_empty_passthrough()
 
     return true;
 }
-
 
 /*
 test_chain_single_op
@@ -64,7 +62,6 @@ bool test_chain_single_op()
 
     return true;
 }
-
 
 /*
 test_chain_sequential_ops
@@ -92,7 +89,6 @@ bool test_chain_sequential_ops()
     return true;
 }
 
-
 /*
 test_chain_length_and_clear
   Verifies the chain bookkeeping methods.
@@ -117,7 +113,6 @@ bool test_chain_length_and_clear()
 
     return true;
 }
-
 
 /*
 test_chain_op_factories_positional
@@ -154,7 +149,6 @@ bool test_chain_op_factories_positional()
 
     return true;
 }
-
 
 /*
 test_chain_op_factories_edges
@@ -198,7 +192,6 @@ bool test_chain_op_factories_edges()
     return true;
 }
 
-
 /*
 test_chain_op_where_and_indices
   Verifies the predicate and index op factories.
@@ -236,7 +229,6 @@ bool test_chain_op_where_and_indices()
     return true;
 }
 
-
 /*
 test_chain_op_distinct_reverse
   Verifies the distinct and reverse op factories.
@@ -273,7 +265,6 @@ bool test_chain_op_distinct_reverse()
     return true;
 }
 
-
 /*
 run_chain_tests
   Aggregates every chain / op-factory test.
@@ -292,7 +283,6 @@ bool run_chain_tests()
              test_chain_op_where_and_indices()     &&
              test_chain_op_distinct_reverse() );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

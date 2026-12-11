@@ -20,7 +20,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool tests_ireport_violation_defaults()
 {
     dt::DInvariantViolation v;
@@ -112,7 +111,6 @@ bool tests_ireport_to_test_object_custom_name()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

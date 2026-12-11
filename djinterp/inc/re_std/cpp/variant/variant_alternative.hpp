@@ -43,7 +43,6 @@ TABLE OF CONTENTS
 namespace re_std
 {
 
-
 template<typename... Types> class variant;
 
 
@@ -78,7 +77,6 @@ namespace internal
     };
 
 }  // internal
-
 
 template<std::size_t I,
          typename... Types>
@@ -128,11 +126,8 @@ using variant_alternative_t = typename variant_alternative<I, V>::type;
 
 #endif
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_VARIANT_VARIANT_ALTERNATIVE_HPP

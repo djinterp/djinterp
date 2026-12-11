@@ -52,8 +52,8 @@
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 
-
 #if (D_INTERNAL_PARSE_HEAP == 1)
+
 
 D_EXTERN_C_BEGIN
 
@@ -92,6 +92,5 @@ d_parse_grow(
 D_EXTERN_C_END
 
 #endif  // D_INTERNAL_PARSE_HEAP
-
 
 #endif  // DJINTERP_C_PARSE_STORAGE_H

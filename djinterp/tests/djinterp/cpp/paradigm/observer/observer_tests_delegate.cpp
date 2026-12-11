@@ -35,7 +35,6 @@ namespace
     void add_pair(int _a, int _b) { g_sum += _a + _b; }
 }
 
-
 /*
 tests_delegate_default_state
   Verifies a default-constructed delegate.
@@ -258,7 +257,6 @@ bool tests_observer_ptr_alias()
                          DDelegate<void(int)>>::value &&
             g_sum == 5);
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

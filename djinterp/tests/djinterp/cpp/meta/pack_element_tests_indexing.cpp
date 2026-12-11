@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_pack_element_base_case
   The index-0 specialization.
@@ -206,7 +205,6 @@ bool tests_pack_element_trait_shape()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

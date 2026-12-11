@@ -65,10 +65,8 @@
 // 0.  COMPATIBILITY MACROS
 //==============================================================================
 
-
 namespace re_std
 {
-
 
 // ===========================================================================
 // 0b.  MINMAX_RESULT  (tiered return type - see the header note)
@@ -123,8 +121,8 @@ minmax(
         : RE_STD_MINMAX_RESULT(Type)(_a, _b);
 }
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
+
 
 //==============================================================================
 // 3.  MINMAX (INITIALIZER_LIST, DEFAULT operator<)
@@ -167,8 +165,6 @@ minmax(
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_MINMAX_HPP

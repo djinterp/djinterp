@@ -105,6 +105,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint64_t
 
+
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
 // wherever int64_t is `long long`: a 32-bit target, 64-bit Windows or macOS -
@@ -116,7 +117,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  THE VOCABULARY
 //==============================================================================
-
 
 // 1.1    The mask
 //------------------------------------------------------------------------------
@@ -131,7 +131,6 @@ typedef uint64_t dj_parsegen_features;
 // D_PARSEGEN_FEATURE_NONE
 //   constant: the empty set.
 #define D_PARSEGEN_FEATURE_NONE         ((dj_parsegen_features)0)
-
 
 // 1.2    Grammar shape
 //------------------------------------------------------------------------------
@@ -187,7 +186,6 @@ typedef uint64_t dj_parsegen_features;
 //   constant: rules take arguments.
 #define D_PARSEGEN_RULE_PARAMETERS      ((dj_parsegen_features)1 << 7)
 
-
 // 1.3    Grammar content
 //------------------------------------------------------------------------------
 // 1.3.1
@@ -232,7 +230,6 @@ typedef uint64_t dj_parsegen_features;
 // D_PARSEGEN_ERROR_RECOVERY
 //   constant: the grammar says how a parse resumes after an error.
 #define D_PARSEGEN_ERROR_RECOVERY       ((dj_parsegen_features)1 << 14)
-
 
 // 1.4    Input and outcome
 //------------------------------------------------------------------------------
@@ -279,7 +276,6 @@ typedef uint64_t dj_parsegen_features;
 // changed.
 #define D_PARSEGEN_INCREMENTAL          ((dj_parsegen_features)1 << 22)
 
-
 // 1.5    Reserved range
 //------------------------------------------------------------------------------
 // 1.5.1
@@ -298,7 +294,6 @@ typedef uint64_t dj_parsegen_features;
 //==============================================================================
 // 2.  OPERATIONS
 //==============================================================================
-
 
 D_EXTERN_C_BEGIN
 
@@ -399,7 +394,6 @@ d_parsegen_features_render(
 );
 
 D_EXTERN_C_END
-
 
 #endif  // defined(INT64_MAX)
 

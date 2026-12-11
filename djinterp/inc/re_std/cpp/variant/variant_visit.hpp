@@ -56,6 +56,7 @@
 #include "./variant_size.hpp"
 #include "./bad_variant_access.hpp"
 
+
 namespace re_std
 {
 
@@ -174,7 +175,6 @@ namespace internal
     }
 
 }  // internal
-
 
 // visit
 //   function: multi-variant visit, deducing the return type from the

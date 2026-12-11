@@ -42,7 +42,6 @@ dj_thread_result_t d_test_trylock_busy_worker(
     return D_THREAD_SUCCESS;
 }
 
-
 // helper struct for timedlock test
 struct dj_test_timedlock_data
 {
@@ -77,11 +76,9 @@ dj_thread_result_t d_test_timedlock_worker(
     return D_THREAD_SUCCESS;
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 // test functions
 ///////////////////////////////////////////////////////////////////////////////
-
 
 /*
 d_tests_mutex_init
@@ -158,7 +155,6 @@ bool d_tests_mutex_init(
     return result;
 }
 
-
 /*
 d_tests_mutex_destroy
   Tests the d_mutex_destroy function.
@@ -208,7 +204,6 @@ bool d_tests_mutex_destroy(
 
     return result;
 }
-
 
 /*
 d_tests_mutex_lock
@@ -287,7 +282,6 @@ bool d_tests_mutex_lock(
     return result;
 }
 
-
 /*
 d_tests_mutex_trylock
   Tests the d_mutex_trylock function.
@@ -365,7 +359,6 @@ bool d_tests_mutex_trylock(
     return result;
 }
 
-
 /*
 d_tests_mutex_unlock
   Tests the d_mutex_unlock function.
@@ -416,7 +409,6 @@ bool d_tests_mutex_unlock(
 
     return result;
 }
-
 
 /*
 d_tests_mutex_timedlock
@@ -498,7 +490,6 @@ bool d_tests_mutex_timedlock(
 
     return result;
 }
-
 
 /*
 d_tests_mutex_basic_all

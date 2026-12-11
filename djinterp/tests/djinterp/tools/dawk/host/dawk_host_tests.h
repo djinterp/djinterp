@@ -393,8 +393,6 @@ d_tests_dawk_host_spec(void)
 
 #endif  // DTEST_SPEC_MODE
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_TESTS_TOOLS_DAWK_HOST_TESTS_H

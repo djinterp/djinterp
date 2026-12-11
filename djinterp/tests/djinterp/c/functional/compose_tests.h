@@ -53,6 +53,7 @@ d_tests_compose_transformer_all(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 2.  PARTIAL APPLICATION FUNCTION TESTS
 //==============================================================================
@@ -77,6 +78,7 @@ bool
 d_tests_compose_partial_all(
     struct dj_test_suite* _suite
 );
+
 
 //==============================================================================
 // 3.  MACRO TESTS
@@ -107,6 +109,7 @@ bool
 d_tests_compose_macro_all(
     struct dj_test_suite* _suite
 );
+
 
 //==============================================================================
 // 4.  MODULE-LEVEL AGGREGATION

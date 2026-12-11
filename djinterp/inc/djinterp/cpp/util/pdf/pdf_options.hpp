@@ -38,7 +38,6 @@
 * class-type-NTTP gate as the test_options vocabulary; below it the runtime
 * `pdf_options` remains the portable path.
 *
-*
 * CONTENTS
 * ========
 *   I.    presets                  (pdf_page_preset / pdf_color_preset + maps)
@@ -72,13 +71,11 @@
 
 NS_DJINTERP
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                                                                         ///
 ///                        PART A - RUNTIME CORE                            ///
 ///                                                                         ///
 ///////////////////////////////////////////////////////////////////////////////
-
 
 // ===========================================================================
 // A.I.  PRESETS
@@ -150,7 +147,6 @@ pdf_color color_of_preset(
 
     return pdf_color::black();
 }
-
 
 // ===========================================================================
 // A.II. pdf_options
@@ -342,7 +338,6 @@ struct pdf_options
         return _opts;
     }
 
-
     // ===================================================================
     // A.III. APPLICATION
     // ===================================================================
@@ -406,7 +401,6 @@ struct pdf_options
     }
 };
 
-
 // make_template
 //   function: a pdf_template built and configured from a pdf_options in one
 // call - constructed, then given the option set's page, margins, body style,
@@ -421,9 +415,6 @@ D_NODISCARD D_INLINE pdf_template make_template(
 
     return _tpl;
 }
-
-
-
 
 NS_END  // djinterp
 

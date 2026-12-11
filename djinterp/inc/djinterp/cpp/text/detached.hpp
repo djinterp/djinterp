@@ -145,7 +145,6 @@ public:
     //   type: the backend node the handle owns.
     using node_type   = typename Facade::node_type;
 
-
     /// a.  construction, moves and make
 
     // DDetached (default)
@@ -218,7 +217,6 @@ public:
         return;
     }
 
-
     /// b.  get, the arrow and the node
 
     // valid
@@ -280,7 +278,6 @@ public:
     {
         return m_node.get();
     }
-
 
 private:
     template<typename>
@@ -351,7 +348,6 @@ NS_INTERNAL
 NS_END  // internal
 
 NS_END  // djinterp
-
 
 #endif  // floor, for now
 

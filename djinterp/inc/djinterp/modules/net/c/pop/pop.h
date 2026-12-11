@@ -186,7 +186,6 @@ D_EXTERN_C_BEGIN
 // RFC 2595 (STLS), RFC 3206 (SYS and AUTH codes), RFC 5034 (SASL AUTH), and
 // RFC 6856 (UTF8 and LANG). Nothing in this section is configurable.
 
-
 // 1.1    Well-known ports
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -287,7 +286,6 @@ D_EXTERN_C_BEGIN
 //   A server's -ERR is NOT a failure here. It is a well-formed response and
 // parses with D_POP_OK; its meaning is the caller's business.
 
-
 // 2.1    Error codes
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -364,7 +362,6 @@ d_pop_error_from_net(
 // follows; a server consults the same table to know what it must refuse and
 // whether it must send a body. Keeping one table is what stops the two sides
 // of a loopback test from disagreeing about the protocol.
-
 
 // 3.1    States
 //------------------------------------------------------------------------------
@@ -534,7 +531,6 @@ d_pop_state_next(
 // The RFC 2449 extension mechanism: response codes a server may bracket onto a
 // -ERR line, and the capability list a server returns to CAPA.
 
-
 // 4.1    Extended response codes
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -673,7 +669,6 @@ d_pop_build_features(void);
 // `_out` NULL and `_capacity` 0 to measure; a buffer that is too small yields
 // D_POP_ERROR_BUFFER_TOO_SMALL and still reports the size required. Output is
 // not NUL-terminated; `*_out_size` is the exact wire length.
-
 
 // 5.1    Lines
 //------------------------------------------------------------------------------
@@ -986,7 +981,6 @@ d_pop_uid_is_valid(
 // d_pop_error_from_net, and the end of its stream, a read of no bytes and
 // no error, is D_POP_ERROR_CLOSED.
 
-
 // 6.1    Sending
 //------------------------------------------------------------------------------
 // send helpers - format into a stack buffer, then write it all with
@@ -1042,7 +1036,6 @@ d_pop_send_response(
 // a line of any length is never a problem.
 //   Decoded output keeps each line's CRLF and omits the terminating ".CRLF".
 // A sink whose `write` is NULL discards, which is how a caller skips a body.
-
 
 // 7.1    Body decoding
 //------------------------------------------------------------------------------
@@ -1161,7 +1154,6 @@ d_pop_body_encode_finish(
 // next response may follow the body in the same read. Whatever is read and
 // not yet consumed stays buffered for the next call.
 
-
 // 8.1    The buffered reader
 //------------------------------------------------------------------------------
 // 8.1.1
@@ -1257,7 +1249,6 @@ d_pop_reader_read_body(
 // APOP resists passive replay and nothing more, and should run inside TLS
 // where possible.
 
-
 // 9.1    Digest operations
 //------------------------------------------------------------------------------
 /**
@@ -1312,9 +1303,7 @@ d_pop_apop_verify(
     struct dj_pack_text _digest
 );
 
-
 D_EXTERN_C_END
-
 
 #elif (D_INTERNAL_NET_REQUIRE_BACKENDS == 1)
     #error "pop.h: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"

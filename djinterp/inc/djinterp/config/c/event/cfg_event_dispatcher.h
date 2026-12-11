@@ -68,7 +68,6 @@ TABLE OF CONTENTS
 // 1.  DEFERRAL
 //==============================================================================
 
-
 // D_CFG_EVENT_QUEUE
 //   brief: 1 compiles the deferred-delivery path - struct dj_event_queue, the
 // dispatcher's queue member, enqueue, and process. 0 leaves immediate
@@ -101,7 +100,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  OVERFLOW POLICY
 //==============================================================================
-
 
 // D_CFG_EVENT_QUEUE_REJECT
 //   brief: D_CFG_EVENT_QUEUE_OVERFLOW's value that refuses the new
@@ -136,7 +134,6 @@ TABLE OF CONTENTS
 // 3.  VALIDATION
 //==============================================================================
 
-
 #if !D_CFG_IS_ON(D_CFG_EVENT_QUEUE) && !D_CFG_IS_OFF(D_CFG_EVENT_QUEUE)
 #   error "D_CFG_EVENT_QUEUE must be 0 or 1"
 #endif
@@ -155,7 +152,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 4.  DERIVED VALUES
 //==============================================================================
-
 
 // D_INTERNAL_EVENT_QUEUE
 //   brief: 1 when the queue and the dispatcher's deferral surface should be
@@ -192,6 +188,5 @@ TABLE OF CONTENTS
 // registry, which propagates it from the table.
 #define D_INTERNAL_EVENT_DISPATCHER_MERGE                                     \
     D_INTERNAL_EVENT_REGISTRY_MERGE
-
 
 #endif  // DJINTERP_CONFIG_C_EVENT_CFG_EVENT_DISPATCHER_H

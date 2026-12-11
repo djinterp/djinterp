@@ -51,7 +51,6 @@ D_EXTERN_C_BEGIN
 // 1.  TRANSACTIONS
 //==============================================================================
 
-
 // 1.1    Modes
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -142,7 +141,6 @@ enum dj_postgres_transaction_state d_postgres_transaction_status(
 // 2.  SAVEPOINTS
 //==============================================================================
 
-
 // 2.1    Savepoints
 //------------------------------------------------------------------------------
 // savepoints - inside a transaction only: outside one, the server refuses
@@ -164,8 +162,6 @@ int d_postgres_rollback_to_savepoint(
     const char*     _name
 ) D_NOTHROW;
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_DB_POSTGRES_POSTGRES_TRANSACTION_H

@@ -106,7 +106,6 @@ NS_MATH
 // 1.  THE QUATERNION
 //==============================================================================
 
-
 // quaternion
 //   struct: a quaternion x i + y j + z k + w, with vector part (m_x, m_y,
 // m_z) and scalar part m_w. The default value is the identity rotation; the
@@ -201,7 +200,6 @@ NS_END  // internal
 // 2.  CONSTRUCTION
 //==============================================================================
 
-
 // from_axis_angle
 //   the rotation of _angle radians about _axis, which need not be a unit
 // vector: (axis sin(a/2) / |axis|, cos(a/2)), the C core's; a zero axis
@@ -278,7 +276,6 @@ from_two_vectors(
 //==============================================================================
 // 3.  ALGEBRA
 //==============================================================================
-
 
 // operator*
 //   the Hamilton product, composing the rotation _a after _b: each part
@@ -461,7 +458,6 @@ normalize_fast(
 // 4.  ROTATION
 //==============================================================================
 
-
 // rotate
 //   _v rotated by _q, q v q^-1: any q not 0 names the rotation of q / |q|,
 // each part within a step of the correctly rounded one.
@@ -573,7 +569,6 @@ to_matrix4_fast(
 // 5.  INTERPOLATION
 //==============================================================================
 
-
 // slerp
 //   spherical linear interpolation from _a (t = 0) to _b (t = 1) along the
 // shorter arc at a constant speed, both unit quaternions: the angle 2
@@ -650,7 +645,6 @@ nlerp(
 // + r i) + u Im f(w + r i), r = |v|, u = v / r; for v along x alone, the
 // complex function of w + x i itself. log(-1) is pi i.
 
-
 // exp, log, sqrt
 //   e^q; the principal logarithm, log |q| + u atan2(|v|, w); the principal
 // square root, its real part >= 0.
@@ -713,9 +707,7 @@ pow(
     return internal::quaternion_out(q);
 }
 
-
 NS_END  // math
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_MATH_QUATERNION_HPP

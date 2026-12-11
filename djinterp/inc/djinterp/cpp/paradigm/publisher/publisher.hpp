@@ -356,7 +356,6 @@ private:
 // old name, until 0.9.0-rc.1
 using subscription = DSubscription;
 
-
 // DScopedSubscription
 //   class: RAII guard that revokes its subscription on destruction.
 // Move-only - moving transfers the obligation to revoke.
@@ -489,7 +488,6 @@ private:
 
 // old name, until 0.9.0-rc.1
 using scoped_subscription = DScopedSubscription;
-
 
 // DScopedSubscriptions
 //   class: holds any number of subscriptions and revokes them all on
@@ -1724,7 +1722,6 @@ struct pubsub_has_subscribe<Type, void_t<
     >> : std::true_type
 {};
 
-
 // pubsub_has_publish
 //   trait: detects a callable `publish(topic_type, payload_type)`.
 template<typename Type,
@@ -1741,7 +1738,6 @@ struct pubsub_has_publish<Type, void_t<
     >> : std::true_type
 {};
 
-
 // pubsub_has_unsubscribe
 //   trait: detects a callable `unsubscribe(token_type)`.
 template<typename Type,
@@ -1756,7 +1752,6 @@ struct pubsub_has_unsubscribe<Type, void_t<
             std::declval<const typename Type::token_type&>()))
     >> : std::true_type
 {};
-
 
 // is_broker
 //   trait: composite - true iff Type satisfies the broker protocol
@@ -1776,7 +1771,6 @@ struct is_broker
 template<typename Type>
 constexpr bool is_broker_v = is_broker<Type>::value;
 #endif
-
 
 // is_subscription
 //   trait: detects the subscription-handle protocol (active + token).
@@ -1874,10 +1868,8 @@ make_message(
     return DPubsubMessage<Topic, Payload>(_topic, _payload);
 }
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARADIGM_PUBLISHER_HPP

@@ -22,8 +22,8 @@
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"    // dj_test_module_spec
 #include "../../../../../../inc/djinterp/modules/net/cpp/lmtp/lmtp.hpp"  // the layer under test
 
-
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
+
 
 NS_DJINTERP
 NS_TESTING
@@ -54,6 +54,5 @@ NS_END  // testing
 NS_END  // djinterp
 
 #endif  // D_INTERNAL_NET_HAS_INT64
-
 
 #endif  // DJINTERP_NET_LMTP_LMTP_TESTS_HPP

@@ -90,7 +90,6 @@ NS_DJINTERP
 // 1.  THE ARENA
 //==============================================================================
 
-
 // 1.1    DArena
 //------------------------------------------------------------------------------
 // DArena
@@ -599,7 +598,6 @@ public:
 // 2.  THE SCOPE GUARD
 //==============================================================================
 
-
 #if (D_INTERNAL_ARENA_MARKS == 1)
 
 // 2.1    DArenaScope
@@ -671,7 +669,6 @@ private:
 // 3.  THE COST LAW
 //==============================================================================
 
-
 // 3.1    Layout
 //------------------------------------------------------------------------------
 //   the face adds nothing to the kernel's struct and is laid out as it is, so
@@ -685,7 +682,6 @@ D_STATIC_ASSERT((std::is_base_of< ::dj_arena, DArena>::value),
 D_STATIC_ASSERT(std::is_standard_layout< ::dj_arena>::value,
                 "dj_arena must remain standard-layout for the wrapper to be "
                 "layout-compatible with it");
-
 
 NS_END  // djinterp
 

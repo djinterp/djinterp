@@ -22,12 +22,10 @@
 #  error "D_TEST_STATIC_CONSTEXPR must be defined by test_common.hpp"
 #endif
 
-
 NS_DJINTERP
 NS_TESTING
 
 using namespace ::djinterp::test;
-
 
 namespace
 {
@@ -54,7 +52,6 @@ namespace
     D_TEST_STATIC_CONSTEXPR int k_td_answer = 42;
 }  // namespace
 
-
 // On C++14+ both forms must produce genuine constant expressions.
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 static_assert(td_triangular(5) == 15,
@@ -65,7 +62,6 @@ static_assert(k_td_answer == 42,
               "D_TEST_STATIC_CONSTEXPR must yield a constexpr constant "
               "on C++14+");
 #endif
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///   runtime tests - IV. CONSTEXPR SUPPORT MACROS                           ///
@@ -106,7 +102,6 @@ bool tests_d_test_constexpr()
     return ok;
 }
 
-
 /*
 tests_d_test_static_constexpr
   Verifies the composed static + conditional-constexpr qualifier.
@@ -142,7 +137,6 @@ bool tests_d_test_static_constexpr()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -24,7 +24,6 @@
 * DEPENDENCIES:
 *   container_traits.hpp   - base hierarchy detection
 *
-*
 *            hierarchical_iterator_traits.hpp
 *
 *
@@ -78,10 +77,10 @@ TABLE OF CONTENTS
                                                    // neither included nor
                                                    // qualified)
 
-
 NS_DJINTERP
 NS_CONTAINER
 NS_TRAITS
+
 
 //==============================================================================
 // 1.  Node Topology Detection
@@ -733,7 +732,6 @@ struct DHierarchicalIteratorClass
 // old name, until 0.9.0-rc.1
 template<typename Type>
 using hierarchical_iterator_class = DHierarchicalIteratorClass<Type>;
-
 
 NS_END  // traits
 NS_END  // container

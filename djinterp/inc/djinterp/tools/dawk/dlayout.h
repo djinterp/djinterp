@@ -46,7 +46,6 @@ TABLE OF CONTENTS
 // 1.  OPERATIONS
 //==============================================================================
 
-
 // 1.1    Computed values
 //------------------------------------------------------------------------------
 const char* d_layout_computed(
@@ -78,6 +77,5 @@ bool d_layout_table_repair(
     const char*                _path,
     const char**               _out_refusal
 );
-
 
 #endif  // DJINTERP_TOOLS_DAWK_DLAYOUT_H

@@ -51,5 +51,4 @@
 #include "./reactor.hpp"            // the event reactor
 #include "./api/claude.hpp"         // the Claude API
 
-
 #endif  // DJINTERP_NET_HPP

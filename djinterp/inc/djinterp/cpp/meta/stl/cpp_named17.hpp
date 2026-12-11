@@ -57,7 +57,6 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.hpp"  // framework root
 
-
 // only meaningful in C++ mode
 #ifndef __cplusplus
     #error "cpp_named17.hpp can only be used in C++ compilation mode"
@@ -72,9 +71,9 @@ TABLE OF CONTENTS
 // std
 #include <type_traits>
 
-
 NS_DJINTERP
 D_NAMESPACE(stl)
+
 
 //==============================================================================
 // 1.  TRIVIALLY-QUALIFIED VARIANTS (C++17)
@@ -290,9 +289,7 @@ inline constexpr bool is_value_type_v =
 
 #endif  // D_ENV_CPP_FEATURE_LANG_RVALUE_REFERENCES
 
-
 // --- type classification inline constexpr _v helpers ---
-
 
 // --- comparison, callable, and predicate inline constexpr _v helpers ---
 
@@ -482,11 +479,9 @@ inline constexpr bool is_legacy_contiguous_iterator_v =
 
 #endif  // D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
 
-
 NS_END  // stl
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
-
 
 #endif  // DJINTERP_META_STL_CPP_NAMED17_HPP

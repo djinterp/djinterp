@@ -95,6 +95,7 @@ TABLE OF CONTENTS
 #include "./math_common.h"     // D_MATH_FN, D_MATH_FN_RT
 #include "./float_order.h"     // d_internal_math_pow2_*, _binade_of_*
 
+
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,
 // section 5.3)
@@ -107,7 +108,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  THE FLOAT FAMILY (_f)
 //==============================================================================
-
 
 // 1.1    Internal helpers
 //------------------------------------------------------------------------------
@@ -661,10 +661,10 @@ d_math_frexp_f(
 #endif  // D_MATH_OURS
 }
 
+
 //==============================================================================
 // 2.  THE DOUBLE FAMILY (_d)
 //==============================================================================
-
 
 // 2.1    Internal helpers
 //------------------------------------------------------------------------------
@@ -1218,10 +1218,10 @@ d_math_frexp_dbl(
 #endif  // D_MATH_OURS
 }
 
+
 //==============================================================================
 // 3.  THE LONG DOUBLE FAMILY (_ld)
 //==============================================================================
-
 
 // 3.1    Internal helpers
 //------------------------------------------------------------------------------
@@ -1775,8 +1775,8 @@ d_math_frexp_ldbl(
 #endif  // D_MATH_OURS
 }
 
-
 #ifdef __cplusplus
+
 
 //==============================================================================
 // 4.  ONE NAME FOR EVERY FAMILY (C++)
@@ -1784,7 +1784,6 @@ d_math_frexp_ldbl(
 // C++ only: every family's kernels above under one name, the kernel's
 // own without its family, chosen by argument type, so a C++ template
 // serves float, double and long double alike (S519).
-
 
 D_MATH_FN float
 d_internal_math_abs_pure(

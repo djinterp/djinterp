@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // I.   Order-axis predicates
 // ===========================================================================
@@ -23,7 +22,6 @@ NS_TESTING
 // identity is its mapping, so no rearrangement of it is a different container
 // and it has no positional order; an unkeyed iterable one is a positional
 // sequence (e_1, ..., e_n).
-
 
 /*
 tests_has_key_type_helper
@@ -410,7 +408,6 @@ bool tests_order_axis_companions()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

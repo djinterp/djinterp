@@ -48,7 +48,6 @@ TABLE OF CONTENTS
 // 1.  UNITS
 //==============================================================================
 
-
 // 1.1    Units from a C description
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -68,6 +67,5 @@ TABLE OF CONTENTS
     };                                                                         \
     D_DESC_TYPE_NAME(type_,                                                    \
                      d_desc_type_##type_.noun)
-
 
 #endif  // DJINTERP_DESC_OF_HPP

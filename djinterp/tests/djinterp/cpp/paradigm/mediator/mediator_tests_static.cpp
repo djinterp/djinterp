@@ -69,7 +69,6 @@ namespace
     };
 }
 
-
 /*
 tests_static_colleague_defaults
   Verifies a default-constructed static colleague has no bound mediator.
@@ -200,7 +199,6 @@ bool tests_static_colleague_send_no_mediator()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

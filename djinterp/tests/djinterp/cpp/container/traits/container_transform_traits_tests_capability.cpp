@@ -27,7 +27,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_is_transform_source
 //   iterable AND typed - the read capability.
 bool tests_is_transform_source()
@@ -50,7 +49,6 @@ bool tests_is_transform_source()
 
     return _tx_ok;
 }
-
 
 // tests_is_container_transformable
 //   a source that can also gather the images (read + build).
@@ -79,7 +77,6 @@ bool tests_is_container_transformable()
     return _tx_ok;
 }
 
-
 // tests_is_transform_input_only
 //   a source WITHOUT the build capability.
 bool tests_is_transform_input_only()
@@ -101,7 +98,6 @@ bool tests_is_transform_input_only()
     return _tx_ok;
 }
 
-
 // tests_has_native_transform
 //   detects a transform(map) member of the container's own.
 bool tests_has_native_transform()
@@ -119,7 +115,6 @@ bool tests_has_native_transform()
 
     return _tx_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -47,7 +47,6 @@ D_EXTERN_C_BEGIN
 // 1.  DATABASES
 //==============================================================================
 
-
 // 1.1    Existence
 //------------------------------------------------------------------------------
 // existence - whether the server has a database of that name, as the
@@ -121,7 +120,6 @@ int d_mariadb_list_databases(
 // 2.  THE CURRENT DATABASE
 //==============================================================================
 
-
 // 2.1    Choosing and asking
 //------------------------------------------------------------------------------
 // the current database - the one unqualified names, and every NULL schema the
@@ -139,8 +137,6 @@ int d_mariadb_current_database(
     char**             _name
 ) D_NOTHROW;
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_DB_MARIADB_MARIADB_DATABASE_H

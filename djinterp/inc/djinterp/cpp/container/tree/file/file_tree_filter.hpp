@@ -105,7 +105,6 @@ NS_DJINTERP
 //     _xor / _nand / _nor predicate.hpp
 //     all_of / any_of / none_of predicate.hpp
 
-
 // ================================================================
 //  file_node_predicate
 // ================================================================
@@ -118,7 +117,6 @@ using DFileNodePredicate = std::function<bool(DFileNodeId)>;
 
 // old name, until 0.9.0-rc.1
 using file_node_predicate = DFileNodePredicate;
-
 
 // ================================================================
 //  predicate factories — name matching
@@ -215,7 +213,6 @@ DFileNodePredicate by_name_suffix(
     };
 }
 
-
 // ================================================================
 //  predicate factories — extension
 // ================================================================
@@ -261,7 +258,6 @@ DFileNodePredicate by_any_ext(
         return false;
     };
 }
-
 
 // ================================================================
 //  predicate factories — type
@@ -314,7 +310,6 @@ DFileNodePredicate by_symlink(
 {
     return by_type(_tree, file_type_symlink);
 }
-
 
 // ================================================================
 //  predicate factories — size
@@ -381,7 +376,6 @@ DFileNodePredicate by_empty(
         return (_tree[_id].data.size == 0);
     };
 }
-
 
 // ================================================================
 //  predicate factories — depth
@@ -452,7 +446,6 @@ DFileNodePredicate by_max_depth(
 {
     return by_depth_le(_tree, _max_depth);
 }
-
 
 // ================================================================
 //  predicate factories — path
@@ -552,7 +545,6 @@ DFileNodePredicate by_parent(
     };
 }
 
-
 // ================================================================
 //  predicate factories — hidden
 // ================================================================
@@ -574,7 +566,6 @@ DFileNodePredicate by_hidden(
         return (len > 0 && n[0] == '.');
     };
 }
-
 
 // ================================================================
 //  predicate factories — children
@@ -637,7 +628,6 @@ DFileNodePredicate by_child_count_gt(
         return false;
     };
 }
-
 
 // ================================================================
 //  predicate factories — glob matching
@@ -797,7 +787,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // by_glob
 //   factory: matches nodes whose name matches a glob pattern (* and ?
 // wildcards).
@@ -834,7 +823,6 @@ DFileNodePredicate by_path_glob(
     };
 }
 
-
 // ================================================================
 //  predicate factories — custom
 // ================================================================
@@ -854,7 +842,6 @@ DFileNodePredicate by_custom(
         return _fn(_tree, _id);
     };
 }
-
 
 // ================================================================
 //  collect / visit helpers
@@ -968,7 +955,6 @@ DFileNodeId first_matching(
     return null_file_node;
 }
 
-
 // ================================================================
 //  file_tree_query
 // ================================================================
@@ -1030,7 +1016,6 @@ public:
           m_root(null_file_node),
           m_ids (std::move(_ids))
     {}
-
 
     // --------------------------------------------------------
     //  filtering
@@ -1105,7 +1090,6 @@ public:
         return where_not(by_hidden(m_tree));
     }
 
-
     // --------------------------------------------------------
     //  ordering
     // --------------------------------------------------------
@@ -1147,7 +1131,6 @@ public:
             return (m_tree[a].data.size > m_tree[b].data.size);
         });
     }
-
 
     // --------------------------------------------------------
     //  limiting
@@ -1193,7 +1176,6 @@ public:
 
         return DFileTreeQuery(m_tree, std::move(result));
     }
-
 
     // --------------------------------------------------------
     //  terminal operations
@@ -1374,7 +1356,6 @@ public:
         return m_tree;
     }
 
-
     // --------------------------------------------------------
     //  grouping
     // --------------------------------------------------------
@@ -1454,7 +1435,6 @@ public:
             DFileTreeQuery(m_tree, std::move(fail)));
     }
 
-
 private:
     const tree_type&     m_tree;
     DFileNodeId              m_root;
@@ -1464,7 +1444,6 @@ private:
 // old name, until 0.9.0-rc.1
 template<typename Tree = DFileTreeDefault>
 using file_tree_query = DFileTreeQuery<Tree>;
-
 
 // make_file_tree_query
 //   factory: deduces the tree type. Class-template argument deduction only
@@ -1477,7 +1456,6 @@ DFileTreeQuery<Tree> make_file_tree_query(
 {
     return DFileTreeQuery<Tree>(_tree);
 }
-
 
 NS_END  // djinterp
 

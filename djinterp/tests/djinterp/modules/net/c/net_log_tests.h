@@ -25,5 +25,4 @@ d_tests_net_log(
     struct dj_test_suite* _suite
 );
 
-
 #endif  // DJINTERP_TESTS_C_NET_LOG_TESTS_H

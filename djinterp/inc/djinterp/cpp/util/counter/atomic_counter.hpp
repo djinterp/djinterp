@@ -87,7 +87,6 @@ NS_DJINTERP
 // 1.  THE ATOMIC COUNTER
 //==============================================================================
 
-
 // 1.1    DAtomicCounter
 //------------------------------------------------------------------------------
 // DAtomicCounter
@@ -825,7 +824,6 @@ private:
     const value_type        m_min;
     const value_type        m_max;
 };
-
 
 NS_END  // djinterp
 

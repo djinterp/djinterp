@@ -47,12 +47,10 @@
 #include "../../../djinterp.hpp"    // framework root
 #include "./layout.hpp"          // DLayoutDoc, apply_node, make_leaf_node
 
-
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 
 NS_DJINTERP
-
 
 // DSpecNode
 //   struct: the generic data-literal carrier - a leaf (an atom) or a branch
@@ -115,7 +113,6 @@ struct DSpecNode
     }
 };
 
-
 // to_layout
 //   function: lower a spec tree to the annotated layout term.  A leaf becomes a
 // make_leaf_node; a branch becomes an apply_node over its lowered
@@ -149,9 +146,7 @@ DLayoutDoc<OpId, Atom> to_layout(
         static_cast<std::vector<DLayoutDoc<OpId, Atom> >&&>(_children));
 }
 
-
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER
 

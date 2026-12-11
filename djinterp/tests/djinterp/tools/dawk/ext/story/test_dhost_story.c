@@ -45,7 +45,6 @@
 static int g_checks = 0;
 static int g_failed = 0;
 
-
 /*
 d_tests_check
   Counts one check, and names it when it fails.
@@ -67,7 +66,6 @@ void d_tests_check(
 
     return;
 }
-
 
 // the media, and the replacements, with the checksums Python's hashlib gives
 static const char AUDIO_A[]  = "ID3 fake audio for the welcome slide\n";
@@ -116,7 +114,6 @@ static const char THEME_XML[] =
     "<media id=\"b\" md5Checksum=\"331CD7C7563C586123B19760D084E44F\"/>"
     "</mediaLst></theme>\n";
 
-
 /*
 d_tests_slide_rels
   A slide's relationship part, with up to three media targets.
@@ -153,7 +150,6 @@ void d_tests_slide_rels(
     return;
 }
 
-
 /*
 d_tests_add_text
   Adds a text part to an archive being built.
@@ -168,7 +164,6 @@ bool d_tests_add_text(
     return d_zip_add(_zip, _name, (const unsigned char*)_text,
                      strlen(_text));
 }
-
 
 /*
 d_tests_make_story
@@ -230,7 +225,6 @@ bool d_tests_make_story(
     return ok;
 }
 
-
 /*
 d_tests_write_bytes
   Writes a file of the bytes given, for a replacement's source.
@@ -257,7 +251,6 @@ bool d_tests_write_bytes(
     return ok;
 }
 
-
 /*
 d_tests_write
   Writes a small file of text, for a replacement's source.
@@ -270,7 +263,6 @@ bool d_tests_write(
 {
     return d_tests_write_bytes(_path, _text, strlen(_text));
 }
-
 
 /*
 d_tests_part
@@ -297,7 +289,6 @@ char* d_tests_part(
 
     return (char*)bytes;
 }
-
 
 /*
 d_tests_order
@@ -340,7 +331,6 @@ void d_tests_order(
 
     return;
 }
-
 
 /*
 d_tests_keys
@@ -399,7 +389,6 @@ void d_tests_keys(
 
     return;
 }
-
 
 /*
 d_tests_replace
@@ -495,7 +484,6 @@ void d_tests_replace(
 
     return;
 }
-
 
 /*
 d_tests_fallback
@@ -1513,7 +1501,6 @@ void d_tests_placing(
 
     return;
 }
-
 
 /*
 main

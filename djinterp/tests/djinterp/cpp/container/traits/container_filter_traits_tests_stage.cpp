@@ -28,7 +28,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_filter_stage_name
 //   the stable spellings.
 bool tests_filter_stage_name()
@@ -44,7 +43,6 @@ bool tests_filter_stage_name()
 
     return _cf_ok;
 }
-
 
 // tests_filter_stage_of
 //   the stage verdict across all three states.
@@ -76,7 +74,6 @@ bool tests_filter_stage_of()
 
     return _cf_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

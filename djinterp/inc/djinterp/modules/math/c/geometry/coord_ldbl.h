@@ -49,6 +49,7 @@ TABLE OF CONTENTS
 #include "../core/remainder.h"               // d_math_fmod_*
 #include "../real/trigonometric/tangent.h"   // d_math_atan2_* and ours
 
+
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,
 // section 5.3)
@@ -65,7 +66,6 @@ TABLE OF CONTENTS
 // spherical (r, theta, phi) with theta the polar angle from +z. The formulas
 // are the coordinate headers' own, in their order, one operation per
 // statement; an output may be the input.
-
 
 // 3.1    Angles and canonical forms
 //------------------------------------------------------------------------------

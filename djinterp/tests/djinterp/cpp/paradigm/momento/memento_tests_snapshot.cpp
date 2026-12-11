@@ -24,7 +24,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_deep_copy_snapshot
   Verifies deep_copy_snapshot captures by copy and restores by assignment.
@@ -219,7 +218,6 @@ bool tests_make_external_snapshot()
     return true;
 #endif
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

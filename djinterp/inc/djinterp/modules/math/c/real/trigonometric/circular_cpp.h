@@ -58,6 +58,7 @@ TABLE OF CONTENTS
 #include "./sin_cos_dbl.h"
 #include "./tan_dbl.h"
 
+
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,
 // section 5.3)
@@ -66,8 +67,8 @@ TABLE OF CONTENTS
     #pragma STDC FP_CONTRACT OFF
 #endif  // D_MATH_PRAGMA_NO_CONTRACT
 
-
 #ifdef __cplusplus
+
 
 //==============================================================================
 // 5.  ONE NAME FOR EVERY FAMILY (C++)
@@ -75,7 +76,6 @@ TABLE OF CONTENTS
 // C++ only: the double kernels above under the names every family
 // shares, the kernel's own without its family; elementary.h and
 // tangent.h give the float and long double ones (S519).
-
 
 D_MATH_FN double
 d_internal_math_sin_pure(

@@ -71,14 +71,12 @@
 #  include <type_traits>
 #endif
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 ///////////////////////////////////////////////////////////////////////////////
 //   C++11+ PRIMARY IMPLEMENTATION                                            //
 ///////////////////////////////////////////////////////////////////////////////
 
 NS_DJINTERP
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             0.    PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS         ///
@@ -153,7 +151,6 @@ NS_INTERNAL
     {};
 
 NS_END  // internal
-
 
 // is_invocable, is_invocable_r
 //   The callable traits are core/meta/type_traits.hpp's: std::is_invocable and
@@ -316,7 +313,6 @@ struct is_memoized
     concept memoized_like = is_memoized<Type>::value;
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             I.    COMPOSED TRANSFORMER                                  ///
@@ -486,7 +482,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             II.   FACTORIES (compose_transformer / compose / pipe)      ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -555,7 +550,6 @@ pipe
             std::forward<First>(_first),
             std::forward<Second>(_second));
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             III.  VARIADIC COMPOSITION                                  ///
@@ -700,7 +694,6 @@ typename internal::pipe_all_fold<Functions...>::type pipe_all(
         std::forward<Functions>(_functions)...);
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             IV.   PARTIAL APPLICATION                                   ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -730,7 +723,6 @@ partial_back
 // Note: partial_front (bind_front) is already provided in functional.hpp
 // via stl::bind_front. partial_back is the complement.
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             V.    TAP (SIDE-EFFECT INJECTION)                           ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -748,7 +740,6 @@ internal::DTapHelper<typename std::decay<Function>::type> tap(
     return internal::DTapHelper<typename std::decay<Function>::type>(
         std::forward<Function>(_function));
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             VI.   MEMOIZATION                                           ///
@@ -772,7 +763,6 @@ memoize
             std::forward<Function>(_function)
         );
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             VII.  FIXED-POINT COMBINATOR                                ///
@@ -830,7 +820,6 @@ internal::DFixHelper<typename std::decay<Function>::type> fix(
         std::forward<Function>(_function));
 }
 
-
 NS_END  // djinterp
 
 #else  // !D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -842,7 +831,6 @@ NS_END  // djinterp
 ///////////////////////////////////////////////////////////////////////////////
 
 NS_DJINTERP
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             I.    COMPOSED TRANSFORMER                                  ///
@@ -894,7 +882,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             II.   FACTORIES                                             ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -914,7 +901,6 @@ internal::composed_transformer_helper<First, Second> compose_transformer(
                                                                   _second);
 }
 
-
 // compose
 //   function: math-order composition. compose(f, g)(x) = f(g(x)).
 // _g is applied first (inner), _f second (outer).
@@ -927,7 +913,6 @@ internal::composed_transformer_helper<G, F> compose(
 {
     return internal::composed_transformer_helper<G, F>(_g, _f);
 }
-
 
 // pipe
 //   function: left-to-right composition. pipe(f, g)(x) = g(f(x)).
@@ -942,7 +927,6 @@ internal::composed_transformer_helper<F, G> pipe(
 {
     return internal::composed_transformer_helper<F, G>(_f, _g);
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             III.  MEMOIZE                                               ///
@@ -1014,7 +998,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // memoize
 //   function: wraps a pure unary function with a cache. Because
 // C++98 cannot deduce the return type from the function via
@@ -1041,12 +1024,10 @@ internal::memoize_helper<Function, Input, Output> memoize(
                                     Output>(_function);
 }
 
-
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_FUNCTIONAL_COMPOSE_HPP

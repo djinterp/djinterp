@@ -246,10 +246,8 @@ template<template<typename> class Below,
          typename...              Entries>
 using bsearch_by_t = typename DBsearchBy<Below, Above, Entries...>::type;
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_META_BSEARCH_HPP

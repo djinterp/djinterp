@@ -17,7 +17,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_test_timer_start_stop_accumulate
   Verifies successive start/stop cycles accumulate elapsed time.
@@ -46,7 +45,6 @@ bool tests_test_timer_start_stop_accumulate()
     return true;
 }
 
-
 /*
 tests_test_timer_start_twice_noop
   Verifies starting a running timer changes nothing.
@@ -69,7 +67,6 @@ bool tests_test_timer_start_twice_noop()
 
     return true;
 }
-
 
 /*
 tests_test_timer_start_when_expired_noop
@@ -95,7 +92,6 @@ bool tests_test_timer_start_when_expired_noop()
     return true;
 }
 
-
 /*
 tests_test_timer_stop_not_running_noop
   Verifies stopping a stopped timer changes nothing.
@@ -115,7 +111,6 @@ bool tests_test_timer_stop_not_running_noop()
 
     return true;
 }
-
 
 /*
 tests_test_timer_reset
@@ -138,7 +133,6 @@ bool tests_test_timer_reset()
 
     return true;
 }
-
 
 /*
 tests_test_timer_reset_all_recurses
@@ -167,7 +161,6 @@ bool tests_test_timer_reset_all_recurses()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

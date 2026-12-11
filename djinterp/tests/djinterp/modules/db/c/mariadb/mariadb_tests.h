@@ -28,5 +28,4 @@ void d_tests_mariadb(
     struct dj_test_suite* _suite
 );
 
-
 #endif  // DJINTERP_TESTS_C_DB_MARIADB_TESTS_H

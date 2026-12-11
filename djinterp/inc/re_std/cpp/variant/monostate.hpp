@@ -64,11 +64,8 @@ RE_STD_CONSTEXPR inline bool operator> (monostate, monostate) RE_STD_NOEXCEPT { 
 RE_STD_CONSTEXPR inline bool operator<=(monostate, monostate) RE_STD_NOEXCEPT { return true;  }
 RE_STD_CONSTEXPR inline bool operator>=(monostate, monostate) RE_STD_NOEXCEPT { return true;  }
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_VARIANT_MONOSTATE_HPP

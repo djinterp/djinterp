@@ -86,10 +86,10 @@ TABLE OF CONTENTS
 // djinterp
 #include "../env.h"  // D_ENV_OS_ID, D_ENV_IS_OS_*, D_ENV_LANG_USING_CPP
 
+
 //==============================================================================
 // 1.  TYPE AND FEATURE IDENTIFIERS
 //==============================================================================
-
 
 // 1.1    Library types
 //------------------------------------------------------------------------------
@@ -175,7 +175,6 @@ TABLE OF CONTENTS
 // Reads the macros a curses header defines - NCURSES_VERSION for ncurses,
 // PDC_VER_MAJOR or __PDCURSES__ for PDCurses - so a curses header must be
 // included before this one; otherwise curses reads as not detected.
-
 
 // 2.1    Library detection
 //------------------------------------------------------------------------------
@@ -297,12 +296,12 @@ TABLE OF CONTENTS
     #endif
 #endif  // D_ENV_CURSES_AVAILABLE
 
+
 //==============================================================================
 // 3.  PLATFORM GUIDANCE
 //==============================================================================
 // When no curses library was detected, names the package that usually
 // provides one on the current platform.
-
 
 // 3.1    Expected package
 //------------------------------------------------------------------------------
@@ -377,7 +376,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // Declared here and defined in the curses implementation, for capabilities
 // that compile-time detection cannot establish.
-
 
 // 4.1    Runtime queries
 //------------------------------------------------------------------------------
@@ -462,7 +460,6 @@ d_env_curses_print_info(void);
 //==============================================================================
 // 5.  CONVENIENCE MACROS
 //==============================================================================
-
 
 // 5.1    Combined predicates
 //------------------------------------------------------------------------------

@@ -48,10 +48,8 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if ( RE_STD_LANG_HAS_VARIADIC_TEMPLATES &&                            \
       RE_STD_LANG_HAS_RVALUE_REFERENCES )
-
 
 // std
 #include <cstddef>
@@ -64,7 +62,6 @@ TABLE OF CONTENTS
 #include "../utility/integer_sequence.hpp"
 #include "../utility/make_integer_sequence.hpp"
 #include "../functional/invoke.hpp"
-
 
 namespace re_std
 {
@@ -100,7 +97,6 @@ namespace internal
 
 }  // internal
 
-
 // apply
 //   function: invokes _f with the elements of _t as arguments.
 template<typename F,
@@ -126,11 +122,8 @@ apply(
         >());
 }
 
-
 }  // re_std
 
-
 #endif  // variadic templates && rvalue references
-
 
 #endif  // RE_STD_TUPLE_APPLY_HPP

@@ -98,7 +98,6 @@ void record_assertion(
     return;
 }
 
-
 // record_assertion (with detail)
 //   function: the five-argument form the bodies also used: the detail and
 // the extra text are printed with a failure.
@@ -161,13 +160,11 @@ void run_unit_test(
 #define D_DTUPLE_CHECK(...) \
     record_assertion(verdict, (__VA_ARGS__), #__VA_ARGS__)
 
-
 // pull the two framework types this header's declarations need into
 // djinterp::testing.  DTestHandler lives in djinterp::test (see
 // test_handler.hpp); DTestOption lives in djinterp::test
 // (see test_options.hpp).  record_assertion is reached via ADL on
 // _test_handler inside each section's .cpp, so it does not need a using.
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  SHARED HELPER TYPES                                 ///
@@ -223,8 +220,6 @@ struct identity_st
 } // namespace dtuple_test_types
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                III. PER-SECTION WORKER DECLARATIONS                     ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -246,7 +241,6 @@ bool dtuple_tests_selection_all();
 bool dtuple_tests_homogeneity_all();
 bool dtuple_tests_2d_all();
 bool dtuple_tests_relations_all();
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -373,9 +367,7 @@ dtuple_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_DTUPLE_TESTS_

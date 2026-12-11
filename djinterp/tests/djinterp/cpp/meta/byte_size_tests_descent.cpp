@@ -35,7 +35,6 @@ NS_TESTING
 
 using namespace byte_size_test_types;
 
-
 // =========================================================================
 // I.   LEAF ELEMENT -> primary helper (no descent)
 // =========================================================================
@@ -54,7 +53,6 @@ bool tests_byte_size_descent_leaf_element()
 
     return _ok;
 }
-
 
 // =========================================================================
 // II.  NESTED CONTAINER -> recursing helper (own + sum over elements)
@@ -93,7 +91,6 @@ bool tests_byte_size_descent_nested()
     return _ok;
 }
 
-
 // =========================================================================
 // III. c_str LEAF FRONTIER  (strings are not descended into)
 // =========================================================================
@@ -120,7 +117,6 @@ bool tests_byte_size_descent_c_str_frontier()
     return _ok;
 }
 
-
 // =========================================================================
 // IV.  RECURSION THROUGH STATIC-SITED ELEMENTS  (entered, contribute zero)
 // =========================================================================
@@ -141,7 +137,6 @@ bool tests_byte_size_descent_static_elements()
 
     return _ok;
 }
-
 
 // =========================================================================
 // V.   MIXED NEST  (contiguous outer, node inner)
@@ -176,7 +171,6 @@ bool tests_byte_size_descent_mixed()
     return _ok;
 }
 
-
 // =========================================================================
 // VI.  EMPTY OUTER / EMPTY INNER
 // =========================================================================
@@ -202,7 +196,6 @@ bool tests_byte_size_descent_empty()
 
     return _ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

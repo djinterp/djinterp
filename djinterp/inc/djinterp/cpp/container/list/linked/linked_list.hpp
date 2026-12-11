@@ -89,7 +89,6 @@ V.    deduction guides (C++17+)
 
 NS_DJINTERP
 
-
 // ===========================================================================
 // I.   NODE DEFINITIONS
 // ===========================================================================
@@ -312,7 +311,6 @@ public:
 template<typename Value>
 using xor_linked_list_node = DXorLinkedListNode<Value>;
 
-
 // ===========================================================================
 // II.  DEFAULT RESOLUTION
 // ===========================================================================
@@ -386,7 +384,6 @@ DLinkedListOption linked_list_option_resolve(
           (_flags & ~( D_LINKED_LIST_OPTION_DIRECTION_MASK |
                        D_LINKED_LIST_OPTION_ENDS_MASK )) );
 }
-
 
 // ===========================================================================
 // III. linked_list CLASS TEMPLATE
@@ -889,7 +886,6 @@ template<typename          Value,
          typename          Allocator       = std::allocator<Value>>
 using linked_list = DLinkedList<Value, LinkFlags, ContainerFlags, Capacity, Allocator>;
 
-
 // ===========================================================================
 // IV.  NAMED SUBTYPES
 // ===========================================================================
@@ -1141,7 +1137,6 @@ template<typename Value,
          typename Allocator = std::allocator<Value>>
 using immutable_doubly_linked_list = DImmutableDoublyLinkedList<Value, Allocator>;
 
-
 // ===========================================================================
 // V.   DEDUCTION GUIDES (C++17+)
 // ===========================================================================
@@ -1162,7 +1157,6 @@ DLinkedList(First, Rest...) ->
                 std::allocator<First>>;
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
-
 
 NS_END  // djinterp
 

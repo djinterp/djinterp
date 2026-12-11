@@ -25,7 +25,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_structure_kind_name
 //   the stable spellings.
 bool tests_structure_kind_name()
@@ -41,7 +40,6 @@ bool tests_structure_kind_name()
 
     return _hc_ok;
 }
-
 
 // tests_structure_kind_of
 //   the classification, plus the ::type carrier and _v companion.
@@ -83,7 +81,6 @@ bool tests_structure_kind_of()
 
     return _hc_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

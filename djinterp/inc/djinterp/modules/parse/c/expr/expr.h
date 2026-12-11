@@ -48,5 +48,4 @@
 #include "./render.h"     // the renderer
 #include "./scan.h"       // the default scanner
 
-
 #endif  // DJINTERP_C_PARSE_EXPR_H

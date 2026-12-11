@@ -41,11 +41,9 @@ dj_thread_result_t d_test_reentrant_worker(
     return D_THREAD_SUCCESS;
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 // test functions
 ///////////////////////////////////////////////////////////////////////////////
-
 
 /*
 d_tests_recursive_mutex_init
@@ -94,7 +92,6 @@ bool d_tests_recursive_mutex_init(
 
     return result;
 }
-
 
 /*
 d_tests_recursive_mutex_destroy
@@ -145,7 +142,6 @@ bool d_tests_recursive_mutex_destroy(
     return result;
 }
 
-
 /*
 d_tests_recursive_mutex_lock
   Tests the d_recursive_mutex_lock function.
@@ -185,7 +181,6 @@ bool d_tests_recursive_mutex_lock(
 
     return result;
 }
-
 
 /*
 d_tests_recursive_mutex_trylock
@@ -242,7 +237,6 @@ bool d_tests_recursive_mutex_trylock(
     return result;
 }
 
-
 /*
 d_tests_recursive_mutex_unlock
   Tests the d_recursive_mutex_unlock function.
@@ -292,7 +286,6 @@ bool d_tests_recursive_mutex_unlock(
 
     return result;
 }
-
 
 /*
 d_tests_recursive_mutex_reentrant
@@ -386,7 +379,6 @@ bool d_tests_recursive_mutex_reentrant(
 
     return result;
 }
-
 
 /*
 d_tests_mutex_recursive_all

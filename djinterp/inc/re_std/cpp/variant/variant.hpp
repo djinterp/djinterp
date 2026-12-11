@@ -83,7 +83,6 @@
 namespace re_std
 {
 
-
 // ===========================================================================
 // 0.   INTERNAL HELPERS
 // ===========================================================================
@@ -118,7 +117,6 @@ namespace internal
         // explicitly before this union's dtor runs.
         ~variant_storage() {}
     };
-
 
     // ------------------------------------------------------------------
     // storage_at<I> — walks the head/tail chain to find element I.
@@ -158,7 +156,6 @@ namespace internal
         }
     };
 
-
     // ------------------------------------------------------------------
     // type_at<I, Types...> — picks the I-th type from a pack.
     // (Duplicates the trait in variant_alternative.hpp so variant.hpp
@@ -176,7 +173,6 @@ namespace internal
     {
         typedef Head type;
     };
-
 
     // ------------------------------------------------------------------
     // index_of<T, Types...> — finds the index of T in the pack.
@@ -201,7 +197,6 @@ namespace internal
                 : 1 + index_of<T, Tail...>::value;
     };
 
-
     // ------------------------------------------------------------------
     // first_constructible<U, Types...> — finds the FIRST index k such
     // that is_constructible<T_k, U>::value is true. Returns sizeof...(Types)
@@ -225,7 +220,6 @@ namespace internal
                 ? 0
                 : 1 + first_constructible<U, Tail...>::value;
     };
-
 
     // ------------------------------------------------------------------
     // exact_match<U, Types...> — finds the index k such that
@@ -252,7 +246,6 @@ namespace internal
                 ? 0
                 : 1 + exact_match<U, Tail...>::value;
     };
-
 
     // ------------------------------------------------------------------
     // best_match<U, Types...> — picks the alternative for a forwarding
@@ -283,7 +276,6 @@ namespace internal
     };
 
 }  // internal
-
 
 // ===========================================================================
 // I.   VARIANT<Types...>
@@ -666,11 +658,8 @@ private:
     }
 };
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_VARIANT_VARIANT_HPP

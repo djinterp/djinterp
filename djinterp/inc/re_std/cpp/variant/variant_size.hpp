@@ -44,7 +44,6 @@ TABLE OF CONTENTS
 namespace re_std
 {
 
-
 // Forward-declare variant so variant_size can specialise on it
 // without including the (much larger) variant.hpp.
 template<typename... Types> class variant;
@@ -103,11 +102,8 @@ RE_STD_CONSTEXPR std::size_t variant_size_v = variant_size<V>::value;
 
 #endif
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_VARIANT_VARIANT_SIZE_HPP

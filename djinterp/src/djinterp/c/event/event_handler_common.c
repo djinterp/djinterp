@@ -18,8 +18,8 @@
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 
-
 #if (D_INTERNAL_EVENT_HANDLER_ADAPTER == 1)
+
 
 /*
 d_event_callback_step_fn

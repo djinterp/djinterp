@@ -94,7 +94,6 @@ D_EXTERN_C_BEGIN
 // Why a URL was refused, what kind of host it names, which component an
 // encoding is for, and the parsed URL itself.
 
-
 // 1.1    Enumerations
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -179,7 +178,6 @@ struct dj_net_url
 // Any URI reference in, its components out, and back again. A parsed URL
 // recomposes to the text it was parsed from.
 
-
 // 2.1    Parsing
 //------------------------------------------------------------------------------
 /**
@@ -252,7 +250,6 @@ d_net_url_format(
 // Where a link or a redirect leads, and the one text a URL has for
 // comparison.
 
-
 // 3.1    Resolution
 //------------------------------------------------------------------------------
 /**
@@ -312,7 +309,6 @@ d_net_url_normalize(
 //==============================================================================
 // Raw bytes to the text a component may hold, and back.
 
-
 // 4.1    Encoding and decoding
 //------------------------------------------------------------------------------
 /**
@@ -363,7 +359,6 @@ d_net_url_decode(
 //==============================================================================
 // What a scheme implies, and what a URL names on the network.
 
-
 // 5.1    Schemes
 //------------------------------------------------------------------------------
 // schemes - case-insensitive; the port a registered scheme implies, 0 for
@@ -411,8 +406,6 @@ d_net_url_endpoint(
     struct dj_net_endpoint*  _out
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_NET_URL_H

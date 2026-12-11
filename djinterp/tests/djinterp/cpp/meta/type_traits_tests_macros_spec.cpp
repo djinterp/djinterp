@@ -75,7 +75,6 @@ static_assert(macro_is_tuple<std::pair<std::tuple<int>, std::tuple<char>>>::valu
                   "D_TYPE_TRAIT_IS_SPECIALIZATION_OF _v alias (false case)");
 #endif
 
-
 // =========================================================================
 // II.  D_TYPE_TRAIT_IS_SPECIALIZATION_OF_AS  (compile-time)
 // =========================================================================
@@ -110,7 +109,6 @@ static_assert(std::is_base_of<std::false_type,
 static_assert(macro_is_vector_count_13<std::vector<double>>::value == 13,
               "D_TYPE_TRAIT_IS_SPECIALIZATION_OF_AS: vector<double> also matches");
 
-
 // =========================================================================
 // III. Cross-template hygiene  (compile-time)
 // =========================================================================
@@ -129,7 +127,6 @@ static_assert(macro_is_vector<std::vector<int>>::value == true,
               "macro_is_vector: vector<int> -> true");
 static_assert(macro_is_vector<std::tuple<int>>::value == false,
               "macro_is_vector: tuple<int> -> false (not vector)");
-
 
 // =========================================================================
 // IV.  RUNTIME DRIVER
@@ -187,7 +184,6 @@ bool type_traits_tests_macros_spec()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

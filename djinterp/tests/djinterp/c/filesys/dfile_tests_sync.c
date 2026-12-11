@@ -71,7 +71,6 @@ bool d_tests_dfile_fsync(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dfile_fsync_stream
   Tests d_file_sync_stream for stream synchronization.
@@ -126,7 +125,6 @@ bool d_tests_dfile_fsync_stream(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dfile_fflush
   Tests d_file_flush_stream for flushing streams.
@@ -180,7 +178,6 @@ bool d_tests_dfile_fflush(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dfile_synchronization_all

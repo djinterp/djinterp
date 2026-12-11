@@ -45,7 +45,6 @@ NS_TESTING
 
 using namespace dtuple_test_types;
 
-
 // =========================================================================
 // I.   TUPLE_COUNT_TYPE  (compile-time)
 // =========================================================================
@@ -90,7 +89,6 @@ static_assert(tuple_count_type<const int, std::tuple<int, const int, int>>::valu
     static_assert(tuple_count_type_v<int, std::tuple<>> == 0,
                   "tuple_count_type_v: empty -> 0");
 #endif
-
 
 // =========================================================================
 // II.  TUPLE_COUNT_AND_REMOVE  (compile-time)
@@ -155,7 +153,6 @@ static_assert(std::is_same<tuple_count_and_remove_t<int, std::tuple<int, char, i
                   "tuple_count_and_remove_v: matches ::value");
 #endif
 
-
 // =========================================================================
 // III. TUPLE_CONSOLIDATE_TYPES  (compile-time)
 // =========================================================================
@@ -203,7 +200,6 @@ static_assert(std::is_same<typename tuple_consolidate_types<float, int, int, cha
 static_assert(std::is_same<tuple_consolidate_types_t<int, int, char>,
                            std::tuple<std::array<int, 2>, char>>::value,
               "tuple_consolidate_types_t: alias");
-
 
 // =========================================================================
 // IV.  RUNTIME DRIVER
@@ -295,7 +291,6 @@ bool dtuple_tests_counting_all()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

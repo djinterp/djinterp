@@ -82,7 +82,6 @@ TABLE OF CONTENTS
 // none allocates but d_arg_validator_file_on_default_path, so none fails but
 // for that one's copy of its path.
 
-
 D_EXTERN_C_BEGIN
 
 // 1.1    Existence
@@ -265,7 +264,6 @@ struct dj_arg_validator
 d_arg_validator_non_empty_file(void);
 
 D_EXTERN_C_END
-
 
 #endif  // D_INTERNAL_ARG_PARSER_PATH_VALIDATORS
 

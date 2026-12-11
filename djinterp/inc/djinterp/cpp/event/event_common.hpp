@@ -144,7 +144,6 @@ NS_DJINTERP
 // re_std::index_sequence and re_std::make_index_sequence are C++14's; below
 // it, the event system builds its own.
 
-
 NS_INTERNAL
 
 #if ( !D_ENV_LANG_IS_CPP14_OR_HIGHER )
@@ -209,7 +208,6 @@ NS_END  // internal
 //==============================================================================
 // The set P that every handler returns.
 
-
 // 2.1    The verdict set
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -246,7 +244,6 @@ consumed(
 //==============================================================================
 // 3.  EVENT TAG DETECTION
 //==============================================================================
-
 
 NS_INTERNAL
 
@@ -331,7 +328,6 @@ NS_INTERNAL
         using type = typename clean_t<Event>::args_type;
     };
 
-
 // 3.2    The name and the tuple
 //------------------------------------------------------------------------------
     // 3.2.1
@@ -377,7 +373,6 @@ NS_INTERNAL
     {
         static constexpr bool value = true;
     };
-
 
 // 3.3    Applying a tuple
 //------------------------------------------------------------------------------
@@ -444,7 +439,6 @@ NS_END  // internal
 // 4.  EVENT TRAITS
 //==============================================================================
 
-
 // 4.1    Introspection
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -495,7 +489,6 @@ struct event_traits
 // 5.  MACROS FOR DECLARING EVENTS
 //==============================================================================
 
-
 // 5.1    Named events
 //------------------------------------------------------------------------------
 // 5.1.1
@@ -545,7 +538,6 @@ D_ENV_PP_VARIADIC_QUIET_END
         }                                                                      \
     }
 
-
 // 5.2    Events named by their types
 //------------------------------------------------------------------------------
 //   With D_CFG_EVENT_NAME_FROM_TYPE 1 only, under D_EVENT_NAMESPACE. The forms
@@ -579,7 +571,6 @@ D_ENV_PP_VARIADIC_QUIET_END
 //==============================================================================
 // The concept layer, formerly event_concepts.hpp, compiles only where C++20's
 // concepts do; below it the traits above are the portable interface.
-
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -693,10 +684,8 @@ concept variadic_event_type =
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_EVENT_COMMON_HPP

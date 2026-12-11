@@ -24,6 +24,7 @@
 * mismatch there is a link error rather than a compile error, which is why the
 * macros are spelled identically in both places.
 *
+*
 * path:      \build\cmake\config\testing\djinterp\core\filesys\file_tests_runner.cpp
 * link:      TBA
 * author(s): Samuel 'teer' Neal-Blim                          date: 2026.07.22
@@ -47,12 +48,10 @@ int g_failures = 0;
 
 } // anonymous namespace
 
-
 // D_CF_SECTION
 //   macro: splice one section into the suite. Unique letters per suite, so a
 // co-compiled suite's runner macro can never collide with this one.
 #define D_CF_SECTION(_fn) ::djinterp::testing::_fn(suite)
-
 
 int main(void)
 {

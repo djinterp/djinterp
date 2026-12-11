@@ -39,7 +39,6 @@ namespace
 }
 #endif
 
-
 /*
 tests_move_type
   Verifies re_std::move produces the correct rvalue-reference type.
@@ -119,7 +118,6 @@ tests_move_constexpr()
     return true;
 #endif
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

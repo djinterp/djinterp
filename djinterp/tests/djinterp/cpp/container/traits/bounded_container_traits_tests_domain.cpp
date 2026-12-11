@@ -17,7 +17,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_domain_bounded
   is_domain_bounded_container - the orthogonal sub-axis.
@@ -156,7 +155,6 @@ bool tests_domain_value_companion()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

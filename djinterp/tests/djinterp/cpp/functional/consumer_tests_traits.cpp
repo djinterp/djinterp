@@ -23,8 +23,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
-
 namespace {
 
     // concrete consumer types produced by the factories, named here so
@@ -120,7 +118,6 @@ namespace {
 
 }  // namespace
 
-
 /*
 consumer_tests_traits
   Exercises consumer.hpp Section 0 (predicate SFINAE traits + concepts).
@@ -159,7 +156,6 @@ bool consumer_tests_traits()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -64,8 +64,6 @@ struct type_identity
 
 #endif  // RE_STD_LANG_HAS_ALIAS_TEMPLATES
 
-
 }  // re_std
-
 
 #endif  // RE_STD_TYPE_TRAITS_TYPE_IDENTITY_HPP

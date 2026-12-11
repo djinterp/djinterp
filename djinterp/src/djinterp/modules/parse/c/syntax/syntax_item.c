@@ -40,12 +40,12 @@
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t,
                                                              // uint16_t,
 
-
                                                      // uint8_t, UINT32_MAX
 
 // the recognizer grows its arrays and has no fixed-storage mode, so it is
 // compiled only where parse may allocate; the naming functions always are
 #if (D_INTERNAL_PARSE_HEAP == 1)
+
 
 //==============================================================================
 // 1.  INTERNAL TYPES
@@ -176,6 +176,7 @@ struct dj_internal_scope
     uint32_t cur;
     uint32_t prev_extent;
 };
+
 
 //==============================================================================
 // 2.  CHILDREN
@@ -350,6 +351,7 @@ d_internal_inner_identifier(
 
     return D_SYNTAX_NONE;
 }
+
 
 //==============================================================================
 // 3.  TOKEN CLASSES
@@ -549,6 +551,7 @@ d_internal_angle_step(
 
     return true;
 }
+
 
 //==============================================================================
 // 4.  ITEMS
@@ -1637,6 +1640,7 @@ d_internal_open(
 
     return k;
 }
+
 
 //==============================================================================
 // 5.  THE STATE MACHINE
@@ -3458,6 +3462,7 @@ d_internal_walk_all(
 
     return ok;
 }
+
 
 //==============================================================================
 // 6.  PUBLIC INTERFACE

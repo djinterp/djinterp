@@ -74,7 +74,6 @@
 #include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t,
                                                          // INT64_MAX
 
-
 #if defined(INT64_MAX)
 
 namespace face = djinterp::db::face;

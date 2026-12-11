@@ -24,7 +24,6 @@
 
 D_EXTERN_C_BEGIN
 
-
 bool d_tests_dcoord_latch_counts(void);
 bool d_tests_dcoord_latch_threads(void);
 bool d_tests_dcoord_barrier_phases(void);
@@ -33,7 +32,6 @@ bool d_tests_dcoord_gate(void);
 bool d_tests_dcoord_rendezvous(void);
 bool d_tests_dcoord_start_line(void);
 bool d_tests_dcoord_destroy_after_wait(void);
-
 
 #ifdef DTEST_SPEC_MODE
 
@@ -98,8 +96,6 @@ d_tests_dcoord_spec(void)
 
 #endif  // DTEST_SPEC_MODE
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_TESTS_C_SYNC_DCOORD_TESTS_H

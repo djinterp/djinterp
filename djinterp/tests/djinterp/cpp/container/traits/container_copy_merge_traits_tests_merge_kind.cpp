@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // IV.  Merge kind
 // ===========================================================================
@@ -23,7 +22,6 @@ NS_TESTING
 // carrier types at all, and the trait that feeds it two detected disciplines
 // behind an element guard.  Testing the function exhaustively is what makes
 // the trait's own tests able to concentrate on the guard and the wiring.
-
 
 /*
 tests_merge_kind_enum
@@ -681,7 +679,6 @@ bool tests_merge_kind_companions()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

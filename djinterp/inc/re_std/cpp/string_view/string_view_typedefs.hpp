@@ -26,14 +26,12 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 // re_std
 #include "./basic_string_view.hpp"
 
 
 namespace re_std
 {
-
 
 // string_view
 //   typedef: view over char.
@@ -53,15 +51,12 @@ typedef basic_string_view<char16_t>  u16string_view;
 typedef basic_string_view<char32_t>  u32string_view;
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 // u8string_view
 //   typedef: view over char8_t (C++20).
 typedef basic_string_view<char8_t>   u8string_view;
 #endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
 
-
 }  // re_std
-
 
 #endif  // RE_STD_STRING_VIEW_STRING_VIEW_TYPEDEFS_HPP

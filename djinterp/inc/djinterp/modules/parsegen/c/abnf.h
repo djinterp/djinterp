@@ -139,7 +139,6 @@ struct dj_arena;
 // 1.  THE FRONTEND
 //==============================================================================
 
-
 // 1.1    Options
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -194,7 +193,6 @@ struct dj_parsegen_abnf_options
 #   define D_PARSEGEN_ABNF_DEFAULT_NAME         256u
 #endif  // D_PARSEGEN_ABNF_DEFAULT_NAME
 
-
 // 1.2    Diagnostic codes
 //------------------------------------------------------------------------------
 // 1.2.1
@@ -220,7 +218,6 @@ enum dj_parsegen_abnf_diag
 // 2.  READERS
 //==============================================================================
 
-
 // 2.1    dj_parsegen_abnf_reader
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -240,7 +237,6 @@ struct dj_parsegen_abnf_reader
     const struct dj_parsegen_tables* tables;
     const unsigned char*             report;
 };
-
 
 // 2.2    dj_parsegen_abnf_match, dj_parsegen_abnf_result
 //------------------------------------------------------------------------------
@@ -295,7 +291,6 @@ struct dj_parsegen_abnf_result
 //==============================================================================
 // 3.  OPERATIONS
 //==============================================================================
-
 
 D_EXTERN_C_BEGIN
 
@@ -513,7 +508,6 @@ struct dj_parsegen_stage
 d_parsegen_abnf_stage(void);
 
 D_EXTERN_C_END
-
 
 #endif  // defined(INT64_MAX)
 

@@ -83,7 +83,6 @@ std::FILE* d_tests_sa_fopen(
 #endif  // _MSC_VER
 }
 
-
 // ===========================================================================
 // 0.   STANDALONE HARNESS   (identical in shape to the sibling suites)
 // ===========================================================================
@@ -184,7 +183,6 @@ void d_tests_rec_print(
     }
 }
 
-
 // --- fixtures + a stateful visitor ---
 
 static
@@ -230,7 +228,6 @@ struct DWalkRecorder
         (void)_is_dir;
     }
 };
-
 
 // ===========================================================================
 // I.   WALK
@@ -289,7 +286,6 @@ struct dj_test_object* d_tests_rec_walk(void)
     return d_tests_rec_group("walk", items, idx);
 }
 
-
 // ===========================================================================
 // II.  NO-FOLLOW
 // ===========================================================================
@@ -342,7 +338,6 @@ struct dj_test_object* d_tests_rec_nofollow(void)
     return d_tests_rec_group("no-follow symlink", items, idx);
 }
 
-
 // ===========================================================================
 // III. REMOVE_ALL
 // ===========================================================================
@@ -384,7 +379,6 @@ struct dj_test_object* d_tests_rec_remove_all(void)
 
     return d_tests_rec_group("remove_all", items, idx);
 }
-
 
 // ===========================================================================
 // IV.  REMOVE_ALL EDGES
@@ -428,7 +422,6 @@ struct dj_test_object* d_tests_rec_remove_edges(void)
     return d_tests_rec_group("remove_all edges", items, idx);
 }
 
-
 // ===========================================================================
 // V.   FAILURE
 // ===========================================================================
@@ -463,7 +456,6 @@ struct dj_test_object* d_tests_rec_failure(void)
 
     return d_tests_rec_group("failure", items, idx);
 }
-
 
 // ===========================================================================
 //      MASTER RUNNER

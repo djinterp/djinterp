@@ -41,7 +41,6 @@
 // 1.  INTERNAL TYPES
 //==============================================================================
 
-
 // 1.1    Documents
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -124,7 +123,6 @@ struct dj_internal_link_change
 // 2.  FILES
 //==============================================================================
 
-
 /*
 d_internal_read_file
   A file's bytes, terminated; NULL when it cannot be read.
@@ -197,7 +195,6 @@ char* d_internal_read_file(
     return text;
 }
 
-
 #if defined(_WIN32)
 
 /*
@@ -213,7 +210,6 @@ bool d_internal_is_separator(
     return ( (_c == '/') || (_c == '\\') );
 }
 
-
 static
 int d_internal_make_directory(
     const char* _path
@@ -221,7 +217,6 @@ int d_internal_make_directory(
 {
     return _mkdir(_path);
 }
-
 
 static
 bool d_internal_is_directory(
@@ -249,7 +244,6 @@ bool d_internal_is_separator(
     return (_c == '/');
 }
 
-
 static
 int d_internal_make_directory(
     const char* _path
@@ -257,7 +251,6 @@ int d_internal_make_directory(
 {
     return mkdir(_path, 0777);
 }
-
 
 static
 bool d_internal_is_directory(
@@ -271,7 +264,6 @@ bool d_internal_is_directory(
 }
 
 #endif  // _WIN32
-
 
 /*
 d_internal_make_parents
@@ -325,7 +317,6 @@ bool d_internal_make_parents(
 
     return true;
 }
-
 
 /*
 d_internal_write_file
@@ -407,7 +398,6 @@ bool d_internal_write_file(
 // 3.  DOCUMENTS
 //==============================================================================
 
-
 struct dj_wiki_doc*
 d_wiki_doc_make(
     const char*         _path,
@@ -467,7 +457,6 @@ d_wiki_doc_make(
     return doc;
 }
 
-
 struct dj_wiki_doc*
 d_wiki_doc_read(
     const char*         _path,
@@ -498,7 +487,6 @@ d_wiki_doc_read(
     return doc;
 }
 
-
 void d_wiki_doc_free(
     struct dj_wiki_doc* _doc
 )
@@ -517,7 +505,6 @@ void d_wiki_doc_free(
     return;
 }
 
-
 const struct dj_wiki* d_wiki_doc_records(
     const struct dj_wiki_doc* _doc
 )
@@ -525,14 +512,12 @@ const struct dj_wiki* d_wiki_doc_records(
     return &_doc->records;
 }
 
-
 const char* d_wiki_doc_path(
     const struct dj_wiki_doc* _doc
 )
 {
     return _doc->path;
 }
-
 
 enum dj_wiki_dialect
 d_wiki_doc_dialect(
@@ -542,14 +527,12 @@ d_wiki_doc_dialect(
     return _doc->dialect;
 }
 
-
 size_t d_wiki_doc_changes(
     const struct dj_wiki_doc* _doc
 )
 {
     return _doc->changes;
 }
-
 
 bool d_wiki_doc_changed(
     const struct dj_wiki_doc* _doc,
@@ -572,14 +555,12 @@ bool d_wiki_doc_changed(
     return true;
 }
 
-
 const char* d_wiki_doc_problem(
     const struct dj_wiki_doc* _doc
 )
 {
     return _doc->problem;
 }
-
 
 const char* d_wiki_doc_text(
     const struct dj_wiki_doc* _doc,
@@ -594,7 +575,6 @@ const char* d_wiki_doc_text(
 
     return _doc->text;
 }
-
 
 /*
 d_internal_fail
@@ -616,7 +596,6 @@ bool d_internal_fail(
 // 4.  COMPARING RECORDS
 //==============================================================================
 
-
 /*
 d_internal_moved
   A place in the old text as it is in the new: moved by `_shift` when it is
@@ -632,7 +611,6 @@ size_t d_internal_moved(
                                 : (size_t)((ptrdiff_t)_at + _shift);
 }
 
-
 static
 bool d_internal_same_text(
     const char* _left,
@@ -641,7 +619,6 @@ bool d_internal_same_text(
 {
     return (strcmp((_left) ? _left : "", (_right) ? _right : "") == 0);
 }
-
 
 /*
 d_internal_same_block, d_internal_same_heading, d_internal_same_link,
@@ -671,7 +648,6 @@ bool d_internal_same_block(
              (d_internal_moved(a->info_end, _shift) == b->info_end) );
 }
 
-
 static
 bool d_internal_same_heading(
     const struct dj_wiki* _old,
@@ -693,7 +669,6 @@ bool d_internal_same_heading(
              (d_internal_moved(a->title_end, _shift) == b->title_end) &&
              (d_internal_same_text(a->title, b->title)) );
 }
-
 
 static
 bool d_internal_same_link(
@@ -726,7 +701,6 @@ bool d_internal_same_link(
                  (d_internal_same_text(a->page, b->page)) &&
                  (d_internal_same_text(a->anchor, b->anchor)) ) ) );
 }
-
 
 static
 bool d_internal_same_template(
@@ -774,7 +748,6 @@ bool d_internal_same_template(
     return true;
 }
 
-
 static
 bool d_internal_same_region(
     const struct dj_wiki* _old,
@@ -793,7 +766,6 @@ bool d_internal_same_region(
              (d_internal_moved(a->close, _shift) == b->close) &&
              (d_internal_moved(a->end, _shift) == b->end) );
 }
-
 
 // 4.1    Kinds of record
 //------------------------------------------------------------------------------
@@ -826,7 +798,6 @@ struct dj_internal_kind
     dj_internal_fn_same same;
 };
 
-
 static
 size_t d_internal_block_count(
     const struct dj_wiki* _wiki
@@ -834,7 +805,6 @@ size_t d_internal_block_count(
 {
     return _wiki->block_count;
 }
-
 
 static
 void d_internal_block_span(
@@ -850,7 +820,6 @@ void d_internal_block_span(
     return;
 }
 
-
 static
 size_t d_internal_heading_count(
     const struct dj_wiki* _wiki
@@ -858,7 +827,6 @@ size_t d_internal_heading_count(
 {
     return _wiki->heading_count;
 }
-
 
 static
 void d_internal_heading_span(
@@ -874,7 +842,6 @@ void d_internal_heading_span(
     return;
 }
 
-
 static
 size_t d_internal_link_count(
     const struct dj_wiki* _wiki
@@ -882,7 +849,6 @@ size_t d_internal_link_count(
 {
     return _wiki->link_count;
 }
-
 
 static
 void d_internal_link_span(
@@ -898,7 +864,6 @@ void d_internal_link_span(
     return;
 }
 
-
 static
 size_t d_internal_template_count(
     const struct dj_wiki* _wiki
@@ -906,7 +871,6 @@ size_t d_internal_template_count(
 {
     return _wiki->template_count;
 }
-
 
 static
 void d_internal_template_span(
@@ -922,7 +886,6 @@ void d_internal_template_span(
     return;
 }
 
-
 static
 size_t d_internal_region_count(
     const struct dj_wiki* _wiki
@@ -930,7 +893,6 @@ size_t d_internal_region_count(
 {
     return _wiki->region_count;
 }
-
 
 static
 void d_internal_region_span(
@@ -945,7 +907,6 @@ void d_internal_region_span(
 
     return;
 }
-
 
 /*
 d_internal_next_outside
@@ -983,7 +944,6 @@ size_t d_internal_next_outside(
 
     return D_WIKI_NONE;
 }
-
 
 /*
 d_internal_outside_same
@@ -1067,7 +1027,6 @@ bool d_internal_outside_same(
 // 5.  CHANGES
 //==============================================================================
 
-
 /*
 d_internal_with_endings
   Text with each line feed written as the page ends its lines.
@@ -1099,7 +1058,6 @@ bool d_internal_with_endings(
     return !_out->failed;
 }
 
-
 static
 void d_internal_discard(
     struct dj_internal_candidate* _candidate
@@ -1111,7 +1069,6 @@ void d_internal_discard(
 
     return;
 }
-
 
 /*
 d_internal_try
@@ -1220,7 +1177,6 @@ bool d_internal_try(
     return true;
 }
 
-
 /*
 d_internal_compose
   Where a change was, made one with the splice after it: the first byte
@@ -1255,7 +1211,6 @@ void d_internal_compose(
 
     return;
 }
-
 
 /*
 d_internal_commit
@@ -1311,7 +1266,6 @@ void d_internal_commit(
     return;
 }
 
-
 /*
 d_internal_restore, d_internal_release_kept
   Goes back to what the page was, or lets it go.
@@ -1337,7 +1291,6 @@ void d_internal_restore(
     return;
 }
 
-
 static
 void d_internal_release_kept(
     struct dj_internal_kept* _kept
@@ -1355,7 +1308,6 @@ void d_internal_release_kept(
 
     return;
 }
-
 
 bool d_wiki_doc_splice(
     struct dj_wiki_doc* _doc,
@@ -1385,7 +1337,6 @@ bool d_wiki_doc_splice(
 
     return true;
 }
-
 
 /*
 d_internal_raw_is
@@ -1428,7 +1379,6 @@ bool d_internal_raw_is(
 // 6.  LINKS
 //==============================================================================
 
-
 /*
 d_internal_find_link_at
   The link of a form that starts at an offset; D_WIKI_NONE for none.
@@ -1453,7 +1403,6 @@ d_internal_find_link_at(
 
     return D_WIKI_NONE;
 }
-
 
 /*
 d_internal_two_spans
@@ -1511,7 +1460,6 @@ bool d_internal_two_spans(
 
     return ok;
 }
-
 
 /*
 d_internal_label_change
@@ -1601,7 +1549,6 @@ bool d_internal_label_change(
     return true;
 }
 
-
 /*
 d_internal_link_texts
   What a change to a link writes: its destination, in its place or in its
@@ -1658,7 +1605,6 @@ bool d_internal_link_texts(
     return (!_change->label_text.failed) && (!_change->target_text.failed);
 }
 
-
 /*
 d_internal_link_splices
   The splices a change to a link makes: one over its destination and its
@@ -1711,7 +1657,6 @@ bool d_internal_link_splices(
 
     return d_internal_two_spans(_doc, &target, &label, _out);
 }
-
 
 /*
 d_internal_link_reads_back
@@ -1769,7 +1714,6 @@ bool d_internal_link_reads_back(
                                   ? _change->label
                                   : _change->label_text.text));
 }
-
 
 bool d_wiki_doc_set_link(
     struct dj_wiki_doc* _doc,
@@ -1833,7 +1777,6 @@ bool d_wiki_doc_set_link(
 
     return ok;
 }
-
 
 bool d_wiki_doc_unlink(
     struct dj_wiki_doc* _doc,
@@ -1942,7 +1885,6 @@ bool d_wiki_doc_unlink(
 // 7.  SECTIONS
 //==============================================================================
 
-
 /*
 d_internal_trimmed_length
   The length of text without the line endings at its end.
@@ -1964,7 +1906,6 @@ size_t d_internal_trimmed_length(
     return length;
 }
 
-
 /*
 d_internal_ends_line
   Whether the text before an offset ends a line, or there is none.
@@ -1981,7 +1922,6 @@ bool d_internal_ends_line(
              (_doc->text[_at - 1u] == '\n') ||
              (_doc->text[_at - 1u] == '\r') );
 }
-
 
 /*
 d_internal_blank_before
@@ -2027,7 +1967,6 @@ bool d_internal_blank_before(
 
     return true;
 }
-
 
 /*
 d_internal_body_text
@@ -2096,7 +2035,6 @@ bool d_internal_body_text(
     return !_out->failed;
 }
 
-
 bool d_wiki_doc_set_body(
     struct dj_wiki_doc* _doc,
     size_t              _section,
@@ -2147,7 +2085,6 @@ bool d_wiki_doc_set_body(
     return ok;
 }
 
-
 /*
 d_internal_headings_spaced
   Whether the page leaves a blank line after a heading: as its first
@@ -2196,7 +2133,6 @@ bool d_internal_headings_spaced(
 
     return (_doc->dialect != D_WIKI_MEDIAWIKI);
 }
-
 
 /*
 d_internal_section_change
@@ -2289,7 +2225,6 @@ bool d_internal_section_change(
     return ok;
 }
 
-
 /*
 d_internal_subsections
   How many sections a section holds, below it.
@@ -2316,7 +2251,6 @@ size_t d_internal_subsections(
 
     return count;
 }
-
 
 bool d_wiki_doc_set_section(
     struct dj_wiki_doc* _doc,
@@ -2373,7 +2307,6 @@ bool d_wiki_doc_set_section(
     return d_internal_section_change(_doc, section.start, section.end, text,
                                      true, made - (long)held - 1);
 }
-
 
 bool d_wiki_doc_rename_section(
     struct dj_wiki_doc* _doc,
@@ -2449,7 +2382,6 @@ bool d_wiki_doc_rename_section(
     return ok;
 }
 
-
 bool d_wiki_doc_insert_section(
     struct dj_wiki_doc* _doc,
     size_t              _before,
@@ -2506,7 +2438,6 @@ bool d_wiki_doc_insert_section(
     return ok;
 }
 
-
 bool d_wiki_doc_remove_section(
     struct dj_wiki_doc* _doc,
     size_t              _section
@@ -2558,7 +2489,6 @@ bool d_wiki_doc_remove_section(
 // 8.  REGIONS
 //==============================================================================
 
-
 /*
 d_internal_region_holds
   Whether a region of the candidate holds the text asked.
@@ -2580,7 +2510,6 @@ bool d_internal_region_holds(
                                 _candidate->records.regions[index].close,
                                 _text)) );
 }
-
 
 /*
 d_internal_region_text
@@ -2607,7 +2536,6 @@ bool d_internal_region_text(
 
     return !_out->failed;
 }
-
 
 bool d_wiki_doc_set_region(
     struct dj_wiki_doc* _doc,
@@ -2662,7 +2590,6 @@ bool d_wiki_doc_set_region(
 
     return ok;
 }
-
 
 bool d_wiki_doc_add_region(
     struct dj_wiki_doc* _doc,
@@ -2793,7 +2720,6 @@ bool d_wiki_doc_add_region(
     return ok;
 }
 
-
 bool d_wiki_doc_remove_region(
     struct dj_wiki_doc* _doc,
     const char*         _name,
@@ -2858,7 +2784,6 @@ bool d_wiki_doc_remove_region(
 // 9.  TEMPLATES
 //==============================================================================
 
-
 /*
 d_internal_find_argument
   The last argument of a template of a key; D_WIKI_NONE for none.
@@ -2886,7 +2811,6 @@ size_t d_internal_find_argument(
 
     return found;
 }
-
 
 /*
 d_internal_argument_reads
@@ -2968,7 +2892,6 @@ bool d_internal_argument_reads(
 
     return false;
 }
-
 
 bool d_wiki_doc_set_argument(
     struct dj_wiki_doc* _doc,
@@ -3094,7 +3017,6 @@ bool d_wiki_doc_set_argument(
     return ok;
 }
 
-
 bool d_wiki_doc_remove_argument(
     struct dj_wiki_doc* _doc,
     size_t              _template,
@@ -3163,7 +3085,6 @@ bool d_wiki_doc_remove_argument(
 //==============================================================================
 // 10. SAVING
 //==============================================================================
-
 
 enum dj_wiki_saved
 d_wiki_doc_save(

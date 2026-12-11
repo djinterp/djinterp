@@ -21,8 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
-
 namespace {
 
     // a type that overloads operator| itself, to confirm monad.hpp's
@@ -43,7 +41,6 @@ namespace {
     }
 
 }  // namespace
-
 
 /*
 monad_tests_pipeline
@@ -232,7 +229,6 @@ bool monad_tests_pipeline()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

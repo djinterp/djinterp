@@ -27,7 +27,6 @@ namespace
     using DCmap = DPatternCaptureMap<std::string, int>;
 }
 
-
 /*
 tests_status_codes
   Verifies the standard status constants.
@@ -309,7 +308,6 @@ bool tests_map_entries()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

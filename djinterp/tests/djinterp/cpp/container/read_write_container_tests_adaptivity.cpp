@@ -10,9 +10,9 @@
 // djinterp
 #include "read_write_container_tests.hpp"
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // rw_check_mirror
 //   function: the shared body of the mirror assertions.  Compares the
@@ -37,7 +37,6 @@ bool rw_check_mirror(
 
     return true;
 }
-
 
 /*
 tests_read_write_mirrors_the_container_exactly

@@ -24,9 +24,7 @@
 NS_DJINTERP
 NS_TESTING
 
-
 using ri = DResult<int, std::string>;
-
 
 // compile-time surface of the specialization
 static_assert(monad_traits<ri>::is_specialized::value,
@@ -40,7 +38,6 @@ static_assert(
         monad_traits<ri>::template rebind<std::string>,
         DResult<std::string, std::string>>::value,
     "monad_traits<result>: rebind<U> yields result<U, E>");
-
 
 bool test_monad_traits()
 {
@@ -74,7 +71,6 @@ bool test_monad_traits()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

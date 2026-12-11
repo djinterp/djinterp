@@ -20,9 +20,9 @@
 // djinterp
 #include "test_callable_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // tests_invoke_bound_returns_thunk_result
 //   invoke returns exactly what the bound thunk returns.
@@ -123,7 +123,6 @@ bool tests_invoke_const_table()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

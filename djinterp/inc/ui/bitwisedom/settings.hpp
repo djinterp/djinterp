@@ -60,7 +60,6 @@
 #include <djinterp/tools/bitwisedom/sheet.hpp>     // DSheet, DRgba
 #include "./shell.hpp"                             // shell_state
 
-
 namespace bitwisedom
 {
 namespace gui
@@ -198,6 +197,5 @@ D_NODISCARD bool read_settings(
 
 }  // namespace gui
 }  // namespace bitwisedom
-
 
 #endif  // DJINTERP_UI_BITWISEDOM_SETTINGS_HPP

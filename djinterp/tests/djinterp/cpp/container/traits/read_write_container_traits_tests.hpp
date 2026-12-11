@@ -105,7 +105,6 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-
 // ===========================================================================
 // I.   ASSERTION PLUMBING
 // ===========================================================================
@@ -201,7 +200,6 @@ bool rw_name_is(
     return ( std::strcmp(access_capability_name(_capability), _expected)
                  == 0 );
 }
-
 
 // ===========================================================================
 // II.  READ-SURFACE FIXTURES
@@ -311,7 +309,6 @@ struct DRwMetadataOnly
     std::size_t size() const;
     bool empty() const;
 };
-
 
 // ===========================================================================
 // III. WRITE-SURFACE FIXTURES
@@ -460,7 +457,6 @@ struct DRwWritePrivate
 private:
     void clear();
 };
-
 
 // ===========================================================================
 // IV.  CAPABILITY-TAG FIXTURES
@@ -650,7 +646,6 @@ private:
     using capability = DReadOnly;
 };
 
-
 // ===========================================================================
 // V.   CAPABILITY-CORNER FIXTURES
 // ===========================================================================
@@ -704,7 +699,6 @@ struct DRwInert
     int unrelated;
 };
 
-
 // ===========================================================================
 // VI.  STANDARD-LIBRARY CARRIERS
 // ===========================================================================
@@ -726,8 +720,6 @@ using DRwMap         = std::map<int, int>;
 using DRwUmap        = std::unordered_map<int, int>;
 using DRwPair        = std::pair<int, int>;
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
-
 
 // ===========================================================================
 // VII. TEST DECLARATIONS
@@ -787,7 +779,6 @@ bool tests_access_container_class_kind();
 bool tests_access_container_class_predicates();
 bool tests_access_container_class_agreement();
 bool tests_access_container_class_cv_ref();
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -1009,9 +1000,7 @@ read_write_container_traits_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_READ_WRITE_CONTAINER_TRAITS_

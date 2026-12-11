@@ -15,8 +15,8 @@
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/desc/of/mem_desc.h"  // corresponding header
 
-
 #if D_INTERNAL_DESC_OF_MEMORY
+
 
 //==============================================================================
 // 1.  COMMON
@@ -129,6 +129,7 @@ d_internal_mem_desc_stats_contents(
 static const struct dj_desc_op D_MEM_DESC_OPS_EMPTY[] =
     { D_DESC_T("empty"), D_DESC_END };
 #endif
+
 
 //==============================================================================
 // 2.  THE ALLOCATION TALLY
@@ -403,6 +404,7 @@ const struct dj_desc_type d_desc_type_dj_mem_stats =
     NULL
 };
 
+
 //==============================================================================
 // 3.  THE MEMORY BLOCK
 //==============================================================================
@@ -524,6 +526,7 @@ const struct dj_desc_type d_desc_type_dj_mem_block =
     d_internal_mem_desc_block_read,
     NULL
 };
+
 
 //==============================================================================
 // 4.  THE MEMORY SOURCE
@@ -739,6 +742,7 @@ const struct dj_desc_type d_desc_type_dj_mem_source =
     d_internal_mem_desc_source_read,
     NULL
 };
+
 
 //==============================================================================
 // 5.  THE ARENA
@@ -1231,6 +1235,7 @@ const struct dj_desc_type d_desc_type_dj_arena =
     D_MEM_DESC_ARENA_CONTENTS
 };
 
+
 //==============================================================================
 // 6.  THE POOL
 //==============================================================================
@@ -1681,6 +1686,7 @@ const struct dj_desc_type d_desc_type_dj_pool =
 };
 
 #endif  // D_INTERNAL_DESC_OF_MEMORY
+
 
 //==============================================================================
 // 7.  LAYOUT

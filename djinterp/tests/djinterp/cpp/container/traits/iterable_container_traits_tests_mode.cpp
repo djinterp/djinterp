@@ -33,7 +33,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_provides_const_iteration
 //   begin() AND end() callable on a const lvalue.
 bool tests_provides_const_iteration()
@@ -64,7 +63,6 @@ bool tests_provides_const_iteration()
 
     return _ic_ok;
 }
-
 
 // tests_provides_mutable_iteration
 //   a value_type may be written through *begin().
@@ -108,7 +106,6 @@ bool tests_provides_mutable_iteration()
 
     return _ic_ok;
 }
-
 
 // tests_iteration_mode_of
 //   the resolved mode - none unless iterable, then non_const if settable, else
@@ -154,7 +151,6 @@ bool tests_iteration_mode_of()
 
     return _ic_ok;
 }
-
 
 // tests_derived_mode_predicates
 //   is_const_iterable_container (observation - NOT "const-only") and
@@ -206,7 +202,6 @@ bool tests_derived_mode_predicates()
 
     return _ic_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -76,7 +76,6 @@
 #include "djinterp/modules/test/cpp/test_defaults.hpp"      // DModuleSpec + run_module (spec)
 #endif
 
-
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
 namespace djinterp { namespace test {} }
@@ -86,7 +85,6 @@ NS_TESTING
 
 // dt names the entities under test (djinterp::test).  Declared UNCONDITIONALLY.
 namespace dt = ::djinterp::test;
-
 
 // member_traits_check
 //   function: routes one D_DT_CHECK evaluation.  Prints the failing expression
@@ -123,7 +121,6 @@ bool member_traits_check(
     }                                                                         \
     while (0)
 
-
 #ifndef DTEST_SPEC_MODE  // (part 1 cont.) fixtures - normal mode only
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -151,7 +148,6 @@ struct DFlavorValueShaped
     static constexpr int flavor_type = 0;
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             F.2   TRAITS BUILT VIA THE DEPRECATED SPELLINGS             ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -170,7 +166,6 @@ D_DEFINE_HAS_MEMBER_TYPE(flavor_type)
 // ::flavor_type or falling back to void.
 D_DEFINE_MEMBER_TYPE_OR(shim_extract_flavor, flavor_type, void)
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             F.3   TWIN TRAITS BUILT VIA THE CANONICAL MACROS            ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -188,7 +183,6 @@ D_TYPE_TRAIT_MEMBER_TYPE_OR(canon_extract_flavor, flavor_type, void)
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
 // - (part 2) declarations - visible in BOTH modes --------------------------
 
 // I.   FORWARDING   (member_traits_tests_forwarding.cpp)
@@ -199,7 +193,6 @@ bool tests_forwarding_member_type_or_extracts();
 bool tests_forwarding_member_type_or_falls_back();
 bool tests_forwarding_member_type_or_matches_canonical();
 bool tests_forwarding_shim_reexports_new_detectors();
-
 
 // - (part 3) the spec provider - spec mode only ----------------------------
 #ifdef DTEST_SPEC_MODE
@@ -273,9 +266,7 @@ dt::DModuleSpec member_traits_spec()
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_MEMBER_TRAITS_TESTS_

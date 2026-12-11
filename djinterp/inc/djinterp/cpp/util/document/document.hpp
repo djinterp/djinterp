@@ -64,7 +64,6 @@ TABLE OF CONTENTS
 #include "../output/output_stream.hpp"      // DOutputStream
 #include "./document_writer.hpp"            // DDocumentWriter, cursor
 
-
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 
@@ -74,7 +73,6 @@ NS_DJINTERP
 //==============================================================================
 // 1.  DOCUMENT FACADE
 //==============================================================================
-
 
 // 1.1    The facade
 //------------------------------------------------------------------------------
@@ -231,15 +229,12 @@ private:
     Policy          m_policy;
 };
 
-
 // 1.1.2
 // DXmlDocument
 //   type: the fluent façade fixed to XML serialisation (compile-time policy).
 using DXmlDocument = DDocument<DXmlPrintPolicy>;
 
-
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 

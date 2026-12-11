@@ -21,7 +21,6 @@ NS_TESTING
 
 using namespace ::djinterp::test;
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///   compile-time invariants - construction                                 ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -75,7 +74,6 @@ static_assert(std::is_nothrow_constructible<DBasicTest,
 static_assert(!std::is_nothrow_constructible<DThrowObject,
                   DTestTypeId, bool, throwmeta&&>::value, "");
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///   runtime tests - construction                                           ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -103,7 +101,6 @@ bool tests_object_ctor_default()
 
     return ok;
 }
-
 
 /*
 tests_object_ctor_type_id
@@ -134,7 +131,6 @@ bool tests_object_ctor_type_id()
     return ok;
 }
 
-
 /*
 tests_object_ctor_type_result
   Verifies the type-id + result constructor.
@@ -161,7 +157,6 @@ bool tests_object_ctor_type_result()
 
     return ok;
 }
-
 
 /*
 tests_object_ctor_metadata
@@ -223,7 +218,6 @@ bool tests_object_ctor_metadata()
     return ok;
 }
 
-
 /*
 tests_object_ctor_noexcept
   Verifies that the constructors' exception specifications track the metadata
@@ -260,7 +254,6 @@ bool tests_object_ctor_noexcept()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

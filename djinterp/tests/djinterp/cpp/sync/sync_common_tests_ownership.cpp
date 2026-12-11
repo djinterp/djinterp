@@ -285,6 +285,5 @@ bool tests_derived_types_keep_their_destructor()
     return destructible;
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

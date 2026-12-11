@@ -104,6 +104,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t
 
+
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
 // wherever int64_t is `long long`: a 32-bit target, 64-bit Windows or macOS -
@@ -117,7 +118,6 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  THE VERDICT
 //==============================================================================
-
 
 // D_OPTION_KEEP
 //   constant: the policy produced an option; append it to the result. The hook
@@ -146,7 +146,6 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 2.  THE POLICY DICTIONARY
 //==============================================================================
-
 
 // fn_option_on_both
 //   function pointer: the key appears in BOTH sets. Decide what the result
@@ -231,7 +230,6 @@ d_option_policy_is_valid(
 // alias named beside it. Returned by value from a function rather than exposed
 // as a mutable global, so no translation unit can reach in and edit one.
 
-
 /**
  * @brief The delta wins at shared keys.
  *
@@ -293,7 +291,6 @@ d_option_policy_filter(void);
 // here rather than with the diff because it selects a POLICY, and a mode that
 // named a policy from a different header would be the one place the two
 // vocabularies could drift apart.
-
 
 // D_OPTION_MERGE_OVERWRITE
 //   constant: a key both sets hold takes the delta's value.
@@ -369,7 +366,6 @@ d_option_merge_mode_policy(
 //   These are declared rather than merely commented, so the suite calls a
 // function instead of open-coding the property and drifting from it.
 
-
 /**
  * @brief Whether a set is the monoid identity - the empty set.
  *
@@ -414,7 +410,6 @@ d_option_set_commutes(
 //==============================================================================
 // 6.  THE ENGINE
 //==============================================================================
-
 
 /**
  * @brief `_out` becomes `_base` overridden by `_delta` under `_policy`.
@@ -513,9 +508,7 @@ d_option_set_compose(
     const struct dj_option_policy* _policy
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // RE_STD_HAS_INT64
 

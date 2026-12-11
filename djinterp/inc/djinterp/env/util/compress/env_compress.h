@@ -124,7 +124,6 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_ENV_UTIL_COMPRESS_ENV_COMPRESS_H
 #define DJINTERP_ENV_UTIL_COMPRESS_ENV_COMPRESS_H 1
 
-
 // djinterp
 #include "../../../c/djinterp.h"  // framework root
 #include "../../env.h"            // D_ENV_OS_ID, D_ENV_IS_OS_WINDOWS
@@ -134,7 +133,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  CONFIGURATION AND PROBING
 //==============================================================================
-
 
 // 1.1    Configuration
 //------------------------------------------------------------------------------
@@ -173,7 +171,6 @@ TABLE OF CONTENTS
 // 2.  ZLIB FAMILY
 //==============================================================================
 // DEFLATE providers and the gzip and zlib wrappers built on it.
-
 
 // 2.1    zlib
 //------------------------------------------------------------------------------
@@ -300,7 +297,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  OTHER CODEC LIBRARIES
 //==============================================================================
-
 
 // 3.1    bzip2
 //------------------------------------------------------------------------------
@@ -482,7 +478,6 @@ TABLE OF CONTENTS
 // consult them explicitly as a no-dependency fallback. All probes degrade to
 // 0 when OS detection is unavailable (D_ENV_OS_ID undefined).
 
-
 // 4.1    Operating-system codecs
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -528,7 +523,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 5.  CODEC-CAPABILITY ROLL-UPS
 //==============================================================================
-
 
 // 5.1    Codec availability
 //------------------------------------------------------------------------------
@@ -586,7 +580,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 6.  RECOMMENDED-CODEC SELECTION
 //==============================================================================
-
 
 // 6.1    Codec identifiers
 //------------------------------------------------------------------------------
@@ -681,7 +674,6 @@ TABLE OF CONTENTS
 // Declared here and defined in the compression implementation. Unlike the
 // macros above, they can report on what the build actually linked.
 
-
 // 7.1    Runtime queries
 //------------------------------------------------------------------------------
 D_EXTERN_C_BEGIN
@@ -715,6 +707,5 @@ void
 d_env_compression_print_info(void);
 
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_ENV_UTIL_COMPRESS_ENV_COMPRESS_H

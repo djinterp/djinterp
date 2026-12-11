@@ -33,7 +33,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool test_iota()
 {
     bool verdict = true;
@@ -57,7 +56,6 @@ bool test_iota()
     return verdict;
 }
 
-
 bool test_repeat()
 {
     bool verdict = true;
@@ -80,7 +78,6 @@ bool test_repeat()
 
     return verdict;
 }
-
 
 bool test_generate()
 {
@@ -107,7 +104,6 @@ bool test_generate()
     return verdict;
 }
 
-
 bool test_empty()
 {
     bool verdict = true;
@@ -122,7 +118,6 @@ bool test_empty()
     return verdict;
 }
 
-
 bool test_single()
 {
     bool verdict = true;
@@ -136,7 +131,6 @@ bool test_single()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

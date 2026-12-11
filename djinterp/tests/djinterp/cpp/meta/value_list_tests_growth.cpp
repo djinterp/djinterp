@@ -19,7 +19,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_append
   append puts the new element at the END. The element arrives as a value carrier,
@@ -59,7 +58,6 @@ bool tests_append()
     return ok;
 }
 
-
 /*
 tests_append_to_empty
   Appending to the empty list yields a singleton - the base of the collect step.
@@ -81,7 +79,6 @@ bool tests_append_to_empty()
 
     return ok;
 }
-
 
 /*
 tests_prepend
@@ -115,7 +112,6 @@ bool tests_prepend()
     return ok;
 }
 
-
 /*
 tests_prepend_to_empty
   Prepending to the empty list yields a singleton.
@@ -140,7 +136,6 @@ bool tests_prepend_to_empty()
 
     return ok;
 }
-
 
 /*
 tests_growth_heterogeneous
@@ -172,7 +167,6 @@ bool tests_growth_heterogeneous()
     return ok;
 }
 
-
 /*
 tests_concat_nullary_and_unary
   The two degenerate arities: concat of nothing is the empty list, and concat of
@@ -201,7 +195,6 @@ bool tests_concat_nullary_and_unary()
 
     return ok;
 }
-
 
 /*
 tests_concat_binary
@@ -240,7 +233,6 @@ bool tests_concat_binary()
 
     return ok;
 }
-
 
 /*
 tests_concat_variadic
@@ -286,7 +278,6 @@ bool tests_concat_variadic()
     return ok;
 }
 
-
 /*
 tests_concat_empty_lists
   Empty lists contribute nothing, wherever they sit.
@@ -323,7 +314,6 @@ bool tests_concat_empty_lists()
 
     return ok;
 }
-
 
 /*
 tests_concat_monoid_laws
@@ -362,7 +352,6 @@ bool tests_concat_monoid_laws()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

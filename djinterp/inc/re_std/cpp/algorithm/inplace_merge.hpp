@@ -201,8 +201,6 @@ inplace_merge(
     _inplace_merge_recurse_(_first, _middle, _last, _len1, _len2, _comp);
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_INPLACE_MERGE_HPP

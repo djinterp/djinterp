@@ -22,8 +22,8 @@
 #include "../../../../inc/djinterp/cpp/text/markdown/markdown.hpp"
                                                       // the vocabulary
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 // md_block_kind, md_inline_kind
 //   the kinds, shortly.
@@ -40,7 +40,6 @@ static_assert(djinterp::markdown::heading_level_from_kind(
 static_assert(!djinterp::markdown::is_container_inline_kind(
                   md_inline_kind::code_span),
               "a code span wraps nothing");
-
 
 /*
 d_tests_markdown_runtime_block
@@ -69,7 +68,6 @@ d_tests_markdown_runtime_inline(
 
     return kind;
 }
-
 
 /*
 d_tests_markdown_blocks
@@ -142,7 +140,6 @@ d_tests_markdown_blocks(void)
     return;
 }
 
-
 /*
 d_tests_markdown_headings
   Tests the following:
@@ -182,7 +179,6 @@ d_tests_markdown_headings(void)
 
     return;
 }
-
 
 /*
 d_tests_markdown_inlines
@@ -238,7 +234,6 @@ d_tests_markdown_inlines(void)
     return;
 }
 
-
 // DTestsMarkdownBackend, DTestsMarkdownUntagged
 //   probes: a type with a backend tag, and one without.
 struct DTestsMarkdownBackend
@@ -250,7 +245,6 @@ struct DTestsMarkdownUntagged
 {
     typedef int block_type;
 };
-
 
 /*
 d_tests_markdown_backends

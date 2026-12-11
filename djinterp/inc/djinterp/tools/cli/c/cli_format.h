@@ -81,13 +81,12 @@ TABLE OF CONTENTS
 #include "../../../modules/parse/c/cli/arg_parser/arg_formatter.h"  // dj_arg_formatter,
                                                             // its vtable
 
-
 D_EXTERN_C_BEGIN
+
 
 //==============================================================================
 // 1.  THE FORMATTER
 //==============================================================================
-
 
 #if (D_INTERNAL_CLI_FORMATTER == 1)
 
@@ -139,6 +138,5 @@ size_t
 d_cli_help_width(void);
 
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_TOOLS_CLI_C_CLI_FORMAT_H

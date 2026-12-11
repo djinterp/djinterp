@@ -15,7 +15,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_sort_facade_include_guards
 bool tests_sort_facade_include_guards()
 {
@@ -75,7 +74,6 @@ bool tests_sort_facade_include_guards()
     return ok;
 }
 
-
 // tests_sort_facade_view_is_not_included
 bool tests_sort_facade_view_is_not_included()
 {
@@ -98,7 +96,6 @@ bool tests_sort_facade_view_is_not_included()
 
     return ok;
 }
-
 
 // tests_sort_facade_core_symbols_visible
 bool tests_sort_facade_core_symbols_visible()
@@ -165,7 +162,6 @@ bool tests_sort_facade_core_symbols_visible()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

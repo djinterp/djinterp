@@ -66,6 +66,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint16_t, uint32_t
 
+
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
 // wherever int64_t is `long long`: a 32-bit target, 64-bit Windows or macOS -
@@ -77,7 +78,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  FLAGS
 //==============================================================================
-
 
 // 1.1
 // D_CVAR_REGISTRY_FLAG_NONE
@@ -131,7 +131,6 @@ TABLE OF CONTENTS
 // value slot via enum_key; values are stored densely by enum_key
 // (0..max_enum).
 
-
 // 2.1
 // dj_registry_schema_row
 //   type: immutable lookup row (may be duplicated for aliases).
@@ -184,7 +183,6 @@ struct dj_cvar_registry
 // 3.  CONVENIENCE SCHEMA INITIALIZER
 //==============================================================================
 
-
 // 3.1
 // D_REGISTRY_SCHEMA_ROW
 //   macro: brace initializer for one `dj_registry_schema_row`. Casts each field
@@ -205,7 +203,6 @@ struct dj_cvar_registry
 //==============================================================================
 // 4.  SHARED FUNCTION DECLARATIONS (IMPLEMENTED IN REGISTRY_COMMON.C)
 //==============================================================================
-
 
 // 4.1
 /**

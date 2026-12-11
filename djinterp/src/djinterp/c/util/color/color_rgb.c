@@ -17,8 +17,8 @@
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t
 
-
 #ifndef D_COLOR_HEADER_ONLY
+
 
 struct dj_color_rgb
 d_color_rgb_make(

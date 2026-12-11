@@ -25,8 +25,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
-
 /*
 consumer_tests_erasure
   Exercises consumer.hpp Section III (DBoxedConsumer, box).
@@ -186,7 +184,6 @@ bool consumer_tests_erasure()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

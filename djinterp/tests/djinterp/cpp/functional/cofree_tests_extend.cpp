@@ -26,7 +26,6 @@ NS_TESTING
 
 namespace dt = ::djinterp::test;
 
-
 /*
 tests_extract_head
   Tests the following:
@@ -263,7 +262,6 @@ bool tests_extend_result_type()
         ::djinterp::DCofree< opt, std::size_t > >::value;
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -343,7 +341,6 @@ dt::DBlockSpec cofree_extend_block()
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -65,7 +65,6 @@ D_EXTERN_C_BEGIN
 // every function here reports failure as -1 with errno set. The ISO C backend
 // has no descriptors, so on it every one of them fails with ENOSYS.
 
-
 // 1.1    Acquisition
 //------------------------------------------------------------------------------
 /**
@@ -197,9 +196,6 @@ d_file_is_terminal_stream(
     FILE* _stream
 );
 
-
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_FILESYS_FILE_DESC_H

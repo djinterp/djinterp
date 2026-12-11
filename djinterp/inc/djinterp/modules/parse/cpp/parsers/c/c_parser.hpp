@@ -49,7 +49,6 @@
 NS_DJINTERP
 NS_PARSE
 
-
 // ================================================================
 //  c_parser
 // ================================================================
@@ -81,7 +80,6 @@ private:
     const char*                 m_filename;
     std::vector<const char*>    m_args;
 };
-
 
 NS_END  // parse
 NS_END  // djinterp

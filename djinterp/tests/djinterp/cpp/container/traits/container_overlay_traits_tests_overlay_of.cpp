@@ -28,7 +28,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_overlay_of
 //   the five borne restrictions across a representative spread, plus value().
 bool tests_overlay_of()
@@ -135,7 +134,6 @@ bool tests_overlay_of()
     return _ovl_ok;
 }
 
-
 // tests_is_order_blind_overlay
 //   true iff the type's overlay bears no sigma - false ONLY for DSortedSeq here.
 bool tests_is_order_blind_overlay()
@@ -156,7 +154,6 @@ bool tests_is_order_blind_overlay()
 
     return _ovl_ok;
 }
-
 
 // tests_wears_overlay
 //   conformance: a type wears a target iff its overlay is at least as strong.
@@ -195,7 +192,6 @@ bool tests_wears_overlay()
 
     return _ovl_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

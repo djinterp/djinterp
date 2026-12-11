@@ -25,7 +25,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 using DImap = DTestOptionMap<diff_key, int>;
 using DDk   = diff_key;
 
@@ -51,7 +50,6 @@ bool operator==(
 }
 
 using DCmap = DTestOptionMap<diff_key, rgb>;
-
 
 ::djinterp::test::DBlockSpec option_diff_rt_values_block()
 {
@@ -265,7 +263,6 @@ using DCmap = DTestOptionMap<diff_key, rgb>;
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -165,7 +165,6 @@ D_STATIC_ASSERT((dm::is_shape<dm::sphere<> >::value) &&
                 (!dm::has_closed_form_centroid<dm::frustum<> >::value),
                 "the traits");
 
-
 int
 main()
 {

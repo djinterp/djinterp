@@ -109,14 +109,12 @@ TABLE OF CONTENTS
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint16_t,
                                                       // uint32_t, int32_t
 
-
 D_EXTERN_C_BEGIN
 
 
 //==============================================================================
 // 1.  CONSTANTS
 //==============================================================================
-
 
 // 1.1    Diagnostic codes
 //------------------------------------------------------------------------------
@@ -183,7 +181,6 @@ enum dj_parse_json_diag
     X(m, 15, too_large,        QUANTITY_SIZE,      REJECTED, "the text is larger than the 4 GiB a span can reach", ())                                              \
     X(m, 16, storage,          RESOURCE_BUDGET,    FAILED, "the tree's storage for {what} is full", (what))
 
-
 // 1.2    Events
 //------------------------------------------------------------------------------
 // 1.2.1
@@ -238,7 +235,6 @@ enum dj_parse_json_event_kind
 // (json_tree.h).
 #define D_PARSE_JSON_FLAG_DUPLICATE  0x20u
 
-
 // 1.3    Options and limits
 //------------------------------------------------------------------------------
 // 1.3.1
@@ -260,7 +256,6 @@ enum dj_parse_json_event_kind
 // it is in an object or an array: one bit a level, as deep as the knob.
 #define D_PARSE_JSON_NEST_BYTES  ((D_CFG_PARSE_JSON_DEPTH_MAX + 7) / 8)
 
-
 // 1.4    Integers
 //------------------------------------------------------------------------------
 // 1.4.1
@@ -281,7 +276,6 @@ enum dj_parse_json_integer_status
 //==============================================================================
 // 2.  TYPES
 //==============================================================================
-
 
 // 2.1    dj_parse_json_event
 //------------------------------------------------------------------------------
@@ -349,7 +343,6 @@ struct dj_parse_json_integer
 //==============================================================================
 // 3.  OPERATIONS
 //==============================================================================
-
 
 // 3.1    The reader
 //------------------------------------------------------------------------------
@@ -482,8 +475,6 @@ d_parse_json_integer_i32(
     int32_t*                            _out
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_PARSE_JSON_H

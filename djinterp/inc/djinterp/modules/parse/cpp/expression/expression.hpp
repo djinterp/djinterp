@@ -110,12 +110,10 @@ V.    STRUCTURAL DETECTION                  (is_expr_layer / is_expression)
 
 NS_DJINTERP
 
-
 //   Nothing here is a new carrier: the term is mu (recursion.hpp) over the
 // one functor defined below, folding is cata, annotation is cofree, and the
 // operator model is plain data.  The module is the expression-shaped naming
 // of machinery that already exists.
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             I.    OPERATOR MODEL                                        ///
@@ -148,7 +146,6 @@ constexpr fixity DFixPrefix   = 1;   // op x        (-x, not x)
 constexpr fixity DFixInfix    = 2;   // x op y       (x + y, x and y)
 constexpr fixity DFixPostfix  = 3;   // x op         (x!, x++)
 constexpr fixity DFixMatchfix = 4;   // open x close (|x|, (x), [x])
-
 
 // =================================================================
 //  2. operator_descriptor
@@ -209,7 +206,6 @@ struct operator_descriptor
         , spelling    (_spelling)
     {}
 };
-
 
 // =================================================================
 //  3. operator_signature<OpId, Value, Container>
@@ -338,7 +334,6 @@ private:
     container_type m_entries;
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             II.   SIGNATURE FUNCTOR  (expr_layer<OpId, Atom, Child>)    ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -424,7 +419,6 @@ private:
     children_type m_children;
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             III.  FUNCTOR REGISTRATION  (functor_traits<expr_layer>)    ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -485,7 +479,6 @@ struct functor_traits<expr_layer<OpId, Atom, Child>, void>
     }
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             IV.   THE EXPRESSION TERM                                   ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -510,7 +503,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // expression
 //   alias: an expression over operator ids OpId and atoms Atom - the
 // least fixed point of expr_layer.  cata folds it, ana builds it, hylo
@@ -518,7 +510,6 @@ NS_END  // internal
 template<typename OpId,
          typename Atom>
 using expression = mu<internal::expr_carrier<OpId, Atom>::template layer>;
-
 
 // =================================================================
 //  2. constructors
@@ -599,7 +590,6 @@ expression<OpId, Atom> expr_apply(
     return expr_apply<OpId, Atom>(_op, _children);
 }
 
-
 // =================================================================
 //  3. observers
 // =================================================================
@@ -653,7 +643,6 @@ const std::vector<expression<OpId, Atom> >& children_of(
     return _expression.out().children();
 }
 
-
 // =================================================================
 //  4. annotated_expression<OpId, Atom, Ann>
 // =================================================================
@@ -665,7 +654,6 @@ template<typename OpId,
          typename Atom,
          typename Annotation>
 class annotated_expression;
-
 
 NS_INTERNAL
 
@@ -714,7 +702,6 @@ NS_INTERNAL
     };
 
 NS_END  // internal
-
 
 // annotated_expression
 //   class: an expression whose every node also carries an annotation of
@@ -772,7 +759,6 @@ public:
     }
 };
 
-
 // cofree_map, cofree_extend (annotated_expression; declared)
 //   declared ahead of the helpers below, which call them for each child, so
 // that the helpers find them and not the cofree's own.
@@ -802,7 +788,6 @@ cofree_extend(
     const annotated_expression<OpId, Atom, Annotation>& _node,
     Function                                            _function
 );
-
 
 NS_INTERNAL
 
@@ -876,7 +861,6 @@ NS_INTERNAL
     };
 
 NS_END  // internal
-
 
 // cofree_map (annotated_expression)
 //   function: (A -> B) applied to the annotation of every node, the term
@@ -956,7 +940,6 @@ Result annotated_cata(
     return ::djinterp::annotated_cata<Result>(
         _algebra, static_cast<const base_type&>(_value));
 }
-
 
 //   The annotated expression is a Functor, a Comonad and a foldable carrier
 // as the cofree is, each registered for it, so functor_map, extract, extend,
@@ -1059,7 +1042,6 @@ struct recursive_traits<annotated_expression<OpId, Atom, Annotation>, void>
     }
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             V.    STRUCTURAL DETECTION                                  ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -1075,7 +1057,6 @@ template<typename OpId,
          typename Child>
 struct is_expr_layer<expr_layer<OpId, Atom, Child> > : std::true_type
 {};
-
 
 NS_INTERNAL
 
@@ -1095,7 +1076,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // is_expression
 //   trait: whether a type is an expression term (a mu over a signature
 // layer), after cv-ref stripping.
@@ -1103,7 +1083,6 @@ template<typename Type>
 struct is_expression
     : internal::is_expression_helper<typename std::decay<Type>::type>
 {};
-
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
@@ -1118,7 +1097,6 @@ template<typename Type>
 static D_CONSTEXPR bool is_expression_v = is_expression<Type>::value;
 
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-
 
 #if ( defined(D_ENV_CPP_FEATURE_LANG_CONCEPTS) &&                             \
       (D_ENV_CPP_FEATURE_LANG_CONCEPTS == 1) )
@@ -1135,10 +1113,8 @@ concept Expression = is_expression<Type>::value;
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARSE_EXPRESSION_HPP

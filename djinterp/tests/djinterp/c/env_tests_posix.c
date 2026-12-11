@@ -186,7 +186,6 @@ bool d_tests_env_posix_version_constants(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_env_posix_c_source_constants
   Tests _POSIX_C_SOURCE feature level constants.
@@ -275,7 +274,6 @@ bool d_tests_env_posix_c_source_constants(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_env_posix_xsi_version_constants
   Tests XSI (X/Open System Interface) version constants.
@@ -354,7 +352,6 @@ bool d_tests_env_posix_xsi_version_constants(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
 * POSIX VERSION DETECTION TESTS
@@ -506,7 +503,6 @@ bool d_tests_env_posix_version_detection(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_env_posix_version_name_consistency
   Tests that POSIX version and name are consistent.
@@ -621,7 +617,6 @@ bool d_tests_env_posix_version_name_consistency(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
 * XSI DETECTION TESTS
@@ -755,13 +750,11 @@ bool d_tests_env_posix_xsi_detection(
         }
     #endif
 
-
     // suppress unused warning
     (void)detected_version;
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
 * POSIX FEATURE DETECTION TESTS
@@ -967,7 +960,6 @@ bool d_tests_env_posix_feature_macros(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
 * POSIX UTILITY MACRO TESTS
 ******************************************************************************/
@@ -1104,7 +1096,6 @@ bool d_tests_env_posix_utility_is_available(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_env_posix_utility_is_modern
   Tests D_ENV_POSIX_IS_MODERN macro.
@@ -1192,7 +1183,6 @@ bool d_tests_env_posix_utility_is_modern(
 
     return all_assertions_passed;
 }
-
 
 /*
 d_tests_env_posix_utility_version_at_least
@@ -1320,7 +1310,6 @@ bool d_tests_env_posix_utility_version_at_least(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_env_posix_utility_has_feature
   Tests D_ENV_POSIX_HAS_FEATURE macro.
@@ -1388,7 +1377,6 @@ bool d_tests_env_posix_utility_has_feature(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
 * MANUAL DETECTION TESTS
@@ -1501,7 +1489,6 @@ bool d_tests_env_posix_manual_detection(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
 * EDGE CASE AND INTEGRATION TESTS
 ******************************************************************************/
@@ -1612,7 +1599,6 @@ bool d_tests_env_posix_consistency_check(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_env_posix_feature_test_patterns
   Tests practical use of POSIX macros for feature testing.
@@ -1689,7 +1675,6 @@ bool d_tests_env_posix_feature_test_patterns(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
 * MODULE TEST AGGREGATOR

@@ -35,8 +35,8 @@
                                                                 // intmax_t,
                                                                 // uintmax_t
 
-
 #if (D_INTERNAL_ARG_PARSER_EXTRA_VALIDATORS == 1)
+
 
 //==============================================================================
 // 1.  RECORDS
@@ -129,6 +129,7 @@ static const char* const SIZE_DESCRIPTIONS[2] =
     "SIZE [b, kb(=1024b), ...]",
     "SIZE [b, kb(=1000b), kib(=1024b), ...]"
 };
+
 
 //==============================================================================
 // 2.  VALUES
@@ -794,6 +795,7 @@ d_arg_internal_unit_unknown(
 
     return;
 }
+
 
 //==============================================================================
 // 3.  UNITS
@@ -1639,6 +1641,7 @@ d_arg_validator_as_number_with_unit(
 
     return d_arg_internal_units_validator(units);
 }
+
 
 //==============================================================================
 // 4.  SIZES

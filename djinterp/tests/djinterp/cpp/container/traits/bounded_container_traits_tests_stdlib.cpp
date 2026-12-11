@@ -30,7 +30,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_stdlib_array
   std::array - the bounded case the design is aimed at.
@@ -274,7 +273,6 @@ bool tests_stdlib_associative()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

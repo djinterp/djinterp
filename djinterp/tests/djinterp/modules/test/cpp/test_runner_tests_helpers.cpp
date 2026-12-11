@@ -19,9 +19,9 @@
 // djinterp
 #include "test_runner_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // tests_helper_status_of
 //   runner_status_of_helper maps each raw status code, defaulting an
@@ -213,7 +213,6 @@ bool tests_helper_split_tags()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

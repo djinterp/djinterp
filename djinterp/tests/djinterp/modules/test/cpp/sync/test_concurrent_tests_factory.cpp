@@ -30,7 +30,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool tests_cfactory_make_concurrent_runner()
 {
     DHcCounter sink;
@@ -59,7 +58,6 @@ bool tests_cfactory_make_and_run()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

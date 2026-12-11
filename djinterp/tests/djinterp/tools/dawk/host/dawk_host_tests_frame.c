@@ -32,7 +32,6 @@ D_OPTION_ENV_DECLARE(dj_tests_dawk_child_storage, 16u, 0u, 64u);
 //   struct: a root frame's storage, with one declaration.
 D_OPTION_ENV_DECLARE(dj_tests_dawk_other_storage, 8u, 1u, 32u);
 
-
 /*
 d_tests_dawk_frame_open
   Opens a run of _source with the frame's values given to it.

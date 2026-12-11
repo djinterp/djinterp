@@ -18,7 +18,6 @@
 * the C core and the fixtures; the runner, which defines DTEST_SPEC_MODE
 * first, sees the tests and the spec provider, d_tests_parse_expr_face_spec().
 *
-*
 * TABLE OF CONTENTS
 * =================
 * 1.  FIXTURES
@@ -63,7 +62,6 @@
 // 1.  FIXTURES
 //==============================================================================
 
-
 #ifndef DTEST_SPEC_MODE
 
 // D_TESTS_FACE_FULL
@@ -86,7 +84,6 @@
     "guard's knob is under 16"
 
 #endif  // DTEST_SPEC_MODE
-
 
 #if ( (!defined(DTEST_SPEC_MODE)) && (D_TESTS_FACE_FULL == 1) )
 
@@ -183,14 +180,12 @@ bool d_tests_face_same_nodes(const ::dj_parse_expr_term* _a,
 
 #endif  // fixtures
 
-
 D_EXTERN_C_BEGIN
 
 
 //==============================================================================
 // 2.  TESTS
 //==============================================================================
-
 
 // the face (expr_face_tests_face.cpp)
 bool d_tests_face_term_storage(void);
@@ -222,7 +217,6 @@ bool d_tests_face_bridge_annotated(void);
 //==============================================================================
 // 3.  SPEC
 //==============================================================================
-
 
 // 3.1    The provider
 //------------------------------------------------------------------------------
@@ -363,8 +357,6 @@ d_tests_parse_expr_face_spec(void)
 
 #endif  // DTEST_SPEC_MODE
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_TESTS_CPP_PARSE_EXPR_FACE_TESTS_HPP

@@ -29,7 +29,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_is_hierarchical_container
 //   node_type / hierarchical-tag decide outright, else (no flat tag) depth >= 2.
 bool tests_is_hierarchical_container()
@@ -65,7 +64,6 @@ bool tests_is_hierarchical_container()
     return _hc_ok;
 }
 
-
 // tests_is_depth_bounded_container
 //   hierarchical AND value_type-chain depth <= N.
 bool tests_is_depth_bounded_container()
@@ -93,7 +91,6 @@ bool tests_is_depth_bounded_container()
 
     return _hc_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

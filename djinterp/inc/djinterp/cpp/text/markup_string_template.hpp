@@ -109,7 +109,6 @@ VI.   FREE HELPERS / FACTORIES
 
 NS_DJINTERP
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                I.   SYNTAX POLICY STRUCTS                               ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -119,7 +118,6 @@ NS_DJINTERP
 // detect a syntax-policy type via inheritance.
 struct DMarkupStringTemplateSyntaxTag
 {};
-
 
 // DMarkupStringTemplateSyntaxDefault
 //   struct: bundled default delimiter set - single curly braces.
@@ -141,7 +139,6 @@ struct DMarkupStringTemplateSyntaxDefault
     D_STATIC_CONSTEXPR const char*  comment_marker       = "!";
 };
 
-
 // DMarkupStringTemplateSyntaxHandlebars
 //   struct: handlebars-style double-curly delimiters.
 struct DMarkupStringTemplateSyntaxHandlebars
@@ -155,7 +152,6 @@ struct DMarkupStringTemplateSyntaxHandlebars
     D_STATIC_CONSTEXPR const char*  section_close_marker = "/";
     D_STATIC_CONSTEXPR const char*  comment_marker       = "!";
 };
-
 
 // DMarkupStringTemplateSyntaxErb
 //   struct: ERB-style angle-percent delimiters.
@@ -171,7 +167,6 @@ struct DMarkupStringTemplateSyntaxErb
     D_STATIC_CONSTEXPR const char*  comment_marker       = "#";
 };
 
-
 // DMarkupStringTemplateSyntaxDollar
 //   struct: dollar-delimited (open and close are the same).
 struct DMarkupStringTemplateSyntaxDollar
@@ -185,7 +180,6 @@ struct DMarkupStringTemplateSyntaxDollar
     D_STATIC_CONSTEXPR const char*  section_close_marker = "/";
     D_STATIC_CONSTEXPR const char*  comment_marker       = "!";
 };
-
 
 // DMarkupStringTemplateSyntaxAngle
 //   struct: double-angle delimiters (avoids tag conflicts).
@@ -201,7 +195,6 @@ struct DMarkupStringTemplateSyntaxAngle
     D_STATIC_CONSTEXPR const char*  comment_marker       = "!";
 };
 
-
 // DMarkupStringTemplateSyntaxSquare
 //   struct: double-square delimiters.
 struct DMarkupStringTemplateSyntaxSquare
@@ -215,7 +208,6 @@ struct DMarkupStringTemplateSyntaxSquare
     D_STATIC_CONSTEXPR const char*  section_close_marker = "/";
     D_STATIC_CONSTEXPR const char*  comment_marker       = "!";
 };
-
 
 // DMarkupStringTemplateSyntaxPhp
 //   struct: PHP-style short-tag delimiters.
@@ -231,7 +223,6 @@ struct DMarkupStringTemplateSyntaxPhp
     D_STATIC_CONSTEXPR const char*  comment_marker       = "//";
 };
 
-
 // DMarkupStringTemplateSyntaxCurlyDollar
 //   struct: shell-style `${name}` delimiters. Convenient when
 // the source contains literal `{` / `}` but `${...}` is rare.
@@ -246,7 +237,6 @@ struct DMarkupStringTemplateSyntaxCurlyDollar
     D_STATIC_CONSTEXPR const char*  section_close_marker = "/";
     D_STATIC_CONSTEXPR const char*  comment_marker       = "!";
 };
-
 
 // DMarkupStringTemplateSyntaxXmlPi
 //   struct: XML-processing-instruction-style delimiters -
@@ -265,7 +255,6 @@ struct DMarkupStringTemplateSyntaxXmlPi
     D_STATIC_CONSTEXPR const char*  comment_marker       = "rem ";
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.   ESCAPE POLICY STRUCTS                              ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -275,7 +264,6 @@ struct DMarkupStringTemplateSyntaxXmlPi
 // detect an escape-policy type via inheritance.
 struct DMarkupEscapePolicyTag
 {};
-
 
 // DXmlEscapePolicy
 //   struct: escape policy producing the five XML-canonical
@@ -306,7 +294,6 @@ struct DXmlEscapePolicy
         }
     }
 };
-
 
 // DHtmlEscapePolicy
 //   struct: escape policy producing HTML-compatible entity
@@ -340,7 +327,6 @@ struct DHtmlEscapePolicy
     }
 };
 
-
 // DNullEscapePolicy
 //   struct: escape policy that performs no escaping. Useful
 // for non-markup content (config files, code generation, plain
@@ -358,7 +344,6 @@ struct DNullEscapePolicy
         _out << _in;
     }
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                III.   INTERNAL TOKEN TYPES & PARSE HELPERS              ///
@@ -378,7 +363,6 @@ NS_INTERNAL
         comment             // {!...} - consumed, no output
     };
 
-
     // DMarkupStringTemplateToken
     //   struct: a single parsed token. For sections, `children`
     // holds the body; for everything else `children` is empty.
@@ -389,7 +373,6 @@ NS_INTERNAL
         std::string                                 text;
         std::vector<DMarkupStringTemplateToken>     children;
     };
-
 
     // markup_string_template_trim_helper
     //   function: returns `_in` with leading and trailing ASCII
@@ -415,7 +398,6 @@ NS_INTERNAL
         return _in.substr(a, b - a);
     }
 
-
     // markup_string_template_starts_with_helper
     //   function: true if `_s` begins with `_prefix`.
     inline
@@ -437,11 +419,9 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // (forward declaration - defined below)
 template<typename EscapePolicy>
 class DMarkupStringTemplate;
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                IV.   DMarkupStringTemplateContext                     ///
@@ -482,7 +462,6 @@ public:
     //   type: per-context partial overrides. Resolved BEFORE the
     // template's own partial registry.
     using partial_map_t = std::map<std::string, partial_ptr_t>;
-
 
     /// scalar bindings
 
@@ -558,7 +537,6 @@ public:
         return ( (!v.empty()) && (v != "false") && (v != "0") );
     }
 
-
     /// list bindings
 
     // set_list
@@ -608,7 +586,6 @@ public:
         return it->second;
     }
 
-
     /// partial overrides
 
     // set_partial
@@ -636,7 +613,6 @@ public:
         }
         return it->second;
     }
-
 
 private:
     // s_empty
@@ -669,7 +645,6 @@ private:
         return e;
     }
 
-
     // m_values
     //   field: scalar variable bindings.
     value_map_t     m_values;
@@ -682,7 +657,6 @@ private:
     //   field: per-context partial overrides.
     partial_map_t   m_partials;
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                V.   DMarkupStringTemplate                              ///
@@ -726,7 +700,6 @@ public:
     // partial_map_t
     //   type: name -> partial registry.
     using partial_map_t   = std::map<std::string, partial_ptr_t>;
-
 
     /// constructors
 
@@ -800,7 +773,6 @@ public:
         this->parse_now();
     }
 
-
     /// configuration
 
     // set_source
@@ -853,7 +825,6 @@ public:
         this->parse_now();
     }
 
-
     /// partial registry
 
     // add_partial
@@ -896,7 +867,6 @@ public:
         return m_partials.size();
     }
 
-
     /// rendering
 
     // render
@@ -929,7 +899,6 @@ public:
     {
         this->render_token_list_to(_out, m_tokens, _ctx);
     }
-
 
 private:
     /// parsing
@@ -1131,7 +1100,6 @@ private:
         _out.push_back(std::move(t));
     }
 
-
     /// rendering
 
     // render_token_list_to
@@ -1254,7 +1222,6 @@ private:
         }
     }
 
-
     /// state
 
     // m_open_tag, m_close_tag
@@ -1287,7 +1254,6 @@ private:
     std::vector<internal::DMarkupStringTemplateToken>     m_tokens;
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                VI.   FREE HELPERS / FACTORIES                           ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -1308,7 +1274,6 @@ DMarkupStringTemplate<EscapePolicy> make_markup_string_template(
     return DMarkupStringTemplate<EscapePolicy>(_source, _syntax_tag);
 }
 
-
 // make_shared_markup_string_template
 //   function: factory that returns a shared_ptr-wrapped
 // template, ready to be registered as a partial.
@@ -1324,7 +1289,6 @@ make_shared_markup_string_template(
     return std::make_shared<DMarkupStringTemplate<EscapePolicy>>(
         _source, _syntax_tag);
 }
-
 
 NS_END  // djinterp
 

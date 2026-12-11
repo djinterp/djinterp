@@ -29,7 +29,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_signal_id_type
   Verifies the signal_id alias.
@@ -344,7 +343,6 @@ bool tests_signal_hub_clear()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

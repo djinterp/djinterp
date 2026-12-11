@@ -83,7 +83,6 @@
     #endif  // RE_STD_HAS_IS_POINTER_INTERCONVERTIBLE_WITH_CLASS (fallback)
 #endif  // RE_STD_HAS_IS_POINTER_INTERCONVERTIBLE_WITH_CLASS (outer guard)
 
-
 namespace re_std
 {
 
@@ -119,6 +118,5 @@ namespace re_std
 }  // re_std
 
 #endif  // floor, for now
-
 
 #endif  // RE_STD_TYPE_TRAITS_IS_POINTER_INTERCONVERTIBLE_WITH_CLASS_HPP

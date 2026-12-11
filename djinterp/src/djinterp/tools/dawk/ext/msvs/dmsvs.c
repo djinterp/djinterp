@@ -32,7 +32,6 @@
 //   constant: the project type a .sln gives a solution folder.
 #define D_INTERNAL_FOLDER_TYPE "2150e333-8fdc-42a3-9474-1a3956d46de8"
 
-
 // dj_internal_reader
 //   struct: what one reading holds while it runs: the records it grows, the
 //   line it has counted to, and where to say a failure is.
@@ -57,7 +56,6 @@ struct dj_internal_reader
 //==============================================================================
 // 1.  HELPERS
 //==============================================================================
-
 
 /*
 d_internal_fail
@@ -91,7 +89,6 @@ bool d_internal_fail(
 
     return false;
 }
-
 
 /*
 d_internal_line_at
@@ -137,7 +134,6 @@ size_t d_internal_line_at(
     return _reader->line;
 }
 
-
 /*
 d_internal_grow
   Makes room for one more record in an array of `_size`-byte records.
@@ -171,7 +167,6 @@ bool d_internal_grow(
     return true;
 }
 
-
 /*
 d_internal_copy
   A string of its own, of `_length` bytes from `_text`.
@@ -197,7 +192,6 @@ char* d_internal_copy(
 
     return copy;
 }
-
 
 /*
 d_internal_lower_guid
@@ -232,7 +226,6 @@ char* d_internal_lower_guid(
 
     return guid;
 }
-
 
 /*
 d_internal_same_text
@@ -273,7 +266,6 @@ bool d_internal_same_text(
     return true;
 }
 
-
 /*
 d_internal_ends_with
   Whether a name ends in a suffix, in any case.
@@ -296,7 +288,6 @@ bool d_internal_ends_with(
 //==============================================================================
 // 2.  KINDS
 //==============================================================================
-
 
 /*
 d_msvs_kind_of
@@ -354,7 +345,6 @@ d_msvs_kind_of(
 // 3.  XML
 //==============================================================================
 
-
 /*
 d_internal_is_name_start, d_internal_is_name_char
   The bytes an XML name may begin with, and hold: ASCII's letters, `_` and
@@ -373,7 +363,6 @@ bool d_internal_is_name_start(
              (_byte >= 0x80u) );
 }
 
-
 static
 bool d_internal_is_name_char(
     unsigned char _byte
@@ -384,7 +373,6 @@ bool d_internal_is_name_char(
              (_byte == '.')                       ||
              (_byte == '-') );
 }
-
 
 /*
 d_internal_name_sound
@@ -415,7 +403,6 @@ bool d_internal_name_sound(
 
     return true;
 }
-
 
 /*
 d_internal_reference_length
@@ -509,7 +496,6 @@ size_t d_internal_reference_length(
     return at + 1u;
 }
 
-
 /*
 d_internal_text_problem
   What is wrong with character data, if anything: an `&` that begins no
@@ -547,7 +533,6 @@ const char* d_internal_text_problem(
 
     return NULL;
 }
-
 
 /*
 d_internal_attributes_problem
@@ -696,7 +681,6 @@ const char* d_internal_attributes_problem(
     return NULL;
 }
 
-
 /*
 d_internal_pseudo
   Reads one of a declaration's pseudo-attributes at `*_at`: space, the name
@@ -795,7 +779,6 @@ bool d_internal_pseudo(
 
     return true;
 }
-
 
 /*
 d_internal_declaration_problem
@@ -912,7 +895,6 @@ const char* d_internal_declaration_problem(
     return NULL;
 }
 
-
 /*
 d_internal_markup_problem
   What is wrong with a comment, an instruction or a declaration, if
@@ -989,7 +971,6 @@ const char* d_internal_markup_problem(
     return NULL;
 }
 
-
 /*
 d_internal_document_problem
   What is wrong with the text as a whole, if anything: a control character
@@ -1051,7 +1032,6 @@ const char* d_internal_document_problem(
 
     return NULL;
 }
-
 
 /*
 d_internal_new_element
@@ -1116,7 +1096,6 @@ size_t d_internal_new_element(
     return which;
 }
 
-
 /*
 d_internal_blank
   Whether a span holds only space.
@@ -1142,7 +1121,6 @@ bool d_internal_blank(
 
     return true;
 }
-
 
 /*
 d_internal_read_xml
@@ -1471,7 +1449,6 @@ bool d_internal_read_xml(
 // 4.  SOLUTIONS
 //==============================================================================
 
-
 /*
 d_internal_add_text
   Adds a string to one of the solution's lists.
@@ -1502,7 +1479,6 @@ bool d_internal_add_text(
 
     return true;
 }
-
 
 /*
 d_internal_add_project
@@ -1556,7 +1532,6 @@ struct dj_msvs_project* d_internal_add_project(
     return project;
 }
 
-
 /*
 d_internal_add_folder
   Adds a folder, owning the strings it is given; NULL ones fail.
@@ -1594,7 +1569,6 @@ struct dj_msvs_folder* d_internal_add_folder(
     return folder;
 }
 
-
 /*
 d_internal_stem
   A path's file name without its extension.
@@ -1622,7 +1596,6 @@ char* d_internal_stem(
     return d_internal_copy(name, (dot && (dot > name))
                                  ? (size_t)(dot - name) : strlen(name));
 }
-
 
 /*
 d_internal_decoded_attribute
@@ -1653,7 +1626,6 @@ char* d_internal_decoded_attribute(
 
     return value;
 }
-
 
 /*
 d_internal_read_slnx
@@ -1866,7 +1838,6 @@ bool d_internal_read_slnx(
     return true;
 }
 
-
 // d_internal_sln_folder
 //   struct: a .sln solution folder, or a nesting of one thing in another;
 //   a folder's `record` is its record among the folders.
@@ -1877,7 +1848,6 @@ struct dj_internal_sln_folder
     char*  parent;
     size_t record;
 };
-
 
 /*
 d_internal_quoted
@@ -1929,7 +1899,6 @@ bool d_internal_quoted(
     return true;
 }
 
-
 /*
 d_internal_trimmed
   A line without its leading and trailing space.
@@ -1966,7 +1935,6 @@ void d_internal_trimmed(
     return;
 }
 
-
 /*
 d_internal_starts
   Whether a trimmed line begins with a word.
@@ -1984,7 +1952,6 @@ bool d_internal_starts(
              (memcmp(_line, _word, span) == 0) );
 }
 
-
 /*
 d_internal_is
   Whether a trimmed line is a word and nothing more.
@@ -1999,7 +1966,6 @@ bool d_internal_is(
     return ( (_length == strlen(_word)) &&
              (d_internal_starts(_line, _length, _word)) );
 }
-
 
 /*
 d_internal_nesting
@@ -2078,7 +2044,6 @@ void d_internal_nesting(
     return;
 }
 
-
 /*
 d_internal_add_section
   Records a global section opening on a line, by the name in its
@@ -2131,7 +2096,6 @@ bool d_internal_add_section(
 
     return true;
 }
-
 
 /*
 d_internal_read_sln
@@ -2592,7 +2556,6 @@ bool d_internal_read_sln(
 // 5.  READING
 //==============================================================================
 
-
 /*
 d_msvs_read
   XML or .sln by the text's first byte that is not space, after any
@@ -2714,7 +2677,6 @@ d_msvs_read(
     return true;
 }
 
-
 /*
 d_msvs_release
   Frees what the reading made; the text was never the reader's.
@@ -2775,7 +2737,6 @@ void d_msvs_release(
 // 6.  ELEMENTS
 //==============================================================================
 
-
 /*
 d_msvs_is
   Exact, as XML names compare.
@@ -2799,7 +2760,6 @@ bool d_msvs_is(
     return ( (_element->name_length == span) &&
              (memcmp(&_msvs->text[_element->name], _name, span) == 0) );
 }
-
 
 /*
 d_msvs_attribute
@@ -2841,7 +2801,6 @@ bool d_msvs_attribute(
 
     return true;
 }
-
 
 /*
 d_internal_decode
@@ -2917,7 +2876,6 @@ size_t d_internal_decode(
     return used;
 }
 
-
 /*
 d_msvs_value
   An attribute's value, decoded as XML decodes one.
@@ -2943,7 +2901,6 @@ size_t d_msvs_value(
 
     return length;
 }
-
 
 /*
 d_msvs_text
@@ -2989,7 +2946,6 @@ size_t d_msvs_text(
     return used;
 }
 
-
 /*
 d_msvs_child
   The first child so named.
@@ -3021,7 +2977,6 @@ size_t d_msvs_child(
     return D_MSVS_NONE;
 }
 
-
 /*
 d_msvs_is_name
   XML's Name production, as the reader holds a tag's name to it.
@@ -3039,7 +2994,6 @@ bool d_msvs_is_name(
 //==============================================================================
 // 7.  CONDITIONS
 //==============================================================================
-
 
 /*
 d_internal_quote_at
@@ -3087,7 +3041,6 @@ bool d_internal_quote_at(
 
     return true;
 }
-
 
 /*
 d_msvs_condition_of
@@ -3215,7 +3168,6 @@ d_msvs_condition_of(
     return D_MSVS_UNKNOWN;
 }
 
-
 /*
 d_msvs_config_matches
   Each half compared without case, `*` matching any; a configuration named
@@ -3261,7 +3213,6 @@ bool d_msvs_config_matches(
              (platform) );
 }
 
-
 /*
 d_msvs_compare_paths
   Byte by byte, each folded to lower case and `/` to `\`.
@@ -3301,7 +3252,6 @@ int d_msvs_compare_paths(
 // 8.  WRITING
 //==============================================================================
 
-
 // dj_internal_sha1
 //   struct: SHA-1 as it runs: the state, the block being filled, and how
 //   many bytes it has taken.
@@ -3312,7 +3262,6 @@ struct dj_internal_sha1
     size_t   filled;
     uint64_t total;
 };
-
 
 /*
 d_internal_rotate
@@ -3326,7 +3275,6 @@ uint32_t d_internal_rotate(
 {
     return (uint32_t)((_word << _by) | (_word >> (32u - _by)));
 }
-
 
 /*
 d_internal_sha1_block
@@ -3406,7 +3354,6 @@ void d_internal_sha1_block(
     return;
 }
 
-
 /*
 d_internal_sha1_take
   Takes bytes into the hash.
@@ -3433,7 +3380,6 @@ void d_internal_sha1_take(
 
     return;
 }
-
 
 /*
 d_internal_sha1_finish
@@ -3482,7 +3428,6 @@ void d_internal_sha1_finish(
 
     return;
 }
-
 
 /*
 d_msvs_guid
@@ -3539,7 +3484,6 @@ void d_msvs_guid(
     return;
 }
 
-
 // dj_internal_parts
 //   struct: a path's parts, each a span of the path, with `.` dropped and
 //   `..` taken back where it can be.
@@ -3550,7 +3494,6 @@ struct dj_internal_parts
     size_t*     lengths;
     size_t      count;
 };
-
 
 /*
 d_internal_split
@@ -3620,7 +3563,6 @@ bool d_internal_split(
 
     return true;
 }
-
 
 /*
 d_msvs_relative
@@ -3735,7 +3677,6 @@ char* d_msvs_relative(
 
     return out;
 }
-
 
 /*
 d_msvs_escape

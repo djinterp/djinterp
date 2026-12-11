@@ -47,7 +47,6 @@ NS_TESTING
 // dt names DTest's entities (djinterp::test).
 namespace dt = ::djinterp::test;
 
-
 // tree_floor_check
 //   function: routes one D_TF_CHECK evaluation: prints the failing
 // expression and its place, and hands the condition back.
@@ -80,7 +79,6 @@ bool tree_floor_check(
         }                                                                     \
     }                                                                         \
     while (0)
-
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
@@ -152,7 +150,6 @@ struct DTfRootlessTree
 
 #endif  // !DTEST_SPEC_MODE
 
-
 // I.    tree_path.hpp   (tree_floor_tests_path.cpp)
 bool tests_tree_floor_path_resolve_and_build();
 bool tests_tree_floor_path_relations();
@@ -166,7 +163,6 @@ bool tests_tree_floor_nary_traits_classification();
 
 // IV.   nary/nary_tree_concepts.hpp   (tree_floor_tests_nary_concepts.cpp)
 bool tests_tree_floor_nary_concepts();
-
 
 #ifdef DTEST_SPEC_MODE
 

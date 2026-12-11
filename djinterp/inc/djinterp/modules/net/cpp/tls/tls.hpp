@@ -116,7 +116,6 @@ TABLE OF CONTENTS
 // there is no TLS, and nothing here
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
 
-
 NS_DJINTERP
 NS_NET
 
@@ -124,7 +123,6 @@ NS_NET
 //==============================================================================
 // 1.  CONTEXTS
 //==============================================================================
-
 
 // 1.1    Shared kernel contexts
 //------------------------------------------------------------------------------
@@ -786,7 +784,6 @@ private:
 // 2.  CONNECTIONS
 //==============================================================================
 
-
 // 2.1    Errors and names
 //------------------------------------------------------------------------------
 NS_INTERNAL
@@ -1242,7 +1239,6 @@ private:
 // 3.  OPENING
 //==============================================================================
 
-
 // 3.1    Connecting
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -1550,14 +1546,11 @@ private:
     TransportAcceptor m_transport;
 };
 
-
 NS_END  // net
 NS_END  // djinterp
-
 
 #elif (D_INTERNAL_NET_REQUIRE_BACKENDS == 1)
     #error "tls.hpp: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"
 #endif  // D_INTERNAL_NET_HAS_INT64
-
 
 #endif  // DJINTERP_NET_TLS_HPP

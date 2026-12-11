@@ -57,7 +57,6 @@ TABLE OF CONTENTS
 // 1.  KNOBS
 //==============================================================================
 
-
 // D_CFG_EVENT_HANDLER_CALLBACK_ADAPTER
 //   brief: 1 compiles the adapter that presents a plain fn_callback as an
 // always-pass handler. This is the migration path for every handler written
@@ -118,7 +117,6 @@ TABLE OF CONTENTS
 // 2.  VALIDATION
 //==============================================================================
 
-
 #if !D_CFG_IS_ON(D_CFG_EVENT_HANDLER_CALLBACK_ADAPTER) &&                     \
     !D_CFG_IS_OFF(D_CFG_EVENT_HANDLER_CALLBACK_ADAPTER)
 #   error "D_CFG_EVENT_HANDLER_CALLBACK_ADAPTER must be 0 or 1"
@@ -144,7 +142,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  DERIVED VALUES
 //==============================================================================
-
 
 // D_INTERNAL_EVENT_HANDLER_ADAPTER
 //   brief: 1 when event_handler_common.h should declare the fn_callback
@@ -183,6 +180,5 @@ TABLE OF CONTENTS
 #else
 #   define D_INTERNAL_EVENT_HANDLER_GUARD_CODE 0
 #endif
-
 
 #endif  // DJINTERP_CONFIG_C_EVENT_CFG_EVENT_HANDLER_H

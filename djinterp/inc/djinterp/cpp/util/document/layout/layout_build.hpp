@@ -46,12 +46,10 @@
 #include "../../../djinterp.hpp"    // framework root
 #include "./layout.hpp"          // DLayoutDoc, apply_node, make_leaf_node
 
-
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 
 NS_DJINTERP
-
 
 // DLayoutCursor
 //   class: a stateful builder for a DLayoutDoc.  Open a construct, add its
@@ -195,9 +193,7 @@ private:
     std::vector<frame> m_stack;
 };
 
-
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER
 

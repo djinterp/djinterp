@@ -21,7 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // chain: the first frame's hit wins
@@ -36,7 +35,6 @@ bool test_chain_first_hit()
     return true;
 }
 
-
 // chain: a first-frame miss falls through to the second
 bool test_chain_second_hit()
 {
@@ -48,7 +46,6 @@ bool test_chain_second_hit()
 
     return true;
 }
-
 
 // chain: both frames missing yields a miss
 bool test_chain_both_miss()
@@ -62,7 +59,6 @@ bool test_chain_both_miss()
     return true;
 }
 
-
 // chain: when both frames bind a key, the first frame's value is used
 bool test_chain_first_frame_priority()
 {
@@ -74,7 +70,6 @@ bool test_chain_first_frame_priority()
 
     return true;
 }
-
 
 // chain is LAZY: the second frame is consulted only when the first misses
 bool test_chain_lazy()
@@ -96,7 +91,6 @@ bool test_chain_lazy()
 
     return true;
 }
-
 
 // chain composition is associative
 bool test_chain_associative()
@@ -121,7 +115,6 @@ bool test_chain_associative()
     return true;
 }
 
-
 // the chain() factory composes two resolvers
 bool test_chain_factory()
 {
@@ -134,7 +127,6 @@ bool test_chain_factory()
 
     return true;
 }
-
 
 // when: a key passing the predicate is resolved by the inner resolver
 bool test_when_gate_open()
@@ -149,7 +141,6 @@ bool test_when_gate_open()
     return true;
 }
 
-
 // when: a key failing the predicate is a miss (gate closed)
 bool test_when_gate_closed()
 {
@@ -162,7 +153,6 @@ bool test_when_gate_closed()
     return true;
 }
 
-
 // when: an open gate over an inner miss is still a miss
 bool test_when_open_inner_miss()
 {
@@ -174,7 +164,6 @@ bool test_when_open_inner_miss()
 
     return true;
 }
-
 
 // the when() factory gates a resolver on a predicate
 bool test_when_factory()
@@ -190,7 +179,6 @@ bool test_when_factory()
 }
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
-
 
 dt::DBlockSpec composition_block()
 {
@@ -216,7 +204,6 @@ dt::DBlockSpec composition_block()
     return dt::DBlockSpec{ "composition", "resolver composition (requires C++17)", {} };
 #endif
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

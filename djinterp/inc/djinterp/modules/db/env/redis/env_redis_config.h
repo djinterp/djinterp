@@ -46,7 +46,6 @@ TABLE OF CONTENTS
 // 1.  VENDOR HEADER INCLUSION CONTROL
 //==============================================================================
 
-
 // 1.1    Client header
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -74,7 +73,6 @@ TABLE OF CONTENTS
 // 2.  DETECTION MODE
 //==============================================================================
 
-
 // 2.1    Client detection
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -92,7 +90,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // Feature gating by server version.
 
-
 // 3.1    Server version
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -103,6 +100,5 @@ TABLE OF CONTENTS
 // has no default, so that an unconfigured target stays distinguishable from a
 // chosen one; server-gated features then read 0. The
 // D_ENV_REDIS_DETECTED_SERVER_* shortcuts in env_redis.h work as well.
-
 
 #endif  // DJINTERP_ENV_DB_REDIS_ENV_REDIS_CONFIG_H

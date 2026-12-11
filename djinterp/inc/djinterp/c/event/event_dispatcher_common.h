@@ -112,7 +112,6 @@ TABLE OF CONTENTS
 // question 1, (a)).
 #if RE_STD_HAS_INT64
 
-
 D_EXTERN_C_BEGIN
 
 
@@ -120,7 +119,6 @@ D_EXTERN_C_BEGIN
 // 1.  RESOLVED CONFIGURATION
 //==============================================================================
 //   reads only; resolved in cfg_event_dispatcher.h.
-
 
 // D_EVENT_QUEUE_DEFAULT_CAPACITY
 //   constant: the slots an allocating queue falls back to when given 0.
@@ -154,7 +152,6 @@ D_EXTERN_C_BEGIN
 // 2.  THE QUEUE SLOT
 //==============================================================================
 
-
 #if (D_INTERNAL_EVENT_QUEUE == 1)
 
 // dj_event_slot
@@ -174,7 +171,6 @@ struct dj_event_slot
 //==============================================================================
 // 3.  THE QUEUE
 //==============================================================================
-
 
 // D_EVENT_QUEUE_FLAG_OWNS_STORAGE
 //   constant: set when the queue allocated its own slot and byte arenas.
@@ -272,7 +268,6 @@ d_event_queue_clear(
 // 4.  ENQUEUE AND PROCESS
 //==============================================================================
 
-
 /**
  * @brief Appends an occurrence of `_key`, copying `_payload.size` bytes from
  *        `_payload.data` into the queue's arena (right concatenation q .
@@ -338,7 +333,6 @@ d_event_queue_process_all(
 //==============================================================================
 // 5.  QUEUE STATE
 //==============================================================================
-
 
 /**
  * @brief The occurrences a queue holds.
@@ -410,14 +404,12 @@ d_event_queue_footprint(
     const struct dj_event_queue* _queue
 );
 
-
 #endif  // D_INTERNAL_EVENT_QUEUE
 
 
 //==============================================================================
 // 6.  THE DISPATCHER, THE FACADE
 //==============================================================================
-
 
 // 6.1    The dispatcher and its life
 //------------------------------------------------------------------------------
@@ -543,7 +535,6 @@ d_event_dispatcher_dispose(
     struct dj_event_dispatcher* _dispatcher
 );
 
-
 // 6.2    Subscription
 //------------------------------------------------------------------------------
 /**
@@ -638,7 +629,6 @@ d_event_dispatcher_contains(
     const struct dj_event_dispatcher* _dispatcher,
     dj_handler_id                     _id
 );
-
 
 // 6.3    Delivery
 //------------------------------------------------------------------------------
@@ -785,9 +775,7 @@ d_event_dispatcher_merge(
     size_t*                           _merged_out
 );
 
-
 #endif  // D_INTERNAL_EVENT_DISPATCHER_MERGE
-
 
 // 6.4    Queries
 //------------------------------------------------------------------------------
@@ -856,7 +844,6 @@ d_event_dispatcher_footprint(
 // 7.  LAYOUT ASSERTIONS
 //==============================================================================
 
-
 #if (D_INTERNAL_EVENT_ASSERT_SIZES == 1)
 
 #if (D_INTERNAL_EVENT_QUEUE == 1)
@@ -894,9 +881,7 @@ D_STATIC_ASSERT(offsetof(struct dj_event_dispatcher,
 
 #endif  // D_INTERNAL_EVENT_ASSERT_LAYOUT
 
-
 D_EXTERN_C_END
-
 
 #endif  // RE_STD_HAS_INT64
 

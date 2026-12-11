@@ -53,9 +53,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 // re_std
 #include "../type_traits/void_t.hpp"
@@ -115,7 +113,6 @@ namespace internal
 
 }  // internal
 
-
 // compare_three_way_result
 //   trait: thin facade over internal::ctwr_impl. The default for
 // U is T per the standard (single-arg form picks the homogeneous
@@ -140,11 +137,8 @@ struct compare_three_way_result
 
 #endif
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_COMPARE_COMPARE_THREE_WAY_RESULT_HPP

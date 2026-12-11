@@ -42,7 +42,6 @@ I.    hsl
 
 NS_DJINTERP
 
-
 // hsl
 //   struct: HSL color model. Wraps dj_color_hsl with constexpr
 // construction and self-operations.
@@ -119,7 +118,6 @@ struct hsl : dj_color_hsl
         return d_color_hsl_clamp(*this);
     }
 };
-
 
 NS_END  // djinterp
 

@@ -151,7 +151,6 @@ TABLE OF CONTENTS
 // reports a feature below its level, as Clang does several, is held to the
 // level, which is what -pedantic-errors accepts.
 
-
 // 1.1    Features
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -260,7 +259,6 @@ TABLE OF CONTENTS
 // the face compiles to nothing, as the layers do.
 #if defined(INT64_MAX)
 
-
 namespace djinterp
 {
 namespace db
@@ -272,7 +270,6 @@ namespace face
 //==============================================================================
 // 2.  ARGUMENTS
 //==============================================================================
-
 
 // 2.1    Strings
 //------------------------------------------------------------------------------
@@ -1351,7 +1348,6 @@ using format_arg = unchecked_format;
 // 3.  RESULTS
 //==============================================================================
 
-
 // 3.1    Text
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -2121,7 +2117,6 @@ type_name(
 // 4.  CONCEPTS
 //==============================================================================
 
-
 // 4.1    Faces
 //------------------------------------------------------------------------------
 #if D_INTERNAL_DB_FACE_CONCEPTS
@@ -2173,7 +2168,6 @@ concept connection =
 // Each works with any face whose class has the members it calls, which from
 // C++20 face::transactional and face::connection check; from C++17 the guard
 // deduces the face it is given: face::transaction work(db).
-
 
 // 5.1    Transactions
 //------------------------------------------------------------------------------
@@ -2491,7 +2485,6 @@ savepoint(Database&, string_arg) -> savepoint<Database>;
 // C++11 what owns moves without throwing, so a container of them moves them
 // rather than failing to.
 
-
 // 6.1    Sizes
 //------------------------------------------------------------------------------
 D_STATIC_ASSERT(sizeof(string_arg) == sizeof(const char*),
@@ -2535,11 +2528,9 @@ D_STATIC_ASSERT( ( (std::is_nothrow_move_constructible<rows>::value) &&
                  "rows move without throwing");
 #endif  // D_MOVE_ENABLED
 
-
 }  // namespace face
 }  // namespace db
 }  // namespace djinterp
-
 
 #endif  // defined(INT64_MAX)
 

@@ -27,6 +27,5 @@ struct bidirectional_iterator_tag : public forward_iterator_tag
 {
 };
 
-
 }  // re_std
 #endif  // RE_STD_ITERATOR_BIDIRECTIONAL_ITERATOR_TAG_HPP

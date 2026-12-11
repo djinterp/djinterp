@@ -49,6 +49,7 @@
 
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
+
 // std
 //   required for the ordering types the builtin <=> yields.
 // std
@@ -60,7 +61,6 @@
 #include "../concepts/equality_comparable.hpp"
 #include "../concepts/totally_ordered.hpp"
 #include "../type_traits/remove_reference.hpp"
-
 
 namespace re_std
 {
@@ -106,7 +106,6 @@ namespace internal
     // here redefined both wherever <compare> and <concepts> met.
 
 }  // internal
-
 
     // three_way_comparable
     //   concept: Type has a usable operator<=> whose category is at least

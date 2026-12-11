@@ -73,7 +73,6 @@
                                                         // surface + run_module
 #endif
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -81,7 +80,6 @@ NS_TESTING
 namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures + check helper
-
 
 // =========================================================================
 //  shared check helper
@@ -107,7 +105,6 @@ bool test_options_check(
     return _condition;
 }
 
-
 // =========================================================================
 //  match-context fixture
 // =========================================================================
@@ -129,7 +126,6 @@ dt::DMatchContext make_ctx(
     return c;
 }
 
-
 // =========================================================================
 //  face-agnostic route installation
 // =========================================================================
@@ -149,7 +145,6 @@ void set_routes(
 }
 
 #endif  // !DTEST_SPEC_MODE
-
 
 // =========================================================================
 //  test declarations (visible in both modes; defined in the section TUs)
@@ -240,7 +235,6 @@ bool tests_opt_defaults_packaging();
 bool tests_opt_defaults_routes();
 
 bool tests_opt_keyed_access();
-
 
 #ifdef DTEST_SPEC_MODE
 
@@ -400,7 +394,6 @@ dt::DModuleSpec options_spec()
 NS_END  // testing
 NS_END  // djinterp
 
-
 // D_TO_CHECK
 //   macro: evaluates its expression exactly once and routes the result through
 // test_options_check, capturing the expression text and source location.
@@ -409,6 +402,5 @@ NS_END  // djinterp
 #define D_TO_CHECK(...)                                                        \
     ::djinterp::testing::test_options_check(                                   \
         (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__)
-
 
 #endif  // DJINTERP_TEST_OPTIONS_TESTS_

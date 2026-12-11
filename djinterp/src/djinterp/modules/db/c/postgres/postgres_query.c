@@ -33,11 +33,11 @@
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // INT64_MAX, int64_t
 
-
 // as its header: below the 64-bit floor there is nothing to define
 #if defined(INT64_MAX)
 
 #if (D_INTERNAL_POSTGRES == 1)
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -160,6 +160,7 @@ int d_internal_postgres_double_as(
 
     return result;
 }
+
 
 //==============================================================================
 // 1.  QUERIES
@@ -689,6 +690,7 @@ char* d_postgres_quote_literal(
 }
 
 #else
+
 
 //==============================================================================
 // WITHOUT LIBPQ

@@ -401,10 +401,8 @@ using discipline_of_t = typename discipline_of<Type>::type;
         discipline_of<Type>::value;
 #endif
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_META_MEMORY_DISCIPLINE_HPP

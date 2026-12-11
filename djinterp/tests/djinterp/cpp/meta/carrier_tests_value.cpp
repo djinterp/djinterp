@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_carrier_val_t_carries_value
   Verifies val_t stores its NTTP argument as the static `value`, keeping the
@@ -47,7 +46,6 @@ bool tests_carrier_val_t_carries_value()
     return true;
 }
 
-
 /*
 tests_carrier_val_object
   Verifies the value-domain carrier OBJECT val (a C++17 facility).
@@ -72,7 +70,6 @@ bool tests_carrier_val_object()
     return true;
 }
 
-
 /*
 tests_carrier_value_recover
   Verifies carrier_value_v recovers the carried value from a val_t.
@@ -93,7 +90,6 @@ bool tests_carrier_value_recover()
 
     return true;
 }
-
 
 /*
 tests_carrier_value_recover_cvref
@@ -116,7 +112,6 @@ bool tests_carrier_value_recover_cvref()
 
     return true;
 }
-
 
 /*
 tests_carrier_value_runtime
@@ -144,7 +139,6 @@ bool tests_carrier_value_runtime()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

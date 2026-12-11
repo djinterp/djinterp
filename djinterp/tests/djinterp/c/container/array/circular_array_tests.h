@@ -69,6 +69,7 @@ d_tests_circular_array_constructor_all(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 2.  ELEMENT ACCESS FUNCTION TESTS
 //==============================================================================
@@ -108,6 +109,7 @@ bool
 d_tests_circular_array_access_all(
     struct dj_test_suite* _suite
 );
+
 
 //==============================================================================
 // 3.  MODIFICATION FUNCTION TESTS - PUSH/POP OPERATIONS
@@ -169,6 +171,7 @@ d_tests_circular_array_modification_all(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 4.  BULK OPERATION FUNCTION TESTS
 //==============================================================================
@@ -208,6 +211,7 @@ bool
 d_tests_circular_array_bulk_all(
     struct dj_test_suite* _suite
 );
+
 
 //==============================================================================
 // 5.  QUERY FUNCTION TESTS
@@ -249,6 +253,7 @@ d_tests_circular_array_query_all(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 6.  SEARCH FUNCTION TESTS
 //==============================================================================
@@ -279,6 +284,7 @@ d_tests_circular_array_search_all(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 7.  CONVERSION FUNCTION TESTS
 //==============================================================================
@@ -303,6 +309,7 @@ bool
 d_tests_circular_array_conversion_all(
     struct dj_test_suite* _suite
 );
+
 
 //==============================================================================
 // 8.  UTILITY AND MEMORY MANAGEMENT FUNCTION TESTS
@@ -333,6 +340,7 @@ bool
 d_tests_circular_array_utility_all(
     struct dj_test_suite* _suite
 );
+
 
 //==============================================================================
 // 9.  MODULE-LEVEL AGGREGATION

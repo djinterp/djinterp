@@ -37,7 +37,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // queries_is_option_set
 //   is_option_set is true only for an option_set<...> specialization - not for
 // an unrelated type, and not for a bare option (an option is not a set).
@@ -134,7 +133,6 @@ bool queries_find_and_contains_via_expansion()
     return ok;
 }
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 // queries_option_set_key_type
 //   option_set_key_type extracts the (uniform) key_type of a non-empty set
@@ -151,7 +149,6 @@ bool queries_option_set_key_type()
     return ok;
 }
 #endif  // C++20 concepts
-
 
 // ---------------------------------------------------------------------------
 // block provider
@@ -193,7 +190,6 @@ bool queries_option_set_key_type()
     };
     return b;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

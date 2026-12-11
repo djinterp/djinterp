@@ -66,7 +66,6 @@ TABLE OF CONTENTS
 #include "../../djinterp.h"  // framework root
 #include "./color_common.h"  // D_COLOR_NS_OPEN, D_COLOR_FN, D_COLOR_LITERAL
 
-
 D_COLOR_NS_OPEN
 
 
@@ -288,10 +287,8 @@ d_color_lab_clamp(
                                                 127.0f));
 }
 
-
 D_COLOR_NS_CLOSE
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_C_UTIL_COLOR_LAB_H

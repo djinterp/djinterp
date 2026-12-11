@@ -110,7 +110,6 @@ TABLE OF CONTENTS
 #include "../../../re_std/cpp/utility/make_integer_sequence.hpp"  // re_std::index_sequence,
                                                               // make_index_sequence
 
-
 NS_DJINTERP
 
 
@@ -147,7 +146,6 @@ NS_INTERNAL
     //   alias: builds an index_seq<0, 1, ..., N - 1>.
     template<std::size_t N>
     using make_index_seq = typename make_index_seq_helper<N>::type;
-
 
     // apply_tuple_helper
     //   helper: invokes _fn with the elements of _tuple expanded as
@@ -190,7 +188,6 @@ NS_INTERNAL
     }
 
 NS_END  // internal
-
 
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -367,7 +364,6 @@ NS_INTERNAL
         std::tuple<Args...> m_args;
     };
 
-
     // curry_n_helper
     //   helper: explicit-arity curry. Tracks the number of remaining
     // arguments at compile time and invokes the wrapped function
@@ -443,7 +439,6 @@ NS_INTERNAL
         std::tuple<Args...> m_args;
     };
 
-
     // curry_n_helper (zero-arity terminal)
     //   helper: specialization for when no further arguments are
     // expected. Provides operator() that performs the invocation
@@ -488,7 +483,6 @@ NS_INTERNAL
         Fn                   m_fn;
         std::tuple<Args...> m_args;
     };
-
 
     // DFlipHelper
     //   helper: holds a callable and exposes operator() that swaps the
@@ -542,7 +536,6 @@ NS_INTERNAL
         Fn m_fn;
     };
 
-
     // DAlwaysHelper
     //   helper: ignores all arguments and returns a stored value. Used
     // for `always(x)` / `constant(x)`.
@@ -570,7 +563,6 @@ NS_INTERNAL
     private:
         Value m_value;
     };
-
 
     // DUncurryHelper
     //   helper: wraps a fully-curried function so it can be called in
@@ -688,7 +680,6 @@ internal::DCurryHelper<typename std::decay<Fn>::type> curry(
         std::tuple<>{});
 }
 
-
 // curry_n
 //   function: explicit-arity curry. Builds a curried form that
 // requires exactly N more arguments before invocation. Useful
@@ -770,7 +761,6 @@ NS_INTERNAL
         }
     };
 
-
     // DNeverHelper
     //   helper: invokable type that returns false for any arguments.
     // Useful as a predicate seed for combinators.
@@ -788,7 +778,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // identity
 //   constant: function object that returns its argument unchanged.
 // Useful as a default transformer in higher-order code.
@@ -797,7 +786,6 @@ NS_END  // internal
 #else
     static const internal::DIdentityFnHelper identity = internal::DIdentityFnHelper{};
 #endif
-
 
 // always
 //   function: creates a callable that ignores its arguments and
@@ -813,7 +801,6 @@ internal::DAlwaysHelper<typename std::decay<Value>::type> always(
         std::forward<Value>(_value));
 }
 
-
 // constant
 //   function: alias for always, provided for readability in code
 // that conceptually requires a constant function rather than a
@@ -827,7 +814,6 @@ internal::DAlwaysHelper<typename std::decay<Value>::type> constant(
     return always(std::forward<Value>(_value));
 }
 
-
 // never
 //   constant: predicate that returns false for any input.
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
@@ -839,6 +825,5 @@ internal::DAlwaysHelper<typename std::decay<Value>::type> constant(
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_FUNCTIONAL_CURRY_HPP

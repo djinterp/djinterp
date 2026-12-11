@@ -52,7 +52,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // std
@@ -91,7 +90,6 @@
         #define RE_STD_HAS_SP_ATOMICS 0
     #endif
 #endif
-
 
 namespace re_std
 {
@@ -179,7 +177,6 @@ typedef long sp_count_t;
 
 #endif  // RE_STD_HAS_SP_ATOMICS
 
-
 // =============================================================================
 // sp_control_block_base
 // =============================================================================
@@ -260,7 +257,6 @@ private:
                      const sp_control_block_base&))
 };
 
-
 // =============================================================================
 // sp_cb_pointer  -  for shared_ptr(ptr) and shared_ptr(ptr, deleter)
 // =============================================================================
@@ -302,7 +298,6 @@ public:
     #endif
 };
 
-
 // =============================================================================
 // sp_cb_inplace  -  for make_shared
 // =============================================================================
@@ -313,7 +308,6 @@ public:
 struct sp_for_overwrite_t
 {
 };
-
 
 // Holds the object inline. Single allocation: cb + object live together.
 template<typename U>
@@ -355,7 +349,6 @@ public:
         delete this;
     }
 };
-
 
 // =============================================================================
 // sp_cb_alloc_inplace  -  for allocate_shared
@@ -415,7 +408,6 @@ public:
     }
 };
 
-
 // =============================================================================
 // sp_cb_pointer_alloc  -  for shared_ptr(p, d, alloc)
 // =============================================================================
@@ -469,7 +461,6 @@ public:
         }
     #endif
 };
-
 
 // =============================================================================
 // sp_cb_inplace_array  -  for make_shared<T[]>(n)
@@ -535,7 +526,6 @@ public:
     }
 };
 
-
 // =============================================================================
 // sp_cb_alloc_inplace_array  -  for allocate_shared<T[]>(alloc, n)
 // =============================================================================
@@ -597,7 +587,6 @@ public:
         allocator_traits<byte_alloc_t>::deallocate(_ba, _self_bytes, _bytes);
     }
 };
-
 
 }  // internal
 }  // re_std

@@ -16,7 +16,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 test_statistics_mean
   Computes the arithmetic mean.
@@ -40,7 +39,6 @@ bool test_statistics_mean()
 
     return true;
 }
-
 
 /*
 test_statistics_variance
@@ -70,7 +68,6 @@ bool test_statistics_variance()
     return true;
 }
 
-
 /*
 test_statistics_stddev
   Computes the population standard deviation (Newton sqrt of variance).
@@ -97,7 +94,6 @@ bool test_statistics_stddev()
 
     return true;
 }
-
 
 /*
 test_statistics_degenerate
@@ -132,7 +128,6 @@ bool test_statistics_degenerate()
     return true;
 }
 
-
 /*
 run_statistics_tests
   Aggregates every statistics-section test.
@@ -146,7 +141,6 @@ bool run_statistics_tests()
              test_statistics_stddev()     &&
              test_statistics_degenerate() );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

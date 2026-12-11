@@ -13,10 +13,8 @@
 // djinterp [test]
 #include "merge_sort_tests.hpp"
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 // tests_merge_sort_pass_short_and_lone_runs
 bool tests_merge_sort_pass_short_and_lone_runs()
@@ -108,7 +106,6 @@ bool tests_merge_sort_pass_short_and_lone_runs()
     return result.ok();
 }
 
-
 // tests_merge_sort_pass_degenerate_widths
 bool tests_merge_sort_pass_degenerate_widths()
 {
@@ -140,7 +137,6 @@ bool tests_merge_sort_pass_degenerate_widths()
     return result.ok();
 }
 
-
 // tests_merge_sort_apply_ordering_battery
 bool tests_merge_sort_apply_ordering_battery()
 {
@@ -153,7 +149,6 @@ bool tests_merge_sort_apply_ordering_battery()
 
     return result.ok();
 }
-
 
 // tests_merge_sort_apply_pass_parities
 bool tests_merge_sort_apply_pass_parities()
@@ -208,7 +203,6 @@ bool tests_merge_sort_apply_pass_parities()
 
     return result.ok();
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

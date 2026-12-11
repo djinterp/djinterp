@@ -32,7 +32,6 @@
 // unit under test
 #include "../../../../../../inc/djinterp/modules/math/c/interval/interval_float.h"
 
-
 #define D_TESTS_WINDOW 13
 
 static long g_checks   = 0;

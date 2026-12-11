@@ -48,9 +48,7 @@
 // std
 #include <string>
 
-
 NS_DJINTERP
-
 
 // ================================================================
 //  windows_scanner
@@ -257,7 +255,6 @@ struct DBasicWindowsScanner
 template<bool LargeFetch>
 using basic_windows_scanner = DBasicWindowsScanner<LargeFetch>;
 
-
 // DWindowsScanner
 //   policy: standard Win32 enumeration.
 using DWindowsScanner = DBasicWindowsScanner<false>;
@@ -272,7 +269,6 @@ using DWindows10Scanner = DBasicWindowsScanner<true>;
 
 // old name, until 0.9.0-rc.1
 using windows10_scanner = DWindows10Scanner;
-
 
 NS_END  // djinterp
 

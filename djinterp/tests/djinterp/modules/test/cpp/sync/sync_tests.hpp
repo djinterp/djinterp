@@ -68,7 +68,6 @@ NS_TESTING
 // same namespace is legal only because it names the same entity, and relying
 // on that is needless.
 
-
 // sync_all_specs
 //   returns every module spec in the subframework, in dependency order.
 inline
@@ -93,7 +92,6 @@ std::vector<dt::DModuleSpec> sync_all_specs()
 
     return specs;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

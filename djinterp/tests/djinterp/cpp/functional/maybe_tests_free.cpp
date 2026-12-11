@@ -24,7 +24,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool test_zip_with()
 {
     bool verdict = true;
@@ -56,7 +55,6 @@ bool test_zip_with()
     return verdict;
 }
 
-
 bool test_flatten()
 {
     bool verdict = true;
@@ -81,7 +79,6 @@ bool test_flatten()
 
     return verdict;
 }
-
 
 bool test_collect()
 {
@@ -121,7 +118,6 @@ bool test_collect()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

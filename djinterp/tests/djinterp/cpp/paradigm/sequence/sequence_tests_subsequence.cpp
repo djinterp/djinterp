@@ -26,7 +26,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_sub
   Verifies extraction of an interior range.
@@ -244,7 +243,6 @@ bool tests_subsequence_is_a_copy()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

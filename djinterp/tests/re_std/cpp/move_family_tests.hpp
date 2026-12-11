@@ -66,10 +66,8 @@
 // test framework
 #include "djinterp/modules/test/cpp/test_defaults.hpp"
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                SHARED FIXTURES                                          ///
@@ -205,7 +203,6 @@ struct proxy_iter
     bool operator!=(const proxy_iter& _o) const { return p != _o.p; }
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                TEST DECLARATIONS                                         ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -308,7 +305,6 @@ bool tests_is_trivially_move_constructible();
 bool tests_is_trivially_move_assignable();
 
 bool tests_traits_v_forms();
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                SPEC-PROVIDER FACE  (DTEST_SPEC_MODE)                     ///
@@ -458,9 +454,7 @@ move_family_spec()
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TEST_MOVE_FAMILY_TESTS_

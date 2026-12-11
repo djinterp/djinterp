@@ -44,5 +44,4 @@ namespace re_std
 
 }  // re_std
 
-
 #endif  // RE_STD_CSTDDEF_SIZE_T_HPP

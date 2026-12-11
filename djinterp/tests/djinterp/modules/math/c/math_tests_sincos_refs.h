@@ -41,7 +41,6 @@ struct dj_tests_sincos_ref
     int                            hard;  // 1, 2: sin's, cos's first declines
 };
 
-
 // 600 arguments over every binade and [-10, 10]
 static const struct dj_tests_sincos_ref g_ref_sincos_random[] =
 {
@@ -1247,7 +1246,6 @@ static const struct dj_tests_sincos_ref g_ref_sincos_random[] =
       { 31, 4629711, 6626783, -53 }, 0 }
 };
 
-
 // the doubles nearest k pi/2 and k pi/4 and their neighbours
 static const struct dj_tests_sincos_ref g_ref_sincos_near[] =
 {
@@ -2097,7 +2095,6 @@ static const struct dj_tests_sincos_ref g_ref_sincos_near[] =
       { -17, -4908846, -7053871, -113 }, 0 }
 };
 
-
 // 160 the first phase declines, nearest a midpoint first; 8 published
 static const struct dj_tests_sincos_ref g_ref_sincos_hard[] =
 {
@@ -2439,7 +2436,6 @@ static const struct dj_tests_sincos_ref g_ref_sincos_hard[] =
       { 0, 0, -1, 0 }, 0 }
 };
 
-
 // the thresholds and paths' ends
 static const struct dj_tests_sincos_ref g_ref_sincos_edges[] =
 {
@@ -2486,6 +2482,5 @@ static const struct dj_tests_sincos_ref g_ref_sincos_edges[] =
     { { 0, 0, 1, -722 }, { 0, 0, 1, -722 },
       { 0, 0, 1, 0 }, 0 }
 };
-
 
 #endif  // DJINTERP_TESTS_C_MATH_MATH_TESTS_SINCOS_REFS_H

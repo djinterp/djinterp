@@ -16,6 +16,7 @@
 // djinterp
 #include "../../../../../inc/djinterp/c/util/color/color_rgb.h"  // dj_color_rgb
 
+
 NS_DJINTERP
 NS_TESTING
 

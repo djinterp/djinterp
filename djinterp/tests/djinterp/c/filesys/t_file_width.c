@@ -47,7 +47,6 @@
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint8_t,
                                                      // uint32_t, uint64_t
 
-
 static int g_checks   = 0;
 static int g_failures = 0;
 

@@ -11,7 +11,6 @@
 * text_core_tests_pattern.cpp, and record their checks through
 * D_TESTS_TEXT_CHECK (text_tests_common.hpp).
 *
-*
 * TABLE OF CONTENTS
 * =================
 * 1.  ENTRY POINT
@@ -80,6 +79,5 @@ void d_tests_text_core_detached_own(void);
 void d_tests_text_core_detached_convert(void);
 void d_tests_text_core_detached_adopt(void);
 #endif  // C++11
-
 
 #endif  // DJINTERP_TESTS_CPP_TEXT_TEXT_CORE_TESTS_HPP

@@ -29,7 +29,6 @@
     #define D_TESTS_TEST_SUITE_SET_DIR "."
 #endif  // D_TEST_OUTPUT_DIR
 
-
 /**
  * @brief A quiet inner suite with options of the caller's.
  *
@@ -200,7 +199,6 @@ d_tests_test_suite_set_run(
                                      _code,
                                      _summary);
 }
-
 
 /*
 d_tests_test_suite_settings_knobs

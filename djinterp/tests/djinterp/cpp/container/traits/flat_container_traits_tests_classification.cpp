@@ -29,7 +29,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_is_flat_container
 //   container-shaped and not hierarchical.
 bool tests_is_flat_container()
@@ -62,7 +61,6 @@ bool tests_is_flat_container()
     return _fc_ok;
 }
 
-
 // tests_is_strictly_flat_container
 //   flat AND value_type-chain depth exactly 1.
 bool tests_is_strictly_flat_container()
@@ -92,7 +90,6 @@ bool tests_is_strictly_flat_container()
 
     return _fc_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

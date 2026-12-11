@@ -106,7 +106,6 @@ d_tests_document_bundle_is(
 
 }  // namespace
 
-
 /*
 d_tests_document_bundle_empty
   An empty bundle.

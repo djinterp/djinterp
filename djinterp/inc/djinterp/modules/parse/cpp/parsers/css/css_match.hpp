@@ -71,7 +71,6 @@
 NS_DJINTERP
 NS_CSS
 
-
 // ================================================================
 //  style_target_attribute
 // ================================================================
@@ -96,7 +95,6 @@ struct style_target_attribute
         , value (_value)
     {}
 };
-
 
 // ================================================================
 //  style_target_view
@@ -162,7 +160,6 @@ struct style_target_view
     {}
 };
 
-
 // ================================================================
 //  style_pseudo_callback
 // ================================================================
@@ -183,7 +180,6 @@ typedef bool (*style_pseudo_callback)
     const style_target_view&    _target,
     void*                       _user
 );
-
 
 // ================================================================
 //  style_match_options
@@ -250,7 +246,6 @@ struct style_match_options
         return false;
     }
 };
-
 
 // ================================================================
 //  internal - low-level matching helpers
@@ -763,7 +758,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // ================================================================
 //  match_simple
 // ================================================================
@@ -840,7 +834,6 @@ bool match_simple(
     return false;
 }
 
-
 // ================================================================
 //  match_compound
 // ================================================================
@@ -869,7 +862,6 @@ bool match_compound(
 
     return true;
 }
-
 
 // ================================================================
 //  match_complex
@@ -987,7 +979,6 @@ bool match_complex(
              (internal::match_leftward(_c, last, _t, _opt)) );
 }
 
-
 // ================================================================
 //  match_selector_list
 // ================================================================
@@ -1033,11 +1024,9 @@ bool match_selector_list(
     return any;
 }
 
-
 NS_END  // css
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARSE_PARSERS_CSS_MATCH_HPP

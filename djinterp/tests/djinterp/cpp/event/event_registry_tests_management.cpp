@@ -27,7 +27,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_unbind
 bool tests_unbind()
 {
@@ -48,7 +47,6 @@ bool tests_unbind()
 
     return ok;
 }
-
 
 // tests_enable_disable
 bool tests_enable_disable()
@@ -79,7 +77,6 @@ bool tests_enable_disable()
     return ok;
 }
 
-
 // tests_is_enabled_contains
 bool tests_is_enabled_contains()
 {
@@ -105,7 +102,6 @@ bool tests_is_enabled_contains()
 
     return ok;
 }
-
 
 // tests_merge
 bool tests_merge()
@@ -138,7 +134,6 @@ bool tests_merge()
     return ok;
 }
 
-
 // tests_typed_queries
 bool tests_typed_queries()
 {
@@ -164,7 +159,6 @@ bool tests_typed_queries()
 
     return ok;
 }
-
 
 // tests_aggregate_queries
 bool tests_aggregate_queries()
@@ -195,7 +189,6 @@ bool tests_aggregate_queries()
     return ok;
 }
 
-
 // tests_table_access
 bool tests_table_access()
 {
@@ -225,7 +218,6 @@ bool tests_table_access()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

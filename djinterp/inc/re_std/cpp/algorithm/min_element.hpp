@@ -41,7 +41,6 @@ TABLE OF CONTENTS
 // 0.  COMPATIBILITY MACROS
 //==============================================================================
 
-
 namespace re_std
 {
 
@@ -114,8 +113,6 @@ min_element(
     return _smallest;
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_MIN_ELEMENT_HPP

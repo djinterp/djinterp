@@ -123,7 +123,6 @@ bool d_tests_string_fn_strcpy_s(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_string_fn_strncpy_s
   Tests d_strncpy_s for safe counted string copying.
@@ -224,7 +223,6 @@ bool d_tests_string_fn_strncpy_s(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_string_fn_strcat_s

@@ -23,7 +23,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // a prepared template with no bindings reproduces the template
@@ -34,7 +33,6 @@ bool test_prepared_identity()
 
     return true;
 }
-
 
 // an appended frame resolves against the replayed cache
 bool test_prepared_frame()
@@ -48,7 +46,6 @@ bool test_prepared_frame()
     return true;
 }
 
-
 // the hot path: supply the resolver per render, reusing one prepared object
 bool test_prepared_hot_path_str()
 {
@@ -60,7 +57,6 @@ bool test_prepared_hot_path_str()
 
     return true;
 }
-
 
 // the hot path into a caller sink
 bool test_prepared_hot_path_into()
@@ -76,7 +72,6 @@ bool test_prepared_hot_path_into()
     return true;
 }
 
-
 // pieces() exposes the cached scan: one entry per literal run / placeholder
 bool test_prepared_pieces()
 {
@@ -89,7 +84,6 @@ bool test_prepared_pieces()
 
     return true;
 }
-
 
 // interpolate_if is mirrored on the prepared surface
 bool test_prepared_if()
@@ -104,7 +98,6 @@ bool test_prepared_if()
     return true;
 }
 
-
 // .recursive() is mirrored (the outer scan is cached; nested scans run live)
 bool test_prepared_recursive()
 {
@@ -118,7 +111,6 @@ bool test_prepared_recursive()
     return true;
 }
 
-
 // the string conversion forces a render
 bool test_prepared_conversion()
 {
@@ -129,7 +121,6 @@ bool test_prepared_conversion()
 
     return true;
 }
-
 
 // a chained prepared shares the SAME underlying cache (a refcount bump)
 bool test_prepared_shared_cache()
@@ -144,7 +135,6 @@ bool test_prepared_shared_cache()
     return true;
 }
 
-
 // make_prepared scans once with a resolver already bound
 bool test_prepared_make()
 {
@@ -157,7 +147,6 @@ bool test_prepared_make()
 
     return true;
 }
-
 
 // prepare_into fills a caller-owned cache for a DReplayScanner render
 bool test_prepared_prepare_into()
@@ -180,7 +169,6 @@ bool test_prepared_prepare_into()
 }
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
-
 
 dt::DBlockSpec prepared_block()
 {
@@ -206,7 +194,6 @@ dt::DBlockSpec prepared_block()
     return dt::DBlockSpec{ "prepared", "prepared templates (requires C++17)", {} };
 #endif
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

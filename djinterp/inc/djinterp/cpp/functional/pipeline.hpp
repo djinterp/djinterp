@@ -54,7 +54,6 @@
 
 NS_DJINTERP
 
-
 //   DUAL DOMAIN (boundary).  pipeline holds intermediate results and runs its
 // map / filter / fold / take / ... stages over them: that materialization is a
 // runtime act.  COMPOSITION lifts - the pipeline object and its chained stages
@@ -181,7 +180,6 @@ public:
     {
         return DFunctionPipeline(std::vector<Type>(), true, _code);
     }
-
 
     ///////////////////////////////////////////////////////////////////////////
     ///         ii.   CHAINABLE OPERATIONS                                  ///
@@ -745,7 +743,6 @@ public:
         return DFunctionPipeline<ResultType>::from(std::move(result));
     }
 
-
     ///////////////////////////////////////////////////////////////////////////
     ///         iii.  TERMINAL OPERATIONS                                   ///
     ///////////////////////////////////////////////////////////////////////////
@@ -888,7 +885,6 @@ public:
         return n;
     }
 
-
     ///////////////////////////////////////////////////////////////////////////
     ///         iv.   ACCESSORS AND STATUS                                  ///
     ///////////////////////////////////////////////////////////////////////////
@@ -925,7 +921,6 @@ public:
     { return m_data.end(); }
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             II.   CONVENIENCE FACTORY                                   ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -953,7 +948,6 @@ D_NODISCARD DFunctionPipeline<Type> pipeline_from(
 {
     return DFunctionPipeline<Type>::from(_data, _count);
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             III.  PIPELINE SFINAE STRUCTURAL TRAITS & CONCEPTS          ///
@@ -1000,7 +994,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // is_pipeline
 //   trait: true if Type is a DFunctionPipeline<U> specialization, after
 // stripping cv-qualifiers and references. False for every other type.
@@ -1009,7 +1002,6 @@ struct is_pipeline
     : internal::is_pipeline_helper<typename std::decay<Type>::type>::type
 {
 };
-
 
 // pipeline_value_type
 //   trait: the element type T of a DFunctionPipeline<T>. SFINAE-friendly:
@@ -1026,7 +1018,6 @@ struct pipeline_value_type
 template<typename Pipeline>
 using pipeline_value_type_t = typename pipeline_value_type<Pipeline>::type;
 
-
 // is_pipeline_mapper
 //   trait: true if Fn is callable as Fn(const Type&) - the value-side
 // shape accepted by pipeline::map, flat_map, group_by, and for_each. The
@@ -1038,7 +1029,6 @@ struct is_pipeline_mapper
 {
 };
 
-
 // is_pipeline_predicate
 //   trait: true if Pred is callable as Pred(const Type&) with a
 // bool-convertible result - the shape accepted by pipeline::filter,
@@ -1049,7 +1039,6 @@ struct is_pipeline_predicate
     : is_predicate<Pred, const Type&>
 {
 };
-
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 // is_pipeline_v
@@ -1073,7 +1062,6 @@ static constexpr bool is_pipeline_predicate_v =
     is_pipeline_predicate<Pred, Type>::value;
 #endif
 
-
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 // pipeline_type
 //   concept: satisfied by any DFunctionPipeline<U> specialization (cv-ref
@@ -1096,10 +1084,8 @@ template<typename Pred,
 concept pipeline_predicate_for = is_pipeline_predicate<Pred, Type>::value;
 #endif
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_FUNCTIONAL_PIPELINE_HPP

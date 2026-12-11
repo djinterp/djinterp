@@ -35,7 +35,6 @@ NS_TESTING
 
 using namespace dtuple_test_types;
 
-
 // =========================================================================
 // I.   TO_TUPLE  (compile-time)
 // =========================================================================
@@ -108,7 +107,6 @@ static_assert(std::is_same<to_tuple_t<int, char>, std::tuple<int, char>>::value,
 static_assert(std::is_same<to_tuple_t<std::tuple<int, char>>, std::tuple<int, char>>::value,
               "to_tuple_t<std::tuple<int, char>> should unwrap to std::tuple<int, char>");
 
-
 // =========================================================================
 // II.  MAKE_TUPLE_OF  (compile-time)
 // =========================================================================
@@ -173,7 +171,6 @@ static_assert(std::is_same<make_tuple_of_t<int, 1>,
 static_assert(std::is_same<make_tuple_of_t<int, 4>,
                            typename make_tuple_of<int, 4>::type>::value,
               "make_tuple_of_t<int, 4> should alias make_tuple_of<int, 4>::type");
-
 
 // =========================================================================
 // III. RUNTIME DRIVER
@@ -241,7 +238,6 @@ bool dtuple_tests_construction_all()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

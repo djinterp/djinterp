@@ -72,7 +72,6 @@ TABLE OF CONTENTS
 #include "./less.hpp"
 #include "./less_template_traits.hpp"
 
-
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 // std
@@ -95,7 +94,6 @@ template<typename Type>
 concept less_rule_type =
     is_less_rule<Type>::value;
 
-
 // less_rule_loose_type
 //   concept: looser variant - any CSS rule qualifies.
 template<typename Type>
@@ -112,7 +110,6 @@ concept less_rule_loose_type =
 template<typename Type>
 concept less_variable_declaration_type =
     is_less_variable_declaration<Type>::value;
-
 
 // detached_ruleset_declaration_type
 //   concept: a variable declaration whose value is a curly-
@@ -133,14 +130,12 @@ template<typename Type>
 concept less_mixin_type =
     is_less_mixin<Type>::value;
 
-
 // parametric_less_mixin
 //   concept: a mixin exposing parameter access.
 template<typename Type>
 concept parametric_less_mixin =
        ( less_mixin_type<Type> )
     && ( has_parameters_access<Type>::value );
-
 
 // callable_less_mixin
 //   concept: a mixin exposing argument access (i.e. usable
@@ -161,7 +156,6 @@ template<typename Type>
 concept guarded_less_rule =
     is_less_guarded_rule<Type>::value;
 
-
 // guarded_less_mixin
 //   concept: a mixin with a guard clause.
 template<typename Type>
@@ -179,7 +173,6 @@ concept guarded_less_mixin =
 template<typename Type>
 concept less_extend_statement_type =
     is_less_extend_statement<Type>::value;
-
 
 // all_extend_statement
 //   concept: an extend statement exposing the `all` flag.
@@ -199,14 +192,12 @@ template<typename Type>
 concept less_import_rule_type =
     is_less_import_rule<Type>::value;
 
-
 // optionful_less_import_rule
 //   concept: an import rule exposing option-bitmask access.
 template<typename Type>
 concept optionful_less_import_rule =
        ( less_import_rule_type<Type> )
     && ( has_import_options_method<Type>::value );
-
 
 // less_plugin_rule_type
 //   concept: a rule exposing plugin-url access.
@@ -226,7 +217,6 @@ template<typename Type>
 concept less_stylesheet_type =
     is_less_stylesheet<Type>::value;
 
-
 // less_stylesheet_loose_type
 //   concept: looser variant - any CSS stylesheet qualifies.
 template<typename Type>
@@ -243,7 +233,6 @@ concept less_stylesheet_loose_type =
 template<typename Type>
 concept less_source_renderable_stylesheet =
     has_render_to_less_source_method<Type>::value;
-
 
 // compilable_less_stylesheet
 //   concept: a stylesheet that compiles to CSS.
@@ -276,7 +265,6 @@ template<typename Type>
 concept less_backend_type =
     is_less_backend<Type>::value;
 
-
 // complete_less_backend
 //   concept: a Less backend that additionally exposes the
 // full nested-type-alias protocol and the
@@ -286,10 +274,8 @@ concept complete_less_backend =
        ( less_backend_type<Type> )
     && ( is_less_backend_complete<Type>::value );
 
-
 }   // namespace less
 NS_END  // djinterp
-
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 

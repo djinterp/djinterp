@@ -39,12 +39,10 @@
 #include "djinterp/modules/test/cpp/test_defaults.hpp"
 #include "traversable_tests.hpp"
 
-
 // TU-local shorthands: dt names the framework surface (option set, DModuleSpec,
 // run_module); tt names the suite's tests_* predicates.
 namespace dt = ::djinterp::test;
 namespace tt = ::djinterp::testing;
-
 
 namespace
 {
@@ -289,7 +287,6 @@ namespace
         };
     }
 }
-
 
 int main()
 {

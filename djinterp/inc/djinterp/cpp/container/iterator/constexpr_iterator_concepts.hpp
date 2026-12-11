@@ -23,7 +23,6 @@
 * the underlying SFINAE traits directly (e.g. via std::enable_if
 * on is_constexpr_iterable<Type>::value).
 *
-*
 *            constexpr_iterator_concepts.hpp
 *
 *
@@ -69,7 +68,6 @@ TABLE OF CONTENTS
 // is empty in older standards; callers should fall back to
 // SFINAE traits directly.
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 NS_DJINTERP
 NS_CONCEPTS
@@ -122,10 +120,8 @@ template<typename Type>
 concept has_constexpr_iteration_concept =
     has_constexpr_iteration_v<clean_t<Type>>;
 
-
 NS_END  // concepts
 NS_END  // djinterp
-
 
 #endif  // C++20 + concepts
 

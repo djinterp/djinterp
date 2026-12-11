@@ -60,7 +60,6 @@
     #pragma STDC FP_CONTRACT OFF
 #endif  // D_MATH_PRAGMA_NO_CONTRACT
 
-
 // 3.3    On the C library, in double
 //------------------------------------------------------------------------------
 
@@ -444,7 +443,6 @@ d_internal_complex_pow_general_dbl(
     return d_internal_complex_make_dbl((double)r.part[0],
                                        (double)r.part[1]);
 }
-
 
 // d_internal_complex_pow_int_dbl
 //   _z^_n, _z finite and not 0, _n an int not 0: the pure kernel's (section

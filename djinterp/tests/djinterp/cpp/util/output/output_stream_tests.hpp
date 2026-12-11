@@ -6,7 +6,6 @@
 *   One entry point builds the module "output_stream" imperatively: a block
 * per header, with a test per group of checks.
 *
-*
 * TABLE OF CONTENTS
 * =================
 * 1.  ENTRY POINT
@@ -35,6 +34,5 @@
  * @param[in,out] _suite  the suite; its tests and checks are added to it.
  */
 void d_tests_output_stream_all(dj_test_suite* _suite);
-
 
 #endif  // DJINTERP_TESTS_CPP_UTIL_OUTPUT_OUTPUT_STREAM_TESTS_HPP

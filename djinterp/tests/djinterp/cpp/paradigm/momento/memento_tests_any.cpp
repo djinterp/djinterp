@@ -23,7 +23,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_any_memento_construct_holds
   Verifies construction stores a snapshot and holds<T> reports its type.
@@ -294,7 +293,6 @@ bool tests_any_caretaker_try_pop()
     return true;
 #endif
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

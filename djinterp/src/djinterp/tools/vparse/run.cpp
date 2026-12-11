@@ -45,7 +45,6 @@
                                                            // heat_listing,
                                                            // heat_summary
 
-
 namespace vparse
 {
 namespace workbench
@@ -1727,7 +1726,6 @@ void memoize(
 }
 
 }  // anonymous namespace
-
 
 /*
 execute

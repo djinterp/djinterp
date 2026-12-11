@@ -135,7 +135,6 @@ bool d_awk_frame_apply(const struct dj_option_env* _env,
                        uint32_t                    _scope,
                        struct dj_awk_interp*       _interp);
 
-
 #ifdef __cplusplus
 }
 #endif

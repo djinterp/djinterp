@@ -10,9 +10,9 @@
 // djinterp
 #include "read_write_container_tests.hpp"
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // rw_sample
 //   function: a small, known vector the observation tests share.
@@ -28,7 +28,6 @@ std::vector<int> rw_sample()
 
     return v;
 }
-
 
 /*
 tests_read_write_size_and_empty

@@ -41,7 +41,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_report_report_defaults_to_empty_metadata
 bool tests_report_report_defaults_to_empty_metadata()
 {
@@ -68,7 +67,6 @@ bool tests_report_report_defaults_to_empty_metadata()
 
     return true;
 }
-
 
 // tests_report_report_carries_its_metadata_verbatim
 //   the five metadata strings are pure payload - the model never inspects,
@@ -99,7 +97,6 @@ bool tests_report_report_carries_its_metadata_verbatim()
 
     return true;
 }
-
 
 // tests_report_report_add_module_and_the_module_convenience
 //   module(name, desc) is add_module(DReportModule(name, desc)); both return
@@ -138,7 +135,6 @@ bool tests_report_report_add_module_and_the_module_convenience()
 
     return true;
 }
-
 
 // tests_report_report_add_module_invalidates_the_previous_reference
 //   the same vector-reallocation hazard as DReportModule::add_unit, one level
@@ -190,7 +186,6 @@ bool tests_report_report_add_module_invalidates_the_previous_reference()
     return true;
 }
 
-
 // tests_report_report_module_tally
 bool tests_report_report_module_tally()
 {
@@ -207,7 +202,6 @@ bool tests_report_report_module_tally()
 
     return true;
 }
-
 
 // tests_report_report_failed_modules_counts_an_empty_module_as_failed
 //   A FINDING, pinned as fact.
@@ -250,7 +244,6 @@ bool tests_report_report_failed_modules_counts_an_empty_module_as_failed()
 
     return true;
 }
-
 
 // tests_report_report_module_counts_partition_but_unit_counts_do_not
 //   the structural consequence of the finding above, stated as an invariant a
@@ -295,7 +288,6 @@ bool tests_report_report_module_counts_partition_but_unit_counts_do_not()
     return true;
 }
 
-
 // tests_report_report_unit_tally_sums_across_modules
 bool tests_report_report_unit_tally_sums_across_modules()
 {
@@ -327,7 +319,6 @@ bool tests_report_report_unit_tally_sums_across_modules()
 
     return true;
 }
-
 
 // tests_report_report_check_tally_sums_across_modules
 //   the comprehensive assertion figures - the ones the summary's "X/Y
@@ -361,7 +352,6 @@ bool tests_report_report_check_tally_sums_across_modules()
 
     return true;
 }
-
 
 // tests_report_report_verdict_folds_the_module_verdicts
 bool tests_report_report_verdict_folds_the_module_verdicts()
@@ -397,7 +387,6 @@ bool tests_report_report_verdict_folds_the_module_verdicts()
     return true;
 }
 
-
 // tests_report_report_verdict_ignores_empty_modules
 //   the fold drops `empty` modules through its `default:` arm, exactly as the
 // module fold drops empty units.  So an empty module cannot spoil an otherwise
@@ -421,7 +410,6 @@ bool tests_report_report_verdict_ignores_empty_modules()
 
     return true;
 }
-
 
 // tests_report_report_of_only_empty_modules_contradicts_itself
 //   THE FINDING, in its sharpest form.
@@ -484,7 +472,6 @@ bool tests_report_report_of_only_empty_modules_contradicts_itself()
     return true;
 }
 
-
 // tests_report_report_exit_code_is_zero_only_on_a_clean_pass
 //   the process result.  Every non-pass verdict - failed, pending, AND empty -
 // exits non-zero, which is the right conservative default for CI.
@@ -528,7 +515,6 @@ bool tests_report_report_exit_code_is_zero_only_on_a_clean_pass()
 
     return true;
 }
-
 
 // tests_report_report_tallies_agree_end_to_end
 //   the whole model, on one realistic report: every figure the summary page
@@ -594,7 +580,6 @@ bool tests_report_report_tallies_agree_end_to_end()
 
     return true;
 }
-
 
 NS_END   // testing
 NS_END   // djinterp

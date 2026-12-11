@@ -38,10 +38,8 @@
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t, uint32_t,
                                              // uint8_t
 
-
 NS_DJINTERP
 NS_PARSEGEN
-
 
 // DNodeFacts
 //   type: what was derived about one expression, unchanged.  An alias,
@@ -51,7 +49,6 @@ using DNodeFacts = ::dj_parsegen_node_facts;
 // DRuleFacts
 //   type: what was derived about one rule, unchanged, for the same reason.
 using DRuleFacts = ::dj_parsegen_rule_facts;
-
 
 // facts
 //   class: the derived properties of one grammar, with lifetime.  Move-only,
@@ -262,7 +259,6 @@ public:
     }
 };
 
-
 // DFixedFacts
 //   class: a fact collection carrying its own storage and its own scratch, for
 // a build with no allocator.  The scratch sizes are the ones analysis needs:
@@ -294,7 +290,6 @@ private:
     re_std::int32_t  m_stack[Nodes];
 };
 
-
 //   The claim this type costs nothing over the C one, checked.
 static_assert(sizeof(facts) == sizeof(dj_parsegen_facts),
               "parsegen::facts must add no data member");
@@ -305,11 +300,9 @@ static_assert(std::is_standard_layout<facts>::value,
 static_assert(std::is_trivial<DNodeFacts>::value,
               "per-node facts must remain trivial");
 
-
 NS_END  // parsegen
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARSEGEN_ANALYSIS_HPP

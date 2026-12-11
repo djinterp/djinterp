@@ -64,7 +64,6 @@ inline void* align(std::size_t _alignment,
     return _ptr;
 }
 
-
 #endif  // INTPTR_MAX
 
 }  // re_std

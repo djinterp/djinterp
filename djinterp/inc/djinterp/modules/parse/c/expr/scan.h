@@ -66,14 +66,12 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 
-
 #if (D_INTERNAL_PARSE_EXPR_SCAN == 1)
 
 
 //==============================================================================
 // 1.  TYPES
 //==============================================================================
-
 
 // 1.1    The configuration
 //------------------------------------------------------------------------------
@@ -135,7 +133,6 @@ struct dj_parse_expr_scanner
 // 2.  OPERATIONS
 //==============================================================================
 
-
 D_EXTERN_C_BEGIN
 
 // 2.1    Binding
@@ -172,8 +169,6 @@ d_parse_expr_scan(
 
 D_EXTERN_C_END
 
-
 #endif  // D_INTERNAL_PARSE_EXPR_SCAN
-
 
 #endif  // DJINTERP_C_PARSE_EXPR_SCAN_H

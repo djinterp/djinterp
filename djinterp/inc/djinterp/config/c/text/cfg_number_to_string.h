@@ -78,7 +78,6 @@ TABLE OF CONTENTS
 // 1.  KNOBS
 //==============================================================================
 
-
 // 1.1    Each module's default flags
 //------------------------------------------------------------------------------
 //   each is the module's NTS_*_FLAGS_DEFAULT, and the program's flags before a
@@ -125,7 +124,6 @@ TABLE OF CONTENTS
 #ifndef D_CFG_NTS_LA_FLAGS
     #define D_CFG_NTS_LA_FLAGS 0
 #endif  // D_CFG_NTS_LA_FLAGS
-
 
 // 1.2    Latin past 3999
 //------------------------------------------------------------------------------
@@ -193,7 +191,6 @@ TABLE OF CONTENTS
 // 2.  VALIDATION
 //==============================================================================
 
-
 // 2.1    Literals and ranges
 //------------------------------------------------------------------------------
 #if ( !D_CFG_IS_INT_LITERAL(D_CFG_NTS_EN_FLAGS) ||                             \
@@ -243,6 +240,5 @@ TABLE OF CONTENTS
       (D_CFG_NORM(D_CFG_NTS_LA_M_LIMIT) > 700) )
     #error "D_CFG_NTS_LA_M_LIMIT must be 4 to 700"
 #endif
-
 
 #endif  // DJINTERP_CONFIG_C_TEXT_CFG_NUMBER_TO_STRING_H

@@ -80,7 +80,6 @@ void d_fs_tests_seek_fseeko(
     }
 }
 
-
 /******************************************************************************
  * V.b  d_file_tell_stream
  *****************************************************************************/
@@ -124,7 +123,6 @@ void d_fs_tests_seek_ftello(
     #endif
 }
 
-
 /******************************************************************************
  * V.c  d_file_rewind_stream
  *****************************************************************************/
@@ -162,7 +160,6 @@ void d_fs_tests_seek_rewind(
     D_FS_CHECK(_suite, errno == EINVAL);
 #endif
 }
-
 
 /******************************************************************************
  * V.d  d_file_truncate_fd
@@ -240,7 +237,6 @@ void d_fs_tests_seek_ftruncate(
 #endif
 }
 
-
 /******************************************************************************
  * V.e  d_file_truncate_stream
  *****************************************************************************/
@@ -305,7 +301,6 @@ void d_fs_tests_seek_ftruncate_stream(
     D_FS_CHECK(_suite, errno == ENOSYS);
 #endif
 }
-
 
 /******************************************************************************
  * SECTION ENTRY POINT
@@ -412,7 +407,6 @@ bool d_tests_file_seek_tell(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_file_truncate
   Tests d_file_truncate_fd and d_file_truncate_stream - including the dirty-buffer trap.
@@ -515,7 +509,6 @@ bool d_tests_file_truncate(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_file_seek_all

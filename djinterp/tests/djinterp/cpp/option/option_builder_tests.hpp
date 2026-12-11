@@ -72,10 +72,8 @@ III.  BLOCK PROVIDERS        (one DBlockSpec per section)
 #include "djinterp/cpp/option/option_builder.hpp"  // option_partition_wrap, tuple_to_option_set, option_set_from_flat_t
 #endif  // !DTEST_SPEC_MODE
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 #ifndef DTEST_SPEC_MODE   // fixtures: normal face only
 // ===========================================================================
@@ -117,7 +115,6 @@ struct DObNotKey        // no static ::value member
 
 #endif  // !DTEST_SPEC_MODE
 
-
 // ===========================================================================
 // II.  TEST DECLARATIONS
 // ===========================================================================
@@ -141,7 +138,6 @@ bool pipeline_passthrough_survives();
 bool pipeline_tuple_input();
 bool pipeline_empty_schema();
 
-
 // ===========================================================================
 // III. BLOCK PROVIDERS
 // ===========================================================================
@@ -149,7 +145,6 @@ bool pipeline_empty_schema();
 ::djinterp::test::DBlockSpec option_builder_wrap_block();
 ::djinterp::test::DBlockSpec option_builder_lift_block();
 ::djinterp::test::DBlockSpec option_builder_pipeline_block();
-
 
 // ===========================================================================
 // SPEC PROVIDER   (spec face - the runner hands this to run_module)
@@ -173,9 +168,7 @@ inline
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_OPTION_BUILDER_TESTS_

@@ -103,19 +103,16 @@ NS_DJINTERP
 // the other NS_* macros if the macro idiom is preferred.
 namespace less {
 
-
 // DLessString
 //   type: alias for the string type used throughout the less
 // module.
 using DLessString = ::djinterp::css::DCssString;
-
 
 // D_LESS_VARIABLE_PREFIX
 //   constant: prefix character for Less variables ("@").
 #ifndef D_LESS_VARIABLE_PREFIX
     #define D_LESS_VARIABLE_PREFIX      "@"
 #endif
-
 
 // D_LESS_INTERPOLATION_OPEN / CLOSE
 //   constant: delimiters for Less interpolation ("@{name}").
@@ -125,7 +122,6 @@ using DLessString = ::djinterp::css::DCssString;
 #ifndef D_LESS_INTERPOLATION_CLOSE
     #define D_LESS_INTERPOLATION_CLOSE  "}"
 #endif
-
 
 // D_LESS_ESCAPE_PREFIX
 //   constant: prefix for Less string escaping (`~"..."`).
@@ -242,7 +238,6 @@ enum DLessImportOption : unsigned
     lio_optional  = 1u << 6     // (optional) - skip if missing
 };
 
-
 // DLessMergeMode
 //   enum: how a Less declaration carrying `+` or `+_` should
 // be merged with previously-encountered declarations sharing
@@ -277,7 +272,6 @@ enum DLessRuleCategory : unsigned
     lrc_grouping       = 1u <<  9,  // hosts nested rules
     lrc_property_ref   = 1u << 10   // $name reference
 };
-
 
 // less_category_for_rule_kind
 //   function: returns the category bitmask for a Less rule
@@ -322,7 +316,6 @@ unsigned less_category_for_rule_kind(
          :    lrc_none;
 }
 
-
 // is_less_mixin_kind
 //   function: true if the rule is mixin-related (definition,
 // call, parametric).
@@ -334,7 +327,6 @@ bool is_less_mixin_kind(
     return ((less_category_for_rule_kind(_k) & lrc_mixin) != 0u);
 }
 
-
 // is_less_extension_kind
 //   function: true if the rule is an extension statement.
 D_CONSTEXPR_INLINE
@@ -344,7 +336,6 @@ bool is_less_extension_kind(
 {
     return ((less_category_for_rule_kind(_k) & lrc_extension) != 0u);
 }
-
 
 // is_less_guarded_kind
 //   function: true if the rule carries a `when` guard.
@@ -356,7 +347,6 @@ bool is_less_guarded_kind(
     return ((less_category_for_rule_kind(_k) & lrc_guard) != 0u);
 }
 
-
 // is_less_namespace_kind
 //   function: true if the rule is namespace-related.
 D_CONSTEXPR_INLINE
@@ -367,7 +357,6 @@ bool is_less_namespace_kind(
     return ((less_category_for_rule_kind(_k) & lrc_namespace) != 0u);
 }
 
-
 // is_less_import_kind
 //   function: true if the rule is @import or @plugin.
 D_CONSTEXPR_INLINE
@@ -377,7 +366,6 @@ bool is_less_import_kind(
 {
     return ((less_category_for_rule_kind(_k) & lrc_import) != 0u);
 }
-
 
 // is_less_grouping_kind
 //   function: true if the rule hosts nested rules.
@@ -546,7 +534,6 @@ bool less_internal_streq(
                (less_internal_streq(_a + 1, _b + 1)) ) );
 }
 
-
 // less_at_rule_kind_from_name
 //   function: maps an at-keyword to its `DLessAtRuleKind`,
 // ignoring ASCII case, as Less and CSS compare keywords.
@@ -564,7 +551,6 @@ DLessAtRuleKind less_at_rule_kind_from_name(
          :    K::unknown;
 }
 
-
 // name_from_less_at_rule_kind
 //   function: maps a `DLessAtRuleKind` to its at-keyword
 // string.
@@ -580,7 +566,6 @@ const char* name_from_less_at_rule_kind(
          :    "";
 }
 
-
 // is_less_variable_name
 //   function: true if `_name` begins with the Less variable
 // prefix (`@`) and names something after it.
@@ -593,7 +578,6 @@ bool is_less_variable_name(
              (_name[1] != '\0') );
 }
 
-
 // is_less_property_variable_name
 //   function: true if `_name` begins with the Less property-
 // reference prefix (`$`) and names something after it.
@@ -605,7 +589,6 @@ bool is_less_property_variable_name(
     return ( (_name != nullptr) && (_name[0] == '$') &&
              (_name[1] != '\0') );
 }
-
 
 // less_internal_has_paren
 //   function: whether a string holds a '(' - a loop, which a
@@ -626,7 +609,6 @@ bool less_internal_has_paren(
 
     return false;
 }
-
 
 // is_less_mixin_selector
 //   function: true if `_selector` looks like a Less mixin
@@ -701,7 +683,6 @@ NS_INTERNAL
 NS_END  // internal
 namespace less {
 
-
 // is_less_backend
 //   trait: true if `Type` has a nested `DLessBackendTag`
 // type.
@@ -713,14 +694,12 @@ struct is_less_backend
             clean_t<Type>>::value;
 };
 
-
 // is_less_backend_v
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     template<typename Type>
     D_STATIC_CONSTEXPR bool is_less_backend_v =
         is_less_backend<Type>::value;
 #endif
-
 
 }   // namespace less
 NS_END  // djinterp

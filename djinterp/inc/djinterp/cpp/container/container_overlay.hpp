@@ -62,6 +62,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../djinterp.hpp"  // framework root, D_ENV_LANG_*
 
+
 // the overlay baseline is C++17. Below it this header is empty - a
 // facility above its tier is absent, never an #error - so it includes its
 // C++17 dependencies only above the gate.
@@ -73,8 +74,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "../meta/type_traits.hpp"
 
-
 NS_DJINTERP
+
 
 //==============================================================================
 // 1.  OVERLAY TAG
@@ -604,7 +605,6 @@ DUnboundedOverlay<Container> as_unbounded(
 // 7.  OVERLAY INTROSPECTION
 //==============================================================================
 
-
 // is_container_overlay
 //   trait: satisfied when `Type` is a djinterp overlay (derives from
 // overlay_tag). Distinguishes framework overlays from arbitrary backed
@@ -645,13 +645,9 @@ struct overlay_underlying<Type, true>
 template<typename Type>
 using overlay_underlying_t = typename overlay_underlying<Type>::type;
 
-
-
 #undef D_INTERNAL_OVERLAY_FORWARD_ALIAS
 
-
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 

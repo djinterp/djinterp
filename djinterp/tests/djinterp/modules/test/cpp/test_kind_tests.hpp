@@ -60,7 +60,6 @@
                                                         // run_module
 #endif
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -69,10 +68,8 @@ NS_TESTING
 // run_module.)
 namespace dt = ::djinterp::test;
 
-
 // fixtures + check helper: normal (section-file) mode only
 #ifndef DTEST_SPEC_MODE
-
 
 // test_kind_check
 //   function: reports the result of a single check.  When _condition is
@@ -94,7 +91,6 @@ bool test_kind_check(
     return _condition;
 }
 
-
 // flat_key_of
 //   helper: extracts the set key from a stored value.  An id stores itself;
 // a DTestKind record is keyed by its id.  Declared before DFlatSetCore so
@@ -114,7 +110,6 @@ inline
 {
     return _value.id;
 }
-
 
 // DFlatSetCore
 //   helper: the common surface of the minimal flat set - the nested type
@@ -214,7 +209,6 @@ struct DFlatSetCore
     }
 };
 
-
 // flat_set
 //   helper: DFlatSetCore plus an optional native contains().  The primary
 // template is unused; the two specializations select on HasContains.
@@ -236,7 +230,6 @@ struct flat_set<_Value, _Key, true> : DFlatSetCore<_Value, _Key>
     }
 };
 
-
 using DIdSet    = flat_set< ::djinterp::test::DTestTypeId,
                             ::djinterp::test::DTestTypeId, true >;
 using DIdSetNc = flat_set< ::djinterp::test::DTestTypeId,
@@ -245,7 +238,6 @@ using DKindSet  = flat_set< ::djinterp::test::DTestKind,
                             ::djinterp::test::DTestTypeId, true >;
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 // - test declarations (visible in both modes; defined in the section TUs) ----
 
@@ -323,7 +315,6 @@ bool tests_is_test_kind_set();
 bool tests_is_test_kind_set_cvref();
 
 bool tests_is_test_kind_set_variable();
-
 
 #ifdef DTEST_SPEC_MODE
 
@@ -551,10 +542,8 @@ dt::DModuleSpec test_kind_spec()
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 // D_TK_CHECK
 //   macro: evaluates its argument exactly once and routes it through
@@ -563,6 +552,5 @@ NS_END  // djinterp
 #define D_TK_CHECK(...)                                                       \
     ::djinterp::testing::test_kind_check(                                     \
         (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__)
-
 
 #endif  // DJINTERP_TEST_KIND_TESTS_

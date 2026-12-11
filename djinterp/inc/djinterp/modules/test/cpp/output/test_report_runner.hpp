@@ -131,6 +131,7 @@ TABLE OF CONTENTS
 #include "./test_report.hpp"             // DTestReport, its tallies
 #include "./test_report_pdf.hpp"         // render_report_pdf_bytes_table
 
+
 // packaging is opted into: D_TEST_REPORT_ENABLE_ARCHIVE, defined before this
 // header, brings in the archive facade and has finish honour `pack`,
 // `archive_format` and `archive_opts`. Left undefined, the builder compiles
@@ -138,7 +139,6 @@ TABLE OF CONTENTS
 #if defined(D_TEST_REPORT_ENABLE_ARCHIVE) && D_ENV_LANG_IS_CPP17_OR_HIGHER
     #include "../../../../cpp/util/archive/archive.hpp"  // the archive facade
 #endif
-
 
 NS_DJINTERP
 NS_TEST
@@ -2046,10 +2046,8 @@ namespace report_detail
 
 }  // namespace report_detail
 
-
 NS_END  // test
 NS_END  // djinterp
-
 
 // D_CHECK_EQ
 //   macro: records "_expr == _expected" against the DReportBuilder `_rb`: the
@@ -2077,7 +2075,6 @@ NS_END  // djinterp
             (_dj_actual_val == _dj_expected_val));                             \
     }                                                                          \
     while (false)
-
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 

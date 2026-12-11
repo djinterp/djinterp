@@ -54,10 +54,8 @@
 #include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t, uint8_t,
                                                    // uint16_t
 
-
 NS_DJINTERP
 NS_PARSE
-
 
 // ================================================================
 //  CXString helpers
@@ -66,7 +64,6 @@ NS_PARSE
 std::string cx_to_string(
     CXString _cx
 );
-
 
 // ================================================================
 //  cursor data extraction
@@ -99,7 +96,6 @@ re_std::uint8_t cx_storage_class(
     CXCursor _cursor
 );
 
-
 // ================================================================
 //  internal  —  hashing (used by multiple .cpp files)
 // ================================================================
@@ -120,7 +116,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // ================================================================
 //  kind mapping
 // ================================================================
@@ -134,7 +129,6 @@ re_std::uint16_t cx_kind_to_symbol_kind_cpp(
 re_std::uint8_t cx_access_specifier(
     CXCursor _cursor
 );
-
 
 // ================================================================
 //  visitor infrastructure
@@ -172,7 +166,6 @@ CXChildVisitResult clang_visit_cursor(
     CXClientData _data
 );
 
-
 // ================================================================
 //  translation unit helpers
 // ================================================================
@@ -195,7 +188,6 @@ arena::node_id clang_walk_tu(
     cursor_filter_fn  _filter,
     cursor_enrich_fn  _enrich
 );
-
 
 NS_END  // parse
 NS_END  // djinterp

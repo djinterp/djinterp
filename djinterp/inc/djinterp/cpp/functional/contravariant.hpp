@@ -97,7 +97,6 @@ template<typename Contravariant,
          typename Enable = void>
 struct contravariant_traits;
 
-
 NS_INTERNAL
 
     // is_contravariant_helper
@@ -126,7 +125,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // is_contravariant
 //   trait: true if Type has a specialization of contravariant_traits (after
 // cv-ref stripping).  Used to SFINAE-constrain generic contravariant ops.
@@ -136,7 +134,6 @@ struct is_contravariant
           typename std::decay<Type>::type>::type
 {
 };
-
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 // is_contravariant_v
@@ -176,7 +173,6 @@ NS_INTERNAL
     };
 
 NS_END  // internal
-
 
 // contravariant_value_type
 //   trait: the inner consumed type A of a contravariant F, i.e.
@@ -225,7 +221,6 @@ auto contramap(
             std::forward<Contravariant>(_fa));
 }
 
-
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
     // Contravariant
@@ -236,10 +231,8 @@ auto contramap(
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_FUNCTIONAL_CONTRAVARIANT_HPP

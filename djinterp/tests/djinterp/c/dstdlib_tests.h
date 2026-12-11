@@ -5,7 +5,6 @@
 *   Each test sets and removes variables of its own, named DJINTERP_DSTDLIB_*,
 * and leaves none set.
 *
-*
 * TABLE OF CONTENTS
 * =================
 * 1.  TESTS
@@ -45,7 +44,6 @@ D_EXTERN_C_BEGIN
 // 1.  TESTS
 //==============================================================================
 
-
 // 1.1    Reading a variable
 //------------------------------------------------------------------------------
 bool d_tests_dstdlib_copy_set(void);
@@ -72,7 +70,6 @@ bool d_tests_dstdlib_unset_absent(void);
 //==============================================================================
 // 2.  SPEC
 //==============================================================================
-
 
 // 2.1    The provider
 //------------------------------------------------------------------------------
@@ -154,8 +151,6 @@ d_tests_dstdlib_spec(void)
 
 #endif  // DTEST_SPEC_MODE
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_TESTS_C_DSTDLIB_TESTS_H

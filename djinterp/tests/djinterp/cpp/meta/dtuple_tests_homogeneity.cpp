@@ -36,7 +36,6 @@ NS_TESTING
 
 using namespace dtuple_test_types;
 
-
 // =========================================================================
 // I.   IS_TUPLE_HOMOGENEOUS  (compile-time)
 // =========================================================================
@@ -105,7 +104,6 @@ static_assert(is_tuple_homogeneous<std::tuple<const int, const int>>::value == t
     static_assert(is_tuple_homogeneous_v<int>                      == false,
                   "is_tuple_homogeneous_v<int> should be false");
 #endif
-
 
 // =========================================================================
 // II.  RUNTIME DRIVER
@@ -199,7 +197,6 @@ bool dtuple_tests_homogeneity_all()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

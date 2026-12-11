@@ -56,7 +56,6 @@ struct dj_internal_line_facts
     bool    malformed;
 };
 
-
 /**
  * @brief Reports whether a code point lies in one of a table's ranges.
  *
@@ -92,7 +91,6 @@ bool d_internal_in_table(
 
     return ( (low > 0u) && (_cp <= _table[low - 1u][1]) );
 }
-
 
 /**
  * @brief Decodes one UTF-8 sequence, per the Unicode Standard's Table 3-7.
@@ -168,7 +166,6 @@ size_t d_internal_decode(
     return need + 1u;
 }
 
-
 /**
  * @brief Classifies one decoded code point into a line's facts.
  *
@@ -218,7 +215,6 @@ void d_internal_classify(
     return;
 }
 
-
 /**
  * @brief Measures one line's content, its terminator already removed.
  *
@@ -266,7 +262,6 @@ void d_internal_measure(
     return;
 }
 
-
 /**
  * @brief Sets a numeric attribute.
  *
@@ -290,7 +285,6 @@ void d_internal_number(
 
     return;
 }
-
 
 /**
  * @brief Writes the `text` node and its whole-file facts.
@@ -388,7 +382,6 @@ uint32_t d_internal_emit_text(
 
     return node;
 }
-
 
 /**
  * @brief Finds where an `#include` directive ends on a line.
@@ -593,7 +586,6 @@ uint32_t d_internal_emit_line(
     return node;
 }
 
-
 /*
 d_line_build_text
   Two passes: the whole-file facts first, because the `text` node's attributes
@@ -679,7 +671,6 @@ uint32_t d_line_build_text(
 
     return text;
 }
-
 
 /*
 d_line_build

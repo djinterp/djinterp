@@ -33,7 +33,6 @@ bool d_internal_is_space(
              (_byte == '\n') );
 }
 
-
 /*
 d_internal_find
   Finds the first occurrence of `_needle` at or after `_from`.
@@ -59,7 +58,6 @@ size_t d_internal_find(
     return _xml->length;
 }
 
-
 /*
 d_internal_fail
   Marks the scan as failed at the cursor, for good.
@@ -77,7 +75,6 @@ bool d_internal_fail(
 
     return false;
 }
-
 
 /*
 d_internal_markup
@@ -141,7 +138,6 @@ bool d_internal_markup(
 
     return true;
 }
-
 
 /*
 d_internal_tag
@@ -224,7 +220,6 @@ bool d_internal_tag(
     return true;
 }
 
-
 /*
 d_xml_begin
   The buffer is borrowed, and must stay as it is while it is scanned.
@@ -241,7 +236,6 @@ void d_xml_begin(
 
     return;
 }
-
 
 /*
 d_xml_next
@@ -301,7 +295,6 @@ bool d_xml_next(
                              : d_internal_tag(_xml, _out);
 }
 
-
 /*
 d_xml_is
   The local name is what follows the last `:` of the name, or all of it.
@@ -334,7 +327,6 @@ bool d_xml_is(
     return ( ((_token->name_length - local) == span) &&
              (memcmp(&_token->name[local], _local_name, span) == 0) );
 }
-
 
 /*
 d_xml_attribute
@@ -444,7 +436,6 @@ bool d_xml_attribute(
     return false;
 }
 
-
 /*
 d_internal_utf8
   Writes a code point as UTF-8, returning the bytes written; a value no
@@ -503,7 +494,6 @@ size_t d_internal_utf8(
 
     return 0u;
 }
-
 
 /*
 d_internal_reference
@@ -609,7 +599,6 @@ size_t d_internal_reference(
 
     return at + 1u;
 }
-
 
 /*
 d_xml_decode

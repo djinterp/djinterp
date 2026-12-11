@@ -104,7 +104,6 @@ TABLE OF CONTENTS
 #include "../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: section 5's floor;
                                               // int64_t
 
-
 D_EXTERN_C_BEGIN
 
 
@@ -116,7 +115,6 @@ D_EXTERN_C_BEGIN
 // result code, a MariaDB error number - so that the vendor's error functions
 // still describe it. The values below cover what a vendor has no code for, and
 // are negative so that they can never collide with one.
-
 
 // 1.1    Status codes
 //------------------------------------------------------------------------------
@@ -305,13 +303,13 @@ typedef enum dj_db_vendor_kind (*dj_db_kind_fn)(
     X(m, system,      "db.system.name")                                        \
     X(m, status_code, "db.response.status_code")
 
+
 //==============================================================================
 // 2.  FLAGS
 //==============================================================================
 // Flags are unsigned bit constants rather than enumerators: C++20 deprecates
 // combining two different enumeration types with `|`, and a call routinely
 // mixes the shared flags with a vendor's own.
-
 
 // 2.1    Definition flags
 //------------------------------------------------------------------------------
@@ -367,7 +365,6 @@ typedef enum dj_db_vendor_kind (*dj_db_kind_fn)(
 // A column described once creates the same table on every vendor: each layer
 // maps dj_db_type to its own spelling, and documents the mapping. Where a
 // vendor's own type is wanted, `type_sql` names it and the mapping is skipped.
-
 
 // 3.1    Types
 //------------------------------------------------------------------------------
@@ -434,7 +431,6 @@ const char* d_db_type_name(
 // points into, together. Release it with the matching function below and with
 // nothing else - on Windows the caller's free() may belong to another C
 // runtime than the layer's.
-
 
 // 4.1    Result types
 //------------------------------------------------------------------------------
@@ -523,7 +519,6 @@ void d_db_free(
 // is `long long`: a 32-bit target, 64-bit Windows or macOS - this section
 // compiles to nothing.
 #if defined(INT64_MAX)
-
 
 // 5.1    Values
 //------------------------------------------------------------------------------
@@ -661,11 +656,8 @@ void d_db_rows_free(
     struct dj_db_rows* _rows
 ) D_NOTHROW;
 
-
 #endif  // defined(INT64_MAX)
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_DB_DB_COMMON_H

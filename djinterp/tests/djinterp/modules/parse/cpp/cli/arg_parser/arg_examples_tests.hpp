@@ -33,8 +33,8 @@
 #include "../../../../../../../inc/djinterp/modules/parse/config/c/cli/arg_parser/cfg_arg_parser.h"  // knobs
 #include "../../../c/tests_section.h"                      // dj_tests_section
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 // 1.  CLI11'S EXAMPLES
 bool d_tests_arg_cpp_examples_simple();
@@ -86,6 +86,5 @@ extern const dj_tests_section d_tests_arg_cpp_examples[];
 extern const std::size_t     d_tests_arg_cpp_examples_count;
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_PARSE_CLI_ARG_PARSER_ARG_EXAMPLES_TESTS_HPP

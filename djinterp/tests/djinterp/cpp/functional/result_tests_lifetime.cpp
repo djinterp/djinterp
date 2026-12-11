@@ -34,21 +34,17 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // definitions of the tracked payload's static counters (declared in header).
 int tracked::live        = 0;
 int tracked::constructed = 0;
 int tracked::destroyed   = 0;
 
-
 using ri = DResult<int, std::string>;
-
 
 // the default constructor is intentionally deleted: a result is always
 // explicitly an ok or an err, never a default "empty" state.
 static_assert(!std::is_default_constructible<ri>::value,
     "result: default construction is deleted");
-
 
 bool test_construction()
 {
@@ -102,7 +98,6 @@ bool test_construction()
 
     return verdict;
 }
-
 
 bool test_assignment()
 {
@@ -166,7 +161,6 @@ bool test_assignment()
 
     return verdict;
 }
-
 
 bool test_observers()
 {
@@ -236,7 +230,6 @@ bool test_observers()
     return verdict;
 }
 
-
 bool test_lifetime()
 {
     bool verdict = true;
@@ -276,7 +269,6 @@ bool test_lifetime()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

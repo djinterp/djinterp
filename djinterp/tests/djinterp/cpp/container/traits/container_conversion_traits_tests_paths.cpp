@@ -19,7 +19,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_path_range_constructible
   is_range_constructible - To can be built from From's iterator range, To(begin,
@@ -247,7 +246,6 @@ bool tests_path_has_constructive_path()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

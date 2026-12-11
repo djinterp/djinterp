@@ -98,14 +98,12 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../re_std/cpp/cstdint/cstdint.hpp"  // uint8_t, uint32_t
 
-
 NS_DJINTERP
 
 
 //==============================================================================
 // 1.  DIRECTORY ENTRY
 //==============================================================================
-
 
 // DDirectoryEntry
 //   class: one directory entry. A VALUE - it owns a COPY of the name (the
@@ -315,7 +313,6 @@ private:
 // 2.  DIRECTORY ITERATOR
 //==============================================================================
 
-
 // DDirectory
 //   class: forward declaration; defined in section 3. The iterator points at
 // one.
@@ -418,7 +415,6 @@ private:
 //==============================================================================
 // 3.  DIRECTORY
 //==============================================================================
-
 
 // DDirectory
 //   class: an open directory. Owns the dj_dir_t*; non-copyable on every tier,
@@ -802,7 +798,6 @@ private:
 //==============================================================================
 // DDirectoryIterator's members that need directory complete.
 
-
 // 4.1    Access and advance
 //------------------------------------------------------------------------------
 /**
@@ -858,7 +853,6 @@ DDirectoryIterator::operator++(void)
 //==============================================================================
 // 5.  FREE FUNCTIONS
 //==============================================================================
-
 
 // 5.1    Creation
 //------------------------------------------------------------------------------
@@ -944,7 +938,6 @@ remove_directory(
 
     return true;
 }
-
 
 NS_END  // djinterp
 

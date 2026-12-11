@@ -65,7 +65,6 @@
     }                                                                   \
     while (0)
 
-
 #endif  // !DTEST_SPEC_MODE
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
@@ -78,7 +77,6 @@ NS_TESTING
 namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
-
 
 // -----------------------------------------------------------------
 // helper carry-ables and decoys
@@ -112,8 +110,6 @@ enum class color
     blue
 };
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
-
 
 // -----------------------------------------------------------------
 // test declarations
@@ -150,7 +146,6 @@ bool tests_carrier_concept_type_carrier();
 bool tests_carrier_concept_value_carrier();
 bool tests_carrier_concept_carrier();
 bool tests_carrier_concept_constrains();
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -287,9 +282,7 @@ carrier_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_META_CARRIER_TESTS_

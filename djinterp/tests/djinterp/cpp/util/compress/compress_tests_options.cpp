@@ -25,7 +25,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 namespace
 {
     // levels_roundtrip
@@ -101,7 +100,6 @@ namespace
     const std::size_t k_off_scale_n =
         (sizeof(k_off_scale) / sizeof(k_off_scale[0]));
 }  // namespace
-
 
 /*
 tests_compress_options_defaults
@@ -270,7 +268,6 @@ bool tests_compress_options_store_ignores_level()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

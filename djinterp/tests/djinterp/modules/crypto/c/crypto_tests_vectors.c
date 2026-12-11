@@ -218,7 +218,6 @@ static const struct dj_tests_crypto_sign_vector D_TESTS_CRYPTO_SIGNS[] =
       "09351fc9ac90b3ecfdfbc7c66431e0303dca179c138ac17ad9bef1177331a704" }
 };
 
-
 /*
 d_tests_crypto_unhex
   The suite's vectors are hexadecimal; this decodes one into room the test

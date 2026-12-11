@@ -100,7 +100,6 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-
 // ===========================================================================
 // I.   check plumbing
 // ===========================================================================
@@ -138,7 +137,6 @@ bool override_check(
                                         (__VA_ARGS__),                        \
                                         #__VA_ARGS__,                         \
                                         __LINE__)
-
 
 // ===========================================================================
 // II.  element fixtures
@@ -181,7 +179,6 @@ struct ov_entry
 
     using payload = _Payload;
 };
-
 
 // ===========================================================================
 // III. policy fixtures
@@ -336,7 +333,6 @@ struct ov_merge_payloads<ov_entry<_Key, _BPayload>,
 {
     using type = ov_entry<_Key, ov_merged<_BPayload, _DPayload>>;
 };
-
 
 // ===========================================================================
 // IV.  hook readers
@@ -600,7 +596,6 @@ struct ov_lazy_delta_only<true, _Policy, _D>
     using type = DDropped;
 };
 
-
 // ===========================================================================
 // V.   the miniature engine
 // ===========================================================================
@@ -805,8 +800,6 @@ template<typename _Policy,
 using ov_apply_t = typename ov_apply<_Policy, _Base, _Delta>::type;
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
-
 // ===========================================================================
 // VI.  test declarations
 // ===========================================================================
@@ -848,7 +841,6 @@ bool tests_override_always_keep_right();
 bool tests_override_engine_primitives();
 bool tests_override_engine_edge_cases();
 bool tests_override_engine_custom_policies();
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -998,9 +990,7 @@ override_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTING_OVERRIDE_TESTS_

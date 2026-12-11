@@ -24,12 +24,10 @@
 NS_DJINTERP
 NS_TESTING
 
-
 namespace
 {
     using DCmap = DPatternCaptureMap<std::string, int>;
 }
-
 
 /*
 tests_and_match
@@ -410,7 +408,6 @@ bool tests_combinator_factory_decay()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

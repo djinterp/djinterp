@@ -167,7 +167,6 @@ public:
     using reverse_iterator       = std::reverse_iterator<iterator>;
     using const_reverse_iterator = std::reverse_iterator<const_iterator>;
 
-
     // =========================================================================
     // I.b  Construction and Destruction
     // =========================================================================
@@ -240,7 +239,6 @@ public:
             m_data = nullptr;
         }
     }
-
 
     // =========================================================================
     // I.c  Move and Copy
@@ -332,7 +330,6 @@ public:
 
         return *this;
     }
-
 
     // =========================================================================
     // I.d  Byte Append Operations
@@ -444,7 +441,6 @@ public:
         return;
     }
 
-
     // =========================================================================
     // I.e  Serialization Contract (put / get / reader)
     // =========================================================================
@@ -509,7 +505,6 @@ public:
         return _result;
     }
 
-
     // =========================================================================
     // I.f  Byte Extraction
     // =========================================================================
@@ -569,7 +564,6 @@ public:
 
         return _out;
     }
-
 
     // =========================================================================
     // I.g  Container Protocol
@@ -769,7 +763,6 @@ public:
         return;
     }
 
-
     // =========================================================================
     // I.h  Ostream Integration
     // =========================================================================
@@ -781,7 +774,6 @@ public:
     friend std::ostream&
     operator<<(std::ostream&                _os,
                const DByteBuffer<GP, CP>& _buf);
-
 
 private:
     // --- CRTP contract (accessed by DBufferBase) ---
@@ -909,7 +901,6 @@ template<typename GrowthPolicy = DDefaultGrowthPolicy,
          typename CursorPolicy = DWriteOnlyCursorPolicy>
 using byte_buffer = DByteBuffer<GrowthPolicy, CursorPolicy>;
 
-
 // --- ostream operator (out-of-class definition) ---
 
 template<typename GP, typename CP>
@@ -927,7 +918,6 @@ std::ostream& operator<<(
 
     return _os;
 }
-
 
 // =============================================================================
 // II.  Factory Functions and Aliases
@@ -985,7 +975,6 @@ DByteBuffer<DFixedGrowthPolicy> make_fixed_byte_buffer(
 {
     return DByteBuffer<DFixedGrowthPolicy>(_capacity);
 }
-
 
 NS_END  // djinterp
 

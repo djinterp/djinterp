@@ -10,7 +10,6 @@
 * the reader and the fixtures; the runner, which defines DTEST_SPEC_MODE
 * first, sees the tests and the spec provider, d_tests_parse_json_spec().
 *
-*
 * TABLE OF CONTENTS
 * =================
 * 1.  FIXTURES
@@ -473,8 +472,6 @@ d_tests_parse_json_spec(void)
 
 #endif  // DTEST_SPEC_MODE
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_TESTS_C_PARSE_JSON_TESTS_H

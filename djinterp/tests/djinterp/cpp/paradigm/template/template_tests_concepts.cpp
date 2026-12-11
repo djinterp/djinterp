@@ -36,7 +36,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 namespace
@@ -73,7 +72,6 @@ namespace
 }
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 /*
 tests_concept_transformation_for
@@ -309,7 +307,6 @@ bool tests_concept_constrains_a_template()
     return true;
 #endif
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

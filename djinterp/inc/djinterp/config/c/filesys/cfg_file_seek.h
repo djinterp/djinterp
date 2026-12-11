@@ -63,7 +63,6 @@ TABLE OF CONTENTS
 // 1.  KNOBS
 //==============================================================================
 
-
 // 1.1    Truncation
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -92,7 +91,6 @@ TABLE OF CONTENTS
 // 2.  VALIDATION
 //==============================================================================
 
-
 // 2.1    Knob validation
 //------------------------------------------------------------------------------
 #if !D_CFG_IS_BOOL(D_CFG_FILE_SEEK_FLUSH_BEFORE_TRUNCATE)
@@ -103,7 +101,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  RESOLVED VALUES
 //==============================================================================
-
 
 // 3.1    Effective values
 //------------------------------------------------------------------------------
@@ -137,7 +134,6 @@ TABLE OF CONTENTS
 // 4.  QUERIES
 //==============================================================================
 
-
 // 4.1    Public query macros
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -145,6 +141,5 @@ TABLE OF CONTENTS
 //   query: 1 when positioning is genuinely 64-bit on this build. When 0,
 // offsets beyond 2 GiB are rejected rather than silently wrapped.
 #define D_FILE_SEEK_IS_64BIT D_INTERNAL_FILE_SEEK_64
-
 
 #endif  // DJINTERP_CONFIG_C_FILESYS_CFG_FILE_SEEK_H

@@ -67,6 +67,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // int64_t
 
+
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
 // wherever int64_t is `long long`: a 32-bit target, 64-bit Windows or macOS -
@@ -83,7 +84,6 @@ extern "C"
 //==============================================================================
 // 1.  FLAGS, FORMS AND SIZES
 //==============================================================================
-
 
 // 1.1    Flags
 //------------------------------------------------------------------------------
@@ -176,7 +176,6 @@ struct dj_nts_la_large
 // each writes its text into _dst, as much as fits in _dst_cap bytes, always
 // terminated when _dst_cap is not 0, and returns the length the whole text
 // needs, its '\0' not counted: a NULL _dst or a _dst_cap of 0 measures it.
-
 
 // 2.1    Cardinals and ordinals
 //------------------------------------------------------------------------------
@@ -282,7 +281,6 @@ nts_la_ordinal_abbrev_i64_with(
 // knobs'; the setters set them, and so does d_nts_apply
 // (number_to_string_djin.h) from the djin nts_la. Set them before the program
 // starts its threads.
-
 
 // 3.1    Forms past 3999
 //------------------------------------------------------------------------------

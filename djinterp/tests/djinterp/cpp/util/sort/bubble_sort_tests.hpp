@@ -41,7 +41,6 @@
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // spec, run_module
 #endif  // DTEST_SPEC_MODE
 
-
 NS_DJINTERP
 
 //   djinterp::test has to be NAMEABLE in both faces: normal mode does not pull
@@ -56,7 +55,6 @@ NS_TESTING
 namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE   // fixtures - normal mode only
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                    I.   ADAPTERS                                        ///
@@ -139,13 +137,11 @@ void bubble_sort_keyed(
 // instantiated.  The probe detects that without naming the call directly.
 D_TESTS_SORT_ORDERED_PROBE(bubble, ::djinterp::bubble_sort_ordered)
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                    II.  UNIT TESTS                                      ///
 ///////////////////////////////////////////////////////////////////////////////
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 // primitives - bubble_compare_exchange / bubble_pass
 bool tests_bubble_sort_compare_exchange_is_strict();
@@ -166,8 +162,6 @@ bool tests_bubble_sort_entry_default();
 bool tests_bubble_sort_entry_ordered();
 bool tests_bubble_sort_entry_stability();
 bool tests_bubble_sort_entry_pointer_iterators();
-
-
 
 #ifdef DTEST_SPEC_MODE
 
@@ -307,6 +301,5 @@ dt::DModuleSpec bubble_sort_spec()
 
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_BUBBLE_SORT_TESTS_

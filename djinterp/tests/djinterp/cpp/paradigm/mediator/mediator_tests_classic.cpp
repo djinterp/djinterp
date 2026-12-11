@@ -62,7 +62,6 @@ namespace
     };
 }
 
-
 /*
 tests_colleague_id_type
   Verifies the colleague_id alias.
@@ -205,7 +204,6 @@ bool tests_colleague_send_no_mediator()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

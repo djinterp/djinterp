@@ -20,8 +20,8 @@
 #if (D_INTERNAL_PARSEGEN_GRAMMAR_HEAP == 1)
 #include <stdlib.h>  // malloc, free
 
-
 #endif  // D_INTERNAL_PARSEGEN_GRAMMAR_HEAP
+
 
 // D_INTERNAL_GRAMMAR_MESSAGE
 //   macro: the size of the buffer a diagnostic is composed in before it is

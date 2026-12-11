@@ -60,5 +60,4 @@
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-
 #endif  // DJINTERP_EVENT_HPP

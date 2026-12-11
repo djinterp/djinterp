@@ -77,6 +77,5 @@ distance(It _first, It _last)
     );
 }
 
-
 }  // re_std
 #endif  // RE_STD_ITERATOR_DISTANCE_HPP

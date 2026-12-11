@@ -1368,6 +1368,5 @@ tests_graph_option_lock()
     return true;
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

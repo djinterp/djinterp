@@ -110,7 +110,6 @@ bool d_tests_env_compiler_detection_flags(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_env_compiler_name_macros
   Tests compiler name macros.
@@ -243,7 +242,6 @@ bool d_tests_env_compiler_name_macros(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
 * COMPILER VERSION TESTS
@@ -392,7 +390,6 @@ bool d_tests_env_compiler_version_macros(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_env_compiler_version_at_least
   Tests D_ENV_COMPILER_VERSION_AT_LEAST macro.
@@ -514,7 +511,6 @@ bool d_tests_env_compiler_version_at_least(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_env_compiler_version_at_most
   Tests D_ENV_COMPILER_VERSION_AT_MOST macro.
@@ -625,7 +621,6 @@ bool d_tests_env_compiler_version_at_most(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
 * VA_OPT DETECTION TESTS
 ******************************************************************************/
@@ -725,7 +720,6 @@ bool d_tests_env_compiler_va_opt_detection(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
 * PREPROCESSOR LIMIT CONSTANT TESTS
@@ -833,7 +827,6 @@ bool d_tests_env_compiler_pp_limit_constants(
 
     return all_assertions_passed;
 }
-
 
 /*
 d_tests_env_compiler_pp_min_limits
@@ -990,7 +983,6 @@ bool d_tests_env_compiler_pp_min_limits(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_env_compiler_pp_max_limits
   Tests compiler-specific maximum limit macros.
@@ -1127,7 +1119,6 @@ bool d_tests_env_compiler_pp_max_limits(
     return all_assertions_passed;
 }
 
-
 /*
 d_tests_env_compiler_pp_limit_utility_macros
   Tests preprocessor limit utility macros.
@@ -1234,7 +1225,6 @@ bool d_tests_env_compiler_pp_limit_utility_macros(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
 * MANUAL DETECTION TESTS
 ******************************************************************************/
@@ -1301,7 +1291,6 @@ bool d_tests_env_compiler_manual_detection(
         all_assertions_passed = false;
     }
 
-
     // if manual mode is active, verify correct mapping
     #if (D_CFG_ENV_CUSTOM & D_CFG_ENV_BIT_COMPILER)
 
@@ -1357,7 +1346,6 @@ bool d_tests_env_compiler_manual_detection(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
 * CONSISTENCY TESTS
@@ -1466,7 +1454,6 @@ bool d_tests_env_compiler_consistency_check(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
 * MODULE TEST AGGREGATOR

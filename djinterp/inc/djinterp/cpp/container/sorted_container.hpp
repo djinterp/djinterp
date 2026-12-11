@@ -127,7 +127,6 @@ is_sorted_range(
 //   DSortedContainerClass is owned by sorted_container_traits.hpp (included
 // above); the duplicate that lived here was removed.
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now

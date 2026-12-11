@@ -59,7 +59,6 @@ D_EXTERN_C_BEGIN
 // 1.  TRANSACTIONS
 //==============================================================================
 
-
 // 1.1    Beginning
 //------------------------------------------------------------------------------
 // beginning - begins a transaction, reading and writing with the handle's
@@ -107,8 +106,6 @@ bool d_mongodb_in_failed_transaction(
     const struct dj_mongodb* _db
 ) D_NOTHROW;
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_DB_MONGODB_MONGODB_TRANSACTION_H

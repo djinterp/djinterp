@@ -43,7 +43,6 @@ TABLE OF CONTENTS
 // 0.  COMPATIBILITY MACROS
 //==============================================================================
 
-
 namespace re_std
 {
 
@@ -91,8 +90,6 @@ binary_search(
     return (_first != _last) && !_comp(_value, *_first);
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_BINARY_SEARCH_HPP

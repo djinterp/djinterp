@@ -67,11 +67,9 @@
 
 NS_DJINTERP
 
-
 //   The drivers are an auto-NTTP / carrier facility (C++17); the module is gated
 // to the lifted-functional floor and contributes nothing at the C++11 floor.
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-
 
 // ================================================================
 //  reduce_rt  (runtime driver)
@@ -126,7 +124,6 @@ Acc reduce_rt(
 
     return _acc;
 }
-
 
 // ================================================================
 //  reduce_ct  (compile-time driver)
@@ -241,13 +238,10 @@ auto reduce_ct(
                                           std::tuple<Ts...>>::apply(_rf, _acc);
 }
 
-
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
-
 
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_FUNCTIONAL_REDUCE_HPP

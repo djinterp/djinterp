@@ -95,5 +95,4 @@ using ::djinterp::math::pow;
 NS_END  // math
 NS_END  // djinterp
 
-
 #endif  // DJINTERP_MATH_LINEAR_ALGEBRA_QUATERNION_HPP

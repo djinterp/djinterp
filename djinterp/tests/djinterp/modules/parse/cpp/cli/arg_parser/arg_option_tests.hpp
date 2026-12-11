@@ -66,5 +66,4 @@ bool d_tests_arg_cpp_option_departures();
 extern const dj_tests_section d_tests_arg_cpp_option[];
 extern const std::size_t     d_tests_arg_cpp_option_count;
 
-
 #endif  // DJINTERP_PARSE_CLI_ARG_PARSER_ARG_OPTION_TESTS_HPP

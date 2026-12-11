@@ -16,7 +16,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 test_predicates_all_match
   Folds a conjunction over a predicate.
@@ -42,7 +41,6 @@ bool test_predicates_all_match()
 
     return true;
 }
-
 
 /*
 test_predicates_any_match
@@ -70,7 +68,6 @@ bool test_predicates_any_match()
     return true;
 }
 
-
 /*
 test_predicates_none_match
   Folds a negated disjunction over a predicate.
@@ -97,7 +94,6 @@ bool test_predicates_none_match()
     return true;
 }
 
-
 /*
 test_predicates_empty_edges
   Confirms the vacuous-truth conventions on empty input.
@@ -117,7 +113,6 @@ bool test_predicates_empty_edges()
     return true;
 }
 
-
 /*
 run_predicates_tests
   Aggregates every predicates-section test.
@@ -131,7 +126,6 @@ bool run_predicates_tests()
              test_predicates_none_match()  &&
              test_predicates_empty_edges() );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

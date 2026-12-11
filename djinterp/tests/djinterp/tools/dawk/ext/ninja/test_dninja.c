@@ -43,7 +43,6 @@ static int g_failed = 0;
 // 1.  HELPERS
 //==============================================================================
 
-
 /*
 d_tests_check
   Counts one check, and names it when it fails.
@@ -65,7 +64,6 @@ void d_tests_check(
 
     return;
 }
-
 
 /*
 d_tests_is
@@ -89,7 +87,6 @@ bool d_tests_is(
 
     return same;
 }
-
 
 /*
 d_tests_value
@@ -125,7 +122,6 @@ const char* d_tests_value(
     return text;
 }
 
-
 /*
 d_tests_span_is
   Whether a span of a reading's text is a text.
@@ -141,7 +137,6 @@ bool d_tests_span_is(
     return ( ((_end - _start) == strlen(_expected)) &&
              (memcmp(&_ninja->text[_start], _expected, _end - _start) == 0) );
 }
-
 
 /*
 d_tests_path_is
@@ -172,7 +167,6 @@ d_tests_path_is(
              (d_tests_is(d_tests_value(_ninja, path->value), _expected)) );
 }
 
-
 /*
 d_tests_binding_is
   Whether binding `_k` of statement `_n` has a name and unparses as a text.
@@ -202,7 +196,6 @@ bool d_tests_binding_is(
              (d_tests_is(d_tests_value(_ninja, binding->value), _expected)) );
 }
 
-
 /*
 d_tests_doc
   A document of a text that must read.
@@ -226,7 +219,6 @@ struct dj_ninja_doc* d_tests_doc(
 
     return doc;
 }
-
 
 /*
 d_tests_text_is
@@ -253,7 +245,6 @@ bool d_tests_text_is(
     return same;
 }
 
-
 /*
 d_tests_kept
   Whether a change was kept, and the document holds the text expected; why
@@ -275,7 +266,6 @@ bool d_tests_kept(
     return ( (_kept) &&
              (d_tests_text_is(_doc, _expected)) );
 }
-
 
 /*
 d_tests_refused
@@ -302,7 +292,6 @@ bool d_tests_refused(
              (d_tests_text_is(_doc, _before)) );
 }
 
-
 /*
 d_tests_load
   A build of a manifest's text, acted on as a version of ninja, its
@@ -328,7 +317,6 @@ struct dj_ninja_graph* d_tests_load(
     return d_ninja_load_text("build.ninja", _text, strlen(_text), &options,
                              _problem, _capacity);
 }
-
 
 /*
 d_tests_nodes_are
@@ -362,7 +350,6 @@ bool d_tests_nodes_are(
     return d_tests_is(text, _expected);
 }
 
-
 /*
 d_tests_section_is
   Whether a section of an edge holds the paths expected.
@@ -380,7 +367,6 @@ d_tests_section_is(
 
     return d_tests_nodes_are(_graph, nodes, count, _expected);
 }
-
 
 /*
 d_tests_binding_of
@@ -409,7 +395,6 @@ bool d_tests_binding_of(
 //==============================================================================
 // 2.  READING
 //==============================================================================
-
 
 /*
 d_tests_reading
@@ -543,7 +528,6 @@ void d_tests_reading(void)
     return;
 }
 
-
 /*
 d_tests_reader_refusals
   Tests the following:
@@ -611,7 +595,6 @@ void d_tests_reader_refusals(void)
 
     return;
 }
-
 
 /*
 d_tests_writers
@@ -688,7 +671,6 @@ void d_tests_writers(void)
 //==============================================================================
 // 3.  LOADING
 //==============================================================================
-
 
 /*
 d_tests_loading
@@ -841,7 +823,6 @@ void d_tests_loading(void)
     return;
 }
 
-
 /*
 d_tests_load_refusals
   Tests the following:
@@ -951,7 +932,6 @@ void d_tests_load_refusals(void)
     return;
 }
 
-
 /*
 d_tests_put
   Writes a file under a directory, its own directories made.
@@ -977,7 +957,6 @@ void d_tests_put(
 
     return;
 }
-
 
 /*
 d_tests_scopes
@@ -1071,7 +1050,6 @@ void d_tests_scopes(
 // 4.  DOCUMENTS
 //==============================================================================
 
-
 /*
 d_tests_documents
   Tests the following:
@@ -1135,7 +1113,6 @@ void d_tests_documents(void)
 
     return;
 }
-
 
 /*
 d_tests_values
@@ -1233,7 +1210,6 @@ void d_tests_values(void)
 
     return;
 }
-
 
 /*
 d_tests_bindings
@@ -1366,7 +1342,6 @@ void d_tests_bindings(void)
 
     return;
 }
-
 
 /*
 d_tests_paths
@@ -1515,7 +1490,6 @@ void d_tests_paths(void)
     return;
 }
 
-
 /*
 d_tests_statements
   Tests the following:
@@ -1611,7 +1585,6 @@ void d_tests_statements(void)
     return;
 }
 
-
 /*
 d_tests_saving
   Tests the following:
@@ -1677,7 +1650,6 @@ void d_tests_saving(
 // 5.  FUZZING
 //==============================================================================
 
-
 // d_tests_fuzz
 //   struct: a fuzz run: its random state, its rounds, and what it found.
 struct dj_tests_fuzz
@@ -1689,7 +1661,6 @@ struct dj_tests_fuzz
     size_t        refused;
     size_t        failed;
 };
-
 
 /*
 d_tests_random
@@ -1706,7 +1677,6 @@ size_t d_tests_random(
     return (_bound > 0u) ? ((size_t)(_fuzz->state >> 8) % _bound) : 0u;
 }
 
-
 /*
 d_tests_pick
   One of a list of texts, at random.
@@ -1720,7 +1690,6 @@ const char* d_tests_pick(
 {
     return _texts[d_tests_random(_fuzz, _count)];
 }
-
 
 /*
 d_tests_one_change
@@ -1815,7 +1784,6 @@ bool d_tests_one_change(
                               strlen(piece));
 }
 
-
 /*
 d_tests_same_statement
   Whether two statements, each of its own reading, are the same bytes, of
@@ -1857,7 +1825,6 @@ bool d_tests_same_statement(
 
     return true;
 }
-
 
 /*
 d_tests_same_outside
@@ -1986,7 +1953,6 @@ bool d_tests_same_outside(
     return true;
 }
 
-
 /*
 d_tests_fuzz_holds
   Whether a change did what it says: kept, the text reads, the bytes
@@ -2045,7 +2011,6 @@ bool d_tests_fuzz_holds(
     return held;
 }
 
-
 /*
 d_tests_fuzz_file
   Makes the run's changes to one file.
@@ -2103,7 +2068,6 @@ void d_tests_fuzz_file(
     return;
 }
 
-
 /*
 d_tests_is_ninja
   Whether a file name is a Ninja file's: *.ninja.
@@ -2118,7 +2082,6 @@ bool d_tests_is_ninja(
     return ( (span > 6u) &&
              (strcmp(&_name[span - 6u], ".ninja") == 0) );
 }
-
 
 /*
 d_tests_fuzz_walk
@@ -2170,7 +2133,6 @@ void d_tests_fuzz_walk(
 
     return;
 }
-
 
 /*
 main

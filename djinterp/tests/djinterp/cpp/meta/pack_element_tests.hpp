@@ -110,7 +110,6 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-
 // ===========================================================================
 // I.   check plumbing
 // ===========================================================================
@@ -148,7 +147,6 @@ bool pack_element_check(
                                             (__VA_ARGS__),                    \
                                             #__VA_ARGS__,                     \
                                             __LINE__)
-
 
 // ===========================================================================
 // II.  element fixtures
@@ -192,7 +190,6 @@ struct pe_tag
 template<typename... _Types>
 struct DPeList
 {};
-
 
 // ===========================================================================
 // III. rebuild machinery
@@ -352,7 +349,6 @@ struct DPeIndicesMatch
                               std::make_index_sequence<_Count>>
 {};
 
-
 // ===========================================================================
 // IV.  boundary probes
 // ===========================================================================
@@ -453,8 +449,6 @@ using DPeElementOr =
                                   _Pack...>::type;
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
-
 // ===========================================================================
 // V.   test declarations
 // ===========================================================================
@@ -477,7 +471,6 @@ bool tests_pack_element_duplicates();
 bool tests_pack_element_arity_contract();
 bool tests_pack_element_guarded_access();
 bool tests_pack_element_depth();
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -559,9 +552,7 @@ pack_element_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTING_PACK_ELEMENT_TESTS_

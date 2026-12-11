@@ -62,7 +62,6 @@ D_EXTERN_C_BEGIN
 // 1.  VALUES
 //==============================================================================
 
-
 // 1.1    Enumerated settings
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -117,7 +116,6 @@ enum dj_mariadb_track
 // Each returns 0, the client's error number for a failure, or
 // D_DB_INVALID_ARGUMENT for a NULL handle or output, or a value outside its
 // range.
-
 
 // 2.1    Autocommit
 //------------------------------------------------------------------------------
@@ -176,7 +174,6 @@ int d_mariadb_get_lock_wait_timeout(
 // variable does not take), CR_OUT_OF_MEMORY (2008), or D_DB_INVALID_ARGUMENT
 // for a NULL argument.
 
-
 // 3.1    Character set
 //------------------------------------------------------------------------------
 // character set - the connection's, through the client's own call, so that
@@ -222,7 +219,6 @@ int d_mariadb_get_sql_mode(
 // 4.  ANY VARIABLE
 //==============================================================================
 
-
 // 4.1    Setting and getting
 //------------------------------------------------------------------------------
 /**
@@ -265,7 +261,6 @@ int d_mariadb_get_variable(
 // 5.  SESSION STATE
 //==============================================================================
 
-
 // 5.1    Changes reported
 //------------------------------------------------------------------------------
 /**
@@ -305,8 +300,6 @@ int d_mariadb_session_track(
     struct dj_db_name_list* _entries
 ) D_NOTHROW;
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_DB_MARIADB_MARIADB_SETTINGS_H

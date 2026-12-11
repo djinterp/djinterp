@@ -329,6 +329,5 @@ bool tests_try_under_the_null_policy_always_succeeds()
     return ( first.owns_lock() && second.owns_lock() );
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

@@ -38,7 +38,6 @@ std::vector<int> tb_sorted_cells(const Table& _t)
 
 }  // namespace
 
-
 /*
 tests_sorted_table_construction
   construction, the read-only face, and the declared positions

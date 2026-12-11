@@ -139,8 +139,6 @@ shuffle(
     }
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_SHUFFLE_HPP

@@ -32,7 +32,6 @@
 
 D_EXTERN_C_BEGIN
 
-
 // I.     byte-wise exchange
 void d_memswap(
     void*  _first,
@@ -40,8 +39,6 @@ void d_memswap(
     size_t _size
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_UTIL_SWAP_H

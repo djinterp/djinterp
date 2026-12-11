@@ -113,6 +113,5 @@ bool concepts_tests_invocable()
     return verdict;
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

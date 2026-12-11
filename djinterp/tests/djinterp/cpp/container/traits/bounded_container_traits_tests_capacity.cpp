@@ -20,7 +20,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_bounded_extent_disjunct
   is_bounded_container, first disjunct: a static `extent`.
@@ -337,7 +336,6 @@ bool tests_capacity_value_companions()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

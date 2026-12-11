@@ -10,7 +10,6 @@
 * (css.hpp), css_tests_sheet.cpp and css_tests_detached.cpp
 * (css_template.hpp), and css_tests_printer.cpp (css_printer.hpp).
 *
-*
 * TABLE OF CONTENTS
 * =================
 * 1.  ENTRY POINT
@@ -67,6 +66,5 @@ void d_tests_css_detached_adopt(void);
 void d_tests_css_printer(void);
 
 #endif  // C++17
-
 
 #endif  // DJINTERP_TESTS_CPP_TEXT_CSS_TESTS_HPP

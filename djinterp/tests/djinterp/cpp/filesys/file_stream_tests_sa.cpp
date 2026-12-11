@@ -123,7 +123,6 @@ XI.   TEMP                      anonymous temp file + temp_directory_path (Phase
 // filled, rather than declaring a count up front and hoping it matches.
 #define D_TEST_FILE_MAX_ASSERTS 32
 
-
 // --- 0.1  dj_test_object ---
 
 // dj_test_object
@@ -139,7 +138,6 @@ struct dj_test_object
     size_t                 count;
     struct dj_test_object** elements;
 };
-
 
 // d_test_object_new_leaf
 //   function: an assertion node carrying its pass/fail result.
@@ -168,7 +166,6 @@ struct dj_test_object* d_test_object_new_leaf(
 
     return obj;
 }
-
 
 // d_test_object_new_interior
 //   function: a group node with room for _count children.
@@ -210,7 +207,6 @@ struct dj_test_object* d_test_object_new_interior(
     return obj;
 }
 
-
 // d_test_object_free
 //   function: release a tree. Present so the whole run is leak-clean under a
 // sanitizer - the same standard the c/filesys suite is held to.
@@ -237,7 +233,6 @@ void d_test_object_free(
     return;
 }
 
-
 // --- 0.2  Assertion macros ---
 
 // D_ASSERT_TRUE / _FALSE / _NULL / _NOT_NULL / _EQUAL
@@ -252,7 +247,6 @@ void d_test_object_free(
     d_test_object_new_leaf(_name, _msg, (_ptr) != 0)
 #define D_ASSERT_EQUAL(_name, _a, _b, _msg)                                  \
     d_test_object_new_leaf(_name, _msg, (_a) == (_b))
-
 
 // --- 0.3  Group helper (derived count) ---
 
@@ -287,7 +281,6 @@ struct dj_test_object* d_tests_file_group(
     return group;
 }
 
-
 // --- 0.4  Printer + counters ---
 
 // d_tests_file_counter
@@ -297,7 +290,6 @@ struct d_tests_file_counter
     size_t passed;
     size_t failed;
 };
-
 
 // d_tests_file_print
 //   function: walk the tree depth-first, printing each assertion's result and
@@ -351,7 +343,6 @@ void d_tests_file_print(
     return;
 }
 
-
 // --- 0.5  A real, disposable scratch path ---
 
 // d_tests_file_scratch
@@ -371,7 +362,6 @@ const char* d_tests_file_scratch(void)
 
     return buf;
 }
-
 
 // ===========================================================================
 // I.   CONSTRUCTION / STATE
@@ -409,7 +399,6 @@ struct dj_test_object* d_tests_file_construct(void)
 
     return d_tests_file_group("construction / state", items, idx);
 }
-
 
 // ===========================================================================
 // II.  OPEN / CLOSE
@@ -473,7 +462,6 @@ struct dj_test_object* d_tests_file_lifetime(void)
 
     return d_tests_file_group("open / close", items, idx);
 }
-
 
 // ===========================================================================
 // III. I/O   (stdio; a short read at end-of-file is NOT an error)
@@ -560,7 +548,6 @@ struct dj_test_object* d_tests_file_io(void)
     return d_tests_file_group("i/o (stdio; EOF is not an error)", items, idx);
 }
 
-
 // ===========================================================================
 // IV.  POSITIONING
 // ===========================================================================
@@ -635,7 +622,6 @@ struct dj_test_object* d_tests_file_position(void)
     return d_tests_file_group("positioning", items, idx);
 }
 
-
 // ===========================================================================
 // V.   DURABILITY
 // ===========================================================================
@@ -676,7 +662,6 @@ struct dj_test_object* d_tests_file_durability(void)
 
     return d_tests_file_group("durability", items, idx);
 }
-
 
 // ===========================================================================
 // VI.  ERROR TYPE
@@ -753,7 +738,6 @@ struct dj_test_object* d_tests_file_error_type(void)
 
     return d_tests_file_group("error type", items, idx);
 }
-
 
 // ===========================================================================
 // VII. FAILURE PATHS
@@ -836,7 +820,6 @@ struct dj_test_object* d_tests_file_failure(void)
     return d_tests_file_group("failure paths", items, idx);
 }
 
-
 // ===========================================================================
 // VIII. OWNERSHIP
 // ===========================================================================
@@ -913,7 +896,6 @@ struct dj_test_object* d_tests_file_ownership(void)
                items,
                idx);
 }
-
 
 // ===========================================================================
 // IX.  DESCRIPTOR & LOCKING   (Phase 4)
@@ -1015,7 +997,6 @@ struct dj_test_object* d_tests_file_desc_lock(void)
     return d_tests_file_group("descriptor & advisory locking", items, idx);
 }
 
-
 // ===========================================================================
 // X.   STATUS (fstat)   (Phase 5)
 // ===========================================================================
@@ -1080,7 +1061,6 @@ struct dj_test_object* d_tests_file_status(void)
     return d_tests_file_group("status (fstat on the descriptor)", items, idx);
 }
 
-
 // ===========================================================================
 // XI.  TEMP   (Phase 8)
 // ===========================================================================
@@ -1136,7 +1116,6 @@ struct dj_test_object* d_tests_file_temp(void)
     return d_tests_file_group("temp (anonymous file + location)", items, idx);
 }
 
-
 // ===========================================================================
 //      MASTER RUNNER
 // ===========================================================================
@@ -1168,7 +1147,6 @@ struct dj_test_object* d_tests_file_all(void)
 
     return d_tests_file_group("djinterp::file (RAII over a FILE*)", items, idx);
 }
-
 
 int main(void)
 {

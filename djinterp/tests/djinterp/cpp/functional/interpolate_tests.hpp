@@ -73,10 +73,8 @@ namespace djinterp { namespace test {} }
 NS_DJINTERP
 NS_TESTING
 
-
 // dt - the framework namespace the block/test spec vocabulary lives in.
 namespace dt = ::djinterp::test;
-
 
 // D_INTERP_CHECK
 //   macro: returns false from the enclosing predicate the moment a condition
@@ -92,7 +90,6 @@ namespace dt = ::djinterp::test;
         }                                                                     \
     } while (0)
 
-
 // ---------------------------------------------------------------------------
 //   SHARED FIXTURES (C++17+; the whole module is suppressed below C++17)
 // ---------------------------------------------------------------------------
@@ -100,7 +97,6 @@ namespace dt = ::djinterp::test;
 
 // sv - the ubiquitous key/value view type of a char interpolation.
 using sv = std::basic_string_view<char>;
-
 
 // scan_all
 //   helper: drive a scanner to exhaustion, collecting every emitted piece in
@@ -124,7 +120,6 @@ std::vector<::djinterp::DPiece<char>> scan_all(
     return _out;
 }
 
-
 // DWrapFn
 //   helper: a (view) -> std::string callable that always produces a value,
 // wrapping the key in brackets.  The always-hit shape drives DLookupResolver /
@@ -139,7 +134,6 @@ struct DWrapFn
     }
 };
 
-
 // DPredTrue
 //   helper: a key predicate that admits every key (an always-open gate).
 struct DPredTrue
@@ -152,7 +146,6 @@ struct DPredTrue
         return true;
     }
 };
-
 
 // pred_is_a
 //   helper: a key predicate true only for keys beginning with 'a' (a
@@ -167,7 +160,6 @@ struct pred_is_a
         return (!_key.empty()) && (_key[0] == 'a');
     }
 };
-
 
 // DCountingResolver
 //   helper: a resolver that tallies how many times it is invoked (through a
@@ -198,7 +190,6 @@ struct DCountingResolver
         return ::djinterp::unresolved<sv>();
     }
 };
-
 
 // DRecordingSink
 //   helper: a sink that records literal runs and resolved values into two
@@ -241,7 +232,6 @@ struct DRecordingSink
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-
 // ---------------------------------------------------------------------------
 //   BLOCK PROVIDERS (one per section .cpp; always declared, emitted empty
 //   below the tier a section needs)
@@ -262,9 +252,7 @@ dt::DBlockSpec prepared_block();     // VIII. DPreparedInterpolation
 dt::DBlockSpec concepts_block();     // IX.   concepts (C++20)
 dt::DBlockSpec parity_block();       // X.    parity with the C kernel
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTING_FUNCTIONAL_INTERPOLATE_

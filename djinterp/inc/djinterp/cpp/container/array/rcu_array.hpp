@@ -110,7 +110,6 @@ TABLE OF CONTENTS
 #include "./array_options.hpp"
 #include "./array_traits.hpp"
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 

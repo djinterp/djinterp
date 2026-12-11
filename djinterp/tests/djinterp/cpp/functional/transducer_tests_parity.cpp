@@ -23,15 +23,14 @@
 // djinterp
 #include "./transducer_tests.hpp"
 
+
 extern "C"
 {
     #include "../../../../inc/djinterp/c/functional/transducer.h"  // the C kernel
 }
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 namespace
 {
@@ -104,7 +103,6 @@ namespace
 
 }   // namespace
 
-
 /*
 test_parity_c_kernel
   The input, 1 to 10, through each pipeline on both faces.
@@ -176,7 +174,6 @@ bool test_parity_c_kernel()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

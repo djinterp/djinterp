@@ -21,7 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_functor_map_over_a_monad
   The header's own example: map a plain function over a context, without
@@ -46,7 +45,6 @@ bool tests_functor_map_over_a_monad()
 
     return ok;
 }
-
 
 /*
 tests_functor_map_preserves_context
@@ -79,7 +77,6 @@ bool tests_functor_map_preserves_context()
     return ok;
 }
 
-
 /*
 tests_functor_map_over_a_view
   For a context whose mapped type depends on the mapping function, functor_map is
@@ -108,7 +105,6 @@ bool tests_functor_map_over_a_view()
 
     return ok;
 }
-
 
 /*
 tests_functor_map_changes_inner_type
@@ -142,7 +138,6 @@ bool tests_functor_map_changes_inner_type()
     return ok;
 }
 
-
 /*
 tests_functor_map_law_identity
   The first functor law: mapping the identity function changes nothing.
@@ -174,7 +169,6 @@ bool tests_functor_map_law_identity()
 
     return ok;
 }
-
 
 /*
 tests_functor_map_law_composition
@@ -214,7 +208,6 @@ bool tests_functor_map_law_composition()
 
     return ok;
 }
-
 
 /*
 tests_functor_map_result_type
@@ -256,7 +249,6 @@ bool tests_functor_map_result_type()
     return ok;
 }
 
-
 /*
 tests_functor_map_forwarding
   functor_map takes the functor and the function by forwarding reference and
@@ -296,7 +288,6 @@ bool tests_functor_map_forwarding()
     return ok;
 }
 
-
 /*
 tests_functor_map_constexpr
   DUAL DOMAIN. functor_map is D_CONSTEXPR and folds exactly where the instance's
@@ -332,7 +323,6 @@ bool tests_functor_map_constexpr()
     return ok;
 }
 
-
 /*
 tests_functor_map_generic_over_any_functor
   The point of the protocol: one generic function, written once against
@@ -364,7 +354,6 @@ bool tests_functor_map_generic_over_any_functor()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

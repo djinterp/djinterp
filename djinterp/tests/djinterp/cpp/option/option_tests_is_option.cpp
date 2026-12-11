@@ -34,7 +34,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // isopt_true_forms
 //   is_option is true (both the ::value and the _v spellings) for the unary
 // form and for args forms of every arity - the specialization's empty-or-not
@@ -142,7 +141,6 @@ bool isopt_trait_shape()
     return ok;
 }
 
-
 // ---------------------------------------------------------------------------
 // block provider
 // ---------------------------------------------------------------------------
@@ -173,7 +171,6 @@ bool isopt_trait_shape()
     };
     return b;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

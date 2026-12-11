@@ -43,6 +43,7 @@
 #include "../../../../../inc/djinterp/cpp/paradigm/mediator/mediator.hpp"  // the header under test (bare form)
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module (full-from-inc)
 
+
 ///////////////////////////////////////////////////////////////////////////////
 ///                BUG NOTES (mediator.hpp, as shipped)                     ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -86,14 +87,12 @@
 //   only on its documented surface (construct-from-value, type(), get<T>(),
 //   holds<T>(), any_type_id, any_type_id_of<T>::value).
 
-
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
 namespace djinterp { namespace test {} }
 
 NS_DJINTERP
 NS_TESTING
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                SHARED EVENT PAYLOAD TYPES                                ///
@@ -120,7 +119,6 @@ struct tick
 {
     int t;
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                TEST DECLARATIONS                                         ///
@@ -203,7 +201,6 @@ bool tests_colleague_of();
 bool tests_handler_for();
 bool tests_constrained_subscribe();
 bool tests_constrained_connect();
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                SPEC-PROVIDER FACE  (DTEST_SPEC_MODE)                     ///
@@ -449,9 +446,7 @@ inline
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TEST_MEDIATOR_TESTS_

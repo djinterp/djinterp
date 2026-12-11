@@ -27,7 +27,6 @@ struct dj_test_record
     int    field_d;
 };
 
-
 /******************************************************************************
  * POINTER MEMBER ACCESS TESTS
  *****************************************************************************/
@@ -111,7 +110,6 @@ bool d_tests_dmacro_for_each_member_ptr(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
  * DIRECT MEMBER ACCESS TESTS
  *****************************************************************************/
@@ -189,7 +187,6 @@ bool d_tests_dmacro_for_each_member_dot(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
  * GENERIC OPERATOR ACCESS TESTS
  *****************************************************************************/
@@ -262,7 +259,6 @@ bool d_tests_dmacro_for_each_op(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
  * MEMBER ACCESS MODULE AGGREGATOR

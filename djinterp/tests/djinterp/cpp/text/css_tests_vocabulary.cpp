@@ -24,8 +24,8 @@
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "../../../../inc/djinterp/cpp/text/css/css.hpp"  // the vocabulary
 
-
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
+
 
 // css_rule, css_at
 //   the kinds, shortly.
@@ -37,7 +37,6 @@ static_assert(djinterp::css::at_rule_kind_from_name("FONT-FACE") ==
               "keywords are compared ignoring case");
 static_assert(!djinterp::css::is_custom_property_name("--"),
               "-- alone is reserved");
-
 
 /*
 d_tests_css_runtime
@@ -52,7 +51,6 @@ d_tests_css_runtime(
 
     return name;
 }
-
 
 /*
 d_tests_css_rules
@@ -95,7 +93,6 @@ d_tests_css_rules(void)
 
     return;
 }
-
 
 /*
 d_tests_css_at_rules
@@ -154,14 +151,12 @@ d_tests_css_at_rules(void)
     return;
 }
 
-
 // DTestsCssBackend
 //   probe: a type with a CSS backend tag.
 struct DTestsCssBackend
 {
     typedef djinterp::css::DCssLibcssBackendTag css_backend_tag;
 };
-
 
 /*
 d_tests_css_names

@@ -116,6 +116,5 @@ bool tests_timed_level_is_timed()
              above_exclusive );
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

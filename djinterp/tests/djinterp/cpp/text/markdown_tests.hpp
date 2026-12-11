@@ -14,7 +14,6 @@
 * markdown_tests_tables.cpp (how Markdown writes a table), and
 * markdown_tests_traits.cpp (the traits and the concepts).
 *
-*
 * TABLE OF CONTENTS
 * =================
 * 1.  ENTRY POINT
@@ -189,6 +188,5 @@ d_tests_markdown_list(
 }
 
 #endif  // C++11
-
 
 #endif  // DJINTERP_TESTS_CPP_TEXT_MARKDOWN_TESTS_HPP

@@ -115,7 +115,6 @@ D_EXTERN_C_BEGIN
 // randomness; the "incompressible" stream is a fixed linear congruential
 // sequence, made again from its seed. Each accepts `_n` of 0 with any `_out`.
 
-
 // 1.1    The fills
 //------------------------------------------------------------------------------
 
@@ -466,7 +465,6 @@ d_test_compress_has_expected_signature(
 // 3.  VERIFICATION
 //==============================================================================
 
-
 // 3.1    dj_test_compress_roundtrip
 //------------------------------------------------------------------------------
 // dj_test_compress_roundtrip
@@ -802,8 +800,6 @@ d_test_compress_is_available(
     return (d_codec_is_available(_codec) != 0);
 }
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_TEST_COMPRESS_H

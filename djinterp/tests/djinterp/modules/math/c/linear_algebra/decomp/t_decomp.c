@@ -77,7 +77,6 @@
 // the references
 #include "../../math_tests_eig_refs.h"
 
-
 static long          g_checks   = 0;
 static long          g_failures = 0;
 static unsigned long g_state    = 2236067u;

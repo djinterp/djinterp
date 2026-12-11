@@ -23,8 +23,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
-
 /*
 consumer_tests_flow
   Exercises consumer.hpp Section II flow combinators (batched/take/drop).
@@ -270,7 +268,6 @@ bool consumer_tests_flow()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

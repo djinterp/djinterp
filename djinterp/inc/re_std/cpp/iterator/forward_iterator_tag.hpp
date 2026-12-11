@@ -28,6 +28,5 @@ struct forward_iterator_tag : public input_iterator_tag
 {
 };
 
-
 }  // re_std
 #endif  // RE_STD_ITERATOR_FORWARD_ITERATOR_TAG_HPP

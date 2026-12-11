@@ -30,7 +30,6 @@
 #ifndef DJINTERP_TESTS_C_MATH_MATH_TESTS_COMPLEX_POW_REFS_H
 #define DJINTERP_TESTS_C_MATH_MATH_TESTS_COMPLEX_POW_REFS_H 1
 
-
 // dj_tests_complex_power
 //   struct: a point z of one family's precision, each part three limbs, a
 // whole exponent n, and z^n's exact parts as text.
@@ -5194,6 +5193,5 @@ static const struct dj_tests_complex_power g_power_ld[] =
       "2.73461836947126594503526832872018564570707773e4931",
       "1.16982640480597900024738542779132394064493805e4931" },
 };
-
 
 #endif  // DJINTERP_TESTS_C_MATH_MATH_TESTS_COMPLEX_POW_REFS_H

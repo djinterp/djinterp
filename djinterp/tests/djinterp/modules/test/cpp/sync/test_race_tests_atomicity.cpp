@@ -24,7 +24,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool tests_ratomicity_report_defaults()
 {
     dt::DAtomicityObserverReport rep;
@@ -222,7 +221,6 @@ bool tests_ratomicity_run_reader_invoked()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

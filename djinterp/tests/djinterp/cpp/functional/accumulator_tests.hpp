@@ -91,7 +91,6 @@ IV.   SPEC PROVIDER                       (DTEST_SPEC_MODE: accumulator_spec)
 #   include <djinterp/modules/test/cpp/test_defaults.hpp>
 #endif
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                I.   HELPERS                                              ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -109,14 +108,12 @@ IV.   SPEC PROVIDER                       (DTEST_SPEC_MODE: accumulator_spec)
         }                                                                     \
     } while (0)
 
-
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
 namespace djinterp { namespace test {} }
 
 NS_DJINTERP
 NS_TESTING
-
 
 // approx_eq
 //   function: tolerant equality for floating-point results. Avoids <cmath>
@@ -138,7 +135,6 @@ bool approx_eq(
     return (diff <= _epsilon);
 }
 
-
 // point
 //   struct: minimal 2-D fixture used by key-based and projection tests
 // (min_by / max_by / contramap / to_map_by / group_by).
@@ -147,7 +143,6 @@ struct point
     int x;
     int y;
 };
-
 
 // DByX
 //   struct: projection functor extracting point::x.
@@ -161,7 +156,6 @@ struct DByX
     }
 };
 
-
 // DByY
 //   struct: projection functor extracting point::y.
 struct DByY
@@ -174,7 +168,6 @@ struct DByY
     }
 };
 
-
 // is_even
 //   struct: unary predicate true for even integers.
 struct is_even
@@ -186,7 +179,6 @@ struct is_even
         return ((_v % 2) == 0);
     }
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  PER-SECTION TEST DECLARATIONS                        ///
@@ -279,7 +271,6 @@ bool test_traits_type_extraction();
 bool test_traits_value_aliases();
 bool test_traits_concepts();
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                III. SECTION RUNNERS + TOP-LEVEL AGGREGATE                ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -294,7 +285,6 @@ bool run_combinators_tests();
 bool run_combine_tests();
 bool run_boxed_tests();
 bool run_traits_tests();
-
 
 // run_all_accumulator_tests
 //   function: drives every section runner. Returns true only when all
@@ -314,7 +304,6 @@ bool run_all_accumulator_tests()
              run_boxed_tests()       &&
              run_traits_tests() );
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                IV.  SPEC PROVIDER  (DTEST_SPEC_MODE)                     ///
@@ -453,9 +442,7 @@ dt::DModuleSpec accumulator_spec()
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTING_FUNCTIONAL_ACCUMULATOR_

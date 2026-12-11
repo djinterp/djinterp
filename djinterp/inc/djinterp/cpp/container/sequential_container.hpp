@@ -523,7 +523,6 @@ contains_subsequence(const Container& _container,
         std::end(_sub)) != std::end(_container));
 }
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now

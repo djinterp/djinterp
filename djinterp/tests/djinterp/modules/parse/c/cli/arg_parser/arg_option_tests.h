@@ -95,5 +95,4 @@ d_tests_arg_option_departures(void);
 extern const struct dj_tests_section d_tests_arg_option[];
 extern const size_t                 d_tests_arg_option_count;
 
-
 #endif  // DJINTERP_PARSE_CLI_ARG_PARSER_C_ARG_OPTION_TESTS_H

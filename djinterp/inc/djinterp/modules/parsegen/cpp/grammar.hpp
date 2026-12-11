@@ -46,10 +46,8 @@
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t, uint32_t,
                                              // int32_t, uint64_t
 
-
 NS_DJINTERP
 NS_PARSEGEN
-
 
 // node
 //   type: one expression node, unchanged.  An alias, because a grammar is an
@@ -88,7 +86,6 @@ constexpr re_std::uint32_t unbounded = D_PARSEGEN_UNBOUNDED;
 // no_node
 //   constant: the node index meaning none.
 constexpr re_std::int32_t no_node = D_PARSEGEN_NO_NODE;
-
 
 // grammar
 //   class: the nodes, the rules, their pool, and the capability set the whole
@@ -555,7 +552,6 @@ public:
     }
 };
 
-
 // DFixedGrammar
 //   class: a grammar carrying its own node arena, rule table, and pool, for a
 // frontend that must not allocate - a build with no allocator, or one that
@@ -593,7 +589,6 @@ private:
     dj_parse_pool_entry m_entries[PoolEntries];
 };
 
-
 //   The claim this type costs nothing over the C one, checked.
 static_assert(sizeof(node) == 32u,
               "an expression node is thirty-two bytes: kind, flags, two "
@@ -610,11 +605,9 @@ static_assert(alignof(grammar) == alignof(dj_parsegen_grammar),
 static_assert(std::is_standard_layout<grammar>::value,
               "parsegen::grammar must remain standard-layout");
 
-
 NS_END  // parsegen
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARSEGEN_GRAMMAR_HPP

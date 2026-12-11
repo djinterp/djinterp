@@ -136,7 +136,6 @@ D_STATIC_ASSERT((dm::has_closed_form_area<
                      dm::polygon<dm::cartesian<2>, 5> >::value),
                 "with a closed-form area");
 
-
 int
 main()
 {

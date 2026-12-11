@@ -99,7 +99,6 @@ D_EXTERN_C_BEGIN
 // 1.  TYPES
 //==============================================================================
 
-
 // 1.1    Operations
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -135,7 +134,6 @@ struct dj_timer_event
 // 2.  OPERATIONS
 //==============================================================================
 // A binding is set once and then fired many times; nothing here allocates.
-
 
 // 2.1    Initialization
 //------------------------------------------------------------------------------
@@ -192,8 +190,6 @@ d_timer_event_step(
     struct dj_timer_event* _binding
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_UTIL_TIMER_EVENT_H

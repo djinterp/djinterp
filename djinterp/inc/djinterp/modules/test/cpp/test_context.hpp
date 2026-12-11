@@ -80,7 +80,6 @@ TABLE OF CONTENTS
 #include "../../../env/env.h"         // D_ENV_LANG_*
 #include "./output/test_report.hpp"   // the report the focus points into
 
-
 // C++17 and later: the document stack this serves is C++17
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -92,7 +91,6 @@ NS_TEST
 //==============================================================================
 // 1.  THE CONTEXT
 //==============================================================================
-
 
 // 1.1    DTestContext
 //------------------------------------------------------------------------------
@@ -125,7 +123,6 @@ struct DTestContext
 //   builders for the common focus shapes. The standard sections in
 // test_document refocus by hand, so they can install the indices; a caller
 // who wants one node without iterating uses one of these.
-
 
 // 2.1    at_run
 //------------------------------------------------------------------------------
@@ -258,7 +255,6 @@ at_check(
 
     return focus;
 }
-
 
 NS_END  // test
 NS_END  // djinterp

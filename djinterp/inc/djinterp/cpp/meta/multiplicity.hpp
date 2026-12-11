@@ -52,7 +52,6 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_META_MULTIPLICITY_HPP
 #define DJINTERP_META_MULTIPLICITY_HPP 1
 
-
 // std
 #include <cstddef>
 // djinterp
@@ -236,9 +235,6 @@ int multiplicity_kind_rank(
            :                                                2 );  // sequence / unbounded_multiset
 }
 
-
 NS_END  // djinterp
-
-
 
 #endif  // DJINTERP_META_MULTIPLICITY_HPP

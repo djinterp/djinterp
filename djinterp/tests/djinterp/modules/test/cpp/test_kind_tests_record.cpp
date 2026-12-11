@@ -20,7 +20,6 @@ NS_TESTING
 
 using namespace ::djinterp::test;
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///   compile-time invariants - I. TEST KIND RECORD                          ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -53,7 +52,6 @@ static_assert(k_ce.id == 10,        "");
 static_assert(k_ce.rank == 2,       "");
 static_assert(k_ce.is_leaf == true, "");
 static_assert(k_ce.default_options == nullptr, "");
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///   runtime tests - I. TEST KIND RECORD                                    ///
@@ -97,7 +95,6 @@ bool tests_test_kind_aggregate()
     return ok;
 }
 
-
 /*
 tests_test_kind_members
   Verifies the record's member types.
@@ -123,7 +120,6 @@ bool tests_test_kind_members()
     return ok;
 }
 
-
 /*
 tests_test_kind_traits
   Verifies the record's structural type traits.
@@ -145,7 +141,6 @@ bool tests_test_kind_traits()
 
     return ok;
 }
-
 
 /*
 tests_test_kind_values
@@ -181,7 +176,6 @@ bool tests_test_kind_values()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

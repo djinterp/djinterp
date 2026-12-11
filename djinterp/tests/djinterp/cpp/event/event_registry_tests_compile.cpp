@@ -24,7 +24,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_compile_empty
 bool tests_compile_empty()
 {
@@ -39,7 +38,6 @@ bool tests_compile_empty()
 
     return ok;
 }
-
 
 // tests_compile_size_and_fold
 bool tests_compile_size_and_fold()
@@ -79,7 +77,6 @@ bool tests_compile_size_and_fold()
     return ok;
 }
 
-
 // tests_compile_masks_disabled
 bool tests_compile_masks_disabled()
 {
@@ -107,7 +104,6 @@ bool tests_compile_masks_disabled()
 
     return ok;
 }
-
 
 // tests_compile_snapshot_independent
 bool tests_compile_snapshot_independent()
@@ -137,7 +133,6 @@ bool tests_compile_snapshot_independent()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -82,7 +82,6 @@ NS_DJINTERP
 // 1.  THE MUTEX TIMER
 //==============================================================================
 
-
 // 1.1    DMutexTimer
 //------------------------------------------------------------------------------
 // DMutexTimer
@@ -595,7 +594,6 @@ private:
     observed_type      m_observed;
     mutable mutex_type m_mutex;
 };
-
 
 NS_END  // djinterp
 

@@ -70,7 +70,6 @@ bool d_tests_dfile_setup(void)
     return true;
 }
 
-
 /*
 d_tests_dfile_teardown
   Cleans up the test environment by removing test files and directories.
@@ -118,7 +117,6 @@ bool d_tests_dfile_teardown(void)
 
     return true;
 }
-
 
 /*
 d_tests_dfile_get_test_path

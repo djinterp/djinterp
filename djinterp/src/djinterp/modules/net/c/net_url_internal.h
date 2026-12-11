@@ -52,7 +52,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // ASCII only, never locale-dependent, so a URL parses the same everywhere.
 
-
 // 1.1    RFC 3986 classes
 //------------------------------------------------------------------------------
 // d_net_url_is_unreserved
@@ -213,7 +212,6 @@ d_net_url_allows_future(
 //==============================================================================
 // Views into a parsed text, which nothing here copies.
 
-
 // 2.1    Views
 //------------------------------------------------------------------------------
 // d_net_url_view
@@ -263,7 +261,6 @@ d_net_url_find_char(
 // 3.  OUTPUT
 //==============================================================================
 // Text produced into a caller's buffer.
-
 
 // 3.1    The writer
 //------------------------------------------------------------------------------
@@ -485,7 +482,6 @@ d_net_url_put_tail(
 //==============================================================================
 // Defined in net_url_scheme.c, beside the table it reads.
 
-
 // 4.1    Web schemes
 //------------------------------------------------------------------------------
 // d_net_url_internal_is_web_scheme - whether a scheme's empty path is "/"
@@ -494,6 +490,5 @@ bool
 d_net_url_internal_is_web_scheme(
     struct dj_pack_text _scheme
 );
-
 
 #endif  // DJINTERP_NET_NET_URL_INTERNAL_H

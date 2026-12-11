@@ -91,6 +91,5 @@ bool concepts_tests_numeric()
     return verdict;
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

@@ -25,9 +25,9 @@
 // djinterp
 #include "test_container_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // tests_concepts_structural_positive
 //   each structural concept holds for a type carrying the member it names.
@@ -182,7 +182,6 @@ bool tests_concepts_cv_ref_normalization()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -172,7 +172,6 @@ bool d_tests_dtime_timespec_add(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dtime_timespec_sub
   Tests d_timespec_sub for subtracting two timespec values.
@@ -324,7 +323,6 @@ bool d_tests_dtime_timespec_sub(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dtime_timespec_cmp
   Tests d_timespec_cmp for comparing two timespec values.
@@ -464,7 +462,6 @@ bool d_tests_dtime_timespec_cmp(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dtime_timespec_to_ms
   Tests d_timespec_to_ms for converting timespec to milliseconds.
@@ -589,7 +586,6 @@ bool d_tests_dtime_timespec_to_ms(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dtime_timespec_to_us
@@ -716,7 +712,6 @@ bool d_tests_dtime_timespec_to_us(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dtime_timespec_to_ns_cases
   Tests d_timespec_to_ns for converting timespec to nanoseconds.
@@ -842,7 +837,6 @@ bool d_tests_dtime_timespec_to_ns_cases(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dtime_ms_to_timespec
   Tests d_ms_to_timespec for converting milliseconds to timespec.
@@ -957,7 +951,6 @@ bool d_tests_dtime_ms_to_timespec(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dtime_us_to_timespec
   Tests d_us_to_timespec for converting microseconds to timespec.
@@ -1069,7 +1062,6 @@ bool d_tests_dtime_us_to_timespec(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dtime_ns_to_timespec
   Tests d_ns_to_timespec for converting nanoseconds to timespec.
@@ -1180,7 +1172,6 @@ bool d_tests_dtime_ns_to_timespec(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dtime_time_arithmetic_all

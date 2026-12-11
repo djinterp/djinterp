@@ -35,5 +35,4 @@
 #include "./sftp_common.h"  // codec, attributes, errors
 #include "./sftp_client.h"  // the client
 
-
 #endif  // DJINTERP_C_NET_SFTP_H

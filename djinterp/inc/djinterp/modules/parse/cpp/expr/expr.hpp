@@ -43,5 +43,4 @@
 #include "./render.hpp"     // render, render_to, DRenderOptions
 #include "./scan.hpp"       // DScanner, DScanConfig
 
-
 #endif  // DJINTERP_PARSE_EXPR_HPP

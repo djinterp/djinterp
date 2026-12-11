@@ -579,7 +579,6 @@ resolve_report_content(
     return false;
 }
 
-
 NS_END  // test
 NS_END  // djinterp
 

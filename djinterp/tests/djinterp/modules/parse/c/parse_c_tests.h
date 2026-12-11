@@ -28,5 +28,4 @@
 extern const struct dj_tests_section d_tests_parse_c[];
 extern const size_t                 d_tests_parse_c_count;
 
-
 #endif  // DJINTERP_PARSE_C_PARSE_C_TESTS_H

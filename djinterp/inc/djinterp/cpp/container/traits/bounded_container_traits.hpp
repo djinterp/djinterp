@@ -317,7 +317,6 @@ public:
         capacity_bound_name(capacity);
 };
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now

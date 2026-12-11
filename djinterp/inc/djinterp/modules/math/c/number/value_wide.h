@@ -137,7 +137,6 @@ TABLE OF CONTENTS
 // 1.  LAYOUT
 //==============================================================================
 
-
 // 1.1    The kind
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -212,7 +211,6 @@ D_STATIC_ASSERT( ( (LDBL_MAX_EXP > (int)(2u * D_MATH_WIDE_BITS)) &&
 // An operation of the kind's, done exactly on its operands' terms, gives a
 // ratio. One of the operands is always the kind's own, so an integer; the
 // other may be an inline rational, whose denominator is a word.
-
 
 // 2.1    Products of terms
 //------------------------------------------------------------------------------
@@ -579,7 +577,6 @@ d_internal_math_value_wide_nearest(
 //==============================================================================
 // 3.  THE KIND
 //==============================================================================
-
 
 // 3.1    d_math_value_is_wide
 //------------------------------------------------------------------------------
@@ -1004,7 +1001,6 @@ d_math_value_wide_kind(void)
 // 4.  CONSTRUCTION AND CONVERSION
 //==============================================================================
 
-
 // 4.1    d_math_value_from_wide
 //------------------------------------------------------------------------------
 // _x as a value of the kind, in a box of its own with one holder: the
@@ -1056,6 +1052,5 @@ d_math_value_to_wide(
 
     return true;
 }
-
 
 #endif  // DJINTERP_C_MATH_NUMBER_VALUE_WIDE_H

@@ -102,7 +102,6 @@ TABLE OF CONTENTS
 // Version numbers as __STDC_VERSION__ and __cplusplus report them, so a
 // detected standard compares directly against these.
 
-
 // 1.1    C standards
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -182,7 +181,6 @@ TABLE OF CONTENTS
 // Settles D_ENV_LANG_C_STANDARD and, under a C++ compiler,
 // D_ENV_LANG_CPP_STANDARD, each with a *_NAME string, from the compiler or,
 // when detection is disabled, from the D_ENV_DETECTED_* overrides.
-
 
 #if D_CFG_IS_ON(D_CFG_ENV_LANG_ENABLED)
 
@@ -478,7 +476,6 @@ TABLE OF CONTENTS
 // under a C compiler (decision 20), and the C comparisons compare against
 // 199000L under C++.
 
-
 // 3.1    C++
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -609,7 +606,6 @@ TABLE OF CONTENTS
 // 4.  LANGUAGE HELPERS
 //==============================================================================
 
-
 // 4.1    C++ helpers
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -656,6 +652,5 @@ TABLE OF CONTENTS
 
 // djinterp
 #include "./c/env_long_long.h"  // `long long` availability
-
 
 #endif  // DJINTERP_ENV_LANG_H

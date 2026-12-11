@@ -98,11 +98,8 @@ static const destroying_delete_t& destroying_delete
 
 #endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_NEW_DESTROYING_DELETE_HPP

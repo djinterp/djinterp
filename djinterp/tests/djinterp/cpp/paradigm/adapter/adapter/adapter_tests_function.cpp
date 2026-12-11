@@ -136,7 +136,6 @@ namespace
     };
 }
 
-
 /*
 tests_function_adapter_transform
   Verifies function_adapter's transforming primary template.
@@ -318,7 +317,6 @@ bool tests_compose_adapter_const()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

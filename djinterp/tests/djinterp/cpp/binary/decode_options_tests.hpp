@@ -44,7 +44,6 @@
 #include "../../../../inc/djinterp/cpp/binary/decode_options.hpp"  // under test
 #endif  // !DTEST_SPEC_MODE
 
-
 // D_DO_CHECK
 //   macro: fail the current test - return false from the enclosing predicate -
 // unless the condition holds.  Variadic so a condition may contain top-level
@@ -58,7 +57,6 @@
             return false;                                                     \
         }                                                                     \
     } while (0)
-
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
@@ -139,7 +137,6 @@ enum class DDoEnumI32 : re_std::int32_t
 };
 
 #endif  // !DTEST_SPEC_MODE
-
 
 // ===========================================================================
 // Declarations  (grouped by the section of decode_options.hpp they exercise)
@@ -307,9 +304,7 @@ inline
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_BINARY_DECODE_OPTIONS_TESTS_

@@ -22,8 +22,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
-
 namespace {
 
     using maybe_int = DTestMaybe<int>;
@@ -114,7 +112,6 @@ namespace {
 
 }  // namespace
 
-
 /*
 monad_tests_traits
   Exercises monad.hpp Section 0 (predicate SFINAE traits + concepts).
@@ -152,7 +149,6 @@ bool monad_tests_traits()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

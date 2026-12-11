@@ -83,7 +83,6 @@
     #include <span>
 #endif
 
-
 #endif  // !DTEST_SPEC_MODE
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
@@ -96,7 +95,6 @@ NS_TESTING
 namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
-
 
 // ===========================================================================
 // I.   ASSERTION PLUMBING
@@ -178,7 +176,6 @@ int mc_grade_predicate_count(
 #define D_MC_CV_REF_VALUE(TRAIT, TYPE, EXPECT)                                \
     D_MC_CV_REF_AGREE(TRAIT, TYPE, EXPECT)
 
-
 // ===========================================================================
 // II.  COMMA-FREE ALIASES FOR THE std BATTERY
 // ===========================================================================
@@ -216,7 +213,6 @@ using DMcIntArray    = int[4];
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
     using DMcSpanInt = std::span<int>;
 #endif
-
 
 // ===========================================================================
 // III. PROBE FIXTURES
@@ -644,8 +640,6 @@ struct DMcElementAndElementConst
 };
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
-
 // ===========================================================================
 // IV.  TEST DECLARATIONS
 // ===========================================================================
@@ -702,7 +696,6 @@ bool tests_mutable_container_class_access();
 bool tests_mutable_container_class_agreement();
 bool tests_mutable_container_class_cv_ref_invariance();
 bool tests_mutable_container_class_edge_types();
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -925,9 +918,7 @@ mutable_container_traits_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_MUTABLE_CONTAINER_TRAITS_TESTS_

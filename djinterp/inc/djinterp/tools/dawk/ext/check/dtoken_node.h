@@ -57,7 +57,6 @@ TABLE OF CONTENTS
 // 1.  TYPES AND CONSTANTS
 //==============================================================================
 
-
 // 1.1    Types
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -95,7 +94,6 @@ struct dj_token_node_stats
 // 2.  OPERATIONS
 //==============================================================================
 
-
 // 2.1    Building
 //------------------------------------------------------------------------------
 // d_token_node_build lexes, groups and emits a source beneath `_parent`.
@@ -124,6 +122,5 @@ uint32_t d_token_node_build(
     const struct dj_token_node_input* _input,
     struct dj_token_node_stats*       _out_stats
 );
-
 
 #endif  // DJINTERP_TOOLS_DAWK_EXT_CHECK_DTOKEN_NODE_H

@@ -544,6 +544,5 @@ bool tests_both_schemes_share_one_engine()
     return (both_honoured && (log.count() == 2));
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

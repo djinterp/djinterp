@@ -103,7 +103,6 @@ TABLE OF CONTENTS
     #include <array>                              // std::array
 #endif
 
-
 NS_DJINTERP
 NS_MATH
 
@@ -114,7 +113,6 @@ NS_MATH
 // Each detects by sizeof - an expression's substitution succeeds or the
 // overload drops (expression SFINAE, which GCC and Clang apply at every
 // level) - so a trait has one answer at every level.
-
 
 // 1.1    The structural flags
 //------------------------------------------------------------------------------
@@ -372,7 +370,6 @@ D_INLINE_VAR D_CONSTEXPR_VAR bool has_closed_form_centroid_v =
 // 2.  COORDINATE-SYSTEM HELPERS
 //==============================================================================
 
-
 // 2.1    cartesian_lerp, cartesian_distance
 //------------------------------------------------------------------------------
 
@@ -485,7 +482,6 @@ cartesian_sub_3(
 //==============================================================================
 // 3.  BOUNDING BOXES
 //==============================================================================
-
 
 // 3.1    aabb
 //------------------------------------------------------------------------------
@@ -616,7 +612,6 @@ D_CONSTEXPR_VAR std::size_t aabb<Dim, ValueType>::dimension;
 // 4.  NUMERICAL INTEGRATION
 //==============================================================================
 
-
 NS_INTERNAL
 
     // simpson_composite
@@ -672,7 +667,6 @@ integrate_simpson(
 // 5.  CONSTANTS
 //==============================================================================
 
-
 // pi_of, two_pi_of, half_pi_of
 //   function: π, 2π and π/2 in Value, at every level.
 template<typename Value>
@@ -709,9 +703,7 @@ template<typename Value>
 D_INLINE_VAR D_CONSTEXPR_VAR Value half_pi_v = half_pi_of<Value>();
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
-
 NS_END  // math
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_MATH_GEOMETRY_GEOMETRY_COMMON_HPP

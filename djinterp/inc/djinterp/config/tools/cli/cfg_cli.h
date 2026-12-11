@@ -129,7 +129,6 @@ TABLE OF CONTENTS
 // header, or cfg_custom.h - wins. Feature knobs fall back to the aggregate
 // before their own default.
 
-
 // 1.1    Aggregate
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -484,7 +483,6 @@ D_CFG_CLI_HELP_WIDTH - 20]"
 //==============================================================================
 // What the kit's headers and sources read. Each is 0 or 1, or a number.
 
-
 // 2.1    Features
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -625,6 +623,5 @@ D_CFG_CLI_HELP_WIDTH - 20]"
 //   resolved: 1 when `cli.privileged_refuse` is declared.
 #define D_INTERNAL_CLI_PRIVILEGED_OPTION                                       \
     D_CFG_NORM(D_CFG_CLI_PRIVILEGED_OPTION)
-
 
 #endif  // DJINTERP_CONFIG_TOOLS_CLI_CFG_CLI_H

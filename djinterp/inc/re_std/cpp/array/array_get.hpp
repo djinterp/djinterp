@@ -145,9 +145,6 @@ get(
 
 #endif  // RE_STD_LANG_HAS_RVALUE_REFERENCES
 
-
 }  // re_std
-
-
 
 #endif  // RE_STD_ARRAY_ARRAY_GET_HPP

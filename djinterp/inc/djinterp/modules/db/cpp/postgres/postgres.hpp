@@ -142,7 +142,6 @@ TABLE OF CONTENTS
                                                      // failure_kind,
                                                      // buffered_result_set
 
-
 NS_DJINTERP
 NS_DB
 namespace postgres {
@@ -156,7 +155,6 @@ namespace postgres {
 // from the system catalog pg_type and from src/include/catalog/pg_type_d.h.
 // They are declared here so that <libpq-fe.h> does not need to be
 // included.
-
 
 // 1.1    The OIDs
 //------------------------------------------------------------------------------
@@ -273,7 +271,6 @@ enum class pg_oid : unsigned int
 //==============================================================================
 // 2.  OID MAPPING
 //==============================================================================
-
 
 // 2.1    To and from field_type
 //------------------------------------------------------------------------------
@@ -477,7 +474,6 @@ bool pg_oid_is_array(
 // gives a lower bound (D_ENV_PG_VERSION_IS_LOWER_BOUND). What the server
 // connected and the libpq loaded have, pg_connection's supports_* members
 // ask at run time.
-
 
 // 3.1    Compile-time capabilities
 //------------------------------------------------------------------------------
@@ -876,7 +872,6 @@ using pg_feature_support [[deprecated("pg_client_capabilities")]] =
 // 4.  VERSION INFORMATION
 //==============================================================================
 
-
 // 4.1    The version
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -936,7 +931,6 @@ struct pg_version_info
 // 5.  SSL MODES
 //==============================================================================
 
-
 // 5.1    The modes
 //------------------------------------------------------------------------------
 // 5.1.1
@@ -956,7 +950,6 @@ enum class pg_ssl_mode : re_std::uint8_t
 //==============================================================================
 // 6.  CONNECTION CONFIGURATION
 //==============================================================================
-
 
 // 6.1    The configuration
 //------------------------------------------------------------------------------
@@ -1054,7 +1047,6 @@ struct pg_connect_config
 //==============================================================================
 // 7.  POSTGRESQL CONNECTION
 //==============================================================================
-
 
 // 7.1    Notifications
 //------------------------------------------------------------------------------
@@ -1867,7 +1859,6 @@ private:
 };
 
 
-
 //==============================================================================
 // 8.  EXPRESSION DETECTORS
 //==============================================================================
@@ -1875,7 +1866,6 @@ private:
 // detect which of pg_connection's members a type has: as traits from C++17
 // and as concepts under C++20. A detector is the type of one member's call,
 // which is_detected tests.
-
 
 // 8.1    Asynchronous query dispatch
 //------------------------------------------------------------------------------
@@ -2075,7 +2065,6 @@ using pg_lo_export_t = decltype(std::declval<T&>().lo_export(
 // Each trait is a type with ::value, true where every detector it names finds
 // its member; name_v is the value, where the language has variable templates.
 
-
 // 9.1    Traits
 //------------------------------------------------------------------------------
 // 9.1.1
@@ -2234,7 +2223,6 @@ struct is_pg_connection : djinterp::conjunction<
 // The same capabilities as constexpr bool variable templates, for a condition
 // that needs no type: one member each, then the sets.
 
-
 // 10.1   Individual capabilities
 //------------------------------------------------------------------------------
 // pg_can_send_query
@@ -2383,7 +2371,6 @@ constexpr bool pg_is_full_connection =
 // 11. SFINAE HELPERS
 //==============================================================================
 
-
 // 11.1   enable_if helpers
 //------------------------------------------------------------------------------
 // enable_if_pg_connection
@@ -2425,7 +2412,6 @@ using enable_if_has_pg_listen_notify =
 // the class it constrains; each former name in db::postgres forwards to its
 // concept for one release. They exist where the compiler has concepts; the
 // traits serve at C++17 without them, as in functor.hpp and monoid.hpp.
-
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -2982,9 +2968,7 @@ template<typename Type>
 concept pg_full_connection =
     concepts::pg_full_connection<Type>;
 
-
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 }  // namespace postgres
 NS_END  // db

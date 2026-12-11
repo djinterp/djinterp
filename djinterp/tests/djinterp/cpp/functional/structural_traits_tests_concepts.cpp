@@ -21,7 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_concept_binary_callable_mirrors
   BinaryCallable is the concept face of is_binary_callable.
@@ -52,7 +51,6 @@ bool tests_concept_binary_callable_mirrors()
     return ok;
 }
 
-
 /*
 tests_concept_reducer
   Reducer is the reduction step - the pure `step` half of the step/driver split,
@@ -82,7 +80,6 @@ bool tests_concept_reducer()
 
     return ok;
 }
-
 
 /*
 tests_concept_reducer_ignores_result
@@ -116,7 +113,6 @@ bool tests_concept_reducer_ignores_result()
     return ok;
 }
 
-
 /*
 tests_concept_transducer
   Transducer is a reducer-to-reducer transformer: a unary callable that, given a
@@ -149,7 +145,6 @@ bool tests_concept_transducer()
     return ok;
 }
 
-
 /*
 tests_concept_unfold_step
   UnfoldStep is the concept face of is_unfold_step - the pull-based source step
@@ -178,7 +173,6 @@ bool tests_concept_unfold_step()
 
     return ok;
 }
-
 
 /*
 tests_concept_drives_the_protocols
@@ -217,7 +211,6 @@ bool tests_concept_drives_the_protocols()
     return ok;
 }
 
-
 /*
 tests_concept_overload_gating
   The concepts really GATE overload resolution - they are constraints, not merely
@@ -247,7 +240,6 @@ bool tests_concept_overload_gating()
 
     return ok;
 }
-
 
 /*
 tests_concepts_gating
@@ -282,7 +274,6 @@ bool tests_concepts_gating()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

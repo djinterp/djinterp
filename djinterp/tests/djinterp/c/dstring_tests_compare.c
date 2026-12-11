@@ -310,7 +310,6 @@ bool d_tests_dstring_cmp(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /******************************************************************************
 * d_tests_dstring_cmp_cstr
 ******************************************************************************/
@@ -489,7 +488,6 @@ bool d_tests_dstring_cmp_cstr(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
 * d_tests_dstring_ncmp
@@ -691,7 +689,6 @@ bool d_tests_dstring_ncmp(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /******************************************************************************
 * d_tests_dstring_ncmp_cstr
 ******************************************************************************/
@@ -823,7 +820,6 @@ bool d_tests_dstring_ncmp_cstr(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
 * d_tests_dstring_casecmp
@@ -1025,7 +1021,6 @@ bool d_tests_dstring_casecmp(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /******************************************************************************
 * d_tests_dstring_casecmp_cstr
 ******************************************************************************/
@@ -1125,7 +1120,6 @@ bool d_tests_dstring_casecmp_cstr(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
 * d_tests_dstring_ncasecmp
@@ -1257,7 +1251,6 @@ bool d_tests_dstring_ncasecmp(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /******************************************************************************
 * d_tests_dstring_ncasecmp_cstr
 ******************************************************************************/
@@ -1349,7 +1342,6 @@ bool d_tests_dstring_ncasecmp_cstr(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
 * d_tests_dstring_equals
@@ -1539,7 +1531,6 @@ bool d_tests_dstring_equals(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /******************************************************************************
 * d_tests_dstring_equals_cstr
 ******************************************************************************/
@@ -1680,7 +1671,6 @@ bool d_tests_dstring_equals_cstr(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
 * d_tests_dstring_equals_ignore_case
@@ -1832,7 +1822,6 @@ bool d_tests_dstring_equals_ignore_case(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /******************************************************************************
 * d_tests_dstring_equals_cstr_ignore_case
 ******************************************************************************/
@@ -1929,7 +1918,6 @@ bool d_tests_dstring_equals_cstr_ignore_case(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
 * d_tests_dstring_compare_all

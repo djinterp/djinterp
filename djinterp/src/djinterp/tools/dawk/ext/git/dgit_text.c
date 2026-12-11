@@ -28,7 +28,6 @@
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t,
                                                      // INT64_MAX
 
-
 // D_INTERNAL_BOM
 //   constant: UTF-8's byte-order mark, which git reads past.
 #define D_INTERNAL_BOM "\xEF\xBB\xBF"
@@ -51,10 +50,10 @@
 #define D_INTERNAL_ABORT_ALL      (-1)
 #define D_INTERNAL_ABORT_STARSTAR (-2)
 
+
 //==============================================================================
 // 1.  TEXT
 //==============================================================================
-
 
 /*
 d_internal_room
@@ -111,7 +110,6 @@ bool d_internal_room(
     return true;
 }
 
-
 bool d_git_buffer_add(
     struct dj_git_buffer* _buffer,
     const char*           _text,
@@ -136,7 +134,6 @@ bool d_git_buffer_add(
     return true;
 }
 
-
 bool d_git_buffer_add_text(
     struct dj_git_buffer* _buffer,
     const char*           _text
@@ -147,7 +144,6 @@ bool d_git_buffer_add_text(
                             (_text) ? strlen(_text) : 0u);
 }
 
-
 bool d_git_buffer_add_char(
     struct dj_git_buffer* _buffer,
     char                  _byte
@@ -155,7 +151,6 @@ bool d_git_buffer_add_char(
 {
     return d_git_buffer_add(_buffer, &_byte, 1u);
 }
-
 
 char* d_git_buffer_take(
     struct dj_git_buffer* _buffer
@@ -182,7 +177,6 @@ char* d_git_buffer_take(
     return text;
 }
 
-
 void d_git_buffer_free(
     struct dj_git_buffer* _buffer
 )
@@ -192,7 +186,6 @@ void d_git_buffer_free(
 
     return;
 }
-
 
 /*
 d_internal_grow
@@ -227,7 +220,6 @@ bool d_internal_grow(
 
     return true;
 }
-
 
 /*
 d_internal_store
@@ -280,7 +272,6 @@ size_t d_internal_store(
     return at;
 }
 
-
 /*
 d_internal_problem
   Keeps a problem, on line `_line`.
@@ -321,7 +312,6 @@ bool d_internal_problem(
 // 2.  KINDS
 //==============================================================================
 
-
 // dj_internal_kind_name
 //   struct: a name a file of a kind has, or a program gives the kind.
 struct dj_internal_kind_name
@@ -357,7 +347,6 @@ static const struct dj_internal_kind_name d_internal_kind_words[] =
     { "modules",       D_GIT_TEXT_CONFIG     }
 };
 
-
 /*
 d_internal_same_folded
   Whether two texts are alike in ASCII's letters of either case.
@@ -391,7 +380,6 @@ bool d_internal_same_folded(
     return (*_left == *_right);
 }
 
-
 /*
 d_internal_kind_in
   The kind a table names a name, in any case; D_GIT_TEXT_OTHER when it
@@ -416,7 +404,6 @@ d_internal_kind_in(
 
     return D_GIT_TEXT_OTHER;
 }
-
 
 enum dj_git_text_kind
 d_git_text_kind_of(
@@ -448,7 +435,6 @@ d_git_text_kind_of(
                               name);
 }
 
-
 enum dj_git_text_kind
 d_git_text_kind_named(
     const char* _name
@@ -474,7 +460,6 @@ d_git_text_kind_named(
 
     return d_git_text_kind_of(_name);
 }
-
 
 const char*
 d_git_text_kind_name(
@@ -502,7 +487,6 @@ d_git_text_kind_name(
 //==============================================================================
 // 3.  LINES
 //==============================================================================
-
 
 /*
 d_internal_split
@@ -571,7 +555,6 @@ bool d_internal_split(
     return true;
 }
 
-
 /*
 d_internal_line_text
   Where a line's text begins, past a byte-order mark on the first.
@@ -593,7 +576,6 @@ size_t d_internal_line_text(
 
     return start;
 }
-
 
 /*
 d_internal_add_pattern
@@ -651,7 +633,6 @@ bool d_internal_add_pattern(
     return true;
 }
 
-
 /*
 d_internal_trimmed
   Where an ignore pattern ends once git has trimmed it: the last run of
@@ -696,7 +677,6 @@ size_t d_internal_trimmed(
 
     return (last_space != D_GIT_TEXT_NONE) ? last_space : _end;
 }
-
 
 /*
 d_internal_read_ignore_line
@@ -772,7 +752,6 @@ bool d_internal_read_ignore_line(
 // 4.  ATTRIBUTES
 //==============================================================================
 
-
 /*
 d_internal_blank
   Whether a byte is one git's attribute lines are apart by.
@@ -787,7 +766,6 @@ bool d_internal_blank(
              (_byte == '\r') ||
              (_byte == '\n') );
 }
-
 
 /*
 d_internal_skip_blanks, d_internal_skip_token
@@ -810,7 +788,6 @@ size_t d_internal_skip_blanks(
     return _at;
 }
 
-
 static
 size_t d_internal_skip_token(
     const char* _text,
@@ -827,7 +804,6 @@ size_t d_internal_skip_token(
 
     return _at;
 }
-
 
 /*
 d_internal_attribute_name
@@ -866,7 +842,6 @@ bool d_internal_attribute_name(
 
     return true;
 }
-
 
 /*
 d_internal_parse_state
@@ -919,7 +894,6 @@ bool d_internal_parse_state(
 
     return d_internal_attribute_name(&_text[name], split - name);
 }
-
 
 /*
 d_internal_parse_states
@@ -977,7 +951,6 @@ bool d_internal_parse_states(
     return true;
 }
 
-
 /*
 d_internal_refuse
   Marks a line one git reads no rule from, and says why.
@@ -994,7 +967,6 @@ bool d_internal_refuse(
     return d_internal_problem(_text, _line, _why);
 }
 
-
 // dj_internal_attribute_line
 //   struct: what an attribute line's first token is: `start` to `end` as
 //   written, `states` where its states begin, and the pattern git
@@ -1007,7 +979,6 @@ struct dj_internal_attribute_line
     bool                quoted;
     struct dj_git_buffer pattern;
 };
-
 
 /*
 d_internal_attribute_head
@@ -1051,7 +1022,6 @@ bool d_internal_attribute_head(
                             &_text->text[_at],
                             _out->end - _at);
 }
-
 
 /*
 d_internal_attribute_macro
@@ -1106,7 +1076,6 @@ bool d_internal_attribute_macro(
     return d_internal_add_pattern(_text, &macro, &pattern[at]);
 }
 
-
 /*
 d_internal_attribute_pattern
   Keeps an attribute line's pattern and its states. A negated pattern git
@@ -1160,7 +1129,6 @@ bool d_internal_attribute_pattern(
                                   ? _head->pattern.text
                                   : "");
 }
-
 
 /*
 d_internal_read_attribute_line
@@ -1244,7 +1212,6 @@ bool d_internal_read_attribute_line(
 // 5.  CONFIGURATION
 //==============================================================================
 
-
 // dj_internal_cursor
 //   struct: a place in a configuration's text, read as git's
 //   get_next_char reads it: `at` the next byte, `eof` once the end has
@@ -1274,7 +1241,6 @@ struct dj_internal_config
     bool                     past_end;
     bool                     failed;
 };
-
 
 /*
 d_internal_next
@@ -1315,7 +1281,6 @@ int d_internal_next(
     return (int)byte;
 }
 
-
 /*
 d_internal_space, d_internal_alpha, d_internal_keychar, d_internal_lower
   Git's own classes, which no locale moves: its white space is a space,
@@ -1332,7 +1297,6 @@ bool d_internal_space(
              (_c == '\r') );
 }
 
-
 static
 bool d_internal_alpha(
     int _c
@@ -1341,7 +1305,6 @@ bool d_internal_alpha(
     return ( ( (_c >= 'a') && (_c <= 'z') ) ||
              ( (_c >= 'A') && (_c <= 'Z') ) );
 }
-
 
 static
 bool d_internal_keychar(
@@ -1353,7 +1316,6 @@ bool d_internal_keychar(
              (_c == '-') );
 }
 
-
 static
 char d_internal_lower(
     int _c
@@ -1361,7 +1323,6 @@ char d_internal_lower(
 {
     return ( (_c >= 'A') && (_c <= 'Z') ) ? (char)(_c + 32) : (char)_c;
 }
-
 
 /*
 d_internal_stop
@@ -1377,7 +1338,6 @@ bool d_internal_stop(
 
     return false;
 }
-
 
 /*
 d_internal_add_text
@@ -1400,7 +1360,6 @@ bool d_internal_add_text(
 
     return true;
 }
-
 
 /*
 d_internal_subsection
@@ -1494,7 +1453,6 @@ bool d_internal_subsection(
     return true;
 }
 
-
 /*
 d_internal_keep_section
   Keeps a section's header once read, and makes it the one entries are in.
@@ -1538,7 +1496,6 @@ bool d_internal_keep_section(
 
     return true;
 }
-
 
 /*
 d_internal_config_section
@@ -1625,7 +1582,6 @@ bool d_internal_config_section(
     return d_internal_keep_section(_config, &section);
 }
 
-
 /*
 d_internal_escape
   What a `\` and the byte after it are in a value: `\t`, `\b`, `\n`, `\\`
@@ -1658,7 +1614,6 @@ int d_internal_escape(
     return -1;
 }
 
-
 // d_internal_value
 //   struct: a value being read: its text as git reads it, where it is
 //   written, whether a quote is open, a comment begun, and how many
@@ -1673,7 +1628,6 @@ struct dj_internal_value
     bool                continued;
     size_t              spaces;
 };
-
 
 /*
 d_internal_value_byte
@@ -1747,7 +1701,6 @@ bool d_internal_value_byte(
 
     return d_internal_add_text(_config, &_value->text, (char)_c);
 }
-
 
 /*
 d_internal_config_value
@@ -1860,7 +1813,6 @@ bool d_internal_config_value(
     return !_config->failed;
 }
 
-
 /*
 d_internal_keep_entry
   Keeps an entry once read, its key the section's prefix, a dot, and the
@@ -1943,7 +1895,6 @@ bool d_internal_keep_entry(
     return true;
 }
 
-
 /*
 d_internal_config_entry
   An entry, from its name's first byte `_first` at `_start`, as git's
@@ -2018,7 +1969,6 @@ bool d_internal_config_entry(
     return read;
 }
 
-
 /*
 d_internal_partial_mark
   Reading stops at a byte-order mark begun and not finished, where the
@@ -2047,7 +1997,6 @@ void d_internal_partial_mark(
 
     return;
 }
-
 
 /*
 d_internal_config_walk
@@ -2135,7 +2084,6 @@ void d_internal_config_walk(
     }
 }
 
-
 /*
 d_internal_config_lines
   Tells each line of a configuration what it is: a section's, an entry's
@@ -2222,7 +2170,6 @@ void d_internal_config_lines(
     return;
 }
 
-
 /*
 d_internal_read_config
   Reads a configuration, then tells its lines what they are. Where git
@@ -2283,7 +2230,6 @@ bool d_internal_read_config(
 // 6.  READING
 //==============================================================================
 
-
 bool
 d_git_text_read(
     struct dj_git_text*   _out,
@@ -2340,7 +2286,6 @@ d_git_text_read(
     return read;
 }
 
-
 void d_git_text_release(
     struct dj_git_text* _text
 )
@@ -2369,7 +2314,6 @@ void d_git_text_release(
 // 7.  RECORDS
 //==============================================================================
 
-
 const char* d_git_text_string(
     const struct dj_git_text* _text,
     size_t                    _offset
@@ -2385,7 +2329,6 @@ const char* d_git_text_string(
 
     return &_text->strings[_offset];
 }
-
 
 /*
 d_git_text_line_of
@@ -2431,7 +2374,6 @@ size_t d_git_text_line_of(
 // 8.  MATCHING
 //==============================================================================
 
-
 // dj_internal_wild
 //   struct: a wildmatch in progress: the pattern from its start to its
 //   end, the text to its end, and the flags.
@@ -2442,7 +2384,6 @@ struct dj_internal_wild
     const unsigned char* text_end;
     unsigned             flags;
 };
-
 
 /*
 d_internal_at
@@ -2458,7 +2399,6 @@ unsigned char d_internal_at(
     return (_at < _end) ? *_at : 0u;
 }
 
-
 /*
 d_internal_fold, d_internal_upper_of, d_internal_is_upper,
 d_internal_is_lower
@@ -2472,7 +2412,6 @@ unsigned char d_internal_fold(
     return ( (_c >= 'A') && (_c <= 'Z') ) ? (unsigned char)(_c + 32u) : _c;
 }
 
-
 static
 unsigned char d_internal_upper_of(
     unsigned char _c
@@ -2480,7 +2419,6 @@ unsigned char d_internal_upper_of(
 {
     return ( (_c >= 'a') && (_c <= 'z') ) ? (unsigned char)(_c - 32u) : _c;
 }
-
 
 static
 bool d_internal_is_upper(
@@ -2490,7 +2428,6 @@ bool d_internal_is_upper(
     return ( (_c >= 'A') && (_c <= 'Z') );
 }
 
-
 static
 bool d_internal_is_lower(
     unsigned char _c
@@ -2498,7 +2435,6 @@ bool d_internal_is_lower(
 {
     return ( (_c >= 'a') && (_c <= 'z') );
 }
-
 
 /*
 d_internal_glob_special
@@ -2515,7 +2451,6 @@ bool d_internal_glob_special(
              (_c == '\\') );
 }
 
-
 // dj_internal_class
 //   struct: one of the classes wildmatch knows, [:name:], and whether a
 //   byte is in it.
@@ -2524,7 +2459,6 @@ struct dj_internal_class
     const char* name;
     bool      (*holds)(unsigned char _c);
 };
-
 
 /*
 d_internal_class_alnum ... d_internal_class_xdigit
@@ -2540,7 +2474,6 @@ bool d_internal_class_alpha(
              (d_internal_is_lower(_c)) );
 }
 
-
 static
 bool d_internal_class_digit(
     unsigned char _c
@@ -2548,7 +2481,6 @@ bool d_internal_class_digit(
 {
     return ( (_c >= '0') && (_c <= '9') );
 }
-
 
 static
 bool d_internal_class_alnum(
@@ -2559,7 +2491,6 @@ bool d_internal_class_alnum(
              (d_internal_class_digit(_c)) );
 }
 
-
 static
 bool d_internal_class_blank(
     unsigned char _c
@@ -2568,7 +2499,6 @@ bool d_internal_class_blank(
     return ( (_c == ' ') ||
              (_c == '\t') );
 }
-
 
 static
 bool d_internal_class_cntrl(
@@ -2579,7 +2509,6 @@ bool d_internal_class_cntrl(
              (_c == 0x7Fu) );
 }
 
-
 static
 bool d_internal_class_graph(
     unsigned char _c
@@ -2587,7 +2516,6 @@ bool d_internal_class_graph(
 {
     return ( (_c > 0x20u) && (_c < 0x7Fu) );
 }
-
 
 static
 bool d_internal_class_print(
@@ -2597,7 +2525,6 @@ bool d_internal_class_print(
     return ( (_c >= 0x20u) && (_c < 0x7Fu) );
 }
 
-
 static
 bool d_internal_class_punct(
     unsigned char _c
@@ -2606,7 +2533,6 @@ bool d_internal_class_punct(
     return ( (d_internal_class_graph(_c)) &&
              (!d_internal_class_alnum(_c)) );
 }
-
 
 static
 bool d_internal_class_space(
@@ -2619,7 +2545,6 @@ bool d_internal_class_space(
              (_c == '\r') );
 }
 
-
 static
 bool d_internal_class_xdigit(
     unsigned char _c
@@ -2629,7 +2554,6 @@ bool d_internal_class_xdigit(
              ( (_c >= 'a') && (_c <= 'f') )   ||
              ( (_c >= 'A') && (_c <= 'F') ) );
 }
-
 
 // d_internal_classes
 //   constant: the classes wildmatch knows, but upper and lower, which
@@ -2648,7 +2572,6 @@ static const struct dj_internal_class d_internal_classes[] =
     { "xdigit", d_internal_class_xdigit }
 };
 
-
 // D_INTERNAL_GO_ON
 //   constant: what a part of wildmatch answers when the match goes on
 //   past it, the pattern and text moved.
@@ -2660,7 +2583,6 @@ int d_internal_wild_match(
     const unsigned char*           _p,
     const unsigned char*           _t
 );
-
 
 /*
 d_internal_named_class
@@ -2710,7 +2632,6 @@ int d_internal_named_class(
     return -1;
 }
 
-
 // dj_internal_bracket
 //   struct: a [class] being read: the pattern's place, its byte, the one
 //   before it - 0 when a range or a class has just ended - the text's
@@ -2723,7 +2644,6 @@ struct dj_internal_bracket
     unsigned char        tc;
     bool                 matched;
 };
-
 
 /*
 d_internal_bracket_range
@@ -2767,7 +2687,6 @@ int d_internal_bracket_range(
 
     return D_INTERNAL_GO_ON;
 }
-
 
 /*
 d_internal_bracket_class
@@ -2827,7 +2746,6 @@ int d_internal_bracket_class(
     return D_INTERNAL_GO_ON;
 }
 
-
 /*
 d_internal_bracket_item
   One item within brackets, at the bracket's byte: an escaped byte, a
@@ -2881,7 +2799,6 @@ int d_internal_bracket_item(
 
     return D_INTERNAL_GO_ON;
 }
-
 
 /*
 d_internal_wild_bracket
@@ -2947,7 +2864,6 @@ int d_internal_wild_bracket(
     return D_INTERNAL_GO_ON;
 }
 
-
 /*
 d_internal_star_slashes
   Whether stars, the second at `_second` and the pattern going on at
@@ -2971,7 +2887,6 @@ bool d_internal_star_slashes(
                ( (after == '\\') &&
                  (d_internal_at(_after + 1, _wild->pattern_end) == '/') ) ) );
 }
-
 
 /*
 d_internal_star_scan
@@ -3053,7 +2968,6 @@ int d_internal_star_scan(
     return D_INTERNAL_ABORT_ALL;
 }
 
-
 /*
 d_internal_wild_star
   Stars, from the first at `*_p`. Without D_GIT_TEXT_PATHNAME a star takes
@@ -3130,7 +3044,6 @@ int d_internal_wild_star(
 
     return d_internal_star_scan(_wild, p, *_t, slashes);
 }
-
 
 /*
 d_internal_wild_match
@@ -3213,7 +3126,6 @@ int d_internal_wild_match(
            : D_INTERNAL_MATCH;
 }
 
-
 /*
 d_internal_end_at_nul
   Where text of `_length` bytes ends as a C string would: at its first NUL.
@@ -3229,7 +3141,6 @@ size_t d_internal_end_at_nul(
 
     return (nul) ? (size_t)(nul - _text) : _length;
 }
-
 
 bool d_git_text_wildmatch(
     const char* _pattern,
@@ -3258,7 +3169,6 @@ bool d_git_text_wildmatch(
 
     return (d_internal_wild_match(&wild, pattern, text) == D_INTERNAL_MATCH);
 }
-
 
 /*
 d_internal_same_bytes
@@ -3293,7 +3203,6 @@ bool d_internal_same_bytes(
     return true;
 }
 
-
 /*
 d_internal_simple_length
   How many bytes a pattern begins with that are not glob-special, as git's
@@ -3318,7 +3227,6 @@ size_t d_internal_simple_length(
     return at;
 }
 
-
 /*
 d_internal_below
   Whether a path is below a scope's base: always, for the top's; for
@@ -3340,7 +3248,6 @@ bool d_internal_below(
                                       length,
                                       _query->icase)) ) );
 }
-
 
 /*
 d_internal_match_pathname
@@ -3407,7 +3314,6 @@ bool d_internal_match_pathname(
                                        : 0u));
 }
 
-
 bool d_git_text_matches(
     const struct dj_git_text_scope* _scope,
     size_t                          _pattern,
@@ -3472,7 +3378,6 @@ bool d_git_text_matches(
 // 9.  IGNORING
 //==============================================================================
 
-
 /*
 d_internal_last_match
   The last pattern that matches a path, in the last scope that has one,
@@ -3516,7 +3421,6 @@ bool d_internal_last_match(
     return false;
 }
 
-
 /*
 d_internal_normal_query
   A query whose path has no trailing `/`: one it had says it is a
@@ -3539,7 +3443,6 @@ struct dj_git_text_query d_internal_normal_query(
 
     return query;
 }
-
 
 /*
 d_git_text_ignored
@@ -3611,7 +3514,6 @@ bool d_git_text_ignored(
 // 10. ATTRIBUTES
 //==============================================================================
 
-
 // D_INTERNAL_BUILTIN
 //   constant: the attributes git knows before reading any file.
 #define D_INTERNAL_BUILTIN "[attr]binary -diff -merge -text\n"
@@ -3628,7 +3530,6 @@ struct dj_internal_attrs
     struct dj_git_text_values       decided;
     bool                           failed;
 };
-
 
 /*
 d_internal_decided_of
@@ -3655,7 +3556,6 @@ size_t d_internal_decided_of(
 
     return D_GIT_TEXT_NONE;
 }
-
 
 /*
 d_internal_macro_of
@@ -3706,7 +3606,6 @@ bool d_internal_macro_of(
 
     return false;
 }
-
 
 /*
 d_internal_decide
@@ -3787,7 +3686,6 @@ void d_internal_decide(
     return;
 }
 
-
 /*
 d_internal_compare_values
   Orders attributes by name, as bytes, a shorter name first.
@@ -3815,7 +3713,6 @@ int d_internal_compare_values(
            ? -1
            : ( (left->name_length > right->name_length) ? 1 : 0 );
 }
-
 
 /*
 d_internal_fill
@@ -3856,7 +3753,6 @@ void d_internal_fill(
     return;
 }
 
-
 /*
 d_internal_keep_specified
   Leaves among the decided only what is specified, ordered by name.
@@ -3892,7 +3788,6 @@ void d_internal_keep_specified(
 
     return;
 }
-
 
 /*
 d_git_text_attributes
@@ -3965,7 +3860,6 @@ bool d_git_text_attributes(
     return !attrs.failed;
 }
 
-
 void d_git_text_values_release(
     struct dj_git_text_values* _values
 )
@@ -3981,7 +3875,6 @@ void d_git_text_values_release(
 
     return;
 }
-
 
 const struct dj_git_text_value* d_git_text_value_of(
     const struct dj_git_text_values* _values,
@@ -4004,7 +3897,6 @@ const struct dj_git_text_value* d_git_text_value_of(
 //==============================================================================
 // 11. CONFIGURATION
 //==============================================================================
-
 
 /*
 d_git_text_key
@@ -4071,7 +3963,6 @@ bool d_git_text_key(
     return !_out->failed;
 }
 
-
 void d_git_text_key_parts(
     const char* _key,
     size_t*     _out_section,
@@ -4089,7 +3980,6 @@ void d_git_text_key_parts(
 
     return;
 }
-
 
 size_t d_git_text_find_entry(
     const struct dj_git_text* _text,
@@ -4120,7 +4010,6 @@ size_t d_git_text_find_entry(
     return D_GIT_TEXT_NONE;
 }
 
-
 size_t d_git_text_find_section(
     const struct dj_git_text* _text,
     const char*               _prefix,
@@ -4150,7 +4039,6 @@ size_t d_git_text_find_section(
     return D_GIT_TEXT_NONE;
 }
 
-
 // d_internal_number
 //   struct: a number being read as strtoimax reads one: its sign, its
 //   magnitude, and where reading stopped.
@@ -4162,7 +4050,6 @@ struct dj_internal_number
     bool        read;
     bool        overflow;
 };
-
 
 /*
 d_internal_digit_of
@@ -4181,7 +4068,6 @@ int d_internal_digit_of(
 
     return ( (worth >= 0) && ((unsigned)worth < _base) ) ? worth : -1;
 }
-
 
 /*
 d_internal_read_number
@@ -4252,7 +4138,6 @@ struct dj_internal_number d_internal_read_number(
     return number;
 }
 
-
 /*
 d_internal_unit
   The factor git's units give: none 1, k 1024, m 1024^2, g 1024^3, in
@@ -4280,7 +4165,6 @@ uint64_t d_internal_unit(
          : (lower == 'g') ? (1024u * 1024u * 1024u)
          : 0u;
 }
-
 
 /*
 d_internal_scaled
@@ -4323,7 +4207,6 @@ bool d_internal_scaled(
     return true;
 }
 
-
 bool d_git_text_int(
     const char* _value,
     int64_t*    _out
@@ -4331,7 +4214,6 @@ bool d_git_text_int(
 {
     return d_internal_scaled(_value, (uint64_t)INT64_MAX, _out);
 }
-
 
 bool d_git_text_bool(
     const char* _value,
@@ -4382,7 +4264,6 @@ bool d_git_text_bool(
 //==============================================================================
 // 12. QUOTING
 //==============================================================================
-
 
 /*
 d_git_text_quote_value
@@ -4455,7 +4336,6 @@ bool d_git_text_quote_value(
     return !_out->failed;
 }
 
-
 bool d_git_text_quote_subsection(
     struct dj_git_buffer* _out,
     const char*           _subsection
@@ -4477,7 +4357,6 @@ bool d_git_text_quote_subsection(
     return !_out->failed;
 }
 
-
 /*
 d_internal_must_quote
   Whether a byte of a path makes git quote it: a control byte, a quote, a
@@ -4493,7 +4372,6 @@ bool d_internal_must_quote(
              (_c == '"')  ||
              (_c == '\\') );
 }
-
 
 /*
 d_internal_quote_byte
@@ -4529,7 +4407,6 @@ void d_internal_quote_byte(
 
     return;
 }
-
 
 bool d_git_text_quote_path(
     struct dj_git_buffer* _out,
@@ -4574,7 +4451,6 @@ bool d_git_text_quote_path(
 
     return !_out->failed;
 }
-
 
 /*
 d_internal_unescape
@@ -4634,7 +4510,6 @@ int d_internal_unescape(
 
     return ((c - '0') << 6) | ((second - '0') << 3) | (third - '0');
 }
-
 
 bool d_git_text_unquote(
     struct dj_git_buffer* _out,

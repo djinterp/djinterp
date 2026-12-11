@@ -450,7 +450,6 @@ bool d_tests_string_fn_index_search_all(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /******************************************************************************
  * IN-PLACE CHARACTER REPLACEMENT TESTS
  *****************************************************************************/

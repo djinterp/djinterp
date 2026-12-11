@@ -138,7 +138,6 @@ NS_MATH
 // 1.  FORWARD DECLARATIONS
 //==============================================================================
 
-
 // complex
 //   class: a complex number of float, double or long double parts, the C
 // core's (defined in ../complex.hpp), in djinterp::math.
@@ -165,7 +164,6 @@ class matrix;
 //==============================================================================
 // 2.  KERNELS
 //==============================================================================
-
 
 // 2.1    Families
 //------------------------------------------------------------------------------
@@ -3731,7 +3729,6 @@ NS_END  // internal
 // 3.  DEFAULT TOLERANCE
 //==============================================================================
 
-
 // default_tolerance
 //   function: the relative tolerance the iterative kernels - the
 // symmetric eigensolver, power iteration, the SVD - take when the caller
@@ -3816,7 +3813,6 @@ NS_END  // internal
 // 4.  STRUCTURAL TRAITS
 //==============================================================================
 
-
 // is_vector
 //   trait: detects a linalg::vector instantiation.
 template<typename Type>
@@ -3880,10 +3876,8 @@ template<typename Type>
 concept square_matrix_c = is_square_matrix<Type>::value;
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 }  // linalg
 NS_END  // math
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_MATH_LINEAR_ALGEBRA_LINALG_COMMON_HPP

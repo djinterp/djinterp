@@ -20,8 +20,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
-
 /*
 compose_tests_tap
   Exercises compose.hpp Section V (tap).
@@ -99,7 +97,6 @@ bool compose_tests_tap()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

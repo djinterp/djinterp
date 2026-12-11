@@ -13,7 +13,6 @@
 * D_PARSE_EXPR_NO_NODE, a copy that cannot be held leaves the term empty and
 * says so in good().
 *
-*
 * HOW TO USE
 * ----------
 *   A DResult holds a DTerm; a DNodeView reads one node in place, as a fold's
@@ -28,7 +27,6 @@
 * -------------
 *   Compiles at C++98 and later, over the C core, so the C core's knobs apply
 * (cfg_parse.h).
-*
 *
 * TABLE OF CONTENTS
 * =================
@@ -99,7 +97,6 @@ TABLE OF CONTENTS
     #define NS_EXPR                     D_NAMESPACE(D_KEYWORD_EXPR)
 #endif  // NS_EXPR
 
-
 NS_DJINTERP
 NS_PARSE
 NS_EXPR
@@ -108,7 +105,6 @@ NS_EXPR
 //==============================================================================
 // 2.  NODES
 //==============================================================================
-
 
 // 2.1    DNodeView
 //------------------------------------------------------------------------------
@@ -255,7 +251,6 @@ private:
 //==============================================================================
 // 3.  TERMS
 //==============================================================================
-
 
 // 3.1    DTerm
 //------------------------------------------------------------------------------
@@ -529,7 +524,6 @@ private:
     bool                 m_good;
 };
 
-
 // 3.2    Comparison
 //------------------------------------------------------------------------------
 // operator==, operator!=
@@ -559,10 +553,8 @@ operator!=(
     return !(_a == _b);
 }
 
-
 NS_END  // expr
 NS_END  // parse
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_PARSE_EXPR_TERM_HPP

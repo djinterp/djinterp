@@ -36,6 +36,7 @@
 #include "../utility/utility.hpp"
 #include "../functional/invoke.hpp"
 
+
 namespace re_std
 {
 

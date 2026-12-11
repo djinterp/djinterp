@@ -70,7 +70,6 @@ bool d_tests_dfile_remove(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dfile_unlink
   Tests d_file_unlink for unlinking files.
@@ -113,7 +112,6 @@ bool d_tests_dfile_unlink(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dfile_rename
@@ -190,7 +188,6 @@ bool d_tests_dfile_rename(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dfile_copy_file
   Tests d_file_copy for copying file contents.
@@ -258,7 +255,6 @@ bool d_tests_dfile_copy_file(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dfile_file_operations_all

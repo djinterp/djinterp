@@ -43,7 +43,6 @@ TABLE OF CONTENTS
 // 1.  OPERATIONS
 //==============================================================================
 
-
 // 1.1    Binding
 //------------------------------------------------------------------------------
 // d_ext_cpp_accepts reports whether a path is C++ by its extension.
@@ -73,6 +72,5 @@ uint32_t d_ext_cpp_build(
     const struct dj_token_node_input* _input,
     struct dj_token_node_stats*       _out_stats
 );
-
 
 #endif  // DJINTERP_TOOLS_DAWK_EXT_CHECK_DEXT_CPP_H

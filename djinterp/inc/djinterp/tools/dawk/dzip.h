@@ -53,7 +53,6 @@ TABLE OF CONTENTS
 // 1.  TYPES
 //==============================================================================
 
-
 // 1.1    Archive
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -75,7 +74,6 @@ struct dj_zip;
 //==============================================================================
 // Every operation that can fail writes why into a caller's buffer of
 // `_capacity` bytes, which may be NULL when the reason is not wanted.
-
 
 // 2.1    Lifecycle
 //------------------------------------------------------------------------------
@@ -220,6 +218,5 @@ unsigned long d_zip_crc32(
     const unsigned char* _bytes,
     size_t               _length
 );
-
 
 #endif  // DJINTERP_TOOLS_DAWK_DZIP_H

@@ -42,7 +42,6 @@ I.    hsv
 
 NS_DJINTERP
 
-
 // hsv
 //   struct: HSV color model. Wraps dj_color_hsv with constexpr
 // construction and self-operations.
@@ -119,7 +118,6 @@ struct hsv : dj_color_hsv
         return d_color_hsv_clamp(*this);
     }
 };
-
 
 NS_END  // djinterp
 

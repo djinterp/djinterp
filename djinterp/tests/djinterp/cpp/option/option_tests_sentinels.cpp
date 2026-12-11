@@ -32,7 +32,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // sentinel_arg_not_found_shape
 //   DArgNotFound is an empty, stateless class type that is trivially and
 // nothrow default-constructible - the minimal "miss" tag it is documented to
@@ -95,7 +94,6 @@ bool sentinel_arg_npos_type()
     return ok;
 }
 
-
 // ---------------------------------------------------------------------------
 // block provider
 // ---------------------------------------------------------------------------
@@ -120,7 +118,6 @@ bool sentinel_arg_npos_type()
     };
     return b;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -50,7 +50,6 @@ TABLE OF CONTENTS
 #include "./range.hpp"
 #include "./enable_view.hpp"
 
-
 namespace re_std
 {
 
@@ -85,11 +84,8 @@ RE_STD_CONSTEXPR bool view_v = view<Type>::value;
 
 #endif
 
-
 }  // re_std
 
-
 #endif  // alias templates + C++11
-
 
 #endif  // RE_STD_RANGES_VIEW_HPP

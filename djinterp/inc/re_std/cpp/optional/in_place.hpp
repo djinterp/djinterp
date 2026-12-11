@@ -38,13 +38,11 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 
 namespace re_std
 {
-
 
     // in_place_t
     //   struct: tag type for in-place construction. Has an explicit
@@ -56,7 +54,6 @@ namespace re_std
         explicit RE_STD_CONSTEXPR in_place_t() RE_STD_NOEXCEPT
         {}
     };
-
 
     // in_place
     //   constant: a default-constructed in_place_t. Use this where
@@ -73,9 +70,7 @@ namespace re_std
     #endif
     RE_STD_CONSTEXPR in_place_t in_place{};
 
-
 }  // re_std
-
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 

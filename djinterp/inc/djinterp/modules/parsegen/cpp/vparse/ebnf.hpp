@@ -106,5 +106,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-
 #endif  // DJINTERP_PARSEGEN_VPARSE_EBNF_HPP

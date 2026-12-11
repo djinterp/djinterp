@@ -22,7 +22,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_fused_step_empty
 bool tests_fused_step_empty()
 {
@@ -41,7 +40,6 @@ bool tests_fused_step_empty()
 
     return ok;
 }
-
 
 // tests_fused_step_fold_order_and_size
 bool tests_fused_step_fold_order_and_size()
@@ -70,7 +68,6 @@ bool tests_fused_step_fold_order_and_size()
     return ok;
 }
 
-
 // tests_fused_step_short_circuit
 bool tests_fused_step_short_circuit()
 {
@@ -96,7 +93,6 @@ bool tests_fused_step_short_circuit()
 
     return ok;
 }
-
 
 // tests_fused_step_operator_and_run_one
 bool tests_fused_step_operator_and_run_one()
@@ -125,7 +121,6 @@ bool tests_fused_step_operator_and_run_one()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

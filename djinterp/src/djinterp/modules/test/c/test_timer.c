@@ -20,7 +20,6 @@
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t,
                                                           // INT64_MAX
 
-
 /**
  * @brief Nanoseconds as DTest reports them: an int64_t, held at INT64_MAX.
  *

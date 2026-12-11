@@ -17,7 +17,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_test_tally_track
   Verifies track() makes one counter per key, at zero, at a stable address.
@@ -42,7 +41,6 @@ bool tests_test_tally_track()
     return true;
 }
 
-
 /*
 tests_test_tally_increment_and_count
   Verifies record() and increment() track as they must, and count() and
@@ -66,7 +64,6 @@ bool tests_test_tally_increment_and_count()
 
     return true;
 }
-
 
 /*
 tests_test_tally_merge
@@ -95,7 +92,6 @@ bool tests_test_tally_merge()
 
     return true;
 }
-
 
 /*
 tests_test_tally_reset_and_clear
@@ -127,7 +123,6 @@ bool tests_test_tally_reset_and_clear()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -134,7 +134,6 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
 
-
 NS_DJINTERP
 NS_DB
 namespace mysql {
@@ -146,7 +145,6 @@ namespace mysql {
 // Portable compile-time constants for commonly used MySQL client flags.
 // The actual CLIENT_* macros come from the MySQL C API header; these
 // provide named constants usable without including <mysql.h>.
-
 
 // 1.1    The flags
 //------------------------------------------------------------------------------
@@ -226,7 +224,6 @@ mysql_client_flag& operator|=(
 // 2.  CONNECTION CONFIGURATION
 //==============================================================================
 
-
 // 2.1    The configuration
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -274,7 +271,6 @@ struct mysql_connect_config
 //==============================================================================
 // 3.  MYSQL-FAMILY CONNECTION
 //==============================================================================
-
 
 // 3.1    The layer
 //------------------------------------------------------------------------------
@@ -1097,7 +1093,6 @@ private:
 // mysql_common_connection's members, which each leaf's source instantiates
 // explicitly for its leaf, and its header declares that instantiation
 // extern.
-
 
 // 4.1    Helpers
 //------------------------------------------------------------------------------
@@ -2428,7 +2423,6 @@ Derived& mysql_common_connection<Derived, DbType>::m_derived() noexcept
 }
 
 
-
 //==============================================================================
 // 5.  EXPRESSION DETECTORS
 //==============================================================================
@@ -2439,7 +2433,6 @@ Derived& mysql_common_connection<Derived, DbType>::m_derived() noexcept
 // member's call, which is_detected tests; some name calls
 // mysql_common_connection does not offer, so the traits built on them are
 // false for it.
-
 
 // 5.1    Character set management
 //------------------------------------------------------------------------------
@@ -2595,7 +2588,6 @@ using mysql_set_engine_t = decltype(std::declval<Type&>().set_engine(
 //==============================================================================
 // Each trait is a type with ::value, true where every detector it names finds
 // its member; name_v is the value, where the language has variable templates.
-
 
 // 6.1    Traits
 //------------------------------------------------------------------------------
@@ -2765,7 +2757,6 @@ struct is_mysql_connection : djinterp::conjunction<
 //==============================================================================
 // The same capabilities as constexpr bool variable templates, for a condition
 // that needs no type: one member each, then the sets.
-
 
 // 7.1    Individual capabilities
 //------------------------------------------------------------------------------
@@ -2942,7 +2933,6 @@ constexpr bool mysql_is_full_connection =
 // 8.  SFINAE HELPERS
 //==============================================================================
 
-
 // 8.1    enable_if helpers
 //------------------------------------------------------------------------------
 // enable_if_mysql_connection
@@ -2978,7 +2968,6 @@ using enable_if_has_mysql_diagnostics =
 // the class it constrains; each former name in db::mysql forwards to its
 // concept for one release. They exist where the compiler has concepts; the
 // traits serve at C++17 without them, as in functor.hpp and monoid.hpp.
-
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -3451,9 +3440,7 @@ template<typename Type>
 concept mysql_full_connection =
     concepts::mysql_full_connection<Type>;
 
-
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 }  // namespace mysql
 NS_END  // db

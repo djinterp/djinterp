@@ -52,7 +52,6 @@ D_EXTERN_C_BEGIN
 // 1.  ENGINE
 //==============================================================================
 
-
 // 1.1    libssh2
 //------------------------------------------------------------------------------
 /**
@@ -69,8 +68,6 @@ D_NODISCARD
 const struct dj_ssh_engine_vtable*
 d_ssh_engine_libssh2(void);
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_NET_SSH_LIBSSH2_H

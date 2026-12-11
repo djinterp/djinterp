@@ -125,7 +125,6 @@ TABLE OF CONTENTS
                                             // (transitively)
                                             // has_allocator_alias
 
-
 NS_DJINTERP
 
 
@@ -374,7 +373,6 @@ public:
 // old name, until 0.9.0-rc.1
 template<typename Container>
 using container_memory_class = DContainerMemoryClass<Container>;
-
 
 NS_END  // djinterp
 

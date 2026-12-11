@@ -103,14 +103,13 @@ TABLE OF CONTENTS
 #include "./option.hpp"      // option<>
 #include "./option_set.hpp"  // option_set<>, field<>, unit, DUnaryOption<>
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
 
 
 NS_DJINTERP
 
-
 NS_INTERNAL
+
 
 //==============================================================================
 // 1.  SPEC CARRIERS
@@ -118,7 +117,6 @@ NS_INTERNAL
 // One spec per parsed token.  Each yields the option<> it becomes and
 // the runtime value to seed its slot, so the emitter is a trivial pack-map
 // and the parse is the only place that reasons about key/value structure.
-
 
 // 1.1    Spec carriers
 //------------------------------------------------------------------------------
@@ -158,7 +156,6 @@ NS_INTERNAL
         }
     };
 
-
     // 1.1.3
     // first_arg_type
     //   trait: the (decayed) type of the first NTTP - the inferred key type.
@@ -177,7 +174,6 @@ NS_INTERNAL
 // exclusive by requires-clauses: (key, value), (key, key) -> unary, and a
 // trailing lone key -> unary.  A key whose type is not KeyType matches no
 // production (a hard error), which enforces key uniformity.
-
 
 // 2.1    Stream parse
 //------------------------------------------------------------------------------
@@ -251,7 +247,6 @@ NS_INTERNAL
 // 3.  EMITTER
 //==============================================================================
 
-
 // 3.1    Emitter
 //------------------------------------------------------------------------------
     // 3.1.1
@@ -284,7 +279,6 @@ NS_END  // internal
 //==============================================================================
 // 4.  PUBLIC FRONT-END
 //==============================================================================
-
 
 // 4.1    Public front-end
 //------------------------------------------------------------------------------
@@ -319,7 +313,6 @@ struct DOptionGenerator
     }
 };
 
-
 // 4.1.2
 // option_set_t
 //   type: the option_set a flat stream produces (the type face).
@@ -341,9 +334,7 @@ make_option_set()
     return DOptionGenerator<Args...>::make();
 }
 
-
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 

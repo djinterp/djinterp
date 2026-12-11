@@ -58,6 +58,7 @@
 //   sizes beyond simple integers.
 #define D_TEST_AC_STRUCT_SIZE 64
 
+
 //==============================================================================
 // 2.  HELPER FUNCTION DECLARATIONS
 //==============================================================================
@@ -136,6 +137,7 @@ d_test_verify_array_reversed(
     size_t     _count,
     const int* _original
 );
+
 
 //==============================================================================
 // 3.  INITIALIZATION FUNCTION TESTS
@@ -226,6 +228,7 @@ d_tests_array_common_run_init_tests(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 4.  UTILITY FUNCTION TESTS
 //==============================================================================
@@ -289,6 +292,7 @@ bool
 d_tests_array_common_run_util_tests(
     struct dj_test_suite* _suite
 );
+
 
 //==============================================================================
 // 5.  MANIPULATION FUNCTION TESTS
@@ -390,6 +394,7 @@ d_tests_array_common_run_manip_tests(
     struct dj_test_suite* _suite
 );
 
+
 //==============================================================================
 // 6.  CLEANUP/FREE FUNCTION TESTS
 //==============================================================================
@@ -415,6 +420,7 @@ bool
 d_tests_array_common_run_free_tests(
     struct dj_test_suite* _suite
 );
+
 
 //==============================================================================
 // 7.  COMPREHENSIVE TEST SUITE RUNNERS

@@ -52,7 +52,6 @@ TABLE OF CONTENTS
 #include "./iterator_t.hpp"
 #include "./sentinel_t.hpp"
 
-
 namespace re_std
 {
 
@@ -109,11 +108,8 @@ RE_STD_CONSTEXPR bool range_v = range<Type>::value;
 
 #endif  // variable templates
 
-
 }  // re_std
 
-
 #endif  // alias templates + C++11
-
 
 #endif  // RE_STD_RANGES_RANGE_HPP

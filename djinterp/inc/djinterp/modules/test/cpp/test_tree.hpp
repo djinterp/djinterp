@@ -120,7 +120,6 @@ NS_TEST
 // 1.  THE TEST TREE
 //==============================================================================
 
-
 // 1.1    DTestTree
 //------------------------------------------------------------------------------
 // DTestTree
@@ -617,7 +616,6 @@ private:
 // 2.  DETECTION
 //==============================================================================
 
-
 // 2.1    is_test_tree
 //------------------------------------------------------------------------------
 NS_INTERNAL
@@ -662,7 +660,6 @@ D_TYPE_TRAIT_VALUE_BOOL(is_test_tree)
     concept test_tree_type =
         is_test_tree<clean_t<Type>>::value;
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 NS_END  // test
 NS_END  // djinterp

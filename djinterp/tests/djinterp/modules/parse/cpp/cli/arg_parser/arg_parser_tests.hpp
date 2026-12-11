@@ -87,5 +87,4 @@ bool d_tests_arg_cpp_parser_departures();
 extern const dj_tests_section d_tests_arg_cpp_parser[];
 extern const std::size_t     d_tests_arg_cpp_parser_count;
 
-
 #endif  // DJINTERP_PARSE_CLI_ARG_PARSER_ARG_PARSER_TESTS_HPP

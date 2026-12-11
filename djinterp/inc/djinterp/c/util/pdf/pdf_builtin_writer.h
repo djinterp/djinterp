@@ -95,7 +95,6 @@ TABLE OF CONTENTS
 
 D_EXTERN_C_BEGIN
 
-
 // dj_pdf_compression
 //   type: how the backend writes its streams. Values are the C++ enum's,
 // DPdfCompression, in the same order. BY_DEFAULT follows D_CFG_PDF_COMPRESS;
@@ -148,7 +147,6 @@ struct dj_pdf_builtin
 // 1.  OPTIONS
 //==============================================================================
 
-
 /**
  * @brief The built-in writer's default options: the build's compression, at the
  *        default level.
@@ -173,7 +171,6 @@ d_pdf_builtin_options_valid(
 //==============================================================================
 // 2.  LIFECYCLE
 //==============================================================================
-
 
 /**
  * @brief Makes _context an empty backend with _options, and fills _backend
@@ -207,7 +204,6 @@ d_pdf_builtin_dispose(
 //==============================================================================
 // 3.  COMPRESSION
 //==============================================================================
-
 
 /**
  * @brief Sets how the next document written is compressed.
@@ -253,7 +249,6 @@ d_pdf_builtin_level(
 // 4.  OUTPUT
 //==============================================================================
 
-
 /**
  * @brief The document's bytes, as save writes them: the C++ serialize.
  * @param[in]  _context  the context.
@@ -275,7 +270,6 @@ d_pdf_builtin_write(
 // 5.  LAYOUT ASSERTIONS
 //==============================================================================
 
-
 D_STATIC_ASSERT(D_PDF_COMPRESSION_BY_DEFAULT == 0,
                 "a zeroed set of options must follow the knobs");
 
@@ -283,8 +277,6 @@ D_STATIC_ASSERT(D_PDF_COMPRESSION_COUNT == 3,
                 "a compression was added - extend d_pdf_builtin_compressing "
                 "and the C++ DPdfCompression");
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_UTIL_PDF_BUILTIN_WRITER_H

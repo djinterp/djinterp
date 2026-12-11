@@ -76,5 +76,4 @@
 #include "./measure_3d.hpp"
 #include "./platonic.hpp"
 
-
 #endif  // DJINTERP_MATH_GEOMETRY_GEOMETRY_HPP

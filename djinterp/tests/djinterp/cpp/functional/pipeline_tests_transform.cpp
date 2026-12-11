@@ -25,9 +25,7 @@
 NS_DJINTERP
 NS_TESTING
 
-
 using pi = DFunctionPipeline<int>;
-
 
 bool test_map()
 {
@@ -55,7 +53,6 @@ bool test_map()
     return verdict;
 }
 
-
 bool test_filter()
 {
     bool verdict = true;
@@ -81,7 +78,6 @@ bool test_filter()
     return verdict;
 }
 
-
 bool test_distinct()
 {
     bool verdict = true;
@@ -102,7 +98,6 @@ bool test_distinct()
     return verdict;
 }
 
-
 bool test_flat_map()
 {
     bool verdict = true;
@@ -122,7 +117,6 @@ bool test_flat_map()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

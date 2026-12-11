@@ -59,5 +59,4 @@ d_tests_arg_setting_refusals(void);
 extern const struct dj_tests_section d_tests_arg_setting[];
 extern const size_t                 d_tests_arg_setting_count;
 
-
 #endif  // DJINTERP_PARSE_CLI_ARG_PARSER_C_ARG_SETTING_TESTS_H

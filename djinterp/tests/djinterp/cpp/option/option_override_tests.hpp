@@ -72,16 +72,15 @@ IV.   BLOCK PROVIDERS        (one DBlockSpec per section)
 // djinterp
 #include <djinterp/modules/test/cpp/test_defaults.hpp>   // DModuleSpec / DBlockSpec / DTestSpec, run_module
 
+
 // The header under test is C++20-only (OverridePolicy concept); include it -
 // and everything that names its types - only where concepts are available.
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 #  include "djinterp/cpp/option/option_override.hpp"  // engine, merge_args_union, policies
 #endif
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -108,7 +107,6 @@ struct DOvS {};
 struct DOvSwapTarget {};
 struct DOvSwapNew    {};
 
-
 // ===========================================================================
 // II.  PREDICATE HELPER
 // ===========================================================================
@@ -120,7 +118,6 @@ template<typename _Arg>
 struct ov_is_swap_target : std::is_same<_Arg, DOvSwapTarget> {};
 
 #endif  // !DTEST_SPEC_MODE
-
 
 // ===========================================================================
 // III. TEST DECLARATIONS
@@ -177,7 +174,6 @@ bool policy_arg_union_delta_engine();
 
 #endif  // C++20 concepts available
 
-
 // ===========================================================================
 // IV.  BLOCK PROVIDERS
 // ===========================================================================
@@ -190,7 +186,6 @@ bool policy_arg_union_delta_engine();
 ::djinterp::test::DBlockSpec option_override_lazy_block();
 ::djinterp::test::DBlockSpec option_override_engine_block();
 ::djinterp::test::DBlockSpec option_override_policies_block();
-
 
 // ===========================================================================
 // SPEC PROVIDER   (spec face - the runner hands this to run_module)
@@ -216,9 +211,7 @@ inline
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_OPTION_OVERRIDE_TESTS_

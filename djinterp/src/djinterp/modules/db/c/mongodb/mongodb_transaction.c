@@ -36,8 +36,8 @@
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t
 
-
 #if (D_INTERNAL_MONGODB == 1)
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -383,6 +383,7 @@ bool d_mongodb_in_failed_transaction(
 }
 
 #else
+
 
 //==============================================================================
 // WITHOUT THE DRIVER

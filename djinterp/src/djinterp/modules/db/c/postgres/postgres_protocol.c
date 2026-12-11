@@ -42,8 +42,8 @@
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t
 
-
 #if (D_INTERNAL_POSTGRES == 1)
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -165,6 +165,7 @@ int64_t d_internal_postgres_count(
 
     return count;
 }
+
 
 //==============================================================================
 // 1.  COPY
@@ -319,6 +320,7 @@ int d_postgres_copy_in_end(
 
     return result;
 }
+
 
 //==============================================================================
 // 2.  NOTIFICATIONS
@@ -475,6 +477,7 @@ int d_postgres_next_notification(
 
     return 0;
 }
+
 
 //==============================================================================
 // 3.  STATEMENTS SENT
@@ -931,6 +934,7 @@ int d_postgres_next_result_continue(
     return d_internal_postgres_next_arrived(_db, _pending, _rows, _changes);
 }
 
+
 //==============================================================================
 // 4.  PIPELINES
 //==============================================================================
@@ -1106,6 +1110,7 @@ int d_postgres_pipeline_flush(
     return D_DB_UNSUPPORTED;
 #endif  // LIBPQ_HAS_PIPELINING
 }
+
 
 //==============================================================================
 // 5.  LARGE OBJECTS
@@ -1504,6 +1509,7 @@ int d_postgres_lo_export(
 }
 
 #else
+
 
 //==============================================================================
 // WITHOUT LIBPQ

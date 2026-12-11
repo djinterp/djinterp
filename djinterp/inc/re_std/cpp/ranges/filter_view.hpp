@@ -56,7 +56,6 @@
 namespace re_std
 {
 
-
 // ===========================================================================
 // 0.   INTERNAL: ITERATOR-CATEGORY CLAMP
 // ===========================================================================
@@ -85,7 +84,6 @@ struct filter_iter_cat
 
 }  // internal
 
-
 // ===========================================================================
 // I.   FILTER_VIEW
 // ===========================================================================
@@ -101,13 +99,11 @@ public:
     typedef View   base_view;
     typedef Pred   predicate_type;
 
-
 private:
     View                           m_base;
     internal::movable_box<Pred>    m_pred;
     mutable bool                m_cache_init;
     mutable iterator_t<View>   m_cache;
-
 
     // find_first
     //   function: scans forward from begin(base) for the first
@@ -128,7 +124,6 @@ private:
         m_cache      = it;
         m_cache_init = true;
     }
-
 
 public:
     // =======================================================
@@ -164,11 +159,9 @@ public:
                               iterator_t<View>
                           >::reference             reference;
 
-
     private:
         iterator_t<View>           m_it;
         filter_view const*          m_parent;
-
 
     public:
         // default ctor
@@ -188,20 +181,17 @@ public:
               m_parent(_parent)
         {}
 
-
         RE_STD_CONSTEXPR iterator_t<View>
         base() const
         {
             return m_it;
         }
 
-
         RE_STD_CONSTEXPR reference
         operator*() const
         {
             return *m_it;
         }
-
 
         // operator++ (pre)
         //   function: advances past one element, then scans
@@ -227,7 +217,6 @@ public:
             return tmp;
         }
 
-
         // operator-- (pre, bidirectional only)
         //   function: scans backward until the predicate accepts.
         // The base of the underlying range is treated as a hard
@@ -251,7 +240,6 @@ public:
             return tmp;
         }
 
-
         // == / !=
         RE_STD_CONSTEXPR bool
         operator==(
@@ -270,7 +258,6 @@ public:
         }
     };
 
-
     // =======================================================
     // I.B   NESTED SENTINEL
     // =======================================================
@@ -279,7 +266,6 @@ public:
     {
     private:
         sentinel_t<View>  m_end;
-
 
     public:
         RE_STD_CONSTEXPR
@@ -294,13 +280,11 @@ public:
             : m_end(_e)
         {}
 
-
         RE_STD_CONSTEXPR sentinel_t<View>
         base() const
         {
             return m_end;
         }
-
 
         friend RE_STD_CONSTEXPR bool
         operator==(
@@ -339,7 +323,6 @@ public:
         }
     };
 
-
 public:
     // default ctor
     RE_STD_CONSTEXPR
@@ -362,7 +345,6 @@ public:
           m_cache()
     {}
 
-
     // base
     RE_STD_CONSTEXPR View
     base() const
@@ -381,7 +363,6 @@ public:
         return *m_pred;
     }
 
-
     // begin
     //   function: returns the cached "first accepted element"
     // iterator, populating the cache on the first call.
@@ -399,7 +380,6 @@ public:
         return sentinel(re_std::end(m_base));
     }
 };
-
 
 // ===========================================================================
 // II.  FILTER_CLOSURE (bound form for pipe syntax)
@@ -445,7 +425,6 @@ struct filter_closure : range_adaptor_closure<filter_closure<Pred> >
 
 }  // internal
 
-
 // ===========================================================================
 // III. VIEWS::FILTER
 // ===========================================================================
@@ -485,11 +464,8 @@ namespace views
     }
 }  // namespace views
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_RANGES_FILTER_VIEW_HPP

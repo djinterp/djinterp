@@ -116,14 +116,12 @@ TABLE OF CONTENTS
     #define D_MEMORY_RSIZE_MAX (SIZE_MAX >> 1)
 #endif  // RSIZE_MAX
 
-
 D_EXTERN_C_BEGIN
 
 
 //==============================================================================
 // 2.  MEMORY OPERATIONS
 //==============================================================================
-
 
 // 2.1    Copying
 //------------------------------------------------------------------------------
@@ -246,6 +244,5 @@ d_memset_s(
 );
 
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_MEMORY_DMEMORY_H

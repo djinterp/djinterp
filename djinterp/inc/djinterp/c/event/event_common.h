@@ -92,6 +92,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t, uint64_t
 
+
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
 // wherever int64_t is `long long`: a 32-bit target, 64-bit Windows or macOS -
@@ -99,14 +100,12 @@ TABLE OF CONTENTS
 // question 1, (a)).
 #if RE_STD_HAS_INT64
 
-
 D_EXTERN_C_BEGIN
 
 
 //==============================================================================
 // 1.  IDENTITY SCALARS
 //==============================================================================
-
 
 // dj_event_key
 //   type: the image of the erasure kappa : T_e -> K. Names one summand of the
@@ -153,7 +152,6 @@ typedef dj_event_key dj_event_id;
 // underlying type is implementation-defined in C, and a byte-determinate
 // record may not depend on that choice.
 
-
 // dj_verdict
 //   enum: the two-point verdict set P returned by every handler step. `pass`
 // lets dispatch continue to the next letter of the effective word; `consume`
@@ -197,7 +195,6 @@ d_verdict_consumed(
 // key, which holds because bind and dispatch key by the same kappa. The size
 // is carried because the queue must copy the payload by value in order to
 // defer it, and a byte copy is the only copy available in C.
-
 
 // dj_event_payload
 //   struct: a view of one occurrence's payload block. `data` is borrowed and
@@ -288,7 +285,6 @@ d_event_occurrence_make(
 // across runs, translation units, languages, and byte orders, which the
 // address-of-static form is not. Collision-bearing, which is the acknowledged
 // cost of question 3 in AGENT_README.md section 9.
-
 
 // D_INTERNAL_EVENT_U64
 //   macro (internal): the uint64_t whose high and low 32-bit halves are _hi
@@ -413,7 +409,6 @@ d_event_next_prime(
 // fields backwards - and the standard fixes no order at all, so there is no
 // correct C reader to write. A generated aggregate has none of that freedom.
 
-
 //   the tier below is selected in config, not here. cfg_event_common.h owns
 // the detection (it probes dmacro's generated D_INTERNAL_INC_ table rather
 // than the macro that consumes it) and publishes the answer as
@@ -440,7 +435,6 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
     //   macro: number of value domains, via dmacro's counter.
     #define D_INTERNAL_EVENT_ARITY(...)                                        \
         D_VARG_COUNT(__VA_ARGS__)
-
 
     // D_INTERNAL_EVENT_FIELD
     //   macro: expands one value domain into a member of the packed block.
@@ -490,7 +484,6 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
                                     3,                                         \
                                     2,                                         \
                                     1)
-
 
     // D_INTERNAL_EVENT_FIELDS_1
     //   macro: expands one value domain into one member. Each of the family
@@ -686,7 +679,6 @@ D_ENV_PP_VARIADIC_QUIET_END
 // a different layout, not a smaller one.
 #define D_EVENT_ARITY_MAX           D_INTERNAL_EVENT_ARITY_MAX
 
-
 // D_INTERNAL_EVENT_KEY_EXPR
 //   macro: how D_EVENT_DECLARE derives kappa, as selected by
 // D_CFG_EVENT_KEY_POLICY and resolved into D_INTERNAL_EVENT_KEY_FROM_NAME by
@@ -879,7 +871,6 @@ D_ENV_PP_VARIADIC_QUIET_END
 // mechanical: the arena is full. D_EVENT_ERR_KEY is formal: the key names no
 // summand of the alphabet in force.
 
-
 // dj_event_status
 //   enum: outcome of a table or queue operation. Pinned values; stored as
 // int32_t wherever a record carries one.
@@ -924,7 +915,6 @@ enum dj_event_status
 // "degrade, never error". The offsets are asserted unconditionally because
 // they are model independent.
 
-
 #if (D_INTERNAL_EVENT_ASSERT_SIZES == 1)
 
     D_STATIC_ASSERT(sizeof(struct dj_event_payload) == 24,
@@ -953,9 +943,7 @@ D_STATIC_ASSERT((int)D_VERDICT_CONSUME == 1,
 
 #endif  // D_INTERNAL_EVENT_ASSERT_LAYOUT
 
-
 D_EXTERN_C_END
-
 
 #endif  // RE_STD_HAS_INT64
 

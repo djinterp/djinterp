@@ -22,7 +22,6 @@ NS_TESTING
 
 using namespace ::djinterp::test;
 
-
 // status-type variety used to confirm the template accepts any arithmetic
 // status code and lays the five status constants out correctly
 namespace
@@ -34,7 +33,6 @@ namespace
     // extra _Options tail entries must be inert
     using DOptObject = DTestObject<std::uint8_t, DLitmeta, int, char, void>;
 }  // namespace
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///   compile-time invariants - aliases / status constants / storage / traits
@@ -106,7 +104,6 @@ static_assert(std::is_same<DOptObject::metadata_container_type,
                            DLitmeta>::value, "");
 static_assert(std::is_trivially_copyable<DOptObject>::value, "");
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///   runtime tests - aliases / status constants / storage / traits          ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -142,7 +139,6 @@ bool tests_object_aliases()
 
     return ok;
 }
-
 
 /*
 tests_object_status_constants
@@ -187,7 +183,6 @@ bool tests_object_status_constants()
     return ok;
 }
 
-
 /*
 tests_object_storage
   Verifies the stored members' types.
@@ -218,7 +213,6 @@ bool tests_object_storage()
 
     return ok;
 }
-
 
 /*
 tests_object_traits
@@ -263,7 +257,6 @@ bool tests_object_traits()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

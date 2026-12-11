@@ -21,7 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // key-set fixtures (names encode their keys; a/b/c/d/e = alpha..epsilon)
 using DKEmpty = DOset<>;
 using DKA     = DOset<DKeyOpt<diff_key::alpha>>;
@@ -47,7 +46,6 @@ using DKCb    = DOset<DKeyOpt<diff_key::gamma>, DKeyOpt<diff_key::beta>>;
 // convenience: DKeyList literals
 template<auto... _Keys>
 using kl = ::djinterp::DKeyList<_Keys...>;
-
 
 ::djinterp::test::DBlockSpec option_diff_ct_keys_block()
 {
@@ -334,7 +332,6 @@ using kl = ::djinterp::DKeyList<_Keys...>;
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

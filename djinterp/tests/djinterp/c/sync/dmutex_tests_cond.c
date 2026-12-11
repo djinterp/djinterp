@@ -105,11 +105,9 @@ dj_thread_result_t d_test_cond_timedwait_signaler(
     return D_THREAD_SUCCESS;
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 // test functions
 ///////////////////////////////////////////////////////////////////////////////
-
 
 /*
 d_tests_cond_init_destroy
@@ -176,7 +174,6 @@ bool d_tests_cond_init_destroy(
 
     return result;
 }
-
 
 /*
 d_tests_cond_signal
@@ -258,7 +255,6 @@ bool d_tests_cond_signal(
 
     return result;
 }
-
 
 /*
 d_tests_cond_broadcast
@@ -358,7 +354,6 @@ bool d_tests_cond_broadcast(
     return result;
 }
 
-
 /*
 d_tests_cond_wait
   Tests the d_cond_wait function.
@@ -442,7 +437,6 @@ bool d_tests_cond_wait(
 
     return result;
 }
-
 
 /*
 d_tests_cond_timedwait
@@ -543,7 +537,6 @@ bool d_tests_cond_timedwait(
 
     return result;
 }
-
 
 /*
 d_tests_cond_all

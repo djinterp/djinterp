@@ -43,10 +43,8 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if ( RE_STD_LANG_HAS_VARIADIC_TEMPLATES &&                            \
       RE_STD_LANG_HAS_RVALUE_REFERENCES )
-
 
 // std
 #include <cstddef>
@@ -59,7 +57,6 @@ TABLE OF CONTENTS
 #include "./tuple_get.hpp"
 #include "../type_traits/decay.hpp"
 #include "../type_traits/remove_reference.hpp"
-
 
 namespace re_std
 {
@@ -79,7 +76,6 @@ namespace re_std
 namespace internal
 {
 
-
     // build_indexed_tuple
     //   function: given a tuple-like _T and an index pack, materialise
     // a new tuple whose elements are get<I>(forwarded _T)... .
@@ -97,7 +93,6 @@ namespace internal
                   typename remove_reference<Tup>::type>::type...>(
             get<Is>(static_cast<Tup&&>(_t))...);
     }
-
 
     // tuple_cat_impl_2
     //   function: concatenates exactly two tuples. Builds two index
@@ -239,11 +234,8 @@ tuple_cat(
         static_cast<Rest&&>(_rest)...);
 }
 
-
 }  // re_std
 
-
 #endif  // variadic templates && rvalue references
-
 
 #endif  // RE_STD_TUPLE_TUPLE_CAT_HPP

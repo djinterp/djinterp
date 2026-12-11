@@ -51,6 +51,7 @@ static const char* d_tests_bitwisedom_values[D_TESTS_BITWISEDOM_VALUES_MAX];
 //   variable: how many d_tests_bitwisedom_values holds.
 static size_t d_tests_bitwisedom_value_count = 0u;
 
+
 //==============================================================================
 // 1.  THE RUNNER'S COMMAND LINE
 //==============================================================================
@@ -158,6 +159,7 @@ d_tests_bitwisedom_value(
     return "";
 }
 
+
 //==============================================================================
 // 2.  TEXTS
 //==============================================================================
@@ -231,6 +233,7 @@ d_tests_bitwisedom_text_free(
 
     return;
 }
+
 
 //==============================================================================
 // 3.  PROGRAMS

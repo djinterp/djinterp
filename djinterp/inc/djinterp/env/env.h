@@ -62,7 +62,6 @@
 #include "./c/env_c_lib.h"         // C runtime features (D_ENV_C_HAS_*)
 #include "./env_build.h"           // Debug / Release (D_ENV_BUILD_*)
 
-
 #ifdef D_DEBUG_
     // C linkage for C++ callers. env.h sits below djinterp.h, so the
     // D_EXTERN_C_BEGIN / D_EXTERN_C_END pair is not available here.
@@ -82,6 +81,5 @@
         }
     #endif
 #endif  // D_DEBUG_
-
 
 #endif  // DJINTERP_ENV_H

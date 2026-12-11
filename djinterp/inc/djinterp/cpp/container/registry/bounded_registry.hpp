@@ -401,7 +401,6 @@ template<typename    Key,
          typename    RekeyPolicy = DRejectRekey>
 using bounded_kv_registry = DBoundedKvRegistry<Key, Value, Capacity, KeyCompare, UniqueKeys, RekeyPolicy>;
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now

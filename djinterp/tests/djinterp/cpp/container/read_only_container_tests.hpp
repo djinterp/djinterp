@@ -111,7 +111,6 @@ V.    ADAPTIVITY    (read_only_container_tests_adaptivity.cpp)
 #include "djinterp/modules/test/cpp/test_defaults.hpp"
 #endif
 
-
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
 namespace djinterp { namespace test {} }
@@ -127,7 +126,6 @@ NS_TESTING
 #ifdef DTEST_SPEC_MODE
 namespace dt = ::djinterp::test;
 #endif
-
 
 // read_only_check
 //   function: reports a failed assertion and returns the condition, so the
@@ -171,13 +169,11 @@ bool read_only_check(
     }                                                                         \
     while (0)
 
-
 #ifndef DTEST_SPEC_MODE  // (part 1 cont.) fixtures - normal mode only
 
 // dj
 //   type: names the foundation namespace the wrapper lives in.
 namespace dj = ::djinterp;
-
 
 // ro_void_t
 //   type: maps any well-formed type list to void, the substrate every
@@ -237,7 +233,6 @@ D_RO_DETECT(ro_has_insert,
                                std::declval<typename _T::value_type>()));
 D_RO_DETECT(ro_has_erase,
     std::declval<_T&>().erase(std::declval<_T&>().cbegin()));
-
 
 // ro_caps
 //   struct: one row of the detection matrix - every member the suite probes,
@@ -337,7 +332,6 @@ bool ro_observers_match(
              (_a.cend      == _b.cend) );
 }
 
-
 // ro_const_result
 //   trait: whether _T is a reference to const - the property that makes an
 // observer safe to hand out.
@@ -352,7 +346,6 @@ template<typename _T>
 struct ro_const_pointee
     : std::is_const<typename std::remove_pointer<_T>::type>
 {};
-
 
 // ro_probe_type
 //   type: a value type with a two-argument constructor, so the emplacing
@@ -377,7 +370,6 @@ struct ro_probe_type
 };
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 // - (part 2) declarations - visible in BOTH modes -------------------------
 
@@ -629,9 +621,7 @@ dt::DModuleSpec read_only_container_spec()
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_READ_ONLY_CONTAINER_TESTS_

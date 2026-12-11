@@ -25,7 +25,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_one_reducer_body_three_domains
   THE THESIS. count_all is one reducer - (acc, anything) -> acc + 1 - and the
@@ -69,7 +68,6 @@ bool tests_one_reducer_body_three_domains()
 
     return ok;
 }
-
 
 /*
 tests_only_the_driver_and_the_leaf_differ
@@ -118,7 +116,6 @@ bool tests_only_the_driver_and_the_leaf_differ()
 
     return ok;
 }
-
 
 /*
 tests_the_drivers_differ_on_the_accumulator
@@ -175,7 +172,6 @@ bool tests_the_drivers_differ_on_the_accumulator()
     return ok;
 }
 
-
 /*
 tests_the_drivers_agree_on_the_same_data
   The same numbers, expressed once as a runtime range and once as an NTTP
@@ -217,7 +213,6 @@ bool tests_the_drivers_agree_on_the_same_data()
 
     return ok;
 }
-
 
 /*
 tests_the_drivers_are_unconstrained
@@ -266,7 +261,6 @@ bool tests_the_drivers_are_unconstrained()
     return ok;
 }
 
-
 /*
 tests_module_tier_gate
   The TIER claim: reduce_ct and the value carriers are C++17 facilities, so the
@@ -299,7 +293,6 @@ bool tests_module_tier_gate()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

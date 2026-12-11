@@ -28,5 +28,4 @@ void d_tests_sqlite(
     struct dj_test_suite* _suite
 );
 
-
 #endif  // DJINTERP_TESTS_C_DB_SQLITE_TESTS_H

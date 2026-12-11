@@ -238,5 +238,4 @@ d_tests_cli_program_responses(void);
 extern const struct dj_test_case_spec  d_tests_cli_program[];
 extern const struct dj_test_block_spec d_tests_cli_program_block;
 
-
 #endif  // DJINTERP_TOOLS_CLI_C_CLI_PROGRAM_TESTS_H

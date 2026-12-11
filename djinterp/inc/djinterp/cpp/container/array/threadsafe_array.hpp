@@ -115,7 +115,6 @@ NS_DJINTERP
 // 1.  THE THREADSAFE ARRAY
 //==============================================================================
 
-
 NS_INTERNAL
 
     // ts_strip_lp_helper
@@ -675,7 +674,6 @@ private:
 // compile time ("all keys must be unique"); for a policy of your own, name
 // DThreadsafeArray<..., DContainerOptLockPolicy<P>> directly.
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // DMutexArray
@@ -715,7 +713,6 @@ using DSharedArray = DThreadsafeArray<
 // `djinterp::` because that's where the primaries live (see
 // array_traits.hpp); NS_TRAITS wrapping would be wrong.
 
-
 template<typename... Options>
 struct is_contiguous_array<DThreadsafeArray<Options...>> : is_contiguous_array<
     DArray<Options...>>
@@ -740,7 +737,6 @@ struct array_lifetime_of<DThreadsafeArray<Options...>> : array_lifetime_of<
 //==============================================================================
 // 4.  STATIC VERIFICATION
 //==============================================================================
-
 
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 

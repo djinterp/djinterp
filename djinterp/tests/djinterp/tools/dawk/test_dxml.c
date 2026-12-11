@@ -20,7 +20,6 @@
 static int g_checks = 0;
 static int g_failed = 0;
 
-
 /*
 d_tests_check
   Counts one check, and names it when it fails.
@@ -43,7 +42,6 @@ void d_tests_check(
     return;
 }
 
-
 /*
 d_tests_same
   Whether a span holds exactly a string.
@@ -61,7 +59,6 @@ bool d_tests_same(
              (_length == span)  &&
              (memcmp(_span, _expected, span) == 0) );
 }
-
 
 /*
 d_tests_scan
@@ -171,7 +168,6 @@ void d_tests_scan(void)
     return;
 }
 
-
 /*
 d_tests_errors
   Tests the following:
@@ -235,7 +231,6 @@ void d_tests_errors(void)
     return;
 }
 
-
 /*
 d_tests_decode
   Tests the following:
@@ -279,7 +274,6 @@ void d_tests_decode(void)
 
     return;
 }
-
 
 /*
 main

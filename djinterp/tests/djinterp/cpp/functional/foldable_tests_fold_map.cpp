@@ -25,7 +25,6 @@ NS_TESTING
 
 namespace dt = ::djinterp::test;
 
-
 /*
 tests_fold_map_sum_of_squares
   Tests the following:
@@ -300,7 +299,6 @@ bool tests_fold_map_over_seq_empty()
     return (result == 100);
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -360,7 +358,6 @@ dt::DBlockSpec foldable_fold_map_block()
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

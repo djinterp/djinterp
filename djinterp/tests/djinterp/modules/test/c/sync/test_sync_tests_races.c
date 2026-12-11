@@ -34,7 +34,6 @@ struct d_tests_sync_probe
     bool          fail_op;   // whether every operation fails
 };
 
-
 /*
 d_tests_sync_probe_setup
   A run begins: the count back to 0.
@@ -152,7 +151,6 @@ d_tests_sync_logger(
 
     return true;
 }
-
 
 /*
 d_tests_test_sync_race_probe

@@ -47,10 +47,8 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 // gate: variadic templates required
 #if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
-
 
 // re_std
 #include "./integral_constant.hpp"
@@ -80,7 +78,6 @@ TABLE OF CONTENTS
     #endif
 #endif  // RE_STD_HAS_IS_CONSTRUCTIBLE
 
-
 namespace re_std
 {
 
@@ -99,7 +96,6 @@ namespace re_std
     {};
 
 #else
-
 
     namespace internal
     {
@@ -131,7 +127,6 @@ namespace re_std
 
     }  // internal
 
-
     // is_constructible (portable C++11+)
     template<typename    Type,
              typename... Args>
@@ -139,7 +134,6 @@ namespace re_std
         : integral_constant<bool,
               internal::is_ctor_probe<Type, Args...>::value>
     {};
-
 
 #endif  // RE_STD_HAS_IS_CONSTRUCTIBLE
 
@@ -157,11 +151,8 @@ namespace re_std
 
 #endif
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_HAS_VARIADIC_TEMPLATES
-
 
 #endif  // RE_STD_TYPE_TRAITS_IS_CONSTRUCTIBLE_HPP

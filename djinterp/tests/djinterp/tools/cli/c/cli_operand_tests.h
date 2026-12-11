@@ -54,5 +54,4 @@ d_tests_cli_operand_nulls(void);
 extern const struct dj_test_case_spec  d_tests_cli_operand[];
 extern const struct dj_test_block_spec d_tests_cli_operand_block;
 
-
 #endif  // DJINTERP_TOOLS_CLI_C_CLI_OPERAND_TESTS_H

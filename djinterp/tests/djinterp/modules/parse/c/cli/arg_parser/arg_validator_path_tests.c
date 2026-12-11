@@ -38,8 +38,8 @@
 #include "./arg_tests_files.h"  // the scratch directory
 #include "./arg_tests_support.h"  // transcripts, parses, kinds
 
-
 #if (D_INTERNAL_ARG_PARSER_PATH_VALIDATORS == 1)
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -1335,6 +1335,7 @@ d_tests_arg_path_check_parses(void)
              (other) );
 }
 
+
 //==============================================================================
 // 1.  EXISTENCE AND SEARCH
 //==============================================================================
@@ -1372,6 +1373,7 @@ d_tests_arg_path_search(void)
 {
     return d_tests_arg_path_in_tree(d_tests_arg_path_check_search);
 }
+
 
 //==============================================================================
 // 2.  PERMISSIONS AND SIZE
@@ -1413,6 +1415,7 @@ d_tests_arg_path_size(void)
     return d_tests_arg_path_in_tree(d_tests_arg_path_check_size);
 }
 
+
 //==============================================================================
 // 3.  NAMES
 //==============================================================================
@@ -1448,6 +1451,7 @@ d_tests_arg_path_utf8(void)
 {
     return d_tests_arg_path_in_tree(d_tests_arg_path_check_utf8);
 }
+
 
 //==============================================================================
 // 4.  CONSTRUCTION AND COMPLETION
@@ -1499,6 +1503,7 @@ d_tests_arg_path_construction(void)
                                     path)) );
 }
 
+
 //==============================================================================
 // 5.  IN A PARSE
 //==============================================================================
@@ -1518,6 +1523,7 @@ d_tests_arg_path_in_a_parse(void)
 {
     return d_tests_arg_path_in_tree(d_tests_arg_path_check_parses);
 }
+
 
 //==============================================================================
 // 6.  THE SUITE

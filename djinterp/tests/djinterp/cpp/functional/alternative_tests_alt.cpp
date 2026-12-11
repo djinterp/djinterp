@@ -24,7 +24,6 @@ NS_TESTING
 
 namespace dt = ::djinterp::test;
 
-
 /*
 tests_alt_none_just
   Tests the following:
@@ -241,7 +240,6 @@ bool tests_alt_string_element()
     return (r == opt<std::string>("hi"));
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -321,7 +319,6 @@ dt::DBlockSpec alternative_alt_block()
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

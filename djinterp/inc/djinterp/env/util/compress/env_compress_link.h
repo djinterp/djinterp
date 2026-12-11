@@ -82,10 +82,8 @@ TABLE OF CONTENTS
 // 1.  CONFIGURATION
 //==============================================================================
 
-
 // The knobs - the master switch, each library's name and liblzma's static
 // switch - are cfg_env_compress_link.h's (decision 105 of the register).
-
 
 // 1.1    MSVC gate and link-request helper
 //------------------------------------------------------------------------------
@@ -111,7 +109,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // Emitted only when env_compress.h has been included by this translation
 // unit, and then only for codecs that were detected.
-
 
 // 2.1    Codec libraries
 //------------------------------------------------------------------------------
@@ -171,7 +168,6 @@ TABLE OF CONTENTS
 // widely; add them with the same D_CFG_ENV_AUTOLINK_*_LIB override pattern if
 // a build needs them.
 
-
 // 3.1    Archive libraries
 //------------------------------------------------------------------------------
     #ifdef DJINTERP_ENV_UTIL_ARCHIVE_ENV_ARCHIVE_H
@@ -190,6 +186,5 @@ TABLE OF CONTENTS
     #endif  // DJINTERP_ENV_UTIL_ARCHIVE_ENV_ARCHIVE_H
 
 #endif  // _MSC_VER && D_CFG_ENV_AUTOLINK
-
 
 #endif  // DJINTERP_ENV_UTIL_COMPRESS_ENV_COMPRESS_LINK_H

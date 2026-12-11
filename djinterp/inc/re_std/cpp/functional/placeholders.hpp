@@ -162,14 +162,12 @@ namespace internal
 
 }  // internal
 
-
 // is_placeholder<placeholder_type<Index>>
 //   trait: recovers the index carried by a placeholder's type.
 template<int Index>
 struct is_placeholder<internal::placeholder_type<Index> >
     : integral_constant<int, Index>
 {};
-
 
 namespace placeholders
 {

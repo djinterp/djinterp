@@ -68,5 +68,4 @@ uxoxo::element_template build_ui(
 }  // namespace gui
 }  // namespace bitwisedom
 
-
 #endif  // DJINTERP_UI_BITWISEDOM_VIEW_HPP

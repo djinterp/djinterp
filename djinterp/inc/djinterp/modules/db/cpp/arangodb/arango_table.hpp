@@ -63,7 +63,6 @@ NS_DJINTERP
 NS_DB
 namespace arangodb {
 
-
     // =========================================================================
     // I.   ARANGODB COLLECTION KIND
     // =========================================================================
@@ -77,7 +76,6 @@ namespace arangodb {
         document,
         edge
     };
-
 
     // =========================================================================
     // II.  ARANGO TABLE
@@ -114,7 +112,6 @@ namespace arangodb {
         using type_support    = arango_type_support;
         using feature_support = arango_feature_support;
         using version_info    = arango_version_info;
-
 
         // =================================================================
         //  constructors
@@ -195,7 +192,6 @@ namespace arangodb {
         arango_table(arango_table&&) noexcept            = default;
         arango_table& operator=(arango_table&&) noexcept = default;
 
-
         // =================================================================
         //  collection identity and kind
         // =================================================================
@@ -233,7 +229,6 @@ namespace arangodb {
         {
             return (m_collection_kind == arango_collection_kind::edge);
         }
-
 
         // =================================================================
         //  AQL binding and custom refresh
@@ -290,7 +285,6 @@ namespace arangodb {
             return m_bind_var_json;
         }
 
-
         // =================================================================
         //  graph awareness
         // =================================================================
@@ -313,7 +307,6 @@ namespace arangodb {
         {
             return m_graph_name;
         }
-
 
         // =================================================================
         //  write modifiers
@@ -358,7 +351,6 @@ namespace arangodb {
 
             return;
         }
-
 
         // =================================================================
         //  ArangoDB-specific operations
@@ -415,7 +407,6 @@ namespace arangodb {
             return;
         }
 
-
     protected:
 
         // =================================================================
@@ -469,7 +460,6 @@ namespace arangodb {
             }
         }
 
-
         // =================================================================
         //  protected members
         // =================================================================
@@ -482,7 +472,6 @@ namespace arangodb {
         bool                   m_return_new;
         bool                   m_return_old;
     };
-
 
 }  // namespace arangodb
 NS_END  // db

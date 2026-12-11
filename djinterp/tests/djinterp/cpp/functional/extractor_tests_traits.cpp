@@ -16,7 +16,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // DNotExt
 //   struct: negative fixture. No call operator, so it models no extractor
 // shape.
@@ -24,7 +23,6 @@ struct DNotExt
 {
     int x;
 };
-
 
 // ---- compile-time fixtures ----
 //   Concrete helper types produced by the factories. Naming them lets the
@@ -38,7 +36,6 @@ typedef decltype(djinterp::filtered(get_age(), is_adult()))      filtered_t;
 typedef decltype(djinterp::guarded(get_age(), dept_nonzero()))   guarded_t;
 typedef decltype(djinterp::try_extract(checked_age()))           try_t;
 typedef decltype(djinterp::mapped(get_age(), times_two()))       mapped_t;
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                COMPILE-TIME ASSERTIONS                                   ///
@@ -156,7 +153,6 @@ static_assert(
     "a total extractor fails maybe_extractor_c");
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                RUNTIME PREDICATES                                        ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -183,7 +179,6 @@ bool test_traits_is_extractor()
     return true;
 }
 
-
 /*
 test_traits_result_type
   Exercises the extractor_result_t alias at run time.
@@ -204,7 +199,6 @@ bool test_traits_result_type()
     return true;
 }
 
-
 /*
 test_traits_is_maybe
   Exercises the is_maybe trait at run time.
@@ -221,7 +215,6 @@ bool test_traits_is_maybe()
 
     return true;
 }
-
 
 /*
 test_traits_is_maybe_extractor
@@ -240,7 +233,6 @@ bool test_traits_is_maybe_extractor()
 
     return true;
 }
-
 
 /*
 test_traits_value_aliases
@@ -262,7 +254,6 @@ bool test_traits_value_aliases()
 
     return true;
 }
-
 
 /*
 test_traits_concepts
@@ -286,7 +277,6 @@ bool test_traits_concepts()
     return true;
 }
 
-
 /*
 run_traits_tests
   Aggregates every traits-section test.
@@ -303,7 +293,6 @@ bool run_traits_tests()
              test_traits_value_aliases()        &&
              test_traits_concepts() );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

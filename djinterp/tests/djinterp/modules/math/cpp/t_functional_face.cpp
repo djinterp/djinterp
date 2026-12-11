@@ -25,7 +25,6 @@
 // std
 #include <cstdio>  // std::printf
 
-
 namespace
 {
     long g_checks   = 0;
@@ -59,7 +58,6 @@ namespace
 
 }  // namespace
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
@@ -72,7 +70,6 @@ namespace
     namespace dm = djinterp::math;
     namespace dv = djinterp::math::variables;
     namespace mf = djinterp::math::functional;
-
 
     //==========================================================================
     // 1.  THE ADAPTERS, CONSTANT EXPRESSIONS FROM C++11
@@ -110,7 +107,6 @@ namespace
 
         return;
     }
-
 
     //==========================================================================
     // 2.  WITH THE FUNCTIONAL SUBFRAMEWORK
@@ -185,7 +181,6 @@ namespace
 }  // namespace
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 int
 main()

@@ -23,15 +23,14 @@
 #include "../../../../inc/djinterp/cpp/text/css/css_template.hpp"
                                                       // the stylesheet
 
-
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
+
 
 // css_backend, css_sheet, css_rule_facade
 //   the default backend's stylesheet, shortly.
 typedef djinterp::css::DCssDefaultBackend           css_backend;
 typedef djinterp::css::DCssStylesheet<css_backend>  css_sheet;
 typedef djinterp::css::DCssRule<css_backend>        css_rule_facade;
-
 
 /*
 d_tests_css_child
@@ -50,7 +49,6 @@ d_tests_css_child(
 
     return rule;
 }
-
 
 /*
 d_tests_css_sheet_build
@@ -100,7 +98,6 @@ d_tests_css_sheet_build(void)
     return;
 }
 
-
 /*
 d_tests_css_sheet_render
   Tests the following:
@@ -146,7 +143,6 @@ d_tests_css_sheet_render(void)
 
     return;
 }
-
 
 /*
 d_tests_css_sheet_at_rules

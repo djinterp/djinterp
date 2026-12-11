@@ -17,7 +17,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_test_counter_event_each_occurrence
   Verifies make_test_counter_handler moves a test counter by its step on each
@@ -41,7 +40,6 @@ bool tests_test_counter_event_each_occurrence()
 
     return true;
 }
-
 
 /*
 tests_test_counter_event_operations
@@ -82,7 +80,6 @@ bool tests_test_counter_event_operations()
     return true;
 }
 
-
 /*
 tests_test_counter_event_unbind
   Verifies the dispatcher's handler id unbinds a test counter's handler.
@@ -104,7 +101,6 @@ bool tests_test_counter_event_unbind()
 
     return true;
 }
-
 
 /*
 tests_test_tally_event
@@ -136,7 +132,6 @@ bool tests_test_tally_event()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

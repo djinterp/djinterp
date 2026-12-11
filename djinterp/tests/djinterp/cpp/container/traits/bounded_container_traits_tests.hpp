@@ -88,7 +88,6 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-
 // the trait-testing toolkit, by name.  The traits under test need no
 // qualification: djinterp::testing nests inside djinterp, so `is_bounded_
 // container` and friends are found by ordinary unqualified lookup.
@@ -101,7 +100,6 @@ using ::djinterp::test::trait_across_cvref;
 using ::djinterp::test::trait_ignores_cvref;
 using ::djinterp::test::is_bool_trait;
 using ::djinterp::test::trait_is_well_formed;
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                I.   CHECK MACRO                                          ///
@@ -149,7 +147,6 @@ void bct_report_failure(
                                                                               \
         ok = (ok && bct_result);                                              \
     } while (false)
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  FIXTURES                                             ///
@@ -234,7 +231,6 @@ struct extent_enumerator
     };
 };
 
-
 // ii.  static-bound shapes
 //////////////////////////////////////////
 
@@ -282,7 +278,6 @@ struct DIntervalContainer
 
     std::size_t size() const;
 };
-
 
 // iii. capacity / reserve shapes
 //////////////////////////////////////////
@@ -389,7 +384,6 @@ struct DReserveWithoutCapacity
     );
 };
 
-
 // iv.  size / max_size shapes
 //////////////////////////////////////////
 
@@ -427,7 +421,6 @@ struct DSizedAndMaxed
     std::size_t max_size() const;
 };
 
-
 // v.   tuple_size conformers
 //////////////////////////////////////////
 
@@ -438,7 +431,6 @@ struct DSizedAndMaxed
 struct DTupleSizeConformer
 {
 };
-
 
 // vi.  combinations
 //////////////////////////////////////////
@@ -500,10 +492,8 @@ struct no_signal
 {
 };
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.v  TUPLE_SIZE SPECIALIZATIONS                          ///
@@ -535,12 +525,9 @@ namespace std
 
 }  // namespace std
 
-
 NS_DJINTERP
 NS_TESTING
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                III. TEST DECLARATIONS                                    ///
@@ -606,7 +593,6 @@ bool tests_stdlib_node_containers();
 bool tests_stdlib_string();
 bool tests_stdlib_tuple_pair();
 bool tests_stdlib_associative();
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -843,9 +829,7 @@ bounded_container_traits_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTING_BOUNDED_CONTAINER_TRAITS_TESTS_

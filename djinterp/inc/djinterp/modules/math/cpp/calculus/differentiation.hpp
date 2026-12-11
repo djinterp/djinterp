@@ -88,9 +88,9 @@ TABLE OF CONTENTS
 // make_index_sequence
 #include "../../../../../re_std/cpp/utility/make_integer_sequence.hpp"
 
-
 NS_DJINTERP
 NS_MATH
+
 
 //==============================================================================
 // 1.  SYMBOLIC DERIVATIVE
@@ -281,7 +281,6 @@ auto derivative(
     return derivative(_w, _n.arg) / (constant(1.0) + _n.arg * _n.arg);
 }
 
-
 // ---- the spelling to call
 // ----------------------------------------------------
 
@@ -443,8 +442,6 @@ double numeric_partial(
 NS_END  // math
 NS_END  // djinterp
 
-
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_MATH_CALCULUS_DIFFERENTIATION_HPP

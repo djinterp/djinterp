@@ -27,7 +27,6 @@ NS_TESTING
 
 using namespace pwp_test_types;
 
-
 // =========================================================================
 // I.   ALIAS CONSISTENCY  (partition_wrap_except_t == ::type)
 // =========================================================================
@@ -43,7 +42,6 @@ static_assert(std::is_same<partition_wrap_except_t<group, 2, is_pass,
                                                  std::tuple<slot<0>, slot<1>>>::type>::value,
               "alias == ::type (single-tuple form)");
 
-
 // =========================================================================
 // II.  ARBITRARY WRAPPER
 // =========================================================================
@@ -58,7 +56,6 @@ static_assert(std::is_same<partition_wrap_except_t<bundle, 2, is_pass,
 static_assert(!std::is_same<partition_wrap_except_t<bundle, 2, is_pass, slot<0>, slot<1>>,
                             partition_wrap_except_t<group,  2, is_pass, slot<0>, slot<1>>>::value,
               "arbitrary wrapper: bundle result differs from group result");
-
 
 // =========================================================================
 // III. COMPLEX MIXED SCHEMAS
@@ -90,7 +87,6 @@ static_assert(std::is_same<
                              group<slot<3>, slot<4>, slot<5>>,
                              group<slot<6>, slot<7>, slot<8>>>>::value,
               "complex N=3 mixed schema");
-
 
 // =========================================================================
 // IV.  RUN-TIME MIRRORS
@@ -151,7 +147,6 @@ bool tests_pwp_integration_complex()
                                 group<slot<6>, slot<7>, slot<8>>>>::value;
     return _ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

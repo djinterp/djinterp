@@ -47,7 +47,6 @@
 // djinterp
 #include "../../djinterp.hpp"  // framework root
 
-
 // only meaningful in C++ mode
 #ifndef __cplusplus
     #error "cpp_named26.hpp can only be used in C++ compilation mode"
@@ -61,7 +60,6 @@
 
 // std
 #include <type_traits>
-
 
 NS_DJINTERP
 D_NAMESPACE(stl)
@@ -111,7 +109,6 @@ inline constexpr bool is_trivially_relocatable_v =
 
 #endif  // D_ENV_CPP_FEATURE_LANG_TRIVIAL_RELOCATABILITY
 
-
 // =========================================================================
 // II.  RELOCATABILITY AND COMPOUND CONCEPTS (C++26)
 // =========================================================================
@@ -154,7 +151,6 @@ D_NAMESPACE(concepts)
           trivially_copy_assignable<T>       &&
           trivially_move_assignable<T>       &&
           trivially_destructible<T> );
-
 
     // =====================================================================
     // IV.  COMPOUND VALUE-CATEGORY CONCEPTS (C++26)
@@ -205,7 +201,6 @@ D_NAMESPACE(concepts)
         ( value_type<T> &&
           swappable<T> );
 
-
     // =====================================================================
     // V.   COMPOUND CONTAINER CONCEPTS (C++26)
     // =====================================================================
@@ -245,7 +240,6 @@ D_NAMESPACE(concepts)
         ( container_element<T> &&
           trivially_relocatable<T> );
 
-
     // =====================================================================
     // VI.  COMPOUND RANGE CONCEPTS (C++26)
     // =====================================================================
@@ -283,7 +277,6 @@ NS_END  // concepts
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 // =========================================================================
 // III. STATIC ASSERTION DIAGNOSTIC HELPERS (C++26)
 // =========================================================================
@@ -318,7 +311,6 @@ NS_END  // concepts
     static_assert(                                                         \
         std::is_trivially_destructible_v<T>,                              \
         "Type " #T " is not trivially destructible")
-
 
 // =========================================================================
 // IV.  TYPE CLASSIFICATION COMPOUND CONCEPTS (C++26)
@@ -367,7 +359,6 @@ NS_END  // concepts
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 // =========================================================================
 // V.   DEPRECATION NOTES (C++26)
 // =========================================================================
@@ -385,11 +376,9 @@ NS_END  // concepts
 //   (is_trivial && is_standard_layout) when std::is_pod is absent.
 //   Prefer is_trivially_copyable + is_standard_layout for new code.
 
-
 NS_END  // stl
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP26_OR_HIGHER
-
 
 #endif  // DJINTERP_META_STL_CPP_NAMED26_HPP

@@ -16,7 +16,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 test_positional_first
   Captures the first element seen.
@@ -35,7 +34,6 @@ bool test_positional_first()
 
     return true;
 }
-
 
 /*
 test_positional_last
@@ -61,7 +59,6 @@ bool test_positional_last()
     return true;
 }
 
-
 /*
 test_positional_nth
   Selects the element at a given zero-based index.
@@ -83,7 +80,6 @@ bool test_positional_nth()
 
     return true;
 }
-
 
 /*
 test_positional_empty_edges
@@ -110,7 +106,6 @@ bool test_positional_empty_edges()
     return true;
 }
 
-
 /*
 run_positional_tests
   Aggregates every positional-section test.
@@ -124,7 +119,6 @@ bool run_positional_tests()
              test_positional_nth()         &&
              test_positional_empty_edges() );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

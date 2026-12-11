@@ -113,7 +113,6 @@ namespace internal
 
 }  // internal
 
-
 // =============================================================================
 // saturate_cast
 // =============================================================================
@@ -159,7 +158,6 @@ saturate_cast(From value) RE_STD_NOEXCEPT
                     ? (numeric_limits<To>::max)()
                     : static_cast<To>(value) );
 }
-
 
 // =============================================================================
 // add_sat / sub_sat
@@ -207,7 +205,6 @@ sub_sat(Int a, Int b) RE_STD_NOEXCEPT
         // unsigned: the only failure is going below zero
         : ( (a < b) ? static_cast<Int>(0) : static_cast<Int>(a - b) );
 }
-
 
 // =============================================================================
 // mul_sat / div_sat
@@ -301,6 +298,5 @@ div_sat(Int a, Int b) RE_STD_NOEXCEPT
 }  // re_std
 
 #endif  // floor, for now
-
 
 #endif  // RE_STD_NUMERIC_SATURATION_ARITH_HPP

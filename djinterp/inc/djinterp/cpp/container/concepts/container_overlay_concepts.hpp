@@ -37,7 +37,6 @@
 #include "../../djinterp.hpp"
 #include "../traits/container_overlay_traits.hpp"
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
@@ -47,12 +46,10 @@ NS_DJINTERP
 //  OVERLAYS
 // ==========================================================================
 
-
 // KeyedContainer
 //   concept: an overlay imposes a key - identity is by key, not by position.
 template<typename Type>
 concept KeyedContainer = is_keyed_container_v<Type>;
-
 
 // OrderBlindOverlayContainer
 //   concept: the overlay makes order unobservable, so two realizations
@@ -61,7 +58,6 @@ template<typename Type>
 concept OrderBlindOverlayContainer = is_order_blind_overlay_v<Type>;
 
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 

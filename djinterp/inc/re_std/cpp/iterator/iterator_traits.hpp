@@ -188,7 +188,6 @@ namespace internal
         typedef output_iterator_tag type;
     };
 
-
     // ---- detection: does Iter expose all five member typedefs? ----
 
     // iter_traits_sink
@@ -245,7 +244,6 @@ struct iterator_traits : public internal::iter_traits_impl<Iter>
 {
 };
 
-
 // ---- raw-pointer specialisations ----
 
 template<typename T>
@@ -278,7 +276,6 @@ struct iterator_traits<const T*>
         typedef contiguous_iterator_tag iterator_concept;
     #endif
 };
-
 
 }  // re_std
 #endif  // RE_STD_ITERATOR_ITERATOR_TRAITS_HPP

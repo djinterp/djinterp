@@ -106,7 +106,6 @@ NS_DJINTERP
 // 1.  THE NODE POOL
 //==============================================================================
 
-
 // DNodePool
 //   class: a pool that configures itself on FIRST USE, plus a fallback source
 // for anything it cannot serve.
@@ -389,7 +388,6 @@ private:
 // 2.  THE POOL ALLOCATOR
 //==============================================================================
 
-
 NS_INTERNAL
 
     // pool_allocator_bookkeeping
@@ -629,7 +627,6 @@ operator!=(
 // 3.  THE ARENA ALLOCATOR
 //==============================================================================
 
-
 // DArenaAllocator
 //   class: an Allocator over an arena, for variable-size allocations in a
 // phase-scoped workload.
@@ -851,7 +848,6 @@ D_STATIC_ASSERT(sizeof(DNodePool) > sizeof(::dj_pool),
                 "DNodePool is a deferred-configuration holder, not a "
                 "zero-cost wrapper; if this ever becomes equal, the deferral "
                 "state has been lost");
-
 
 NS_END  // djinterp
 

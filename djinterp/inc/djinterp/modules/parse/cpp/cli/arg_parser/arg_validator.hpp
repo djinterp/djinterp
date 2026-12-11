@@ -135,7 +135,6 @@ TABLE OF CONTENTS
     #include <type_traits>       // std::is_enum
 #endif
 
-
 namespace djinterp
 {
 namespace parse
@@ -143,10 +142,10 @@ namespace parse
 namespace cli
 {
 
+
 //==============================================================================
 // 1.  VALIDATORS
 //==============================================================================
-
 
 // 1.1    The value
 //------------------------------------------------------------------------------
@@ -400,13 +399,12 @@ private:
     ::dj_arg_validator* m_validator;
 };
 
-
 #if (D_INTERNAL_ARG_PARSER_EXTRA_VALIDATORS == 1)
+
 
 //==============================================================================
 // 2.  FILTERS
 //==============================================================================
-
 
 // 2.1    The value
 //------------------------------------------------------------------------------
@@ -503,7 +501,6 @@ D_STATIC_ASSERT( (sizeof(filter) == sizeof(::dj_arg_filter)),
 // rewrites, rejects with and is described as. A construction that fails -
 // a bad argument, a copy refused - returns a failed validator, which an
 // option records as a definition error.
-
 
 // 3.1    Default validators
 //------------------------------------------------------------------------------
@@ -722,7 +719,6 @@ validator non_empty_file();
 //==============================================================================
 // 4.  INTERNALS
 //==============================================================================
-
 
 // 4.1    Owned contexts
 //------------------------------------------------------------------------------
@@ -1111,7 +1107,6 @@ NS_END  // internal
 //==============================================================================
 // 5.  DEFINITIONS
 //==============================================================================
-
 
 // 5.1    validator
 //------------------------------------------------------------------------------
@@ -2914,6 +2909,5 @@ validator internal::failed_validator(
 }  // namespace cli
 }  // namespace parse
 }  // namespace djinterp
-
 
 #endif  // DJINTERP_PARSE_CLI_ARG_PARSER_ARG_VALIDATOR_HPP

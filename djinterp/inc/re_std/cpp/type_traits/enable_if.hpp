@@ -80,8 +80,6 @@ struct enable_if<true, Type>
 
 #endif  // RE_STD_LANG_HAS_ALIAS_TEMPLATES
 
-
 }  // re_std
-
 
 #endif  // RE_STD_TYPE_TRAITS_ENABLE_IF_HPP

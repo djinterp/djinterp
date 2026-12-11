@@ -46,7 +46,6 @@ D_EXTERN_C_BEGIN
 // 1.  TRANSACTIONS
 //==============================================================================
 
-
 // 1.1    Modes
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -93,7 +92,6 @@ bool d_mariadb_in_transaction(
 // 2.  SAVEPOINTS
 //==============================================================================
 
-
 // 2.1    Savepoints
 //------------------------------------------------------------------------------
 // savepoints - inside a transaction only: outside one, a savepoint is set and
@@ -114,8 +112,6 @@ int d_mariadb_rollback_to_savepoint(
     const char*        _name
 ) D_NOTHROW;
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_DB_MARIADB_MARIADB_TRANSACTION_H

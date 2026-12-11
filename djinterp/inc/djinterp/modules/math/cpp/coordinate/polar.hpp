@@ -82,7 +82,6 @@ NS_MATH
 // 1.  THE POLAR COORDINATE SYSTEM
 //==============================================================================
 
-
 // 1.1    polar
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -290,7 +289,6 @@ D_CONSTEXPR_VAR std::size_t polar<ValueType>::THETA;
 // 2.  TYPE ALIASES
 //==============================================================================
 
-
 // polar_f, polar_d, polar_ld
 //   type: the polar system in float, double and long double.
 typedef polar<float>       polar_f;
@@ -304,9 +302,7 @@ template<typename ValueType = double>
 using polar_point = typename polar<ValueType>::point_type;
 #endif
 
-
 NS_END  // math
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_MATH_COORDINATE_POLAR_HPP

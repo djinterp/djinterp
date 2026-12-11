@@ -329,6 +329,5 @@ bool tests_typed_on_an_exhausted_domain_is_invalid()
 #endif
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

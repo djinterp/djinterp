@@ -54,7 +54,6 @@ TABLE OF CONTENTS
 // 1.  VENDOR HEADER INCLUSION CONTROL
 //==============================================================================
 
-
 // 1.1    SDK header
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -86,7 +85,6 @@ TABLE OF CONTENTS
 // 2.  DETECTION MODE
 //==============================================================================
 
-
 // 2.1    SDK detection
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -112,7 +110,6 @@ TABLE OF CONTENTS
 // global tables, point-in-time recovery and true streams, are missing or
 // emulated on Local, so the target must be declared for feature gating to
 // branch.
-
 
 // 3.1    Deployment target
 //------------------------------------------------------------------------------
@@ -140,6 +137,5 @@ TABLE OF CONTENTS
       (D_CFG_ENV_DYNAMODB_TARGET != D_CFG_ENV_DYNAMODB_TARGET_LOCAL) )
     #error "D_CFG_ENV_DYNAMODB_TARGET must be one of its _TARGET_* values"
 #endif
-
 
 #endif  // DJINTERP_CONFIG_ENV_DB_DYNAMODB_CFG_ENV_DYNAMODB_H

@@ -20,7 +20,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_ct_value_list_folds
   The compile-time driver folds an NTTP sequence, feeding each element to the
@@ -51,7 +50,6 @@ bool tests_ct_value_list_folds()
     return ok;
 }
 
-
 /*
 tests_ct_value_list_empty_returns_the_seed
   The empty list folds to the accumulator, untouched.
@@ -80,7 +78,6 @@ bool tests_ct_value_list_empty_returns_the_seed()
 
     return ok;
 }
-
 
 /*
 tests_ct_value_list_is_a_left_fold
@@ -111,7 +108,6 @@ bool tests_ct_value_list_is_a_left_fold()
 
     return ok;
 }
-
 
 /*
 tests_ct_value_list_delegates_to_fold
@@ -148,7 +144,6 @@ bool tests_ct_value_list_delegates_to_fold()
 
     return ok;
 }
-
 
 /*
 tests_ct_value_list_accumulator_may_evolve
@@ -188,7 +183,6 @@ bool tests_ct_value_list_accumulator_may_evolve()
     return ok;
 }
 
-
 /*
 tests_ct_value_list_heterogeneous
   The pack is auto..., so the elements need not share a type; the reducer sees each
@@ -218,7 +212,6 @@ bool tests_ct_value_list_heterogeneous()
     return ok;
 }
 
-
 /*
 tests_ct_value_list_single_element
   The one-element case: exactly one turn of the recursion before the base case.
@@ -244,7 +237,6 @@ bool tests_ct_value_list_single_element()
 
     return ok;
 }
-
 
 /*
 tests_ct_value_list_visits_each_element_once
@@ -277,7 +269,6 @@ bool tests_ct_value_list_visits_each_element_once()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -5153,7 +5153,6 @@ const section SECTIONS[] = {
 
 }  // anonymous namespace
 
-
 int main()
 {
     IMGUI_CHECKVERSION();

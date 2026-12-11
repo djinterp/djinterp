@@ -27,7 +27,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_show_all
 //   all emits every leaf line plus the summary.
 bool tests_show_all()
@@ -331,7 +330,6 @@ bool tests_free_run_tests()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

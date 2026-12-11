@@ -61,13 +61,13 @@ TABLE OF CONTENTS
 // djinterp
 #include "./table_layout.h"  // d_table_region_make, d_table_region_make2
 
+
 D_EXTERN_C_BEGIN
 
 
 //==============================================================================
 // 1.  TABLE OVERLAY
 //==============================================================================
-
 
 // 1.1    The overlay: a table as a restriction bundle
 //------------------------------------------------------------------------------

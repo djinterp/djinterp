@@ -51,7 +51,6 @@ namespace symbol_kind
     constexpr re_std::uint16_t union_decl     = 0x0080;
 };
 
-
 // ================================================================
 //  C language version
 // ================================================================
@@ -68,10 +67,8 @@ namespace c_standard
     constexpr re_std::uint8_t c23  = 0x05;
 };
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARSE_PARSERS_C_HPP

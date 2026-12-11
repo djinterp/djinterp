@@ -30,9 +30,7 @@
 NS_DJINTERP
 NS_TESTING
 
-
 using ri = DResult<int, std::string>;
-
 
 // ---- is_result (structural), always available ----
 static_assert(is_result<ri>::value,
@@ -72,7 +70,6 @@ static_assert(is_result_error_mapper<DFnErrPrefix, std::string>::value,
 static_assert(!is_result_error_mapper<DFnDouble, std::string>::value,
     "is_result_error_mapper: int-only callable is not callable with string");
 
-
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 static_assert(is_result_v<ri>,
     "is_result_v: positive");
@@ -88,7 +85,6 @@ static_assert(!is_result_error_mapper_v<DFnDouble, std::string>,
     "is_result_error_mapper_v: negative");
 #endif
 
-
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 static_assert(result_type<ri>,
     "result_type: positive");
@@ -103,7 +99,6 @@ static_assert(result_error_mapper_for<DFnErrLen, std::string>,
 static_assert(!result_error_mapper_for<DFnDouble, std::string>,
     "result_error_mapper_for: negative");
 #endif
-
 
 bool test_traits()
 {
@@ -169,7 +164,6 @@ bool test_traits()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

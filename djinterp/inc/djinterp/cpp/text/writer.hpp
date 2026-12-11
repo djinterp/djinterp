@@ -109,11 +109,9 @@ TABLE OF CONTENTS
 #include "../util/output/output_stream_std.hpp"  // attach_std_string,
                                                  // attach_std_ostream
 
-
 // Return-type deduction (`auto` returns) underlies the factories and
 // composition; below C++14 this module contributes nothing.
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
-
 
 NS_DJINTERP
 
@@ -123,7 +121,6 @@ NS_DJINTERP
 //==============================================================================
 // Each owns or borrows an output stream and writes through it, so a failed
 // write is the stream's sticky status, read with ok().
-
 
 // 1.1    Sinks over a stream
 //------------------------------------------------------------------------------
@@ -226,7 +223,6 @@ private:
 // 2.  PRINTER FUNCTOR
 //==============================================================================
 
-
 // 2.1    Transforms (internal)
 //------------------------------------------------------------------------------
 NS_INTERNAL
@@ -248,7 +244,6 @@ NS_INTERNAL
         }
     };
 
-
     // 2.1.2
     // DToStringFn
     //   function object: coerces an input to an owned std::string - the
@@ -266,7 +261,6 @@ NS_INTERNAL
             return std::string(_in);
         }
     };
-
 
     // 2.1.3
     // DComposeFn
@@ -353,7 +347,6 @@ private:
     Fn m_fn;
 };
 
-
 // 2.2.2
 // make_printer
 //   function: build a printer from any callable, deducing and decaying the
@@ -367,7 +360,6 @@ D_NODISCARD DPrinter<typename std::decay<Fn>::type> make_printer(
         static_cast<Fn&&>(_fn));
 }
 
-
 // 2.2.3
 // id_printer
 //   function: the identity printer - returns its input unchanged.
@@ -375,7 +367,6 @@ D_NODISCARD inline DPrinter<internal::DIdentityFn> id_printer()
 {
     return DPrinter<internal::DIdentityFn>(internal::DIdentityFn{});
 }
-
 
 // 2.2.4
 // print
@@ -396,7 +387,6 @@ D_NODISCARD auto print(
 //==============================================================================
 // 3.  WRITER FUNCTOR
 //==============================================================================
-
 
 // 3.1    The writer
 //------------------------------------------------------------------------------
@@ -532,7 +522,6 @@ private:
     Printer m_printer;
 };
 
-
 // 3.1.3
 // make_writer
 //   function: build a writer from a sink (and optional printer), decaying
@@ -556,7 +545,6 @@ D_NODISCARD DWriter<typename std::decay<Sink>::type, Printer> make_writer(
     return DWriter<typename std::decay<Sink>::type, Printer>(
         static_cast<Sink&&>(_sink), static_cast<Printer&&>(_printer));
 }
-
 
 // 3.2    Writers with a destination
 //------------------------------------------------------------------------------
@@ -629,7 +617,6 @@ private:
     Printer     m_printer;
 };
 
-
 // 3.2.2
 // stream_writer
 //   function: a writer bound to a std::ostream destination. The returned
@@ -679,9 +666,7 @@ D_NODISCARD DWriter<DOutputStreamSink, Printer> output_writer(
         DOutputStreamSink(_stream), static_cast<Printer&&>(_printer));
 }
 
-
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER
 

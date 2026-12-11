@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // VI.  Aggregate snapshot
 // ===========================================================================
@@ -28,7 +27,6 @@ NS_TESTING
 // show only on a carrier where the two disagree.  Every check below uses a
 // carrier pair chosen so that the member under test differs from its
 // neighbours.
-
 
 /*
 tests_merge_class_disciplines
@@ -419,7 +417,6 @@ bool tests_traits_metafunction_shape()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

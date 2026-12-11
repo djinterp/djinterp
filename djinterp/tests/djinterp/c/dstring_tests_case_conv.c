@@ -557,7 +557,6 @@ bool d_tests_dstring_upper(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /******************************************************************************
  * CASE CONVERSION ALL - AGGREGATE RUNNER
  *****************************************************************************/

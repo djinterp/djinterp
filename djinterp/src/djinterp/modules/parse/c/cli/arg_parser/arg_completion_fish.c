@@ -28,8 +28,8 @@
 #include "../../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // buffers, statuses
 
-
 #if (D_INTERNAL_ARG_PARSER_COMPLETION == 1)
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -460,6 +460,7 @@ static const char* const FISH_LINES[] =
 static const size_t FISH_LINE_COUNT =
     sizeof(FISH_LINES) / sizeof(FISH_LINES[0]);
 
+
 //==============================================================================
 // 1.  QUOTING
 //==============================================================================
@@ -552,6 +553,7 @@ d_arg_internal_complete_fish_line(
 
     return;
 }
+
 
 //==============================================================================
 // 2.  THE DATA
@@ -1127,6 +1129,7 @@ d_arg_internal_complete_fish_data(
 
     return;
 }
+
 
 //==============================================================================
 // 3.  THE SCRIPT

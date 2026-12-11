@@ -94,7 +94,6 @@ TABLE OF CONTENTS
 NS_DJINTERP
 NS_TEST
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // the foundation's counter this module counts with, named in this namespace
@@ -1055,7 +1054,6 @@ make_invariant_monitor(
 }
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 NS_END  // test
 NS_END  // djinterp

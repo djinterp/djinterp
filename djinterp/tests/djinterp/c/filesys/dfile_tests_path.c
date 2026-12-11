@@ -61,7 +61,6 @@ bool d_tests_dfile_getcwd(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dfile_chdir
   Tests d_dir_set_current for changing working directory.
@@ -116,7 +115,6 @@ bool d_tests_dfile_chdir(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dfile_realpath
@@ -173,7 +171,6 @@ bool d_tests_dfile_realpath(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dfile_dirname
   Tests d_path_dirname for extracting directory component.
@@ -211,7 +208,6 @@ bool d_tests_dfile_dirname(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dfile_basename
@@ -260,7 +256,6 @@ bool d_tests_dfile_basename(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dfile_path_join
   Tests d_path_join for joining path components.
@@ -308,7 +303,6 @@ bool d_tests_dfile_path_join(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dfile_path_normalize
   Tests d_path_normalize for normalizing paths.
@@ -345,7 +339,6 @@ bool d_tests_dfile_path_normalize(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dfile_path_is_absolute
@@ -398,7 +391,6 @@ bool d_tests_dfile_path_is_absolute(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dfile_get_extension
@@ -455,7 +447,6 @@ bool d_tests_dfile_get_extension(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dfile_path_utilities_all

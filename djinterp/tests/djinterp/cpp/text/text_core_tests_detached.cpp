@@ -21,8 +21,8 @@
 // djinterp
 #include "../../../../inc/djinterp/cpp/text/detached.hpp"  // DDetached
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 /*
 DTestsCountedNode
@@ -176,7 +176,6 @@ private:
 typedef djinterp::DDetached<DTestsCounted>     counted;
 typedef djinterp::DDetached<DTestsCountedLeaf> counted_leaf;
 
-
 /*
 d_tests_text_core_detached_own
   Tests the following:
@@ -243,7 +242,6 @@ d_tests_text_core_detached_own(void)
     return;
 }
 
-
 /*
 d_tests_text_core_detached_convert
   Tests the following:
@@ -302,7 +300,6 @@ d_tests_text_core_detached_convert(void)
 
     return;
 }
-
 
 /*
 d_tests_text_core_detached_adopt

@@ -153,7 +153,6 @@ NS_DJINTERP
 // 1.  INTERNAL QUEUE SUPPORT
 //==============================================================================
 
-
 NS_INTERNAL
 
 // 1.1    Dispatching a tuple
@@ -222,7 +221,6 @@ NS_END  // internal
 //==============================================================================
 // 2.  EVENT QUEUE
 //==============================================================================
-
 
 // 2.1    The queue
 //------------------------------------------------------------------------------
@@ -392,7 +390,6 @@ private:
 // 3.  EVENT DISPATCHER
 //==============================================================================
 // The facade.
-
 
 // 3.1    The facade
 //------------------------------------------------------------------------------
@@ -718,7 +715,6 @@ private:
 //==============================================================================
 // The fused path's outer fold.
 
-
 // 4.1    Driving a trace
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -789,9 +785,7 @@ drive(
 // 5.  STRUCTURAL DETECTION HELPERS
 //==============================================================================
 
-
 NS_INTERNAL
-
 
 // 5.1    Management
 //------------------------------------------------------------------------------
@@ -925,7 +919,6 @@ NS_INTERNAL
         static constexpr bool value = true;
     };
 
-
 // 5.2    Counts
 //------------------------------------------------------------------------------
     // 5.2.1
@@ -1003,7 +996,6 @@ NS_INTERNAL
         static constexpr bool value = true;
     };
 
-
 // 5.3    The queue
 //------------------------------------------------------------------------------
     // 5.3.1
@@ -1056,7 +1048,6 @@ NS_INTERNAL
     {
         static constexpr bool value = true;
     };
-
 
 // 5.4    Typed operations
 //------------------------------------------------------------------------------
@@ -1156,7 +1147,6 @@ NS_END  // internal
 // 6.  EVENT DISPATCHER TRAITS
 //==============================================================================
 
-
 // 6.1    Detection
 //------------------------------------------------------------------------------
 // 6.1.1
@@ -1242,7 +1232,6 @@ struct event_dispatcher_traits
           (has_process_all) );
 };
 
-
 // typed dispatcher detection (exposed for use in concepts and static_assert)
 
 // 6.2    Typed detection
@@ -1294,9 +1283,7 @@ struct event_dispatcher_has_queue
 //==============================================================================
 // From C++20, where concepts compile.
 
-
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 // 7.1    The dispatcher
 //------------------------------------------------------------------------------
@@ -1338,7 +1325,6 @@ concept draining_event_dispatcher_type =
     ( (event_dispatcher_type<Type>) &&
       (event_dispatcher_traits<clean_t<Type>>::has_process_all) );
 
-
 // 7.2    Typed capabilities
 //------------------------------------------------------------------------------
 // 7.2.1
@@ -1376,7 +1362,6 @@ concept event_dispatcher_queueable_for =
     event_dispatcher_type<Dispatcher> &&
     is_event<clean_t<Event>> &&
     event_dispatcher_has_queue<clean_t<Dispatcher>, Event, Args...>::value;
-
 
 // 7.3    Composite capabilities
 //------------------------------------------------------------------------------
@@ -1419,10 +1404,8 @@ concept full_event_dispatcher_for =
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_EVENT_DISPATCHER_HPP

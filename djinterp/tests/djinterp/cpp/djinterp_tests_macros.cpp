@@ -17,7 +17,6 @@
 #define D_DT_STR_(_x) #_x
 #define D_DT_STR(_x)  D_DT_STR_(_x)
 
-
 // ---------------------------------------------------------------------------
 //   namespace-macro probes
 //     Each NS_* macro is exercised by opening the namespace it claims to open
@@ -89,7 +88,6 @@ NS_END
 NS_UI
     constexpr int dt_ns_probe_ui = 125;
 NS_END
-
 
 NS_DJINTERP
 NS_TESTING
@@ -164,7 +162,6 @@ NS_TESTING
                   "D_NOEXCEPT_IF must take a parenthesized comma-bearing condition.");
 
 #endif  // C++11+
-
 
 /*
 tests_macros_keywords

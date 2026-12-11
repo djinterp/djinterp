@@ -28,9 +28,7 @@
 NS_DJINTERP
 NS_TESTING
 
-
 using pi = DFunctionPipeline<int>;
-
 
 // ---- is_pipeline (structural) ----
 static_assert(is_pipeline<pi>::value,
@@ -74,7 +72,6 @@ static_assert(!is_pipeline_predicate<fn_to_string, int>::value,
 static_assert(!is_pipeline_predicate<DFnStringOnly, int>::value,
     "is_pipeline_predicate: not callable with int is not a predicate");
 
-
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 static_assert(is_pipeline_v<pi> && !is_pipeline_v<int>,
     "is_pipeline_v: matches the struct form");
@@ -86,7 +83,6 @@ static_assert(is_pipeline_predicate_v<fn_is_even, int>
     "is_pipeline_predicate_v: matches the struct form");
 #endif
 
-
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 static_assert(pipeline_type<pi> && !pipeline_type<int>,
     "pipeline_type: concept matches is_pipeline");
@@ -97,7 +93,6 @@ static_assert(pipeline_predicate_for<fn_is_even, int>
               && !pipeline_predicate_for<fn_to_string, int>,
     "pipeline_predicate_for: concept matches is_pipeline_predicate");
 #endif
-
 
 bool test_traits()
 {
@@ -149,7 +144,6 @@ bool test_traits()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

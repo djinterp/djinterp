@@ -124,7 +124,6 @@ struct is_sized_negative_t
 
 }  // namespace
 
-
 // =========================================================================
 // I.   has_max_size  (compile-time)
 // =========================================================================
@@ -145,7 +144,6 @@ static_assert(has_max_size<int>::value == false,
                   "has_max_size_v: matches struct (false)");
 #endif
 
-
 // =========================================================================
 // II.  has_nested_template_type  (compile-time)
 // =========================================================================
@@ -163,7 +161,6 @@ static_assert(has_nested_template_type<int>::value == false,
     static_assert(has_nested_template_type_v<has_nested_template_type_negative_t> == false,
                   "has_nested_template_type_v: matches struct (false)");
 #endif
-
 
 // =========================================================================
 // III. has_variadic_constructor  (compile-time)
@@ -185,7 +182,6 @@ static_assert(has_variadic_constructor<not_constructible_from_self_t>::value == 
     static_assert(has_variadic_constructor_v<not_constructible_from_self_t> == false,
                   "has_variadic_constructor_v: matches struct (false)");
 #endif
-
 
 // =========================================================================
 // IV.  is_allocator  (compile-time)
@@ -212,7 +208,6 @@ static_assert(is_allocator<std::vector<int>>::value == false,
     static_assert(is_allocator_v<int> == false,
                   "is_allocator_v matches struct (false)");
 #endif
-
 
 // =========================================================================
 // V.   is_bounded  (compile-time)
@@ -242,7 +237,6 @@ static_assert(is_bounded<int, std::is_class>::value == false,
                   "is_bounded_v matches struct (false)");
 #endif
 
-
 // =========================================================================
 // VI.  is_nonvoid  (compile-time)
 // =========================================================================
@@ -271,7 +265,6 @@ static_assert(is_nonvoid<volatile void>::value == false,
     static_assert(is_nonvoid_v<void> == false,
                   "is_nonvoid_v: matches struct (false)");
 #endif
-
 
 // =========================================================================
 // VII. is_sized  (compile-time)
@@ -307,7 +300,6 @@ static_assert(is_sized<int>::value == false,
     static_assert(is_sized_v<int> == false,
                   "is_sized_v: matches struct (false)");
 #endif
-
 
 // =========================================================================
 // VIII. is_valid_size_type  (compile-time)
@@ -350,7 +342,6 @@ static_assert(is_valid_size_type<double>::value == false,
     static_assert(is_valid_size_type_v<int> == false,
                   "is_valid_size_type_v: matches struct (false)");
 #endif
-
 
 // =========================================================================
 // IX.  RUNTIME DRIVER
@@ -486,7 +477,6 @@ bool type_traits_tests_traits()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

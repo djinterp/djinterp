@@ -34,5 +34,4 @@
 #include "../../c/sftp/sftp.h"  // the C codec and client
 #include "./sftp_client.hpp"    // the C++ client
 
-
 #endif  // DJINTERP_NET_SFTP_HPP

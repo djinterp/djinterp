@@ -16,6 +16,7 @@
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/array/array_filter.h"  // corresponding header
 
+
 // the header declares nothing unless the knob is on, so the definitions, and
 // the headers only they need, sit behind the same gate
 #if D_CFG_IS_ON(D_CFG_CONTAINER_ARRAY_FILTER)
@@ -28,7 +29,6 @@
 #include "../../../../../inc/djinterp/c/memory/dmemory.h"     // d_memcpy
 #include "../../../../../inc/djinterp/c/dckdint.h"            // d_ckd_add,
                                                               // d_ckd_mul
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             INTERNAL HELPERS                                            ///

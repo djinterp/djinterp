@@ -516,5 +516,4 @@ bool d_tests_dmacro_all(
     struct dj_test_suite* _suite
 );
 
-
 #endif  // DJINTERP_TESTS_C_DMACRO_TESTS_H

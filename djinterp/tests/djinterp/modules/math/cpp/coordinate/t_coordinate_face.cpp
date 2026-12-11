@@ -229,7 +229,6 @@ static_assert(dm::spherical<double>::to_cartesian(
               "a conversion, from C++20");
 #endif
 
-
 int
 main()
 {

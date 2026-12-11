@@ -90,7 +90,6 @@ void d_fs_tests_open_fopen(
     d_file_remove(path);
 }
 
-
 /******************************************************************************
  * II.b  d_file_open_stream_s
  *****************************************************************************/
@@ -148,7 +147,6 @@ void d_fs_tests_open_fopen_s(
     D_FS_CHECK(_suite, rc != 0);
     D_FS_CHECK(_suite, stream == NULL);
 }
-
 
 /******************************************************************************
  * II.c  d_file_reopen_stream
@@ -228,7 +226,6 @@ void d_fs_tests_open_freopen(
     d_file_remove(second);
 }
 
-
 /******************************************************************************
  * II.d  d_file_reopen_stream_s
  *****************************************************************************/
@@ -302,7 +299,6 @@ void d_fs_tests_open_freopen_s(
 #endif
 }
 
-
 /******************************************************************************
  * II.e  d_file_open_stream_fd
  *****************************************************************************/
@@ -367,7 +363,6 @@ void d_fs_tests_open_fdopen(
 #endif
 }
 
-
 /******************************************************************************
  * II.f  d_file_close_stream
  *****************************************************************************/
@@ -397,7 +392,6 @@ void d_fs_tests_open_fclose(
     D_FS_CHECK(_suite, errno == EINVAL);
     #endif
 }
-
 
 /******************************************************************************
  * SECTION ENTRY POINT
@@ -501,7 +495,6 @@ bool d_tests_file_fopen(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_file_fopen_s
   Tests d_file_open_stream_s.
@@ -553,7 +546,6 @@ bool d_tests_file_fopen_s(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_file_open_all

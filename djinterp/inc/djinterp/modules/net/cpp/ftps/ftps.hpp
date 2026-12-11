@@ -82,7 +82,6 @@ namespace ftps
 // 1.  CLIENT
 //==============================================================================
 
-
 // 1.1    Sessions
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -167,11 +166,9 @@ private:
     ::dj_ftps_client m_client;
 };
 
-
 }  // namespace ftps
 }  // namespace net
 }  // namespace djinterp
-
 
 #elif (D_INTERNAL_NET_REQUIRE_BACKENDS == 1)
     #error "ftps.hpp: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"

@@ -66,10 +66,8 @@
 #include "djinterp/cpp/functional/applicative.hpp"
 #include "djinterp/modules/test/cpp/test_defaults.hpp"
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                I.   MONAD FIXTURE:  box<T>  (maybe-like)                 ///
@@ -145,7 +143,6 @@ struct box
     }
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  DIRECT APPLICATIVE FIXTURE:  ident<T>               ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -192,7 +189,6 @@ struct ident
     }
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                III. WRAPPED-FUNCTION FIXTURES  (named callables)         ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -236,7 +232,6 @@ struct to_text
     }
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                IV.  COMPILE-TIME DETECTOR:  has_app_value_type<T>        ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -268,7 +263,6 @@ struct has_app_value_type<
 {
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                V.   SECTION BLOCK-PROVIDERS  (the runner's surface)      ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -279,10 +273,8 @@ struct has_app_value_type<
 ::djinterp::test::DBlockSpec applicative_ap_block();
 ::djinterp::test::DBlockSpec applicative_lift_a2_block();
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                VI.  FIXTURE PROTOCOL SPECIALIZATIONS                     ///
@@ -333,7 +325,6 @@ struct monad_traits< ::djinterp::testing::box<_Type> >
     }
 };
 
-
 // functor_traits< ::djinterp::testing::ident<_Type> >
 //   instance: the Identity functor's direct map (no monad bridge).
 template<typename _Type>
@@ -357,7 +348,6 @@ struct functor_traits< ::djinterp::testing::ident<_Type>, void >
         return ::djinterp::testing::ident<mapped_t>(_function(_fa.value));
     }
 };
-
 
 // applicative_traits< ::djinterp::testing::ident<_Type> >
 //   instance: the Identity applicative's direct pure / ap (no monad bridge).
@@ -397,6 +387,5 @@ struct applicative_traits< ::djinterp::testing::ident<_Type>, void >
 };
 
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_FUNCTIONAL_APPLICATIVE_TESTS_

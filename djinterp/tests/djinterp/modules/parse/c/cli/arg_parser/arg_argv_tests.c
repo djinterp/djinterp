@@ -1524,6 +1524,7 @@ static const char WIDE_PARSE[] =
 
 #endif  // D_INTERNAL_ARG_PARSER_WIDE_ARGV
 
+
 //==============================================================================
 // HELPERS
 //==============================================================================
@@ -2669,6 +2670,7 @@ d_tests_arg_argv_entries(
 
 #endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
 
+
 //==============================================================================
 // 1.  SPLITTING: POSIX
 //==============================================================================
@@ -2754,6 +2756,7 @@ d_tests_arg_argv_split_posix(void)
                                    SPLIT_POSIX);
 }
 
+
 //==============================================================================
 // 2.  SPLITTING: WINDOWS
 //==============================================================================
@@ -2818,6 +2821,7 @@ d_tests_arg_argv_split_windows(void)
                                    SPLIT_WINDOWS_COUNT,
                                    SPLIT_WINDOWS);
 }
+
 
 //==============================================================================
 // 3.  SPLITTING: WINDOWS, LINE BREAKS
@@ -2892,6 +2896,7 @@ d_tests_arg_argv_split_windows_breaks(void)
                                    SPLIT_WINDOWS_BREAKS_COUNT,
                                    SPLIT_WINDOWS_BREAKS);
 }
+
 
 //==============================================================================
 // 4.  SPLITTING: WINDOWS, PROGRAM NAMES
@@ -2988,6 +2993,7 @@ d_tests_arg_argv_split_windows_names(void)
                                    SPLIT_WINDOWS_NAMES_COUNT,
                                    SPLIT_WINDOWS_NAMES);
 }
+
 
 //==============================================================================
 // 5.  SPLITTING: WINDOWS, PROGRAM NAMES AND LINE BREAKS
@@ -3149,6 +3155,7 @@ d_tests_arg_argv_split_windows_names_breaks(void)
                                    SPLIT_WINDOWS_NAMES_BREAKS);
 }
 
+
 //==============================================================================
 // 6.  SPLITTING: CLI11
 //==============================================================================
@@ -3247,6 +3254,7 @@ d_tests_arg_argv_split_cli11(void)
                                    SPLIT_CLI11_COUNT,
                                    SPLIT_CLI11);
 }
+
 
 //==============================================================================
 // 7.  SPLITTING: CLI11, WINDOWS STYLE
@@ -3366,6 +3374,7 @@ d_tests_arg_argv_split_cli11_windows(void)
                                    SPLIT_CLI11_WINDOWS);
 }
 
+
 //==============================================================================
 // 8.  SPLITTING: GNU
 //==============================================================================
@@ -3425,6 +3434,7 @@ d_tests_arg_argv_split_gnu(void)
                                    SPLIT_GNU_COUNT,
                                    SPLIT_GNU);
 }
+
 
 //==============================================================================
 // 9.  SPLITTING: SWITCHES IGNORED
@@ -3488,6 +3498,7 @@ d_tests_arg_argv_split_flags(void)
                                    SPLIT_FLAGS);
 }
 
+
 //==============================================================================
 // 10. SPLITTING: THE MODULE'S OWN
 //==============================================================================
@@ -3546,6 +3557,7 @@ d_tests_arg_argv_split_own(void)
                                    SPLIT_OWN_COUNT,
                                    SPLIT_OWN);
 }
+
 
 //==============================================================================
 // 11. SPLITTING: CALLS REFUSED AND KEPT
@@ -3833,6 +3845,7 @@ d_tests_arg_argv_split_refusals(void)
              (native) );
 }
 
+
 //==============================================================================
 // 12. QUOTING: POSIX
 //==============================================================================
@@ -3912,6 +3925,7 @@ d_tests_arg_argv_quote_posix(void)
                                    QUOTE_POSIX_COUNT,
                                    QUOTE_POSIX);
 }
+
 
 //==============================================================================
 // 13. QUOTING: WINDOWS
@@ -3994,6 +4008,7 @@ d_tests_arg_argv_quote_windows(void)
                                    QUOTE_WINDOWS);
 }
 
+
 //==============================================================================
 // 14. QUOTING: CLI11
 //==============================================================================
@@ -4074,6 +4089,7 @@ d_tests_arg_argv_quote_cli11(void)
                                    QUOTE_CLI11);
 }
 
+
 //==============================================================================
 // 15. QUOTING: GNU
 //==============================================================================
@@ -4152,6 +4168,7 @@ d_tests_arg_argv_quote_gnu(void)
                                    QUOTE_GNU_COUNT,
                                    QUOTE_GNU);
 }
+
 
 //==============================================================================
 // 16. QUOTING: CALLS REFUSED AND KEPT
@@ -4305,6 +4322,7 @@ d_tests_arg_argv_quote_refusals(void)
              (kept) );
 }
 
+
 //==============================================================================
 // 17. PROGRAM NAMES
 //==============================================================================
@@ -4383,6 +4401,7 @@ d_tests_arg_argv_program_names(void)
                                      PROGRAM_COUNT,
                                      PROGRAM_NAMES);
 }
+
 
 //==============================================================================
 // 18. PROGRAM NAMES: CALLS REFUSED AND KEPT
@@ -4497,6 +4516,7 @@ d_tests_arg_argv_program_refusals(void)
              (kept) );
 }
 
+
 //==============================================================================
 // 19. RESPONSE FILES: READING
 //==============================================================================
@@ -4586,6 +4606,7 @@ d_tests_arg_argv_response_read(void)
 
 #endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
 
+
 //==============================================================================
 // 20. RESPONSE FILES: GCC'S
 //==============================================================================
@@ -4654,6 +4675,7 @@ d_tests_arg_argv_response_expand_gnu(void)
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
+
 
 //==============================================================================
 // 21. RESPONSE FILES: WINDOWS'
@@ -4726,6 +4748,7 @@ d_tests_arg_argv_response_expand_windows(void)
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
+
 
 //==============================================================================
 // 22. RESPONSE FILES: THE MODULE'S OWN
@@ -4806,6 +4829,7 @@ d_tests_arg_argv_response_expand_own(void)
 
 #endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
 
+
 //==============================================================================
 // 23. RESPONSE FILES: THE OTHER PARSES
 //==============================================================================
@@ -4869,6 +4893,7 @@ d_tests_arg_argv_response_expand_entries(void)
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
+
 
 //==============================================================================
 // 24. RESPONSE FILES: CALLS REFUSED AND KEPT
@@ -5210,6 +5235,7 @@ d_tests_arg_argv_response_refusals(void)
 
 #endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
 
+
 //==============================================================================
 // 25. WIDE TEXT
 //==============================================================================
@@ -5371,6 +5397,7 @@ d_tests_arg_argv_wide_text(void)
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_WIDE_ARGV
+
 
 //==============================================================================
 // 26. WIDE TEXT FROM UTF-8
@@ -5730,6 +5757,7 @@ d_tests_arg_argv_wide_back(void)
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_WIDE_ARGV
+
 
 //==============================================================================
 // 27. WIDE ARGUMENTS
@@ -6325,6 +6353,7 @@ d_tests_arg_argv_wide_parse(void)
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_WIDE_ARGV
+
 
 //==============================================================================
 // 28. THE SUITE

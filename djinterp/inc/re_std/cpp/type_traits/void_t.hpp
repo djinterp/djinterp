@@ -41,7 +41,6 @@ TABLE OF CONTENTS
 #if ( RE_STD_LANG_HAS_ALIAS_TEMPLATES &&                               \
       RE_STD_LANG_HAS_VARIADIC_TEMPLATES )
 
-
 namespace re_std
 {
 
@@ -71,11 +70,8 @@ namespace internal
 template<typename... Types>
 using void_t = typename internal::make_void<Types...>::type;
 
-
 }  // re_std
 
-
 #endif  // alias templates && variadic templates
-
 
 #endif  // RE_STD_TYPE_TRAITS_VOID_T_HPP

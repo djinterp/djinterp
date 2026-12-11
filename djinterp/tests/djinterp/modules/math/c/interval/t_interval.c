@@ -29,7 +29,6 @@
 // unit under test
 #include "../../../../../../inc/djinterp/modules/math/c/interval/interval.h"
 
-
 // the window every reference interval and value is drawn from
 #define D_TESTS_LOW   (-6)
 #define D_TESTS_HIGH  6

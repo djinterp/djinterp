@@ -95,8 +95,6 @@ struct is_unsigned
 
 #endif  // RE_STD_LANG_HAS_VARIABLE_TEMPLATES
 
-
 }  // re_std
-
 
 #endif  // RE_STD_TYPE_TRAITS_IS_UNSIGNED_HPP

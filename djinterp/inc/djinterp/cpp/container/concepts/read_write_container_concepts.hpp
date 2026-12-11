@@ -37,7 +37,6 @@
 #include "../../djinterp.hpp"
 #include "../traits/read_write_container_traits.hpp"
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
@@ -47,7 +46,6 @@ NS_DJINTERP
 //  THE ACCESS LATTICE
 // ==========================================================================
 
-
 // ReadWriteContainer
 //   concept: a handle grants BOTH observation and mutation - the baseline the
 // two restrictions sit below. Named `_accessible`: read_write_container is a
@@ -56,7 +54,6 @@ template<typename Type>
 concept ReadWriteContainer = is_read_write_container_v<Type>;
 
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 

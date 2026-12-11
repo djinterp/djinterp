@@ -96,7 +96,6 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-
 // ===========================================================================
 // I.   ASSERTION PLUMBING
 // ===========================================================================
@@ -221,7 +220,6 @@ bool ord_layout_name_is(
     return ( std::strcmp(sequential_layout_name(_layout), _expected) == 0 );
 }
 
-
 // ===========================================================================
 // II.  ORDER-AXIS FIXTURES
 // ===========================================================================
@@ -298,7 +296,6 @@ struct DOrdPrivateKey
 private:
     using key_type = int;
 };
-
 
 // ===========================================================================
 // III. LAYOUT FIXTURES
@@ -436,7 +433,6 @@ struct DOrdRandomNoData
     const int* end() const;
 };
 
-
 // ===========================================================================
 // IV.  STANDARD-LIBRARY CARRIERS
 // ===========================================================================
@@ -458,8 +454,6 @@ using DOrdUset        = std::unordered_set<int>;   // unordered
 using DOrdUmap        = std::unordered_map<int, int>;    // unordered
 using DOrdPair        = std::pair<int, int>;       // non_container
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
-
 
 // ===========================================================================
 // V.   TEST DECLARATIONS
@@ -494,7 +488,6 @@ bool tests_sequential_layout_of_fallthrough();
 bool tests_sequential_layout_out_of_range();
 bool tests_sequential_layout_cv_ref();
 bool tests_sequential_layout_companions();
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -620,9 +613,7 @@ ordered_container_traits_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_ORDERED_CONTAINER_TRAITS_

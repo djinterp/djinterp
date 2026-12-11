@@ -82,7 +82,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // The D_ENV_DB_FLAG_* values identify a database system in D_ENV_DB_ID.
 
-
 // 1.1    Database identifiers
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -112,7 +111,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // The D_ENV_DB_CAT_* bits describe a database's data model and
 // characteristics; D_ENV_DB_CATEGORY combines those of the detected database.
-
 
 // 2.1    Primary models
 //------------------------------------------------------------------------------
@@ -169,7 +167,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // D_ENV_DB_FEATURES combines the D_ENV_DB_SUPPORTS_* bits that the detected
 // database supports; test one with D_ENV_DB_HAS_FEATURE (5.1.1).
-
 
 // 3.1    Feature bits
 //------------------------------------------------------------------------------
@@ -239,7 +236,6 @@ TABLE OF CONTENTS
 // One database per translation unit: automatic mode tests each vendor's own
 // macros in turn, and the first whose macros are in scope wins; manual mode
 // (D_CFG_ENV_DB_CUSTOM) takes a pre-defined D_ENV_DB_DETECTED_<DATABASE>.
-
 
 // 4.1    Detected database
 //------------------------------------------------------------------------------
@@ -868,7 +864,6 @@ TABLE OF CONTENTS
 // 5.  CONVENIENCE MACROS
 //==============================================================================
 
-
 // 5.1    Queries
 //------------------------------------------------------------------------------
 // 5.1.1
@@ -913,7 +908,6 @@ TABLE OF CONTENTS
 // 6.  FEATURE COMBINATION SHORTCUTS
 //==============================================================================
 
-
 // 6.1    Feature combinations
 //------------------------------------------------------------------------------
 // 6.1.1
@@ -954,6 +948,5 @@ TABLE OF CONTENTS
 #define D_ENV_DB_SUPPORTS_SCALE_OUT                                            \
     ( (D_ENV_DB_HAS_FEATURE(D_ENV_DB_SUPPORTS_SHARDING)) ||                    \
       (D_ENV_DB_HAS_FEATURE(D_ENV_DB_SUPPORTS_PARTITIONING)) )
-
 
 #endif  // DJINTERP_ENV_DB_ENV_DB_H

@@ -77,8 +77,6 @@
     #define T_MISSING_STATUS_OK(_status) ((_status) == 127)
 #endif
 
-
-
 namespace djinterp
 {
 namespace testing
@@ -88,7 +86,6 @@ namespace testing
 //   type: the builder every section populates. DTestBuilder<> defaults to a
 // DTestTree<DBasicTest>, which is the forest run() walks.
 typedef ::djinterp::test::DTestBuilder<> suite_type;
-
 
 /******************************************************************************
  * TEST ENVIRONMENT
@@ -108,7 +105,6 @@ typedef ::djinterp::test::DTestBuilder<> suite_type;
 //   constant: exact bytes of the standard fixture. No embedded NUL, so it
 // compares as a C string as well as by length.
 #define D_CF_TEST_CONTENT   "Hello, djinterp fs!\nSecond line.\n"
-
 
 // fs_test_setup
 //   function: create the scratch directory (absolute) and the standard
@@ -174,7 +170,6 @@ DPath fs_test_invalid_path(void);
 // The API being compiled in does not imply the privilege to use it (notably on
 // Windows). Always false where links are not available at all.
 bool fs_test_symlinks_creatable(void);
-
 
 /******************************************************************************
  * SECTION BUILDERS  (one per module; each populates one test module)

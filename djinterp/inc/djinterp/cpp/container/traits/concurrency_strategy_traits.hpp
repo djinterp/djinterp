@@ -157,8 +157,6 @@ const char* concurrency_strategy_name(
            :                                          "hybrid" );
 }
 
-
-
 #else
 
 struct DConcurrencyStrategy
@@ -194,7 +192,6 @@ typedef DConcurrencyStrategy::value_type concurrency_strategy_value;
 // header. They are visible here unchanged through the
 // concurrency_strategy_tags.hpp include above.
 
-
 // =============================================================================
 // II.  Tag-Alias Detection
 // =============================================================================
@@ -204,7 +201,6 @@ typedef DConcurrencyStrategy::value_type concurrency_strategy_value;
 // alias.
 D_TYPE_TRAIT_DETECTED(has_concurrency_strategy_tag,
                   typename Type::concurrency_strategy_tag)
-
 
 NS_INTERNAL
 
@@ -305,7 +301,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // =============================================================================
 // III. Structural Detection Helpers
 // =============================================================================
@@ -320,7 +315,6 @@ D_TYPE_TRAIT_DETECTED(has_read_lock_method,
 D_TYPE_TRAIT_DETECTED(has_write_lock_method,
                   decltype(std::declval<Type&>().write_lock()))
 
-
 // --- cow: container has a snapshot() returning a copy-handle ---
 D_TYPE_TRAIT_DETECTED(has_snapshot_method,
                   decltype(std::declval<const Type&>().snapshot()))
@@ -328,14 +322,12 @@ D_TYPE_TRAIT_DETECTED(has_snapshot_method,
 D_TYPE_TRAIT_DETECTED(has_cow_state_type,
                   typename Type::cow_state_type)
 
-
 // --- rcu: container has rcu_read() / DRcuProtected member ---
 D_TYPE_TRAIT_DETECTED(has_rcu_protected_type,
                   typename Type::rcu_protected_type)
 
 D_TYPE_TRAIT_DETECTED(has_epoch_type,
                   typename Type::epoch_counter_type)
-
 
 // --- atomic: value_type is std::atomic<U>, or has load(i, order) ---
 NS_INTERNAL
@@ -374,17 +366,14 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 D_TYPE_TRAIT_DETECTED(has_atomic_load_at,
     decltype(std::declval<const Type&>().load(
         std::declval<std::size_t>())))
-
 
 // --- hazard: container has a DHazardDomain member type ---
 
 D_TYPE_TRAIT_DETECTED(has_hazard_domain_type,
     typename Type::hazard_domain_type)
-
 
 // =============================================================================
 // IV.  Per-Strategy Predicates
@@ -437,7 +426,6 @@ template<typename Type>
 inline constexpr bool is_locked_container_v =
     is_locked_container<Type>::value;
 
-
 // is_mutex_container
 //   alias: synonym for is_locked_container. "mutex" reads more naturally at
 // some call sites; "locked" reads more naturally at others. Both spellings are
@@ -448,7 +436,6 @@ using is_mutex_container = is_locked_container<Type>;
 template<typename Type>
 inline constexpr bool is_mutex_container_v =
     is_locked_container_v<Type>;
-
 
 // is_cow_container
 //   type trait: true if the container uses copy-on-write.
@@ -488,7 +475,6 @@ template<typename Type>
 inline constexpr bool is_cow_container_v =
     is_cow_container<Type>::value;
 
-
 // is_rcu_container
 //   type trait: true if the container uses RCU / epoch-based reclamation.
 //   Detection precedence matches `is_locked_container`: the strategy tag (when
@@ -525,7 +511,6 @@ public:
 template<typename Type>
 inline constexpr bool is_rcu_container_v =
     is_rcu_container<Type>::value;
-
 
 // is_atomic_container
 //   type trait: true if the container's elements are individually atomic
@@ -566,7 +551,6 @@ template<typename Type>
 inline constexpr bool is_atomic_container_v =
     is_atomic_container<Type>::value;
 
-
 // is_hazard_container
 //   type trait: true if the container uses hazard pointer reclamation.
 //   Detection precedence matches `is_locked_container`: the strategy tag (when
@@ -603,7 +587,6 @@ template<typename Type>
 inline constexpr bool is_hazard_container_v =
     is_hazard_container<Type>::value;
 
-
 // =============================================================================
 // IV.b Vacuous Concurrency and the Sequential Complement
 // =============================================================================
@@ -630,7 +613,6 @@ template<typename Type>
 inline constexpr bool is_vacuously_concurrent_v =
     is_vacuously_concurrent<Type>::value;
 
-
 // is_concurrent_container
 //   type trait: true if the container is concurrent in the monograph's sense -
 // either it carries a synchronization strategy (a witness for linearizability
@@ -653,7 +635,6 @@ template<typename Type>
 inline constexpr bool is_concurrent_container_v =
     is_concurrent_container<Type>::value;
 
-
 // is_synchronized_container
 //   type trait: true if the container carries an ACTIVE synchronization
 // strategy (locked / cow / rcu / atomic / hazard). This is the narrower
@@ -675,7 +656,6 @@ template<typename Type>
 inline constexpr bool is_synchronized_container_v =
     is_synchronized_container<Type>::value;
 
-
 // is_unsynchronized_container
 //   type trait: true if the container is NON-concurrent - the tacit
 // single-agent default of the preceding chapters. A container is sequential
@@ -692,7 +672,6 @@ struct is_unsynchronized_container
 template<typename Type>
 inline constexpr bool is_unsynchronized_container_v =
     is_unsynchronized_container<Type>::value;
-
 
 // =============================================================================
 // V.   Strategy Deduction
@@ -739,7 +718,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // concurrency_strategy_of
 //   type trait: deduces the DConcurrencyStrategy value for a container.
 template<typename Type>
@@ -754,7 +732,6 @@ inline constexpr DConcurrencyStrategy concurrency_strategy_of_v =
     concurrency_strategy_of<Type>::value;
 
 #endif  // C++11
-
 
 // =============================================================================
 // VI.  Monograph Concurrency Signature
@@ -788,7 +765,6 @@ struct DConcurrencySignature
     DIterationConsistency::value  iteration;
     DReclamationObligation::value reclamation;
 };
-
 
 NS_INTERNAL
 
@@ -919,7 +895,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // concurrency_signature_of
 //   type trait: the monograph signature (progress / arity / iteration /
 // reclamation) a container carries, deduced from its strategy.
@@ -934,7 +909,6 @@ struct concurrency_signature_of
 template<typename Type>
 inline constexpr DConcurrencySignature concurrency_signature_of_v =
     concurrency_signature_of<Type>::value;
-
 
 // --- convenience projections of the signature -------------------------------
 
@@ -986,7 +960,6 @@ inline constexpr bool offers_snapshot_iteration_v =
     ( iteration_consistency_of_v<Type> == DIterationConsistency::snapshot );
 
 #endif  // C++11
-
 
 // =============================================================================
 // VII. Combined Classification
@@ -1040,7 +1013,6 @@ struct DContainerConcurrencyClass
         signature.reclamation;
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 };
-
 
 NS_END  // djinterp
 

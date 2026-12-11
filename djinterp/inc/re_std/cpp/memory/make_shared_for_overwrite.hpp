@@ -27,7 +27,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // std
@@ -60,7 +59,6 @@ make_shared_for_overwrite()
     cb_t* _cb = new cb_t(internal::sp_for_overwrite_t());
     return shared_ptr<T>::_sp_internal_from_cb(_cb->get(), _cb);
 }
-
 
 // make_shared_for_overwrite<T[]>(_n)  -  array form
 template<typename T>
@@ -118,7 +116,6 @@ make_shared_for_overwrite(std::size_t _n)
     return shared_ptr<T>::_sp_internal_from_cb(_arr, _cb);
 }
 
-
 // make_shared_for_overwrite<T[_N]>()  -  bounded array
 template<typename T>
 typename enable_if
@@ -167,7 +164,6 @@ make_shared_for_overwrite()
 
     return shared_ptr<T>::_sp_internal_from_cb(_arr, _cb);
 }
-
 
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

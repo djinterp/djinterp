@@ -73,7 +73,6 @@ TABLE OF CONTENTS
 // 1.  USER KNOBS
 //==============================================================================
 
-
 // 1.1    Packing
 //------------------------------------------------------------------------------
 // D_CFG_TEST_OUTPUT_PACK
@@ -129,7 +128,6 @@ TABLE OF CONTENTS
 // 2.  VALIDATION
 //==============================================================================
 
-
 #if ( (D_CFG_NORM(D_CFG_TEST_OUTPUT_PACK) < 0) ||                             \
       (D_CFG_NORM(D_CFG_TEST_OUTPUT_PACK) > 2) )
     #error "D_CFG_TEST_OUTPUT_PACK must be 0, 1 or 2 (none, compress, archive)"
@@ -159,7 +157,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  RESOLVED
 //==============================================================================
-
 
 // D_INTERNAL_TEST_OUTPUT_PACK
 //   macro: D_CFG_TEST_OUTPUT_PACK as the integer DTestOptionSet's constructor
@@ -192,6 +189,5 @@ TABLE OF CONTENTS
 //   macro: D_CFG_TEST_OUTPUT_LEVEL, normalized; -1 means archive_opts leaves
 // its own knob unset.
 #define D_INTERNAL_TEST_OUTPUT_LEVEL D_CFG_NORM(D_CFG_TEST_OUTPUT_LEVEL)
-
 
 #endif  // DJINTERP_CONFIG_CPP_TEST_CFG_TEST_OPTIONS_H

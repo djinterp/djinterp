@@ -72,7 +72,6 @@ TABLE OF CONTENTS
 // 1.  PARITY ORACLE CONFIGURATION
 //==============================================================================
 
-
 // 1.1    Master switch
 //------------------------------------------------------------------------------
 // D_CFG_TEST_PARITY
@@ -84,7 +83,6 @@ TABLE OF CONTENTS
 #ifndef D_CFG_TEST_PARITY
     #define D_CFG_TEST_PARITY D_CFG_TESTING
 #endif  // D_CFG_TEST_PARITY
-
 
 // 1.2    What may be recorded
 //------------------------------------------------------------------------------
@@ -141,7 +139,6 @@ TABLE OF CONTENTS
     #define D_CFG_TEST_PARITY_RECORD_BYTES 1
 #endif  // D_CFG_TEST_PARITY_RECORD_BYTES
 
-
 // 1.3    Sizes
 //------------------------------------------------------------------------------
 // D_CFG_TEST_PARITY_PATH_MAX
@@ -153,7 +150,6 @@ TABLE OF CONTENTS
 #ifndef D_CFG_TEST_PARITY_PATH_MAX
     #define D_CFG_TEST_PARITY_PATH_MAX 256
 #endif  // D_CFG_TEST_PARITY_PATH_MAX
-
 
 // 1.4    The wire grammar
 //------------------------------------------------------------------------------
@@ -190,7 +186,6 @@ TABLE OF CONTENTS
     #define D_CFG_TEST_PARITY_VERSION 1
 #endif  // D_CFG_TEST_PARITY_VERSION
 
-
 // 1.5    Strictness
 //------------------------------------------------------------------------------
 // D_CFG_TEST_PARITY_STRICT
@@ -205,7 +200,6 @@ TABLE OF CONTENTS
 #ifndef D_CFG_TEST_PARITY_STRICT
     #define D_CFG_TEST_PARITY_STRICT 1
 #endif  // D_CFG_TEST_PARITY_STRICT
-
 
 // 1.6    Validation of the knobs
 //------------------------------------------------------------------------------
@@ -240,7 +234,6 @@ TABLE OF CONTENTS
 #if ( D_CFG_NORM(D_CFG_TEST_PARITY_VERSION) < 1 )
     #error "D_CFG_TEST_PARITY_VERSION must be at least 1"
 #endif
-
 
 // 1.7    Derived values
 //------------------------------------------------------------------------------
@@ -316,6 +309,5 @@ TABLE OF CONTENTS
 // D_INTERNAL_TEST_PARITY_VERSION
 //   internal: D_CFG_TEST_PARITY_VERSION, passed through after validation.
 #define D_INTERNAL_TEST_PARITY_VERSION D_CFG_TEST_PARITY_VERSION
-
 
 #endif  // DJINTERP_CONFIG_C_TEST_CFG_TEST_PARITY_H

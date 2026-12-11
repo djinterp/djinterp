@@ -72,7 +72,6 @@ TABLE OF CONTENTS
                                        // make_leaf_node
 #include "../../../../modules/parse/cpp/parse.hpp" // parse_state, parse_result, DParseStatus, DParseStatus*
 
-
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 
@@ -564,9 +563,7 @@ parse::parse_result<DLayoutDoc<OpId> > parse_document(
     return parse_document<OpId>(_state, _grammar);
 }
 
-
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER
 

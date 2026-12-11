@@ -45,7 +45,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 namespace
 {
     // has_visit_result
@@ -89,7 +88,6 @@ namespace
         : std::true_type
     {};
 }
-
 
 /*
 tests_visit_result_deduces_the_return_type
@@ -548,7 +546,6 @@ bool tests_static_visitor_dispatch_is_compile_time()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

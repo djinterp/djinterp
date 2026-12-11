@@ -43,7 +43,6 @@ TABLE OF CONTENTS
 // 0.  COMPATIBILITY MACROS
 //==============================================================================
 
-
 namespace re_std
 {
 
@@ -114,8 +113,6 @@ find_first_of(
     return _last1;
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_FIND_FIRST_OF_HPP

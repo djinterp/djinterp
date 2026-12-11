@@ -25,8 +25,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
-
 /*
 consumer_tests_primitives
   Exercises consumer.hpp Section II primitives.
@@ -206,7 +204,6 @@ bool consumer_tests_primitives()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

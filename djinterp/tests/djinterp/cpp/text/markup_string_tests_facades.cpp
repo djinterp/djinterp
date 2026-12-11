@@ -27,8 +27,8 @@
 #include "../../../../inc/djinterp/cpp/text/html/html_string_template.hpp"  // html
 #include "../../../../inc/djinterp/cpp/text/xml/xml_string_template.hpp"  // xml
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 /*
 d_tests_markup_string_html
@@ -115,7 +115,6 @@ d_tests_markup_string_html(void)
 
     return;
 }
-
 
 /*
 d_tests_markup_string_xml

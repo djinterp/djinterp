@@ -78,7 +78,6 @@ TABLE OF CONTENTS
 #include "../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-
 // std
 #include <atomic>   // std::atomic_flag, std::atomic, std::memory_order
 #include <cstddef>  // std::size_t
@@ -90,14 +89,12 @@ TABLE OF CONTENTS
 #include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t
                                                     // uintptr_t
 
-
 NS_DJINTERP
 
 
 //==============================================================================
 // 1.  THE ATOMIC SIZE
 //==============================================================================
-
 
 // a semantic wrapper for an atomic element count. Provides
 // the standard atomic interface plus convenience methods
@@ -218,7 +215,6 @@ public:
         return m_value.fetch_sub(_n,
                                  _order);
     }
-
 
     /**
      * @brief Adds one to the count.
@@ -364,7 +360,6 @@ private:
 // 2.  THE ATOMIC VERSION
 //==============================================================================
 
-
 // a semantic wrapper for an atomic version / generation
 // counter. Used for optimistic concurrency control and
 // ABA prevention.
@@ -468,7 +463,6 @@ public:
         return m_value.fetch_add(_n,
                                  _order);
     }
-
 
     /**
      * @brief Advances the version by one.
@@ -603,7 +597,6 @@ private:
 // 3.  THE ATOMIC FLAG GUARD
 //==============================================================================
 
-
 // an RAII guard for std::atomic_flag. Sets the flag on
 // construction (via test_and_set), clears on destruction.
 //
@@ -647,7 +640,6 @@ public:
         m_flag.clear(std::memory_order_release);
     }
 
-
     /**
      * @brief Says whether the flag was set before this guard was constructed.
      *
@@ -669,7 +661,6 @@ private:
 //==============================================================================
 // 4.  THE ATOMIC STAMPED POINTER
 //==============================================================================
-
 
 // it combines a pointer and a version stamp into a single
 // atomically-updated unit. Used to solve the ABA problem
@@ -748,7 +739,6 @@ public:
     {
         return unpack_stamp(m_packed.load(_order));
     }
-
 
     /**
      * @brief Sets the pointer and the stamp together.
@@ -888,10 +878,8 @@ private:
     std::atomic<re_std::uintptr_t> m_packed;
 };
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_SYNC_ATOMIC_HPP

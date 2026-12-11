@@ -69,6 +69,7 @@
 #include <stdlib.h>  // malloc, free
 #include <string.h>  // memset, strcmp, strlen
 
+
 // the kind's storage, through the harness's hooks (section 1)
 static void*
 d_tests_allocate(size_t _size);
@@ -87,7 +88,6 @@ d_tests_give_back(void* _block);
 #include "../../../../../../inc/djinterp/modules/math/c/number/value_wide.h"
 // tests
 #include "../math_tests_exact.h"  // the exact reference
-
 
 // the unit's limb and integer, as the harness counts them; the reference's
 // limbs in one of the unit's; and an exact result's limbs
@@ -544,7 +544,6 @@ d_tests_calls_are(
 // 3.  THE REFERENCE'S VALUES
 //==============================================================================
 
-
 // 3.1    Wide integers
 //------------------------------------------------------------------------------
 
@@ -979,7 +978,6 @@ d_tests_order_of(
 // 4.  CHECKS AND REPORTS
 //==============================================================================
 
-
 // 4.1    Reports
 //------------------------------------------------------------------------------
 
@@ -1243,7 +1241,6 @@ d_tests_is_other(
 // 5.  WHAT A RESULT MUST BE
 //==============================================================================
 
-
 // 5.1    The exact result
 //------------------------------------------------------------------------------
 
@@ -1471,7 +1468,6 @@ d_tests_operation_name(
 //==============================================================================
 // The wide integers, in a list of their own; every other operand in a second.
 // Each list holds its values, and gives them back at the end.
-
 
 static struct dj_math_value g_wides[D_TESTS_LIST_MAX];
 static int                  g_wide_count = 0;
@@ -1732,7 +1728,6 @@ d_tests_release_operands(void)
 //==============================================================================
 // 7.  ONE OPERAND
 //==============================================================================
-
 
 // 7.1    Queries
 //------------------------------------------------------------------------------
@@ -2146,7 +2141,6 @@ d_tests_ones(void)
 // 8.  TWO OPERANDS
 //==============================================================================
 
-
 // 8.1    What a pair must give
 //------------------------------------------------------------------------------
 
@@ -2492,7 +2486,6 @@ d_tests_refused(void)
 // 10.  AT RANDOM
 //==============================================================================
 
-
 // 10.1    Drawing
 //------------------------------------------------------------------------------
 
@@ -2683,7 +2676,6 @@ d_tests_random_trials(void)
 // neighbours, one place down and one up, may be nearer the ratio, and on a
 // tie its mantissa must be even; and its direction must be the exact order.
 
-
 // d_tests_order_parts
 //   -1, 0 or 1 as _n / _d is below, equal to or above m 2^e.
 static int
@@ -2844,7 +2836,6 @@ d_tests_rounding(void)
 //==============================================================================
 // 12.  THE TABLE
 //==============================================================================
-
 
 // 12.1    What it holds
 //------------------------------------------------------------------------------
@@ -3215,7 +3206,6 @@ d_tests_table_values(void)
     return;
 }
 
-
 // 12.4    The internals, given buffers already written
 //------------------------------------------------------------------------------
 // The exact arithmetic writes every limb of its result, and reading an
@@ -3540,7 +3530,6 @@ d_tests_constant_evaluation(void)
 }
 
 #endif  // C++14
-
 
 int
 main(void)

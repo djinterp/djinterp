@@ -78,5 +78,4 @@
 #include "file_expected.hpp"   // re_std::expected overloads; inert below
                                // C++11
 
-
 #endif  // DJINTERP_FILESYS_DFILE_HPP

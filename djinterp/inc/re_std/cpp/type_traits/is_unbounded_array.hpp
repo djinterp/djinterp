@@ -35,7 +35,6 @@ TABLE OF CONTENTS
 #include "./false_type.hpp"
 
 
-
 namespace re_std
 {
 
@@ -68,8 +67,6 @@ RE_STD_CONSTEXPR bool is_unbounded_array_v = is_unbounded_array<Type>::value;
 
 #endif
 
-
 }  // re_std
-
 
 #endif  // RE_STD_TYPE_TRAITS_IS_UNBOUNDED_ARRAY_HPP

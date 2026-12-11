@@ -28,7 +28,6 @@
 
 NS_DJINTERP
 
-
 // DTextAlignment
 //   enum: horizontal text alignment for a column, cell, label, or flow of
 // wrapped lines. `justify` spreads inter-word space so both edges align and
@@ -41,7 +40,6 @@ enum class DTextAlignment : re_std::uint8_t
     right,
     justify
 };
-
 
 NS_END  // djinterp
 

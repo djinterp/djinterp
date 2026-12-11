@@ -96,7 +96,6 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-
 // ===========================================================================
 // I.   ASSERTION PLUMBING
 // ===========================================================================
@@ -250,7 +249,6 @@ bool oct_stage_is_meet()
                         observed_access_stage_of<_Right>::value ) );
 }
 
-
 // ===========================================================================
 // II.  LEVEL-RESOLVING FIXTURES
 // ===========================================================================
@@ -346,7 +344,6 @@ struct DOctHierarchicalIndexed
         std::size_t _i
     ) const;
 };
-
 
 // ===========================================================================
 // III. CASCADE PRECEDENCE PROBES
@@ -461,7 +458,6 @@ struct DOctFullInterface
     const int* begin() const;
     const int* end() const;
 };
-
 
 // ===========================================================================
 // IV.  PROBE SHAPE FIXTURES
@@ -624,7 +620,6 @@ struct oct_count_no_value_type
     ) const;
 };
 
-
 // ===========================================================================
 // V.   STANDARD-LIBRARY CARRIERS
 // ===========================================================================
@@ -643,7 +638,6 @@ using DOctFlist       = std::forward_list<int>;    // seq, and NO size()
 using DOctString      = std::string;               // seq
 using DOctPair        = std::pair<int, int>;       // none, yet compile-stage
 using DOctRawArray   = int[4];                    // seq, built-in subscript
-
 
 // ===========================================================================
 // VI.  STATIC-SIZE FIXTURES
@@ -669,10 +663,8 @@ struct DOctStaticSizedSize
     std::size_t size() const;
 };
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 // std::tuple_size specialisations for the two fixtures above.  Specialising a
 // standard trait for a program-defined type is permitted, and is how a type
@@ -690,12 +682,9 @@ namespace std
     {};
 }
 
-
 NS_DJINTERP
 NS_TESTING
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
-
 
 // ===========================================================================
 // VII. TEST DECLARATIONS
@@ -748,7 +737,6 @@ bool tests_stage_range();
 bool tests_stage_level_orthogonality();
 bool tests_stage_cv_ref();
 bool tests_stage_companions();
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -950,9 +938,7 @@ observational_comparison_traits_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_OBSERVATIONAL_COMPARISON_TRAITS_

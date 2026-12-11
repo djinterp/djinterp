@@ -30,6 +30,7 @@ D_STATIC_ASSERT(D_GRAPH_VERTEX_LIMIT == D_GRAPH_EDGE_LIMIT,
 D_STATIC_ASSERT(D_GRAPH_VERTEX_LIMIT < D_INTERNAL_GRAPH_NIL,
                 "graph.c: the cap must leave the NIL index unused");
 
+
 //==============================================================================
 // 1.  FILE-LOCAL DEFINITIONS
 //==============================================================================
@@ -1332,6 +1333,7 @@ d_graph_internal_walk_next(
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
+
 //==============================================================================
 // 2.  CREATION AND DESTRUCTION
 //==============================================================================
@@ -1641,6 +1643,7 @@ d_graph_free(
     return;
 }
 
+
 //==============================================================================
 // 3.  PROPERTIES
 //==============================================================================
@@ -1770,6 +1773,7 @@ d_graph_edge_size(
 {
     return (_graph) ? _graph->options.edge_size : 0u;
 }
+
 
 //==============================================================================
 // 4.  VERTICES
@@ -2288,6 +2292,7 @@ d_graph_find_vertex(
 
     return d_container_status_of(D_CONTAINER_STATUS_NO);
 }
+
 
 //==============================================================================
 // 5.  EDGES
@@ -3039,6 +3044,7 @@ d_graph_reverse_edge(
                                   d_graph_internal_vertex_id(_graph,
                                                              edge->source));
 }
+
 
 //==============================================================================
 // 6.  ITERATION

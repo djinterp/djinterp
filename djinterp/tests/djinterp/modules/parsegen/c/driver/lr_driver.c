@@ -183,7 +183,6 @@ static const char* const SEVERITY_NAMES[4] =
 static struct dj_parse_diagnostic sink_items[LR_DRIVER_DIAG_ITEMS];
 static char                       sink_text[LR_DRIVER_DIAG_TEXT];
 
-
 /**
  * @brief Appends formatted text to an output; on running out of memory, marks
  *        it failed and leaves it as it was.
@@ -244,7 +243,6 @@ void lr_driver_put(
     return;
 }
 
-
 /**
  * @brief Appends one output to another, and empties the first.
  *
@@ -268,7 +266,6 @@ void lr_driver_take(
 
     return;
 }
-
 
 /**
  * @brief Appends a name as one word: each byte below 0x21 or above 0x7E as
@@ -313,7 +310,6 @@ void lr_driver_name(
     return;
 }
 
-
 /**
  * @brief Appends a space and a symbol's name.
  *
@@ -333,7 +329,6 @@ void lr_driver_symbol(
 
     return;
 }
-
 
 /**
  * @brief Appends text on one line: each byte below 0x20 as a space.
@@ -370,7 +365,6 @@ void lr_driver_line(
     return;
 }
 
-
 /**
  * @brief Whether a diagnostic is one a build reports for each conflict, which
  *        the conflict lines already say.
@@ -395,7 +389,6 @@ int lr_driver_is_conflict(
            ? 1
            : 0;
 }
-
 
 /**
  * @brief Appends a sink's diagnostics of a severity or above, a line each;
@@ -444,7 +437,6 @@ void lr_driver_diagnostics(
 
     return;
 }
-
 
 /**
  * @brief Appends the grammar the tables were built from: its terminals,
@@ -503,7 +495,6 @@ void lr_driver_grammar(
     return;
 }
 
-
 /**
  * @brief A kernel's hash, the same whatever the order of its items.
  *
@@ -534,7 +525,6 @@ uint32_t lr_driver_kernel_hash(
     return hash;
 }
 
-
 /**
  * @brief Whether one kernel item is among a state's.
  *
@@ -562,7 +552,6 @@ int lr_driver_kernel_has(
 
     return 0;
 }
-
 
 /**
  * @brief Whether two states, of two sets of tables, have the same kernel.
@@ -603,7 +592,6 @@ int lr_driver_same_kernel(
 
     return 1;
 }
-
 
 /**
  * @brief Maps each state of some tables to the state of the LR(0) automaton
@@ -681,7 +669,6 @@ uint32_t* lr_driver_cores(
     return core;
 }
 
-
 /**
  * @brief Appends a state's core, or "-" when it has none.
  *
@@ -705,7 +692,6 @@ void lr_driver_core(
 
     return;
 }
-
 
 /**
  * @brief Appends one state of a kind's tables: its kernel, its actions and its
@@ -771,7 +757,6 @@ void lr_driver_state(
     return;
 }
 
-
 /**
  * @brief Names the action a conflict's reduction meets when it meets no other
  *        reduction: the state's shift or accept on the terminal.
@@ -801,7 +786,6 @@ const char* lr_driver_other(
     return "shift";
 }
 
-
 /**
  * @brief Ends a line: drops the spaces it ends with, and writes a newline.
  *
@@ -821,7 +805,6 @@ void lr_driver_end_line(
 
     return;
 }
-
 
 /**
  * @brief Appends text a line at a time, each line indented by two spaces and
@@ -866,7 +849,6 @@ void lr_driver_indented(
     return;
 }
 
-
 /**
  * @brief Gives an arena's storage back to the heap and makes it again, empty:
  *        each build and each example starts from nothing, and what one took
@@ -893,7 +875,6 @@ int lr_driver_renew(
 
     return 0;
 }
-
 
 /**
  * @brief Appends a conflict as parsegen reports it: its sentence, and, when
@@ -961,7 +942,6 @@ void lr_driver_report(
     return;
 }
 
-
 /**
  * @brief Appends a kind's conflicts, a line each, and each one's report when
  *        asked for.
@@ -1017,7 +997,6 @@ void lr_driver_conflicts(
     return;
 }
 
-
 /**
  * @brief Appends a kind built: its line, its states when asked for, and its
  *        conflicts.
@@ -1067,7 +1046,6 @@ void lr_driver_kind_text(
     return;
 }
 
-
 /**
  * @brief Builds one kind's tables, without counterexamples; on failure, its
  *        text says why.
@@ -1106,7 +1084,6 @@ void lr_driver_build(
 
     return;
 }
-
 
 /**
  * @brief Builds every kind asked for, finds each state's core, and writes each
@@ -1186,7 +1163,6 @@ int lr_driver_kinds(
     return result;
 }
 
-
 /**
  * @brief Reads, checks and lowers a spec, writing "spec ok" or "spec refused"
  *        and what the spec's diagnostics say.
@@ -1234,7 +1210,6 @@ int lr_driver_read(
     return read;
 }
 
-
 /**
  * @brief Runs one spec: reads it, builds each kind, and writes the output.
  *
@@ -1280,7 +1255,6 @@ int lr_driver_spec(
     return result;
 }
 
-
 /**
  * @brief Writes one spec's output, or says it could not be made.
  *
@@ -1318,7 +1292,6 @@ int lr_driver_emit(
 
     return result;
 }
-
 
 /**
  * @brief Reads input up to a NUL byte, when one ends it, or to its end.
@@ -1373,7 +1346,6 @@ int lr_driver_input(
     return any;
 }
 
-
 /**
  * @brief Names a kind: lr0, slr, lalr or ielr.
  *
@@ -1399,7 +1371,6 @@ int lr_driver_kind_named(
 
     return 0;
 }
-
 
 /**
  * @brief Writes the usage.
@@ -1428,7 +1399,6 @@ void lr_driver_usage(
 
     return;
 }
-
 
 /**
  * @brief Adds a --kind's kinds: one, or all four for "all".
@@ -1473,7 +1443,6 @@ int lr_driver_add_kind(
 
     return 1;
 }
-
 
 /**
  * @brief Reads the command line; a start rule's name is lower-cased in place,
@@ -1564,7 +1533,6 @@ int lr_driver_arguments(
     return (_options->kind_count > 0u) ? 1 : lr_driver_add_kind(_options,
                                                                 "all");
 }
-
 
 /*
 main

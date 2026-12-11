@@ -71,7 +71,6 @@ namespace
     };
 }
 
-
 /*
 tests_move_if_noexcept_nothrow_type
   Verifies the nothrow-move branch.
@@ -144,7 +143,6 @@ tests_move_if_noexcept_semantics()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

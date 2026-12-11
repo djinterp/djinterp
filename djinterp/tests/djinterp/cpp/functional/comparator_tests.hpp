@@ -91,7 +91,6 @@ IV.   SPEC PROVIDER                       (DTEST_SPEC_MODE: comparator_spec)
 #   include <djinterp/modules/test/cpp/test_defaults.hpp>
 #endif
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                I.   HELPERS                                              ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -109,14 +108,12 @@ IV.   SPEC PROVIDER                       (DTEST_SPEC_MODE: comparator_spec)
         }                                                                     \
     } while (0)
 
-
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
 namespace djinterp { namespace test {} }
 
 NS_DJINTERP
 NS_TESTING
-
 
 // record
 //   struct: minimal fixture carrying two orderable fields. Used to exercise
@@ -127,7 +124,6 @@ struct record
     int rank;
     int id;
 };
-
 
 // get_rank
 //   struct: key functor extracting record::rank.
@@ -141,7 +137,6 @@ struct get_rank
     }
 };
 
-
 // get_id
 //   struct: key functor extracting record::id.
 struct get_id
@@ -154,7 +149,6 @@ struct get_id
     }
 };
 
-
 // rank_of
 //   function: free-function key extractor, used to confirm by_key accepts a
 // plain function (pointer) as readily as a functor.
@@ -165,7 +159,6 @@ int rank_of(
 {
     return _r.rank;
 }
-
 
 // asc_int
 //   struct: raw ascending binary comparator (a < b). Stands in for a
@@ -182,7 +175,6 @@ struct asc_int
     }
 };
 
-
 // desc_int
 //   struct: raw descending binary comparator (b < a). Used to verify
 // by_function preserves an arbitrary ordering and to contrast with the
@@ -197,7 +189,6 @@ struct desc_int
         return (_b < _a);
     }
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  PER-SECTION TEST DECLARATIONS                        ///
@@ -250,7 +241,6 @@ bool test_traits_has_result_type();
 bool test_traits_value_aliases();
 bool test_traits_concepts();
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                III. SECTION RUNNERS + TOP-LEVEL AGGREGATE                ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -260,7 +250,6 @@ bool run_combinators_tests();
 bool run_pipeline_tests();
 bool run_predicates_tests();
 bool run_traits_tests();
-
 
 // run_all_comparator_tests
 //   function: drives every section runner. Returns true only when all
@@ -275,7 +264,6 @@ bool run_all_comparator_tests()
              run_predicates_tests()  &&
              run_traits_tests() );
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                IV.  SPEC PROVIDER  (DTEST_SPEC_MODE)                     ///
@@ -365,9 +353,7 @@ dt::DModuleSpec comparator_spec()
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTING_FUNCTIONAL_COMPARATOR_

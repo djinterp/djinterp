@@ -30,6 +30,7 @@
 // the large-file interface this source needs (file_common.h, 6.4.1)
 D_INTERNAL_FILE_ASSERT_LARGE_FILES;
 
+
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
@@ -586,6 +587,7 @@ d_internal_desc_terminal(
 #endif  // D_CFG_FILE_HAS_WIN32
 
 #endif  // !D_FILE_BACKEND_IS_STDC
+
 
 //==============================================================================
 // 1.  DESCRIPTORS

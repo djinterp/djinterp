@@ -63,10 +63,8 @@ struct tuple_size<array<Type, Size> >
     : re_std::integral_constant<std::size_t, Size>
 {};
 
-
 }  // re_std
 
 #endif  // floor, for now
-
 
 #endif  // RE_STD_ARRAY_ARRAY_TUPLE_SIZE_HPP

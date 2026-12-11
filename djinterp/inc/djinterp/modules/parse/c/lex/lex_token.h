@@ -77,7 +77,6 @@ TABLE OF CONTENTS
 // the standard-level scale both languages are measured on, the bases of the
 // three kind ranges, the token flags, the kind enumeration, and the token.
 
-
 // 1.1    Constants
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -344,7 +343,6 @@ struct dj_token
 // kind inspection is language-neutral: it reads the generated tables and so
 // answers for a kind from either scanner.
 
-
 // 2.1    Kind inspection
 //------------------------------------------------------------------------------
 /**
@@ -452,6 +450,5 @@ bool
 d_token_is_literal(
     int _kind
 );
-
 
 #endif  // DJINTERP_C_PARSE_LEX_TOKEN_H

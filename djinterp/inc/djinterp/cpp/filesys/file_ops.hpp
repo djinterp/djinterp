@@ -66,7 +66,6 @@ TABLE OF CONTENTS
 #include "../../c/filesys/file_ops.h"  // d_file_remove, d_file_unlink,
                                        // d_file_rename, d_file_copy
 
-
 NS_DJINTERP
 
 
@@ -75,7 +74,6 @@ NS_DJINTERP
 //==============================================================================
 // each validates its paths, calls the c/filesys operation, and translates
 // errno: true on success with the error cleared, false with it set.
-
 
 // 1.1    Removal
 //------------------------------------------------------------------------------
@@ -258,7 +256,6 @@ copy_file(
 
     return true;
 }
-
 
 NS_END  // djinterp
 

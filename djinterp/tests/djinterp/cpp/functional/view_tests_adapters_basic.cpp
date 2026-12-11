@@ -27,7 +27,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool test_transform()
 {
     bool verdict = true;
@@ -54,7 +53,6 @@ bool test_transform()
 
     return verdict;
 }
-
 
 bool test_filter()
 {
@@ -84,7 +82,6 @@ bool test_filter()
     return verdict;
 }
 
-
 bool test_take()
 {
     bool verdict = true;
@@ -110,7 +107,6 @@ bool test_take()
     return verdict;
 }
 
-
 bool test_drop()
 {
     bool verdict = true;
@@ -135,7 +131,6 @@ bool test_drop()
 
     return verdict;
 }
-
 
 bool test_take_while()
 {
@@ -163,7 +158,6 @@ bool test_take_while()
     return verdict;
 }
 
-
 bool test_drop_while()
 {
     bool verdict = true;
@@ -189,7 +183,6 @@ bool test_drop_while()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

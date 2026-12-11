@@ -61,7 +61,6 @@ D_EXTERN_C_BEGIN
 // 1.  DATABASES
 //==============================================================================
 
-
 // 1.1    Existence
 //------------------------------------------------------------------------------
 // existence - whether the server has a database of that name. The plain form
@@ -148,7 +147,6 @@ const char* d_postgres_current_database(
 // 2.  SCHEMAS
 //==============================================================================
 
-
 // 2.1    Existence
 //------------------------------------------------------------------------------
 // existence - whether the database has a schema of that name, the system's
@@ -220,7 +218,6 @@ int d_postgres_current_schema(
 // 3.  EXTENSIONS
 //==============================================================================
 
-
 // 3.1    Existence
 //------------------------------------------------------------------------------
 // existence - whether the database has the extension installed (not merely
@@ -278,8 +275,6 @@ int d_postgres_list_extensions(
     struct dj_db_name_list* _names
 ) D_NOTHROW;
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_DB_POSTGRES_POSTGRES_DATABASE_H

@@ -583,7 +583,6 @@ bool tests_the_shared_policy_admits_concurrent_readers()
 #endif
 }
 
-
 /*
 tests_shared_policy_read_after_snapshot_is_unlocked
   the finding ThreadSanitizer surfaces: under the shared policy, a reader's
@@ -646,7 +645,6 @@ bool tests_shared_policy_read_after_snapshot_is_unlocked()
              get_is_an_unlocked_accessor    &&
              (copied_out == 7) );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

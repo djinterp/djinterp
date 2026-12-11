@@ -78,7 +78,6 @@ TABLE OF CONTENTS
 // 1.  KNOBS
 //==============================================================================
 
-
 // 1.1    What is compiled in
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -186,7 +185,6 @@ TABLE OF CONTENTS
 // 2.  VALIDATION
 //==============================================================================
 
-
 // 2.1    Ranges
 //------------------------------------------------------------------------------
 #if ( (!D_CFG_IS_ON(D_CFG_ENV_PRINTER_CPP_FEATURES)) &&                        \
@@ -210,6 +208,5 @@ TABLE OF CONTENTS
       ((D_CFG_ENV_PRINTER_TEMPLATE_OPS + 0) < 1) )
     #error "D_CFG_ENV_PRINTER_* sizes must be positive; _VARIABLES 22 or more"
 #endif
-
 
 #endif  // DJINTERP_CONFIG_ENV_CFG_ENV_PRINTER_H

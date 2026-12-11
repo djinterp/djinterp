@@ -22,7 +22,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 ::djinterp::test::DBlockSpec option_factory_make_type_block()
 {
     ::djinterp::test::DBlockSpec block;
@@ -160,7 +159,6 @@ NS_TESTING
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

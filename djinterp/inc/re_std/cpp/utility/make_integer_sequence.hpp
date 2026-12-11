@@ -66,7 +66,6 @@
     #endif
 #endif
 
-
 namespace re_std
 {
 

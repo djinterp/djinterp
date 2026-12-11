@@ -25,7 +25,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_is_keyed_container
 //   a pair-shaped value_type (first_type AND second_type).
 bool tests_is_keyed_container()
@@ -54,7 +53,6 @@ bool tests_is_keyed_container()
 
     return _ovl_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

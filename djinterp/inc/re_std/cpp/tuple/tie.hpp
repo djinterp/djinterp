@@ -39,14 +39,11 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if ( RE_STD_LANG_HAS_VARIADIC_TEMPLATES &&                            \
       RE_STD_LANG_HAS_RVALUE_REFERENCES )
 
-
 // re_std
 #include "./tuple.hpp"
-
 
 namespace re_std
 {
@@ -69,11 +66,8 @@ tie(
     return tuple<Types&...>(_args...);
 }
 
-
 }  // re_std
 
-
 #endif  // variadic templates && rvalue references
-
 
 #endif  // RE_STD_TUPLE_TIE_HPP

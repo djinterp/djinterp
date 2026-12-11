@@ -28,7 +28,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // representative overlays (field order: mult, keyed, sorted, capacity, domain)
 namespace
 {
@@ -40,7 +39,6 @@ namespace
     constexpr DOverlay ovl_srt{  DMultiplicityKind::sequence,           false, true,  false, false };  // sorted sequence
     constexpr DOverlay ovl_dom{  DMultiplicityKind::unique,             false, false, true,  true  };  // bounded + domain (interval)
 }
-
 
 // tests_overlay_top
 //   the empty overlay: a vacuous (sequence) multiplicity and no flags.
@@ -58,7 +56,6 @@ bool tests_overlay_top()
     return _ovl_ok;
 }
 
-
 // tests_is_order_blind
 //   true iff the overlay bears no sigma (is not sorted).
 bool tests_is_order_blind()
@@ -72,7 +69,6 @@ bool tests_is_order_blind()
 
     return _ovl_ok;
 }
-
 
 // tests_overlay_subsumes
 //   the strength order _a <= _b (_a is the more restrictive).
@@ -115,7 +111,6 @@ bool tests_overlay_subsumes()
 
     return _ovl_ok;
 }
-
 
 // tests_overlay_meet
 //   the composition: tighter multiplicity, disjunction of flags.
@@ -165,7 +160,6 @@ bool tests_overlay_meet()
 
     return _ovl_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

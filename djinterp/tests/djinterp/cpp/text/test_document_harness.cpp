@@ -30,7 +30,6 @@
 #include <vector>
 // djinterp
 
-
 using ::djinterp::test::DTestContext;
 using ::djinterp::test::test_document;
 using ::djinterp::test::DTestReport;
@@ -45,7 +44,6 @@ using ::djinterp::test::at_unit;
 using ::djinterp::test::render_run_tree;
 using ::djinterp::test::render_run_flow;
 
-
 // ===========================================================================
 // tree target stand-in (matches DDocumentWriter cursor's open_child/text)
 // ===========================================================================
@@ -56,7 +54,6 @@ struct tree_node
     std::string                              text;
     std::vector<std::unique_ptr<tree_node> > children;
 };
-
 
 class tree_cursor
 {
@@ -95,7 +92,6 @@ private:
     tree_node* m_node;
 };
 
-
 // ===========================================================================
 // flow target stand-in (matches pdf_template's add_text/add_vspace/add_page_break)
 // ===========================================================================
@@ -108,7 +104,6 @@ struct flow_element
     std::string  text;
     double       amount = 0.0;
 };
-
 
 class flow_doc
 {
@@ -151,7 +146,6 @@ public:
 private:
     std::vector<flow_element> m_elements;
 };
-
 
 // ===========================================================================
 // fixture
@@ -220,7 +214,6 @@ DTestReport build_fixture()
     return _r;
 }
 
-
 // ===========================================================================
 // (a) baseline key surface check
 // ===========================================================================
@@ -271,7 +264,6 @@ void check_baseline_keys(
               << _n << " keys, all bound.\n";
 }
 
-
 // ===========================================================================
 // (a.2) lenient missing-source: a key whose part is null reads as empty
 // ===========================================================================
@@ -312,7 +304,6 @@ void check_lenient_missing(
     std::cout << "(a.2) lenient missing-source: ok.\n";
 }
 
-
 // ===========================================================================
 // (b) the SAME doc drives both formats; per-iteration fragments are equal
 // ===========================================================================
@@ -330,7 +321,6 @@ struct module_record
     std::vector<std::string> unit_verdicts;    // ordered as iterated
     std::vector<std::vector<std::string> > check_status_words;  // per unit
 };
-
 
 static
 std::vector<module_record> collect_invariant_records(
@@ -400,7 +390,6 @@ std::vector<module_record> collect_invariant_records(
 
 // shim: collect_invariant_records uses `_env()` to mean "the env" - fix
 // (the closure already captured _env by const ref, so this is just style).
-
 
 static
 void check_tree_flow_invariant(
@@ -608,7 +597,6 @@ void check_tree_flow_invariant(
     }
 }
 
-
 // ===========================================================================
 // (c) a custom DTestKind extends the run via env.bind() - no format touched
 // ===========================================================================
@@ -678,7 +666,6 @@ check_test_kind_extension(
               << _size_before << " to " << _size_after
               << " keys; new key resolves correctly; baseline untouched.\n";
 }
-
 
 // ===========================================================================
 // driver

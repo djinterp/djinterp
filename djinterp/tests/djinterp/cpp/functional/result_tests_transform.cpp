@@ -31,9 +31,7 @@
 NS_DJINTERP
 NS_TESTING
 
-
 using ri = DResult<int, std::string>;
-
 
 bool test_map()
 {
@@ -60,7 +58,6 @@ bool test_map()
     return verdict;
 }
 
-
 bool test_map_err()
 {
     bool verdict = true;
@@ -84,7 +81,6 @@ bool test_map_err()
 
     return verdict;
 }
-
 
 bool test_and_then()
 {
@@ -111,7 +107,6 @@ bool test_and_then()
     return verdict;
 }
 
-
 bool test_or_else()
 {
     bool verdict = true;
@@ -136,7 +131,6 @@ bool test_or_else()
     return verdict;
 }
 
-
 bool test_match()
 {
     bool verdict = true;
@@ -155,7 +149,6 @@ bool test_match()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

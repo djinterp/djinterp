@@ -61,7 +61,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if    RE_STD_LANG_IS_CPP11_OR_HIGHER \
     && RE_STD_LANG_HAS_ALIAS_TEMPLATES
 
@@ -77,10 +76,8 @@
 #include "./enable_if.hpp"
 #include "../utility/declval.hpp"
 
-
 namespace re_std
 {
-
 
     // common_reference
     //   trait: primary template - has no `type` member. Defined with
@@ -89,7 +86,6 @@ namespace re_std
     template<typename... Ts>
     struct common_reference
     {};
-
 
     namespace internal
     {
@@ -420,7 +416,6 @@ namespace re_std
 
     }  // internal
 
-
     // common_reference<T>
     //   trait: 1-arg case; type = T (no decay).
     template<typename T>
@@ -448,16 +443,13 @@ namespace re_std
               R... >
     {};
 
-
     // common_reference_t
     //   alias: type alias for the trait. Always available because the
     //          enclosing file is gated on alias-templates support.
     template<typename... Ts>
     using common_reference_t = typename common_reference<Ts...>::type;
 
-
 }  // re_std
-
 
 #endif  // CPP11+ && ALIAS_TEMPLATES
 

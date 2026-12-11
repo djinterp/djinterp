@@ -85,7 +85,6 @@ namespace {
 
 }  // unnamed namespace
 
-
 NS_DJINTERP
 NS_TESTING
 bool concepts_tests_rules()
@@ -182,7 +181,6 @@ bool concepts_tests_rules()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

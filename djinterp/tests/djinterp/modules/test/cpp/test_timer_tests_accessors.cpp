@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_test_timer_elapsed
   Verifies elapsed() reflects accumulated time, including live time while
@@ -44,7 +43,6 @@ bool tests_test_timer_elapsed()
     return true;
 }
 
-
 /*
 tests_test_timer_max
   Verifies max() returns the configured limit.
@@ -61,7 +59,6 @@ bool tests_test_timer_max()
 
     return true;
 }
-
 
 /*
 tests_test_timer_has_max
@@ -81,7 +78,6 @@ bool tests_test_timer_has_max()
 
     return true;
 }
-
 
 /*
 tests_test_timer_running
@@ -107,7 +103,6 @@ bool tests_test_timer_running()
 
     return true;
 }
-
 
 /*
 tests_test_timer_expired
@@ -140,7 +135,6 @@ bool tests_test_timer_expired()
 
     return true;
 }
-
 
 /*
 tests_test_timer_remaining
@@ -176,7 +170,6 @@ bool tests_test_timer_remaining()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -64,7 +64,6 @@ TABLE OF CONTENTS
 // 1.  RECORDS
 //==============================================================================
 
-
 // 1.1    The system
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -130,7 +129,6 @@ struct dj_tests_arg_files
 // with `/` between its parts, and records what it made; each returns whether
 // it was made, and a failure also sets `failed`, so that a section can make
 // everything and look once.
-
 
 D_EXTERN_C_BEGIN
 
@@ -273,6 +271,5 @@ d_tests_arg_files_fifo(
 #endif  // D_TESTS_ARG_FILES_POSIX
 
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_PARSE_CLI_ARG_PARSER_C_ARG_TESTS_FILES_H

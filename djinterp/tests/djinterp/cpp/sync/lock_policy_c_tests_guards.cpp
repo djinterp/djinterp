@@ -265,6 +265,5 @@ bool tests_the_guards_are_templates_over_any_c_mutex()
     return (exclusive_ok && recursive_ok && spin_ok);
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

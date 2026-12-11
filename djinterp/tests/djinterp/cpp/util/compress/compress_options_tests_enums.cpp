@@ -22,7 +22,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_compress_options_enum_deflate_strategy
   Pins DEFLATE's strategies to zlib's Z_* values.
@@ -198,7 +197,6 @@ bool tests_compress_options_enum_are_plain()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

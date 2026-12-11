@@ -609,7 +609,6 @@ public:
         DMergeMayOverflow<left_type, right_type>::value;
 };
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now

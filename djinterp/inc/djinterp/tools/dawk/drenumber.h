@@ -69,7 +69,6 @@ TABLE OF CONTENTS
 // 1.  OPERATIONS
 //==============================================================================
 
-
 // 1.1    Converting
 //------------------------------------------------------------------------------
 /**
@@ -109,6 +108,5 @@ int d_renumber_tree(
     FILE*       _out,
     FILE*       _report
 );
-
 
 #endif  // DJINTERP_TOOLS_DAWK_DRENUMBER_H

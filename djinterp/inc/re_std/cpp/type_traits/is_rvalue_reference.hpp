@@ -79,8 +79,6 @@ struct is_rvalue_reference : false_type
 
 #endif  // RE_STD_LANG_HAS_VARIABLE_TEMPLATES
 
-
 }  // re_std
-
 
 #endif  // RE_STD_TYPE_TRAITS_IS_RVALUE_REFERENCE_HPP

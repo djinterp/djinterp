@@ -15,7 +15,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_selection_sort_min_index_earliest_wins
 bool tests_selection_sort_min_index_earliest_wins()
 {
@@ -67,7 +66,6 @@ bool tests_selection_sort_min_index_earliest_wins()
     return result.ok();
 }
 
-
 // tests_selection_sort_pass_sub_run
 bool tests_selection_sort_pass_sub_run()
 {
@@ -103,7 +101,6 @@ bool tests_selection_sort_pass_sub_run()
 
     return result.ok();
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

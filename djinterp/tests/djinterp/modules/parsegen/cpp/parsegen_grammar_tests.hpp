@@ -33,7 +33,6 @@
 extern const dj_tests_section d_tests_parsegen_grammar[];
 extern const std::size_t     d_tests_parsegen_grammar_count;
 
-
 #endif  // floor, for now
 
 #endif  // DJINTERP_PARSEGEN_PARSEGEN_GRAMMAR_TESTS_HPP

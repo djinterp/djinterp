@@ -194,7 +194,6 @@ NS_MATH
 // 1.  ENTRIES
 //==============================================================================
 
-
 // 1.1    Functions
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -374,7 +373,6 @@ struct expr_named_constant
 // 2.  TABLES
 //==============================================================================
 
-
 // 2.1    The table
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -466,7 +464,6 @@ typedef expr_table<expr_named_constant> expr_constant_table;
 // x, inv its reciprocal, norm its magnitude, dot(x, y) conj(x) y, solve(a,
 // b) b / a, and cross a NaN, as it takes no number; as a value,
 // matrix_function.hpp's, of complex elements too (S350, S351).
-
 
 // 3.1    In a floating-point type
 //------------------------------------------------------------------------------
@@ -939,7 +936,6 @@ NS_END  // internal
 // 4.  THE STANDARD TABLES
 //==============================================================================
 // The language's own tables, each built once.
-
 
 // 4.1    The functions
 //------------------------------------------------------------------------------
@@ -1509,12 +1505,9 @@ expr_standard_constants()
     return table;
 }
 
-
 NS_END  // math
 NS_END  // djinterp
 
-
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_MATH_EXPR_FUNCTION_TABLE_HPP

@@ -15,8 +15,8 @@
 // posix
 #include <unistd.h>  // alarm
 
-
 #if !(D_ENV_NET_HAS_EPOLL)
+
 
 /*
 tests_reactor_without_epoll

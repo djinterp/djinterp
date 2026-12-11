@@ -15,8 +15,8 @@
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/color/color_cmyk.h"  // corresponding header
 
-
 #ifndef D_COLOR_HEADER_ONLY
+
 
 struct dj_color_cmyk
 d_color_cmyk_make(

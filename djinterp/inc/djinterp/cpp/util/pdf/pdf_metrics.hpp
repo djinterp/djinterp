@@ -697,7 +697,6 @@ std::vector<std::string> wrap_to_width(
     return wrap_to_width(_font.family, _font.size, _text, _max_width);
 }
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now

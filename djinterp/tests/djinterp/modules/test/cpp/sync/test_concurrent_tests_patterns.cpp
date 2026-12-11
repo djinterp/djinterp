@@ -24,7 +24,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool tests_cpatterns_run_simultaneous()
 {
     std::atomic<int> hits(0);
@@ -187,7 +186,6 @@ bool tests_cpatterns_reader_writer_id_split()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

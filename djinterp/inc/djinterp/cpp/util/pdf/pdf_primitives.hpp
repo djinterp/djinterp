@@ -16,6 +16,7 @@
 #include "../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
+
 ///////////////////////////////////////////////////////////////////////////////
 // pdf_primitives.hpp
 //
@@ -25,7 +26,6 @@
 // djinterp::DFont (resolved onto the base-14 faces).  This is the base
 // layer of the split pdf module; everything else builds on it.
 ///////////////////////////////////////////////////////////////////////////////
-
 
 // std
 #include <cstddef>
@@ -44,7 +44,6 @@
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
 
-
 // D_KEYWORD_PDF
 //   constant: keyword used to specify the PDF subsystem (document
 // generation, layout, and output).  Defined locally because the
@@ -54,7 +53,6 @@
 #ifndef D_KEYWORD_PDF
     #define D_KEYWORD_PDF   pdf
 #endif  // D_KEYWORD_PDF
-
 
 // D_INTERNAL_PDF_OS_WINDOWS
 //   macro: 1 when targeting Windows, 0 otherwise.  Prefers env.h OS
@@ -69,9 +67,7 @@
     #define D_INTERNAL_PDF_OS_WINDOWS  0
 #endif
 
-
 NS_DJINTERP
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                I.   UNITS & GEOMETRY                                     ///
@@ -110,7 +106,6 @@ DPdfUnit millimetres(
     return (_mm * D_PDF_POINTS_PER_MM);
 }
 
-
 // DPdfPoint
 //   struct: a coordinate in PDF user space (origin bottom-left,
 // y increasing upward).
@@ -131,7 +126,6 @@ struct DPdfPoint
     {}
 };
 
-
 // DPdfSize
 //   struct: a width / height extent in points.
 struct DPdfSize
@@ -150,7 +144,6 @@ struct DPdfSize
         : width(_w), height(_h)
     {}
 };
-
 
 // DPdfRect
 //   struct: an axis-aligned rectangle anchored at its lower-left
@@ -175,7 +168,6 @@ struct DPdfRect
         : x(_x), y(_y), width(_w), height(_h)
     {}
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  PAGE SIZES                                           ///
@@ -216,7 +208,6 @@ struct DPdfPageSize
         return DPdfPageSize(size.height, size.width);
     }
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                III. COLOR                                                ///
@@ -343,7 +334,6 @@ struct pdf_color
     static D_CONSTEXPR pdf_color gray()  D_NOEXCEPT { return pdf_color(0.5, 0.5, 0.5); }
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                IV.  FONTS                                                ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -451,7 +441,6 @@ double average_advance_factor(
     }
 }
 
-
 // pdf_base_font_from
 //   function: resolves an arbitrary face - given as a family name
 // plus bold / italic flags - to the nearest standard-14 base font.
@@ -522,7 +511,6 @@ DPdfBaseFont pdf_base_font_from(
     }
 }
 
-
 // pdf_font
 //   struct: a resolved font - a standard-14 base face paired with
 // a point size.
@@ -575,7 +563,6 @@ struct pdf_font
                  average_advance_factor(family) );
     }
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                V.   TEXT & PAINT OPTIONS                                 ///
@@ -634,7 +621,6 @@ struct DPdfPaint
     }
 };
 
-
 // DPdfPathVerb
 //   enum: the operation a path segment performs.  A path is a
 // sequence of (verb, points) records replayed by the backend.
@@ -645,7 +631,6 @@ enum class DPdfPathVerb
     curve_to = 2,  // cubic Bezier with controls p0, p1 to endpoint p2
     close    = 3   // close the current subpath
 };
-
 
 // DPdfPathSegment
 //   struct: one path operation and its (up to three) control points.
@@ -664,7 +649,6 @@ struct DPdfPathSegment
           p2()
     {}
 };
-
 
 // DPdfPath
 //   class: a library-agnostic vector path.  Built from move / line /
@@ -913,7 +897,6 @@ private:
     std::vector<DPdfPathSegment> m_segments;
 };
 
-
 // DPdfTextAlign
 //   alias: horizontal alignment for higher layers (the foundation
 // places text at an explicit point; alignment is resolved by
@@ -923,7 +906,6 @@ private:
 // shares one alignment vocabulary with the rest of the framework
 // and the two names are fully interchangeable.
 using DPdfTextAlign = djinterp::DTextAlignment;
-
 
 // DPdfTextOptions
 //   struct: the full set of text-rendering parameters - font,
@@ -951,7 +933,6 @@ struct DPdfTextOptions
           leading(_font.size * 1.2)
     {}
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                VI.  RASTER IMAGES                                        ///
@@ -984,7 +965,6 @@ int image_component_count(
         default:                     { return 3; }
     }
 }
-
 
 // DPdfImage
 //   struct: a raw raster image - pixel dimensions, format, and an
@@ -1038,7 +1018,6 @@ struct DPdfImage
                  (samples.size() >= expected_size()) );
     }
 };
-
 
 NS_END  // djinterp
 

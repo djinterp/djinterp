@@ -73,7 +73,6 @@ NS_MATH
 // 1.  NUMERIC CALCULUS
 //==============================================================================
 
-
 // 1.1    The rules
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -168,12 +167,9 @@ expr_derivative_at(
         "expr_derivative_at<Type>: not yet (step 26, 4b)");
 }
 
-
 NS_END  // math
 NS_END  // djinterp
 
-
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_MATH_EXPR_NUMERIC_HPP

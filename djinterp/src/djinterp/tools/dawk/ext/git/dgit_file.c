@@ -113,7 +113,6 @@ char* d_git_file_read(
     return text;
 }
 
-
 #if defined(_WIN32)
 
 /*
@@ -129,7 +128,6 @@ bool d_internal_is_separator(
     return ( (_c == '/') || (_c == '\\') );
 }
 
-
 static
 int d_internal_make_directory(
     const char* _path
@@ -137,7 +135,6 @@ int d_internal_make_directory(
 {
     return _mkdir(_path);
 }
-
 
 static
 bool d_internal_is_directory(
@@ -165,7 +162,6 @@ bool d_internal_is_separator(
     return (_c == '/');
 }
 
-
 static
 int d_internal_make_directory(
     const char* _path
@@ -173,7 +169,6 @@ int d_internal_make_directory(
 {
     return mkdir(_path, 0777);
 }
-
 
 static
 bool d_internal_is_directory(
@@ -187,7 +182,6 @@ bool d_internal_is_directory(
 }
 
 #endif  // _WIN32
-
 
 /*
 d_internal_make_parents
@@ -239,7 +233,6 @@ bool d_internal_make_parents(
 
     return true;
 }
-
 
 /*
 d_git_file_write
@@ -322,7 +315,6 @@ bool d_git_file_write(
     return renamed;
 }
 
-
 #if defined(_WIN32)
 
 /*
@@ -359,7 +351,6 @@ bool d_git_file_info(
     return true;
 }
 
-
 char* d_git_file_link(
     const char* _path,
     size_t*     _out_length
@@ -370,7 +361,6 @@ char* d_git_file_link(
 
     return NULL;
 }
-
 
 char* d_git_file_real(
     const char* _path
@@ -388,12 +378,10 @@ char* d_git_file_real(
     return _fullpath(NULL, _path, 0u);
 }
 
-
 char* d_git_file_cwd(void)
 {
     return _getcwd(NULL, 0);
 }
-
 
 /*
 d_git_file_open, d_git_file_read_at
@@ -427,7 +415,6 @@ void* d_git_file_open(
 
     return file;
 }
-
 
 bool d_git_file_read_at(
     void*    _file,
@@ -485,7 +472,6 @@ bool d_git_file_info(
     return true;
 }
 
-
 /*
 d_git_file_link
   readlink, into a buffer that doubles until the link fits with room to
@@ -538,14 +524,12 @@ char* d_git_file_link(
     return NULL;
 }
 
-
 char* d_git_file_real(
     const char* _path
 )
 {
     return (_path) ? realpath(_path, NULL) : NULL;
 }
-
 
 /*
 d_git_file_cwd
@@ -584,7 +568,6 @@ char* d_git_file_cwd(void)
     }
 }
 
-
 /*
 d_git_file_open, d_git_file_read_at
   POSIX's 64-bit places, fseeko and ftello, with off_t as wide as the
@@ -619,7 +602,6 @@ void* d_git_file_open(
     return file;
 }
 
-
 bool d_git_file_read_at(
     void*    _file,
     uint64_t _offset,
@@ -635,7 +617,6 @@ bool d_git_file_read_at(
 }
 
 #endif  // _WIN32
-
 
 void d_git_file_close(
     void* _file

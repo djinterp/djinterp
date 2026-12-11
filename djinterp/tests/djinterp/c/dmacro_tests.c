@@ -65,7 +65,6 @@ bool d_tests_dmacro_all(
     return true;
 }
 
-
 /*
 d_tests_dmacro_run_all
   Runs all dmacro tests and returns a test object with results.

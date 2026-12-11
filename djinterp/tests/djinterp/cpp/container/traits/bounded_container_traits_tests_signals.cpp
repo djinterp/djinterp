@@ -20,7 +20,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_signal_fixed_extent
   has_fixed_extent_signal on the shape it was written for.
@@ -316,7 +315,6 @@ bool tests_signal_value_companions()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -143,7 +143,6 @@ void d_tests_exp_print(
     }
 }
 
-
 // ===========================================================================
 // I.   ERROR-CODE CORE   (every tier - the baseline the expected rung adds to)
 // ===========================================================================
@@ -188,7 +187,6 @@ struct dj_test_object* d_tests_exp_errorcode(void)
 
     return d_tests_exp_group("error-code core", items, idx);
 }
-
 
 // ===========================================================================
 // II.  EXPECTED SURFACE   (C++11 - the added rung)
@@ -255,7 +253,6 @@ struct dj_test_object* d_tests_exp_expected(void)
     return d_tests_exp_group("expected surface (C++11)", items, idx);
 }
 #endif  // D_INTERNAL_HAVE_EXPECTED
-
 
 // ===========================================================================
 //      MASTER RUNNER

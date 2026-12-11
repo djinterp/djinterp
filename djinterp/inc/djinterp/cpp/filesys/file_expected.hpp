@@ -61,7 +61,6 @@ TABLE OF CONTENTS
 #include "file_space.hpp"   // space, DSpaceInfo
 #include "file_link.hpp"    // read_symlink, D_FILE_LINK_IS_AVAILABLE
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
@@ -73,7 +72,6 @@ TABLE OF CONTENTS
 //   macro: 1 when this header defines the expected overloads.
 #define D_INTERNAL_HAVE_EXPECTED 1
 
-
 NS_DJINTERP
 
 
@@ -82,7 +80,6 @@ NS_DJINTERP
 //==============================================================================
 // each returns the value on success and re_std::unexpected(DError) on
 // failure.
-
 
 // 1.1    Metadata
 //------------------------------------------------------------------------------
@@ -210,9 +207,7 @@ read_symlink(
 }
 #endif  // D_FILE_LINK_IS_AVAILABLE
 
-
 NS_END  // djinterp
-
 
 #else
     // D_INTERNAL_HAVE_EXPECTED

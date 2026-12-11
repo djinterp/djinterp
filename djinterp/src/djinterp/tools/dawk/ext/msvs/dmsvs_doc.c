@@ -25,7 +25,6 @@
 #include "../../../../../../inc/djinterp/c/text/text_source.h"  // d_text_read,
                                                                 // d_text_write
 
-
 // dj_msvs_doc
 //   struct: the text, owned; its records; for each element its handle, and
 //   for each handle ever given its element or D_MSVS_NONE.
@@ -63,7 +62,6 @@ struct dj_internal_attribute
 // 1.  HELPERS
 //==============================================================================
 
-
 /*
 d_internal_say
   Records why a change failed.
@@ -78,7 +76,6 @@ bool d_internal_say(
 
     return false;
 }
-
 
 /*
 d_internal_copy
@@ -106,7 +103,6 @@ char* d_internal_copy(
     return copy;
 }
 
-
 /*
 d_internal_is_space
   XML's white space.
@@ -121,7 +117,6 @@ bool d_internal_is_space(
              (_byte == '\r') ||
              (_byte == '\n') );
 }
-
 
 /*
 d_internal_give_handles
@@ -162,7 +157,6 @@ bool d_internal_give_handles(
 
     return true;
 }
-
 
 /*
 d_internal_new
@@ -240,7 +234,6 @@ struct dj_msvs_doc* d_internal_new(
 // 2.  DOCUMENTS
 //==============================================================================
 
-
 /*
 d_msvs_doc_read
   The file's text, read whole.
@@ -265,7 +258,6 @@ struct dj_msvs_doc* d_msvs_doc_read(
 
     return d_internal_new(_path, text, length, _problem, _capacity);
 }
-
 
 /*
 d_msvs_doc_make
@@ -300,7 +292,6 @@ struct dj_msvs_doc* d_msvs_doc_make(
     return d_internal_new(_path, text, _length, _problem, _capacity);
 }
 
-
 /*
 d_msvs_doc_free
   The records, the text, and the document.
@@ -325,7 +316,6 @@ void d_msvs_doc_free(
     return;
 }
 
-
 /*
 d_msvs_doc_records, d_msvs_doc_path, d_msvs_doc_kind, d_msvs_doc_changes,
 d_msvs_doc_problem
@@ -338,14 +328,12 @@ const struct dj_msvs* d_msvs_doc_records(
     return (_doc) ? &_doc->records : NULL;
 }
 
-
 const char* d_msvs_doc_path(
     const struct dj_msvs_doc* _doc
 )
 {
     return (_doc) ? _doc->path : NULL;
 }
-
 
 enum dj_msvs_kind
 d_msvs_doc_kind(
@@ -355,14 +343,12 @@ d_msvs_doc_kind(
     return (_doc) ? _doc->records.kind : D_MSVS_OTHER;
 }
 
-
 size_t d_msvs_doc_changes(
     const struct dj_msvs_doc* _doc
 )
 {
     return (_doc) ? _doc->changes : 0u;
 }
-
 
 const char* d_msvs_doc_problem(
     const struct dj_msvs_doc* _doc
@@ -375,7 +361,6 @@ const char* d_msvs_doc_problem(
 //==============================================================================
 // 3.  HANDLES
 //==============================================================================
-
 
 /*
 d_msvs_doc_handle
@@ -395,7 +380,6 @@ size_t d_msvs_doc_handle(
 
     return _doc->handles[_element];
 }
-
 
 /*
 d_msvs_doc_element
@@ -417,7 +401,6 @@ size_t d_msvs_doc_element(
     return _doc->places[_handle];
 }
 
-
 /*
 d_internal_same_name
   Whether two elements, one of each reading, have one name.
@@ -437,7 +420,6 @@ bool d_internal_same_name(
              (memcmp(&_old->text[old->name], &_new->text[now->name],
                      old->name_length) == 0) );
 }
-
 
 /*
 d_internal_follow
@@ -544,7 +526,6 @@ bool d_internal_follow(
 // 4.  CHANGES
 //==============================================================================
 
-
 /*
 d_msvs_doc_splice
   Builds the new text, reads it, and keeps it only if it reads whole.
@@ -625,7 +606,6 @@ bool d_msvs_doc_splice(
     return true;
 }
 
-
 /*
 d_internal_element_of
   An element of the document by its index, or NULL with the failure said.
@@ -647,7 +627,6 @@ const struct dj_msvs_element* d_internal_element_of(
 
     return &_doc->records.elements[_element];
 }
-
 
 /*
 d_internal_find_attribute
@@ -738,7 +717,6 @@ bool d_internal_find_attribute(
     return false;
 }
 
-
 /*
 d_internal_escaped
   A text escaped, allocated: an element's text for no quote, an attribute's
@@ -763,7 +741,6 @@ char* d_internal_escaped(
     return out;
 }
 
-
 /*
 d_internal_tag_end
   Where the bytes after a tag's last attribute begin: past its name and the
@@ -787,7 +764,6 @@ size_t d_internal_tag_end(
     return at;
 }
 
-
 /*
 d_internal_local_name
   Whether a name is one a change may write: an XML name with no prefix.  A
@@ -803,7 +779,6 @@ bool d_internal_local_name(
              (d_msvs_is_name(_name, strlen(_name))) &&
              (strchr(_name, ':') == NULL) );
 }
-
 
 /*
 d_msvs_doc_set_attribute
@@ -887,7 +862,6 @@ bool d_msvs_doc_set_attribute(
     return ok;
 }
 
-
 /*
 d_msvs_doc_remove_attribute
   With the space before it.
@@ -922,7 +896,6 @@ bool d_msvs_doc_remove_attribute(
 
     return d_msvs_doc_splice(_doc, attribute.start, attribute.end, "", 0u);
 }
-
 
 /*
 d_msvs_doc_set_text
@@ -1004,7 +977,6 @@ bool d_msvs_doc_set_text(
     return ok;
 }
 
-
 /*
 d_internal_line_start
   Where the line holding a byte begins.
@@ -1026,7 +998,6 @@ size_t d_internal_line_start(
 
     return at;
 }
-
 
 /*
 d_internal_indent
@@ -1064,7 +1035,6 @@ const char* d_internal_indent(
 
     return &_doc->text[from];
 }
-
 
 /*
 d_internal_step
@@ -1108,7 +1078,6 @@ void d_internal_step(
     return;
 }
 
-
 // d_internal_writer
 //   struct: a text being built, which grows.
 struct dj_internal_writer
@@ -1118,7 +1087,6 @@ struct dj_internal_writer
     size_t capacity;
     bool   failed;
 };
-
 
 /*
 d_internal_write
@@ -1160,7 +1128,6 @@ void d_internal_write(
 
     return;
 }
-
 
 /*
 d_internal_write_element
@@ -1231,7 +1198,6 @@ void d_internal_write_element(
     return;
 }
 
-
 /*
 d_internal_new_element_sound
   Whether an element to add has names it can have.
@@ -1254,7 +1220,6 @@ bool d_internal_new_element_sound(
 
     return sound;
 }
-
 
 /*
 d_internal_child_indent
@@ -1316,7 +1281,6 @@ void d_internal_child_indent(
     return;
 }
 
-
 /*
 d_internal_parent_indent
   The space a parent's end tag is indented by, on a line of its own.
@@ -1354,7 +1318,6 @@ void d_internal_parent_indent(
 
     return;
 }
-
 
 /*
 d_msvs_doc_insert
@@ -1527,7 +1490,6 @@ size_t d_msvs_doc_insert(
     return D_MSVS_NONE;
 }
 
-
 /*
 d_msvs_doc_remove
   The element's line, when it stands alone on it; else its bytes.  A parent
@@ -1614,7 +1576,6 @@ bool d_msvs_doc_remove(
 //==============================================================================
 // 5.  SAVING
 //==============================================================================
-
 
 /*
 d_msvs_doc_save

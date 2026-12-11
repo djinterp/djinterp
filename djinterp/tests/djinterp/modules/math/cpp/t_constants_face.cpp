@@ -40,7 +40,6 @@
 // re_std::is_same
 #include "../../../../../inc/re_std/cpp/type_traits/is_same.hpp"
 
-
 namespace
 {
     namespace dm = djinterp::math;
@@ -483,7 +482,6 @@ static_assert(djinterp::math::constants::pi<long double> ==
 static char g_traits_are_constants[
     djinterp::math::is_hexadecimal<
         djinterp::math::number_base<int, 16> >::value ? 1 : -1];
-
 
 int
 main()

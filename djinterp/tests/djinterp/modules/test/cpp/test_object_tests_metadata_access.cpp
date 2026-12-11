@@ -22,7 +22,6 @@ NS_TESTING
 
 using namespace ::djinterp::test;
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///   compile-time invariants - metadata access                              ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -52,7 +51,6 @@ namespace
     );
 }
 static_assert(k_meta.metadata().tag == 0, "");
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///   runtime tests - metadata access                                        ///
@@ -98,7 +96,6 @@ bool tests_object_metadata_accessor()
     return ok;
 }
 
-
 /*
 tests_object_set_metadata_copy
   Verifies set_metadata(const&).
@@ -136,7 +133,6 @@ bool tests_object_set_metadata_copy()
     return ok;
 }
 
-
 /*
 tests_object_set_metadata_move
   Verifies set_metadata(&&).
@@ -165,7 +161,6 @@ bool tests_object_set_metadata_move()
     return ok;
 }
 
-
 /*
 tests_object_metadata_noexcept
   Verifies the set_metadata exception specifications.
@@ -186,7 +181,6 @@ bool tests_object_metadata_noexcept()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

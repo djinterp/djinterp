@@ -46,6 +46,7 @@
 #include "./variant.hpp"
 #include "./variant_get.hpp"
 
+
 namespace re_std
 {
 namespace internal

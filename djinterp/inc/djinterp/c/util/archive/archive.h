@@ -325,6 +325,7 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 D_ENV_PP_VARIADIC_QUIET_END
 #endif  // D_ENV_PP_HAS_VARIADIC_MACROS
 
+
 //==============================================================================
 // 3.  OPTION BUILDERS
 //==============================================================================
@@ -633,7 +634,6 @@ d_internal_format_from_any(
 // derives both capacities.  A caller with a heap grows its own regions between
 // the measure and the extract.
 
-
 // D_ARCHIVE_CREATE_TAR_GZ
 //   macro: build a tarball into _out, staging the intermediate tar in _stage.
 // Both are named arrays and both capacities come from their own declarations.
@@ -760,6 +760,5 @@ d_internal_format_from_any(
     for (const struct dj_archive_entry* _var = (_entries);                     \
          _var < ((_entries) + (_layout)->entry_count);                         \
          ++_var)
-
 
 #endif  // DJINTERP_C_UTIL_ARCHIVE_H

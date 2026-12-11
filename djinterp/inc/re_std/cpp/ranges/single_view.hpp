@@ -73,7 +73,6 @@ class single_view : public view_interface<single_view<Type> >
 private:
     Type m_value;
 
-
 public:
     // default ctor
     //   function: value-initialises the held Type. Requires Type
@@ -102,7 +101,6 @@ public:
         : m_value(static_cast<Type&&>(_t))
     {}
 #endif
-
 
     // begin / end / data — pointer pair to the held value.
     RE_STD_CONSTEXPR_CPP14 Type*
@@ -191,11 +189,8 @@ namespace views
     }
 }  // namespace views
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_RANGES_SINGLE_VIEW_HPP

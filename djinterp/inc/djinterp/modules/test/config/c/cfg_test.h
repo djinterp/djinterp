@@ -55,6 +55,7 @@
 #include "./cfg_test_metadata.h"            // D_CFG_TEST_METADATA, ...
 #include "./cfg_test_event.h"               // D_CFG_TEST_EVENT_ID_TYPE, ...
 
+
 //   test_common has no knobs and no config file, so there is nothing here for
 // it. Its only one, D_CFG_TEST_COMMON_SKIP_IS_FAILURE, was dropped in
 // revision.md §3: the module became header-only, and a preprocessor-chosen

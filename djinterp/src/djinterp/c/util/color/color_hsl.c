@@ -15,8 +15,8 @@
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/color/color_hsl.h"  // corresponding header
 
-
 #ifndef D_COLOR_HEADER_ONLY
+
 
 struct dj_color_hsl
 d_color_hsl_make(

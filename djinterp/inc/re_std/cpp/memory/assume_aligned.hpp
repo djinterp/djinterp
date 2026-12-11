@@ -32,7 +32,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // std
@@ -63,7 +62,6 @@ RE_STD_CONSTEXPR T* assume_aligned(T* _p) RE_STD_NOEXCEPT
         return _p;
     #endif
 }
-
 
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

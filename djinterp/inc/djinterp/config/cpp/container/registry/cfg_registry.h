@@ -24,5 +24,4 @@
 // djinterp
 #include "../../../cfg_common.h"  // D_CFG_* helpers, user overrides
 
-
 #endif  // DJINTERP_CONFIG_CPP_CONTAINER_REGISTRY_CFG_REGISTRY_H

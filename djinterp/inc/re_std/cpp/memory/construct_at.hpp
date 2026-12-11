@@ -33,7 +33,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     #if !RE_STD_HAS_HEADER_NEW
@@ -43,7 +42,6 @@
 
         #include <new>
         #include "re_std/cpp/utility/forward.hpp"
-
 
 namespace re_std
 {
@@ -75,7 +73,6 @@ namespace re_std
     }
 
 #endif
-
 
 }  // re_std
     #endif  // RE_STD_HAS_HEADER_NEW

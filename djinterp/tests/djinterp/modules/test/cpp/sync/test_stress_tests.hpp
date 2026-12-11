@@ -85,18 +85,15 @@
                                                         // run_module (spec)
 #endif
 
-
 // D_HS_FACTORY_RETURNABLE - see the header banner.
 #ifndef D_HS_FACTORY_RETURNABLE
 #define D_HS_FACTORY_RETURNABLE 0
 #endif
 
-
 NS_DJINTERP
 NS_TESTING
 
 namespace dt = ::djinterp::test;
-
 
 // D_HS_CHECK - unique two-letter suffix (hS = stress).
 inline
@@ -118,7 +115,6 @@ bool hs_check(
 #define D_HS_CHECK(...)                                                        \
     ::djinterp::testing::hs_check(                                            \
         (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__)
-
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
@@ -184,7 +180,6 @@ inline std::chrono::milliseconds hs_timed_span() {
     return std::chrono::milliseconds(60); }
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 // - (part 2) declarations - visible in BOTH modes -------------------------
 
@@ -288,7 +283,6 @@ bool tests_sfactory_make_stress_runs();
 bool tests_sfactory_make_timed_stress();
 
 #endif  // D_HS_FACTORY_RETURNABLE
-
 
 // - (part 3) the spec provider - spec mode only ---------------------------
 #ifdef DTEST_SPEC_MODE
@@ -498,7 +492,6 @@ dt::DModuleSpec stress_spec()
     };
 }
 #endif  // DTEST_SPEC_MODE
-
 
 NS_END  // testing
 NS_END  // djinterp

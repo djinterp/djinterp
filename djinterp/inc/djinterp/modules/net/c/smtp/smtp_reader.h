@@ -70,7 +70,6 @@ D_EXTERN_C_BEGIN
 // them, as net.h allows: the bytes are kept, and a lasting failure is the
 // next read's to report.
 
-
 // 1.1    Reader type
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -147,8 +146,6 @@ d_smtp_reader_discard(
     struct dj_smtp_reader* _reader
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_NET_SMTP_READER_H

@@ -75,7 +75,6 @@ TABLE OF CONTENTS
 // geometry headers' own, in their order, one operation per statement. Each
 // is a constant expression from C++14.
 
-
 // 1.1    A ray against a box and a triangle
 //------------------------------------------------------------------------------
 
@@ -238,13 +237,13 @@ d_isect_ray_triangle_f(
     return false;
 }
 
+
 //==============================================================================
 // 2.  THE DOUBLE FAMILY (_d)
 //==============================================================================
 // Rays are an origin and a direction, 3-vectors; the formulas are the
 // geometry headers' own, in their order, one operation per statement. Each
 // is a constant expression from C++14.
-
 
 // 2.1    A ray against a box and a triangle
 //------------------------------------------------------------------------------
@@ -408,13 +407,13 @@ d_isect_ray_triangle_dbl(
     return false;
 }
 
+
 //==============================================================================
 // 3.  THE LONG DOUBLE FAMILY (_ld)
 //==============================================================================
 // Rays are an origin and a direction, 3-vectors; the formulas are the
 // geometry headers' own, in their order, one operation per statement. Each
 // is a constant expression from C++14.
-
 
 // 3.1    A ray against a box and a triangle
 //------------------------------------------------------------------------------
@@ -578,8 +577,8 @@ d_isect_ray_triangle_ldbl(
     return false;
 }
 
-
 #ifdef __cplusplus
+
 
 //==============================================================================
 // 4.  ONE NAME FOR EVERY FAMILY (C++)
@@ -587,7 +586,6 @@ d_isect_ray_triangle_ldbl(
 // C++ only: every family's kernels above under one name, the kernel's
 // own without its family, chosen by argument type, so a C++ template
 // serves float, double and long double alike (S519).
-
 
 D_MATH_FN bool
 d_isect_ray_aabb(

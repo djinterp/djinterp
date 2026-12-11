@@ -19,7 +19,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_lifetime_relation
   lifetime_relation - staticity, as a TWO-POINT total order with the compile-time
@@ -459,7 +458,6 @@ bool tests_storage_inert()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

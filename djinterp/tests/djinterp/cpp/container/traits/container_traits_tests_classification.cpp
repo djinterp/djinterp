@@ -30,7 +30,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_container_class
 //   the aggregate, one representative per shape (owned members + a reverse witness).
 bool tests_container_class()
@@ -106,7 +105,6 @@ bool tests_container_class()
     return _ct_ok;
 }
 
-
 // tests_container_variable_templates
 //   the `_v` companions agree with their `::value` forms.  Gated on inline-
 //   variable support exactly as the header emits them.
@@ -161,7 +159,6 @@ bool tests_container_variable_templates()
 
     return _ct_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

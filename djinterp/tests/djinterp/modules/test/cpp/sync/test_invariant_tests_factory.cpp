@@ -25,7 +25,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool tests_ifactory_make_invariant_monitor()
 {
     DHiFlag flag;
@@ -80,7 +79,6 @@ bool tests_ifactory_make_and_run_background()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

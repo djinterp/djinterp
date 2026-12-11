@@ -13,13 +13,11 @@
 // djinterp
 #include "test_traits_tests.hpp"  // corresponding header
 
-
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
 NS_DJINTERP
 NS_TESTING
-
 
 /*
 tests_trait_concept_agree
@@ -293,9 +291,7 @@ bool tests_declare_subsumes_shape()
     return ok;
 }
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS

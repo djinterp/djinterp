@@ -64,7 +64,6 @@ III.  INSTANCES                                    (the Env comonad)
       2.    DKvPair<K, V>
 */
 
-
 #ifndef DJINTERP_FUNCTIONAL_COMONAD_HPP
 #define DJINTERP_FUNCTIONAL_COMONAD_HPP 1
 
@@ -84,7 +83,6 @@ III.  INSTANCES                                    (the Env comonad)
 
 
 NS_DJINTERP
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             I.    COMONAD PROTOCOL                                      ///
@@ -107,7 +105,6 @@ NS_DJINTERP
 template<typename Comonad,
          typename Enable = void>
 struct comonad_traits;
-
 
 NS_INTERNAL
 
@@ -136,7 +133,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // is_comonad
 //   trait: true if Type has a specialization of comonad_traits (after cv-ref
 // stripping). Used to SFINAE-constrain generic operations.
@@ -146,14 +142,12 @@ struct is_comonad
 {
 };
 
-
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 // is_comonad_v
 //   value: convenience alias for is_comonad<Type>::value.
 template<typename Type>
 static constexpr bool is_comonad_v = is_comonad<Type>::value;
 #endif
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             0.    PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS         ///
@@ -198,7 +192,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // comonad_value_type
 //   trait: the focus type A of a comonad W. SFINAE-friendly.
 template<typename Comonad>
@@ -213,7 +206,6 @@ struct comonad_value_type
 template<typename Comonad>
 using comonad_value_type_t = typename comonad_value_type<Comonad>::type;
 
-
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
     // Comonad
@@ -223,7 +215,6 @@ using comonad_value_type_t = typename comonad_value_type<Comonad>::type;
     concept Comonad = is_comonad<Type>::value;
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             II.   GENERIC COMONAD OPERATIONS                            ///
@@ -246,7 +237,6 @@ auto extract(
         std::forward<Comonad>(_w));
 }
 
-
 // extend
 //   function: the co-bind. Applies f : W<A> -> B to the whole comonad and to
 // every sub-context, producing W<B>. The dual of the monad's bind.
@@ -264,7 +254,6 @@ auto extend(
         _function);
 }
 
-
 // duplicate
 //   function: nests a comonad one level, W<A> -> W<W<A>> - extend with the
 // identity. The dual of the monad's join.
@@ -279,7 +268,6 @@ auto duplicate(
         std::forward<Comonad>(_w),
         internal::DComonadIdentityHelper());
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             III.  INSTANCES  (the Env comonad)                          ///
@@ -320,7 +308,6 @@ struct comonad_traits<std::pair<Env, Focus>, void>
     }
 };
 
-
 // comonad_traits<DKvPair<Key, Value>>
 //   instance: focus is the value; the key is the environment.
 template<typename Key,
@@ -357,10 +344,8 @@ struct comonad_traits<DKvPair<Key, Value>, void>
     }
 };
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_FUNCTIONAL_COMONAD_HPP

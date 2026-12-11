@@ -172,7 +172,6 @@ bool tests_buffer_base_reset()
     return ok;
 }
 
-
 /*
 tests_buffer_base_clear
   Covers clear() across both cursor policies and storage states.
@@ -338,7 +337,6 @@ bool tests_buffer_base_clear()
 
     return ok;
 }
-
 
 /*
 tests_buffer_base_reserve
@@ -536,7 +534,6 @@ bool tests_buffer_base_reserve()
     return ok;
 }
 
-
 /*
 tests_buffer_base_move_construction
   Covers the implicit base_type move constructor via mock_buffer's
@@ -688,7 +685,6 @@ bool tests_buffer_base_move_construction()
 
     return ok;
 }
-
 
 /*
 tests_buffer_base_move_assignment
@@ -860,7 +856,6 @@ bool tests_buffer_base_move_assignment()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

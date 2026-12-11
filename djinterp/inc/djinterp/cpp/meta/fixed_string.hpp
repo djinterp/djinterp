@@ -35,7 +35,6 @@
 
 NS_DJINTERP
 
-
 // DFixedString
 //   helper: structural string-literal carrier for use as a C++20
 // class-type NTTP.  Stores the literal byte-for-byte in a public
@@ -91,10 +90,8 @@ using fixed_string = DFixedString<N>;
 template<std::size_t N>
 DFixedString(const char (&)[N]) -> DFixedString<N>;
 
-
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
-
 
 #endif  // DJINTERP_META_FIXED_STRING_HPP

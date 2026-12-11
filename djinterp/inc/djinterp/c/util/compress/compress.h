@@ -556,5 +556,4 @@ d_internal_codec_identity(
     D_FOR_EACH_CODEC(_var)                                                     \
         if (!d_codec_is_available(_var)) { continue; } else
 
-
 #endif  // DJINTERP_C_UTIL_COMPRESS_H

@@ -56,7 +56,6 @@
 // 1.  INTERNAL TYPES
 //==============================================================================
 
-
 // 1.1    The preprocessor
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -295,7 +294,6 @@ struct dj_internal_image
 // 2.  HELPERS
 //==============================================================================
 
-
 /*
 d_internal_grow
   Room in an array for one more item.
@@ -329,7 +327,6 @@ bool d_internal_grow(
     return true;
 }
 
-
 /*
 d_internal_lower, d_internal_is_alpha, d_internal_is_alnum,
 d_internal_is_hex, d_internal_is_space_or_tab
@@ -343,7 +340,6 @@ char d_internal_lower(
     return ( (_c >= 'A') && (_c <= 'Z') ) ? (char)(_c + 32) : _c;
 }
 
-
 static
 bool d_internal_is_alpha(
     char _c
@@ -353,7 +349,6 @@ bool d_internal_is_alpha(
              ( (_c >= 'A') && (_c <= 'Z') ) );
 }
 
-
 static
 bool d_internal_is_alnum(
     char _c
@@ -362,7 +357,6 @@ bool d_internal_is_alnum(
     return ( (d_internal_is_alpha(_c)) ||
              ( (_c >= '0') && (_c <= '9') ) );
 }
-
 
 static
 bool d_internal_is_hex(
@@ -374,7 +368,6 @@ bool d_internal_is_hex(
              ( (_c >= 'A') && (_c <= 'F') ) );
 }
 
-
 static
 bool d_internal_is_space_or_tab(
     char _c
@@ -382,7 +375,6 @@ bool d_internal_is_space_or_tab(
 {
     return ( (_c == ' ') || (_c == '\t') );
 }
-
 
 /*
 d_internal_is_space
@@ -397,7 +389,6 @@ bool d_internal_is_space(
     return (_c != '\0') &&
            (strchr(" \t\n\r\f\v", _c) != NULL);
 }
-
 
 /*
 d_internal_starts_with
@@ -431,7 +422,6 @@ bool d_internal_starts_with(
     return true;
 }
 
-
 /*
 d_internal_in_list
   Whether a name of a length is one of a list's, in any case.
@@ -457,7 +447,6 @@ bool d_internal_in_list(
 
     return false;
 }
-
 
 /*
 d_internal_protocol
@@ -497,7 +486,6 @@ size_t d_internal_protocol(
              (_text[1] == '/') ) ? 2u : 0u;
 }
 
-
 /*
 d_internal_is_url_byte
   Whether a byte may be in a URL: not a bracket, `<`, `>`, `"`, a control,
@@ -514,7 +502,6 @@ bool d_internal_is_url_byte(
              (c != 0x7Fu) &&
              (strchr("[]<>\"", _c) == NULL) );
 }
-
 
 /*
 d_internal_is_title_byte
@@ -533,7 +520,6 @@ bool d_internal_is_title_byte(
              (c != 0x7Fu) &&
              (strchr("[]|<>", _c) == NULL) );
 }
-
 
 /*
 d_internal_is_magic
@@ -571,7 +557,6 @@ bool d_internal_is_magic(
     return false;
 }
 
-
 /*
 d_internal_zs_width
   The length of a space of Unicode's own, \p{Zs}, at `_at` but the ASCII
@@ -604,7 +589,6 @@ size_t d_internal_zs_width(
                (c[1] == 0x80u) &&
                (c[2] == 0x80u) ) ) ? 3u : 0u;
 }
-
 
 /*
 d_internal_url_char
@@ -644,7 +628,6 @@ size_t d_internal_url_char(
 
     return width;
 }
-
 
 /*
 d_internal_url_stop
@@ -695,7 +678,6 @@ bool d_internal_url_stop(
                    (strncmp(at, "62;", 3u) == 0) ||
                    (strncmp(at, "160;", 4u) == 0) );
 }
-
 
 /*
 d_internal_ends_reference
@@ -765,7 +747,6 @@ bool d_internal_ends_reference(
 
     return true;
 }
-
 
 /*
 d_internal_html_tag
@@ -847,7 +828,6 @@ size_t d_internal_html_tag(
     return 0u;
 }
 
-
 /*
 d_internal_double_word
   The length of a magic word of MediaWiki's between double underscores at
@@ -900,7 +880,6 @@ size_t d_internal_double_word(
     return 0u;
 }
 
-
 /*
 d_internal_unescape
   Writes text with its character references read.
@@ -945,7 +924,6 @@ bool d_internal_unescape(
 // 3.  THE PREPROCESSOR
 //==============================================================================
 
-
 /*
 d_internal_hide
   Keeps something set apart.
@@ -981,7 +959,6 @@ d_internal_hide(
     return hidden;
 }
 
-
 /*
 d_internal_first_hidden
   The first record of what is hidden that starts at or after `_at`; the
@@ -1015,7 +992,6 @@ size_t d_internal_first_hidden(
     return low;
 }
 
-
 /*
 d_internal_add_boundary
   Keeps a place a template's syntax stands: a brace, or a pipe between its
@@ -1040,7 +1016,6 @@ void d_internal_add_boundary(
 
     return;
 }
-
 
 /*
 d_internal_tag_name
@@ -1071,7 +1046,6 @@ size_t d_internal_tag_name(
 
     return at - _at;
 }
-
 
 /*
 d_internal_find_close_tag
@@ -1137,7 +1111,6 @@ size_t d_internal_find_close_tag(
     return D_WIKI_NONE;
 }
 
-
 /*
 d_internal_angle
   A `<` the preprocessor reads at `_at`: a comment, a tag it drops, or an
@@ -1152,7 +1125,6 @@ size_t d_internal_angle(
     size_t                 _end,
     size_t                 _depth
 );
-
 
 /*
 d_internal_new_piece
@@ -1187,7 +1159,6 @@ bool d_internal_new_piece(
     return true;
 }
 
-
 /*
 d_internal_add_part
   A part after a pipe.
@@ -1211,7 +1182,6 @@ bool d_internal_add_part(
 
     return true;
 }
-
 
 /*
 d_internal_trimmed
@@ -1242,7 +1212,6 @@ void d_internal_trimmed(
 
     return;
 }
-
 
 /*
 d_internal_is_function
@@ -1300,7 +1269,6 @@ bool d_internal_is_function(
     return d_internal_is_magic(_name, _length, functions,
                                sizeof(functions) / sizeof(functions[0]));
 }
-
 
 /*
 d_internal_is_variable
@@ -1361,7 +1329,6 @@ bool d_internal_is_variable(
     return d_internal_is_magic(_name, _length, variables,
                                sizeof(variables) / sizeof(variables[0]));
 }
-
 
 /*
 d_internal_clean_name
@@ -1426,7 +1393,6 @@ size_t d_internal_clean_name(
     return count;
 }
 
-
 /*
 d_internal_take_prefix
   Takes a prefix, in any case, off the start of a name, `*_first` to
@@ -1453,7 +1419,6 @@ bool d_internal_take_prefix(
 
     return true;
 }
-
 
 /*
 d_internal_function_colon
@@ -1491,7 +1456,6 @@ size_t d_internal_function_colon(
 
     return D_WIKI_NONE;
 }
-
 
 /*
 d_internal_template_kind
@@ -1580,7 +1544,6 @@ d_internal_template_kind(
     return kind;
 }
 
-
 /*
 d_internal_add_argument
   Keeps one argument of a template, from `_start` to `_end`, its `=` at
@@ -1638,7 +1601,6 @@ bool d_internal_add_argument(
     return true;
 }
 
-
 /*
 d_internal_template_boundaries
   A template's syntax, as boundaries an external link may not cross: its
@@ -1670,7 +1632,6 @@ void d_internal_template_boundaries(
 
     return;
 }
-
 
 /*
 d_internal_add_template
@@ -1763,7 +1724,6 @@ void d_internal_add_template(
     return;
 }
 
-
 /*
 d_internal_enclose
   Takes the headings found since a template or a heading opened at
@@ -1794,7 +1754,6 @@ void d_internal_enclose(
 
     return;
 }
-
 
 /*
 d_internal_one_line
@@ -1851,7 +1810,6 @@ bool d_internal_one_line(
 
     return true;
 }
-
 
 /*
 d_internal_close_heading
@@ -1985,7 +1943,6 @@ void d_internal_close_heading(
     return;
 }
 
-
 /*
 d_internal_free_stack
   Frees the pieces left on a stack, keeping a problem for each template
@@ -2017,7 +1974,6 @@ void d_internal_free_stack(
 
     return;
 }
-
 
 /*
 d_internal_preprocess
@@ -2289,7 +2245,6 @@ void d_internal_preprocess(
     return;
 }
 
-
 /*
 d_internal_attribute
   Where the value of a tag's attribute of a name begins, among its
@@ -2366,7 +2321,6 @@ size_t d_internal_attribute(
     return D_WIKI_NONE;
 }
 
-
 /*
 d_internal_include_only
   <includeonly>, its open tag at `_at` to `_open_end`, set apart with
@@ -2421,7 +2375,6 @@ size_t d_internal_include_only(
 
     return hidden->end;
 }
-
 
 static
 size_t d_internal_angle(
@@ -2641,7 +2594,6 @@ size_t d_internal_angle(
 // 4.  STREAMS
 //==============================================================================
 
-
 /*
 d_internal_stream_add
   Adds a run of the page to a stream.
@@ -2677,7 +2629,6 @@ void d_internal_stream_add(
 
     return;
 }
-
 
 /*
 d_internal_stream_source
@@ -2720,7 +2671,6 @@ size_t d_internal_stream_source(
     return piece->source + ((into > piece->length) ? piece->length : into);
 }
 
-
 /*
 d_internal_shut
   Covers what of a stream is a table's cells' attributes, which hold no
@@ -2759,7 +2709,6 @@ void d_internal_shut(
 
     return;
 }
-
 
 /*
 d_internal_build_stream
@@ -2834,7 +2783,6 @@ void d_internal_build_stream(
     return;
 }
 
-
 /*
 d_internal_free_stream
   Frees what a stream holds.
@@ -2851,7 +2799,6 @@ void d_internal_free_stream(
 
     return;
 }
-
 
 /*
 d_internal_crosses
@@ -2887,7 +2834,6 @@ bool d_internal_crosses(
              (_mw->boundaries[low] < _end) );
 }
 
-
 /*
 d_internal_compare_offsets
   Orders offsets.
@@ -2909,7 +2855,6 @@ int d_internal_compare_offsets(
 // 5.  PLAIN TEXT
 //==============================================================================
 
-
 /*
 d_internal_plain
   Writes what wikitext of a stream shows, `_from` to `_to`: links as their
@@ -2930,7 +2875,6 @@ void d_internal_plain(
 //==============================================================================
 // 6.  LINKS
 //==============================================================================
-
 
 /*
 d_internal_namespace
@@ -2984,7 +2928,6 @@ int d_internal_namespace(
          : 0;
 }
 
-
 /*
 d_internal_listed
   Whether a part, in its own case, is one of a list's words - or, with
@@ -3014,7 +2957,6 @@ bool d_internal_listed(
 
     return false;
 }
-
 
 /*
 d_internal_image_part
@@ -3119,7 +3061,6 @@ void d_internal_image_part(
     return;
 }
 
-
 /*
 d_internal_image_parts
   Reads an image's parts, `_from` to `_to` of a stream: apart by `|`, but
@@ -3193,7 +3134,6 @@ void d_internal_image_parts(
     return;
 }
 
-
 /*
 d_internal_image_label
   An image's text: its caption, or its alt=.
@@ -3225,7 +3165,6 @@ void d_internal_image_label(
     return;
 }
 
-
 /*
 d_internal_find_close
   Where the first `]]` is in a stream from `_at` to `_end`; D_WIKI_NONE for
@@ -3254,7 +3193,6 @@ size_t d_internal_find_close(
     return D_WIKI_NONE;
 }
 
-
 /*
 d_internal_keep
   Adds a link found in a stream, its places in the stream given.
@@ -3279,7 +3217,6 @@ size_t d_internal_keep(
 
     return index;
 }
-
 
 /*
 d_internal_page_and_anchor
@@ -3317,7 +3254,6 @@ bool d_internal_page_and_anchor(
 
     return ( (_link->page) && (_link->anchor) );
 }
-
 
 /*
 d_internal_link_title
@@ -3411,7 +3347,6 @@ bool d_internal_link_title(
            (d_internal_protocol(&text[_out->title_start], span, true) == 0u);
 }
 
-
 /*
 d_internal_image_close
   Where an image whose caption holds links closes: the `]]` after the link
@@ -3466,7 +3401,6 @@ bool d_internal_image_close(
     return false;
 }
 
-
 /*
 d_internal_percent_decode
   Writes text with each `%` and two hex digits the byte they stand for, as
@@ -3511,7 +3445,6 @@ bool d_internal_percent_decode(
     return !_out->failed;
 }
 
-
 /*
 d_internal_title_text
   Writes a link's title as MediaWiki reads it: percent-decoded when it
@@ -3540,7 +3473,6 @@ bool d_internal_title_text(
 
     return ok;
 }
-
 
 /*
 d_internal_valid_page
@@ -3593,7 +3525,6 @@ bool d_internal_valid_page(
            ( (length < 2u) || (strcmp(&_page[length - 2u], "/.") != 0) ) &&
            ( (length < 3u) || (strcmp(&_page[length - 3u], "/..") != 0) );
 }
-
 
 /*
 d_internal_whole_url
@@ -3649,7 +3580,6 @@ bool d_internal_whole_url(
     return (at > _scheme);
 }
 
-
 /*
 d_internal_holds_pair
   Whether a stream's text from `_from` to `_to` holds two of a byte in a
@@ -3676,7 +3606,6 @@ bool d_internal_holds_pair(
 
     return false;
 }
-
 
 /*
 d_internal_option_target
@@ -3751,7 +3680,6 @@ void d_internal_option_target(
     return;
 }
 
-
 /*
 d_internal_option_link
   An image's link=, its value `_value` to `_end` of a stream, kept as a link
@@ -3812,7 +3740,6 @@ void d_internal_option_link(
     return;
 }
 
-
 /*
 d_internal_image_kept
   What an image kept holds: its caption, shown when it is framed, may hold
@@ -3864,7 +3791,6 @@ void d_internal_image_kept(
     return;
 }
 
-
 /*
 d_internal_destination
   Where a link's title, decoded, leads by its namespace: Media: to a file,
@@ -3887,7 +3813,6 @@ d_internal_destination(
          : (space == 3) ? D_WIKI_TO_CATEGORY
          :                D_WIKI_TO_PAGE;
 }
-
 
 /*
 d_internal_internal_record
@@ -3985,7 +3910,6 @@ void d_internal_internal_record(
     return;
 }
 
-
 /*
 d_internal_internal_link
   One piece after a `[[` of a stream, to the next `[[` or the stream's end:
@@ -4017,7 +3941,6 @@ void d_internal_internal_link(
     return;
 }
 
-
 /*
 d_internal_may_begin
   Whether a link may begin over a byte a cover holds: in the page, where
@@ -4039,7 +3962,6 @@ bool d_internal_may_begin(
                    (_cover == D_INTERNAL_CAPTIONED) )
                : (_cover == D_INTERNAL_FREE);
 }
-
 
 /*
 d_internal_url_end
@@ -4124,7 +4046,6 @@ size_t d_internal_url_end(
     return end;
 }
 
-
 /*
 d_internal_external_link
   Keeps [url label] from `_at` to the `]` at `_close` of a stream, its URL
@@ -4188,7 +4109,6 @@ void d_internal_external_link(
     return;
 }
 
-
 /*
 d_internal_label_end
   Where an external link's label, from `_label`, ends in a stream: at its
@@ -4231,7 +4151,6 @@ size_t d_internal_label_end(
 
     return close;
 }
-
 
 /*
 d_internal_external_links
@@ -4314,7 +4233,6 @@ void d_internal_external_links(
     return;
 }
 
-
 /*
 d_internal_url_trail
   Where a bare URL ends, from `_at`, once what trails it to `_end` is left
@@ -4349,7 +4267,6 @@ size_t d_internal_url_trail(
 
     return end;
 }
-
 
 /*
 d_internal_clean_url
@@ -4389,7 +4306,6 @@ char* d_internal_clean_url(
 
     return d_wiki_buffer_take(&out);
 }
-
 
 /*
 d_internal_bare_link
@@ -4440,7 +4356,6 @@ void d_internal_bare_link(
 
     return;
 }
-
 
 /*
 d_internal_bare_links
@@ -4504,7 +4419,6 @@ void d_internal_bare_links(
     return;
 }
 
-
 /*
 d_internal_find_opens
   Each `[[` of a stream, as MediaWiki splits its text at them, left to
@@ -4553,7 +4467,6 @@ void d_internal_find_opens(
 
     return;
 }
-
 
 /*
 d_internal_stream_links
@@ -4605,7 +4518,6 @@ void d_internal_stream_links(
 
     return;
 }
-
 
 static
 void d_internal_plain(
@@ -4799,7 +4711,6 @@ void d_internal_plain(
 // 7.  BLOCKS
 //==============================================================================
 
-
 /*
 d_internal_line_end
   Where a line's text ends, its ending not among it.
@@ -4830,7 +4741,6 @@ size_t d_internal_line_end(
     return end;
 }
 
-
 /*
 d_internal_line_after
   Where the line after a line begins: past its ending, or the text's end.
@@ -4844,7 +4754,6 @@ size_t d_internal_line_after(
     return ((_line + 1u) < _wiki->line_count)
                ? _wiki->line_starts[_line + 1u] : _wiki->length;
 }
-
 
 /*
 d_internal_compare_spans
@@ -4861,7 +4770,6 @@ int d_internal_compare_spans(
 
     return (left[0] < right[0]) ? -1 : (left[0] > right[0]) ? 1 : 0;
 }
-
 
 /*
 d_internal_find_reach
@@ -4934,7 +4842,6 @@ void d_internal_find_reach(
     return;
 }
 
-
 /*
 d_internal_first_non_space
   The first byte of a line that is not a space or tab.
@@ -4957,7 +4864,6 @@ size_t d_internal_first_non_space(
 
     return at;
 }
-
 
 /*
 d_internal_hidden_at
@@ -4992,7 +4898,6 @@ const struct dj_internal_hidden* d_internal_hidden_at(
     return ( (low < _mw->hidden_count) &&
              (_mw->hidden[low].start == _at) ) ? &_mw->hidden[low] : NULL;
 }
-
 
 /*
 d_internal_is_comment_line
@@ -5038,7 +4943,6 @@ bool d_internal_is_comment_line(
     return false;
 }
 
-
 /*
 d_internal_literal_at
   The literal element that begins at `_at`, if it is <pre>,
@@ -5074,7 +4978,6 @@ const struct dj_internal_hidden* d_internal_literal_at(
     return NULL;
 }
 
-
 /*
 d_internal_language
   The lang="..." of a code element, kept as a block's info.
@@ -5101,7 +5004,6 @@ void d_internal_language(
 
     return;
 }
-
 
 /*
 d_internal_add_lines
@@ -5134,7 +5036,6 @@ void d_internal_add_lines(
 
     return;
 }
-
 
 /*
 d_internal_code_lines
@@ -5220,7 +5121,6 @@ void d_internal_code_lines(
     return;
 }
 
-
 /*
 d_internal_heading_at
   The heading the preprocessor found at a line's start; NULL for none.
@@ -5253,7 +5153,6 @@ struct dj_internal_found_heading* d_internal_heading_at(
     return ( (low < _mw->heading_count) &&
              (_mw->headings[low].start == _at) ) ? &_mw->headings[low] : NULL;
 }
-
 
 /*
 d_internal_table_end
@@ -5320,7 +5219,6 @@ size_t d_internal_table_end(
     return (wiki->line_count > 0u) ? (wiki->line_count - 1u) : 0u;
 }
 
-
 /*
 d_internal_begin_block
   A block of a kind on lines `_first` to `_last`, its content those lines.
@@ -5364,7 +5262,6 @@ d_internal_begin_block(
     return block;
 }
 
-
 /*
 d_internal_add_heading
   The heading of a block, from what the preprocessor found.
@@ -5398,7 +5295,6 @@ void d_internal_add_heading(
 
     return;
 }
-
 
 /*
 d_internal_classify_line
@@ -5483,7 +5379,6 @@ d_internal_classify_line(
 
     return D_WIKI_PARAGRAPH;
 }
-
 
 /*
 d_internal_read_blocks
@@ -5642,7 +5537,6 @@ void d_internal_read_blocks(
 // 8.  READING
 //==============================================================================
 
-
 /*
 d_internal_cell_attributes
   A cell's attributes, from `_cell` to `_end`: its text before its first
@@ -5716,7 +5610,6 @@ void d_internal_cell_attributes(
     return;
 }
 
-
 /*
 d_internal_row_cells
   A table's line of cells, as MediaWiki's handleTables splits one: after
@@ -5786,7 +5679,6 @@ void d_internal_row_cells(
     return;
 }
 
-
 /*
 d_internal_table_cells
   The cells of each table's rows, as MediaWiki splits them before it finds
@@ -5845,7 +5737,6 @@ void d_internal_table_cells(
 
     return;
 }
-
 
 /*
 d_internal_gallery_file
@@ -5932,7 +5823,6 @@ void d_internal_gallery_file(
     return;
 }
 
-
 /*
 d_internal_gallery_line
   One line of a <gallery>, `_start` to `_end`: the file it names, to its
@@ -5996,7 +5886,6 @@ void d_internal_gallery_line(
     return;
 }
 
-
 /*
 d_internal_gallery
   A <gallery>'s caption, and its lines, each read on its own, as
@@ -6058,7 +5947,6 @@ void d_internal_gallery(
 
     return;
 }
-
 
 /*
 d_internal_read_streams
@@ -6128,7 +6016,6 @@ void d_internal_read_streams(
     return;
 }
 
-
 /*
 d_internal_plain_span
   Writes what the page shows from `_start` to `_end`, read as a stream of
@@ -6190,7 +6077,6 @@ bool d_internal_plain_span(
     return ok;
 }
 
-
 /*
 d_internal_compare_length
   Orders links, as their lengths and indices, the shortest first.
@@ -6209,7 +6095,6 @@ int d_internal_compare_length(
          : (left[1] < right[1]) ? -1
          : (left[1] > right[1]) ?  1 : 0;
 }
-
 
 /*
 d_internal_label
@@ -6270,7 +6155,6 @@ bool d_internal_label(
     return (ok) && (_link->label != NULL);
 }
 
-
 /*
 d_internal_labels
   Each link's label, the shortest links first, so a link within another
@@ -6319,7 +6203,6 @@ void d_internal_labels(
 
     return;
 }
-
 
 /*
 d_internal_titles
@@ -6383,7 +6266,6 @@ void d_internal_titles(
     return;
 }
 
-
 /*
 d_internal_redirect
   #REDIRECT [[Page]] at the page's start: the link it leads by.
@@ -6445,7 +6327,6 @@ void d_internal_redirect(
     return;
 }
 
-
 /*
 d_internal_compare_headings
   Orders the headings found by where they start.
@@ -6462,7 +6343,6 @@ int d_internal_compare_headings(
     return (left->start < right->start) ? -1
          : (left->start > right->start) ?  1 : 0;
 }
-
 
 /*
 d_internal_read
@@ -6558,7 +6438,6 @@ bool d_internal_read(
 // 9.  ANCHORS
 //==============================================================================
 
-
 /*
 d_internal_space_width
   The length of a character MediaWiki's titles count as white space at
@@ -6601,7 +6480,6 @@ size_t d_internal_space_width(
                (c[2] == 0x80u) ) ) ? 3u : 0u;
 }
 
-
 /*
 d_internal_mark_width
   The length of a mark that sets a direction at `_at`, which MediaWiki's
@@ -6619,7 +6497,6 @@ size_t d_internal_mark_width(
              ( (c[2] == 0x8Eu) || (c[2] == 0x8Fu) ||
                ( (c[2] >= 0xAAu) && (c[2] <= 0xAEu) ) ) ) ? 3u : 0u;
 }
-
 
 /*
 d_internal_add_id_byte
@@ -6663,7 +6540,6 @@ void d_internal_add_id_byte(
 
     return;
 }
-
 
 /*
 d_internal_fragment
@@ -6736,7 +6612,6 @@ bool d_internal_fragment(
     return !_out->failed;
 }
 
-
 /*
 d_internal_anchor_form
   MediaWiki's anchor of a title, as its finalizeHeadings makes it: trimmed,
@@ -6802,7 +6677,6 @@ bool d_internal_anchor_form(
     return ok;
 }
 
-
 /*
 d_internal_anchor
   MediaWiki's anchor of a title, its HTML5 id.
@@ -6815,7 +6689,6 @@ bool d_internal_anchor(
 {
     return d_internal_anchor_form(_out, _title, false);
 }
-
 
 /*
 d_internal_key_kept
@@ -6849,7 +6722,6 @@ bool d_internal_key_kept(
 
     return false;
 }
-
 
 /*
 d_internal_keep_key
@@ -6904,7 +6776,6 @@ size_t d_internal_keep_key(
 
     return number;
 }
-
 
 /*
 d_internal_number
@@ -6986,7 +6857,6 @@ bool d_internal_number(
 // 10. WRITING
 //==============================================================================
 
-
 /*
 d_internal_add_line
   Writes text on one line: each line ending a space.
@@ -7020,7 +6890,6 @@ void d_internal_add_line(
     return;
 }
 
-
 /*
 d_internal_add_literal
   Writes text to be read as it is within <pre> or <nowiki>: `&` and `<`
@@ -7053,7 +6922,6 @@ void d_internal_add_literal(
     return;
 }
 
-
 static
 bool d_internal_write_heading(
     struct dj_wiki_buffer* _out,
@@ -7081,7 +6949,6 @@ bool d_internal_write_heading(
 
     return !_out->failed;
 }
-
 
 /*
 d_internal_write_page_link
@@ -7137,7 +7004,6 @@ bool d_internal_write_page_link(
     return !_out->failed;
 }
 
-
 /*
 d_internal_add_url
   Writes a URL with what a URL may not hold in wikitext encoded: space,
@@ -7171,7 +7037,6 @@ void d_internal_add_url(
 
     return;
 }
-
 
 static
 bool d_internal_write_url_link(
@@ -7236,7 +7101,6 @@ bool d_internal_write_url_link(
     return !_out->failed;
 }
 
-
 /*
 d_internal_write_image
   Writes [[File:source|alt=text]]: refused for a file's name a title cannot
@@ -7279,7 +7143,6 @@ bool d_internal_write_image(
 
     return !_out->failed;
 }
-
 
 static
 bool d_internal_write_code(
@@ -7337,7 +7200,6 @@ bool d_internal_write_code(
     return !_out->failed;
 }
 
-
 static
 bool d_internal_write_inline_code(
     struct dj_wiki_buffer* _out,
@@ -7377,7 +7239,6 @@ bool d_internal_write_inline_code(
     return !_out->failed;
 }
 
-
 static
 bool d_internal_write_item(
     struct dj_wiki_buffer* _out,
@@ -7398,7 +7259,6 @@ bool d_internal_write_item(
 
     return !_out->failed;
 }
-
 
 /*
 d_internal_write_cell
@@ -7465,7 +7325,6 @@ void d_internal_write_cell(
     return;
 }
 
-
 static
 bool d_internal_write_table(
     struct dj_wiki_buffer* _out,
@@ -7520,7 +7379,6 @@ bool d_internal_write_table(
     return !_out->failed;
 }
 
-
 /*
 d_internal_ends_protocol
   Whether the `:` at `_colon` of a text ends the name of a URL's protocol,
@@ -7553,7 +7411,6 @@ bool d_internal_ends_protocol(
     return (d_internal_protocol(start, (size_t)(_colon - start) + 1u, false)
                 == (size_t)(_colon - start) + 1u);
 }
-
 
 /*
 d_internal_write_escape
@@ -7639,7 +7496,6 @@ bool d_internal_write_escape(
     return !_out->failed;
 }
 
-
 /*
 d_internal_write_option
   What stands in an image's link=: a URL, whole, or a page's title, which
@@ -7683,7 +7539,6 @@ bool d_internal_write_option(
 
     return !_out->failed;
 }
-
 
 /*
 d_internal_write_target
@@ -7782,7 +7637,6 @@ bool d_internal_write_target(
     return !_out->failed;
 }
 
-
 /*
 d_internal_write_link_label
   What stands in a link's label, in its form.
@@ -7824,7 +7678,6 @@ bool d_internal_write_link_label(
 
     return !_out->failed;
 }
-
 
 /*
 d_wiki_mediawiki_driver

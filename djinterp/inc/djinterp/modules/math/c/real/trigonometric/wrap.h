@@ -60,6 +60,7 @@ TABLE OF CONTENTS
 // the parts before this one whose names it uses
 #include "./reduction.h"
 
+
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,
 // section 5.3)
@@ -72,7 +73,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  THE WRAPPING
 //==============================================================================
-
 
 // 2.1    Into a turn, in radians
 //------------------------------------------------------------------------------
@@ -298,7 +298,6 @@ d_math_wrap_two_pi_dbl(
 
     return d_internal_math_wrap_dbl(_x, true);
 }
-
 
 // 2.2    Into a turn, in degrees
 //------------------------------------------------------------------------------

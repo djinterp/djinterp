@@ -452,8 +452,6 @@ d_test_bounded_guard_success(
 
 #endif  // D_ENV_HAS_LONG_LONG
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_TEST_SYNC_TEST_INVARIANT_H

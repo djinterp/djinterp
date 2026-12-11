@@ -124,6 +124,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t, uint64_t
 
+
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
 // wherever int64_t is `long long`: a 32-bit target, 64-bit Windows or macOS -
@@ -131,8 +132,8 @@ TABLE OF CONTENTS
 // question 1, (a)).
 #if RE_STD_HAS_INT64
 
-
 D_EXTERN_C_BEGIN
+
 
 //==============================================================================
 // 1.  THE KEY-SET DELTA
@@ -146,7 +147,6 @@ D_EXTERN_C_BEGIN
 // must produce the same sequence for the oracle's diff to mean anything. That
 // order is a property of the ENUMERATION, not of the set - see
 // `d_option_set_canon` for the set's own canonical form.
-
 
 /**
  * @brief K(Ob) \ K(Oa) - keys the delta introduces.
@@ -215,7 +215,6 @@ d_option_set_keys(
 //   The only part of the difference that reads values, and therefore the only
 // part that takes pi. Pass NULL for pi = id.
 
-
 /**
  * @brief Changed_pi - shared keys whose projections differ.
  *
@@ -281,7 +280,6 @@ d_option_set_unchanged_keys(
 //==============================================================================
 // 3.  THE FULL DIFFERENCE
 //==============================================================================
-
 
 /**
  * @brief Diff_pi = added u changed_pi u removed.
@@ -408,7 +406,6 @@ d_option_set_diff_count(
 // document: if a verdict existed that no operator selects, or an operator that
 // no verdict expresses, one of the two would be wrong.
 
-
 // D_OPTION_DIFF_UNCHANGED
 //   constant: a key both sets hold, its values the same.
 #define D_OPTION_DIFF_UNCHANGED     ((int32_t)0)
@@ -487,7 +484,6 @@ d_option_diff_verdict_name(
 // 5.  LAYOUT ASSERTIONS
 //==============================================================================
 
-
 D_STATIC_ASSERT(sizeof(struct dj_option_diff_entry) == 16,
                 "dj_option_diff_entry layout drift: expected 16 bytes");
 D_STATIC_ASSERT(offsetof(struct dj_option_diff_entry,
@@ -497,9 +493,7 @@ D_STATIC_ASSERT(offsetof(struct dj_option_diff_entry,
                          reserved) == 12,
                 "dj_option_diff_entry layout drift: reserved");
 
-
 D_EXTERN_C_END
-
 
 #endif  // RE_STD_HAS_INT64
 

@@ -29,8 +29,8 @@
 // djinterp
 #include "../../../../../inc/djinterp/modules/crypto/env/env_crypto.h"  // D_ENV_CRYPTO_HAS_OPENSSL
 
-
 #if D_ENV_CRYPTO_HAS_OPENSSL
+
 
 // D_INTERNAL_OPENSSL_ED25519
 //   constant: OpenSSL's identifier for Ed25519 keys, NID_ED25519, which is

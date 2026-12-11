@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_override_concept_primitives
   Every shape the module itself ships must satisfy its own concept.
@@ -212,7 +211,6 @@ bool tests_override_concept_as_constraint()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

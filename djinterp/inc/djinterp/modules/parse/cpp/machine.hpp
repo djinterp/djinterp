@@ -83,7 +83,6 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t, uint32_t
 
-
 NS_DJINTERP
 NS_PARSE
 
@@ -91,7 +90,6 @@ NS_PARSE
 //==============================================================================
 // 1.  THE MACHINE
 //==============================================================================
-
 
 // 1.1    The run-state
 //------------------------------------------------------------------------------
@@ -195,7 +193,6 @@ struct machine : dj_parse_machine
     }
 };
 
-
 // 1.2    Conversion
 //------------------------------------------------------------------------------
 // 1.2.1
@@ -216,7 +213,6 @@ machine& as_machine(
 // 2.  OPERATORS
 //==============================================================================
 
-
 // 2.1    The operator
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -231,7 +227,6 @@ using DVoperator = ::dj_parse_voperator;
 //   type: one registered operator - what to call, what to pass it, and what
 // to call it in a trace.
 using op = ::dj_parse_op;
-
 
 // 2.2    The operator protocol
 //------------------------------------------------------------------------------
@@ -267,7 +262,6 @@ using op = ::dj_parse_op;
     #define D_INTERNAL_PARSE_VOP_STATELESS      typename
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 // 2.3    Trampolines
 //------------------------------------------------------------------------------
@@ -351,7 +345,6 @@ NS_END  // internal
 //==============================================================================
 // 3.  THE REGISTRY
 //==============================================================================
-
 
 // 3.1    The registry
 //------------------------------------------------------------------------------
@@ -601,7 +594,6 @@ public:
     }
 };
 
-
 // 3.2    Self-contained storage
 //------------------------------------------------------------------------------
 // 3.2.1
@@ -627,7 +619,6 @@ private:
     dj_parse_op m_ops[Capacity];
 };
 
-
 // 3.3    Layout guarantees
 //------------------------------------------------------------------------------
 //   The claim this header makes is that its types cost nothing over the C
@@ -646,11 +637,9 @@ static_assert(alignof(op_set) == alignof(dj_parse_op_set),
 static_assert(std::is_standard_layout<op_set>::value,
               "parse::op_set must remain standard-layout");
 
-
 NS_END  // parse
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARSE_MACHINE_HPP

@@ -80,7 +80,6 @@ TABLE OF CONTENTS
 #define D_CFG_DMACRO_VARIANT_512  512
 #define D_CFG_DMACRO_VARIANT_1024 1024
 
-
 // --- 0.2  User Configuration Options ---
 
 // D_CFG_DMACRO_OVERRIDE
@@ -116,7 +115,6 @@ TABLE OF CONTENTS
 #if !D_CFG_IS_BOOL(D_CFG_DMACRO_USE_MSVC_COMPAT)
     #error "D_CFG_DMACRO_USE_MSVC_COMPAT must be 0 or 1"
 #endif
-
 
 // --- 0.3  Effective Value Calculation ---
 
@@ -192,7 +190,6 @@ TABLE OF CONTENTS
     #define D_DMACRO_4TUPLE_MAX   256
 #endif
 
-
 // --- 0.4  Public Configuration Macros ---
 //   The names a caller reads. Until 2026.11.01 each also had a D_CFG_* twin
 // (D_CFG_VARG_COUNT_MAX, D_CFG_FOR_EACH_MAX and the rest), which no knob set
@@ -225,7 +222,6 @@ TABLE OF CONTENTS
 // D_VARG_PAIR_MAX
 //   brief: alias for D_DMACRO_PAIR_MAX (legacy compatibility)
 #define D_VARG_PAIR_MAX D_DMACRO_PAIR_MAX
-
 
 // --- 0.5  Configuration Query Macros ---
 
@@ -266,7 +262,6 @@ TABLE OF CONTENTS
 //   brief: compile-time check that N does not exceed the 4-tuple limit
 #define D_DMACRO_CHECK_4TUPLE_LIMIT(n) \
     ((n) <= D_DMACRO_4TUPLE_MAX)
-
 
 // --- 0.6  Feature Include Configuration ---
 //
@@ -460,6 +455,5 @@ TABLE OF CONTENTS
 #if !D_CFG_IS_BOOL(D_CFG_DMACRO_INCLUDE_TUPLE_16)
     #error "D_CFG_DMACRO_INCLUDE_TUPLE_16 must be 0 or 1"
 #endif
-
 
 #endif  // DJINTERP_CONFIG_C_UTIL_CFG_DMACRO_H

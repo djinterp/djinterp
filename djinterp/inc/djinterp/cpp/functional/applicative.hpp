@@ -64,7 +64,6 @@ II.   GENERIC APPLICATIVE OPERATIONS
       3.    lift_a2                                  (binary applicative lift)
 */
 
-
 #ifndef DJINTERP_FUNCTIONAL_APPLICATIVE_HPP
 #define DJINTERP_FUNCTIONAL_APPLICATIVE_HPP 1
 
@@ -85,7 +84,6 @@ II.   GENERIC APPLICATIVE OPERATIONS
 
 
 NS_DJINTERP
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             I.    APPLICATIVE PROTOCOL                                  ///
@@ -136,7 +134,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // applicative_traits
 //   trait: primary template, undefined by default. Each concrete
 // applicative specializes applicative_traits<F> (the single-argument
@@ -154,7 +151,6 @@ NS_END  // internal
 template<typename Applicative,
          typename Enable = void>
 struct applicative_traits;
-
 
 // applicative_traits<Applicative> (monad bridge)
 //   specialization: every monad is an applicative. Keyed on is_monad, this
@@ -207,7 +203,6 @@ struct applicative_traits<
     }
 };
 
-
 NS_INTERNAL
 
     // is_applicative_helper
@@ -236,7 +231,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // is_applicative
 //   trait: true if Type has a specialization of applicative_traits (after
 // cv-ref stripping). Used to SFINAE-constrain generic applicative
@@ -247,14 +241,12 @@ struct is_applicative
 {
 };
 
-
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 // is_applicative_v
 //   value: convenience alias for is_applicative<Type>::value.
 template<typename Type>
 static constexpr bool is_applicative_v = is_applicative<Type>::value;
 #endif
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             0.    PREDICATE SFINAE STRUCTURAL TRAITS & CONCEPTS         ///
@@ -302,7 +294,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // applicative_value_type
 //   trait: the inner value type T of an applicative F, i.e.
 // applicative_traits<F>::value_type. SFINAE-friendly: has a `::type` only
@@ -319,7 +310,6 @@ struct applicative_value_type
 template<typename Applicative>
 using applicative_value_type_t =
     typename applicative_value_type<Applicative>::type;
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             II.   GENERIC APPLICATIVE OPERATIONS                        ///
@@ -409,7 +399,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // pure
 //   function: lifts a plain value into an applicative context. The
 // applicative type Applicative must be supplied explicitly because there
@@ -427,7 +416,6 @@ auto pure(
     return applicative_traits<Applicative>::pure(
         std::forward<Value>(_value));
 }
-
 
 // ap
 //   function: applies a wrapped function to a wrapped argument,
@@ -449,7 +437,6 @@ auto ap(
         std::forward<FunctorA>(_fa));
 }
 
-
 NS_INTERNAL
 
     // is_applicable_helper (well-formed specialization)
@@ -465,7 +452,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // is_applicable
 //   trait: true when ap(declval<Ff>(), declval<Fa>()) is a well-formed
 // expression.
@@ -474,7 +460,6 @@ template<typename WrappedFn,
 struct is_applicable
     : internal::is_applicable_helper<void, WrappedFn, FunctorA>
 {};
-
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
@@ -486,7 +471,6 @@ struct is_applicable
         is_applicable<WrappedFn, FunctorA>::value;
 
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-
 
 // lift_a2
 //   function: applicative-style binary lift. Given a binary function
@@ -517,7 +501,6 @@ auto lift_a2(
         std::forward<FunctorB>(_fb));
 }
 
-
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
     // Applicative
@@ -535,10 +518,8 @@ auto lift_a2(
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_FUNCTIONAL_APPLICATIVE_HPP

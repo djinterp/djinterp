@@ -20,7 +20,6 @@
 #ifndef DJINTERP_TESTS_MATH_EXPR_MATH_TESTS_EXPR_QMATRIX_REFS_H
 #define DJINTERP_TESTS_MATH_EXPR_MATH_TESTS_EXPR_QMATRIX_REFS_H 1
 
-
 // dj_tests_qmatrix_ref
 //   struct: a matrix's text, its size, and its standard eigenvalues' parts
 // as text, by real part, then by imaginary part.
@@ -136,6 +135,5 @@ static const struct dj_tests_qmatrix_ref g_expr_qmatrix_refs[] =
         "5.24289277676031033053354755161433568691642744e-1",
         "7.50782309040712652430654367284377928096260205e-1" } },
 };
-
 
 #endif  // DJINTERP_TESTS_MATH_EXPR_MATH_TESTS_EXPR_QMATRIX_REFS_H

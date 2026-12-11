@@ -125,6 +125,7 @@ d_internal_counter_amount(
     return (*_is_whole) ? _amount : most;
 }
 
+
 //==============================================================================
 // 2.  THE PLAIN KIND
 //==============================================================================
@@ -274,6 +275,7 @@ const struct dj_counter_ops d_counter_plain_ops =
     d_internal_counter_plain_initial
 };
 
+
 //==============================================================================
 // 3.  THE BOUNDED KIND
 //==============================================================================
@@ -364,6 +366,7 @@ const struct dj_counter_ops d_counter_bounded_ops =
     d_internal_counter_plain_value,
     d_internal_counter_plain_initial
 };
+
 
 //==============================================================================
 // 4.  ANY COUNTER

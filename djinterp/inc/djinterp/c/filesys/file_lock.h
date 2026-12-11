@@ -69,7 +69,6 @@ D_EXTERN_C_BEGIN
 // optionally OR'd with D_LOCK_NB to fail rather than block. On the ISO C
 // backend, which has no descriptors, both functions fail with ENOSYS.
 
-
 // 1.1    Advisory locks
 //------------------------------------------------------------------------------
 /**
@@ -119,8 +118,6 @@ d_file_lock_stream(
     int   _operation
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_FILESYS_FILE_LOCK_H

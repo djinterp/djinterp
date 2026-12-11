@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_tree_append_child_null_parent_returns_null
   Verifies the null-parent guard: append_child rejects a null parent and does
@@ -278,7 +277,6 @@ bool tests_tree_append_child_success_increments_size()
     return ( grew &&
              unchanged );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

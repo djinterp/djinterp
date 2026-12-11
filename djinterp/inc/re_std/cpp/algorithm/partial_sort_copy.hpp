@@ -170,7 +170,6 @@ partial_sort_copy(
     return _d_first + _populated;
 }
 
-
 // partial_sort_copy (default operator<)
 //   function: as above with re_std::less<value_type>().
 template<typename InputIt,
@@ -188,8 +187,6 @@ partial_sort_copy(
                              re_std::less<_Value>());
 }
 
-
 }  // re_std
-
 
 #endif  // RE_STD_ALGORITHM_PARTIAL_SORT_COPY_HPP

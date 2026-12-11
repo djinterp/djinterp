@@ -156,7 +156,6 @@ D_STATIC_ASSERT((dm::is_shape<dm::circle<> >::value) &&
                 (!dm::has_closed_form_centroid<dm::circular_sector<> >::value),
                 "the traits");
 
-
 int
 main()
 {

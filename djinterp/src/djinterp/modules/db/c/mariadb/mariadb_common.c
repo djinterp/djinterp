@@ -27,8 +27,8 @@
 #include "../../../../../../inc/djinterp/modules/db/config/c/mariadb/cfg_mariadb_common.h"  // D_INTERNAL_MARIADB
 #include "./mariadb_internal.h"  // mysql.h, the floor, the plumbing
 
-
 #if (D_INTERNAL_MARIADB == 1)
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -103,6 +103,7 @@ d_internal_mariadb_client_has(
 
     return true;
 }
+
 
 //==============================================================================
 // 2.  LIBRARY
@@ -228,6 +229,7 @@ const char* d_mariadb_result_message(
     return "a client or server error, which d_mariadb_error_message "
            "describes";
 }
+
 
 //==============================================================================
 // 3.  SERVERS
@@ -356,6 +358,7 @@ d_mariadb_supports(
     return false;
 }
 
+
 //==============================================================================
 // 4.  HANDLES
 //==============================================================================
@@ -410,6 +413,7 @@ const char* d_mariadb_sqlstate(
 }
 
 #else
+
 
 //==============================================================================
 // WITHOUT A CLIENT

@@ -80,7 +80,6 @@ TABLE OF CONTENTS
 // Whether the layer runs over the driver. Without it every function reports
 // D_DB_UNSUPPORTED, or false, 0 or NULL where it cannot fail.
 
-
 // 1.1    Environment-defaulted enable
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -115,7 +114,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  KNOBS
 //==============================================================================
-
 
 // 2.1    Documents
 //------------------------------------------------------------------------------
@@ -159,7 +157,6 @@ TABLE OF CONTENTS
 // 3.  DEPENDENCIES
 //==============================================================================
 
-
 // 3.1    Driver detection
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -184,7 +181,6 @@ TABLE OF CONTENTS
 // 4.  VALIDATION
 //==============================================================================
 
-
 // 4.1    Knob validation
 //------------------------------------------------------------------------------
 // validation: #if reads the knob as a number, so it must be 0 or 1
@@ -208,7 +204,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 5.  RESOLVED VALUES
 //==============================================================================
-
 
 // 5.1    Effective values
 //------------------------------------------------------------------------------
@@ -239,7 +234,6 @@ TABLE OF CONTENTS
 // 6.  QUERIES
 //==============================================================================
 
-
 // 6.1    Floors
 //------------------------------------------------------------------------------
 // Versions are MAJOR*10000 + MINOR*100 + PATCH, as env_mongodb.h encodes
@@ -256,6 +250,5 @@ TABLE OF CONTENTS
 //   query: the oldest server the layer is written and tested for, 4.2, the
 // oldest the driver's 2.x line connects to.
 #define D_MONGODB_FLOOR_SERVER_VERSION 40200
-
 
 #endif  // DJINTERP_CONFIG_C_DB_MONGODB_CFG_MONGODB_COMMON_H

@@ -150,7 +150,6 @@ D_STATIC_ASSERT((!dm::has_closed_form_area<
 D_STATIC_ASSERT((dm::is_surface<dm::bilinear_patch<> >::value),
                 "a bilinear patch is a surface");
 
-
 int
 main()
 {

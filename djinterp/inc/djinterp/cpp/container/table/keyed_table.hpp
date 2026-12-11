@@ -511,7 +511,6 @@ D_NODISCARD DKeyedTable<RowType, KeyProj, std::less<>, false> make_multikeyed_ta
     return DKeyedTable<RowType, KeyProj, std::less<>, false>(_records, _proj);
 }
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now

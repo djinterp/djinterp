@@ -155,6 +155,7 @@ gt_host_strtod(
     int*        _range
 );
 
+
 //==============================================================================
 // 2.  THE LIBRARY'S KNOBS
 //==============================================================================
@@ -175,6 +176,7 @@ gt_host_strtod(
 #ifndef D_CFG_WASM_REALS
     #define D_CFG_WASM_REALS D_CFG_WASM_REALS_C
 #endif  // D_CFG_WASM_REALS
+
 
 //==============================================================================
 // 3.  BETWEEN THE LIBRARY'S SOURCES

@@ -19,7 +19,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_memory_source_default
   An empty source, and the sources that give.
@@ -182,7 +181,6 @@ tests_memory_source_counting()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

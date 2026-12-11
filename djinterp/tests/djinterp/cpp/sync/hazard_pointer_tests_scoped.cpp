@@ -252,6 +252,5 @@ bool tests_scoped_protect_while_invalid_is_a_no_op()
 #endif
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

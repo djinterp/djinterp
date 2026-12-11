@@ -32,7 +32,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 namespace
 {
     // spin
@@ -209,7 +208,6 @@ namespace
     dt::DModuleSpec g_hung;
 #endif  // D_TEST_SUITE_HAS_WATCHDOG && !_WIN32
 }
-
 
 #if ( D_TEST_SUITE_HAS_WATCHDOG && (!defined(_WIN32)) )
 #if !defined(_WIN32)
@@ -416,7 +414,6 @@ bool tests_limits_isolate_results()
     return true;
 }
 #endif  // D_TEST_SUITE_HAS_ISOLATE
-
 
 NS_END  // testing
 NS_END  // djinterp

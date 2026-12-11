@@ -101,7 +101,6 @@ namespace linalg
 // 1.  MATRIX
 //==============================================================================
 
-
 // 1.1    matrix
 //------------------------------------------------------------------------------
 // matrix
@@ -657,7 +656,6 @@ private:
 // 2.  FREE FUNCTIONS
 //==============================================================================
 
-
 // 2.1    Operators
 //------------------------------------------------------------------------------
 // A scalar factor is any arithmetic type, converted to Type; the constraint
@@ -938,7 +936,6 @@ approx_equal(
 //==============================================================================
 // The alias templates are C++11's; the double ones are types at every level.
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 template<typename Type = double> using matrix2 = matrix<Type, 2, 2>;
 template<typename Type = double> using matrix3 = matrix<Type, 3, 3>;
@@ -949,10 +946,8 @@ typedef matrix<double, 2, 2> mat2d;
 typedef matrix<double, 3, 3> mat3d;
 typedef matrix<double, 4, 4> mat4d;
 
-
 }  // linalg
 NS_END  // math
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_MATH_LINEAR_ALGEBRA_MATRIX_HPP

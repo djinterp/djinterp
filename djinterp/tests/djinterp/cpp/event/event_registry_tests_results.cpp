@@ -21,7 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_dispatch_result_fields_and_consumed
 bool tests_dispatch_result_fields_and_consumed()
 {
@@ -42,7 +41,6 @@ bool tests_dispatch_result_fields_and_consumed()
     return ok;
 }
 
-
 // tests_run_result_aggregate
 bool tests_run_result_aggregate()
 {
@@ -61,7 +59,6 @@ bool tests_run_result_aggregate()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

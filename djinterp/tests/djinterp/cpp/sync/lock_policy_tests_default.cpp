@@ -111,6 +111,5 @@ bool tests_default_matches_the_selector()
     return consistent;
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

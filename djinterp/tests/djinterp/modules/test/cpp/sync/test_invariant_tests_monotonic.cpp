@@ -23,7 +23,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool tests_imonotonic_default_construct()
 {
     dt::DMonotonicGuard<int> guard;
@@ -206,7 +205,6 @@ bool tests_imonotonic_concurrent_observers_mt()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

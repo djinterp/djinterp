@@ -32,7 +32,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_report_pass_rate_of_a_zero_total_is_zero_not_a_division
 //   the guard that matters: an empty run divides 0 by 0 unless something stops
 //   it,
@@ -52,7 +51,6 @@ bool tests_report_pass_rate_of_a_zero_total_is_zero_not_a_division()
 
     return true;
 }
-
 
 // tests_report_pass_rate_formats_two_decimal_places
 //   two decimals, always, with a trailing percent sign - the shape the
@@ -76,7 +74,6 @@ bool tests_report_pass_rate_formats_two_decimal_places()
     return true;
 }
 
-
 // tests_report_pass_rate_rounds_rather_than_truncates
 //   %.2f rounds; it does not chop.  1/3 is 33.33% and 2/3 is 66.67% - the
 //   second
@@ -99,7 +96,6 @@ bool tests_report_pass_rate_rounds_rather_than_truncates()
     return true;
 }
 
-
 // tests_report_pass_rate_of_everything_is_one_hundred
 //   the happy case, and the LONGEST string the contract can produce - seven
 // characters, comfortably inside the buffer.
@@ -116,7 +112,6 @@ bool tests_report_pass_rate_of_everything_is_one_hundred()
     return true;
 }
 
-
 // tests_report_pass_rate_exceeds_one_hundred_when_passed_exceeds_total
 //   the function does not clamp.  Passing more than the total is a caller
 //   error,
@@ -132,7 +127,6 @@ bool tests_report_pass_rate_exceeds_one_hundred_when_passed_exceeds_total()
 
     return true;
 }
-
 
 // tests_report_pass_rate_overflows_its_buffer_on_absurd_input
 //   A ROBUSTNESS NOTE, pinned as fact.
@@ -177,7 +171,6 @@ bool tests_report_pass_rate_overflows_its_buffer_on_absurd_input()
     return true;
 }
 
-
 // tests_report_ratio_formats_the_fraction
 //   the "passed/total" figure, printed beside the percentage everywhere.
 bool tests_report_ratio_formats_the_fraction()
@@ -197,7 +190,6 @@ bool tests_report_ratio_formats_the_fraction()
 
     return true;
 }
-
 
 // tests_report_ratio_survives_the_largest_counts
 //   report_ratio formats into char buf[48].  Two 20-digit values plus a slash
@@ -231,7 +223,6 @@ bool tests_report_ratio_survives_the_largest_counts()
 
     return true;
 }
-
 
 NS_END   // testing
 NS_END   // djinterp

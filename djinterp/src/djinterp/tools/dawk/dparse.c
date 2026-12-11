@@ -36,7 +36,6 @@
 // 1.  PARSER STATE
 //==============================================================================
 
-
 // 1.1    State
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -90,7 +89,6 @@ struct dj_internal_parser
     static char g_error[256];
 #endif
 
-
 static
 struct dj_awk_node* d_internal_expr(
     struct dj_internal_parser* _p
@@ -123,7 +121,6 @@ static
 struct dj_awk_node* d_internal_block(
     struct dj_internal_parser* _p
 );
-
 
 /*
 d_internal_error
@@ -162,7 +159,6 @@ void d_internal_error_at(
     return;
 }
 
-
 /*
 d_internal_error
   Records a diagnostic at the lookahead's position.
@@ -183,7 +179,6 @@ void d_internal_error(
 
     return;
 }
-
 
 /*
 d_internal_offset
@@ -217,7 +212,6 @@ size_t d_internal_offset(
 
     return (at < _p->source_length) ? at : _p->source_length;
 }
-
 
 /*
 d_internal_advance
@@ -273,7 +267,6 @@ bool d_internal_take(
     return true;
 }
 
-
 /*
 d_internal_peek_kind
   Returns the kind of the token after the lookahead, reading it if needed.
@@ -312,7 +305,6 @@ d_internal_peek_kind(
 
     return _p->saved.kind;
 }
-
 
 static
 void d_internal_advance(
@@ -428,7 +420,6 @@ void d_internal_advance(
     return;
 }
 
-
 /*
 d_internal_check
   Reports whether the lookahead has a given kind.
@@ -449,7 +440,6 @@ d_internal_check(
 {
     return ((!_p->at_end) && (_p->token.kind == _kind));
 }
-
 
 /*
 d_internal_accept
@@ -479,7 +469,6 @@ d_internal_accept(
 
     return true;
 }
-
 
 /*
 d_internal_expect
@@ -517,7 +506,6 @@ d_internal_expect(
     return false;
 }
 
-
 /*
 d_internal_skip_terminators
   Consumes any run of newlines and semicolons.
@@ -545,7 +533,6 @@ void d_internal_skip_terminators(
 //==============================================================================
 // 2.  NODE CONSTRUCTION
 //==============================================================================
-
 
 /*
 d_internal_node
@@ -580,7 +567,6 @@ d_internal_node(
 
     return node;
 }
-
 
 /*
 d_internal_place
@@ -621,7 +607,6 @@ void d_internal_place(
 
     return;
 }
-
 
 /*
 d_internal_widen
@@ -677,7 +662,6 @@ void d_internal_widen(
     return;
 }
 
-
 /*
 d_internal_push
   Appends a child to a node's variadic list.
@@ -730,7 +714,6 @@ bool d_internal_push(
     return true;
 }
 
-
 /*
 d_internal_set_text
   Copies the lookahead's text onto a node.
@@ -770,7 +753,6 @@ bool d_internal_set_text(
 
     return true;
 }
-
 
 /*
 d_awk_node_free
@@ -815,7 +797,6 @@ void d_internal_node_free(
 // match, relational, concatenation, additive, multiplicative, unary, power,
 // increment, field, primary.
 
-
 /*
 d_internal_starts_expr
   Reports whether a token kind can begin an expression.
@@ -857,7 +838,6 @@ d_internal_starts_expr(
     }
 }
 
-
 /*
 d_internal_is_lvalue
   Reports whether a node can be assigned to.
@@ -884,7 +864,6 @@ bool d_internal_is_lvalue(
              (_node->kind == D_AWK_N_FIELD) ||
              (_node->kind == D_AWK_N_INDEX) );
 }
-
 
 /*
 d_internal_check_builtin
@@ -996,7 +975,6 @@ bool d_internal_check_builtin(
 
     return true;
 }
-
 
 /*
 d_internal_primary_body
@@ -1443,7 +1421,6 @@ struct dj_awk_node* d_internal_primary_body(
     return NULL;
 }
 
-
 /*
 d_internal_primary
   Parses a primary, placed: from its first token - the `$` of a field, the
@@ -1467,7 +1444,6 @@ struct dj_awk_node* d_internal_primary(
 
     return node;
 }
-
 
 /*
 d_internal_postfix
@@ -1514,7 +1490,6 @@ struct dj_awk_node* d_internal_postfix(
 
     return node;
 }
-
 
 /*
 d_internal_power
@@ -1568,7 +1543,6 @@ struct dj_awk_node* d_internal_power(
 
     return left;
 }
-
 
 /*
 d_internal_binary_left
@@ -1653,7 +1627,6 @@ d_internal_binary_left(
     return left;
 }
 
-
 /*
 d_internal_unary
   Parses logical negation and arithmetic sign.
@@ -1702,7 +1675,6 @@ struct dj_awk_node* d_internal_unary(
     return d_internal_power(_p);
 }
 
-
 /*
 d_internal_multiplicative
   Parses multiplication, division and remainder.
@@ -1725,7 +1697,6 @@ struct dj_awk_node* d_internal_multiplicative(
     return d_internal_binary_left(_p, d_internal_unary, kinds, 3u);
 }
 
-
 /*
 d_internal_additive
   Parses addition and subtraction.
@@ -1747,7 +1718,6 @@ struct dj_awk_node* d_internal_additive(
 
     return d_internal_binary_left(_p, d_internal_multiplicative, kinds, 2u);
 }
-
 
 /*
 d_internal_concat
@@ -1804,7 +1774,6 @@ struct dj_awk_node* d_internal_concat(
 
     return left;
 }
-
 
 /*
 d_internal_getline_pipe
@@ -1877,7 +1846,6 @@ struct dj_awk_node* d_internal_getline_pipe(
     return left;
 }
 
-
 /*
 d_internal_relational
   Parses one comparison.
@@ -1941,7 +1909,6 @@ struct dj_awk_node* d_internal_relational(
     return node;
 }
 
-
 /*
 d_internal_match
   Parses the regular-expression matching operators.
@@ -1993,7 +1960,6 @@ struct dj_awk_node* d_internal_match(
 
     return left;
 }
-
 
 /*
 d_internal_in
@@ -2051,7 +2017,6 @@ struct dj_awk_node* d_internal_in(
     return left;
 }
 
-
 /*
 d_internal_and
   Parses logical conjunction.
@@ -2071,7 +2036,6 @@ struct dj_awk_node* d_internal_and(
     return d_internal_binary_left(_p, d_internal_in, kinds, 1u);
 }
 
-
 /*
 d_internal_or
   Parses logical disjunction.
@@ -2090,7 +2054,6 @@ struct dj_awk_node* d_internal_or(
 
     return d_internal_binary_left(_p, d_internal_and, kinds, 1u);
 }
-
 
 /*
 d_internal_ternary
@@ -2150,7 +2113,6 @@ struct dj_awk_node* d_internal_ternary(
 
     return node;
 }
-
 
 /*
 d_internal_expr
@@ -2224,7 +2186,6 @@ struct dj_awk_node* d_internal_expr(
 // 4.  STATEMENTS
 //==============================================================================
 
-
 /*
 d_internal_simple_or_block
   Parses the body of a control structure, skipping leading newlines.
@@ -2251,7 +2212,6 @@ struct dj_awk_node* d_internal_simple_or_block(
 
     return d_internal_statement(_p);
 }
-
 
 /*
 d_internal_print
@@ -2346,7 +2306,6 @@ struct dj_awk_node* d_internal_print(
 
     return node;
 }
-
 
 /*
 d_internal_statement_body
@@ -2810,7 +2769,6 @@ struct dj_awk_node* d_internal_statement_body(
     return node;
 }
 
-
 /*
 d_internal_statement
   Parses one statement, placed: from its keyword, which is read before its
@@ -2835,7 +2793,6 @@ struct dj_awk_node* d_internal_statement(
 
     return node;
 }
-
 
 /*
 d_internal_block
@@ -2912,7 +2869,6 @@ struct dj_awk_node* d_internal_block(
 // 5.  PROGRAM
 //==============================================================================
 
-
 /*
 d_internal_add_rule
   Appends a rule to the program.
@@ -2958,7 +2914,6 @@ bool d_internal_add_rule(
 
     return true;
 }
-
 
 /*
 d_internal_function
@@ -3121,7 +3076,6 @@ bool d_internal_function(
 
     return true;
 }
-
 
 /*
 d_awk_parse
@@ -3303,7 +3257,6 @@ struct dj_awk_program* d_awk_parse(
     return parser.program;
 }
 
-
 /*
 d_awk_program_free
   Releases a parsed program.
@@ -3345,7 +3298,6 @@ void d_awk_program_free(
 
     return;
 }
-
 
 /*
 d_awk_parse_error

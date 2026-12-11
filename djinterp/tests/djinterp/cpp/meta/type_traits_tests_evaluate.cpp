@@ -82,7 +82,6 @@ static_assert(evaluate_types_for_trait<std::tuple<int>, std::is_integral>::value
 // Also note: bug B2 — we cannot test evaluate_types_for_trait<std::tuple<>, ...>
 // because the implementation has no empty-pack specialization. Omitted.
 
-
 // =========================================================================
 // II.  evaluate_types_for_trait_v  (compile-time - bug B3 demo)
 // =========================================================================
@@ -109,7 +108,6 @@ static_assert(evaluate_types_for_trait<std::tuple<int>, std::is_integral>::value
                                               std::disjunction> == false,
                   "[BUG B3] _v alias hardcodes conjunction; reports false (struct returns true)");
 #endif
-
 
 // =========================================================================
 // III. are_all_nonvoid  (compile-time)
@@ -149,7 +147,6 @@ static_assert(are_all_nonvoid_v<int, char, double> == true,
               "are_all_nonvoid_v: matches struct form (true)");
 static_assert(are_all_nonvoid_v<int, void, double> == false,
               "are_all_nonvoid_v: matches struct form (false)");
-
 
 // =========================================================================
 // IV.  exclusive_disjunction  (compile-time)
@@ -200,7 +197,6 @@ static_assert(exclusive_disjunction_v<std::true_type, std::false_type> == true,
               "exclusive_disjunction_v: T XOR F -> true");
 static_assert(exclusive_disjunction_v<std::false_type, std::false_type> == false,
               "exclusive_disjunction_v: F XOR F -> false");
-
 
 // =========================================================================
 // V.   RUNTIME DRIVER
@@ -304,7 +300,6 @@ bool type_traits_tests_evaluate()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

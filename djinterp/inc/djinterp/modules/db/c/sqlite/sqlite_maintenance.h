@@ -57,7 +57,6 @@ D_EXTERN_C_BEGIN
 // and, for the two VACUUMs, inside a transaction - or SQLITE_MISUSE for a
 // NULL argument or an empty name.
 
-
 // 1.1    Compacting
 //------------------------------------------------------------------------------
 // compacting - VACUUM rebuilds the database to reclaim free pages and undo
@@ -109,7 +108,6 @@ int d_sqlite_quick_check(
 // 2.  WRITE-AHEAD LOG
 //==============================================================================
 
-
 // 2.1    Checkpoint modes
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -153,7 +151,6 @@ int d_sqlite_checkpoint(
 // written or the destination is in use, either worth a retry; another SQLite
 // result code; or SQLITE_MISUSE for a NULL argument or an empty name.
 // Whatever the destination held before is replaced.
-
 
 // 3.1    Copying databases
 //------------------------------------------------------------------------------
@@ -203,8 +200,6 @@ int d_sqlite_restore_from_file(
     const char*     _path
 ) D_NOTHROW;
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_DB_SQLITE_SQLITE_MAINTENANCE_H

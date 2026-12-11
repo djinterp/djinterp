@@ -46,7 +46,6 @@
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t,
                                                      // int64_t
 
-
 // D_INTERNAL_INCLUDE_DEPTH
 //   constant: how deep includes go before git refuses them.
 #define D_INTERNAL_INCLUDE_DEPTH 10u
@@ -55,10 +54,10 @@
 //   constant: how many symbolic refs git follows before giving up.
 #define D_INTERNAL_SYMREF_DEPTH 5u
 
+
 //==============================================================================
 // 1.  STRINGS AND PATHS
 //==============================================================================
-
 
 bool d_git_repo_fail(
     struct dj_git_repo* _repo,
@@ -79,7 +78,6 @@ bool d_git_repo_fail(
 
     return false;
 }
-
 
 /*
 d_internal_dup
@@ -110,7 +108,6 @@ char* d_internal_dup(
     return copy;
 }
 
-
 /*
 d_internal_dup_text
   A string, allocated; NULL for NULL.
@@ -122,7 +119,6 @@ char* d_internal_dup_text(
 {
     return (_text) ? d_internal_dup(_text, strlen(_text)) : NULL;
 }
-
 
 const char* d_git_repo_keep(
     struct dj_git_repo* _repo,
@@ -161,7 +157,6 @@ const char* d_git_repo_keep(
     return copy;
 }
 
-
 char* d_git_path_join(
     const char* _directory,
     const char* _name
@@ -193,7 +188,6 @@ char* d_git_path_join(
     return path;
 }
 
-
 #if defined(_WIN32)
 
 /*
@@ -210,7 +204,6 @@ bool d_internal_separator(
     return ( (_c == '/') ||
              (_c == '\\') );
 }
-
 
 static
 size_t d_internal_root_length(
@@ -246,7 +239,6 @@ bool d_internal_separator(
     return (_c == '/');
 }
 
-
 static
 size_t d_internal_root_length(
     const char* _path
@@ -256,7 +248,6 @@ size_t d_internal_root_length(
 }
 
 #endif  // _WIN32
-
 
 /*
 d_internal_is_absolute
@@ -269,7 +260,6 @@ bool d_internal_is_absolute(
 {
     return (d_internal_root_length(_path) > 0u);
 }
-
 
 /*
 d_internal_absolute
@@ -359,7 +349,6 @@ char* d_internal_absolute(
     return out;
 }
 
-
 /*
 d_internal_parent
   The directory a path is in, allocated; NULL at the root.
@@ -382,7 +371,6 @@ char* d_internal_parent(
                           (slash == _path) ? 1u : (size_t)(slash - _path));
 }
 
-
 /*
 d_internal_kind
   What a path names, a link not followed.
@@ -396,7 +384,6 @@ d_internal_kind(
 
     return (d_git_file_info(_path, &info)) ? info.kind : D_GIT_FILE_NONE;
 }
-
 
 /*
 d_internal_is_dir
@@ -424,7 +411,6 @@ bool d_internal_is_dir(
     return (kind == D_GIT_FILE_DIRECTORY);
 }
 
-
 /*
 d_internal_read_in
   A file in a directory, read whole and terminated; NULL when it is not
@@ -444,7 +430,6 @@ char* d_internal_read_in(
 
     return text;
 }
-
 
 /*
 d_internal_trim_end
@@ -475,7 +460,6 @@ void d_internal_trim_end(
 // 2.  NAMES
 //==============================================================================
 
-
 /*
 d_internal_hex_digit
   A hex digit's worth, in either case, or -1.
@@ -490,7 +474,6 @@ int d_internal_hex_digit(
          : ( (_c >= 'A') && (_c <= 'F') ) ? (_c - 'A' + 10)
          : -1;
 }
-
 
 /*
 d_internal_parse_hex_of
@@ -525,14 +508,12 @@ bool d_internal_parse_hex_of(
     return true;
 }
 
-
 size_t d_git_repo_hash_size(
     const struct dj_git_repo* _repo
 )
 {
     return (_repo) ? d_git_hash_size(_repo->hash) : 20u;
 }
-
 
 void d_git_repo_hex(
     const struct dj_git_repo* _repo,
@@ -555,7 +536,6 @@ void d_git_repo_hex(
     return;
 }
 
-
 bool d_git_repo_parse_hex(
     const struct dj_git_repo* _repo,
     const char*               _hex,
@@ -569,7 +549,6 @@ bool d_git_repo_parse_hex(
              (d_internal_parse_hex_of(_hex, size, _out)) );
 }
 
-
 bool d_git_repo_same_oid(
     const struct dj_git_repo* _repo,
     const struct dj_git_oid*  _left,
@@ -580,7 +559,6 @@ bool d_git_repo_same_oid(
                    _right->bytes,
                    d_git_repo_hash_size(_repo)) == 0);
 }
-
 
 void d_git_oids_release(
     struct dj_git_oids* _oids
@@ -597,7 +575,6 @@ void d_git_oids_release(
 
     return;
 }
-
 
 /*
 d_internal_oids_add
@@ -638,7 +615,6 @@ bool d_internal_oids_add(
 //==============================================================================
 // 3.  OPENING
 //==============================================================================
-
 
 /*
 d_internal_headref
@@ -698,7 +674,6 @@ bool d_internal_headref(
     return head;
 }
 
-
 /*
 d_internal_common_of
   The common directory of a repository's directory: what its commondir
@@ -726,7 +701,6 @@ char* d_internal_common_of(
 
     return common;
 }
-
 
 /*
 d_internal_is_git_dir
@@ -766,7 +740,6 @@ bool d_internal_is_git_dir(
 
     return is;
 }
-
 
 /*
 d_internal_gitfile
@@ -812,7 +785,6 @@ char* d_internal_gitfile(
     return git_dir;
 }
 
-
 /*
 d_internal_is_ceiling
   Whether a directory is one of GIT_CEILING_DIRECTORIES, which the walk up
@@ -852,7 +824,6 @@ bool d_internal_is_ceiling(
     return false;
 }
 
-
 // dj_internal_found
 //   struct: where a repository was found: its directory, and its work
 //   tree, NULL for a bare one.
@@ -861,7 +832,6 @@ struct dj_internal_found
     char* git_dir;
     char* work_tree;
 };
-
 
 /*
 d_internal_discover_at
@@ -921,7 +891,6 @@ bool d_internal_discover_at(
     return false;
 }
 
-
 /*
 d_internal_discover
   The walk up from a directory, as git's setup does it, to the root or a
@@ -971,7 +940,6 @@ bool d_internal_discover(
                            _start);
 }
 
-
 // d_internal_format
 //   struct: what a repository's own configuration says of its format.
 struct dj_internal_format
@@ -983,7 +951,6 @@ struct dj_internal_format
     bool    bare_set;
     char*   worktree;
 };
-
 
 /*
 d_internal_known_extension
@@ -1012,7 +979,6 @@ bool d_internal_known_extension(
 
     return false;
 }
-
 
 /*
 d_internal_format_entry
@@ -1069,7 +1035,6 @@ bool d_internal_format_entry(
 
     return true;
 }
-
 
 /*
 d_internal_read_format
@@ -1152,7 +1117,6 @@ bool d_internal_read_format(
 // 4.  CONFIGURATION
 //==============================================================================
 
-
 // dj_internal_loader
 //   struct: settings being read: the repository they are for, where they
 //   go, how deep the includes are, whether the work tree has a file of its
@@ -1192,7 +1156,6 @@ bool d_internal_load_text(
     const char*                      _text,
     size_t                           _length
 );
-
 
 /*
 d_internal_add_setting
@@ -1250,7 +1213,6 @@ bool d_internal_add_setting(
     return true;
 }
 
-
 /*
 d_internal_home
   The user's home directory: HOME, or USERPROFILE where there is no HOME.
@@ -1262,7 +1224,6 @@ const char* d_internal_home(void)
 
     return ( (home) && (home[0] != '\0') ) ? home : getenv("USERPROFILE");
 }
-
 
 /*
 d_internal_interpolate
@@ -1293,7 +1254,6 @@ char* d_internal_interpolate(
     return d_git_path_join(home, (_path[1] == '/') ? &_path[2] : "");
 }
 
-
 /*
 d_internal_load_file
   A file's settings, if it is there: git reads past a file that is not.
@@ -1319,7 +1279,6 @@ bool d_internal_load_file(
 
     return loaded;
 }
-
 
 /*
 d_internal_include
@@ -1393,7 +1352,6 @@ bool d_internal_include(
     return loaded;
 }
 
-
 /*
 d_internal_gitdir_try
   One try of a gitdir: pattern against a repository's path: the literal
@@ -1447,7 +1405,6 @@ bool d_internal_gitdir_try(
                                 D_GIT_TEXT_PATHNAME
                                     | ((_icase) ? D_GIT_TEXT_CASEFOLD : 0u));
 }
-
 
 /*
 d_internal_gitdir_pattern
@@ -1510,7 +1467,6 @@ char* d_internal_gitdir_pattern(
     return d_git_buffer_take(&pattern);
 }
 
-
 /*
 d_internal_by_gitdir
   Whether a gitdir: condition holds: its pattern against the repository's
@@ -1547,7 +1503,6 @@ bool d_internal_by_gitdir(
 
     return holds;
 }
-
 
 /*
 d_internal_branch
@@ -1586,7 +1541,6 @@ char* d_internal_branch(
 
     return branch;
 }
-
 
 /*
 d_internal_by_branch
@@ -1627,12 +1581,10 @@ bool d_internal_by_branch(
     return holds;
 }
 
-
 static
 bool d_internal_load_all(
     struct dj_internal_loader* _loader
 );
-
 
 /*
 d_internal_read_urls
@@ -1686,7 +1638,6 @@ bool d_internal_read_urls(
                                                   NULL);
 }
 
-
 /*
 d_internal_by_url
   Whether a hasconfig:remote.*.url: condition holds: always, in the pass
@@ -1724,7 +1675,6 @@ bool d_internal_by_url(
 
     return true;
 }
-
 
 /*
 d_internal_condition
@@ -1776,7 +1726,6 @@ bool d_internal_condition(
 
     return true;
 }
-
 
 /*
 d_internal_setting_includes
@@ -1846,7 +1795,6 @@ bool d_internal_setting_includes(
     return loaded;
 }
 
-
 /*
 d_internal_load_text
   A file's text read as git reads it, each setting kept and its includes
@@ -1914,7 +1862,6 @@ bool d_internal_load_text(
     return loaded;
 }
 
-
 /*
 d_internal_load_scope
   A scope's file, if it names one: a path kept, read.
@@ -1943,7 +1890,6 @@ d_internal_load_scope(
                          : d_git_repo_fail(_loader->repo, "out of memory",
                                            NULL);
 }
-
 
 /*
 d_internal_load_global
@@ -1986,7 +1932,6 @@ bool d_internal_load_global(
 
     return read;
 }
-
 
 /*
 d_internal_command_pair
@@ -2031,7 +1976,6 @@ bool d_internal_command_pair(
 
     return added;
 }
-
 
 /*
 d_internal_load_count
@@ -2090,7 +2034,6 @@ bool d_internal_load_count(
     return true;
 }
 
-
 /*
 d_internal_sq_step
   One single-quoted word of GIT_CONFIG_PARAMETERS, as git's
@@ -2144,7 +2087,6 @@ bool d_internal_sq_step(
         return !_out->failed;
     }
 }
-
 
 /*
 d_internal_parameter
@@ -2205,7 +2147,6 @@ bool d_internal_parameter(
     return done;
 }
 
-
 /*
 d_internal_load_parameters
   GIT_CONFIG_PARAMETERS's settings, its words apart by spaces.
@@ -2243,7 +2184,6 @@ bool d_internal_load_parameters(
 
     return true;
 }
-
 
 /*
 d_internal_load_all
@@ -2292,7 +2232,6 @@ bool d_internal_load_all(
 
     return loaded;
 }
-
 
 /*
 d_internal_repo_dirs
@@ -2346,7 +2285,6 @@ bool d_internal_repo_dirs(
                                : d_git_repo_fail(_repo, "out of memory",
                                                  NULL);
 }
-
 
 /*
 d_internal_work_tree
@@ -2404,7 +2342,6 @@ char* d_internal_work_tree(
     return found;
 }
 
-
 /*
 d_internal_open
   The steps of opening, once the repository has somewhere to say why one
@@ -2456,7 +2393,6 @@ bool d_internal_open(
 
     return loaded;
 }
-
 
 struct dj_git_repo* d_git_repo_open(
     const char* _path,
@@ -2515,7 +2451,6 @@ struct dj_git_repo* d_git_repo_open(
     return repo;
 }
 
-
 void d_git_repo_free(
     struct dj_git_repo* _repo
 )
@@ -2552,14 +2487,12 @@ void d_git_repo_free(
     return;
 }
 
-
 const char* d_git_repo_git_dir(
     const struct dj_git_repo* _repo
 )
 {
     return (_repo) ? _repo->git_dir : NULL;
 }
-
 
 const char* d_git_repo_common_dir(
     const struct dj_git_repo* _repo
@@ -2568,14 +2501,12 @@ const char* d_git_repo_common_dir(
     return (_repo) ? _repo->common_dir : NULL;
 }
 
-
 const char* d_git_repo_work_tree(
     const struct dj_git_repo* _repo
 )
 {
     return (_repo) ? _repo->work_tree : NULL;
 }
-
 
 const char* d_git_repo_problem(
     const struct dj_git_repo* _repo
@@ -2589,14 +2520,12 @@ const char* d_git_repo_problem(
 // 5.  SETTINGS
 //==============================================================================
 
-
 size_t d_git_repo_settings(
     const struct dj_git_repo* _repo
 )
 {
     return (_repo) ? _repo->setting_count : 0u;
 }
-
 
 const struct dj_git_setting* d_git_repo_setting(
     const struct dj_git_repo* _repo,
@@ -2607,7 +2536,6 @@ const struct dj_git_setting* d_git_repo_setting(
            ? &_repo->settings[_index]
            : NULL;
 }
-
 
 size_t d_git_repo_find_setting(
     const struct dj_git_repo* _repo,
@@ -2649,7 +2577,6 @@ size_t d_git_repo_find_setting(
     return found;
 }
 
-
 const char* d_git_repo_config(
     const struct dj_git_repo* _repo,
     const char*               _key,
@@ -2674,7 +2601,6 @@ const char* d_git_repo_config(
 
     return (last != D_GIT_REPO_NONE) ? _repo->settings[last].value : NULL;
 }
-
 
 bool d_git_repo_flag(
     const struct dj_git_repo* _repo,
@@ -2701,7 +2627,6 @@ bool d_git_repo_flag(
 // 6.  REFS
 //==============================================================================
 
-
 // dj_internal_raw
 //   enum: what reading one ref, not followed, finds.
 enum dj_internal_raw
@@ -2711,7 +2636,6 @@ enum dj_internal_raw
     D_INTERNAL_RAW_OID,
     D_INTERNAL_RAW_SYMBOLIC
 };
-
 
 /*
 d_internal_refname_ok
@@ -2775,7 +2699,6 @@ bool d_internal_refname_ok(
     return true;
 }
 
-
 /*
 d_internal_worktree_ref
   Whether a ref is a work tree's own, kept in its own directory: HEAD and
@@ -2808,7 +2731,6 @@ bool d_internal_worktree_ref(
 
     return true;
 }
-
 
 /*
 d_internal_read_loose
@@ -2903,7 +2825,6 @@ d_internal_read_loose(
     return raw;
 }
 
-
 /*
 d_internal_compare_packed
   Orders packed refs by name.
@@ -2919,7 +2840,6 @@ int d_internal_compare_packed(
 
     return strcmp(left->name, right->name);
 }
-
 
 /*
 d_internal_packed_line
@@ -3008,7 +2928,6 @@ bool d_internal_packed_line(
     return true;
 }
 
-
 /*
 d_internal_packed_read
   packed-refs, read the first time it is wanted, its refs ordered by name.
@@ -3065,7 +2984,6 @@ bool d_internal_packed_read(
     return (read) ? true : d_git_repo_fail(_repo, "out of memory", NULL);
 }
 
-
 /*
 d_internal_packed_find
   The packed ref of a name, by binary search; D_GIT_REPO_NONE for none.
@@ -3109,7 +3027,6 @@ size_t d_internal_packed_find(
     return D_GIT_REPO_NONE;
 }
 
-
 /*
 d_internal_read_raw
   One ref, not followed: loose, or else packed. A loose ref that is broken
@@ -3146,7 +3063,6 @@ d_internal_read_raw(
 
     return D_INTERNAL_RAW_OID;
 }
-
 
 bool d_git_repo_resolve(
     struct dj_git_repo* _repo,
@@ -3216,7 +3132,6 @@ bool d_git_repo_resolve(
     return d_git_repo_fail(_repo, "no such ref", _name);
 }
 
-
 char* d_git_repo_symbolic(
     struct dj_git_repo* _repo,
     const char*         _name
@@ -3239,7 +3154,6 @@ char* d_git_repo_symbolic(
 
     return target;
 }
-
 
 /*
 d_internal_refs_add
@@ -3287,7 +3201,6 @@ bool d_internal_refs_add(
     return true;
 }
 
-
 // d_internal_walk
 //   struct: a walk of loose refs: where they are kept, the names to list,
 //   and the subtrees of a work tree's own refs, which a linked work
@@ -3298,7 +3211,6 @@ struct dj_internal_walk
     struct dj_git_refs* refs;
     bool               skip_own;
 };
-
 
 /*
 d_internal_walk_refs
@@ -3365,7 +3277,6 @@ bool d_internal_walk_refs(
     return walked;
 }
 
-
 /*
 d_internal_compare_refs
   Orders refs by name.
@@ -3381,7 +3292,6 @@ int d_internal_compare_refs(
 
     return strcmp(left->name, right->name);
 }
-
 
 /*
 d_internal_refs_unique
@@ -3425,7 +3335,6 @@ void d_internal_refs_unique(
 
     return;
 }
-
 
 /*
 d_internal_ref_peel
@@ -3494,7 +3403,6 @@ bool d_internal_ref_peel(
     return true;
 }
 
-
 bool d_git_repo_refs(
     struct dj_git_repo* _repo,
     const char*         _prefix,
@@ -3561,7 +3469,6 @@ bool d_git_repo_refs(
     return (listed) ? true : d_git_repo_fail(_repo, "out of memory", NULL);
 }
 
-
 void d_git_refs_release(
     struct dj_git_refs* _refs
 )
@@ -3590,7 +3497,6 @@ void d_git_refs_release(
 // 7.  REVISIONS
 //==============================================================================
 
-
 // d_internal_rules
 //   constant: rev-parse's rules for completing a ref's name, in order: a
 //   prefix and a suffix around the name.
@@ -3603,7 +3509,6 @@ static const char* const d_internal_rules[6][2] =
     { "refs/remotes/", ""     },
     { "refs/remotes/", "/HEAD" }
 };
-
 
 /*
 d_internal_dwim
@@ -3649,7 +3554,6 @@ bool d_internal_dwim(
     return false;
 }
 
-
 /*
 d_internal_ambiguous_path
   Whether a name is one git's ambiguous_path refuses as a ref: a name whose
@@ -3681,7 +3585,6 @@ bool d_internal_ambiguous_path(
     return slash;
 }
 
-
 /*
 d_internal_all_hex
   Whether bytes are all hex digits.
@@ -3704,7 +3607,6 @@ bool d_internal_all_hex(
 
     return true;
 }
-
 
 /*
 d_internal_short
@@ -3729,7 +3631,6 @@ bool d_internal_short(
     return d_git_repo_prefix_find(_repo, _name, _length, _out);
 }
 
-
 static
 bool d_internal_rev_part(
     struct dj_git_repo* _repo,
@@ -3748,7 +3649,6 @@ bool d_internal_digits(
     size_t         _length,
     unsigned long* _out
 );
-
 
 // dj_internal_reflog_entry
 //   struct: one line of a reflog: the name a ref had, the one it took, and
@@ -3769,7 +3669,6 @@ struct dj_internal_reflog
     struct dj_internal_reflog_entry* entries;
     size_t                          count;
 };
-
 
 /*
 d_internal_reflog_line
@@ -3857,7 +3756,6 @@ bool d_internal_reflog_line(
     return true;
 }
 
-
 /*
 d_internal_reflog_read
   A ref's reflog, logs/<ref> - a work tree's own refs' in its directory -
@@ -3926,7 +3824,6 @@ bool d_internal_reflog_read(
     return (_out->entries != NULL);
 }
 
-
 /*
 d_internal_reflog_free
   Lets go of a reflog read.
@@ -3942,7 +3839,6 @@ void d_internal_reflog_free(
 
     return;
 }
-
 
 /*
 d_internal_is_null
@@ -3968,7 +3864,6 @@ bool d_internal_is_null(
 
     return true;
 }
-
 
 /*
 d_internal_reflog_nth
@@ -4051,7 +3946,6 @@ bool d_internal_reflog_nth(
     return true;
 }
 
-
 /*
 d_internal_has_log
   Whether a ref has a reflog to read.
@@ -4070,7 +3964,6 @@ bool d_internal_has_log(
 
     return found;
 }
-
 
 /*
 d_internal_log_of
@@ -4129,7 +4022,6 @@ char* d_internal_log_of(
     return found;
 }
 
-
 /*
 d_internal_branch_named
   A branch's name as a mark's base gives it: @{-n} the nth prior checkout's,
@@ -4155,7 +4047,6 @@ char* d_internal_branch_named(
 
     return d_internal_dup(_name, _length);
 }
-
 
 /*
 d_internal_prior_checkout
@@ -4202,7 +4093,6 @@ char* d_internal_prior_checkout(
 
     return branch;
 }
-
 
 /*
 d_internal_map_refspec
@@ -4265,7 +4155,6 @@ char* d_internal_map_refspec(
 
     return d_git_buffer_take(&out);
 }
-
 
 /*
 d_internal_upstream
@@ -4352,7 +4241,6 @@ bool d_internal_upstream(
     return found;
 }
 
-
 /*
 d_internal_digits
   Whether text is all decimal digits, and their number.
@@ -4382,7 +4270,6 @@ bool d_internal_digits(
 
     return (_length > 0u);
 }
-
 
 /*
 d_internal_at_mark
@@ -4506,7 +4393,6 @@ bool d_internal_at_mark(
     return found;
 }
 
-
 /*
 d_internal_basic
   A name as git's get_oid_basic reads it: whole in hex; `@` for HEAD; a ref
@@ -4553,7 +4439,6 @@ bool d_internal_basic(
     return d_internal_dwim(_repo, _name, _length, _out);
 }
 
-
 /*
 d_internal_describe
   A describe's name, SOMETHING-gHEX, by the hex after its last -g, as git's
@@ -4582,7 +4467,6 @@ bool d_internal_describe(
 
     return false;
 }
-
 
 /*
 d_internal_peel_to
@@ -4651,7 +4535,6 @@ d_internal_peel_to(
     return d_git_repo_fail(_repo, "tags too deep to peel", NULL);
 }
 
-
 /*
 d_internal_peel_tags
   An object peeled of its tags, to the first that is not one: ^{}.
@@ -4693,7 +4576,6 @@ bool d_internal_peel_tags(
     return d_git_repo_fail(_repo, "tags too deep to peel", NULL);
 }
 
-
 static
 bool d_internal_rev_part(
     struct dj_git_repo* _repo,
@@ -4701,7 +4583,6 @@ bool d_internal_rev_part(
     size_t              _length,
     struct dj_git_oid*  _out
 );
-
 
 /*
 d_internal_parent_of
@@ -4748,7 +4629,6 @@ bool d_internal_parent_of(
     return (has) ? true : d_git_repo_fail(_repo, "no such parent", NULL);
 }
 
-
 /*
 d_internal_suffix
   A trailing ~n or ^n: its kind, the length before it, and n - 1 when no
@@ -4792,7 +4672,6 @@ char d_internal_suffix(
 
     return _name[at - 1u];
 }
-
 
 /*
 d_internal_onion
@@ -4865,7 +4744,6 @@ bool d_internal_onion(
     return d_internal_peel_to(_repo, _out, wanted);
 }
 
-
 /*
 d_internal_rev_part
   A revision without a path, as git's get_oid_1 reads one: ~n and ^n off
@@ -4925,7 +4803,6 @@ bool d_internal_rev_part(
              (d_internal_short(_repo, _name, _length, _out)) );
 }
 
-
 /*
 d_internal_colon
   Where a revision's `:` before its path is: the first not within braces,
@@ -4960,7 +4837,6 @@ size_t d_internal_colon(
 
     return D_GIT_REPO_NONE;
 }
-
 
 /*
 d_internal_index_rev
@@ -5002,7 +4878,6 @@ bool d_internal_index_rev(
 
     return true;
 }
-
 
 bool d_git_repo_rev(
     struct dj_git_repo* _repo,
@@ -5070,7 +4945,6 @@ bool d_git_repo_rev(
 //==============================================================================
 // 8.  HISTORY
 //==============================================================================
-
 
 // D_INTERNAL_SEEN ... D_INTERNAL_RESULT
 //   constant: the marks a walk puts on a commit, as revision.c and
@@ -5142,7 +5016,6 @@ struct dj_internal_walker
     unsigned                generation;
 };
 
-
 /*
 d_internal_hash_of
   Where a name begins its search in the walk's table.
@@ -5160,7 +5033,6 @@ size_t d_internal_hash_of(
 
     return hash & (_size - 1u);
 }
-
 
 /*
 d_internal_rehash
@@ -5202,7 +5074,6 @@ bool d_internal_rehash(
 
     return true;
 }
-
 
 /*
 d_internal_node_of
@@ -5274,7 +5145,6 @@ size_t d_internal_node_of(
     return _walker->count++;
 }
 
-
 /*
 d_internal_is_shallow
   Whether a commit is one the repository's shallow file names, whose
@@ -5300,7 +5170,6 @@ bool d_internal_is_shallow(
 
     return false;
 }
-
 
 /*
 d_internal_parse_node
@@ -5365,7 +5234,6 @@ bool d_internal_parse_node(
                                           NULL);
 }
 
-
 /*
 d_internal_before_slot
   Whether a queued commit comes off before another: a later date first, of
@@ -5384,7 +5252,6 @@ bool d_internal_before_slot(
     return ( (left > right) ||
              ( (left == right) && (_left->order < _right->order) ) );
 }
-
 
 /*
 d_internal_push
@@ -5445,7 +5312,6 @@ bool d_internal_push(
     return true;
 }
 
-
 /*
 d_internal_pop
   The commit that comes off the queue next.
@@ -5502,7 +5368,6 @@ size_t d_internal_pop(
     return node;
 }
 
-
 // dj_internal_stack
 //   struct: commits waiting to be marked, by index.
 struct dj_internal_stack
@@ -5511,7 +5376,6 @@ struct dj_internal_stack
     size_t  count;
     size_t  capacity;
 };
-
 
 /*
 d_internal_stack_add
@@ -5546,7 +5410,6 @@ bool d_internal_stack_add(
     return true;
 }
 
-
 /*
 d_internal_stack_push
   A commit's parents onto the stack.
@@ -5569,7 +5432,6 @@ bool d_internal_stack_push(
 
     return true;
 }
-
 
 /*
 d_internal_mark_parents
@@ -5611,7 +5473,6 @@ bool d_internal_mark_parents(
                                              NULL);
 }
 
-
 /*
 d_internal_path_of
   What a commit's tree holds at the walk's path, asked once.
@@ -5646,7 +5507,6 @@ void d_internal_path_of(
     return;
 }
 
-
 /*
 d_internal_same_path
   Whether two commits' trees hold the same at the walk's path: nothing in
@@ -5677,7 +5537,6 @@ bool d_internal_same_path(
                                   &left->path_oid,
                                   &right->path_oid)) );
 }
-
 
 /*
 d_internal_simplify
@@ -5764,7 +5623,6 @@ bool d_internal_simplify(
     return true;
 }
 
-
 /*
 d_internal_put_parent
   A parent onto the queue, once: marked seen when it goes on.
@@ -5785,7 +5643,6 @@ bool d_internal_put_parent(
 
     return d_internal_push(_walker, _parent);
 }
-
 
 /*
 d_internal_process_parents
@@ -5868,7 +5725,6 @@ bool d_internal_process_parents(
     return true;
 }
 
-
 /*
 d_internal_read_shallow
   The shallow file's commits, a name in hex to a line.
@@ -5913,7 +5769,6 @@ bool d_internal_read_shallow(
     return read;
 }
 
-
 /*
 d_internal_walker_free
   Lets go of what a walk made.
@@ -5937,7 +5792,6 @@ void d_internal_walker_free(
     return;
 }
 
-
 /*
 d_internal_compare_starts
   Orders a walk's first commits by date, the latest first; qsort is not
@@ -5960,7 +5814,6 @@ int d_internal_compare_starts(
 
     return (left[1] < right[1]) ? -1 : ( (left[1] > right[1]) ? 1 : 0 );
 }
-
 
 /*
 d_internal_start
@@ -6020,7 +5873,6 @@ bool d_internal_start(
     return d_internal_stack_add(_starts, node);
 }
 
-
 /*
 d_internal_queue_starts
   The first commits onto the queue, by date, ties in the order given, as
@@ -6063,7 +5915,6 @@ bool d_internal_queue_starts(
     return queued;
 }
 
-
 /*
 d_internal_still_interesting
   Whether a limited walk goes on past an uninteresting commit, as git's
@@ -6103,7 +5954,6 @@ int d_internal_still_interesting(
     return _slop - 1;
 }
 
-
 /*
 d_internal_wanted
   Whether a commit comes out of a walk: not uninteresting, nor TREESAME to
@@ -6121,7 +5971,6 @@ bool d_internal_wanted(
              ( (!_walker->path) ||
                ((flags & D_INTERNAL_TREESAME) == 0u) ) );
 }
-
 
 /*
 d_internal_limit
@@ -6193,7 +6042,6 @@ bool d_internal_limit(
     return went;
 }
 
-
 /*
 d_internal_stream
   A walk with nothing excluded, as git's get_revision_1 makes one: each
@@ -6223,7 +6071,6 @@ bool d_internal_stream(
 
     return true;
 }
-
 
 /*
 d_internal_walk_path
@@ -6257,7 +6104,6 @@ char* d_internal_walk_path(
 
     return path;
 }
-
 
 bool d_git_repo_log(
     struct dj_git_repo*              _repo,
@@ -6312,7 +6158,6 @@ bool d_git_repo_log(
     return walked;
 }
 
-
 /*
 d_internal_has_fresh
   Whether the queue holds a commit not yet marked stale.
@@ -6335,7 +6180,6 @@ bool d_internal_has_fresh(
 
     return false;
 }
-
 
 /*
 d_internal_paint
@@ -6405,7 +6249,6 @@ bool d_internal_paint(
     return painted;
 }
 
-
 /*
 d_internal_reaches
   Whether one commit reaches another by its parents: a walk of every
@@ -6455,7 +6298,6 @@ bool d_internal_reaches(
     return went;
 }
 
-
 /*
 d_internal_remove_redundant
   Leaves among merge bases only those no other reaches, as git's
@@ -6501,7 +6343,6 @@ bool d_internal_remove_redundant(
 
     return true;
 }
-
 
 /*
 d_git_repo_merge_base

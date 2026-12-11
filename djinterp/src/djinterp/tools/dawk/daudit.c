@@ -29,7 +29,6 @@ bool d_internal_blank(
     return ((_c == ' ') || (_c == '\t'));
 }
 
-
 /*
 d_internal_same_runs
   Reports whether two lines hold the same sequence of non-blank runs.  This is
@@ -87,7 +86,6 @@ bool d_internal_same_runs(
     }
 }
 
-
 /*
 d_internal_fill_char
   The fill of a rule is its most frequent character.
@@ -114,7 +112,6 @@ char d_internal_fill_char(
 
     return best;
 }
-
 
 /*
 d_internal_same_fill
@@ -176,7 +173,6 @@ bool d_internal_same_fill(
     return ((end) && (strchr(end, fill) == NULL));
 }
 
-
 /*
 d_internal_at
   Reports whether `_text` occurs in `_line` at `_head`.
@@ -198,7 +194,6 @@ bool d_internal_at(
              (strlen(_text) == _run) &&
              (strncmp(_line + _head, _text, _run) == 0) );
 }
-
 
 /*
 d_internal_matches
@@ -235,7 +230,6 @@ bool d_internal_matches(
 
     return (_after[at] == '\0');
 }
-
 
 /*
 d_internal_single_word_comment
@@ -297,7 +291,6 @@ bool d_internal_single_word_comment(
 
     return (*_text == '\0');
 }
-
 
 bool d_audit_verify(
     const char*                  _before,

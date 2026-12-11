@@ -61,7 +61,6 @@ TABLE OF CONTENTS
 // 1.  TYPES AND CONSTANTS
 //==============================================================================
 
-
 // 1.1    Constants
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -247,7 +246,6 @@ struct dj_lex_dialect
 // 2.  OPERATIONS
 //==============================================================================
 
-
 // 2.1    Validation
 //------------------------------------------------------------------------------
 // d_lex_dialect_validate checks the invariants the scanner relies on and
@@ -323,6 +321,5 @@ d_lex_dialect_has(
     const struct dj_lex_dialect* _dialect,
     unsigned                     _feature
 );
-
 
 #endif  // DJINTERP_C_PARSE_LEX_LEX_DIALECT_H

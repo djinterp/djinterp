@@ -46,17 +46,14 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if ( RE_STD_LANG_HAS_VARIADIC_TEMPLATES &&                            \
       RE_STD_LANG_HAS_RVALUE_REFERENCES )
-
 
 // re_std
 #include "./tuple.hpp"
 #include "../type_traits/decay.hpp"
 // decay + reference_wrapper unwrap, per [tuple.creation]/p2
 #include "../functional/unwrap_ref_decay.hpp"
-
 
 namespace re_std
 {
@@ -82,7 +79,6 @@ namespace internal
 
 }  // internal
 
-
 // make_tuple
 //   function: creates a tuple from forwarded arguments. Element types
 // are computed via internal::make_tuple_decay, i.e. decay followed by
@@ -98,11 +94,8 @@ make_tuple(
         static_cast<Types&&>(_args)...);
 }
 
-
 }  // re_std
 
-
 #endif  // variadic templates && rvalue references
-
 
 #endif  // RE_STD_TUPLE_MAKE_TUPLE_HPP

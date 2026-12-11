@@ -149,7 +149,6 @@ bool d_tests_djinterp_macro_clamp_index(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
  * D_SAFE_ARR_IDX TESTS - CRITICAL SAFETY FEATURE
  *****************************************************************************/
@@ -320,7 +319,6 @@ bool d_tests_djinterp_macro_safe_arr_idx(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
  * D_IS_VALID_INDEX TESTS
  *****************************************************************************/
@@ -405,7 +403,6 @@ bool d_tests_djinterp_macro_is_valid_index(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
  * D_INDEX_IN_BOUNDS TESTS
  *****************************************************************************/
@@ -451,7 +448,6 @@ bool d_tests_djinterp_macro_index_in_bounds(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
  * D_IS_VALID_INDEX_N TESTS
@@ -524,7 +520,6 @@ bool d_tests_djinterp_macro_is_valid_index_n(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
  * D_NEG_IDX TESTS
  *****************************************************************************/
@@ -578,7 +573,6 @@ bool d_tests_djinterp_macro_neg_idx(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
  * D_ARR_IDX TESTS
@@ -635,7 +629,6 @@ bool d_tests_djinterp_macro_arr_idx(
     return all_assertions_passed;
 }
 
-
 /******************************************************************************
  * CONSISTENCY TESTS
  *****************************************************************************/
@@ -672,7 +665,6 @@ bool d_tests_djinterp_macro_function_consistency(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
  * COMPREHENSIVE INDEX MACRO TESTS

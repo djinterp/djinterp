@@ -56,7 +56,6 @@ NS_TESTING
 
 #ifndef DTEST_SPEC_MODE  // fixtures + check helper: normal (section-file) mode only
 
-
 // =========================================================================
 //  shared check helper
 // =========================================================================
@@ -80,7 +79,6 @@ bool event_common_check(
 
     return _condition;
 }
-
 
 // =========================================================================
 //  shared fixtures (event tags exercised by several sections)
@@ -151,7 +149,6 @@ struct DEvPlain
 {
 };
 
-
 // =========================================================================
 //  index-sequence helper
 // =========================================================================
@@ -168,7 +165,6 @@ struct seq_size< ::djinterp::internal::index_sequence<_I...> >
 {
     static const std::size_t value = sizeof...(_I);
 };
-
 
 // =========================================================================
 //  test declarations
@@ -226,7 +222,6 @@ bool tests_concept_event_of_arity();
 bool tests_concept_nullary_unary();
 bool tests_concept_binary_ternary();
 bool tests_concept_variadic_event_type();
-
 
 #ifdef DTEST_SPEC_MODE
 
@@ -413,7 +408,6 @@ dt::DModuleSpec event_common_spec()
 NS_END  // testing
 NS_END  // djinterp
 
-
 // D_EC_CHECK
 //   macro: evaluates its expression exactly once and routes the result
 // through event_common_check, capturing the expression text and source
@@ -423,6 +417,5 @@ NS_END  // djinterp
 #define D_EC_CHECK(...)                                                       \
     ::djinterp::testing::event_common_check(                                  \
         (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__)
-
 
 #endif  // DJINTERP_EVENT_COMMON_TESTS_

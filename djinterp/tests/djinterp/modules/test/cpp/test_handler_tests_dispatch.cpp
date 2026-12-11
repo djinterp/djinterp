@@ -20,13 +20,13 @@
 // djinterp
 #include "test_handler_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
 
 // custom event tags for the facade tests (kept off the lifecycle events).
 D_EVENT(DEvVal, "t.test.handler.val", int);    // one-int payload
 D_EVENT_EMPTY(DEvPing, "t.test.handler.ping");  // empty payload
-
 
 // tests_dispatch_on_fire_invoked
 //   fire invokes a bound listener and reports one invocation; an event with no
@@ -248,7 +248,6 @@ bool tests_dispatch_events_accessor()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

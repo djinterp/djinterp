@@ -148,7 +148,6 @@ bool d_tests_dtime_nanosleep_cases(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dtime_usleep
   Tests d_usleep for microsecond sleep.
@@ -275,7 +274,6 @@ bool d_tests_dtime_usleep(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dtime_sleep_ms
@@ -413,7 +411,6 @@ bool d_tests_dtime_sleep_ms(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dtime_sleep_functions_all

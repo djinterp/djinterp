@@ -58,7 +58,6 @@ bool d_tests_crypto_vectors_all(
     struct dj_test_suite* _suite
 );
 
-
 /******************************************************************************
  * II. ED25519'S REFUSALS
  *****************************************************************************/
@@ -83,7 +82,6 @@ bool d_tests_crypto_ed25519_tampering(
 bool d_tests_crypto_refusals_all(
     struct dj_test_suite* _suite
 );
-
 
 /******************************************************************************
  * III. CONTEXTS AND PROVIDERS
@@ -114,7 +112,6 @@ bool d_tests_crypto_context_all(
     struct dj_test_suite* _suite
 );
 
-
 /******************************************************************************
  * IV. UTILITIES
  *****************************************************************************/
@@ -140,7 +137,6 @@ bool d_tests_crypto_util_all(
     struct dj_test_suite* _suite
 );
 
-
 /******************************************************************************
  * V. KEYS FROM PASSWORDS
  *****************************************************************************/
@@ -161,7 +157,6 @@ bool d_tests_crypto_password_limits(
 bool d_tests_crypto_password_all(
     struct dj_test_suite* _suite
 );
-
 
 /******************************************************************************
  * FIXTURES
@@ -213,7 +208,6 @@ const char* d_tests_crypto_context_name(
     const struct dj_crypto* _crypto
 );
 
-
 /******************************************************************************
  * MODULE-LEVEL AGGREGATION
  *****************************************************************************/
@@ -221,6 +215,5 @@ const char* d_tests_crypto_context_name(
 bool d_tests_crypto_run_all(
     struct dj_test_suite* _suite
 );
-
 
 #endif  // DJINTERP_TESTS_CRYPTO_TESTS_H

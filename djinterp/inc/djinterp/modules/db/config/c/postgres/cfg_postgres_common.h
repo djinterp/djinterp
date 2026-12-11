@@ -76,7 +76,6 @@ TABLE OF CONTENTS
 // Whether the layer runs over libpq. Without it every function reports
 // D_DB_UNSUPPORTED, or false, 0 or NULL where it cannot fail.
 
-
 // 1.1    Environment-defaulted enable
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -113,7 +112,6 @@ TABLE OF CONTENTS
 // 2.  DEPENDENCIES
 //==============================================================================
 
-
 // 2.1    Client detection
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -138,7 +136,6 @@ TABLE OF CONTENTS
 // 3.  VALIDATION
 //==============================================================================
 
-
 // 3.1    Knob validation
 //------------------------------------------------------------------------------
 // validation: #if reads the knob as a number, so it must be 0 or 1
@@ -150,7 +147,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 4.  RESOLVED VALUES
 //==============================================================================
-
 
 // 4.1    Effective values
 //------------------------------------------------------------------------------
@@ -168,7 +164,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 5.  QUERIES
 //==============================================================================
-
 
 // 5.1    Floors
 //------------------------------------------------------------------------------
@@ -190,6 +185,5 @@ TABLE OF CONTENTS
 // this floor and the feature's release, cannot carry out is refused with
 // D_DB_UNSUPPORTED.
 #define D_POSTGRES_FLOOR_SERVER_VERSION_NUM 100000
-
 
 #endif  // DJINTERP_CONFIG_C_DB_POSTGRES_CFG_POSTGRES_COMMON_H

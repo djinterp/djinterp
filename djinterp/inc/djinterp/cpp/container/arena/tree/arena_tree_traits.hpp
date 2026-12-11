@@ -89,7 +89,6 @@ TABLE OF CONTENTS
 #include "../arena.hpp"                            // DNodeId
 #include "../arena_traits.hpp"                     // is_arena
 
-
 NS_DJINTERP
 
 
@@ -99,7 +98,6 @@ NS_DJINTERP
 //   root(), has_root() and is_root(DNodeId) are node_container_traits.hpp's
 // to probe (decision L1): has_root_method, has_has_root_method and
 // has_is_root_method<const Type, DNodeId>.
-
 
 // 1.1    has_set_root_method
 //------------------------------------------------------------------------------
@@ -163,7 +161,6 @@ struct has_create_root_method<
 // to probe: an arena tree's are has_add_child_method<Type, DNodeId,
 // payload_type> and has_remove_subtree_method<Type, DNodeId>.
 
-
 // 2.1    add_child, with an arena tree's arguments
 //------------------------------------------------------------------------------
 // arena_has_add_child
@@ -195,7 +192,6 @@ NS_END  // internal
 //==============================================================================
 // 3.  IDENTITY
 //==============================================================================
-
 
 // 3.1    is_arena_tree
 //------------------------------------------------------------------------------
@@ -239,7 +235,6 @@ struct is_rooted_arena : is_arena_tree<Type>
 //==============================================================================
 //   Each trait reads the link policy Type names, and is false for a type
 // that names none.
-
 
 // 4.1    The policy, or none
 //------------------------------------------------------------------------------
@@ -406,7 +401,6 @@ struct is_nary_arena
 // 5.  CLASSIFICATION
 //==============================================================================
 
-
 // 5.1    DArenaTreeClass
 //------------------------------------------------------------------------------
 // DArenaTreeClass
@@ -460,7 +454,6 @@ struct DArenaTreeClass
 //   type: DArenaTreeClass's old name, until 0.9.0-rc.1.
 template<typename Type>
 using arena_tree_class = DArenaTreeClass<Type>;
-
 
 NS_END  // djinterp
 

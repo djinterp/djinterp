@@ -87,7 +87,6 @@ namespace internal
 
 }  // internal
 
-
 // decay
 //   trait: applies argument-type-decay rules to Type.
 template<typename Type>
@@ -118,8 +117,6 @@ public:
 
 #endif  // RE_STD_LANG_HAS_ALIAS_TEMPLATES
 
-
 }  // re_std
-
 
 #endif  // RE_STD_TYPE_TRAITS_DECAY_HPP

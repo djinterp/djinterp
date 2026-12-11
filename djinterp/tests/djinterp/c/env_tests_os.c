@@ -454,7 +454,6 @@ bool d_tests_env_os_flag_constants_all(
     return true;
 }
 
-
 /******************************************************************************
 * UTILITY CONSTANTS TESTS
 ******************************************************************************/
@@ -574,7 +573,6 @@ bool d_tests_env_os_utility_constants(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
 * UTILITY MACROS TESTS
@@ -1095,7 +1093,6 @@ bool d_tests_env_os_utility_macros_all(
     return true;
 }
 
-
 /******************************************************************************
 * OS DETECTION TESTS
 ******************************************************************************/
@@ -1229,7 +1226,6 @@ bool d_tests_env_os_platform_macros(
 
     return all_assertions_passed;
 }
-
 
 /******************************************************************************
 * MODULE AGGREGATOR

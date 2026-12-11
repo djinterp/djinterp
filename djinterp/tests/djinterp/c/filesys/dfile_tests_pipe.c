@@ -78,7 +78,6 @@ bool d_tests_dfile_popen_pclose(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dfile_pipe_operations_all
   Runs all pipe operation tests.

@@ -22,9 +22,9 @@
 // djinterp
 #include "test_builder_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // tests_events_on_passed_failed_counts
 //   on_passed / on_failed fire once for each passing / failing leaf.
@@ -256,7 +256,6 @@ bool tests_events_survive_clear()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

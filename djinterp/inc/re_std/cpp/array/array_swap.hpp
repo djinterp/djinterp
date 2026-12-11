@@ -69,9 +69,6 @@ swap(
     return;
 }
 
-
 }  // re_std
-
-
 
 #endif  // RE_STD_ARRAY_ARRAY_SWAP_HPP

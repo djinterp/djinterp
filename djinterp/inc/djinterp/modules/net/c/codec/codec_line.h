@@ -78,7 +78,6 @@ D_EXTERN_C_BEGIN
 // 1.  LINES
 //==============================================================================
 
-
 // 1.1    The line
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -159,7 +158,6 @@ d_net_line_chomp(
 // line of its own: the command injection every line protocol has to refuse.
 // A NUL cuts the text short wherever it meets a C string.
 
-
 // 2.1    Checks
 //------------------------------------------------------------------------------
 // predicates - never fail; a span that is NULL but claims characters holds
@@ -188,7 +186,6 @@ d_net_line_is_clean(
 // into, reads through its own transport, and commits the count read. What a
 // line too long for the storage becomes is the module's choice: an error, a
 // line skipped, or a line delivered a piece at a time.
-
 
 // 3.1    Types
 //------------------------------------------------------------------------------
@@ -322,8 +319,6 @@ d_net_line_buffer_clear(
     struct dj_net_line_buffer* _buffer
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_NET_CODEC_LINE_H

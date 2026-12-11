@@ -84,7 +84,6 @@ D_EXTERN_C_BEGIN
 // 1.  TYPES
 //==============================================================================
 
-
 // 1.1    The tally binding
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -102,7 +101,6 @@ struct dj_test_tally_event
 // 2.  OPERATIONS
 //==============================================================================
 // A binding is set once and then fired many times; nothing here allocates.
-
 
 // 2.1    A tally key
 //------------------------------------------------------------------------------
@@ -171,8 +169,6 @@ d_test_counter_event_init(
     struct dj_test_counter*  _counter
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_TEST_COUNTER_EVENT_H

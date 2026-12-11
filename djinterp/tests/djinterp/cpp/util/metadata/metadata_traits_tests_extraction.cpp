@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_metadata_extraction
   The `_t` aliases yield the type behind whichever shape is present.
@@ -171,7 +170,6 @@ bool tests_metadata_extraction_absent()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

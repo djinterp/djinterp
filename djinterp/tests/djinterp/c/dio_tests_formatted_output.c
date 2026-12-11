@@ -120,7 +120,6 @@ bool d_tests_dio_sprintf_s(
     return result;
 }
 
-
 /*
 d_tests_dio_vsprintf_s
   Tests the d_vsprintf_s secure variadic formatting function.
@@ -191,7 +190,6 @@ bool d_tests_dio_vsprintf_s(
 
     return result;
 }
-
 
 /*
 d_tests_dio_snprintf
@@ -286,7 +284,6 @@ bool d_tests_dio_snprintf(
     return result;
 }
 
-
 /*
 d_tests_dio_vsnprintf
   Tests the d_vsnprintf variadic size-limited formatting function.
@@ -366,7 +363,6 @@ bool d_tests_dio_vsnprintf(
 
     return result;
 }
-
 
 /*
 d_tests_dio_formatted_output_all

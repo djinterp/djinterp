@@ -156,7 +156,6 @@ bool d_tests_string_fn_tokenization_all(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /******************************************************************************
  * STRING LENGTH TESTS
  *****************************************************************************/
@@ -251,7 +250,6 @@ bool d_tests_string_fn_length_all(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
  * STRING SEARCH TESTS
@@ -440,7 +438,6 @@ bool d_tests_string_fn_search_all(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
  * CASE CONVERSION TESTS
@@ -646,7 +643,6 @@ bool d_tests_string_fn_case_conversion_all(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
  * STRING MANIPULATION TESTS

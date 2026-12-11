@@ -28,7 +28,6 @@
 // 1.  INTERNAL TYPES
 //==============================================================================
 
-
 // 1.1    Tokens
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -84,7 +83,6 @@ struct dj_internal_reader
 // 2.  RECORDS
 //==============================================================================
 
-
 /*
 d_internal_grow
   Room for one more record in an array that doubles as it fills.
@@ -117,7 +115,6 @@ bool d_internal_grow(
 
     return true;
 }
-
 
 /*
 d_ninja_line_of
@@ -159,7 +156,6 @@ size_t d_ninja_line_of(
 
     return low + 1u;
 }
-
 
 /*
 d_internal_lines
@@ -210,7 +206,6 @@ bool d_internal_lines(
     return true;
 }
 
-
 /*
 d_internal_fail
   Says why reading stopped, at the place ninja's lexer last read, as ninja
@@ -245,7 +240,6 @@ bool d_internal_fail(
     return false;
 }
 
-
 /*
 d_internal_no_memory
   Fails for memory that ran out.
@@ -257,7 +251,6 @@ bool d_internal_no_memory(
 {
     return d_internal_fail(_reader, _reader->at, "out of memory");
 }
-
 
 /*
 d_internal_add_comment
@@ -298,7 +291,6 @@ bool d_internal_add_comment(
 // 3.  THE LEXER
 //==============================================================================
 
-
 /*
 d_internal_is_name_byte, d_internal_is_simple_byte
   A byte of ninja's varname, `[a-zA-Z0-9_.-]`, and of its simple_varname,
@@ -316,7 +308,6 @@ bool d_internal_is_simple_byte(
              (_c == '-') );
 }
 
-
 static
 bool d_internal_is_name_byte(
     char _c
@@ -325,7 +316,6 @@ bool d_internal_is_name_byte(
     return ( (d_internal_is_simple_byte(_c)) ||
              (_c == '.') );
 }
-
 
 /*
 d_internal_name_run
@@ -351,7 +341,6 @@ size_t d_internal_name_run(
     return at - _at;
 }
 
-
 /*
 d_internal_byte
   The byte at a place, or NUL past the end, as ninja's lexer reads its
@@ -365,7 +354,6 @@ char d_internal_byte(
 {
     return (_at < _reader->length) ? _reader->text[_at] : '\0';
 }
-
 
 /*
 d_internal_eat_whitespace
@@ -406,7 +394,6 @@ void d_internal_eat_whitespace(
     return;
 }
 
-
 /*
 d_internal_keyword
   The keyword a name of `_length` bytes is, or D_INTERNAL_IDENT: a
@@ -441,7 +428,6 @@ d_internal_keyword(
 
     return D_INTERNAL_IDENT;
 }
-
 
 /*
 d_internal_comment_at
@@ -485,7 +471,6 @@ size_t d_internal_comment_at(
 
     return (size_t)(feed - _reader->text) + 1u;
 }
-
 
 /*
 d_internal_read_token
@@ -607,7 +592,6 @@ d_internal_read_token(
     return token;
 }
 
-
 /*
 d_internal_unread, d_internal_peek
   Ninja's UnreadToken, back to the last token's start, and PeekToken.
@@ -621,7 +605,6 @@ void d_internal_unread(
 
     return;
 }
-
 
 static bool
 d_internal_peek(
@@ -639,7 +622,6 @@ d_internal_peek(
 
     return false;
 }
-
 
 /*
 d_internal_token_name
@@ -660,7 +642,6 @@ d_internal_token_name(
     return names[_token];
 }
 
-
 /*
 d_internal_describe
   Ninja's DescribeLastError: a tab says so; anything else is a lexing
@@ -674,7 +655,6 @@ const char* d_internal_describe(
     return (d_internal_byte(_reader, _reader->last) == '\t')
                ? "tabs are not allowed, use spaces" : "lexing error";
 }
-
 
 /*
 d_internal_expect
@@ -704,7 +684,6 @@ d_internal_expect(
 
     return d_internal_fail(_reader, _reader->last, message);
 }
-
 
 /*
 d_internal_read_ident
@@ -740,7 +719,6 @@ bool d_internal_read_ident(
 //==============================================================================
 // 4.  VALUES
 //==============================================================================
-
 
 /*
 d_internal_add_piece
@@ -789,7 +767,6 @@ d_internal_add_piece(
 
     return true;
 }
-
 
 /*
 d_internal_dollar
@@ -881,7 +858,6 @@ size_t d_internal_dollar(
     return 0u;
 }
 
-
 /*
 d_internal_plain
   Whether a byte is text to ReadEvalString, which ends a run only at `$`,
@@ -900,7 +876,6 @@ bool d_internal_plain(
              (_c != '|')  &&
              (_c != '\0') );
 }
-
 
 /*
 d_internal_value_step
@@ -1001,7 +976,6 @@ int d_internal_value_step(
     return -1;
 }
 
-
 /*
 d_internal_read_value
   Ninja's ReadEvalString: a value, or a path, at `at`; its index is given.
@@ -1066,7 +1040,6 @@ bool d_internal_read_value(
 // 5.  STATEMENTS
 //==============================================================================
 
-
 /*
 d_internal_begin
   A statement begun at `_start`, of a kind; NULL when memory runs out.
@@ -1106,7 +1079,6 @@ d_internal_begin(
 
     return statement;
 }
-
 
 /*
 d_internal_finish
@@ -1149,7 +1121,6 @@ void d_internal_finish(
     return;
 }
 
-
 /*
 d_internal_add_path
   A path of the statement begun, in a section.
@@ -1177,7 +1148,6 @@ d_internal_add_path(
 
     return true;
 }
-
 
 /*
 d_internal_paths
@@ -1224,7 +1194,6 @@ d_internal_paths(
     }
 }
 
-
 /*
 d_internal_let
   Ninja's ParseLet at `at`: a name, `=`, and a value to its line's end,
@@ -1248,7 +1217,6 @@ bool d_internal_let(
     return ( (d_internal_expect(_reader, D_INTERNAL_EQUALS)) &&
              (d_internal_read_value(_reader, false, _out_value)) );
 }
-
 
 /*
 d_internal_bindings
@@ -1299,7 +1267,6 @@ bool d_internal_bindings(
     return true;
 }
 
-
 /*
 d_internal_binding_is
   Whether a binding of the statement begun has a name.
@@ -1317,7 +1284,6 @@ bool d_internal_binding_is(
              (memcmp(&_reader->text[_binding->name_start], _name,
                      span) == 0) );
 }
-
 
 /*
 d_internal_has_value
@@ -1350,7 +1316,6 @@ bool d_internal_has_value(
 
     return has;
 }
-
 
 /*
 d_internal_check_bindings
@@ -1420,7 +1385,6 @@ d_internal_check_bindings(
     return true;
 }
 
-
 /*
 d_internal_named
   A rule or a pool: its name, its line's end, and its bindings, checked
@@ -1478,7 +1442,6 @@ d_internal_named(
 
     return true;
 }
-
 
 /*
 d_internal_variable
@@ -1548,7 +1511,6 @@ bool d_internal_variable(
     return true;
 }
 
-
 /*
 d_internal_default
   A default: its targets, at least one, and its line's end.
@@ -1588,7 +1550,6 @@ bool d_internal_default(
     return true;
 }
 
-
 /*
 d_internal_file
   An include or a subninja: its file, and its line's end.
@@ -1624,7 +1585,6 @@ d_internal_file(
 
     return true;
 }
-
 
 /*
 d_internal_sections
@@ -1680,7 +1640,6 @@ bool d_internal_sections(
 
     return true;
 }
-
 
 /*
 d_internal_build
@@ -1739,7 +1698,6 @@ bool d_internal_build(
 
     return true;
 }
-
 
 /*
 d_internal_statement
@@ -1803,7 +1761,6 @@ int d_internal_statement(
     return -1;
 }
 
-
 /*
 d_internal_place_comments
   Each comment among a statement's bindings is that statement's.
@@ -1837,7 +1794,6 @@ void d_internal_place_comments(
 
     return;
 }
-
 
 bool d_ninja_read(
     struct dj_ninja* _out,
@@ -1902,7 +1858,6 @@ bool d_ninja_read(
     return (step == 0);
 }
 
-
 void d_ninja_release(
     struct dj_ninja* _ninja
 )
@@ -1930,7 +1885,6 @@ void d_ninja_release(
 // 6.  NAMES AND VALUES
 //==============================================================================
 
-
 const char*
 d_ninja_kind_name(
     enum dj_ninja_kind _kind
@@ -1944,7 +1898,6 @@ d_ninja_kind_name(
     return ( ((size_t)_kind) < (sizeof(names) / sizeof(names[0])) )
                ? names[_kind] : "";
 }
-
 
 const char*
 d_ninja_section_name(
@@ -1960,7 +1913,6 @@ d_ninja_section_name(
     return ( ((size_t)_section) < (sizeof(names) / sizeof(names[0])) )
                ? names[_section] : "";
 }
-
 
 bool d_ninja_is_name(
     const char* _text,
@@ -1987,7 +1939,6 @@ bool d_ninja_is_name(
     return true;
 }
 
-
 bool d_ninja_is_reserved(
     const char* _name,
     size_t      _length
@@ -2012,7 +1963,6 @@ bool d_ninja_is_reserved(
 
     return false;
 }
-
 
 /*
 d_ninja_text_of
@@ -2073,7 +2023,6 @@ size_t d_ninja_text_of(
     return used;
 }
 
-
 /*
 d_ninja_unparse
   Text decoded, a reference written as `${name}`; a reference's own form
@@ -2120,7 +2069,6 @@ size_t d_ninja_unparse(
 // 7.  WRITING
 //==============================================================================
 
-
 /*
 d_internal_escape_byte
   How one byte is written, into `_out`: its length, or 0 when it cannot be.
@@ -2166,7 +2114,6 @@ size_t d_internal_escape_byte(
 
     return 1u;
 }
-
 
 char* d_ninja_escape(
     const char* _text,
@@ -2220,7 +2167,6 @@ char* d_ninja_escape(
 // 8.  PATHS
 //==============================================================================
 
-
 /*
 d_internal_separator
   Whether a byte separates a path's components: `/`, and `\` on Windows.
@@ -2234,7 +2180,6 @@ bool d_internal_separator(
     return ( (_c == '/') ||
              ( (_win32) && (_c == '\\') ) );
 }
-
 
 /*
 d_internal_back_up
@@ -2260,7 +2205,6 @@ size_t d_internal_back_up(
 
     return dst;
 }
-
 
 /*
 d_internal_component
@@ -2317,7 +2261,6 @@ size_t d_internal_component(
 
     return _dst + (_next - _src);
 }
-
 
 /*
 d_ninja_canonical
@@ -2427,7 +2370,6 @@ size_t d_ninja_canonical(
     return dst;
 }
 
-
 /*
 d_internal_shell_safe
   A byte a shell takes as itself: a letter, a digit, `_`, `+`, `-`, `.`,
@@ -2447,7 +2389,6 @@ bool d_internal_shell_safe(
              (_c == '.') ||
              (_c == '/') );
 }
-
 
 /*
 d_internal_needs_quotes
@@ -2474,7 +2415,6 @@ bool d_internal_needs_quotes(
 
     return false;
 }
-
 
 char* d_ninja_shell_escape(
     const char* _path,

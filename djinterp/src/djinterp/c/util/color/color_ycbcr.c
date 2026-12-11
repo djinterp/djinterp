@@ -15,8 +15,8 @@
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/color/color_ycbcr.h"  // corresponding header
 
-
 #ifndef D_COLOR_HEADER_ONLY
+
 
 struct dj_color_ycbcr
 d_color_ycbcr_make(

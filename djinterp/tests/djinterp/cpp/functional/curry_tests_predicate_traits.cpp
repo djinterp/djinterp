@@ -13,10 +13,8 @@
 // djinterp [test] - curry.hpp Section II (predicate traits & concepts)
 #include "./curry_tests.hpp"
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 // ---- compile-time guarantees ----
 //   The traits are compile-time facts, so anchor them with static_asserts at
@@ -65,7 +63,6 @@ static_assert(binary_predicate<less_than, int, int>, "");
 static_assert(!unary_predicate<less_than, int>, "");
 static_assert(!Predicate<returns_void, int>, "");
 #endif
-
 
 /*
 test_predicate_traits
@@ -152,7 +149,6 @@ bool test_predicate_traits()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

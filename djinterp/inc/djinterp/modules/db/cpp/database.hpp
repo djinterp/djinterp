@@ -143,7 +143,6 @@ TABLE OF CONTENTS
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t, int64_t,
                                                 // uint8_t, uint16_t
 
-
 NS_DJINTERP
 NS_DB
 
@@ -151,7 +150,6 @@ NS_DB
 //==============================================================================
 // 1.  VOCABULARY
 //==============================================================================
-
 
 // 1.1    Enumerations
 //------------------------------------------------------------------------------
@@ -279,7 +277,6 @@ using result_rows = std::vector<row>;
 // failed and why, in the database's words where it gave some. A refusal of
 // core/db's own carries the D_DB_* code that names it, D_DB_INVALID_ARGUMENT
 // for an argument that cannot be right, or 0 where none does.
-
 
 // 2.1    Exceptions
 //------------------------------------------------------------------------------
@@ -438,7 +435,6 @@ NS_END  // internal
 // 3.  CONFIGURATION
 //==============================================================================
 
-
 // 3.1    Connections
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -594,7 +590,6 @@ struct vendor_traits
 // stays public while the Db2, DynamoDB and Redis skeletons, which no layer
 // stands behind yet, declare members that return std::unique_ptr<result_set<
 // ...>>.
-
 
 // 4.1    Hooks
 //------------------------------------------------------------------------------
@@ -3303,7 +3298,6 @@ private:
 // comes tagged, a type with ::value for conjunction, and tagless, a constexpr
 // bool.
 
-
 // 5.1    Connection interface
 //------------------------------------------------------------------------------
 // 5.1.1
@@ -3412,7 +3406,6 @@ inline constexpr bool can_execute_query = has_execute_query<Type>::value;
 //==============================================================================
 // Defined in database.cpp. Text is read and written the same under every C
 // locale: a number's point is always `.`.
-
 
 // 6.1    Connection strings
 //------------------------------------------------------------------------------
@@ -3589,7 +3582,6 @@ std::string get_field_type_name(
 // database_table_render.hpp, which owns the encoder, so that this header
 // includes nothing of database_table.hpp.
 
-
 // 7.1    The store target
 //------------------------------------------------------------------------------
 // 7.1.1
@@ -3625,7 +3617,6 @@ void load_table(
     Connection&      _connection,
     RenderableTable& _table
 );
-
 
 NS_END  // db
 NS_END  // djinterp

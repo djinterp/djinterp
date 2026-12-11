@@ -20,6 +20,7 @@
 // djinterp
 #include "test_pack_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
 
@@ -32,7 +33,6 @@ namespace
     std::string aexp(const char* _id) { return std::string("A|") + _id
                                         + "|1|foo"; }
 }
-
 
 // tests_dispatch_compress_routing
 //   every DTestCompressor instantiates try_compress<matching tag>.
@@ -168,7 +168,6 @@ bool tests_dispatch_archive_default()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

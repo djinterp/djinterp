@@ -27,7 +27,6 @@ using re_std::any_cast;
 using re_std::bad_any_cast;
 namespace tests = restd_any_tests;
 
-
 // ===========================================================================
 // POINTER OVERLOADS - HEAP ONLY
 // ===========================================================================
@@ -46,7 +45,6 @@ restd_any_any_cast_pointer_match_heap()
     return true;
 }
 
-
 // A pointer or a reference to a type that any keeps converted in its small
 // buffer, such as int, is refused at compile time, so a mismatch is checked
 // with another heap type.
@@ -61,7 +59,6 @@ restd_any_any_cast_pointer_mismatch_returns_null()
     return true;
 }
 
-
 static bool
 restd_any_any_cast_pointer_null_any_returns_null()
 {
@@ -72,7 +69,6 @@ restd_any_any_cast_pointer_null_any_returns_null()
 
     return true;
 }
-
 
 static bool
 restd_any_any_cast_const_pointer_match_heap()
@@ -87,7 +83,6 @@ restd_any_any_cast_const_pointer_match_heap()
     return true;
 }
 
-
 static bool
 restd_any_any_cast_const_pointer_mismatch_returns_null()
 {
@@ -99,7 +94,6 @@ restd_any_any_cast_const_pointer_mismatch_returns_null()
 
     return true;
 }
-
 
 static bool
 restd_any_any_cast_pointer_mutate_through()
@@ -116,11 +110,9 @@ restd_any_any_cast_pointer_mutate_through()
 
 #endif  // RE_STD_HAS_HEADER_NEW
 
-
 // ===========================================================================
 // CONST LVALUE REF OVERLOAD - CHECKED COPY
 // ===========================================================================
-
 
 static bool
 restd_any_any_cast_const_ref_match_sbo()
@@ -134,7 +126,6 @@ restd_any_any_cast_const_ref_match_sbo()
 
     return true;
 }
-
 
 #if RE_STD_HAS_HEADER_NEW
 static bool
@@ -151,7 +142,6 @@ restd_any_any_cast_const_ref_match_heap()
 }
 #endif
 
-
 static bool
 restd_any_any_cast_const_ref_mismatch_throws()
 {
@@ -163,7 +153,6 @@ restd_any_any_cast_const_ref_mismatch_throws()
     return true;
 }
 
-
 static bool
 restd_any_any_cast_const_ref_empty_throws()
 {
@@ -174,7 +163,6 @@ restd_any_any_cast_const_ref_empty_throws()
 
     return true;
 }
-
 
 // ===========================================================================
 // MUTABLE LVALUE REF OVERLOAD - HEAP-ONLY
@@ -195,7 +183,6 @@ restd_any_any_cast_mutable_ref_match_heap()
     return true;
 }
 
-
 // As the pointer forms: a reference to an int would not compile.
 static bool
 restd_any_any_cast_mutable_ref_mismatch_throws()
@@ -206,7 +193,6 @@ restd_any_any_cast_mutable_ref_mismatch_throws()
 
     return true;
 }
-
 
 // ===========================================================================
 // RVALUE REF OVERLOAD (C++11+)
@@ -225,7 +211,6 @@ restd_any_any_cast_rvalue_match_heap()
     return true;
 }
 
-
 static bool
 restd_any_any_cast_rvalue_mismatch_throws()
 {
@@ -238,8 +223,6 @@ restd_any_any_cast_rvalue_mismatch_throws()
 #endif
 
 #endif  // RE_STD_HAS_HEADER_NEW
-
-
 
 // ===========================================================================
 // BAD_ANY_CAST WHAT()
@@ -257,7 +240,6 @@ restd_any_any_cast_bad_any_cast_what()
 
     return true;
 }
-
 
 #if RE_STD_HAS_EXCEPTIONS && RE_STD_HAS_RTTI
 static bool
@@ -298,7 +280,6 @@ restd_any_any_cast_bad_any_cast_inherits_exception()
     return true;
 }
 #endif
-
 
 // restd_any_any_cast_rows
 //   constant: the block's rows, under the conditions their tests are;

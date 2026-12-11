@@ -43,12 +43,12 @@
 #include <stddef.h>
 #include <stdint.h>
 
+
 // in C++ `_Bool` is not a keyword; alias it to `bool` so that the
 // X-macro table and size lookup compile in both languages.
 #if D_ENV_LANG_USING_CPP
     typedef bool _Bool;
 #endif
-
 
 /*============================================================================*
  *                         TYPE DEFINITIONS                                   *
@@ -844,6 +844,5 @@ struct dj_type_func_ext
     (unsigned)D_TYPE_HAS_EXT(info),                                           \
     (unsigned)D_TYPE_IS_CUSTOM(info)                                          \
 }
-
 
 #endif  // DJINTERP_C_UTIL_TYPE_INFO_COMMON_H

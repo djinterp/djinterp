@@ -20,7 +20,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 namespace
 {
     // DMemoryTestsHalfStrategy
@@ -54,7 +53,6 @@ namespace
     using buffer_strategy    = DBufferMemoryStrategy<int, 16>;
     using allocator_strategy = DAllocatorMemoryStrategy<std::allocator<long> >;
 }  // anonymous namespace
-
 
 /*
 tests_memory_strategy_classification
@@ -294,7 +292,6 @@ tests_memory_strategy_allocator()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -18,7 +18,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 test_predicate_binary
   Tests the and / or / xor combinators and their factories.
@@ -36,7 +35,6 @@ test_predicate_binary
 bool test_predicate_binary()
 {
     bool verdict = true;
-
 
     // ---- AND truth table (is_positive AND is_even over selected ints) ----
     {
@@ -231,7 +229,6 @@ bool test_predicate_binary()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

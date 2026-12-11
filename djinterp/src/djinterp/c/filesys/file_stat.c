@@ -45,9 +45,9 @@
     #include <sys/sysmacros.h>  // makedev
 #endif
 
-
 // the large-file interface this source needs (file_common.h, 6.4.1)
 D_INTERNAL_FILE_ASSERT_LARGE_FILES;
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -1465,6 +1465,7 @@ d_internal_stat_path(
     return -1;
 }
 
+
 //==============================================================================
 // 1.  METADATA
 //==============================================================================
@@ -1955,6 +1956,7 @@ d_dir_exists(
 
     return (S_ISDIR(st.st_mode) != 0);
 }
+
 
 //==============================================================================
 // 2.  32-BIT TWINS

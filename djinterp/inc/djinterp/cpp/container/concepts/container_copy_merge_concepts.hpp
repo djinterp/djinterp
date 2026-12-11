@@ -35,7 +35,6 @@
 #include "../../djinterp.hpp"
 #include "../traits/container_copy_merge_traits.hpp"
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
@@ -44,7 +43,6 @@ NS_DJINTERP
 // ==========================================================================
 //  COPY
 // ==========================================================================
-
 
 // copyable_container
 //   concept: iterable AND copy-constructible. Iterability is not decoration
@@ -55,11 +53,9 @@ template<typename Type>
 concept copyable_container =
     is_copyable_container_v<clean_t<Type>>;
 
-
 // ==========================================================================
 //  MERGE
 // ==========================================================================
-
 
 // mergeable_with
 //   concept: the two can be merged - their elements are compatible and a
@@ -68,14 +64,12 @@ template<typename From, typename To>
 concept mergeable_with =
     is_mergeable<clean_t<From>, clean_t<To>>::value;
 
-
 // merge_elements_compatible_with
 //   concept: just the element half of mergeability, for constraining the value
 // type without committing to a discipline.
 template<typename From, typename To>
 concept merge_elements_compatible_with =
     merge_elements_compatible<clean_t<From>, clean_t<To>>::value;
-
 
 // merge_may_overflow_into
 //   concept: the merge CAN exceed To's capacity. Bounded targets need this
@@ -85,7 +79,6 @@ concept merge_may_overflow_into =
     DMergeMayOverflow<clean_t<From>, clean_t<To>>::value;
 
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 

@@ -234,7 +234,6 @@ D_ENV_PP_VARIADIC_QUIET_END
         OP _t;                                                                \
     };
 
-
 NS_DJINTERP
 
 
@@ -412,7 +411,6 @@ concept is_union_c = std::is_union_v<Type>;
 template<typename Type>
 concept is_function_c = std::is_function_v<Type>;
 
-
 // -----------------------------------------------------------------------------
 // II.2  Composite type concepts
 // -----------------------------------------------------------------------------
@@ -441,7 +439,6 @@ concept is_object_c = std::is_object_v<Type>;
 //   concept: satisfied if `Type` is a compound type.
 template<typename Type>
 concept is_compound_c = std::is_compound_v<Type>;
-
 
 // -----------------------------------------------------------------------------
 // II.3  Type property concepts
@@ -507,7 +504,6 @@ concept is_final_c = std::is_final_v<Type>;
 //   concept: satisfied if `Type` is an aggregate.
 template<typename Type>
 concept is_aggregate_c = std::is_aggregate_v<Type>;
-
 
 // -----------------------------------------------------------------------------
 // II.4  Tuple concepts
@@ -598,7 +594,6 @@ concept single_element_tuple =
     ( is_tuple_c<Type> &&
       (std::tuple_size_v<std::remove_cv_t<Type>> == 1) );
 
-
 // -----------------------------------------------------------------------------
 // II.5  Class definition rule concepts
 // -----------------------------------------------------------------------------
@@ -634,7 +629,6 @@ concept follows_rule_of_five_c =
       std::is_copy_assignable_v<Type>    &&
       std::is_move_assignable_v<Type>    &&
       std::is_destructible_v<Type> );
-
 
 // -----------------------------------------------------------------------------
 // II.6  Container and allocator concepts
@@ -725,7 +719,6 @@ concept allocator_c = requires(Type& _alloc, std::size_t _n)
     _alloc.deallocate(_alloc.allocate(_n), _n);
 };
 
-
 // -----------------------------------------------------------------------------
 // II.7  Template concepts
 // -----------------------------------------------------------------------------
@@ -801,7 +794,6 @@ concept is_template_c = internal::is_template_impl<Type>::value;
 template<typename Type>
 concept is_template_with_args_c =
     internal::is_template_with_args_impl<Type>::value;
-
 
 // -----------------------------------------------------------------------------
 // II.8  Logical concepts
@@ -894,7 +886,6 @@ NS_END  // internal
 template<typename... Bs>
 concept xor_of = internal::xor_of_impl<Bs...>::value;
 
-
 // -----------------------------------------------------------------------------
 // II.9  Invocable concepts
 // -----------------------------------------------------------------------------
@@ -932,7 +923,6 @@ concept nothrow_invocable_r =
     ( invocable_r<Ret, Fn, Args...> &&
       std::is_nothrow_invocable_r_v<Ret, Fn, Args...> );
 
-
 // -----------------------------------------------------------------------------
 // II.10  Size and numeric concepts
 // -----------------------------------------------------------------------------
@@ -956,7 +946,6 @@ concept nonzero_size = (N != 0);
 //   concept: satisfied if `N` is zero. Parallels djinterp::is_zero.
 template<std::size_t N>
 concept zero_size = (N == 0);
-
 
 // -----------------------------------------------------------------------------
 // II.11  Parameter pack concepts
@@ -1027,9 +1016,7 @@ concept single_tuple_arg =
 template<typename... Types>
 concept nonvoid_pack = ((!std::is_void_v<Types>) && ...);
 
-
 NS_END  // djinterp
-
 
 #endif  // C++20 with concepts
 

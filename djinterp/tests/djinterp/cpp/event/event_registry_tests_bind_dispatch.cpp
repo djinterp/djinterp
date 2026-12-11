@@ -28,7 +28,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_bind_returns_valid_id_and_registers
 bool tests_bind_returns_valid_id_and_registers()
 {
@@ -52,7 +51,6 @@ bool tests_bind_returns_valid_id_and_registers()
     return ok;
 }
 
-
 // tests_bind_distinct_ids
 bool tests_bind_distinct_ids()
 {
@@ -74,7 +72,6 @@ bool tests_bind_distinct_ids()
     return ok;
 }
 
-
 // tests_dispatch_no_handlers
 bool tests_dispatch_no_handlers()
 {
@@ -91,7 +88,6 @@ bool tests_dispatch_no_handlers()
 
     return ok;
 }
-
 
 // tests_dispatch_single_pass
 bool tests_dispatch_single_pass()
@@ -110,7 +106,6 @@ bool tests_dispatch_single_pass()
     return ok;
 }
 
-
 // tests_dispatch_single_consume
 bool tests_dispatch_single_consume()
 {
@@ -127,7 +122,6 @@ bool tests_dispatch_single_consume()
 
     return ok;
 }
-
 
 // tests_dispatch_order_and_count
 bool tests_dispatch_order_and_count()
@@ -153,7 +147,6 @@ bool tests_dispatch_order_and_count()
     return ok;
 }
 
-
 // tests_dispatch_consume_short_circuit
 bool tests_dispatch_consume_short_circuit()
 {
@@ -178,7 +171,6 @@ bool tests_dispatch_consume_short_circuit()
 
     return ok;
 }
-
 
 // tests_dispatch_disabled_masked
 bool tests_dispatch_disabled_masked()
@@ -206,7 +198,6 @@ bool tests_dispatch_disabled_masked()
     return ok;
 }
 
-
 // tests_dispatch_payload_delivery
 bool tests_dispatch_payload_delivery()
 {
@@ -232,7 +223,6 @@ bool tests_dispatch_payload_delivery()
     return ok;
 }
 
-
 // tests_dispatch_void_handler_and_nullary
 bool tests_dispatch_void_handler_and_nullary()
 {
@@ -257,7 +247,6 @@ bool tests_dispatch_void_handler_and_nullary()
 
     return ok;
 }
-
 
 // tests_dispatch_multi_event_isolation_and_cvref
 bool tests_dispatch_multi_event_isolation_and_cvref()
@@ -290,7 +279,6 @@ bool tests_dispatch_multi_event_isolation_and_cvref()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

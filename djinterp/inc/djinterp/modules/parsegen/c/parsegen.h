@@ -80,7 +80,6 @@ TABLE OF CONTENTS
 // 1.  KEYWORDS
 //==============================================================================
 
-
 // 1.1    Subsystem keyword
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -103,7 +102,6 @@ TABLE OF CONTENTS
 // this subsystem, so parse may add core domains without renumbering anything
 // here.
 
-
 // 2.1    Stage domains
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -121,6 +119,5 @@ enum dj_parsegen_diag_domain
     D_PARSEGEN_DIAG_DOMAIN_BACKEND  = D_PARSE_DIAG_DOMAIN_PARSEGEN + 5,
     D_PARSEGEN_DIAG_DOMAIN_REGISTRY = D_PARSE_DIAG_DOMAIN_PARSEGEN + 6
 };
-
 
 #endif  // DJINTERP_C_PARSEGEN_H

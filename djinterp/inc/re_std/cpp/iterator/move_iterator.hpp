@@ -46,7 +46,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     #include "re_std/cpp/iterator/iterator_traits.hpp"
@@ -213,7 +212,6 @@ public:
     }
 };
 
-
 // ---- non-member relational ----
 //
 // move_iterator's relational ops do NOT flip ordering (unlike
@@ -261,7 +259,6 @@ RE_STD_CONSTEXPR bool operator>=(const move_iterator<A>& _x,
     return _x.base() >= _y.base();
 }
 
-
 // ---- non-member arithmetic ----
 
 template<typename Iter>
@@ -280,7 +277,6 @@ RE_STD_CONSTEXPR auto operator-(const move_iterator<A>& _x,
     return _x.base() - _y.base();
 }
 
-
 // ---- make_move_iterator ----
 
 template<typename Iter>
@@ -288,7 +284,6 @@ RE_STD_CONSTEXPR move_iterator<Iter> make_move_iterator(Iter _it)
 {
     return move_iterator<Iter>(_it);
 }
-
 
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

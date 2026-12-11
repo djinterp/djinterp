@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // ===========================================================================
 // III. The aggregate snapshot
 // ===========================================================================
@@ -27,7 +26,6 @@ NS_TESTING
 // pair would compile silently and would show only on a carrier where the two
 // disagree.  Every check below therefore uses a carrier chosen so that the
 // member under test differs from its neighbours.
-
 
 /*
 tests_runtime_container_class_signals
@@ -339,7 +337,6 @@ bool tests_runtime_container_class_cv_ref()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

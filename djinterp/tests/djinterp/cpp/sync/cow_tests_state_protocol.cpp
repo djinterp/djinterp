@@ -520,6 +520,5 @@ bool tests_state_read_and_write_return_unguarded_references()
              (state.read().first == 3) );
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

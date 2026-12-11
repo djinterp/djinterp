@@ -351,6 +351,5 @@ bool tests_the_null_policy_condvar_is_free()
              (elapsed < static_cast<long long>(k_immediate_ceiling_ms)) );
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

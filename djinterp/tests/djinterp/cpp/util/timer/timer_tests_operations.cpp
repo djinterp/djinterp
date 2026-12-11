@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_timer_start
   Verifies the successful start path.
@@ -38,7 +37,6 @@ bool tests_timer_start()
 
     return true;
 }
-
 
 /*
 tests_timer_start_while_running
@@ -65,7 +63,6 @@ bool tests_timer_start_while_running()
 
     return true;
 }
-
 
 /*
 tests_timer_start_when_expired
@@ -101,7 +98,6 @@ bool tests_timer_start_when_expired()
     return true;
 }
 
-
 /*
 tests_timer_start_when_born_expired
   Verifies the expired guard for a timer born expired (zero maximum).
@@ -123,7 +119,6 @@ bool tests_timer_start_when_born_expired()
 
     return true;
 }
-
 
 /*
 tests_timer_stop
@@ -154,7 +149,6 @@ bool tests_timer_stop()
     return true;
 }
 
-
 /*
 tests_timer_stop_when_not_running
   Verifies the not-running guard in stop().
@@ -176,7 +170,6 @@ bool tests_timer_stop_when_not_running()
 
     return true;
 }
-
 
 /*
 tests_timer_accumulate_cycles
@@ -202,7 +195,6 @@ bool tests_timer_accumulate_cycles()
 
     return true;
 }
-
 
 /*
 tests_timer_exclude_stopped_intervals
@@ -232,7 +224,6 @@ bool tests_timer_exclude_stopped_intervals()
 
     return true;
 }
-
 
 /*
 tests_timer_reset_while_running
@@ -265,7 +256,6 @@ bool tests_timer_reset_while_running()
     return true;
 }
 
-
 /*
 tests_timer_reset_while_stopped
   Verifies reset() on a stopped timer with accumulated time.
@@ -292,7 +282,6 @@ bool tests_timer_reset_while_stopped()
 
     return true;
 }
-
 
 /*
 tests_timer_reset_preserves_children
@@ -322,7 +311,6 @@ bool tests_timer_reset_preserves_children()
 
     return true;
 }
-
 
 /*
 tests_timer_reset_all_recurses
@@ -367,7 +355,6 @@ bool tests_timer_reset_all_recurses()
     return true;
 }
 
-
 /*
 tests_timer_reset_all_leaf
   Verifies reset_all() on a childless timer (the recursion loop is skipped).
@@ -394,7 +381,6 @@ bool tests_timer_reset_all_leaf()
 
     return true;
 }
-
 
 /*
 tests_timer_reset_all_preserves_observed
@@ -426,7 +412,6 @@ bool tests_timer_reset_all_preserves_observed()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

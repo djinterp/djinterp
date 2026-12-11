@@ -189,6 +189,5 @@ bool tests_epoch_guard_two_slots_are_independent()
     return (inner_ok && both_cleared);
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

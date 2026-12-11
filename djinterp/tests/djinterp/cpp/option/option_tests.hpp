@@ -72,10 +72,8 @@ IV.   BLOCK PROVIDERS        (one DBlockSpec per section)
 #include "djinterp/cpp/option/option.hpp"      // the header under test
 #endif  // !DTEST_SPEC_MODE
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 #ifndef DTEST_SPEC_MODE   // fixtures: normal face only
 // ===========================================================================
@@ -118,7 +116,6 @@ struct DOptionDecoy
 // pointer-valued non-type template parameter (option<&opt_nttp_object>).
 inline constexpr int opt_nttp_object = 7;
 
-
 // ===========================================================================
 // II.  MEMBER DETECTORS
 // ===========================================================================
@@ -153,7 +150,6 @@ template<typename _T>
 struct has_arg_count_member<_T, std::void_t<decltype(_T::arg_count)>> : std::true_type {};
 
 #endif  // !DTEST_SPEC_MODE
-
 
 // ===========================================================================
 // III. TEST DECLARATIONS
@@ -203,7 +199,6 @@ bool concept_reference_edge();
 bool concept_constrains_overloads();
 #endif
 
-
 // ===========================================================================
 // IV.  BLOCK PROVIDERS
 // ===========================================================================
@@ -217,7 +212,6 @@ bool concept_constrains_overloads();
 ::djinterp::test::DBlockSpec option_core_block();
 ::djinterp::test::DBlockSpec option_is_option_block();
 ::djinterp::test::DBlockSpec option_concepts_block();
-
 
 // ===========================================================================
 // SPEC PROVIDER   (spec face - the runner hands this to run_module)
@@ -242,9 +236,7 @@ inline
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_OPTION_TESTS_

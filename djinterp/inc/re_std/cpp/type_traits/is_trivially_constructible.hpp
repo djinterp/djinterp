@@ -38,15 +38,12 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 // gate: variadic templates required
 #if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
-
 
 // re_std
 #include "./integral_constant.hpp"
 #include "./false_type.hpp"
-
 
 #ifndef RE_STD_HAS_IS_TRIVIALLY_CONSTRUCTIBLE
     #if defined(__has_builtin)
@@ -64,7 +61,6 @@ TABLE OF CONTENTS
         #define RE_STD_HAS_IS_TRIVIALLY_CONSTRUCTIBLE      0
     #endif
 #endif
-
 
 namespace re_std
 {
@@ -106,11 +102,8 @@ namespace re_std
 
 #endif
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_HAS_VARIADIC_TEMPLATES
-
 
 #endif  // RE_STD_TYPE_TRAITS_IS_TRIVIALLY_CONSTRUCTIBLE_HPP

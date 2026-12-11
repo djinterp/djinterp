@@ -40,16 +40,15 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 // re_std
 #include "./basic_string_view.hpp"
 #include "./string_view_typedefs.hpp"
 #include "../functional/hash.hpp"
 
+
 // std (fundamental types only)
 // std
 #include <cstddef>
-
 
 namespace re_std
 {
@@ -145,7 +144,6 @@ struct hash<u32string_view>
 };
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 // hash<u8string_view>  (C++20)
 template<>
@@ -161,8 +159,6 @@ struct hash<u8string_view>
 };
 #endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
 
-
 }  // re_std
-
 
 #endif  // RE_STD_STRING_VIEW_STRING_VIEW_HASH_HPP

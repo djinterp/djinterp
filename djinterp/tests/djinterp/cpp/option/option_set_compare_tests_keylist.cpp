@@ -35,7 +35,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 namespace  // internal-helper alias, local to this TU
 {
     namespace ic = ::djinterp::internal;
@@ -119,7 +118,6 @@ bool keylist_equal()
     return ok;
 }
 
-
 // ---------------------------------------------------------------------------
 // block provider
 // ---------------------------------------------------------------------------
@@ -147,7 +145,6 @@ bool keylist_equal()
     };
     return b;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

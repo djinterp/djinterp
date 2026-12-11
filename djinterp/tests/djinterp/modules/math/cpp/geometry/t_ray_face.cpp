@@ -201,7 +201,6 @@ static_assert(d_tests_entry() == 2.0,
               "a box test as a constant expression, from C++14");
 #endif
 
-
 int
 main()
 {

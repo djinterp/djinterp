@@ -61,6 +61,7 @@ D_STATIC_ASSERT( (sizeof(ERROR_MESSAGES) / sizeof(ERROR_MESSAGES[0])) ==
                  ((size_t)D_FTP_ERROR_UNKNOWN + 1u),
                  "every dj_ftp_error needs a message" );
 
+
 //==============================================================================
 // 3.  TEXT AND ERRORS
 //==============================================================================

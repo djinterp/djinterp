@@ -301,7 +301,6 @@ bool d_tests_dstring_reverse(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /******************************************************************************
 * d_tests_dstring_reversed
 ******************************************************************************/
@@ -598,7 +597,6 @@ bool d_tests_dstring_reversed(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
 * d_tests_dstring_reversal_all

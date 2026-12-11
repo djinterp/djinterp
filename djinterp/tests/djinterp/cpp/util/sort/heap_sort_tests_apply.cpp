@@ -15,7 +15,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_heap_sort_apply_degenerate_ranges
 bool tests_heap_sort_apply_degenerate_ranges()
 {
@@ -59,7 +58,6 @@ bool tests_heap_sort_apply_degenerate_ranges()
     return result.ok();
 }
 
-
 // tests_heap_sort_apply_ordering_battery
 bool tests_heap_sort_apply_ordering_battery()
 {
@@ -69,7 +67,6 @@ bool tests_heap_sort_apply_ordering_battery()
 
     return result.ok();
 }
-
 
 // tests_heap_sort_apply_heap_invariant
 bool tests_heap_sort_apply_heap_invariant()
@@ -155,7 +152,6 @@ bool tests_heap_sort_apply_heap_invariant()
 
     return result.ok();
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

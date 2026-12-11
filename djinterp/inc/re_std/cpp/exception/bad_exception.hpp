@@ -28,6 +28,7 @@
     // std
     #include <exception>
 
+
 namespace re_std
 {
     // bad_exception

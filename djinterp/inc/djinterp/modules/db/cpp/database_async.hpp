@@ -83,6 +83,7 @@ TABLE OF CONTENTS
 #include "db_common.hpp"           // NS_DB
 #include "../c/db_common.h"                   // dj_db_pending, dj_db_wait, D_DB_*
 
+
 // 2.1.1
 // D_INTERNAL_DB_ASYNC_AWAIT
 //   constant: 1 from C++20 where the language and the library have
@@ -106,7 +107,6 @@ TABLE OF CONTENTS
     #include <coroutine>  // std::coroutine_handle
 #endif  // D_INTERNAL_DB_ASYNC_AWAIT
 
-
 NS_DJINTERP
 NS_DB
 
@@ -114,7 +114,6 @@ NS_DB
 //==============================================================================
 // 1.  OPERATIONS
 //==============================================================================
-
 
 // 1.1    Their steps
 //------------------------------------------------------------------------------
@@ -421,7 +420,6 @@ private:
 // 2.  AWAITING
 //==============================================================================
 
-
 #if D_INTERNAL_DB_ASYNC_AWAIT
 
 // 2.2    The loop
@@ -527,7 +525,6 @@ private:
 //==============================================================================
 // 3.  DEFINITIONS
 //==============================================================================
-
 
 // 3.1    The operation
 //------------------------------------------------------------------------------
@@ -870,7 +867,6 @@ void async_awaitable<Result, Loop>::m_woken(
 }
 
 #endif  // D_INTERNAL_DB_ASYNC_AWAIT
-
 
 NS_END  // db
 NS_END  // djinterp

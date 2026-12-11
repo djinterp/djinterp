@@ -143,7 +143,6 @@ bool d_tests_dio_rewind(
     return result;
 }
 
-
 /*
 d_tests_dio_file_positioning_all
   Aggregation function that runs all file positioning tests.

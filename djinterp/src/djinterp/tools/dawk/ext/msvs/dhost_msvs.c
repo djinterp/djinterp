@@ -33,7 +33,6 @@
 // 1.  INTERNAL TYPES
 //==============================================================================
 
-
 // 1.1    Extension
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -70,7 +69,6 @@ enum dj_internal_which
 //==============================================================================
 // 2.  GLOBS
 //==============================================================================
-
 
 /*
 d_internal_match
@@ -158,7 +156,6 @@ bool d_internal_match(
              (d_internal_match(_pattern + 1, _name + 1)) );
 }
 
-
 /*
 d_internal_keep
   Adds a path found.
@@ -209,7 +206,6 @@ void d_internal_keep(
     return;
 }
 
-
 /*
 d_internal_join
   A directory and a name, `/` between unless the directory is "" or ends
@@ -237,7 +233,6 @@ char* d_internal_join(
 
     return path;
 }
-
 
 /*
 d_internal_glob
@@ -347,7 +342,6 @@ d_internal_glob(
     return;
 }
 
-
 /*
 d_internal_compare_paths
   Byte order, for qsort over an array of paths.
@@ -365,7 +359,6 @@ int d_internal_compare_paths(
 //==============================================================================
 // 3.  FUNCTIONS
 //==============================================================================
-
 
 /*
 msvs_guid(name)
@@ -394,7 +387,6 @@ bool d_internal_msvs_guid(
 
     return d_awk_value_set_string(_out, guid, strlen(guid));
 }
-
 
 /*
 msvs_relative(directory, path[, separator])
@@ -453,7 +445,6 @@ bool d_internal_msvs_relative(
 
     return ok;
 }
-
 
 /*
 msvs_glob(pattern[, which])
@@ -555,7 +546,6 @@ bool d_internal_msvs_glob(
     return ok;
 }
 
-
 /*
 msvs_exists(path), msvs_kind(path)
   What a path names, and what its name says.
@@ -584,7 +574,6 @@ bool d_internal_msvs_exists(
 
     return true;
 }
-
 
 static
 bool d_internal_msvs_kind(
@@ -617,11 +606,9 @@ bool d_internal_msvs_kind(
 // 4.  THE EXTENSION
 //==============================================================================
 
-
 // D_INTERNAL_MSVS_FUNCTIONS
 //   constant: how many host functions the umbrella adds of its own.
 #define D_INTERNAL_MSVS_FUNCTIONS 5u
-
 
 /*
 d_internal_functions
@@ -642,7 +629,6 @@ const struct dj_awk_host_function* d_internal_functions(void)
 
     return functions;
 }
-
 
 /*
 d_host_msvs_new
@@ -673,7 +659,6 @@ struct dj_host_msvs* d_host_msvs_new(void)
     return host;
 }
 
-
 /*
 d_host_msvs_free
   Both parts, and the umbrella.
@@ -694,7 +679,6 @@ void d_host_msvs_free(
 
     return;
 }
-
 
 /*
 d_host_msvs_install

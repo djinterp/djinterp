@@ -94,18 +94,15 @@ NS_DJINTERP
 // the other NS_* macros if the macro idiom is preferred.
 namespace markdown {
 
-
 // DMarkdownString
 //   type: alias for the string type used throughout the
 // markdown module. `std::string` matches the rest of the
 // framework.
 using DMarkdownString = std::string;
 
-
 // DMarkdownSize
 //   type: alias for the size type used for counts and indices.
 using DMarkdownSize   = std::size_t;
-
 
 // D_MARKDOWN_DEFAULT_INDENT
 //   constant: default whitespace string used per indentation
@@ -114,7 +111,6 @@ using DMarkdownSize   = std::size_t;
     #define D_MARKDOWN_DEFAULT_INDENT       "  "
 #endif
 
-
 // D_MARKDOWN_DEFAULT_BULLET
 //   constant: default bullet character for unordered lists.
 // CommonMark allows `-`, `+`, or `*`; `-` is the convention.
@@ -122,14 +118,12 @@ using DMarkdownSize   = std::size_t;
     #define D_MARKDOWN_DEFAULT_BULLET       '-'
 #endif
 
-
 // D_MARKDOWN_DEFAULT_FENCE
 //   constant: default fence character for fenced code blocks.
 // CommonMark allows backtick or tilde.
 #ifndef D_MARKDOWN_DEFAULT_FENCE
     #define D_MARKDOWN_DEFAULT_FENCE        '`'
 #endif
-
 
 // D_MARKDOWN_DEFAULT_FENCE_LENGTH
 //   constant: minimum fence length for fenced code blocks.
@@ -159,7 +153,6 @@ enum class DMarkdownFlavor : re_std::uint8_t
     custom,             // user-defined extension set
     unspecified
 };
-
 
 // DMarkdownRenderTarget
 //   enum: identifies an output format for document rendering.
@@ -324,7 +317,6 @@ enum DMarkdownBlockCategory : unsigned
     mbc_block_holder   = 1u << 13   // body is blocks, not inlines
 };
 
-
 // markdown_category_for_block_kind
 //   function: returns the category bitmask for a block kind.
 D_CONSTEXPR_INLINE
@@ -395,7 +387,6 @@ unsigned markdown_category_for_block_kind(
          : mbc_none;
 }
 
-
 // is_container_block_kind
 //   function: true if the block kind contains other blocks.
 D_CONSTEXPR_INLINE
@@ -405,7 +396,6 @@ bool is_container_block_kind(
 {
     return ((markdown_category_for_block_kind(_k) & mbc_container) != 0u);
 }
-
 
 // is_leaf_block_kind
 //   function: true if the block kind is a leaf (no nested
@@ -418,7 +408,6 @@ bool is_leaf_block_kind(
     return ((markdown_category_for_block_kind(_k) & mbc_leaf) != 0u);
 }
 
-
 // is_heading_block_kind
 //   function: true for heading_1 through heading_6.
 D_CONSTEXPR_INLINE
@@ -428,7 +417,6 @@ bool is_heading_block_kind(
 {
     return ((markdown_category_for_block_kind(_k) & mbc_heading) != 0u);
 }
-
 
 // is_code_block_kind
 //   function: true for indented and fenced code blocks plus
@@ -441,7 +429,6 @@ bool is_code_block_kind(
     return ((markdown_category_for_block_kind(_k) & mbc_code) != 0u);
 }
 
-
 // is_list_block_kind
 //   function: true for ordered_list and unordered_list (NOT
 // list items; use is_list_item_block_kind for those).
@@ -453,7 +440,6 @@ bool is_list_block_kind(
     return ((markdown_category_for_block_kind(_k) & mbc_list) != 0u);
 }
 
-
 // is_list_item_block_kind
 //   function: true for list_item and task_list_item.
 D_CONSTEXPR_INLINE
@@ -464,7 +450,6 @@ bool is_list_item_block_kind(
     return ((markdown_category_for_block_kind(_k) & mbc_list_item) != 0u);
 }
 
-
 // is_table_block_kind
 //   function: true for any table-model block.
 D_CONSTEXPR_INLINE
@@ -474,7 +459,6 @@ bool is_table_block_kind(
 {
     return ((markdown_category_for_block_kind(_k) & mbc_table) != 0u);
 }
-
 
 // heading_level_from_kind
 //   function: returns 1..6 for heading_1..heading_6, 0 for
@@ -493,7 +477,6 @@ int heading_level_from_kind(
          : (_k == K::heading_6) ? 6
          :                        0;
 }
-
 
 // heading_kind_from_level
 //   function: inverse of `heading_level_from_kind`. Levels
@@ -538,7 +521,6 @@ enum DMarkdownInlineCategory : unsigned
     mic_mention        = 1u << 11   // @user, #123, :emoji:
 };
 
-
 // markdown_category_for_inline_kind
 //   function: returns the category bitmask for an inline kind.
 D_CONSTEXPR_INLINE
@@ -582,7 +564,6 @@ unsigned markdown_category_for_inline_kind(
          :    mic_none;
 }
 
-
 // is_atomic_inline_kind
 //   function: true if the inline holds no nested inline children.
 D_CONSTEXPR_INLINE
@@ -593,7 +574,6 @@ bool is_atomic_inline_kind(
     return ((markdown_category_for_inline_kind(_k) & mic_atomic) != 0u);
 }
 
-
 // is_container_inline_kind
 //   function: true if the inline wraps other inlines.
 D_CONSTEXPR_INLINE
@@ -603,7 +583,6 @@ bool is_container_inline_kind(
 {
     return ((markdown_category_for_inline_kind(_k) & mic_container) != 0u);
 }
-
 
 // is_emphasis_inline_kind
 //   function: true for any emphasis-like inline (em / strong /
@@ -617,7 +596,6 @@ bool is_emphasis_inline_kind(
               & (mic_emphasis | mic_strong)) != 0u );
 }
 
-
 // is_link_inline_kind
 //   function: true for link / autolink / autolink_email.
 D_CONSTEXPR_INLINE
@@ -628,7 +606,6 @@ bool is_link_inline_kind(
     return ((markdown_category_for_inline_kind(_k) & mic_link) != 0u);
 }
 
-
 // is_image_inline_kind
 //   function: true for image only.
 D_CONSTEXPR_INLINE
@@ -638,7 +615,6 @@ bool is_image_inline_kind(
 {
     return ((markdown_category_for_inline_kind(_k) & mic_image) != 0u);
 }
-
 
 // is_break_inline_kind
 //   function: true for soft_break, hard_break, hard_line_break.
@@ -665,7 +641,6 @@ enum class DMarkdownHeadingStyle : re_std::uint8_t
     auto_choose     // ATX for h3-h6, setext for h1-h2
 };
 
-
 // DMarkdownListStyle
 //   enum: which bullet character / numeral style to use.
 enum class DMarkdownListStyle : re_std::uint8_t
@@ -677,7 +652,6 @@ enum class DMarkdownListStyle : re_std::uint8_t
     paren_number    // 1)
 };
 
-
 // DMarkdownCodeFenceStyle
 //   enum: backtick or tilde fences for fenced code blocks.
 enum class DMarkdownCodeFenceStyle : re_std::uint8_t
@@ -686,7 +660,6 @@ enum class DMarkdownCodeFenceStyle : re_std::uint8_t
     tilde,          // ~~~
     indented        // 4-space indented (no fence)
 };
-
 
 // DMarkdownTableAlignment
 //   enum: per-column alignment for table cells.
@@ -697,7 +670,6 @@ enum class DMarkdownTableAlignment : re_std::uint8_t
     center,         // :---:
     right           // ---:
 };
-
 
 // DMarkdownTableForm
 //   enum: how render_to_markdown writes a table. CommonMark has no tables
@@ -713,7 +685,6 @@ enum class DMarkdownTableForm : re_std::uint8_t
     pipe,           // | a | b |, always
     html            // <table>, always
 };
-
 
 // markdown_flavor_has_pipe_tables
 //   function: whether a flavour reads pipe tables: GitHub's, GitLab's,
@@ -806,7 +777,6 @@ NS_INTERNAL
 NS_END  // internal
 namespace markdown {
 
-
 // is_markdown_backend
 //   trait: true if `Type` has a nested
 // `DMarkdownBackendTag` type.
@@ -818,7 +788,6 @@ struct is_markdown_backend
             clean_t<Type>>::value;
 };
 
-
 // is_markdown_backend_v
 //   constant: convenience accessor.
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
@@ -826,7 +795,6 @@ struct is_markdown_backend
     D_STATIC_CONSTEXPR bool is_markdown_backend_v =
         is_markdown_backend<Type>::value;
 #endif
-
 
 }   // namespace markdown
 NS_END  // djinterp

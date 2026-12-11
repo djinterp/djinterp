@@ -35,7 +35,6 @@
 #include "../../djinterp.hpp"
 #include "../traits/concurrency_strategy_traits.hpp"
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
@@ -45,14 +44,12 @@ NS_DJINTERP
 //  THE TWO ENDS
 // ==========================================================================
 
-
 // concurrent_container
 //   concept: safe under concurrent use by SOME strategy - the umbrella the
 // six below refine.
 template<typename Type>
 concept concurrent_container =
     is_concurrent_container_v<clean_t<Type>>;
-
 
 // sequentially_accessed_container
 //   concept: NO concurrency strategy: single-threaded use only. Named this
@@ -63,11 +60,9 @@ template<typename Type>
 concept sequentially_accessed_container =
     is_unsynchronized_container_v<clean_t<Type>>;
 
-
 // ==========================================================================
 //  THE STRATEGIES
 // ==========================================================================
-
 
 // locked_container
 //   concept: guarded by a lock - it exposes read_lock() / write_lock().
@@ -75,20 +70,17 @@ template<typename Type>
 concept locked_container =
     is_locked_container_v<clean_t<Type>>;
 
-
 // atomic_container
 //   concept: element access is atomic - no lock, no snapshot.
 template<typename Type>
 concept atomic_container =
     is_atomic_container_v<clean_t<Type>>;
 
-
 // cow_container
 //   concept: copy-on-write: readers see an immutable snapshot, writers copy.
 template<typename Type>
 concept cow_container =
     is_cow_container_v<clean_t<Type>>;
-
 
 // rcu_container
 //   concept: read-copy-update: readers never block, reclamation waits for a
@@ -97,7 +89,6 @@ template<typename Type>
 concept rcu_container =
     is_rcu_container_v<clean_t<Type>>;
 
-
 // hazard_container
 //   concept: hazard-pointer protected: readers publish what they are holding
 // so it is not reclaimed under them.
@@ -105,18 +96,15 @@ template<typename Type>
 concept hazard_container =
     is_hazard_container_v<clean_t<Type>>;
 
-
 // ==========================================================================
 //  EDGES
 // ==========================================================================
-
 
 // synchronized_container
 //   concept: synchronized by SOME mechanism - locked, atomic, or otherwise.
 template<typename Type>
 concept synchronized_container =
     is_synchronized_container_v<clean_t<Type>>;
-
 
 // vacuously_concurrent_container
 //   concept: safe under concurrency because there is nothing to race ON - an
@@ -128,7 +116,6 @@ concept vacuously_concurrent_container =
     is_vacuously_concurrent_v<clean_t<Type>>;
 
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 

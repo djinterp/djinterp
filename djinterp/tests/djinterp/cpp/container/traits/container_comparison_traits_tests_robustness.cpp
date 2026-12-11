@@ -18,7 +18,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                PROBES + BINDERS                                          ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -73,7 +72,6 @@ struct content_is_none
           native_content_level_of<_Type>::value == DContentLevel::none>
 {};
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                BUILD-TIME PINS                                           ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -97,7 +95,6 @@ D_TEST_STATIC(
 D_TEST_STATIC(
     ::djinterp::test::trait_ignores_cvref<refines_runtime_seq,
                                           DCapacitySeq>::value);
-
 
 /*
 tests_cvref_axes
@@ -464,7 +461,6 @@ bool tests_trait_shape()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

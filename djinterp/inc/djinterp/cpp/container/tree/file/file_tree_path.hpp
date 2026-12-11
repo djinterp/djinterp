@@ -62,7 +62,6 @@ NS_DJINTERP
 // NOTE. This header used to open NS_FS. There IS NO NS_FS - nothing in the
 // framework defines that macro. Flat djinterp, like everything else in filesys.
 
-
 // DEPENDENCIES.
 //   path.hpp and container_path.hpp both open plain NS_DJINTERP - there is no
 // djinterp::path and no djinterp::container namespace holding them. The
@@ -86,7 +85,6 @@ NS_DJINTERP
 // arena is GONE - nodes live in a djinterp pool and a file_node_id is a POINTER,
 // not an index - so there is no arena<file_entry> to name and nothing to
 // import from djinterp::container.
-
 
 // ================================================================
 //  file_tree_path_policy
@@ -202,7 +200,6 @@ private:
 template<typename Tree>
 using file_tree_path_policy = DFileTreePathPolicy<Tree>;
 
-
 // ================================================================
 //  file_tree_path
 // ================================================================
@@ -300,7 +297,6 @@ public:
         return result;
     }
 
-
     // --------------------------------------------------------
     //  collect
     // --------------------------------------------------------
@@ -318,7 +314,6 @@ public:
             m_tree,
             _id);
     }
-
 
     // --------------------------------------------------------
     //  build
@@ -386,7 +381,6 @@ public:
         return build(_id, path_separator);
     }
 
-
     // --------------------------------------------------------
     //  level
     // --------------------------------------------------------
@@ -435,7 +429,6 @@ public:
         return m_tree.height(_id);
     }
 
-
     // --------------------------------------------------------
     //  ancestors
     // --------------------------------------------------------
@@ -468,7 +461,6 @@ public:
             _id);
     }
 
-
     // --------------------------------------------------------
     //  lca
     // --------------------------------------------------------
@@ -488,7 +480,6 @@ public:
             _a,
             _b);
     }
-
 
     // --------------------------------------------------------
     //  relative
@@ -528,7 +519,6 @@ public:
             _sep);
     }
 
-
     // --------------------------------------------------------
     //  is_ancestor
     // --------------------------------------------------------
@@ -560,7 +550,6 @@ public:
     {
         return is_ancestor(_ancestor, _descendant);
     }
-
 
     // --------------------------------------------------------
     //  path queries
@@ -696,7 +685,6 @@ public:
         return result;
     }
 
-
     // --------------------------------------------------------
     //  accessors
     // --------------------------------------------------------
@@ -716,7 +704,6 @@ public:
     {
         return m_policy;
     }
-
 
 private:
     // start
@@ -739,7 +726,6 @@ private:
 template<typename Tree = DFileTreeDefault>
 using file_tree_path = DFileTreePath<Tree>;
 
-
 // make_file_tree_path
 //   factory: deduces the tree type. Class-template argument deduction only
 // arrived in C++17, so pre-C++17 callers need this to avoid spelling the
@@ -751,7 +737,6 @@ DFileTreePath<Tree> make_file_tree_path(
 {
     return DFileTreePath<Tree>(_tree);
 }
-
 
 NS_END  // djinterp
 

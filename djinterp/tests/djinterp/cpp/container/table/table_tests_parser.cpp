@@ -35,7 +35,6 @@ struct tagA{}; struct tagB{}; struct tagD{}; struct tagE{}; struct tagF{};
 
 }  // namespace
 
-
 /*
 tests_table_parser
   text tables parse into the runtime model

@@ -92,6 +92,7 @@ TABLE OF CONTENTS
 #include "../../core/float_order.h"  // d_internal_math_pow2_ldbl
 #include "../../core/math_common.h"  // D_MATH_FN
 
+
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,
 // section 5.3)
@@ -109,7 +110,6 @@ TABLE OF CONTENTS
 // the family: a float or double result is the kernel's value rounded once
 // more, a long double result is the kernel's value. Nothing depends on long
 // double's format beyond <float.h>.
-
 
 // 1.1    The tangent's core
 //------------------------------------------------------------------------------
@@ -239,10 +239,10 @@ d_internal_math_atan2_of_ldbl(
     return result;
 }
 
+
 //==============================================================================
 // 2.  THE FLOAT FAMILY (_f)
 //==============================================================================
-
 
 // 2.1    Tangent
 //------------------------------------------------------------------------------
@@ -532,10 +532,10 @@ d_math_atan2_f(
 #endif  // D_MATH_OURS
 }
 
+
 //==============================================================================
 // 3.  THE DOUBLE FAMILY (_d)
 //==============================================================================
-
 
 // 3.1    Tangent
 //------------------------------------------------------------------------------
@@ -765,10 +765,10 @@ d_math_atan2_dbl(
 #endif  // D_MATH_OURS
 }
 
+
 //==============================================================================
 // 4.  THE LONG DOUBLE FAMILY (_ld)
 //==============================================================================
-
 
 // 4.1    Tangent
 //------------------------------------------------------------------------------
@@ -1058,8 +1058,8 @@ d_math_atan2_ldbl(
 #endif  // D_MATH_OURS
 }
 
-
 #ifdef __cplusplus
+
 
 //==============================================================================
 // 5.  ONE NAME FOR EVERY FAMILY (C++)
@@ -1067,7 +1067,6 @@ d_math_atan2_ldbl(
 // C++ only: every family's kernels above under one name, the kernel's
 // own without its family, chosen by argument type, so a C++ template
 // serves float, double and long double alike (S519).
-
 
 D_MATH_FN float
 d_internal_math_tan_pure(

@@ -14,7 +14,6 @@
 * selects that face; the section translation units, which define the tests_*
 * bodies, include the same header WITHOUT the macro.
 *
-*
 * BUILD PREREQUISITE
 * ==================
 *   parse.hpp does not compile against result.hpp as shipped: it spells the

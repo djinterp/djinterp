@@ -29,7 +29,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // D_TESTS_POOL_BANDS / D_TESTS_POOL_WALK
 //   macro: 1 when the build has the guard bands, or the free-list walk.
 #define D_TESTS_POOL_BANDS  (D_INTERNAL_MEM_REDZONE == 1)
@@ -281,7 +280,6 @@ tests_memory_pool_release_machine()
     D_TEST_SKIP("built without D_CFG_POOL_MACHINE");
 #endif  // D_INTERNAL_POOL_MACHINE
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

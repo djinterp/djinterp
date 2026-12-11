@@ -21,7 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_color_rgb_lerp_reaches_its_endpoints
   Verifies lerp gives its first color at t = 0 and its second at t = 1.
@@ -158,7 +157,6 @@ bool tests_color_rgba_lerp_returns_rgba()
 
     return true;
 }
-
 
 NS_END   // testing
 NS_END   // djinterp

@@ -143,7 +143,6 @@ TABLE OF CONTENTS
 // 1.  PLATFORM SUPPORT
 //==============================================================================
 
-
 // 1.1    PATH-probe helpers
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -174,7 +173,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  CONFIGURATION AND PROBING
 //==============================================================================
-
 
 // 2.1    Configuration and probing
 //------------------------------------------------------------------------------
@@ -214,7 +212,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  ARCHIVE LIBRARIES
 //==============================================================================
-
 
 // 3.1    libarchive
 //------------------------------------------------------------------------------
@@ -439,7 +436,6 @@ TABLE OF CONTENTS
 // at runtime via d_env_archive_has_tool(). All probes degrade to 0 when OS
 // detection is unavailable (D_ENV_OS_ID undefined).
 
-
 // 4.1    Operating-system archivers
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -492,7 +488,6 @@ TABLE OF CONTENTS
 // the caller needing to know which backend is present. They combine library
 // availability with the codec roll-ups from env_compress.h where a format
 // requires a codec (e.g. zip "deflate", or tar.gz).
-
 
 // 5.1    zip
 //------------------------------------------------------------------------------
@@ -604,7 +599,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 6.  RECOMMENDED-BACKEND SELECTION
 //==============================================================================
-
 
 // 6.1    Backend identifiers
 //------------------------------------------------------------------------------
@@ -757,7 +751,6 @@ TABLE OF CONTENTS
 // above, they can report on what the build actually linked and on tools
 // installed on the machine.
 
-
 // 7.1    Runtime probes
 //------------------------------------------------------------------------------
 D_EXTERN_C_BEGIN
@@ -804,6 +797,5 @@ void
 d_env_archive_print_info(void);
 
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_ENV_UTIL_ARCHIVE_ENV_ARCHIVE_H

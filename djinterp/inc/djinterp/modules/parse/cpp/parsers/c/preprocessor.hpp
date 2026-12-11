@@ -75,7 +75,6 @@ namespace pp_directive
     constexpr re_std::uint16_t has_include   = 0x020E;
 };
 
-
 // is_pp_directive
 //   returns true if a uint16_t kind value falls in the
 // preprocessor directive range.
@@ -88,10 +87,8 @@ bool is_pp_directive(
              (_kind <= pp_directive::has_include) );
 }
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARSE_PARSERS_C_PREPROCESSOR_HPP

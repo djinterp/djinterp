@@ -40,5 +40,4 @@
 #include "./postgres_protocol.h"     // COPY in, notifications, statements
                                      // sent without waiting
 
-
 #endif  // DJINTERP_C_DB_POSTGRES_POSTGRES_H

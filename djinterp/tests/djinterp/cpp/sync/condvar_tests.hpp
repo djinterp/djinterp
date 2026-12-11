@@ -99,11 +99,9 @@ II.   TEST DECLARATIONS
 // djinterp
 #include "../../../../inc/djinterp/cpp/sync/condvar.hpp"
 
-
 #if !D_ENV_LANG_IS_CPP11_OR_HIGHER
     #error "condvar_tests.hpp requires C++11 or higher"
 #endif
-
 
 NS_DJINTERP
 NS_TESTING
@@ -228,7 +226,6 @@ bool spin_until_count(
 
     return true;
 }
-
 
 // b.   capability detection (SFINAE)
 //////////////////////////////////////////
@@ -392,7 +389,6 @@ struct has_stop_token_wait<_CondVar,
 
 #endif  // C++20
 
-
 // c.   probes: predicates, locks, callables
 //////////////////////////////////////////
 
@@ -503,7 +499,6 @@ struct call_counter
         return;
     }
 };
-
 
 // d.   the channel: a policy-parameterized rendezvous
 //////////////////////////////////////////
@@ -631,7 +626,6 @@ void wait_worker(
 
     return;
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  TEST DECLARATIONS                                    ///
@@ -861,7 +855,6 @@ bool tests_the_stop_token_wait_returns_true_when_satisfied();
 
 bool tests_the_stop_token_wait_returns_at_once_if_already_stopped();
 
-
 // cross-TU probes
 //////////////////////////////////////////
 //   Both free functions in the header are `inline`, so every TU that includes
@@ -877,9 +870,7 @@ void* yield_address_from_another_tu();
 //   function: &hardware_concurrency, as seen from the thread-yield TU.
 void* hardware_address_from_another_tu();
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_CONDVAR_

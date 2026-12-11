@@ -19,7 +19,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     #include "re_std/cpp/memory/shared_ptr.hpp"
@@ -47,7 +46,6 @@ shared_ptr<T> const_pointer_cast(const shared_ptr<U>& _r) RE_STD_NOEXCEPT
     }
 
 #endif
-
 
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

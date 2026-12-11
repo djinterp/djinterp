@@ -444,7 +444,6 @@ bool d_tests_dstring_assign_char(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /******************************************************************************
  * II. APPEND TESTS
  *****************************************************************************/
@@ -943,7 +942,6 @@ bool d_tests_dstring_append_formatted(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /******************************************************************************
  * III. PREPEND TESTS
  *****************************************************************************/
@@ -1248,7 +1246,6 @@ bool d_tests_dstring_prepend_char(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
  * IV. INSERT TESTS
@@ -1577,7 +1574,6 @@ bool d_tests_dstring_insert_char(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /******************************************************************************
  * V. ERASE AND CLEAR TESTS
  *****************************************************************************/
@@ -1869,7 +1865,6 @@ bool d_tests_dstring_clear(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
  * VI. REPLACE TESTS
@@ -2433,7 +2428,6 @@ bool d_tests_dstring_replace_char(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
  * VII. MODIFY ALL - AGGREGATE RUNNER

@@ -122,7 +122,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // Defines the stable identifiers used to classify architecture and endianness.
 
-
 // 1.1    Architecture types
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -221,7 +220,6 @@ TABLE OF CONTENTS
 // Selects exactly one architecture, either from the compiler's predefined
 // macros or, when automatic detection is disabled, from the
 // D_ENV_DETECTED_ARCH_* overrides.
-
 
 // 2.1    Automatic detection
 //------------------------------------------------------------------------------
@@ -1082,7 +1080,6 @@ TABLE OF CONTENTS
 // Derives family, width, and endianness predicates from the selected
 // architecture descriptors.
 
-
 // 3.1    Architecture families
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -1144,6 +1141,5 @@ TABLE OF CONTENTS
 #else
     #define D_ENV_ARCH_IS_BIG_ENDIAN 0
 #endif  // D_ENV_ARCH_ENDIAN == D_ENV_ARCH_ENDIAN_BIG
-
 
 #endif  // DJINTERP_ENV_ARCH_H

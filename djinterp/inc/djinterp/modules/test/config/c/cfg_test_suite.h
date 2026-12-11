@@ -441,5 +441,4 @@
 //   brief: the resolved machine switch.
 #define D_INTERNAL_TEST_SUITE_MACHINE         D_CFG_NORM(D_CFG_TEST_MACHINE)
 
-
 #endif  // DJINTERP_CONFIG_C_TEST_CFG_TEST_SUITE_H

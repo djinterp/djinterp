@@ -144,7 +144,6 @@ TABLE OF CONTENTS
 // The wrapper collapses to 0 on the rare toolchain that lacks it, so callers
 // never have to spell the `defined(__has_include)` guard themselves.
 
-
 // 1.1    The __has_include probe
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -179,7 +178,6 @@ TABLE OF CONTENTS
 // like systems) and the Windows Sockets 2 API (Winsock). These fold the
 // D_ENV_C_HAS_* network flags from env_c_lib.h into a single backend
 // identifier for switch-style dispatch.
-
 
 // 2.1    Backend identifiers
 //------------------------------------------------------------------------------
@@ -274,7 +272,6 @@ TABLE OF CONTENTS
 // probed with __has_include where possible; on a toolchain without the probe,
 // it falls back to the socket-backend classification (BSD headers assumed
 // present with BSD sockets, Winsock headers with Winsock).
-
 
 // 3.1    BSD / POSIX networking headers
 //------------------------------------------------------------------------------
@@ -454,7 +451,6 @@ TABLE OF CONTENTS
 // select). The blocking foundation does not require any of these - they are
 // detected for the layers built above it.
 
-
 // 4.1    Readiness identifiers
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -593,7 +589,6 @@ TABLE OF CONTENTS
 // 5.  ADDRESSING AND NAME RESOLUTION
 //==============================================================================
 
-
 // 5.1    Address families and socket types
 //------------------------------------------------------------------------------
 // 5.1.1
@@ -644,7 +639,6 @@ TABLE OF CONTENTS
 // Network byte order is big-endian. These derive the host order from the
 // architecture layer, so higher layers can decide at compile time whether
 // hton / ntoh-style swaps are actually needed.
-
 
 // 6.1    Host and network byte order
 //------------------------------------------------------------------------------
@@ -697,7 +691,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 7.  CAPABILITY SUMMARIES
 //==============================================================================
-
 
 // 7.1    Rolled-up capabilities
 //------------------------------------------------------------------------------
@@ -758,6 +751,5 @@ TABLE OF CONTENTS
         #define D_ENV_NET_CAN_UNIX 0
     #endif
 #endif  // D_ENV_NET_CAN_UNIX
-
 
 #endif  // DJINTERP_ENV_NET_H

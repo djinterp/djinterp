@@ -57,7 +57,6 @@ D_EXTERN_C_BEGIN
 // 1.  ATTACHED DATABASES
 //==============================================================================
 
-
 // 1.1    Existence
 //------------------------------------------------------------------------------
 // existence - whether a database of that name is attached to the connection.
@@ -137,7 +136,6 @@ int d_sqlite_list_databases(
 // cannot see a file change underneath a connection to it, and on Windows a
 // file that is open cannot be deleted at all.
 
-
 // 2.1    Creating and deleting
 //------------------------------------------------------------------------------
 /**
@@ -199,7 +197,6 @@ bool d_sqlite_is_database_file(
 // d_sqlite_supports(D_SQLITE_FEATURE_SERIALIZE) says whether both the
 // library loaded and the layer's build have them; where either lacks them,
 // both functions answer D_DB_UNSUPPORTED.
-
 
 // 3.1    Serializing
 //------------------------------------------------------------------------------
@@ -268,8 +265,6 @@ int d_sqlite_deserialize(
     bool            _read_only
 ) D_NOTHROW;
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_DB_SQLITE_SQLITE_DATABASE_H

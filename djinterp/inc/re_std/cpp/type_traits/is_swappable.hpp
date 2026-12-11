@@ -37,7 +37,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
@@ -47,7 +46,6 @@
 
 namespace re_std
 {
-
 
     // is_swappable
     //   trait: true_type if Type is swappable with itself (lvalue-to-lvalue),
@@ -61,16 +59,13 @@ namespace re_std
               typename add_lvalue_reference<Type>::type >
     {};
 
-
     // is_swappable_v (C++14+)
     #if RE_STD_LANG_HAS_VARIABLE_TEMPLATES
         template<typename Type>
         RE_STD_CONSTEXPR bool is_swappable_v = is_swappable<Type>::value;
     #endif
 
-
 }  // re_std
-
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 

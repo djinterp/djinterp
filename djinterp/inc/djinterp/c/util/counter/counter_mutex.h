@@ -84,7 +84,6 @@ D_EXTERN_C_BEGIN
 // whether that mutex was created. Touch `counter` only through the functions
 // below once the counter is shared.
 
-
 // 1.1    The unbounded guarded counters
 //------------------------------------------------------------------------------
 // dj_counter_mutex_u8
@@ -253,7 +252,6 @@ extern const struct dj_counter_ops d_counter_mutex_bounded_ops;
 // A counter whose init failed, or that was destroyed, is not ready, and is
 // treated as NULL. init and destroy are not thread-safe; every other function
 // is.
-
 
 // 2.1    Unbounded
 //------------------------------------------------------------------------------
@@ -482,8 +480,6 @@ extern const struct dj_counter_ops d_counter_mutex_bounded_ops;
 D_COUNTER_TYPES(D_INTERNAL_COUNTER_MUTEX_DECLARE_UNBOUNDED)
 D_COUNTER_TYPES(D_INTERNAL_COUNTER_MUTEX_DECLARE_BOUNDED)
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_UTIL_COUNTER_MUTEX_H

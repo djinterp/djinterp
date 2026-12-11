@@ -151,7 +151,6 @@ TABLE OF CONTENTS
 // once per translation unit, so that net's gated headers agree.
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
 
-
 NS_DJINTERP
 NS_NET
 D_NAMESPACE(smtp)
@@ -173,7 +172,6 @@ NS_END  // internal
 // value, so crossing between the two is a cast, never a table. Each
 // enumeration is scoped in a struct at every level (decision 3.4): the type
 // of an error is error::value.
-
 
 // 1.1    Enumerations
 //------------------------------------------------------------------------------
@@ -399,7 +397,6 @@ using result = ::re_std::expected<Type, failure>;
 // A client session in owning C++ form. open() runs the kernel's whole
 // opening - greeting, EHLO and the STARTTLS policy - or runs a session
 // over any net::connection, which starttls() can secure too.
-
 
 // 2.1    Options
 //------------------------------------------------------------------------------
@@ -817,7 +814,6 @@ send(
 //==============================================================================
 // The kernel's server engine behind a listener and a thread per session.
 
-
 // 3.1    Options and handlers
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -988,11 +984,9 @@ private:
     internal::server_state* m_state;
 };
 
-
 NS_END  // smtp
 NS_END  // net
 NS_END  // djinterp
-
 
 #elif (D_INTERNAL_NET_REQUIRE_BACKENDS == 1)
     #error "smtp.hpp: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"

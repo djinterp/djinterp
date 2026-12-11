@@ -25,8 +25,8 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
+
 
 // std
 //   required for the ordering types the builtin <=> yields.
@@ -36,7 +36,6 @@
 // re_std
 #include "./time_point.hpp"
 #include "./duration_compare_three_way.hpp"
-
 
 namespace re_std
 {
@@ -58,8 +57,6 @@ namespace chrono
 
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
-
 
 #endif  // RE_STD_CHRONO_TIME_POINT_COMPARE_THREE_WAY_HPP

@@ -102,11 +102,8 @@ get_if(
     return get_if<internal::index_of<T, Types...>::value>(_v);
 }
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_VARIANT_VARIANT_GET_IF_HPP

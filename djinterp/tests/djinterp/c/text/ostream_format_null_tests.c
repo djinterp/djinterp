@@ -33,7 +33,6 @@
 #include "../../../../inc/djinterp/config/c/memory/cfg_mem_source.h"  // D_INTERNAL_MEM_SOURCE_DEFAULT
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // dj_test_suite
 
-
 #if (D_INTERNAL_MEM_SOURCE_DEFAULT != D_CFG_MEM_SOURCE_DEFAULT_NULL)
     #error "this suite is built with D_CFG_MEM_SOURCE_DEFAULT_NULL"
 #endif

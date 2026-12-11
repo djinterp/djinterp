@@ -75,7 +75,6 @@ TABLE OF CONTENTS
 // Each is #ifndef-guarded, so a value defined earlier wins. Besides its own
 // bounds, a chunk must fit a packet with room for the header around it.
 
-
 // 1.1    Packets
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -155,7 +154,6 @@ TABLE OF CONTENTS
 // What sftp_common.h and sftp_client.h read. Nothing outside this file
 // resolves them.
 
-
 // 2.1    Read by the modules
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -182,6 +180,5 @@ TABLE OF CONTENTS
 // D_INTERNAL_SFTP_PIPELINE
 //   resolved: the requests kept in flight.
 #define D_INTERNAL_SFTP_PIPELINE     D_CFG_NORM(D_CFG_SFTP_PIPELINE)
-
 
 #endif  // DJINTERP_CONFIG_C_NET_SFTP_CFG_SFTP_H

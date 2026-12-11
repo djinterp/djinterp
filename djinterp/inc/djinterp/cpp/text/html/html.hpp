@@ -122,7 +122,6 @@ namespace html {
     #define D_HTML_DEFAULT_INDENT       "  "
 #endif
 
-
 // D_HTML_DEFAULT_DOCTYPE
 //   constant: default DOCTYPE string for new documents - HTML5.
 #ifndef D_HTML_DEFAULT_DOCTYPE
@@ -151,7 +150,6 @@ enum class DHtmlVersion : re_std::uint8_t
     custom,
     unspecified
 };
-
 
 // html_doctype_string
 //   function: returns the DOCTYPE declaration for a given HTML
@@ -191,7 +189,6 @@ const char* html_doctype_string(
             ? "<!DOCTYPE html>"
          :    "";
 }
-
 
 // is_xhtml_version
 //   function: true for any XHTML variant. XHTML demands stricter
@@ -327,7 +324,6 @@ enum DHtmlElementCategory : unsigned
     hec_table          = 1u << 14,
     hec_palpable       = 1u << 15
 };
-
 
 // html_category_for_kind
 //   function: returns the category bitmask for a given element
@@ -584,7 +580,6 @@ unsigned html_category_for_kind(
          :    hec_none;
 }
 
-
 // is_void_element_kind
 //   function: true if `_k` is a void element (no end tag).
 D_CONSTEXPR_INLINE
@@ -594,7 +589,6 @@ bool is_void_element_kind(
 {
     return ((html_category_for_kind(_k) & hec_void) != 0u);
 }
-
 
 // is_block_element_kind
 //   function: true if `_k` is a block-level element.
@@ -606,7 +600,6 @@ bool is_block_element_kind(
     return ((html_category_for_kind(_k) & hec_block) != 0u);
 }
 
-
 // is_inline_element_kind
 //   function: true if `_k` is an inline-level element.
 D_CONSTEXPR_INLINE
@@ -616,7 +609,6 @@ bool is_inline_element_kind(
 {
     return ((html_category_for_kind(_k) & hec_inline_) != 0u);
 }
-
 
 // is_raw_text_element_kind
 //   function: true if `_k` has raw-text content (script, style).
@@ -629,7 +621,6 @@ bool is_raw_text_element_kind(
     return ((html_category_for_kind(_k) & hec_raw_text) != 0u);
 }
 
-
 // is_form_element_kind
 //   function: true if `_k` is `<form>` or a form-associated control.
 D_CONSTEXPR_INLINE
@@ -640,7 +631,6 @@ bool is_form_element_kind(
     return ( (html_category_for_kind(_k) &
               (hec_form | hec_form_assoc)) != 0u );
 }
-
 
 // is_metadata_element_kind
 //   function: true if `_k` belongs in `<head>`.
@@ -790,7 +780,6 @@ namespace tags {
 
 }   // namespace tags
 
-
 // attrs
 //   namespace: `D_STATIC_CONSTEXPR const char*` constants for the
 // most common HTML attribute names.
@@ -876,7 +865,6 @@ bool internal_streq(
              ( (*_a == '\0') ||
                (internal_streq(_a + 1, _b + 1)) ) );
 }
-
 
 // html_kind_from_name
 //   function: maps an element tag name (case-sensitive,
@@ -1005,7 +993,6 @@ DHtmlElementKind html_kind_from_name(
          :    DHtmlElementKind::unknown;
 }
 
-
 // name_from_html_kind
 //   function: maps an `DHtmlElementKind` to its tag-name string.
 // Returns the empty string for `unknown`.
@@ -1131,7 +1118,6 @@ const char* name_from_html_kind(
          :    "";
 }
 
-
 // is_void_element_name
 //   function: classifies an element by tag name.
 D_CONSTEXPR_INLINE
@@ -1142,7 +1128,6 @@ bool is_void_element_name(
     return is_void_element_kind(html_kind_from_name(_name));
 }
 
-
 // is_block_element_name
 D_CONSTEXPR_INLINE
 bool is_block_element_name(
@@ -1152,7 +1137,6 @@ bool is_block_element_name(
     return is_block_element_kind(html_kind_from_name(_name));
 }
 
-
 // is_inline_element_name
 D_CONSTEXPR_INLINE
 bool is_inline_element_name(
@@ -1161,7 +1145,6 @@ bool is_inline_element_name(
 {
     return is_inline_element_kind(html_kind_from_name(_name));
 }
-
 
 // is_raw_text_element_name
 D_CONSTEXPR_INLINE
@@ -1284,7 +1267,6 @@ struct has_html_kind_method<Type, void_t<
 >> : std::true_type
 {};
 
-
 // has_get_html_kind_method
 //   trait: true if Type exposes `get_html_kind()` (getter-form).
 template<typename Type,
@@ -1297,7 +1279,6 @@ struct has_get_html_kind_method<Type, void_t<
     decltype(std::declval<const Type&>().get_html_kind())
 >> : std::true_type
 {};
-
 
 // has_html_kind_access
 //   trait: true if Type exposes html_kind in either form.
@@ -1328,7 +1309,6 @@ struct has_class_list_method<Type, void_t<
 >> : std::true_type
 {};
 
-
 // has_add_class_method
 //   trait: true if Type exposes `add_class(const std::string&)`.
 template<typename Type,
@@ -1343,7 +1323,6 @@ struct has_add_class_method<Type, void_t<
 >> : std::true_type
 {};
 
-
 // has_remove_class_method
 //   trait: true if Type exposes `remove_class(const std::string&)`.
 template<typename Type,
@@ -1357,7 +1336,6 @@ struct has_remove_class_method<Type, void_t<
         std::declval<const std::string&>()))
 >> : std::true_type
 {};
-
 
 // has_has_class_method
 //   trait: true if Type exposes `has_class(const std::string&)`
@@ -1374,7 +1352,6 @@ struct has_has_class_method<Type, void_t<
 >> : std::true_type
 {};
 
-
 // has_id_method
 //   trait: true if Type exposes `get_id()` const returning a
 // string-convertible id value. Both `id()` and `get_id()` forms
@@ -1390,7 +1367,6 @@ struct has_id_method<Type, void_t<
 >> : std::true_type
 {};
 
-
 // has_set_id_method
 //   trait: true if Type exposes `set_id(const std::string&)`.
 template<typename Type,
@@ -1404,7 +1380,6 @@ struct has_set_id_method<Type, void_t<
         std::declval<const std::string&>()))
 >> : std::true_type
 {};
-
 
 // has_class_support
 //   trait: true if Type exposes the full class-list interface
@@ -1437,7 +1412,6 @@ struct has_doctype_method<Type, void_t<
 >> : std::true_type
 {};
 
-
 // has_get_doctype_method
 //   trait: true if Type exposes `get_doctype()` const.
 template<typename Type,
@@ -1451,7 +1425,6 @@ struct has_get_doctype_method<Type, void_t<
 >> : std::true_type
 {};
 
-
 // has_doctype_access
 //   trait: true if Type exposes a doctype accessor in either form.
 template<typename Type>
@@ -1461,7 +1434,6 @@ struct has_doctype_access
         ( has_doctype_method<Type>::value ||
           has_get_doctype_method<Type>::value );
 };
-
 
 // has_set_doctype_method
 //   trait: true if Type exposes `set_doctype(const std::string&)`.
@@ -1476,7 +1448,6 @@ struct has_set_doctype_method<Type, void_t<
         std::declval<const std::string&>()))
 >> : std::true_type
 {};
-
 
 // has_html_version_method
 //   trait: true if Type exposes `html_version()` const returning
@@ -1511,7 +1482,6 @@ struct has_head_element_method<Type, void_t<
 >> : std::true_type
 {};
 
-
 // has_body_element_method
 //   trait: true if Type exposes `body_element()` const returning
 // a node-shaped facade for the `<body>` element.
@@ -1525,7 +1495,6 @@ struct has_body_element_method<Type, void_t<
     decltype(std::declval<const Type&>().body_element())
 >> : std::true_type
 {};
-
 
 // has_title_method
 //   trait: true if Type exposes `title()` const returning the
@@ -1541,7 +1510,6 @@ struct has_title_method<Type, void_t<
 >> : std::true_type
 {};
 
-
 // has_set_title_method
 //   trait: true if Type exposes `set_title(const std::string&)`.
 template<typename Type,
@@ -1555,7 +1523,6 @@ struct has_set_title_method<Type, void_t<
         std::declval<const std::string&>()))
 >> : std::true_type
 {};
-
 
 // has_html_dom_shortcuts
 //   trait: true if Type exposes head_element + body_element.
@@ -1588,7 +1555,6 @@ struct is_html_element
           has_html_kind_access<Type>::value );
 };
 
-
 // is_html_element_loose
 //   trait: looser detection - any XML element is treated as a
 // candidate HTML element. Used by adapter code that wants to wrap
@@ -1599,7 +1565,6 @@ struct is_html_element_loose
     D_STATIC_CONSTEXPR bool value =
         xml::is_xml_element<Type>::value;
 };
-
 
 // DHtmlElementClass
 //   struct: comprehensive classification of an HTML-element-shaped
@@ -1655,7 +1620,6 @@ struct is_html_document
             has_html_version_method<Type>::value ) );
 };
 
-
 // is_html_document_loose
 //   trait: looser detection - any XML document is treated as a
 // candidate HTML document.
@@ -1665,7 +1629,6 @@ struct is_html_document_loose
     D_STATIC_CONSTEXPR bool value =
         xml::is_xml_document<Type>::value;
 };
-
 
 // DHtmlDocumentClass
 //   struct: comprehensive classification of an HTML-document-shaped
@@ -1721,7 +1684,6 @@ struct has_html_element_type_alias<Type, void_t<
 >> : std::true_type
 {};
 
-
 // has_html_document_type_alias
 //   trait: true if Type exposes a nested `document_type` alias.
 template<typename Type,
@@ -1734,7 +1696,6 @@ struct has_html_document_type_alias<Type, void_t<
     typename clean_t<Type>::document_type
 >> : std::true_type
 {};
-
 
 // has_make_html_document_method
 //   trait: true if Type exposes a static factory
@@ -1749,7 +1710,6 @@ struct has_make_html_document_method<Type, void_t<
     decltype(clean_t<Type>::make_html_document())
 >> : std::true_type
 {};
-
 
 // is_html_backend_complete
 //   trait: true if Type exposes the full HTML backend protocol
@@ -1835,7 +1795,6 @@ concept html_element_type =
        ( ::djinterp::xml::xml_element_type<Type> )
     && ( has_html_kind_access<Type>::value );
 
-
 // html_element_loose_type
 //   concept: looser variant; any type satisfying the XML element
 // protocol is treated as an HTML element candidate. Use when
@@ -1843,7 +1802,6 @@ concept html_element_type =
 template<typename Type>
 concept html_element_loose_type =
        ( ::djinterp::xml::xml_element_type<Type> );
-
 
 // ---------------------------------------------------------------------
 //  html document concepts
@@ -1859,14 +1817,12 @@ concept html_document_type =
     && (    ( has_doctype_access<Type>::value )
          || ( has_html_version_method<Type>::value ) );
 
-
 // html_document_loose_type
 //   concept: looser variant; any type satisfying the XML document
 // protocol is treated as an HTML document candidate.
 template<typename Type>
 concept html_document_loose_type =
        ( ::djinterp::xml::xml_document_type<Type> );
-
 
 // ---------------------------------------------------------------------
 //  capability concepts (class / id / doctype / dom shortcuts)
@@ -1880,7 +1836,6 @@ concept classed_html_element =
        ( html_element_type<Type> )
     && ( has_class_support<Type>::value );
 
-
 // identifiable_html_element
 //   concept: HTML element that exposes both id read and id write
 // accessors.
@@ -1890,7 +1845,6 @@ concept identifiable_html_element =
     && ( has_id_method<Type>::value )
     && ( has_set_id_method<Type>::value );
 
-
 // doctype_aware_document
 //   concept: HTML document with a doctype accessor.
 template<typename Type>
@@ -1898,14 +1852,12 @@ concept doctype_aware_document =
        ( html_document_type<Type> )
     && ( has_doctype_access<Type>::value );
 
-
 // versioned_html_document
 //   concept: HTML document with an DHtmlVersion accessor.
 template<typename Type>
 concept versioned_html_document =
        ( html_document_type<Type> )
     && ( has_html_version_method<Type>::value );
-
 
 // dom_shortcut_document
 //   concept: HTML document with both head_element and body_element
@@ -1915,7 +1867,6 @@ concept dom_shortcut_document =
        ( html_document_type<Type> )
     && ( has_html_dom_shortcuts<Type>::value );
 
-
 // titled_html_document
 //   concept: HTML document with title read+write accessors.
 template<typename Type>
@@ -1923,7 +1874,6 @@ concept titled_html_document =
        ( html_document_type<Type> )
     && ( has_title_method<Type>::value )
     && ( has_set_title_method<Type>::value );
-
 
 // ---------------------------------------------------------------------
 //  composite concepts
@@ -1938,7 +1888,6 @@ concept full_html_element =
     && ( classed_html_element<Type> )
     && ( identifiable_html_element<Type> );
 
-
 // full_html_document
 //   concept: HTML document exposing every common HTML-side
 // accessor (doctype + version + head/body shortcuts + title).
@@ -1950,7 +1899,6 @@ concept full_html_document =
     && ( dom_shortcut_document<Type> )
     && ( titled_html_document<Type> );
 
-
 // ---------------------------------------------------------------------
 //  html backend concepts
 // ---------------------------------------------------------------------
@@ -1961,7 +1909,6 @@ concept full_html_document =
 template<typename Type>
 concept html_backend_type =
        ( is_html_backend<Type>::value );
-
 
 // complete_html_backend
 //   concept: an HTML backend that additionally exposes the full
@@ -1977,7 +1924,6 @@ concept complete_html_backend =
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 }   // namespace html
-
 
 NS_END  // djinterp
 

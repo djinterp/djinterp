@@ -61,7 +61,6 @@ void d_fs_tests_temp_tmpfile(
     D_FS_CHECK(_suite, usable);
 }
 
-
 /******************************************************************************
  * XII.b  d_file_temp_stream_s
  *****************************************************************************/
@@ -93,7 +92,6 @@ void d_fs_tests_temp_tmpfile_s(
     D_FS_CHECK(_suite, rc == EINVAL);
 #endif
 }
-
 
 /******************************************************************************
  * XII.c  d_file_temp_create
@@ -163,7 +161,6 @@ void d_fs_tests_temp_mkstemp(
 #endif
 }
 
-
 /******************************************************************************
  * XII.d  d_file_temp_name
  *****************************************************************************/
@@ -203,7 +200,6 @@ void d_fs_tests_temp_tmpnam_s(
 #endif
 }
 
-
 /******************************************************************************
  * XII.e  d_dir_temp
  *****************************************************************************/
@@ -236,7 +232,6 @@ void d_fs_tests_temp_tempdir(
     D_FS_CHECK(_suite, errno == EINVAL);
 #endif
 }
-
 
 /******************************************************************************
  * SECTION ENTRY POINT
@@ -317,7 +312,6 @@ bool d_tests_file_tmpfile(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_file_mkstemp
   Tests d_file_temp_create - the only SAFE named form.
@@ -380,7 +374,6 @@ bool d_tests_file_mkstemp(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_file_tempdir
   Tests d_dir_temp, and d_file_temp_name where the build still has it.
@@ -440,7 +433,6 @@ bool d_tests_file_tempdir(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_file_temp_all

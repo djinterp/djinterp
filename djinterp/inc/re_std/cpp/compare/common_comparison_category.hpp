@@ -55,10 +55,8 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if ( RE_STD_LANG_IS_CPP11_OR_HIGHER &&                                        \
       RE_STD_LANG_HAS_VARIADIC_TEMPLATES )
-
 
 // re_std
 #include "./partial_ordering.hpp"
@@ -67,7 +65,6 @@ TABLE OF CONTENTS
 #include "../type_traits/integral_constant.hpp"
 #include "../type_traits/conditional.hpp"
 #include "../type_traits/is_same.hpp"
-
 
 namespace re_std
 {
@@ -91,7 +88,6 @@ namespace internal
               is_same<T, weak_ordering>::value    ||
               is_same<T, strong_ordering>::value>
     {};
-
 
     // cmp_rank
     //   trait: weakness rank for a comparison category.
@@ -117,7 +113,6 @@ namespace internal
     struct cmp_rank<partial_ordering>
         : integral_constant<int, 2>
     {};
-
 
     // pick_weaker
     //   trait: returns the weaker of two categories, or void if
@@ -204,11 +199,8 @@ struct common_comparison_category<T, Rest...>
 
 #endif
 
-
 }  // re_std
 
-
 #endif  // C++11+ && variadic templates
-
 
 #endif  // RE_STD_COMPARE_COMMON_COMPARISON_CATEGORY_HPP

@@ -103,7 +103,6 @@ TABLE OF CONTENTS
 // The values the POSIX and X/Open feature macros take, so a detected level
 // compares directly against these.
 
-
 // 1.1    POSIX versions
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -223,7 +222,6 @@ TABLE OF CONTENTS
 // D_CFG_ENV_POSIX_UNISTD set to 0, so the result does not depend on what the
 // translation unit included before env.h. Opted out, detection reads what is
 // already visible.
-
 
 #if D_CFG_IS_ON(D_CFG_ENV_POSIX_ENABLED)
 
@@ -818,7 +816,6 @@ TABLE OF CONTENTS
 // 3.  POSIX UTILITIES
 //==============================================================================
 
-
 // 3.1    Availability and version checks
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -861,6 +858,5 @@ TABLE OF CONTENTS
 //   macro: checks if XSI version is at least the specified version.
 #define D_ENV_XSI_VERSION_AT_LEAST(version)                                    \
     (D_ENV_POSIX_XSI_VERSION >= (version))
-
 
 #endif  // DJINTERP_ENV_POSIX_H

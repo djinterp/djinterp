@@ -99,14 +99,12 @@ TABLE OF CONTENTS
 #include "./xml.hpp"              // DXmlString, DXmlSize, DXmlNodeKind,
                                   // DXmlStandalone, the backend tags
 
-
 NS_DJINTERP
 
 // The tree lives in djinterp::xml, beside its traits, as HTML's lives in
 // djinterp::html; the vocabulary it uses (DXmlString, the enumerations, the
 // backend tags) stays in djinterp.
 namespace xml {
-
 
 // forward declarations
 template<typename Backend>
@@ -243,7 +241,6 @@ NS_INTERNAL
         {}
     };
 
-
     // DDefaultDocument
     //   struct: internal in-memory document used by the default
     // backend. Owns the root node and carries the prolog fields.
@@ -266,7 +263,6 @@ NS_INTERNAL
     };
 
 NS_END  // internal
-
 
 // DXmlDefaultBackend
 //   struct: bundled in-memory backend. Satisfies `is_xml_backend`
@@ -856,7 +852,6 @@ DXmlAttribute make_attribute(
     return DXmlAttribute(_name, _value);
 }
 
-
 // make_default_document
 //   function: convenience factory for a default-backend
 // document, optionally pre-attached with a root element.
@@ -872,7 +867,6 @@ DXmlDocument<DXmlDefaultBackend> make_default_document(
 
     return DXmlDocument<DXmlDefaultBackend>(_root_name);
 }
-
 
 // find_child_by_path
 //   function: walks a slash-delimited path of element names from
@@ -926,9 +920,7 @@ DXmlNode<Backend> find_child_by_path(
     return current;
 }
 
-
 }  // namespace xml
-
 
 NS_END  // djinterp
 

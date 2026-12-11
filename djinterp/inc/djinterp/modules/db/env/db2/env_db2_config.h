@@ -52,7 +52,6 @@ TABLE OF CONTENTS
 // 1.  VENDOR HEADER INCLUSION CONTROL
 //==============================================================================
 
-
 // 1.1    Client header
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -80,7 +79,6 @@ TABLE OF CONTENTS
 // 2.  DETECTION MODE
 //==============================================================================
 
-
 // 2.1    Client detection
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -96,7 +94,6 @@ TABLE OF CONTENTS
 // 3.  TARGET SERVER VERSION
 //==============================================================================
 // Feature gating by server version.
-
 
 // 3.1    Server version
 //------------------------------------------------------------------------------
@@ -116,7 +113,6 @@ TABLE OF CONTENTS
 // sets: Db2 for Linux, UNIX and Windows (LUW), Db2 for z/OS, and Db2 for i
 // (formerly DB2/400, on IBM i). The platform is a deployment property, so it
 // must be declared for feature gating to branch correctly.
-
 
 // 4.1    Platform family
 //------------------------------------------------------------------------------
@@ -142,6 +138,5 @@ TABLE OF CONTENTS
         #define D_CFG_ENV_DB2_PLATFORM D_CFG_ENV_DB2_PLATFORM_LUW
     #endif
 #endif  // D_CFG_ENV_DB2_PLATFORM
-
 
 #endif  // DJINTERP_ENV_DB_DB2_ENV_DB2_CONFIG_H

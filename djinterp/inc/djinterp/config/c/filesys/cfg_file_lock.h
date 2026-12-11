@@ -70,7 +70,6 @@ TABLE OF CONTENTS
 // 1.  KNOBS
 //==============================================================================
 
-
 // 1.1    Backend selection
 //------------------------------------------------------------------------------
 // a selection, and it decides semantics, not just which symbol gets
@@ -131,7 +130,6 @@ TABLE OF CONTENTS
 // 2.  VALIDATION
 //==============================================================================
 
-
 // 2.1    Knob validation
 //------------------------------------------------------------------------------
 #if ( (D_CFG_NORM(D_CFG_FILE_LOCK_BACKEND) < D_CFG_FILE_LOCK_BACKEND_AUTO) ||  \
@@ -150,7 +148,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  RESOLVED VALUES
 //==============================================================================
-
 
 // 3.1    Effective values
 //------------------------------------------------------------------------------
@@ -179,7 +176,6 @@ TABLE OF CONTENTS
 // 4.  QUERIES
 //==============================================================================
 
-
 // 4.1    Public query macros
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -191,6 +187,5 @@ TABLE OF CONTENTS
 #define D_FILE_LOCK_IS_PER_DESCRIPTION                                         \
     ( (D_INTERNAL_FILE_LOCK_BACKEND == D_CFG_FILE_LOCK_BACKEND_FLOCK) ||       \
       (D_INTERNAL_FILE_LOCK_BACKEND == D_INTERNAL_FILE_LOCK_BACKEND_WIN32) )
-
 
 #endif  // DJINTERP_CONFIG_C_FILESYS_CFG_FILE_LOCK_H

@@ -116,6 +116,7 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
+
 //==============================================================================
 // 1.  CALL TRAITS
 //==============================================================================
@@ -355,10 +356,8 @@ concept PredicateContextual = is_predicate_contextual<Pred, Args...>::value;
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_FUNCTIONAL_FUNCTIONAL_COMMON_HPP

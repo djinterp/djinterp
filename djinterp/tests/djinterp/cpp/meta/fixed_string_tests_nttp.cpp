@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_fixed_string_as_nttp
   The module's whole reason for existing, stated by use.
@@ -194,7 +193,6 @@ bool tests_fixed_string_nttp_round_trip()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

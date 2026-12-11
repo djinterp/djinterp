@@ -16,7 +16,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 #if DJINTERP_TEST_TRANSDUCER_ENABLED
 
 /*
@@ -40,7 +39,6 @@ bool test_composition_compose2()
     return true;
 }
 
-
 /*
 test_composition_compose_variadic
   Verifies the variadic compose folds left across three or more stages.
@@ -63,7 +61,6 @@ bool test_composition_compose_variadic()
     return true;
 }
 
-
 /*
 test_composition_pipe_operator
   Verifies operator| composes two transducers equivalently to compose.
@@ -81,7 +78,6 @@ bool test_composition_pipe_operator()
 
     return true;
 }
-
 
 /*
 test_composition_pipe_lvalue
@@ -106,7 +102,6 @@ bool test_composition_pipe_lvalue()
 
     return true;
 }
-
 
 /*
 test_composition_order
@@ -134,7 +129,6 @@ bool test_composition_order()
 
     return true;
 }
-
 
 /*
 test_composition_into_reducer
@@ -165,7 +159,6 @@ bool test_composition_into_reducer()
     return true;
 }
 
-
 /*
 run_composition_tests
   Aggregates the compose / operator| / ordering / into_reducer tests.
@@ -188,7 +181,6 @@ bool run_composition_tests()
 }
 
 #endif  // DJINTERP_TEST_TRANSDUCER_ENABLED
-
 
 NS_END  // testing
 NS_END  // djinterp

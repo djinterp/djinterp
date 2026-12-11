@@ -47,12 +47,10 @@
 #include "../../../../inc/djinterp/cpp/option/option_factory.hpp"
 #endif  // !DTEST_SPEC_MODE
 
-
 NS_DJINTERP
 NS_TESTING
 
 #ifndef DTEST_SPEC_MODE   // fixtures: normal face only
-
 
 // ===========================================================================
 // shared helpers
@@ -107,7 +105,6 @@ template<typename _Lhs,
          typename _Rhs>
 D_CONSTEXPR_INLINE bool same_v = same<_Lhs, _Rhs>::value;
 
-
 // ===========================================================================
 // section block-providers (one per translation unit)
 #endif  // !DTEST_SPEC_MODE
@@ -125,7 +122,6 @@ D_CONSTEXPR_INLINE bool same_v = same<_Lhs, _Rhs>::value;
 
 // III. make_option            (option_factory_tests_make_value.cpp)
 ::djinterp::test::DBlockSpec option_factory_make_value_block();
-
 
 // ===========================================================================
 // SPEC PROVIDER   (spec face - the runner hands this to run_module)
@@ -149,7 +145,6 @@ inline
     return mod;
 }
 #endif  // DTEST_SPEC_MODE
-
 
 NS_END  // testing
 NS_END  // djinterp

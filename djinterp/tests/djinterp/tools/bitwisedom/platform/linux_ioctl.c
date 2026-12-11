@@ -28,7 +28,6 @@
     _Static_assert((uint32_t)(_ours) == (uint32_t)(_theirs),                   \
                    #_ours " is " #_theirs)
 
-
 // the fields: the kernel's masks are unshifted, the example's in place
 SAME(LINUX_IOC_NR, (unsigned long)_IOC_NRMASK << _IOC_NRSHIFT);
 SAME(LINUX_IOC_TYPE, (unsigned long)_IOC_TYPEMASK << _IOC_TYPESHIFT);

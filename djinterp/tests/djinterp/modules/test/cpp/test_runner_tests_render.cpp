@@ -20,9 +20,9 @@
 // djinterp
 #include "test_runner_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // tests_render_leaf_line
 //   a leaf renders the default format with index / name / status filled.
@@ -247,7 +247,6 @@ bool tests_render_tags_metadata_path()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

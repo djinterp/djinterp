@@ -24,9 +24,9 @@
 #include <cstring>  // std::memset
 #include <string>   // std::string
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // tests_facade_default_options
 //   a default runner carries the framework option defaults.
@@ -312,7 +312,6 @@ bool tests_facade_result_snapshot()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -22,8 +22,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
-
 namespace {
 
     // DFactorialFn
@@ -44,7 +42,6 @@ namespace {
     };
 
 }  // namespace
-
 
 /*
 compose_tests_fix
@@ -146,7 +143,6 @@ bool compose_tests_fix()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

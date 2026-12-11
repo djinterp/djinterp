@@ -104,7 +104,6 @@ TABLE OF CONTENTS
 // How a program loads the module of a command it does not carry itself -
 // its window, as a plugin (GRAMMAR.html, section 7).
 
-
 // 1.1    Loading
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -160,7 +159,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  THE PROCESS
 //==============================================================================
-
 
 // 2.1    The program's own file
 //------------------------------------------------------------------------------
@@ -370,6 +368,5 @@ TABLE OF CONTENTS
         #define D_ENV_CLI_PRIVILEGE D_ENV_CLI_PRIVILEGE_NONE
     #endif
 #endif  // D_ENV_CLI_PRIVILEGE
-
 
 #endif  // DJINTERP_ENV_TOOLS_CLI_ENV_CLI_H

@@ -115,7 +115,6 @@
     #endif  // RE_STD_HAS_REFERENCE_CONSTRUCTS_FROM_TEMPORARY (fallback)
 #endif  // RE_STD_HAS_REFERENCE_CONSTRUCTS_FROM_TEMPORARY (outer guard)
 
-
 #if RE_STD_HAS_REFERENCE_CONSTRUCTS_FROM_TEMPORARY
 
 namespace re_std
@@ -143,6 +142,5 @@ struct reference_constructs_from_temporary
 #endif  // RE_STD_HAS_REFERENCE_CONSTRUCTS_FROM_TEMPORARY
 
 #endif  // floor, for now
-
 
 #endif  // RE_STD_TYPE_TRAITS_REFERENCE_CONSTRUCTS_FROM_TEMPORARY_HPP

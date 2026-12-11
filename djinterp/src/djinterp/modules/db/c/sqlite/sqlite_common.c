@@ -25,8 +25,8 @@
 #include "../../../../../../inc/djinterp/modules/db/config/c/sqlite/cfg_sqlite_common.h"  // D_INTERNAL_SQLITE
 #include "./sqlite_internal.h"  // sqlite3.h, the floor, the plumbing
 
-
 #if (D_INTERNAL_SQLITE == 1)
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -185,6 +185,7 @@ bool d_internal_sqlite_is_sqlcipher(void)
 
     return found;
 }
+
 
 //==============================================================================
 // 2.  LIBRARY
@@ -356,6 +357,7 @@ const char* d_sqlite_result_message(
     return sqlite3_errstr(_result);
 }
 
+
 //==============================================================================
 // 3.  CONNECTIONS
 //==============================================================================
@@ -375,6 +377,7 @@ const char* d_sqlite_error_message(
 }
 
 #else
+
 
 //==============================================================================
 // WITHOUT SQLITE

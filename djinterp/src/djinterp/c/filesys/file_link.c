@@ -29,8 +29,8 @@
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 
-
 #if (D_INTERNAL_FILE_HAS_SYMLINKS == 1)
+
 
 //==============================================================================
 // FILE-LOCAL DEFINITIONS
@@ -851,6 +851,7 @@ d_internal_link_read(
 }
 
 #endif  // D_CFG_FILE_HAS_WIN32
+
 
 //==============================================================================
 // 1.  SYMBOLIC LINKS

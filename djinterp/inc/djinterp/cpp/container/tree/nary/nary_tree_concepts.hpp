@@ -39,10 +39,10 @@
 #include "../../../djinterp.hpp"
 #include "./nary_tree_traits.hpp"
 
-
 NS_DJINTERP
 
 #if defined(__cpp_concepts) && (__cpp_concepts >= 201907L)
+
 
 //==============================================================================
 // 1.  Child Access Model Concepts
@@ -369,7 +369,6 @@ concept edge_children_nary_tree =
     ( nary_tree_container_type<Type> &&
       DNaryTreeClass<Type>::has_edges );
 
-
 // ===========================================================================
 // The old names of nary_tree_traits.hpp's concept wrappers
 // ===========================================================================
@@ -408,7 +407,6 @@ template<typename Type>
 concept versioned_nary_tree = change_tracked_nary_tree<Type>;
 
 #endif  // __cpp_concepts >= 201907L
-
 
 NS_END  // djinterp
 

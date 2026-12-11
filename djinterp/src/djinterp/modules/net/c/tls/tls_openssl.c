@@ -62,7 +62,6 @@
     #include <openssl/x509v3.h>  // GENERAL_NAMES, NID_subject_alt_name
 #endif  // D_INTERNAL_TLS_OPENSSL
 
-
 #if (D_INTERNAL_TLS_OPENSSL == 1)
 
 // the kernel's versions are the wire code points the library's version

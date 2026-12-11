@@ -70,8 +70,6 @@ RE_STD_CONSTEXPR bool is_bounded_array_v = is_bounded_array<Type>::value;
 
 #endif
 
-
 }  // re_std
-
 
 #endif  // RE_STD_TYPE_TRAITS_IS_BOUNDED_ARRAY_HPP

@@ -42,7 +42,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
@@ -80,7 +79,6 @@ namespace internal
 
 }  // internal
 
-
     // common_type< chrono::duration, chrono::duration >
     //   trait: specialisation. The common representation is the reps'
     // common type; the common period is the finest of the two.
@@ -116,8 +114,6 @@ namespace internal
 
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_CHRONO_DURATION_COMMON_TYPE_HPP

@@ -113,7 +113,6 @@ NS_NET
 // The C URL vocabulary under C++ names. Each enumerator is defined as its C
 // counterpart, so the two cannot disagree.
 
-
 // 1.1    Enumerations
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -490,7 +489,6 @@ NS_END  // internal
 //==============================================================================
 // An owning URI reference, and the results of calls that may refuse one.
 
-
 // 2.1    The class
 //------------------------------------------------------------------------------
 struct url_result;
@@ -863,7 +861,6 @@ struct url_text_result
 //==============================================================================
 // Each a thin call into the C foundation.
 
-
 // 3.1    Parsing
 //------------------------------------------------------------------------------
 // url::parse - the text moved into the url, and parsed where it now lives
@@ -1060,7 +1057,6 @@ url_endpoint(
 //==============================================================================
 // Schemes by name, percent-encoding and query strings over std::string, and
 // an absolute URL split into its parts.
-
 
 // 4.1    Schemes
 //------------------------------------------------------------------------------
@@ -1491,6 +1487,5 @@ split_url(
 
 NS_END  // net
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_NET_URL_HPP

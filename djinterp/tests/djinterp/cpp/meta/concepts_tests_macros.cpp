@@ -63,7 +63,6 @@ namespace {
 
 }  // unnamed namespace
 
-
 NS_DJINTERP
 NS_TESTING
 bool concepts_tests_macros()
@@ -115,7 +114,6 @@ bool concepts_tests_macros()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

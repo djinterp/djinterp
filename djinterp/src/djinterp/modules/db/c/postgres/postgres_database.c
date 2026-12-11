@@ -28,8 +28,8 @@
 #include "../../../../../../inc/djinterp/modules/db/config/c/postgres/cfg_postgres_common.h"  // D_INTERNAL_POSTGRES
 #include "./postgres_internal.h"  // libpq-fe.h, the floor, the plumbing
 
-
 #if (D_INTERNAL_POSTGRES == 1)
+
 
 //==============================================================================
 // 1.  DATABASES
@@ -173,6 +173,7 @@ const char* d_postgres_current_database(
 {
     return (_db) ? PQdb(_db) : NULL;
 }
+
 
 //==============================================================================
 // 2.  SCHEMAS
@@ -333,6 +334,7 @@ int d_postgres_current_schema(
     return 0;
 }
 
+
 //==============================================================================
 // 3.  EXTENSIONS
 //==============================================================================
@@ -468,6 +470,7 @@ int d_postgres_list_extensions(
 }
 
 #else
+
 
 //==============================================================================
 // WITHOUT LIBPQ

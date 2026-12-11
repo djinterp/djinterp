@@ -131,7 +131,6 @@ struct DBareBox
 
 }  // namespace
 
-
 // =========================================================================
 // I.   D_TYPE_TRAIT_HAS_BINARY_OP  (compile-time)
 // =========================================================================
@@ -171,7 +170,6 @@ static_assert(has_op_less<inert_t>::value  == false,
                   "D_TYPE_TRAIT_HAS_BINARY_OP _v alias (false case)");
 #endif
 
-
 // =========================================================================
 // II.  D_TYPE_TRAIT_HAS_UNARY_OP  (compile-time)
 // =========================================================================
@@ -208,7 +206,6 @@ static_assert(has_op_deref<int>::value     == false,
     static_assert(has_op_neg_v<inert_t>   == false,
                   "D_TYPE_TRAIT_HAS_UNARY_OP _v alias (false case)");
 #endif
-
 
 // =========================================================================
 // III. HAS_METHOD_OF_TYPE family  (compile-time + runtime)
@@ -262,7 +259,6 @@ long probe_returns_int_with_args(
 
 }  // namespace
 
-
 // HAS_METHOD_OF_TYPE - DSizedBox::count returns std::size_t (positive)
 static_assert(std::is_same<decltype(probe_returns_size_t<DSizedBox>(0)),
                            int>::value,
@@ -301,7 +297,6 @@ static_assert(HAS_METHOD_OF_TYPE_ARGS_V(DSizedBox, width, int,
 static_assert(HAS_METHOD_OF_TYPE_ARGS_V(DSizedBox, width, long,
                                          std::declval<int>()) == false,
               "HAS_METHOD_OF_TYPE_ARGS_V: width(int) does NOT return long -> false");
-
 
 // =========================================================================
 // IV.  RUNTIME DRIVER
@@ -391,7 +386,6 @@ bool type_traits_tests_macros_op()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

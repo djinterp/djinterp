@@ -22,8 +22,8 @@
 #include <string>  // std::string
 #include <vector>  // std::vector
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 /*
 d_tests_markdown_block_of
@@ -73,7 +73,6 @@ d_tests_markdown_wrapping(
 
     return _wrapper;
 }
-
 
 /*
 d_tests_markdown_render_markdown
@@ -141,7 +140,6 @@ d_tests_markdown_render_markdown(void)
 
     return;
 }
-
 
 /*
 d_tests_markdown_render_lists
@@ -239,7 +237,6 @@ d_tests_markdown_render_lists(void)
     return;
 }
 
-
 /*
 d_tests_markdown_html_table
   A table in HTML: header cells as th, body cells as td, each with its
@@ -284,7 +281,6 @@ d_tests_markdown_html_table(void)
 
     return;
 }
-
 
 /*
 d_tests_markdown_html_inlines
@@ -339,7 +335,6 @@ d_tests_markdown_html_inlines(void)
 
     return;
 }
-
 
 /*
 d_tests_markdown_render_html
@@ -400,7 +395,6 @@ d_tests_markdown_render_html(void)
     return;
 }
 
-
 /*
 d_tests_markdown_render_plaintext
   Tests the following:
@@ -444,7 +438,6 @@ d_tests_markdown_render_plaintext(void)
 
     return;
 }
-
 
 /*
 d_tests_markdown_render_xml

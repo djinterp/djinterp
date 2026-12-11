@@ -101,7 +101,6 @@ NS_DJINTERP
 NS_CONTAINER
 NS_MAP
 
-
 // =============================================================================
 // I.   Vocabulary Types
 // =============================================================================
@@ -117,7 +116,6 @@ using DEnumEntry = DMapEntry<Enum, Value>;
 template<typename Enum,
          typename Value>
 using enum_entry = DEnumEntry<Enum, Value>;
-
 
 // =============================================================================
 // II.  enum_map Class
@@ -357,7 +355,6 @@ template<typename Enum,
          typename Compare = std::less<Enum>>
 using enum_map = DEnumMap<Enum, Value, Backing, Compare>;
 
-
 // =============================================================================
 // III. Deduction Guides                     (C++17)
 // =============================================================================
@@ -378,7 +375,6 @@ DEnumMap(InputIt, InputIt)
                 InputIt>::value_type::first_type>,
         typename std::iterator_traits<
             InputIt>::value_type::second_type>;
-
 
 // =============================================================================
 // IV.  Factory Functions
@@ -405,7 +401,6 @@ DEnumMap<Enum, Value> make_enum_map()
 {
     return DEnumMap<Enum, Value>{};
 }
-
 
 NS_END  // map
 NS_END  // container

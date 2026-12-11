@@ -23,7 +23,6 @@
     _Static_assert((uint32_t)(_ours) == (uint32_t)(_theirs),                   \
                    #_ours " is " #_theirs)
 
-
 // every flag; the newest only where the SDK has them
 SAME(MACHO_MH_NOUNDEFS, MH_NOUNDEFS);
 SAME(MACHO_MH_INCRLINK, MH_INCRLINK);

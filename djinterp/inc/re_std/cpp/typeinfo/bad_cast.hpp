@@ -31,14 +31,12 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_HAS_RTTI
 
 
 // std (runtime-provided RTTI types)
 // std
 #include <typeinfo>
-
 
 namespace re_std
 {
@@ -51,8 +49,6 @@ using ::std::bad_cast;
 
 }  // re_std
 
-
 #endif  // RE_STD_HAS_RTTI
-
 
 #endif  // RE_STD_TYPEINFO_BAD_CAST_HPP

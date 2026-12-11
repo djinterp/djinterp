@@ -22,7 +22,6 @@
 * folded, and a term with holes is refused unless D_PARSE_EXPR_FOLD_HOLES is
 * given.
 *
-*
 * HOW TO USE
 * ----------
 *   fold() applies an algebra bottom-up, each node given as a DNodeView with its
@@ -37,7 +36,6 @@
 * -------------
 *   Compiles at C++98 and later, over the C core, so the C core's knobs apply
 * (cfg_parse.h).
-*
 *
 * TABLE OF CONTENTS
 * =================
@@ -85,7 +83,6 @@ NS_EXPR
 //==============================================================================
 // 1.  FOLDS
 //==============================================================================
-
 
 // 1.1    fold
 //------------------------------------------------------------------------------
@@ -173,7 +170,6 @@ fold(
 //==============================================================================
 // 2.  WALKS
 //==============================================================================
-
 
 // 2.1    walk
 //------------------------------------------------------------------------------
@@ -268,10 +264,8 @@ walk(
     }
 }
 
-
 NS_END  // expr
 NS_END  // parse
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_PARSE_EXPR_FOLD_HPP

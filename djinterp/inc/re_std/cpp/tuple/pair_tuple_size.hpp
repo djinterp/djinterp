@@ -37,10 +37,8 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 // gate: requires variadic templates (matches tuple_size)
 #if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
-
 
 // std
 #include <cstddef>
@@ -66,11 +64,8 @@ struct tuple_size<pair<T1, T2> >
     : integral_constant<std::size_t, 2>
 {};
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_HAS_VARIADIC_TEMPLATES
-
 
 #endif  // RE_STD_TUPLE_PAIR_TUPLE_SIZE_HPP

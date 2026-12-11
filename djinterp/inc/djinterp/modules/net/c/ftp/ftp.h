@@ -53,5 +53,4 @@
 #include "./ftp_options.h"   // client options
 #include "./ftp_client.h"    // the client, and its security layer
 
-
 #endif  // DJINTERP_C_NET_FTP_H

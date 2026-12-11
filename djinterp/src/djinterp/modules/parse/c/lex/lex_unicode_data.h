@@ -21,7 +21,6 @@
 #ifndef DJINTERP_PARSE_LEX_LEX_UNICODE_DATA_H
 #define DJINTERP_PARSE_LEX_LEX_UNICODE_DATA_H 1
 
-
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 // dj_lex_unicode_range
@@ -4076,6 +4075,5 @@ static const struct dj_lex_unicode_pair d_internal_composition[] =
     {0x16D67,0x16D67,0x16D68},
     {0x16D69,0x16D67,0x16D6A},
 };
-
 
 #endif  // DJINTERP_PARSE_LEX_LEX_UNICODE_DATA_H

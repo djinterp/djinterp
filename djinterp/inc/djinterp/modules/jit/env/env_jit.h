@@ -131,7 +131,6 @@ TABLE OF CONTENTS
 // per-thread pthread_jit_write_protect_np(). Each backend flag is derived
 // from the OS/runtime classification in env.h; the selector then picks one.
 
-
 // 1.1    Backend identifiers
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -267,7 +266,6 @@ TABLE OF CONTENTS
 // flipped to read-execute before it is called. These flags surface both
 // constraints so a higher layer can refuse or adapt at compile time.
 
-
 // 2.1    Prohibition and W^X
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -317,7 +315,6 @@ TABLE OF CONTENTS
     #endif
 #endif  // D_ENV_JIT_HAS_APPLE_WX_TOGGLE
 
-
 // 2.2    The store warning
 //------------------------------------------------------------------------------
 //   A unit that includes this header, built for a target whose App Store
@@ -364,7 +361,6 @@ TABLE OF CONTENTS
 // with the code that emits; keeping it out of this header preserves the
 // detection-only contract.
 
-
 // 3.1    Cache flushing
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -406,7 +402,6 @@ TABLE OF CONTENTS
 // (jit_arm64.h), 32-bit ARM (jit_arm.h), and the RISC-V, MIPS, PowerPC,
 // SPARC, and s390x families (jit_riscv, jit_mips, jit_ppc, jit_sparc, and
 // jit_s390x, each serving both widths where the family has two).
-
 
 // 4.1    Target architecture
 //------------------------------------------------------------------------------
@@ -593,7 +588,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // The two headline questions a higher layer asks the environment.
 
-
 // 5.1    Rolled-up capabilities
 //------------------------------------------------------------------------------
 // 5.1.1
@@ -624,6 +618,5 @@ TABLE OF CONTENTS
         #define D_ENV_JIT_AVAILABLE 0
     #endif
 #endif  // D_ENV_JIT_AVAILABLE
-
 
 #endif  // DJINTERP_ENV_JIT_H

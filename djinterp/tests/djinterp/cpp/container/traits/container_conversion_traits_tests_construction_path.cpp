@@ -35,7 +35,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_range_constructible
 //   To(begin, end) - present for every std container with a range constructor;
 //   absent for std::array (aggregate) and for the from-not-iterable gate.
@@ -68,7 +67,6 @@ bool tests_range_constructible()
     return _ccv_ok;
 }
 
-
 // tests_range_insertable
 //   To.insert(begin, end) - the two-argument insert is an associative idiom;
 //   sequence containers (position-argument insert) do NOT match it.
@@ -94,7 +92,6 @@ bool tests_range_insertable()
 
     return _ccv_ok;
 }
-
 
 // tests_has_constructive_path
 //   the disjunction: some data-preserving construction of To from From exists.
@@ -125,7 +122,6 @@ bool tests_has_constructive_path()
 
     return _ccv_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -89,7 +89,6 @@ TABLE OF CONTENTS
 // contributes nothing rather than failing to compile.
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-
 NS_DJINTERP
 
 
@@ -235,7 +234,6 @@ private:
 
 NS_INTERNAL
 
-
 // dispatch_compress
 //   helper: compress _in into _out with the runtime codec _codec through
 // compress.hpp's dispatch leaf.  Returns the facade status.
@@ -252,7 +250,6 @@ D_NODISCARD inline status dispatch_compress(
                                      _opt,
                                      _out);
 }
-
 
 // dispatch_archive
 //   helper: build a container of _entries in the runtime format _format into
@@ -276,7 +273,6 @@ D_NODISCARD inline status dispatch_archive(
                                     _out);
 }
 
-
 // resolve_name
 //   helper: the filename for item _index of _total under _cfg's naming policy,
 // falling back to default_base_name when the policy is unset.
@@ -296,9 +292,7 @@ D_NODISCARD inline std::string resolve_name(
     return _cfg.naming(_name, _ext, _index, _total);
 }
 
-
 NS_END  // internal
-
 
 // write
 //   function: render _bundle, package it per _cfg, and write the result to
@@ -429,7 +423,6 @@ D_NODISCARD inline bool write_to_disk(
     return write(_bundle, _cfg, _sink);
 }
 
-
 // write_to_buffer
 //   function: write _bundle per _cfg into the in-memory buffer _out, with
 // _separator placed between documents (relevant only in `none` / `compress`
@@ -447,7 +440,6 @@ D_NODISCARD inline bool write_to_buffer(
     return write(_bundle, _cfg, _sink);
 }
 
-
 // write_custom
 //   function: write _bundle per _cfg to a caller-supplied _sink.  A thin alias
 // over write() for symmetry with the disk / buffer helpers when the destination
@@ -461,11 +453,8 @@ D_NODISCARD inline bool write_custom(
     return write(_bundle, _cfg, _sink);
 }
 
-
 NS_END  // djinterp
 
-
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
-
 
 #endif  // DJINTERP_UTIL_DOCUMENT_DOCUMENT_BUNDLE_HPP

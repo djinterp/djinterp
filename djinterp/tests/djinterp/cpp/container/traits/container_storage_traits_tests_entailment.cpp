@@ -28,7 +28,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_static_storage_implies_constexpr_size
 //   the siting<->size coherence check, true everywhere EXCEPT an opt-in that
 //   declares static storage without a compile-time size.
@@ -59,7 +58,6 @@ bool tests_static_storage_implies_constexpr_size()
 
     return _stg_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

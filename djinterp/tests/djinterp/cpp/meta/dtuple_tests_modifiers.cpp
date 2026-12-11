@@ -40,7 +40,6 @@ NS_TESTING
 
 using namespace dtuple_test_types;
 
-
 // =========================================================================
 // I.   WRAP_ALL  (compile-time)
 // =========================================================================
@@ -100,7 +99,6 @@ static_assert(std::is_same<wrap_all_t<int, std::add_pointer, std::add_const>,
                            const int*>::value,
               "wrap_all_t<int, add_pointer, add_const> should be const int*");
 
-
 // =========================================================================
 // II.  TO_LVALUE_REFERENCE  (compile-time)
 // =========================================================================
@@ -129,7 +127,6 @@ static_assert(std::is_same<typename DToLvalueReference::template type<volatile i
 static_assert(std::is_same<typename DToLvalueReference::template type<int*>, int*&>::value,
               "to_lvalue_reference::type<int*> should be int*&");
 
-
 // =========================================================================
 // III. TO_RVALUE_REFERENCE  (compile-time)
 // =========================================================================
@@ -149,7 +146,6 @@ static_assert(std::is_same<typename DToRvalueReference::template type<int&&>, in
 // cv preserved
 static_assert(std::is_same<typename DToRvalueReference::template type<const int>, const int&&>::value,
               "to_rvalue_reference::type<const int> should be const int&&");
-
 
 // =========================================================================
 // IV.  TO_POINTER  (compile-time)
@@ -180,7 +176,6 @@ static_assert(std::is_same<typename DToPointer::template type<const int>, const 
 static_assert(std::is_same<typename DToPointer::template type<int* const>, int*>::value,
               "to_pointer::type<int* const> should be int* (cv was on pointer, dropped by remove)");
 
-
 // =========================================================================
 // V.   TO_TYPE  (compile-time)
 // =========================================================================
@@ -201,7 +196,6 @@ static_assert(std::is_same<to_type_t<int>, int>::value,
               "to_type_t<int> should be int");
 static_assert(std::is_same<to_type_t<volatile int*>, volatile int*>::value,
               "to_type_t<volatile int*> should be volatile int*");
-
 
 // =========================================================================
 // VI.  TUPLE_JOIN  (compile-time)
@@ -277,7 +271,6 @@ static_assert(std::is_same<typename tuple_join<std::tuple<>, std::tuple<>>::type
 static_assert(std::is_same<typename tuple_join<std::tuple<std::tuple<int>>>::type,
                            std::tuple<std::tuple<int>>>::value,
               "tuple_join<std::tuple<std::tuple<int>>>::type should keep inner nesting");
-
 
 // =========================================================================
 // VII. RUNTIME DRIVER
@@ -389,7 +382,6 @@ bool dtuple_tests_modifiers_all()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

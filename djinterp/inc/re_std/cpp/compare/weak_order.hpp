@@ -33,9 +33,7 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
-
 
 // re_std
 #include "./weak_ordering.hpp"
@@ -43,7 +41,6 @@
 
 namespace re_std
 {
-
 
 namespace _weak_order_cpo
 {
@@ -89,7 +86,6 @@ namespace _weak_order_cpo
 
 }  // namespace _weak_order_cpo
 
-
 namespace _weak_order_cpo_obj
 {
 
@@ -119,14 +115,10 @@ namespace _weak_order_cpo_obj
 
 }  // namespace _weak_order_cpo_obj
 
-
 inline constexpr _weak_order_cpo_obj::weak_order_fn weak_order = {};
-
 
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
-
 
 #endif  // RE_STD_COMPARE_WEAK_ORDER_HPP

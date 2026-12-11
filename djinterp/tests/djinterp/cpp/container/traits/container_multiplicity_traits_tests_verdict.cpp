@@ -30,7 +30,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_multiplicity_kind_of
 //   the resolved kind across every branch and every enum value.
 bool tests_multiplicity_kind_of()
@@ -71,7 +70,6 @@ bool tests_multiplicity_kind_of()
     return _cmp_ok;
 }
 
-
 // tests_multiplicity_kind_companions
 //   the ::type carrier and the `_v` value agree with ::value.
 bool tests_multiplicity_kind_companions()
@@ -95,7 +93,6 @@ bool tests_multiplicity_kind_companions()
 
     return _cmp_ok;
 }
-
 
 // tests_multiplicity_bound_of
 //   the numeric bound m - opt-in verbatim where present, else implied by the kind.
@@ -125,7 +122,6 @@ bool tests_multiplicity_bound_of()
 
     return _cmp_ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

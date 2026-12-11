@@ -52,7 +52,6 @@ NS_DJINTERP
 NS_DB
 namespace oracle {
 
-
     // =========================================================================
     // I.   ORACLE IDENTIFIER QUOTING
     // =========================================================================
@@ -86,7 +85,6 @@ namespace oracle {
 
         return result;
     }
-
 
     // =========================================================================
     // II.  ORACLE TABLE
@@ -123,7 +121,6 @@ namespace oracle {
         using type_support    = ora_type_support;
         using feature_support = ora_feature_support;
         using version_info    = ora_version_info;
-
 
         // =================================================================
         //  constructors
@@ -188,7 +185,6 @@ namespace oracle {
         oracle_table(oracle_table&&) noexcept            = default;
         oracle_table& operator=(oracle_table&&) noexcept = default;
 
-
         // =================================================================
         //  owner (schema) qualification
         // =================================================================
@@ -225,7 +221,6 @@ namespace oracle {
                  + oracle_quote(this->m_schema.table_name);
         }
 
-
         // =================================================================
         //  tablespace assignment
         // =================================================================
@@ -246,7 +241,6 @@ namespace oracle {
         {
             return m_tablespace;
         }
-
 
         // =================================================================
         //  optimizer hint support
@@ -278,7 +272,6 @@ namespace oracle {
         {
             return m_optimizer_hint;
         }
-
 
         // =================================================================
         //  flashback query support
@@ -316,7 +309,6 @@ namespace oracle {
             return;
         }
 
-
         // =================================================================
         //  Oracle maintenance operations
         // =================================================================
@@ -352,7 +344,6 @@ namespace oracle {
 
             return;
         }
-
 
     protected:
 
@@ -416,7 +407,6 @@ namespace oracle {
             }
         }
 
-
         // =================================================================
         //  protected members
         // =================================================================
@@ -426,7 +416,6 @@ namespace oracle {
         std::string m_optimizer_hint;
         std::string m_flashback_clause;
     };
-
 
 }  // namespace oracle
 NS_END  // db

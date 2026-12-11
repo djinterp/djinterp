@@ -21,7 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 suite_inner_requires
   An inner test whose second of three requires, a template's comma in each,
@@ -119,7 +118,6 @@ tests_suite_expect_commas()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

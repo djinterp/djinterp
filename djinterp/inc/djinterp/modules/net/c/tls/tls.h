@@ -215,7 +215,6 @@ D_EXTERN_C_BEGIN
 // RFC 1035 (host names), RFC 7301 (ALPN) - and the two sizes cfg_tls.h
 // chooses. None depends on a TLS library.
 
-
 // 1.1    Record layer
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -314,7 +313,6 @@ D_EXTERN_C_BEGIN
 // library itself - and the exchange may be sound. The ranges are disjoint,
 // so "may I retry?" is a range test.
 
-
 // 2.1    Error codes
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -402,7 +400,6 @@ d_tls_error_to_net(
 // the two roles, the libraries an engine may wrap, record content types, and
 // alerts. Engines translate their library's constants into these, so an
 // application reads one vocabulary whichever library runs underneath.
-
 
 // 3.1    Versions
 //------------------------------------------------------------------------------
@@ -590,7 +587,6 @@ d_tls_alert_error(
 // fingerprints, certificate presence - so a result reads the same whichever
 // library produced it.
 
-
 // 4.1    Policy and results
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -694,7 +690,6 @@ d_tls_verify_describe(
 // Engines hand the kernel the peer certificate's subjectAltName entries as
 // dj_tls_peer_name values, so every engine enforces the same rules. Host names
 // are ASCII: an internationalized name must be converted to A-labels first.
-
 
 // 5.1    Presented identifiers
 //------------------------------------------------------------------------------
@@ -819,7 +814,6 @@ d_tls_identity_match(
 // anything else by its first bytes, which turns a plaintext peer on a TLS
 // port into D_TLS_ERROR_NOT_TLS instead of a library's "wrong version
 // number", and lets a server share one port between TLS and plaintext.
-
 
 // 6.1    Application-layer protocol negotiation
 //------------------------------------------------------------------------------
@@ -973,7 +967,6 @@ d_tls_sniff(
 // displayed fingerprints mean the same thing under every engine. The
 // fingerprint is SHA-256 over the whole certificate, as `openssl x509
 // -fingerprint -sha256` prints it.
-
 
 // 7.1    PEM
 //------------------------------------------------------------------------------
@@ -1131,7 +1124,6 @@ d_tls_ca_dir_candidates(
 // that hold whatever engine runs the configuration, and d_tls_config_plan
 // reduces the record to the decisions a handshake acts on, so every engine
 // reads the same answers from the same inputs.
-
 
 // 8.1    Configuration records
 //------------------------------------------------------------------------------
@@ -1341,7 +1333,6 @@ d_tls_config_plan(
 //       versions, chain verification, certificate requests, ALPN - inside
 //       the handshake, where a failure can alert the peer. The kernel checks
 //       the outcome again afterwards, and checks names and pins itself.
-
 
 // 9.1    Engine vocabulary
 //------------------------------------------------------------------------------
@@ -1605,7 +1596,6 @@ struct dj_tls_engine
 //       returns the same status.
 // Neither contexts nor sessions allocate in the kernel; engines allocate.
 // Initialized contexts and sessions must not be copied.
-
 
 // 10.1   Contexts
 //------------------------------------------------------------------------------
@@ -2032,9 +2022,7 @@ d_tls_session_info(
 // d_tls_session_transport_error, and d_tls_session_info say what net.h's
 // error cannot.
 
-
 D_EXTERN_C_END
-
 
 #elif (D_INTERNAL_NET_REQUIRE_BACKENDS == 1)
     #error "tls.h: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"

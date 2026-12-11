@@ -53,5 +53,4 @@
     #error "D_CFG_RCU_FIRST_CHUNK must be 1 or more"
 #endif
 
-
 #endif  // DJINTERP_CONFIG_CPP_SYNC_CFG_RCU_H

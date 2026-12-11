@@ -72,9 +72,7 @@ TABLE OF CONTENTS
     #endif
 #endif
 
-
 #if RE_STD_HAS_UNDERLYING_TYPE
-
 
 namespace re_std
 {
@@ -107,11 +105,8 @@ struct underlying_type
 
 #endif  // RE_STD_LANG_HAS_ALIAS_TEMPLATES
 
-
 }  // re_std
 
-
 #endif  // RE_STD_HAS_UNDERLYING_TYPE
-
 
 #endif  // RE_STD_TYPE_TRAITS_UNDERLYING_TYPE_HPP

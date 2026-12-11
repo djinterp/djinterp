@@ -23,7 +23,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // probe_sink
@@ -56,7 +55,6 @@ std::vector<int> drain(
 }
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
-
 
 ::djinterp::test::DBlockSpec optionator_descriptors_block()
 {
@@ -226,7 +224,6 @@ std::vector<int> drain(
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_tree_is_test_tree_true_for_instantiation
   Verifies is_test_tree recognises instantiations of the class template,
@@ -130,7 +129,6 @@ bool tests_tree_test_tree_concept()
     return true;
 #endif
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -69,7 +69,6 @@ NS_INTERNAL
         using type = std::tuple<Ls..., Rs...>;
     };
 
-
     // pwe_walk
     //   helper: the left-to-right partition walk.  Chunk is the std::tuple of
     // non-passthrough slots accumulated for the chunk in progress (always fewer
@@ -80,7 +79,6 @@ NS_INTERNAL
              typename                 Chunk,
              typename...              Schema>
     struct pwe_walk;
-
 
     // pwe_dispatch
     //   helper: one step of the walk, keyed on whether the head is a passthrough
@@ -147,7 +145,6 @@ NS_INTERNAL
         >::type;
     };
 
-
     // pwe_walk: schema exhausted - the chunk in progress must be empty.
     template<template<typename...> class Wrap,
              std::size_t              N,
@@ -178,7 +175,6 @@ NS_INTERNAL
     {};
 
 NS_END  // internal
-
 
 // partition_wrap_except
 //   trait: chunk-and-wrap partition with passthrough survival.  See the file
@@ -217,10 +213,8 @@ template<template<typename...> class Wrap,
 using partition_wrap_except_t =
     typename partition_wrap_except<Wrap, N, IsPassthrough, Schema...>::type;
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_META_DTUPLE_WRAP_PARTITION_HPP

@@ -48,7 +48,6 @@
 //   constant: buffer size for test path construction.
 #define D_INTERNAL_TEST_PATH_BUF_SIZE 512
 
-
 /******************************************************************************
  * TEST UTILITY FUNCTIONS
  *****************************************************************************/
@@ -71,7 +70,6 @@ char* d_tests_dfile_get_test_path(
     size_t      _bufsize,
     const char* _filename
 );
-
 
 /******************************************************************************
  * III. SECURE FILE OPENING TESTS
@@ -246,6 +244,5 @@ bool d_tests_dfile_null_params_all(struct dj_test_suite* _suite);
 
 // master test runner
 bool d_tests_dfile_run_all(struct dj_test_suite* _suite);
-
 
 #endif  // DJINTERP_TESTS_C_FILESYS_DFILE_TESTS_H

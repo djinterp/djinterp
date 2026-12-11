@@ -23,7 +23,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 namespace
 {
     // a plain conforming pattern that does NOT derive from pattern<> - proves
@@ -79,7 +78,6 @@ namespace
         opaque do_match(const int&) const { return opaque{}; }
     };
 }
-
 
 /*
 tests_trait_has_input_type
@@ -245,7 +243,6 @@ bool tests_trait_pattern_type_concept()
     return true;
 #endif
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

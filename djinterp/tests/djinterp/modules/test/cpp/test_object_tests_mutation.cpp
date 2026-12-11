@@ -19,7 +19,6 @@ NS_TESTING
 
 using namespace ::djinterp::test;
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///   compile-time invariants - mutation (C++14+ relaxed constexpr)          ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -81,7 +80,6 @@ static_assert(bound_obj().has_callable(),                          "");
 static_assert(static_cast<int>(statused_obj().status()) == 4,      "");
 #endif
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///   runtime tests - mutation                                               ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -124,7 +122,6 @@ bool tests_object_evaluate()
     return ok;
 }
 
-
 /*
 tests_object_skip
   Verifies skip().
@@ -153,7 +150,6 @@ bool tests_object_skip()
 
     return ok;
 }
-
 
 /*
 tests_object_set_status
@@ -196,7 +192,6 @@ bool tests_object_set_status()
     return ok;
 }
 
-
 /*
 tests_object_set_type_id
   Verifies set_type_id().
@@ -230,7 +225,6 @@ bool tests_object_set_type_id()
     return ok;
 }
 
-
 /*
 tests_object_set_callable_id
   Verifies set_callable_id().
@@ -263,7 +257,6 @@ bool tests_object_set_callable_id()
 
     return ok;
 }
-
 
 /*
 tests_object_mutation_sequence
@@ -305,7 +298,6 @@ bool tests_object_mutation_sequence()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

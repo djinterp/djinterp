@@ -20,7 +20,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 namespace
 {
 
@@ -94,7 +93,6 @@ void run_150_to_200()
 
 }   // namespace
 
-
 /*
 tests_atomic_timer_operations
   DAtomicTimer.
@@ -166,7 +164,6 @@ bool tests_atomic_timer_clock_order()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -79,12 +79,10 @@ namespace _iter_move_fn
     struct priority<0>
     {};
 
-
     // poison pill — ensures the unqualified call iter_move(it)
     // inside _impl below is found via ADL on I (rather than via
     // ordinary lookup picking up some unrelated function).
     void iter_move() = delete;
-
 
     // _impl, priority 2: ADL form. SFINAE-detects iter_move(it).
     template<typename I>
@@ -98,7 +96,6 @@ namespace _iter_move_fn
     {
         return iter_move(static_cast<I&&>(_it));
     }
-
 
     // _impl, priority 1: default fallback. Cast *it to its rvalue
     // reference type. Mirrors the C++20 default for iter_move when
@@ -131,7 +128,6 @@ namespace _iter_move_fn
         return static_cast<result_t>(*static_cast<I&&>(_it));
     }
 
-
     // fn — the callable type. operator() dispatches to the
     // highest-priority _impl that compiles for the given I.
     struct fn
@@ -150,7 +146,6 @@ namespace _iter_move_fn
 }  // namespace _iter_move_fn
 
 }  // internal
-
 
 // iter_move
 //   variable: the CPO instance. Inline-constexpr on C++17+,
@@ -179,11 +174,8 @@ template<typename I>
 using iter_rvalue_reference_t = typename iter_rvalue_reference<I>::type;
 #endif
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_ITERATOR_ITER_MOVE_HPP

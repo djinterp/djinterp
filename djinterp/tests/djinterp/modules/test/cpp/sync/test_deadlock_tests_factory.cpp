@@ -30,7 +30,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool tests_dfactory_make_deadlock_watchdog()
 {
     dt::DDeadlockWatchdog wd =
@@ -63,7 +62,6 @@ bool tests_dfactory_make_with_description()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

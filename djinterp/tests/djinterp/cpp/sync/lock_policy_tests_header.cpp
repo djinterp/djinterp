@@ -27,7 +27,6 @@
 // include this time - the first inclusion already brought the environment in.
 #include "../../../../inc/djinterp/cpp/sync/lock_policy.hpp"
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -260,7 +259,6 @@ bool tests_the_policies_are_gated_by_standard()
              shared_timed_tracks_cpp14 &&
              shared_tracks_cpp17 );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

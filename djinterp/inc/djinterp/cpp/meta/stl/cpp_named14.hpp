@@ -66,7 +66,6 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.hpp"  // framework root
 
-
 // only meaningful in C++ mode
 #ifndef __cplusplus
     #error "cpp_named14.hpp can only be used in C++ compilation mode"
@@ -78,9 +77,9 @@ TABLE OF CONTENTS
 // C++14 additions are active for C++14 and all later standards
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
-
 NS_DJINTERP
 D_NAMESPACE(stl)
+
 
 //==============================================================================
 // 1.  VARIABLE TEMPLATE HELPERS (C++14)
@@ -619,11 +618,9 @@ D_INLINE_VAR constexpr bool is_literal_type_v_ =
 
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
-
 NS_END  // stl
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER
-
 
 #endif  // DJINTERP_META_STL_CPP_NAMED14_HPP

@@ -27,7 +27,6 @@ NS_TESTING
 
 using namespace pwp_test_types;
 
-
 // =========================================================================
 // I.   PASSTHROUGH AT START
 // =========================================================================
@@ -39,7 +38,6 @@ static_assert(std::is_same<DPartitionGrouped<3, DPassA, DPassB, slot<0>, slot<1>
                            std::tuple<DPassA, DPassB, group<slot<0>, slot<1>, slot<2>>>>::value,
               "two passthroughs at start");
 
-
 // =========================================================================
 // II.  PASSTHROUGH AT END
 // =========================================================================
@@ -50,7 +48,6 @@ static_assert(std::is_same<DPartitionGrouped<3, slot<0>, slot<1>, slot<2>, DPass
 static_assert(std::is_same<DPartitionGrouped<2, slot<0>, slot<1>, DPassA, DPassB>,
                            std::tuple<group<slot<0>, slot<1>>, DPassA, DPassB>>::value,
               "two passthroughs at end");
-
 
 // =========================================================================
 // III. PASSTHROUGH BETWEEN CHUNKS
@@ -65,7 +62,6 @@ static_assert(std::is_same<DPartitionGrouped<2, DPassA, slot<0>, slot<1>, DPassB
                            std::tuple<DPassA, group<slot<0>, slot<1>>, DPassB,
                                       group<slot<2>, slot<3>>, DPassC>>::value,
               "passthroughs at start, between, and end together");
-
 
 // =========================================================================
 // IV.  CONSECUTIVE PASSTHROUGHS
@@ -82,7 +78,6 @@ static_assert(std::is_same<DPartitionGrouped<3, DPassA, DPassB, DPassC,
                                       group<slot<0>, slot<1>, slot<2>>>>::value,
               "three consecutive leading passthroughs");
 
-
 // =========================================================================
 // V.   ONLY PASSTHROUGHS  (no chunk ever forms)
 // =========================================================================
@@ -94,7 +89,6 @@ static_assert(std::is_same<DPartitionGrouped<3, DPassA, DPassB, DPassC>,
                            std::tuple<DPassA, DPassB, DPassC>>::value,
               "only: several passthroughs (N irrelevant, no chunk)");
 
-
 // =========================================================================
 // VI.  PASSTHROUGHS UNDER _N == 1  (_ChunkCompletes == true on the boundary)
 // =========================================================================
@@ -105,7 +99,6 @@ static_assert(std::is_same<DPartitionGrouped<1, DPassA, slot<0>, DPassB, slot<1>
 static_assert(std::is_same<DPartitionGrouped<1, slot<0>, DPassA, DPassB, slot<1>>,
                            std::tuple<group<slot<0>>, DPassA, DPassB, group<slot<1>>>>::value,
               "N=1: consecutive passthroughs between singleton wraps");
-
 
 // =========================================================================
 // VII. RUN-TIME MIRRORS
@@ -172,7 +165,6 @@ bool tests_pwp_passthrough_n1()
                               std::tuple<group<slot<0>>, DPassA, DPassB, group<slot<1>>>>::value;
     return _ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

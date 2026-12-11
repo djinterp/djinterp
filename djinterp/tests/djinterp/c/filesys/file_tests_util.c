@@ -40,7 +40,6 @@ static char g_fs_test_root[D_FS_TEST_PATH_BUF];
 //   variable: 1 once setup has resolved g_fs_test_root.
 static int g_fs_test_ready = 0;
 
-
 /******************************************************************************
  * TEST ENVIRONMENT HELPERS
  *****************************************************************************/
@@ -49,7 +48,6 @@ const char* d_fs_test_root(void)
 {
     return g_fs_test_root;
 }
-
 
 char* d_fs_test_path(
     char*       _buf,
@@ -95,7 +93,6 @@ char* d_fs_test_path(
     return _buf;
 }
 
-
 bool d_fs_test_write(
     const char* _path,
     const void* _data,
@@ -138,7 +135,6 @@ bool d_fs_test_write(
 
     return (written == _size);
 }
-
 
 bool d_fs_test_setup(void)
 {
@@ -190,7 +186,6 @@ bool d_fs_test_setup(void)
 
     return true;
 }
-
 
 bool d_fs_test_teardown(void)
 {
@@ -286,7 +281,6 @@ bool d_tests_file_setup(void)
     return true;
 }
 
-
 /*
 d_tests_file_teardown
   Removes every file in the scratch directory, then the directory.
@@ -332,7 +326,6 @@ bool d_tests_file_teardown(void)
 
     return true;
 }
-
 
 /*
 d_tests_file_path
@@ -391,7 +384,6 @@ char* d_tests_file_child(
 
     return _buf;
 }
-
 
 char* d_tests_file_path(
     char*       _buf,

@@ -23,6 +23,7 @@
 #include "../../../../../../inc/djinterp/modules/net/cpp/ftps/ftps.hpp"  // ftps::client
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
+
 // the clients need a 64-bit integer type; where there is none (ISO strict C++98
 // wherever int64_t is `long long`: a 32-bit target, 64-bit Windows or macOS)
 // they compile to nothing, and the tests with them
@@ -33,7 +34,6 @@
 #include <algorithm>    // std::find, std::min
 #include <type_traits>  // std::is_same, std::is_enum, ...
 #endif
-
 
 namespace ftp  = djinterp::net::ftp;
 namespace ftps = djinterp::net::ftps;

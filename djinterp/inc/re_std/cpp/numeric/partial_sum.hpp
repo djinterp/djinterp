@@ -89,6 +89,5 @@ RE_STD_CONSTEXPR_CPP14 OutputIt partial_sum
     return _d_first;
 }
 
-
 }  // re_std
 #endif  // RE_STD_NUMERIC_PARTIAL_SUM_HPP

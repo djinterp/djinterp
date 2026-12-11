@@ -86,7 +86,6 @@ NS_MATH
 // 1.  THE CYLINDRICAL COORDINATE SYSTEM
 //==============================================================================
 
-
 // 1.1    cylindrical
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -326,7 +325,6 @@ D_CONSTEXPR_VAR std::size_t cylindrical<ValueType>::Z;
 // 2.  TYPE ALIASES
 //==============================================================================
 
-
 // cylindrical_f, cylindrical_d, cylindrical_ld
 //   type: the cylindrical system in float, double and long double.
 typedef cylindrical<float>       cylindrical_f;
@@ -340,9 +338,7 @@ template<typename ValueType = double>
 using cylindrical_point = typename cylindrical<ValueType>::point_type;
 #endif
 
-
 NS_END  // math
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_MATH_COORDINATE_CYLINDRICAL_HPP

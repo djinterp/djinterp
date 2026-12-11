@@ -184,7 +184,6 @@ TABLE OF CONTENTS
 // systems, the low nibble the system's position within it. The block
 // classification macros in section 2 test the high nibble.
 
-
 // 1.1    OS flags
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -541,7 +540,6 @@ TABLE OF CONTENTS
 // Predicates over an OS flag, usable in #if. Each takes the flag to test,
 // normally D_ENV_OS_ID.
 
-
 // 2.1    Block tests
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -685,7 +683,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // Selects exactly one OS flag, from the compiler's predefined macros or, when
 // detection is disabled, from the D_ENV_DETECTED_OS_* overrides.
-
 
 #if D_CFG_IS_ON(D_CFG_ENV_OS_ENABLED)
 
@@ -1061,7 +1058,6 @@ TABLE OF CONTENTS
 // Kept for backward compatibility; new code tests D_ENV_OS_ID with the
 // section 2 predicates.
 
-
 // 4.1    Platform flags
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -1105,6 +1101,5 @@ TABLE OF CONTENTS
 // D_ENV_PLATFORM_NAME
 //   constant: legacy alias for D_ENV_OS_NAME.
 #define D_ENV_PLATFORM_NAME D_ENV_OS_NAME
-
 
 #endif  // DJINTERP_ENV_OS_H

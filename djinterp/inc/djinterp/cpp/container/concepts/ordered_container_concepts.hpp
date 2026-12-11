@@ -38,7 +38,6 @@
 #include "../../djinterp.hpp"
 #include "../traits/ordered_container_traits.hpp"
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
@@ -48,7 +47,6 @@ NS_DJINTERP
 //  POSITIONAL IDENTITY
 // ==========================================================================
 
-
 // OrderedContainer
 //   concept: iterable and carrying no key_type - a positional sequence, where
 // position MEANS something. Named in PascalCase; every concept is, so a
@@ -56,7 +54,6 @@ NS_DJINTERP
 // name is safe.
 template<typename Type>
 concept OrderedContainer = is_ordered_container_v<Type>;
-
 
 // UnorderedContainer
 //   concept: iterable and keyed - identity is the BAG, not any order. An
@@ -67,7 +64,6 @@ template<typename Type>
 concept UnorderedContainer = is_unordered_container_v<Type>;
 
 NS_END  // djinterp
-
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 

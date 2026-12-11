@@ -80,7 +80,6 @@ public:
                           iterator_t<View>
                       >::difference_type           difference_type;
 
-
 private:
     // ---- mutable cache for the first-call advance ----
     // We don't have re_std::optional yet, so we use a manual
@@ -90,7 +89,6 @@ private:
     difference_type             m_count;
     mutable bool                m_cache_init;
     mutable iterator_t<View>   m_cache;
-
 
 public:
     // default ctor
@@ -114,7 +112,6 @@ public:
           m_cache()
     {}
 
-
     // base
     //   function: returns a copy of the underlying view.
     RE_STD_CONSTEXPR View
@@ -122,7 +119,6 @@ public:
     {
         return m_base;
     }
-
 
     // begin
     //   function: advances begin(_base) by m_count positions (or to
@@ -154,7 +150,6 @@ public:
     {
         return re_std::end(m_base);
     }
-
 
     // size
     //   function: max(0, size(base) - n). Only well-formed when the
@@ -260,11 +255,8 @@ namespace views
     }
 }  // namespace views
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_RANGES_DROP_VIEW_HPP

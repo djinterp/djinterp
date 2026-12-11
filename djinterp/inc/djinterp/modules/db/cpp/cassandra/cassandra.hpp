@@ -50,7 +50,6 @@
 * C driver header; the concrete _impl method definitions in cassandra.cpp
 * include <cassandra.h>.
 *
-*
 *   DETECTION:
 *   Also carries this database's capability-detection traits and C++20 concepts
 * (trailing sections), folded in from cassandra_traits.hpp and the matching *_concepts.hpp;
@@ -86,7 +85,6 @@
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,
                                                    // uint32_t, uint8_t
-
 
 NS_DJINTERP
 NS_DB
@@ -976,7 +974,6 @@ public:
         cassandra_connection&&
     ) noexcept = default;
 
-
     // -----------------------------------------------------------------
     // CQL execution
     // -----------------------------------------------------------------
@@ -1026,7 +1023,6 @@ public:
         return self().ping_impl();
     }
 
-
     // -----------------------------------------------------------------
     // asynchronous execution
     // -----------------------------------------------------------------
@@ -1054,7 +1050,6 @@ public:
 
         return self().async_prepare_impl(_cql);
     }
-
 
     // -----------------------------------------------------------------
     // batch operations
@@ -1099,7 +1094,6 @@ public:
 
         return;
     }
-
 
     // -----------------------------------------------------------------
     // keyspace management
@@ -1147,7 +1141,6 @@ public:
     {
         return self().list_keyspaces_impl();
     }
-
 
     // -----------------------------------------------------------------
     // table management
@@ -1213,7 +1206,6 @@ public:
     {
         return self().list_tables_impl(_keyspace);
     }
-
 
     // -----------------------------------------------------------------
     // data operations (CRUD)
@@ -1284,7 +1276,6 @@ public:
         return self().has_row_impl(_keyspace, _table, _key);
     }
 
-
     // -----------------------------------------------------------------
     // lightweight transactions (LWT / Paxos)
     // -----------------------------------------------------------------
@@ -1343,7 +1334,6 @@ public:
                                      _condition);
     }
 
-
     // -----------------------------------------------------------------
     // user-defined types (UDT)
     // -----------------------------------------------------------------
@@ -1387,7 +1377,6 @@ public:
                                       _alter_spec);
     }
 
-
     // -----------------------------------------------------------------
     // materialized views
     // -----------------------------------------------------------------
@@ -1421,7 +1410,6 @@ public:
         return self().drop_materialized_view_impl(_keyspace, _view);
     }
 
-
     // -----------------------------------------------------------------
     // secondary indexes
     // -----------------------------------------------------------------
@@ -1454,7 +1442,6 @@ public:
 
         return self().drop_index_impl(_keyspace, _index_name);
     }
-
 
     // -----------------------------------------------------------------
     // consistency level and tracing
@@ -1499,7 +1486,6 @@ public:
         return self().get_last_trace_impl();
     }
 
-
     // -----------------------------------------------------------------
     // cluster topology
     // -----------------------------------------------------------------
@@ -1532,7 +1518,6 @@ public:
     {
         return self().peers_impl();
     }
-
 
     // -----------------------------------------------------------------
     // user-defined functions and aggregates (UDF / UDA)
@@ -1587,7 +1572,6 @@ public:
         return self().drop_aggregate_impl(_keyspace, _aggregate_name);
     }
 
-
     // -----------------------------------------------------------------
     // paging
     // -----------------------------------------------------------------
@@ -1614,7 +1598,6 @@ public:
 
         return self().fetch_next_page_impl(_paging_state);
     }
-
 
     // -----------------------------------------------------------------
     // feature queries (compile-time)
@@ -1692,7 +1675,6 @@ public:
         return feature_support::has_protocol_v5;
     }
 
-
     // -----------------------------------------------------------------
     // data type mapping
     // -----------------------------------------------------------------
@@ -1721,7 +1703,6 @@ public:
         return field_type_to_cassandra_native(_type);
     }
 
-
     // -----------------------------------------------------------------
     // Cassandra-specific configuration
     // -----------------------------------------------------------------
@@ -1743,7 +1724,6 @@ public:
         m_cassandra_config = _config;
         this->m_config     = _config.base;
     }
-
 
     // -----------------------------------------------------------------
     // _impl methods (defined in cassandra.cpp)
@@ -1951,7 +1931,6 @@ public:
         const std::string& _paging_state
     );
 
-
     // -----------------------------------------------------------------
     // version-gated methods
     // -----------------------------------------------------------------
@@ -2002,7 +1981,6 @@ public:
 
 #endif  // D_ENV_CASSANDRA_DETECTED
 
-
 private:
     cassandra_connect_config m_cassandra_config;
 
@@ -2028,13 +2006,13 @@ private:
 // driver).
 struct cassandra_result_set_impl;
 
-
 // ===========================================================================
 //                   CAPABILITY DETECTION (traits & concepts)
 // ===========================================================================
 //   Folded in from the former cassandra_traits.hpp / cassandra_concepts.hpp
 // so detection lives with the connection it describes. Traits build at C++17;
 // concepts appear under C++20.
+
 
 //==============================================================================
 // 9.  EXPRESSION DETECTORS
@@ -2077,7 +2055,6 @@ template<typename Type>
 using cassandra_ping_t =
     decltype(std::declval<const Type&>().ping());
 
-
 // -------------------------------------------------------------------------
 // B.  asynchronous execution
 // -------------------------------------------------------------------------
@@ -2097,7 +2074,6 @@ template<typename Type>
 using cassandra_async_prepare_t =
     decltype(std::declval<Type&>().async_prepare(
         std::declval<const std::string&>()));
-
 
 // -------------------------------------------------------------------------
 // C.  batch operations
@@ -2133,7 +2109,6 @@ using cassandra_batch_execute_t =
 template<typename Type>
 using cassandra_batch_discard_t =
     decltype(std::declval<Type&>().batch_discard());
-
 
 // -------------------------------------------------------------------------
 // D.  keyspace management
@@ -2171,7 +2146,6 @@ using cassandra_use_keyspace_t =
 template<typename Type>
 using cassandra_list_keyspaces_t =
     decltype(std::declval<const Type&>().list_keyspaces());
-
 
 // -------------------------------------------------------------------------
 // E.  table management (schema)
@@ -2222,7 +2196,6 @@ template<typename Type>
 using cassandra_list_tables_t =
     decltype(std::declval<const Type&>().list_tables(
         std::declval<const std::string&>()));
-
 
 // -------------------------------------------------------------------------
 // F.  data operations (CRUD)
@@ -2277,7 +2250,6 @@ using cassandra_has_row_t =
         std::declval<const std::string&>(),
         std::declval<const row&>()));
 
-
 // -------------------------------------------------------------------------
 // G.  lightweight transactions (LWT / Paxos)
 // -------------------------------------------------------------------------
@@ -2315,7 +2287,6 @@ using cassandra_delete_if_t =
         std::declval<const row&>(),
         std::declval<const std::string&>()));
 
-
 // -------------------------------------------------------------------------
 // H.  user-defined types (UDT)
 // -------------------------------------------------------------------------
@@ -2348,7 +2319,6 @@ using cassandra_alter_type_t =
         std::declval<const std::string&>(),
         std::declval<const std::string&>()));
 
-
 // -------------------------------------------------------------------------
 // I.  materialized views
 // -------------------------------------------------------------------------
@@ -2373,7 +2343,6 @@ using cassandra_drop_mv_t =
         std::declval<const std::string&>(),
         std::declval<const std::string&>()));
 
-
 // -------------------------------------------------------------------------
 // J.  secondary indexes
 // -------------------------------------------------------------------------
@@ -2397,7 +2366,6 @@ using cassandra_drop_index_t =
     decltype(std::declval<Type&>().drop_index(
         std::declval<const std::string&>(),
         std::declval<const std::string&>()));
-
 
 // -------------------------------------------------------------------------
 // K.  consistency level and tracing
@@ -2434,7 +2402,6 @@ template<typename Type>
 using cassandra_get_trace_t =
     decltype(std::declval<const Type&>().get_last_trace());
 
-
 // -------------------------------------------------------------------------
 // L.  cluster topology
 // -------------------------------------------------------------------------
@@ -2466,7 +2433,6 @@ using cassandra_local_node_t =
 template<typename Type>
 using cassandra_peers_t =
     decltype(std::declval<const Type&>().peers());
-
 
 // -------------------------------------------------------------------------
 // M.  user-defined functions and aggregates (UDF / UDA)
@@ -2507,7 +2473,6 @@ using cassandra_drop_aggregate_t =
     decltype(std::declval<Type&>().drop_aggregate(
         std::declval<const std::string&>(),
         std::declval<const std::string&>()));
-
 
 // -------------------------------------------------------------------------
 // N.  paging
@@ -3014,7 +2979,6 @@ template<typename Type>
 constexpr bool cassandra_can_page<Type,
     std::void_t<cassandra_execute_paged_t<Type>>> = true;
 
-
 // -------------------------------------------------------------------------
 // B.  compound capability tags
 // -------------------------------------------------------------------------
@@ -3275,7 +3239,6 @@ using enable_if_has_cassandra_materialized_views =
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 // =============================================================================
 // A.   Core Cassandra Connection Concepts
 // =============================================================================
@@ -3399,7 +3362,6 @@ concept cassandra_udf_connection =
 template<typename Type>
 concept cassandra_paged_connection =
     has_cassandra_paging<clean_t<Type>>::value;
-
 
 // =============================================================================
 // B.  Cassandra Capability Concepts
@@ -3636,9 +3598,7 @@ template<typename Type>
 concept cassandra_full_connection =
     cassandra_is_full_connection<clean_t<Type>>;
 
-
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 }  // namespace cassandra
 NS_END  // db

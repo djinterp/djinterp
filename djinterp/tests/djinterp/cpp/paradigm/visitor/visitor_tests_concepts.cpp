@@ -47,7 +47,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 #if D_VISITOR_HAS_CONCEPTS
 
 namespace
@@ -151,7 +150,6 @@ namespace
 }
 
 #endif  // D_VISITOR_HAS_CONCEPTS
-
 
 /*
 tests_concept_visitable_type
@@ -453,7 +451,6 @@ bool tests_constrained_accept_is_gated_by_the_concept()
     return true;
 #endif
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

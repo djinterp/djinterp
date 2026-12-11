@@ -160,7 +160,6 @@ struct DProducerStep
     {}
 };
 
-
 // make_step
 //   function: convenience builder for a DProducerStep containing a
 // value. Decays the input type so that the resulting step holds a
@@ -175,7 +174,6 @@ DProducerStep<typename std::decay<Type>::type> make_step(
         std::forward<Type>(_value));
 }
 
-
 // no_step
 //   function: produces an empty step of the given type, signalling
 // exhaustion to a downstream consumer.
@@ -185,7 +183,6 @@ DProducerStep<Type> no_step()
 {
     return DProducerStep<Type>();
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             II.   INTERNAL PRODUCER HELPER CLASSES                      ///
@@ -275,7 +272,6 @@ NS_INTERNAL
         mutable bool  m_first;
     };
 
-
     // DUnfoldHelper
     //   helper: open-ended producer in which the step function
     // examines the current state and may either yield a value (and
@@ -330,7 +326,6 @@ NS_INTERNAL
         mutable bool   m_done;
     };
 
-
     // DRangeHelper
     //   helper: numeric range from _start (inclusive) to _end
     // (exclusive) with optional step. Direction is determined by the
@@ -377,7 +372,6 @@ NS_INTERNAL
         Int          m_step;
     };
 
-
     // DRepeatHelper
     //   helper: produces a stored value indefinitely.
     template<typename Value>
@@ -404,7 +398,6 @@ NS_INTERNAL
     private:
         Value m_value;
     };
-
 
     // DRepeatNHelper
     //   helper: produces a stored value exactly _n times, then
@@ -443,7 +436,6 @@ NS_INTERNAL
         Value                       m_value;
         mutable std::size_t         m_remaining;
     };
-
 
     // DCycleHelper
     //   helper: cycles through a container forever. Holds the
@@ -490,7 +482,6 @@ NS_INTERNAL
         mutable typename Container::const_iterator m_it;
     };
 
-
     // DGenerateHelper
     //   helper: invokes a nullary function on each pull and yields
     // its result. Useful for random numbers, time samples, etc.
@@ -520,7 +511,6 @@ NS_INTERNAL
         mutable Function m_function;
     };
 
-
     // DEmptyProducerHelper
     //   helper: produces no values. Useful as an identity for concat.
     template<typename Type>
@@ -536,7 +526,6 @@ NS_INTERNAL
             return no_step<Type>();
         }
     };
-
 
     // DSingleHelper
     //   helper: produces a single stored value, then signals
@@ -574,7 +563,6 @@ NS_INTERNAL
         Value        m_value;
         mutable bool m_done;
     };
-
 
     // DTakeNHelper
     //   helper: forwards at most _n values from an inner producer,
@@ -647,7 +635,6 @@ NS_INTERNAL
         mutable std::size_t  m_remaining;
     };
 
-
     // DDropNHelper
     //   helper: pulls and discards _n values from an inner producer
     // on first use, then forwards subsequent pulls. If the inner
@@ -694,7 +681,6 @@ NS_INTERNAL
         mutable Producer     m_producer;
         mutable std::size_t  m_to_drop;
     };
-
 
     // DConcatHelper
     //   helper: emits all values of _first, then all values of
@@ -743,7 +729,6 @@ NS_INTERNAL
         mutable bool     m_first_done;
     };
 
-
     // DInterleaveHelper
     //   helper: alternates one pull from each of two producers. If
     // either producer is exhausted, the wrapper signals exhaustion
@@ -782,7 +767,6 @@ NS_INTERNAL
         mutable Second   m_second;
         mutable bool     m_turn;
     };
-
 
     // DTransformHelper
     //   helper: applies a function to each value emitted by an inner
@@ -827,7 +811,6 @@ NS_INTERNAL
         mutable Producer m_producer;
         mutable Function m_function;
     };
-
 
     // DFilterHelper
     //   helper: forwards only those values from an inner producer
@@ -878,7 +861,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             III.  PRODUCER FACTORIES                                    ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -909,7 +891,6 @@ NS_END  // internal
                 std::forward<Step>(_step));
     }
 
-
     // unfold
     //   function: builds a producer from a state seed and a step
     // function of signature DProducerStep<pair<Value, State>>(State).
@@ -936,7 +917,6 @@ NS_END  // internal
                 std::forward<Step>(_step));
     }
 
-
     // range
     //   function: numeric range producer. Emits _start, _start + _step,
     // ..., stopping when _step's direction would not bring the value
@@ -952,7 +932,6 @@ NS_END  // internal
         return internal::DRangeHelper<Int>(_start, _end, _step);
     }
 
-
     // range (default step)
     //   function: half-open range [_start, _end) with step = 1.
     template<typename Int>
@@ -964,7 +943,6 @@ NS_END  // internal
     {
         return internal::DRangeHelper<Int>(_start, _end, Int(1));
     }
-
 
     // iota
     //   function: alias for range with start and end, matching the
@@ -979,7 +957,6 @@ NS_END  // internal
         return internal::DRangeHelper<Int>(_start, _end, Int(1));
     }
 
-
     // repeat
     //   function: infinite producer emitting _value on every pull.
     // Pair with take_n or a bounded consumer to make it finite.
@@ -993,7 +970,6 @@ NS_END  // internal
             std::forward<Value>(_value));
     }
 
-
     // repeat_n
     //   function: emits _value exactly _n times, then exhausts.
     template<typename Value>
@@ -1006,7 +982,6 @@ NS_END  // internal
         return internal::DRepeatNHelper<typename std::decay<Value>::type>(
             std::forward<Value>(_value), _n);
     }
-
 
     // cycle
     //   function: infinite producer that emits the elements of
@@ -1023,7 +998,6 @@ NS_END  // internal
                 std::forward<Container>(_container));
     }
 
-
     // generate
     //   function: infinite producer that invokes a nullary function
     // on every pull and emits its result.
@@ -1038,7 +1012,6 @@ NS_END  // internal
                 std::forward<Function>(_function));
     }
 
-
     // empty
     //   function: producer that yields no values. The element type
     // must be explicit since there is no other source for it.
@@ -1048,7 +1021,6 @@ NS_END  // internal
     {
         return internal::DEmptyProducerHelper<Type>{};
     }
-
 
     // single
     //   function: producer that emits _value once and then exhausts.
@@ -1061,7 +1033,6 @@ NS_END  // internal
         return internal::DSingleHelper<typename std::decay<Value>::type>(
             std::forward<Value>(_value));
     }
-
 
     // take_n
     //   function: bounds an inner producer to its first _n outputs.
@@ -1079,7 +1050,6 @@ NS_END  // internal
                 std::forward<Producer>(_producer), _n);
     }
 
-
     // drop_n
     //   function: discards the first _n outputs of an inner producer
     // and forwards the rest.
@@ -1094,7 +1064,6 @@ NS_END  // internal
             typename std::decay<Producer>::type>(
                 std::forward<Producer>(_producer), _n);
     }
-
 
     // concat
     //   function: sequence two producers; emits all of _first, then
@@ -1116,7 +1085,6 @@ NS_END  // internal
                 std::forward<Second>(_second));
     }
 
-
     // interleave
     //   function: alternate one pull from each of two producers.
     // Exhausts as soon as either inner producer exhausts.
@@ -1136,7 +1104,6 @@ NS_END  // internal
                 std::forward<First>(_first),
                 std::forward<Second>(_second));
     }
-
 
     // transform
     //   function: producer wrapper that applies _function to each
@@ -1158,7 +1125,6 @@ NS_END  // internal
                 std::forward<Function>(_function));
     }
 
-
     // filter
     //   function: producer wrapper that emits only those inner values
     // satisfying _predicate. Each pull may invoke the inner producer
@@ -1179,7 +1145,6 @@ NS_END  // internal
                 std::forward<Producer>(_producer),
                 std::forward<Predicate>(_predicate));
     }
-
 
     // from_container
     //   function: turns any iterable container into a finite producer.
@@ -1236,7 +1201,6 @@ NS_END  // internal
                 std::forward<Container>(_container));
     }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             IV.   TERMINAL CONVENIENCES                                 ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -1266,7 +1230,6 @@ D_NODISCARD std::vector<typename Producer::value_type> collect(
 
     return result;
 }
-
 
 // for_each (producer)
 //   function: pulls every value from _producer and forwards it to
@@ -1320,7 +1283,6 @@ D_NODISCARD Acc fold(
     return _init;
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             V.    PRODUCER TRAITS & CONCEPTS                            ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -1349,7 +1311,6 @@ NS_INTERNAL
     template<typename... Types>
     using producer_void_t = typename producer_make_void<Types...>::type;
 
-
     // is_producer_step_helper
     //   trait: detects whether Type is a DProducerStep specialization
     // (primary / failure case).
@@ -1362,7 +1323,6 @@ NS_INTERNAL
     template<typename Value>
     struct is_producer_step_helper<DProducerStep<Value> > : std::true_type
     {};
-
 
     // is_producer_helper
     //   trait: detects whether Type satisfies the producer protocol -
@@ -1389,14 +1349,12 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // is_producer_step
 //   trait: true if Type (decayed) is a DProducerStep specialization.
 template<typename Type>
 struct is_producer_step
     : internal::is_producer_step_helper<typename std::decay<Type>::type>
 {};
-
 
 // is_producer
 //   trait: true if Type (decayed) models the producer protocol: a nested
@@ -1406,7 +1364,6 @@ struct is_producer
     : internal::is_producer_helper<typename std::decay<Type>::type>
 {};
 
-
 // producer_value_type
 //   trait: extracts the value_type a producer emits. Only well-formed when
 // is_producer<Type>::value is true; intended for use behind that guard.
@@ -1415,7 +1372,6 @@ struct producer_value_type
 {
     typedef typename std::decay<Type>::type::value_type type;
 };
-
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     // is_producer_step_v
@@ -1429,7 +1385,6 @@ struct producer_value_type
     template<typename Type>
     static constexpr bool is_producer_v = is_producer<Type>::value;
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
 
@@ -1446,7 +1401,6 @@ struct producer_value_type
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 ///////////////////////////////////////////////////////////////////////////////
@@ -1547,9 +1501,6 @@ using unfold_ct_t = typename internal::unfold_ct_helper<
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-
-
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             XI.   FUNCTOR INSTANCE                                      ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -1588,7 +1539,6 @@ struct functor_traits<
             std::forward<Function>(_function));
     }
 };
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             XII.  FOLDABLE INSTANCE                                     ///
@@ -1643,10 +1593,8 @@ struct foldable_traits<
     }
 };
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_FUNCTIONAL_PRODUCER_HPP

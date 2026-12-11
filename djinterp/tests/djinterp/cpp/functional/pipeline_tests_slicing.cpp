@@ -23,9 +23,7 @@
 NS_DJINTERP
 NS_TESTING
 
-
 using pi = DFunctionPipeline<int>;
-
 
 bool test_take()
 {
@@ -62,7 +60,6 @@ bool test_take()
     return verdict;
 }
 
-
 bool test_skip()
 {
     bool verdict = true;
@@ -89,7 +86,6 @@ bool test_skip()
 
     return verdict;
 }
-
 
 bool test_slice()
 {
@@ -120,7 +116,6 @@ bool test_slice()
     return verdict;
 }
 
-
 bool test_reorder()
 {
     bool verdict = true;
@@ -145,7 +140,6 @@ bool test_reorder()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -124,7 +124,6 @@ ImVec4 alpha(
 
 }  // anonymous namespace
 
-
 ImU32 to_u32(
     DRgba _colour
 )

@@ -96,7 +96,6 @@
 
 NS_DJINTERP
 
-
 // -----------------------------------------------------------------------------
 // 0.1  void_t (foundational SFINAE helper)
 // -----------------------------------------------------------------------------
@@ -112,7 +111,6 @@ NS_DJINTERP
 // scope").  The detection idiom (0.2) below uses the unqualified name, which
 // resolves to djinterp::void_t.  D_VOID_T (0.3) remains available for the
 // portable macro spelling.
-
 
 // -----------------------------------------------------------------------------
 // 0.2  Detection idiom (C++11+)
@@ -247,7 +245,6 @@ struct is_detected_exact
 
 NS_END  // djinterp
 
-
 // -----------------------------------------------------------------------------
 // 0.3  Detection macros  ->  trait_detect.hpp
 // -----------------------------------------------------------------------------
@@ -300,6 +297,7 @@ D_ENV_PP_VARIADIC_QUIET_END
 //   macro: bool-valued version for methods without arguments.
 #define HAS_METHOD_OF_TYPE_V(T, method_name, return_type)                     \
 std::is_same_v<decltype(std::declval<T>().method_name()), return_type>
+
 
 //==============================================================================
 // 1.  PORTABLE STANDARD-LIBRARY TRAITS
@@ -411,7 +409,6 @@ struct negation : bool_constant<!bool(B::value)>
 #endif
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER / D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 // -----------------------------------------------------------------------------
 // I.2  Callable traits (C++17, with C++11 fallbacks)
@@ -584,7 +581,6 @@ struct is_nothrow_invocable_r : bool_constant<
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER / D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-
 // -----------------------------------------------------------------------------
 // I.3  C++20 features (with C++11 fallbacks)
 // -----------------------------------------------------------------------------
@@ -686,7 +682,6 @@ using type_identity_t = typename type_identity<Type>::type;
 
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER / D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-
 // -----------------------------------------------------------------------------
 // I.4  C++23 features (with C++11 fallbacks)
 // -----------------------------------------------------------------------------
@@ -726,7 +721,6 @@ struct is_scoped_enum : internal::is_scoped_enum_helper<Type>
 #endif
 
 #endif  // D_ENV_LANG_IS_CPP23_OR_HIGHER / D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 // -----------------------------------------------------------------------------
 // I.5  C++17 _v aliases (provided for C++14 when C++17 isn't available)
@@ -1569,6 +1563,7 @@ template<typename Type>
 D_INLINE_VAR constexpr bool is_valid_size_type_v = is_valid_size_type<Type>::value;
 #endif
 
+
 //==============================================================================
 // 10. Indexed pack access  (pack_element)  ->  pack_element.hpp
 //==============================================================================
@@ -1577,10 +1572,8 @@ D_INLINE_VAR constexpr bool is_valid_size_type_v = is_valid_size_type<Type>::val
 // particular - depend on that leaf rather than on all of type_traits.hpp.
 // type_traits.hpp re-exports them by including that header.
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_META_TYPE_TRAITS_HPP

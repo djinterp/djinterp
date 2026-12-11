@@ -287,6 +287,5 @@ bool tests_arity_every_value_in_range_is_named()
     return all_named;
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

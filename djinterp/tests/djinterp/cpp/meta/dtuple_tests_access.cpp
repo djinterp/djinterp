@@ -35,7 +35,6 @@ NS_TESTING
 
 using namespace dtuple_test_types;
 
-
 // =========================================================================
 // I.   TUPLE_TYPE_AT  (compile-time)
 // =========================================================================
@@ -86,7 +85,6 @@ static_assert(std::is_same<tuple_type_at_t<2, int, char, float, double>, float>:
               "tuple_type_at_t<2, int, char, float, double> should be float");
 static_assert(std::is_same<tuple_type_at_t<0, std::tuple<alpha, bravo>>, alpha>::value,
               "tuple_type_at_t<0, std::tuple<alpha, bravo>> should be alpha");
-
 
 // =========================================================================
 // II.  RUNTIME DRIVER
@@ -223,7 +221,6 @@ bool dtuple_tests_access_all()
 
     return verdict;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -25,7 +25,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool tests_dorder_empty()
 {
     dt::DLockOrderTracker tracker;
@@ -338,7 +337,6 @@ bool tests_dorder_concurrent_recording_mt()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -87,11 +87,9 @@ pair<InputIt, ForwardIt> uninitialized_copy_n
     #endif
 }
 
-
 }  // re_std
 #endif  // RE_STD_HAS_HEADER_NEW
 
 #endif  // floor, for now
-
 
 #endif  // RE_STD_MEMORY_UNINITIALIZED_COPY_N_HPP

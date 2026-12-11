@@ -35,6 +35,7 @@
 #include "regular_invocable.hpp"
 #include "boolean_testable.hpp"
 
+
 namespace re_std
 {
 

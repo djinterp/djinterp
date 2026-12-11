@@ -72,7 +72,6 @@
                                                         // / run_suite
 #endif
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -81,7 +80,6 @@ NS_TESTING
 namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures + check helper
-
 
 // =========================================================================
 //  shared check helper
@@ -106,7 +104,6 @@ bool test_runner_check(
 
     return _condition;
 }
-
 
 // =========================================================================
 //  node fixtures
@@ -150,7 +147,6 @@ dt::DBasicTest make_interior(
     _n.metadata().set("name", _name);
     return _n;
 }
-
 
 // =========================================================================
 //  scratch-file fixtures
@@ -220,7 +216,6 @@ std::size_t count_occurrences(
 }
 
 #endif  // !DTEST_SPEC_MODE
-
 
 // =========================================================================
 //  test declarations (visible in both modes; defined in the section TUs)
@@ -309,7 +304,6 @@ bool tests_route_pack_compress();
 bool tests_route_pack_archive_fallback();
 
 bool tests_free_run_tests();
-
 
 #ifdef DTEST_SPEC_MODE
 
@@ -492,7 +486,6 @@ dt::DModuleSpec runner_spec()
 NS_END  // testing
 NS_END  // djinterp
 
-
 // D_TR_CHECK
 //   macro: evaluates its expression exactly once and routes the result through
 // test_runner_check, capturing the expression text and source location.
@@ -501,6 +494,5 @@ NS_END  // djinterp
 #define D_TR_CHECK(...)                                                        \
     ::djinterp::testing::test_runner_check(                                    \
         (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__)
-
 
 #endif  // DJINTERP_TEST_RUNNER_TESTS_

@@ -99,7 +99,6 @@ NS_TEST
 // 1.  ENTRIES
 //==============================================================================
 
-
 // 1.1    Making them
 //------------------------------------------------------------------------------
 
@@ -428,7 +427,6 @@ files_preserved(
 // 2.  FORMATS
 //==============================================================================
 
-
 // 2.1    The sniffers
 //------------------------------------------------------------------------------
 //   the sniffers moved to cpp/util/archive/archive_detect.hpp, where telling
@@ -527,7 +525,6 @@ roundtrip_preserves_files(
     return files_preserved(_in,
                            out);
 }
-
 
 NS_END  // test
 NS_END  // djinterp

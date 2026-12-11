@@ -60,7 +60,6 @@ using a2 = select_axis_options_t<some_declarator, DAllowJagged, int, DTrimCells>
 
 }  // namespace
 
-
 /*
 tests_table_option_partition
   an option pack partitions into table and container options

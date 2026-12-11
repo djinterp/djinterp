@@ -95,7 +95,6 @@ NS_DJINTERP
 // 1.  VOCABULARY ALIASES
 //==============================================================================
 
-
 // 1.1    DMemSize, DMemStatus, DMemBlock and DMemStats
 //------------------------------------------------------------------------------
 // DMemSize
@@ -399,7 +398,6 @@ D_STATIC_ASSERT(sizeof(DMemBlock) == sizeof(::dj_mem_block),
 
 D_STATIC_ASSERT(sizeof(DMemStats) == sizeof(::dj_mem_stats),
                 "the C++ accounting block must be the C one");
-
 
 NS_END  // djinterp
 

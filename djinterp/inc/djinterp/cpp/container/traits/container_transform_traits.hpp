@@ -594,7 +594,6 @@ public:
     static constexpr bool preserves_uniqueness       = false;
 };
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now

@@ -42,7 +42,6 @@
 *                                                            revised: 2026.11.25
 *******************************************************************************/
 
-
 #ifndef DJINTERP_TOOLS_CLI_C_CLI_SETTINGS_TESTS_H
 #define DJINTERP_TOOLS_CLI_C_CLI_SETTINGS_TESTS_H 1
 
@@ -137,6 +136,5 @@ d_tests_cli_settings_hooked(void);
 // none where the option core is not built, or outside testing (D_TESTING)
 extern const struct dj_test_case_spec  d_tests_cli_settings[];
 extern const struct dj_test_block_spec d_tests_cli_settings_block;
-
 
 #endif  // DJINTERP_TOOLS_CLI_C_CLI_SETTINGS_TESTS_H

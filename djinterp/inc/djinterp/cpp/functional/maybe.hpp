@@ -83,7 +83,6 @@ VI.   FREE-FUNCTION HELPERS
       3.    collect(container_of_maybe)             -> maybe<container>
 */
 
-
 #ifndef DJINTERP_FUNCTIONAL_MAYBE_HPP
 #define DJINTERP_FUNCTIONAL_MAYBE_HPP 1
 
@@ -111,7 +110,6 @@ VI.   FREE-FUNCTION HELPERS
 
 NS_DJINTERP
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             I.    MAYBE PRIMITIVE                                       ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -137,7 +135,6 @@ struct nothing_t
 #else
     static const nothing_t nothing_v = nothing_t(nothing_t::DConstructTag{});
 #endif
-
 
 // DMaybe
 //   class: holds either a value of type Type or nothing. Storage is
@@ -672,7 +669,6 @@ private:
 template<typename Type>
 using maybe = DMaybe<Type>;
 
-
 ///////////////////////////////////////////////////////////////////////////////
 //                            EQUALITY OPERATORS                             //
 ///////////////////////////////////////////////////////////////////////////////
@@ -731,7 +727,6 @@ bool operator==(
     return !_m.has_value();
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             II.   PREDICATE & STRUCTURAL TRAITS                         ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -751,7 +746,6 @@ NS_INTERNAL
     struct is_maybe_helper<DMaybe<Type>>
         : std::true_type
     {};
-
 
     // is_maybe_predicate_helper
     //   helper: SFINAE-detects whether Pred can be invoked with a
@@ -786,7 +780,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // is_maybe
 //   trait: true if Type is a maybe<U> specialization, after
 // stripping cv-qualifiers and references. False for every other
@@ -796,7 +789,6 @@ struct is_maybe
     : internal::is_maybe_helper<typename std::decay<Type>::type>::type
 {
 };
-
 
 // is_maybe_predicate
 //   trait: true if Pred is callable as Pred(const Type&) and the
@@ -810,7 +802,6 @@ struct is_maybe_predicate
     : internal::is_maybe_predicate_helper<Pred, Type>::type
 {
 };
-
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 // is_maybe_v
@@ -826,7 +817,6 @@ template<typename Pred,
 static constexpr bool is_maybe_predicate_v =
     is_maybe_predicate<Pred, Type>::value;
 #endif
-
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 // maybe_type
@@ -846,7 +836,6 @@ template<typename Pred,
 concept maybe_predicate_for = is_maybe_predicate<Pred, Type>::value;
 #endif
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             III.  FACTORIES                                             ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -864,7 +853,6 @@ DMaybe<typename std::decay<Type>::type> just(
     return DMaybe<typename std::decay<Type>::type>(std::forward<Type>(_value));
 }
 
-
 // nothing
 //   function: builds an empty maybe of the given type. The type
 // must be supplied explicitly because there is no value from
@@ -876,7 +864,6 @@ DMaybe<Type> nothing()
 {
     return DMaybe<Type>{};
 }
-
 
 // from_pointer
 //   function: builds a maybe from a raw pointer: nothing if the
@@ -895,7 +882,6 @@ DMaybe<typename std::decay<Type>::type> from_pointer(
 
     return DMaybe<typename std::decay<Type>::type>(*_ptr);
 }
-
 
 // from_predicate
 //   function: builds a maybe holding _value if _predicate(_value)
@@ -918,7 +904,6 @@ DMaybe<typename std::decay<Type>::type> from_predicate(
 
     return DMaybe<value_t>{};
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             IV.   COMBINATOR FACTORIES                                  ///
@@ -954,7 +939,6 @@ NS_INTERNAL
         Default m_default;
     };
 
-
     // DFilterCombinator
     //   helper: stores a predicate; gates the LHS maybe through it.
     template<typename Predicate>
@@ -981,7 +965,6 @@ NS_INTERNAL
     private:
         Predicate m_predicate;
     };
-
 
     // DExpectCombinator
     //   helper: stores an error message; on pipe, returns the
@@ -1010,7 +993,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // or_else_with
 //   function: builds a combinator that, when piped against a
 // maybe, returns the contained value or _default.
@@ -1027,7 +1009,6 @@ internal::DOrElseCombinator<typename std::decay<Default>::type> or_else_with(
             std::forward<Default>(_default));
 }
 
-
 // unwrap_or_with
 //   function: alias for or_else_with, matching Rust-style naming.
 template<typename Default>
@@ -1039,7 +1020,6 @@ internal::DOrElseCombinator<typename std::decay<Default>::type> unwrap_or_with(
 {
     return or_else_with(std::forward<Default>(_default));
 }
-
 
 // filter_with (maybe)
 //   function: builds a combinator that, when piped against a
@@ -1057,7 +1037,6 @@ internal::DFilterCombinator<typename std::decay<Predicate>::type> filter_with(
             std::forward<Predicate>(_predicate));
 }
 
-
 // expect_with
 //   function: builds a combinator that returns the contained
 // value or throws std::runtime_error(_message).
@@ -1068,7 +1047,6 @@ internal::DExpectCombinator expect_with(
 {
     return internal::DExpectCombinator(std::move(_message));
 }
-
 
 // operator| (maybe | combinator)
 //   pipeline operator for maybe combinators. SFINAE-constrained
@@ -1089,7 +1067,6 @@ auto operator|
 {
     return _combinator.apply(_m);
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             V.    MONAD TRAITS SPECIALIZATION                           ///
@@ -1134,7 +1111,6 @@ struct monad_traits<DMaybe<Type>>
     }
 };
 
-
 // foldable_traits<maybe<Type>>
 //   specialization: makes maybe participate in the generic foldable
 // protocol. A maybe folds over its zero-or-one carried value: fold_left
@@ -1171,7 +1147,6 @@ struct foldable_traits<
     }
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///             VI.   FREE-FUNCTION HELPERS                                 ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -1201,7 +1176,6 @@ auto zip_with(
     return DMaybe<result_t>{};
 }
 
-
 // flatten (maybe)
 //   function: collapses maybe<maybe<T>> to maybe<T>. Equivalent
 // to monad_join for maybe.
@@ -1218,7 +1192,6 @@ DMaybe<Type> flatten(
 
     return DMaybe<Type>{};
 }
-
 
 // collect (container of maybe)
 //   function: turns a container of maybe<T> into maybe<container<T>>.
@@ -1252,7 +1225,6 @@ D_NODISCARD auto collect(
 
     return DMaybe<std::vector<inner_t>>(std::move(result));
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             X.    UNFOLD STEP RESULT  (some / none)                     ///
@@ -1320,10 +1292,8 @@ DStepResult<Value, Next> none()
     return nothing<DKvPair<Value, Next>>();
 }
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_FUNCTIONAL_MAYBE_HPP

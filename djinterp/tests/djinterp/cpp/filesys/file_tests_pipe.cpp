@@ -43,8 +43,8 @@
 // djinterp
 #include "file_tests.hpp"
 
-
 #if D_FILE_PIPE_IS_AVAILABLE
+
 
 namespace djinterp
 {

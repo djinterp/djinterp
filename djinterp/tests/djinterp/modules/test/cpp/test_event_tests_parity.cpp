@@ -31,7 +31,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 namespace
 {
 
@@ -85,7 +84,6 @@ bool test_event_parity_is_test_name_(
 
 }  // namespace
 
-
 // tests_event_parity_each_kind_names_its_tag
 //   every built-in kind's C name is its C++ tag's name(), and the two hash to
 // one key.
@@ -119,7 +117,6 @@ bool tests_event_parity_each_kind_names_its_tag()
     return true;
 }
 
-
 // tests_event_parity_table_follows_the_kinds
 //   the table lists every built-in once, in kind order: row i is kind i, and
 // C's alphabet returns row i's name for it.
@@ -142,7 +139,6 @@ bool tests_event_parity_table_follows_the_kinds()
     return true;
 }
 
-
 // tests_event_parity_names_are_test_names
 //   every built-in name is "test." and lower-case words, the form message
 // codes take (module.name).
@@ -160,7 +156,6 @@ bool tests_event_parity_names_are_test_names()
 
     return true;
 }
-
 
 // tests_event_parity_keys_are_distinct
 //   the twelve names hash to twelve distinct keys, none of them the reserved
@@ -190,7 +185,6 @@ bool tests_event_parity_keys_are_distinct()
     return true;
 }
 
-
 // tests_event_parity_custom_kind_is_not_named
 //   a kind past the built-ins has no name in the table: C's alphabet returns
 // "custom", which no built-in name equals.
@@ -205,7 +199,6 @@ bool tests_event_parity_custom_kind_is_not_named()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

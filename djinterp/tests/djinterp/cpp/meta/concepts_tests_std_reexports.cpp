@@ -169,6 +169,5 @@ bool concepts_tests_std_reexports()
     return verdict;
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

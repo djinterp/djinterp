@@ -1110,10 +1110,8 @@ d_color_rgb_from_temperature(
                             b);
 }
 
-
 D_COLOR_NS_CLOSE
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_C_UTIL_COLOR_RGB_H

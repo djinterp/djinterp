@@ -140,7 +140,6 @@ struct is_tuple_row
     : is_tuple<clean_t<Row>>
 {};
 
-
 // ---------------------------------------------------------------------------
 // 2. is_singular_row
 // ---------------------------------------------------------------------------
@@ -153,7 +152,6 @@ template<typename Row>
 struct is_singular_row
     : std::integral_constant<bool, !is_tuple_row<Row>::value>
 {};
-
 
 // ---------------------------------------------------------------------------
 // 3. lookup_row_arity
@@ -208,7 +206,6 @@ struct has_key_column_member
     : internal::has_key_column_member_helper<clean_t<Row>>
 {};
 
-
 // ---------------------------------------------------------------------------
 // 2. has_value_column_member
 // ---------------------------------------------------------------------------
@@ -237,7 +234,6 @@ struct has_value_column_member
     : internal::has_value_column_member_helper<clean_t<Row>>
 {};
 
-
 // ---------------------------------------------------------------------------
 // 3. lookup_row_key_column
 // ---------------------------------------------------------------------------
@@ -262,7 +258,6 @@ struct lookup_row_key_column<Row, true>
     : std::integral_constant<std::size_t,
                              clean_t<Row>::key_column>
 {};
-
 
 // ---------------------------------------------------------------------------
 // 4. lookup_row_value_column
@@ -357,7 +352,6 @@ template<typename    Row,
 using lookup_row_column_type_t =
     typename lookup_row_column_type<Row, I>::type;
 
-
 // ---------------------------------------------------------------------------
 // 2. lookup_row_key_type
 // ---------------------------------------------------------------------------
@@ -379,7 +373,6 @@ struct lookup_row_key_type
 template<typename Row>
 using lookup_row_key_type_t =
     typename lookup_row_key_type<Row>::type;
-
 
 // ---------------------------------------------------------------------------
 // 3. lookup_row_value_type
@@ -460,7 +453,6 @@ lookup_key_of(
                                is_tuple_row<Row>::value>{});
 }
 
-
 // ---------------------------------------------------------------------------
 // 2. lookup_value_of
 // ---------------------------------------------------------------------------
@@ -482,7 +474,6 @@ auto lookup_value_of(
 
     return std::get<lookup_row_value_column<Row>::value>(_row);
 }
-
 
 // ---------------------------------------------------------------------------
 // 3. lookup_column_of
@@ -577,7 +568,6 @@ inline constexpr std::size_t lookup_row_value_column_v =
 template<typename Row>
 inline constexpr bool has_value_column_v =
     has_value_column<Row>::value;
-
 
 NS_END  // djinterp
 

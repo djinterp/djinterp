@@ -308,7 +308,6 @@ template<typename     Table,
          typename     Uniqueness = non_unique_index>
 class table_index;
 
-
 // ---------------------------------------------------------------------------
 // V.1  table_index<Table, Column, linear_index_strategy, non_unique_index>
 // ---------------------------------------------------------------------------
@@ -524,7 +523,6 @@ private:
     Table*      m_table;
     storage_type m_entries;
 };
-
 
 // ---------------------------------------------------------------------------
 // V.2  table_index<Table, Column, sorted_index_strategy, non_unique_index>
@@ -768,7 +766,6 @@ private:
     storage_type m_entries;
 };
 
-
 // ---------------------------------------------------------------------------
 // V.3  table_index<Table, Column, sorted_index_strategy, unique_index>
 // ---------------------------------------------------------------------------
@@ -976,7 +973,6 @@ private:
     Table*      m_table;
     storage_type m_entries;
 };
-
 
 // ---------------------------------------------------------------------------
 // V.4  table_index<Table, Column, hashed_index_strategy, non_unique_index>
@@ -1202,7 +1198,6 @@ private:
     Table*      m_table;
     storage_type m_buckets;
 };
-
 
 // ---------------------------------------------------------------------------
 // V.5  table_index<Table, Column, hashed_index_strategy, unique_index>
@@ -1457,7 +1452,6 @@ make_unique_hashed_index(
                        hashed_index_strategy,
                        unique_index>(_table);
 }
-
 
 NS_END  // djinterp
 

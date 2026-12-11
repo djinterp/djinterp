@@ -24,6 +24,7 @@
 // djinterp
 #include "test_handler_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
 
@@ -45,7 +46,6 @@ struct DProbeHandler : public dt::DTestHandler
         this->m_printer_listener_ids.push_back(_id);
     }
 };
-
 
 // tests_session_start_resets_and_fires
 //   start_session zeroes the counters and fires DOnSessionStart.
@@ -245,7 +245,6 @@ bool tests_sink_clear()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

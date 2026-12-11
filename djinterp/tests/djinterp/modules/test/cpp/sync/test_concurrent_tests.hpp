@@ -81,7 +81,6 @@
                                                         // run_module (spec)
 #endif
 
-
 // D_HC_FACTORY_RETURNABLE
 //   set to 1 once DConcurrentRunner declares a move constructor (see the
 // header banner).  Gates the factory block's declarations AND its spec rows
@@ -90,12 +89,10 @@
 #define D_HC_FACTORY_RETURNABLE 0
 #endif
 
-
 NS_DJINTERP
 NS_TESTING
 
 namespace dt = ::djinterp::test;
-
 
 // D_HC_CHECK - unique two-letter suffix (hC = concurrent).
 inline
@@ -117,7 +114,6 @@ bool hc_check(
 #define D_HC_CHECK(...)                                                        \
     ::djinterp::testing::hc_check(                                            \
         (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__)
-
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
@@ -190,7 +186,6 @@ dt::DTestThread::worker_fn hc_sleeper(
 }
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 // - (part 2) declarations - visible in BOTH modes -------------------------
 
@@ -289,7 +284,6 @@ bool tests_cfactory_make_concurrent_runner();
 bool tests_cfactory_make_and_run();
 
 #endif  // D_HC_FACTORY_RETURNABLE
-
 
 // - (part 3) the spec provider - spec mode only ---------------------------
 #ifdef DTEST_SPEC_MODE
@@ -492,7 +486,6 @@ dt::DModuleSpec concurrent_spec()
     };
 }
 #endif  // DTEST_SPEC_MODE
-
 
 NS_END  // testing
 NS_END  // djinterp

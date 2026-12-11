@@ -56,7 +56,6 @@ struct iter_value<const T*>
     typedef T type;
 };
 
-
 }  // internal
 }  // re_std
 #endif  // RE_STD_MEMORY_ITER_VALUE_HPP

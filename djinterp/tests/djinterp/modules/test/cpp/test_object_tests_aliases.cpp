@@ -21,7 +21,6 @@ NS_TESTING
 
 using namespace ::djinterp::test;
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///   compile-time invariants - convenience aliases                          ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -41,7 +40,6 @@ static_assert(std::is_same<DTaggedTest::metadata_container_type,
                            std::vector<std::int32_t> >::value, "");
 static_assert(std::is_same<DTaggedTest::metadata_type, std::int32_t>::value,
               "");
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///   runtime tests - convenience aliases                                    ///
@@ -74,7 +72,6 @@ bool tests_basic_test()
 
     return ok;
 }
-
 
 /*
 tests_tagged_test
@@ -110,7 +107,6 @@ bool tests_tagged_test()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

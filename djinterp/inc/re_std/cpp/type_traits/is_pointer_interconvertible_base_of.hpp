@@ -80,7 +80,6 @@
     #endif  // RE_STD_HAS_IS_POINTER_INTERCONVERTIBLE_BASE_OF (fallback)
 #endif  // RE_STD_HAS_IS_POINTER_INTERCONVERTIBLE_BASE_OF (outer guard)
 
-
 namespace re_std
 {
 
@@ -119,7 +118,6 @@ namespace internal
 
 }  // internal
 
-
 // is_pointer_interconvertible_base_of
 //   trait: true if every Derived object is pointer-interconvertible with its
 // Base subobject (or Base and Derived are the same non-union class type).
@@ -140,6 +138,5 @@ struct is_pointer_interconvertible_base_of
 }  // re_std
 
 #endif  // floor, for now
-
 
 #endif  // RE_STD_TYPE_TRAITS_IS_POINTER_INTERCONVERTIBLE_BASE_OF_HPP

@@ -164,7 +164,6 @@ public:
         container_lifetime_of<clean_type>::value;
 };
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now

@@ -159,7 +159,6 @@ TABLE OF CONTENTS
 // Secure Transport, detected by platform. Every library's flag stays
 // queryable; D_ENV_TLS_BACKEND picks one.
 
-
 // 1.1    Library detection
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -358,7 +357,6 @@ TABLE OF CONTENTS
 // header its build wrote. Each version helper packs its threshold the way
 // its library packs its own number, and is vacuously 0 when the version is
 // unknown.
-
 
 // 2.1    Version probes
 //------------------------------------------------------------------------------
@@ -650,7 +648,6 @@ TABLE OF CONTENTS
 // 6.5 with 2.9.1, 7.0 with 3.4.1); the mbedTLS and GnuTLS change logs and
 // manuals; wolfSSL's; and Microsoft's and Apple's developer documentation.
 
-
 // 3.1    TLS 1.3
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -907,7 +904,6 @@ TABLE OF CONTENTS
 // 4.  AVAILABILITY GATE
 //==============================================================================
 
-
 // 4.1    Rolled-up availability
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -941,7 +937,6 @@ TABLE OF CONTENTS
 // Declared here and defined in src/djinterp/modules/net/env/tls/env_tls.c, for
 // what the build cannot know about the system the program runs on.
 
-
 // 5.1    Runtime probes
 //------------------------------------------------------------------------------
 //   C linkage for C++ callers. The env headers sit below djinterp.h, so the
@@ -974,6 +969,5 @@ d_env_tls_backend_has_tls1_3(
 #if D_ENV_LANG_USING_CPP
     }
 #endif
-
 
 #endif  // DJINTERP_ENV_NET_TLS_ENV_TLS_H

@@ -205,7 +205,6 @@ bool tests_buffer_base_read()
     return ok;
 }
 
-
 /*
 tests_buffer_base_peek
   Covers peek() on a dual-cursor buffer.
@@ -284,7 +283,6 @@ bool tests_buffer_base_peek()
     return ok;
 }
 
-
 /*
 tests_buffer_base_readable_and_read_position
   Covers readable() and read_position() on a dual-cursor buffer.
@@ -359,7 +357,6 @@ bool tests_buffer_base_readable_and_read_position()
 
     return ok;
 }
-
 
 /*
 tests_buffer_base_advance
@@ -481,7 +478,6 @@ bool tests_buffer_base_advance()
 
     return ok;
 }
-
 
 /*
 tests_buffer_base_compact
@@ -673,7 +669,6 @@ bool tests_buffer_base_compact()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -524,6 +524,7 @@ d_ptr_array_new_slice_through(
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
+
 //==============================================================================
 // 2.  ELEMENT MANIPULATION FUNCTIONS
 //==============================================================================
@@ -1114,6 +1115,7 @@ d_ptr_array_sort(
 
     return;
 }
+
 
 //==============================================================================
 // 3.  DESTRUCTOR FUNCTIONS

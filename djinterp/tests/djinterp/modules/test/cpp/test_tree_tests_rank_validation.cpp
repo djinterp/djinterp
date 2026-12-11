@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tree_no_rank
 //   alias: a DTestTree with rank validation compiled out (_ValidateRank ==
 // false), otherwise identical to the default instantiation.
@@ -23,7 +22,6 @@ using tree_no_rank =
               nary_tree<DBasicTest>,
               std::vector<DTestKind>,
               false>;
-
 
 /*
 tests_tree_validate_rank_flag_true
@@ -113,7 +111,6 @@ bool tests_tree_rank_disabled_null_parent_still_null()
     return ( (c == nullptr) &&
              (t.size() == 0) );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

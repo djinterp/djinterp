@@ -34,7 +34,6 @@ bool d_tests_dtime_setup(void)
     return true;
 }
 
-
 /*
 d_tests_dtime_teardown
   Cleans up test environment after dtime tests.
@@ -48,7 +47,6 @@ bool d_tests_dtime_teardown(void)
     // no cleanup needed for time tests
     return true;
 }
-
 
 /******************************************************************************
  * MASTER TEST RUNNER

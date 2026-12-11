@@ -161,7 +161,6 @@ static_assert( (d_tests_constexpr_solve() > 1.4 - 1e-12) &&
               "a solve as a constant expression, from C++14");
 #endif
 
-
 int
 main()
 {

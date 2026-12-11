@@ -22,7 +22,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_is_functor_positive
   Both roads into the protocol are recognised: a type that becomes a functor
@@ -46,7 +45,6 @@ bool tests_is_functor_positive()
     return ok;
 }
 
-
 /*
 tests_is_functor_negative
   Everything else is refused - including a bare lambda, which is a mapping
@@ -69,7 +67,6 @@ bool tests_is_functor_negative()
 
     return ok;
 }
-
 
 /*
 tests_is_functor_decay
@@ -96,7 +93,6 @@ bool tests_is_functor_decay()
     return ok;
 }
 
-
 /*
 tests_is_functor_requires_marker
   Detection keys on the is_specialized marker, not on the mere presence of a
@@ -121,7 +117,6 @@ bool tests_is_functor_requires_marker()
 
     return ok;
 }
-
 
 /*
 tests_functor_traits_primary_is_undefined
@@ -155,7 +150,6 @@ bool tests_functor_traits_primary_is_undefined()
 
     return ok;
 }
-
 
 /*
 tests_functor_traits_surface
@@ -192,7 +186,6 @@ bool tests_functor_traits_surface()
     return ok;
 }
 
-
 /*
 tests_is_functor_v_agrees
   The _v shorthand is exactly the trait's value.
@@ -216,7 +209,6 @@ bool tests_is_functor_v_agrees()
 
     return ok;
 }
-
 
 /*
 tests_rebind_is_not_core_protocol
@@ -263,7 +255,6 @@ bool tests_rebind_is_not_core_protocol()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

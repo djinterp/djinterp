@@ -61,7 +61,6 @@ TABLE OF CONTENTS
 // Each is #ifndef-guarded, so a value defined earlier wins. The transport is
 // env_ftp.h's; only TLS is added here.
 
-
 // 1.1    Layers
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -83,7 +82,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // What the prerequisites add up to. Each is #ifndef-guarded.
 
-
 // 2.1    Summaries
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -98,6 +96,5 @@ TABLE OF CONTENTS
         #define D_ENV_FTPS_CAN_CLIENT 0
     #endif
 #endif  // D_ENV_FTPS_CAN_CLIENT
-
 
 #endif  // DJINTERP_ENV_NET_FTPS_ENV_FTPS_H

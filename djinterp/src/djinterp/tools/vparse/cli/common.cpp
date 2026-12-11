@@ -37,7 +37,6 @@
 #include "../../../../../inc/djinterp/tools/vparse/store.hpp"  // files by
                                                                // name
 
-
 namespace vparse
 {
 namespace cli
@@ -162,7 +161,6 @@ std::string as_diagnostic(
 }
 
 }  // anonymous namespace
-
 
 /*
 value_of

@@ -17,7 +17,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 test_builder_take_skip
   Verifies the take/skip family on the fluent builder.
@@ -49,7 +48,6 @@ bool test_builder_take_skip()
     return true;
 }
 
-
 /*
 test_builder_aliases
   Verifies the head/tail/init/rest convenience aliases.
@@ -75,7 +73,6 @@ bool test_builder_aliases()
 
     return true;
 }
-
 
 /*
 test_builder_nth_range_slice
@@ -109,7 +106,6 @@ bool test_builder_nth_range_slice()
     return true;
 }
 
-
 /*
 test_builder_where_variants
   Verifies where and where_not on the builder.
@@ -133,7 +129,6 @@ bool test_builder_where_variants()
 
     return true;
 }
-
 
 /*
 test_builder_at_variants
@@ -162,7 +157,6 @@ bool test_builder_at_variants()
 
     return true;
 }
-
 
 /*
 test_builder_distinct_reverse
@@ -197,7 +191,6 @@ bool test_builder_distinct_reverse()
     return true;
 }
 
-
 /*
 test_builder_chained
   Verifies multi-stage fluent chaining preserves left-to-right semantics.
@@ -220,7 +213,6 @@ bool test_builder_chained()
 
     return true;
 }
-
 
 /*
 test_builder_apply_container
@@ -246,7 +238,6 @@ bool test_builder_apply_container()
 
     return true;
 }
-
 
 /*
 test_builder_match_queries
@@ -281,7 +272,6 @@ bool test_builder_match_queries()
     return true;
 }
 
-
 /*
 test_builder_build_chain
   Verifies both build_chain overloads (lvalue const& and rvalue &&) extract a
@@ -305,7 +295,6 @@ bool test_builder_build_chain()
 
     return true;
 }
-
 
 /*
 test_builder_empty_input
@@ -331,7 +320,6 @@ bool test_builder_empty_input()
     return true;
 }
 
-
 /*
 run_builder_tests
   Aggregates every builder test.
@@ -353,7 +341,6 @@ bool run_builder_tests()
              test_builder_build_chain()        &&
              test_builder_empty_input() );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

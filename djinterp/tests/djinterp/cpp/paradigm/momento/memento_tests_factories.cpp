@@ -21,7 +21,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_make_memento
   Verifies make_memento captures state into a memento (default deep-copy).
@@ -118,7 +117,6 @@ bool tests_make_undo_redo()
     return true;
 #endif
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

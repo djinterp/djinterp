@@ -67,8 +67,8 @@ TABLE OF CONTENTS
 #include "../../c/filesys/file_link.h"  // d_file_symlink, d_file_readlink,
                                         // d_file_is_symlink
 
-
 #if D_FILE_LINK_IS_AVAILABLE
+
 
 NS_DJINTERP
 
@@ -76,7 +76,6 @@ NS_DJINTERP
 //==============================================================================
 // 1.  SYMBOLIC LINKS
 //==============================================================================
-
 
 // 1.1    Creation
 //------------------------------------------------------------------------------
@@ -271,7 +270,6 @@ is_symlink(
                                 false,
                                 _ec) == DFileKind::type_symlink;
 }
-
 
 NS_END  // djinterp
 

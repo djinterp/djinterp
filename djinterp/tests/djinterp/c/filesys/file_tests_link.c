@@ -22,8 +22,8 @@
 // djinterp
 #include "file_tests.h"
 
-
 #if D_FILE_LINK_IS_AVAILABLE
+
 
 /*
 d_fs_symlinks_creatable
@@ -61,7 +61,6 @@ bool d_fs_symlinks_creatable(void)
 
     return (cached == 1);
 }
-
 
 void d_fs_tests_link(
     struct dj_test_suite* _suite
@@ -238,7 +237,6 @@ bool d_tests_file_link_permitted(void)
     return (cached == 1);
 }
 
-
 /*
 d_tests_file_symlink
   Tests d_file_symlink.
@@ -314,7 +312,6 @@ bool d_tests_file_symlink(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_file_readlink
@@ -393,7 +390,6 @@ bool d_tests_file_readlink(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_file_is_symlink
   Tests d_file_is_symlink.
@@ -448,7 +444,6 @@ bool d_tests_file_is_symlink(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_file_link_all

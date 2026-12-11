@@ -20,7 +20,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_dimap_both_ends
   dimap pre-composes pre onto the input and post-composes post onto the output.
@@ -44,7 +43,6 @@ bool tests_dimap_both_ends()
 
     return ok;
 }
-
 
 /*
 tests_dimap_type_change
@@ -71,7 +69,6 @@ bool tests_dimap_type_change()
     return ok;
 }
 
-
 /*
 tests_lmap_input_only
   lmap adapts only the input (the contravariant map): pre : A' -> A, output
@@ -94,7 +91,6 @@ bool tests_lmap_input_only()
 
     return ok;
 }
-
 
 /*
 tests_rmap_output_only
@@ -121,7 +117,6 @@ bool tests_rmap_output_only()
 
     return ok;
 }
-
 
 /*
 tests_law_identity
@@ -152,7 +147,6 @@ bool tests_law_identity()
 
     return ok;
 }
-
 
 /*
 tests_law_composition
@@ -185,7 +179,6 @@ bool tests_law_composition()
     return ok;
 }
 
-
 /*
 tests_rmap_covariant_composition
   rmap satisfies the functor composition law: rmap(rmap(p, post1), post2) ==
@@ -209,7 +202,6 @@ bool tests_rmap_covariant_composition()
 
     return ok;
 }
-
 
 /*
 tests_lmap_contravariant_composition
@@ -235,7 +227,6 @@ bool tests_lmap_contravariant_composition()
     return ok;
 }
 
-
 /*
 tests_dimap_equals_lmap_rmap
   dimap factors through lmap and rmap either way round.
@@ -260,7 +251,6 @@ bool tests_dimap_equals_lmap_rmap()
 
     return ok;
 }
-
 
 /*
 tests_operations_constexpr
@@ -289,7 +279,6 @@ bool tests_operations_constexpr()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -116,11 +116,9 @@ dj_thread_result_t d_test_thread_get_id(
     return D_THREAD_SUCCESS;
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 // test functions
 ///////////////////////////////////////////////////////////////////////////////
-
 
 /*
 d_tests_thread_create_join
@@ -246,7 +244,6 @@ bool d_tests_thread_create_join(
     return result;
 }
 
-
 /*
 d_tests_thread_detach
   Tests the d_thread_detach function.
@@ -330,7 +327,6 @@ bool d_tests_thread_detach(
     return result;
 }
 
-
 /*
 d_tests_thread_current
   Tests the d_thread_current function.
@@ -360,7 +356,6 @@ bool d_tests_thread_current(
 
     return result;
 }
-
 
 /*
 d_tests_thread_equal
@@ -411,7 +406,6 @@ bool d_tests_thread_equal(
     return result;
 }
 
-
 /*
 d_tests_thread_yield
   Tests the d_thread_yield function.
@@ -451,7 +445,6 @@ bool d_tests_thread_yield(
 
     return result;
 }
-
 
 /*
 d_tests_thread_sleep
@@ -507,7 +500,6 @@ bool d_tests_thread_sleep(
 
     return result;
 }
-
 
 /*
 d_tests_thread_ops_all

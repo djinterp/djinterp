@@ -83,7 +83,6 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-
 // ===========================================================================
 // I.   ASSERTION PLUMBING
 // ===========================================================================
@@ -203,7 +202,6 @@ int nc_shape_predicate_count()
            + ( is_graph_shaped_container<_Type>::value   ? 1 : 0 ) );
 }
 
-
 // ===========================================================================
 // II.  SHAPE FIXTURES
 // ===========================================================================
@@ -286,7 +284,6 @@ struct DNctBare
 {
     int unrelated;
 };
-
 
 // ===========================================================================
 // III. ENTRY MARKER ISOLATORS
@@ -424,7 +421,6 @@ struct nct_nonesuch_node_type
 
     const DNctNode* root() const;
 };
-
 
 // ===========================================================================
 // IV.  METHOD SHAPE PROBES
@@ -568,7 +564,6 @@ struct DNctConstRelease
     const DNctNode* entry_point() const;
     DNctNode* release_entry() const;
 };
-
 
 // ===========================================================================
 // V.   OWNERSHIP FIXTURES
@@ -759,7 +754,6 @@ struct DNctEntryOwnsMethod
     bool entry_owns();
 };
 
-
 // ===========================================================================
 // VI.  SHAPE PRECEDENCE PROBES
 // ===========================================================================
@@ -811,8 +805,6 @@ struct DNctAllShapes
     const DNctNode* entry_point() const;
 };
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
-
 
 // ===========================================================================
 // VII. TEST DECLARATIONS
@@ -880,7 +872,6 @@ bool tests_node_container_class_entry();
 bool tests_node_container_class_node();
 bool tests_node_container_class_agreement();
 bool tests_node_container_class_edge_types();
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -1143,9 +1134,7 @@ node_container_traits_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_NODE_CONTAINER_TRAITS_

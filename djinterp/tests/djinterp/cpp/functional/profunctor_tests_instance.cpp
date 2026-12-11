@@ -19,7 +19,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_instance_composition_order
   The profn instance's dimap builds exactly post . fn . pre.
@@ -41,7 +40,6 @@ bool tests_instance_composition_order()
 
     return ok;
 }
-
 
 /*
 tests_instance_returns_profn
@@ -69,7 +67,6 @@ bool tests_instance_returns_profn()
     return ok;
 }
 
-
 /*
 tests_instance_composable
   A dimapped arrow is itself a profunctor, so the operations chain.
@@ -94,7 +91,6 @@ bool tests_instance_composable()
 
     return ok;
 }
-
 
 /*
 tests_instance_preserves_original
@@ -122,7 +118,6 @@ bool tests_instance_preserves_original()
     return ok;
 }
 
-
 /*
 tests_instance_is_specialized
   The instance carries the marker, through the explicit <T, void> form.
@@ -146,7 +141,6 @@ bool tests_instance_is_specialized()
 
     return true;
 }
-
 
 /*
 tests_instance_generic_dispatch
@@ -182,7 +176,6 @@ bool tests_instance_generic_dispatch()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

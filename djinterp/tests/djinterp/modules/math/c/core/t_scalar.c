@@ -68,7 +68,6 @@
     #define D_TESTS_HAVE_C23_MINIMUM 0
 #endif
 
-
 // the C library's functions, called through volatile pointers, so that no
 // compiler substitutes its own evaluation, or folds a call into a constant
 static float       (*volatile g_fabsf)(float)                   = fabsf;

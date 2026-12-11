@@ -81,7 +81,6 @@ NS_MATH
 // 1.  SUMS, PRODUCTS AND LIMITS
 //==============================================================================
 
-
 // 1.1    The numeric entries
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -205,7 +204,6 @@ expr_limit(
 // 2.  TAYLOR SERIES
 //==============================================================================
 
-
 // 2.1    The symbolic entry
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -238,12 +236,9 @@ expr_taylor(
         "expr_taylor: not yet (step 27, 4c)");
 }
 
-
 NS_END  // math
 NS_END  // djinterp
 
-
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // DJINTERP_MATH_EXPR_SUMMATION_HPP

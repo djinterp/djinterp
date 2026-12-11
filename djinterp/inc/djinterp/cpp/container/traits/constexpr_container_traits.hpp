@@ -314,7 +314,6 @@ public:
         is_constexpr_container<clean_type>::value;
 };
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now

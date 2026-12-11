@@ -23,7 +23,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_subscription_token_type
   Verifies the subscription_id alias.
@@ -271,7 +270,6 @@ bool tests_event_bus_clear()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

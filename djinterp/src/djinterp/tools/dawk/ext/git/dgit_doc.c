@@ -32,7 +32,6 @@
 // 1.  INTERNAL TYPES
 //==============================================================================
 
-
 // dj_git_doc
 //   struct: a file's text, owned, and its records; the text it was made
 //   from, to tell whether it changed; the changes kept; and why the last
@@ -82,7 +81,6 @@ struct dj_internal_span
 // 2.  DOCUMENTS
 //==============================================================================
 
-
 /*
 d_internal_copy
   `_length` bytes, allocated and terminated; NULL when memory runs out.
@@ -112,7 +110,6 @@ char* d_internal_copy(
     return copy;
 }
 
-
 /*
 d_internal_fail
   Says why a change was refused, and refuses it.
@@ -127,7 +124,6 @@ bool d_internal_fail(
 
     return false;
 }
-
 
 /*
 d_internal_new_doc
@@ -190,7 +186,6 @@ d_internal_new_doc(
     return doc;
 }
 
-
 struct dj_git_doc*
 d_git_doc_read(
     const char*          _path,
@@ -215,7 +210,6 @@ d_git_doc_read(
 
     return d_internal_new_doc(_path, _kind, text, length, _problem, _capacity);
 }
-
 
 struct dj_git_doc*
 d_git_doc_make(
@@ -246,7 +240,6 @@ d_git_doc_make(
                               _capacity);
 }
 
-
 void d_git_doc_free(
     struct dj_git_doc* _doc
 )
@@ -266,7 +259,6 @@ void d_git_doc_free(
     return;
 }
 
-
 const struct dj_git_text* d_git_doc_records(
     const struct dj_git_doc* _doc
 )
@@ -274,14 +266,12 @@ const struct dj_git_text* d_git_doc_records(
     return (_doc) ? &_doc->records : NULL;
 }
 
-
 const char* d_git_doc_path(
     const struct dj_git_doc* _doc
 )
 {
     return (_doc) ? _doc->path : NULL;
 }
-
 
 enum dj_git_text_kind
 d_git_doc_kind(
@@ -291,14 +281,12 @@ d_git_doc_kind(
     return (_doc) ? _doc->kind : D_GIT_TEXT_OTHER;
 }
 
-
 size_t d_git_doc_changes(
     const struct dj_git_doc* _doc
 )
 {
     return (_doc) ? _doc->changes : 0u;
 }
-
 
 bool d_git_doc_changed(
     const struct dj_git_doc* _doc
@@ -310,14 +298,12 @@ bool d_git_doc_changed(
                  (memcmp(_doc->text, _doc->original, _doc->length) != 0) ) ) );
 }
 
-
 const char* d_git_doc_problem(
     const struct dj_git_doc* _doc
 )
 {
     return (_doc) ? _doc->problem : "";
 }
-
 
 const char* d_git_doc_text(
     const struct dj_git_doc* _doc,
@@ -338,7 +324,6 @@ const char* d_git_doc_text(
 // 3.  COMPARING
 //==============================================================================
 
-
 // d_internal_compare
 //   struct: what the records outside a splice are compared with: the
 //   records before and after, the splice, and the sections it changed -
@@ -355,7 +340,6 @@ struct dj_internal_compare
     size_t                   new_end;
 };
 
-
 /*
 d_internal_moved
   Whether an offset after the splice is where the splice moved it.
@@ -371,7 +355,6 @@ bool d_internal_moved(
 
     return ((_new + (splice->end - splice->start)) == (_old + splice->length));
 }
-
 
 /*
 d_internal_same_string
@@ -399,7 +382,6 @@ bool d_internal_same_string(
     return (strcmp(left, right) == 0);
 }
 
-
 /*
 d_internal_before, d_internal_after
   Whether lines are wholly before the splice - their last ending at or
@@ -415,7 +397,6 @@ bool d_internal_before(
     return (_compare->old->lines[_last_line].next <= _compare->splice.start);
 }
 
-
 static
 bool d_internal_after(
     const struct dj_internal_compare* _compare,
@@ -426,7 +407,6 @@ bool d_internal_after(
                   >= _compare->splice.end) &&
              (!d_internal_before(_compare, _first_line)) );
 }
-
 
 /*
 d_internal_same_line
@@ -461,7 +441,6 @@ bool d_internal_same_line(
              (old->end == now->end) );
 }
 
-
 /*
 d_internal_same_place
   Whether a record's span is where it was, or where the splice moved it.
@@ -486,7 +465,6 @@ bool d_internal_same_place(
     return ( (_old_start == _new_start) &&
              (_old_end == _new_end) );
 }
-
 
 /*
 d_internal_same_pattern
@@ -550,7 +528,6 @@ bool d_internal_same_pattern(
     return true;
 }
 
-
 /*
 d_internal_same_section
   Whether a section before or after the splice reads as it did.
@@ -579,7 +556,6 @@ bool d_internal_same_section(
                                      n->prefix)) );
 }
 
-
 /*
 d_internal_name_of
   An entry's name, in lower case: its key past the last dot.
@@ -596,7 +572,6 @@ const char* d_internal_name_of(
 
     return (dot) ? (dot + 1) : key;
 }
-
 
 /*
 d_internal_same_membership
@@ -639,7 +614,6 @@ bool d_internal_same_membership(
     return ((now + _compare->old->section_count)
                 == (old + _compare->now->section_count));
 }
-
 
 /*
 d_internal_same_entry
@@ -692,7 +666,6 @@ bool d_internal_same_entry(
              (d_internal_same_membership(_compare, o->section, n->section)) );
 }
 
-
 // dj_internal_records
 //   struct: one kind of record, as the comparison walks it: how many the
 //   old and new have, the old one's first and last lines, and whether two
@@ -710,7 +683,6 @@ struct dj_internal_records
                    size_t                           _new,
                    bool                             _after);
 };
-
 
 /*
 d_internal_pattern_lines, d_internal_section_lines, d_internal_entry_lines,
@@ -731,7 +703,6 @@ void d_internal_pattern_lines(
     return;
 }
 
-
 static
 void d_internal_section_lines(
     const struct dj_git_text* _text,
@@ -745,7 +716,6 @@ void d_internal_section_lines(
 
     return;
 }
-
 
 static
 void d_internal_entry_lines(
@@ -761,7 +731,6 @@ void d_internal_entry_lines(
     return;
 }
 
-
 static
 void d_internal_line_lines(
     const struct dj_git_text* _text,
@@ -776,7 +745,6 @@ void d_internal_line_lines(
 
     return;
 }
-
 
 /*
 d_internal_records_same
@@ -860,7 +828,6 @@ bool d_internal_records_same(
     return true;
 }
 
-
 /*
 d_internal_changed_sections
   The sections a splice changed, of the old and of the new: those neither
@@ -902,7 +869,6 @@ void d_internal_changed_sections(
 
     return;
 }
-
 
 /*
 d_internal_outside_same
@@ -973,7 +939,6 @@ bool d_internal_outside_same(
 // 4.  SPLICING
 //==============================================================================
 
-
 /*
 d_internal_make_candidate
   The text a splice makes, and its records.
@@ -1031,7 +996,6 @@ bool d_internal_make_candidate(
     return true;
 }
 
-
 /*
 d_internal_keep
   Keeps a candidate as the document's text, and counts the change.
@@ -1052,7 +1016,6 @@ void d_internal_keep(
 
     return;
 }
-
 
 /*
 d_internal_splice_text
@@ -1099,7 +1062,6 @@ bool d_internal_splice_text(
     return true;
 }
 
-
 bool d_git_doc_splice(
     struct dj_git_doc* _doc,
     size_t             _start,
@@ -1121,7 +1083,6 @@ bool d_git_doc_splice(
                                   (_text) ? _length : 0u);
 }
 
-
 // dj_internal_saved
 //   struct: a document's text as a change of several splices began, to go
 //   back to.
@@ -1131,7 +1092,6 @@ struct dj_internal_saved
     size_t length;
     size_t changes;
 };
-
 
 /*
 d_internal_begin
@@ -1149,7 +1109,6 @@ bool d_internal_begin(
 
     return (_saved->text) ? true : d_internal_fail(_doc, "out of memory");
 }
-
 
 /*
 d_internal_finish
@@ -1212,7 +1171,6 @@ bool d_internal_finish(
 // 5.  TEXT
 //==============================================================================
 
-
 /*
 d_internal_eol
   The line ending a change writes: the file's first.
@@ -1224,7 +1182,6 @@ const char* d_internal_eol(
 {
     return (_doc->records.crlf) ? "\r\n" : "\n";
 }
-
 
 /*
 d_internal_ends_open
@@ -1238,7 +1195,6 @@ bool d_internal_ends_open(
     return ( (_doc->length > 0u) &&
              (_doc->text[_doc->length - 1u] != '\n') );
 }
-
 
 /*
 d_internal_line_text_start
@@ -1255,7 +1211,6 @@ size_t d_internal_line_text_start(
     return ( (_line == 0u) && (_doc->records.bom) ) ? (start + 3u) : start;
 }
 
-
 /*
 d_internal_one_line
   Whether text is one line: no `\n` in it.
@@ -1268,7 +1223,6 @@ bool d_internal_one_line(
     return ( (_text) &&
              (!strchr(_text, '\n')) );
 }
-
 
 /*
 d_internal_line_reads
@@ -1294,7 +1248,6 @@ bool d_internal_line_reads(
     return ( ((end - start) == length) &&
              (memcmp(&_doc->text[start], _text, length) == 0) );
 }
-
 
 /*
 d_internal_valid_name
@@ -1332,7 +1285,6 @@ bool d_internal_valid_name(
     return true;
 }
 
-
 /*
 d_internal_has_blank
   Whether text holds a byte attribute lines are apart by.
@@ -1349,7 +1301,6 @@ bool d_internal_has_blank(
 //==============================================================================
 // 6.  LINES
 //==============================================================================
-
 
 /*
 d_git_doc_insert_line
@@ -1430,7 +1381,6 @@ size_t d_git_doc_insert_line(
                                                    : D_GIT_TEXT_NONE;
 }
 
-
 size_t d_git_doc_set_line(
     struct dj_git_doc* _doc,
     size_t             _line,
@@ -1482,7 +1432,6 @@ size_t d_git_doc_set_line(
     return (d_internal_finish(_doc, &saved, kept)) ? _line : D_GIT_TEXT_NONE;
 }
 
-
 bool d_git_doc_remove_line(
     struct dj_git_doc* _doc,
     size_t             _line
@@ -1526,7 +1475,6 @@ bool d_git_doc_remove_line(
 // 7.  ATTRIBUTES
 //==============================================================================
 
-
 /*
 d_internal_last_state
   The last state of a name on a pattern's line, D_GIT_TEXT_NONE for none.
@@ -1558,7 +1506,6 @@ size_t d_internal_last_state(
 
     return D_GIT_TEXT_NONE;
 }
-
 
 /*
 d_internal_state_token
@@ -1593,7 +1540,6 @@ d_internal_state_token(
 
     return !_out->failed;
 }
-
 
 /*
 d_internal_state_reads
@@ -1635,7 +1581,6 @@ d_internal_state_reads(
     return ( ((state->value_end - state->value_start) == length) &&
              (memcmp(&text->text[state->value_start], _value, length) == 0) );
 }
-
 
 /*
 d_git_doc_set_state
@@ -1724,7 +1669,6 @@ d_git_doc_set_state(
     return d_internal_finish(_doc, &saved, kept);
 }
 
-
 bool d_git_doc_remove_state(
     struct dj_git_doc* _doc,
     size_t             _pattern,
@@ -1785,7 +1729,6 @@ bool d_git_doc_remove_state(
 // 8.  CONFIGURATION
 //==============================================================================
 
-
 // d_internal_key
 //   struct: a key as given and as git compares it: the canonical key, the
 //   section's prefix it begins with, and the parts as given - the
@@ -1801,7 +1744,6 @@ struct dj_internal_key
     size_t              subsection_length;
     const char*         name;
 };
-
 
 /*
 d_internal_key_read
@@ -1851,7 +1793,6 @@ bool d_internal_key_read(
     return true;
 }
 
-
 /*
 d_internal_key_free
   Lets go of a key's buffers.
@@ -1866,7 +1807,6 @@ void d_internal_key_free(
 
     return;
 }
-
 
 /*
 d_internal_count_key
@@ -1895,7 +1835,6 @@ size_t d_internal_count_key(
     return count;
 }
 
-
 /*
 d_internal_value_reads
   Whether an entry's value is what it was given: the same text, or none
@@ -1920,7 +1859,6 @@ bool d_internal_value_reads(
 
     return (strcmp(value, _value) == 0);
 }
-
 
 /*
 d_internal_entry_text
@@ -1950,7 +1888,6 @@ bool d_internal_entry_text(
 
     return !_out->failed;
 }
-
 
 /*
 d_internal_header_text
@@ -1988,7 +1925,6 @@ bool d_internal_header_text(
     return !_out->failed;
 }
 
-
 /*
 d_internal_last_section
   The last section of a prefix, D_GIT_TEXT_NONE for none.
@@ -2011,7 +1947,6 @@ size_t d_internal_last_section(
 
     return last;
 }
-
 
 /*
 d_internal_add_place
@@ -2075,7 +2010,6 @@ bool d_internal_add_place(
     return d_internal_entry_text(_doc, _key->name, _value, _out);
 }
 
-
 /*
 d_internal_add
   Adds an entry of a key, read: one more of the key, the last its value.
@@ -2128,7 +2062,6 @@ bool d_internal_add(
     return true;
 }
 
-
 bool d_git_doc_add(
     struct dj_git_doc* _doc,
     const char*        _key,
@@ -2161,7 +2094,6 @@ bool d_git_doc_add(
     return d_internal_finish(_doc, &saved, kept);
 }
 
-
 /*
 d_internal_after_value
   Whether anything but blanks follows an entry on its last line: a
@@ -2191,7 +2123,6 @@ bool d_internal_after_value(
     return false;
 }
 
-
 /*
 d_internal_continued
   Whether an entry's value runs past its first line's end, a `\` joining
@@ -2208,7 +2139,6 @@ bool d_internal_continued(
     return ( (entry->last_line > entry->line) ||
              (entry->end > _text->lines[entry->line].end) );
 }
-
 
 /*
 d_internal_value_text
@@ -2262,7 +2192,6 @@ bool d_internal_value_text(
 
     return d_git_text_quote_value(_out, _value);
 }
-
 
 /*
 d_internal_set_entry
@@ -2337,7 +2266,6 @@ bool d_internal_set_entry(
                                      "given");
 }
 
-
 bool d_git_doc_set_entry(
     struct dj_git_doc* _doc,
     size_t             _entry,
@@ -2365,7 +2293,6 @@ bool d_git_doc_set_entry(
 
     return d_internal_finish(_doc, &saved, kept);
 }
-
 
 bool d_git_doc_set(
     struct dj_git_doc* _doc,
@@ -2416,7 +2343,6 @@ bool d_git_doc_set(
     return d_internal_finish(_doc, &saved, kept);
 }
 
-
 /*
 d_internal_first_on_line
   Whether nothing but blanks is before an offset on its line.
@@ -2445,7 +2371,6 @@ bool d_internal_first_on_line(
 
     return true;
 }
-
 
 /*
 d_internal_entry_span
@@ -2485,7 +2410,6 @@ struct dj_internal_span d_internal_entry_span(
     return span;
 }
 
-
 /*
 d_internal_same_prefix
   Whether a section's prefix is the one given.
@@ -2500,7 +2424,6 @@ bool d_internal_same_prefix(
     return (strcmp(d_git_text_string(_text, _text->sections[_section].prefix),
                    _prefix) == 0);
 }
-
 
 /*
 d_internal_emptied_begin
@@ -2561,7 +2484,6 @@ bool d_internal_emptied_begin(
     return seen;
 }
 
-
 /*
 d_internal_emptied_end
   Walks on from an entry being taken away: past blanks, headers of its own
@@ -2620,7 +2542,6 @@ bool d_internal_emptied_end(
     return true;
 }
 
-
 /*
 d_internal_removal_span
   The text taking an entry away takes: its section's, when it is the last
@@ -2658,7 +2579,6 @@ struct dj_internal_span d_internal_removal_span(
     return d_internal_entry_span(_doc, _entry);
 }
 
-
 /*
 d_internal_compare_spans
   Orders spans by where they begin.
@@ -2675,7 +2595,6 @@ int d_internal_compare_spans(
     return (left->start < right->start) ? -1
          : ( (left->start > right->start) ? 1 : 0 );
 }
-
 
 /*
 d_internal_take_spans
@@ -2728,7 +2647,6 @@ bool d_internal_take_spans(
     return true;
 }
 
-
 /*
 d_internal_remove_entries
   Takes away the entries marked, each with its section when it empties it.
@@ -2767,7 +2685,6 @@ bool d_internal_remove_entries(
 
     return taken;
 }
-
 
 /*
 d_internal_unset
@@ -2821,7 +2738,6 @@ bool d_internal_unset(
     return removed;
 }
 
-
 bool d_git_doc_unset(
     struct dj_git_doc* _doc,
     const char*        _key,
@@ -2872,7 +2788,6 @@ bool d_git_doc_unset(
     return d_internal_finish(_doc, &saved, kept);
 }
 
-
 bool d_git_doc_remove_entry(
     struct dj_git_doc* _doc,
     size_t             _entry
@@ -2910,7 +2825,6 @@ bool d_git_doc_remove_entry(
 
     return d_internal_finish(_doc, &saved, kept);
 }
-
 
 /*
 d_internal_section_name
@@ -2953,7 +2867,6 @@ bool d_internal_section_name(
 
     return true;
 }
-
 
 /*
 d_internal_rename
@@ -3016,7 +2929,6 @@ bool d_internal_rename(
                                       "stay")) ) );
 }
 
-
 bool d_git_doc_rename_section(
     struct dj_git_doc* _doc,
     const char*        _name,
@@ -3071,7 +2983,6 @@ bool d_git_doc_rename_section(
     return d_internal_finish(_doc, &saved, kept);
 }
 
-
 /*
 d_internal_section_span
   The text a section's removal takes: from its header - its line, when
@@ -3106,7 +3017,6 @@ struct dj_internal_span d_internal_section_span(
 
     return span;
 }
-
 
 bool d_git_doc_remove_section(
     struct dj_git_doc* _doc,
@@ -3166,7 +3076,6 @@ bool d_git_doc_remove_section(
 //==============================================================================
 // 9.  SAVING
 //==============================================================================
-
 
 enum dj_git_saved
 d_git_doc_save(

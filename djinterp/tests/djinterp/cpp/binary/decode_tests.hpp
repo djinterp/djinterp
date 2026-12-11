@@ -58,7 +58,6 @@
         }                                                                     \
     } while (0)
 
-
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
 namespace djinterp { namespace test {} }
@@ -162,7 +161,6 @@ enum class DDecEnumU16 : re_std::uint16_t
 };
 
 #endif  // !DTEST_SPEC_MODE
-
 
 // ===========================================================================
 // Declarations  (grouped by the section of decode.hpp they exercise)
@@ -374,9 +372,7 @@ inline
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_BINARY_DECODE_TESTS_

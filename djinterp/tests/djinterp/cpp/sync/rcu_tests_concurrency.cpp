@@ -327,6 +327,5 @@ bool tests_concurrent_retire_and_scan_make_progress()
     return (epoch_advanced && drained && !reader_failed.load());
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

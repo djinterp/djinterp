@@ -130,7 +130,6 @@ namespace mariadb {
 //
 // Source: MySQL client/server protocol documentation and mysql_com.h.
 
-
 // 1.1    Wire protocol types
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -200,7 +199,6 @@ enum class mysql_field_type : re_std::uint16_t
 // the wire using existing type codes plus column metadata flags, or
 // as MariaDB-specific extensions.
 
-
 // 2.1    MariaDB's own types
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -237,7 +235,6 @@ enum class mariadb_field_type : re_std::uint16_t
 // env's detection (D_CFG_ENV_USING_MARIADB) or supplies its results; the
 // family's types, which every release has, are always true. What the server
 // connected has, mariadb_connection's supports_* members ask at run time.
-
 
 // 3.1    Compile-time capabilities
 //------------------------------------------------------------------------------
@@ -686,7 +683,6 @@ using mariadb_feature_support [[deprecated("mariadb_client_capabilities")]] =
 // Conversion between MySQL/MariaDB wire protocol types and the generic
 // field_type enumeration (database.hpp).
 
-
 // 4.1    To and from field_type
 //------------------------------------------------------------------------------
 // 4.1.1
@@ -875,7 +871,6 @@ const char* field_type_to_mariadb_sql(
 // 5.  VERSION INFORMATION
 //==============================================================================
 
-
 // 5.1    The version
 //------------------------------------------------------------------------------
 // 5.1.1
@@ -918,7 +913,6 @@ struct mariadb_version_info
 //==============================================================================
 // 6.  CONNECTION CONFIGURATION
 //==============================================================================
-
 
 // 6.1    The configuration
 //------------------------------------------------------------------------------
@@ -967,7 +961,6 @@ struct mariadb_connect_config
 //==============================================================================
 // 7.  MARIADB CONNECTION
 //==============================================================================
-
 
 // 7.1    The class
 //------------------------------------------------------------------------------
@@ -1163,7 +1156,6 @@ extern template class mysql::mysql_common_connection<
 namespace mariadb {
 
 
-
 //==============================================================================
 // 8.  EXPRESSION DETECTORS
 //==============================================================================
@@ -1173,7 +1165,6 @@ namespace mariadb {
 // options, diagnostics, escaping, the current database, users, the storage
 // engine - are mysql_common.hpp's. A detector is the type of one member's
 // call, which is_detected tests.
-
 
 // 8.1    Connection reset
 //------------------------------------------------------------------------------
@@ -1210,7 +1201,6 @@ using mariadb_list_tables_t =
 // its member; name_v is the value, where the language has variable templates.
 // The family's traits (has_mysql_charset, is_mysql_connection, ...) are
 // mysql_common.hpp's.
-
 
 // 9.1    Traits
 //------------------------------------------------------------------------------
@@ -1270,7 +1260,6 @@ struct is_mariadb_connection : djinterp::conjunction<
 // (mysql_can_set_charset, mysql_is_full_connection, ...) are
 // mysql_common.hpp's.
 
-
 // 10.1   Individual capabilities
 //------------------------------------------------------------------------------
 // mariadb_can_reset_connection
@@ -1319,7 +1308,6 @@ constexpr bool mariadb_is_full_connection =
 // 11. SFINAE HELPERS
 //==============================================================================
 
-
 // 11.1   enable_if helpers
 //------------------------------------------------------------------------------
 // enable_if_mariadb_connection
@@ -1352,7 +1340,6 @@ using enable_if_has_mariadb_schema_query =
 // traits serve at C++17 without them, as in functor.hpp and monoid.hpp.
 // Every name is prefixed mariadb_, apart from the family's concepts, which
 // are mysql_common.hpp's.
-
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -1490,9 +1477,7 @@ template<typename Type>
 concept mariadb_full_connection =
     concepts::mariadb_full_connection<Type>;
 
-
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 }  // namespace mariadb
 NS_END  // db

@@ -4,7 +4,6 @@
 * The C++ face of kv.h: a field named by a pointer-to-member, read with its own
 * type at no cost, and passed across to C as the two constants it already is.
 *
-*
 * THE LOWERING IS GONE BECAUSE THERE IS NOTHING LEFT TO LOWER
 * ===========================================================
 *   An earlier form of this header carried a `kv_field` class - private
@@ -17,7 +16,6 @@
 * arguments; there is no conversion, no wrapper, and no layout to assert. The
 * bridge did not get simpler - it stopped being a bridge and became a pair of
 * integral constants the compiler already had.
-*
 *
 * THE SFINAE GATE SURVIVES, ATTACHED TO THE OPERATION
 * ===================================================
@@ -38,7 +36,6 @@
 * `kv_load_field()` and its siblings, which is a better place: the constraint
 * is not "can this become a descriptor" but "can this address bytes at all",
 * and the second is the question a call site is actually asking.
-*
 *
 * WHY BOTH FORMS STILL EXIST
 * ==========================
@@ -82,9 +79,7 @@
 #include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t, uint32_t,
                                                 // uint64_t
 
-
 NS_DJINTERP
-
 
 // I.     detection helpers
 
@@ -124,7 +119,6 @@ NS_END  // internal
 // below is written in terms of.
 template<typename... Types>
 using kv_void_t = typename internal::kv_void_helper<Types...>::type;
-
 
 // II.    structural traits
 
@@ -209,7 +203,6 @@ struct is_kv_scalar
             std::is_enum<Type>::value )   &&
           (sizeof(Type) <= 8u) );
 };
-
 
 // III.   the compile-time field
 
@@ -304,7 +297,6 @@ using member_field = DMemberField<Record, Member, Pointer, Offset>;
                              D_KV_MEMBER_TYPE(record, member),                 \
                              &record::member>
 
-
 // IV.    runtime typed access
 //   The C primitives with the widening and narrowing spelled by the type
 // system. For bytes whose record type is not visible where the read happens.
@@ -395,7 +387,6 @@ bool kv_read(
                        sizeof(Type));
 }
 
-
 // V.     crossing to C
 //   The compile-time field's constants handed to the C primitives. THESE ARE
 // THE GATED ENTRY POINTS: each is enabled only when the field carries an
@@ -479,7 +470,6 @@ kv_fields_disjoint() D_NOEXCEPT
                            static_cast<re_std::uint32_t>(Rhs::size));
 }
 
-
 //   THERE ARE NO LAYOUT ASSERTIONS HERE EITHER, and for the same reason as in
 // kv.h. The four that used to sit at the bottom of this file all asserted that
 // the `kv_field` wrapper had not disturbed the C struct it inherited from -
@@ -487,10 +477,8 @@ kv_fields_disjoint() D_NOEXCEPT
 // trivially copyable. With no wrapper and no struct, there is no such claim to
 // make and nothing that could quietly stop being true.
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_META_KV_HPP

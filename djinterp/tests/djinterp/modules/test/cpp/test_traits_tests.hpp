@@ -95,7 +95,6 @@ IV.   TEST DECLARATIONS
                                                         // run_suite
 #endif
 
-
 // D_TT_HAZARD_TESTS
 //   macro: gates the four demonstrations whose failure mode is the BUILD, not
 // the report.  Zero by default, because a suite that does not compile reports
@@ -109,10 +108,8 @@ IV.   TEST DECLARATIONS
     #define D_TT_HAZARD_TESTS   0
 #endif  // D_TT_HAZARD_TESTS
 
-
 NS_DJINTERP
 NS_TESTING
-
 
 // section-file mode only: subject usings, check macros, fixtures
 #ifndef DTEST_SPEC_MODE
@@ -149,7 +146,6 @@ using ::djinterp::test::yields_xvalue;
 using ::djinterp::test::yields_xvalue_v;
 
 namespace fixtures = ::djinterp::test::fixtures;
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                I.   CHECK MACROS                                         ///
@@ -260,7 +256,6 @@ bool tt_names_match(
         ok = (ok && tt_match);                                                \
     } while (false)
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                III. SUBJECTS                                             ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -352,7 +347,6 @@ struct detonates_on_poison : std::is_same<_Type, int>
                   "count_holds instantiated this cell - which is exactly the "
                   "point: it does not short-circuit");
 };
-
 
 // ii.  mis-shaped traits
 //////////////////////////////////////////
@@ -508,7 +502,6 @@ struct half_bad<char>
     static constexpr bool value = true;
 };
 
-
 // iii. `_v` companions
 //////////////////////////////////////////
 //   D_TEST_TRAIT_V_AGREES exists to catch a `_v` that has drifted from its
@@ -537,7 +530,6 @@ struct stale : std::true_type
 
 template<typename _Type>
 constexpr bool stale_v = !stale<_Type>::value;
-
 
 // iv.  cv-ref subjects
 //////////////////////////////////////////
@@ -623,7 +615,6 @@ struct hates_const_rvalue_ref
 {
 };
 
-
 // v.   subject types
 //////////////////////////////////////////
 
@@ -694,7 +685,6 @@ struct DProbeHolder
     D_TEST_TYPE_PROBE(nested_value_type, typename Type::value_type)
 };
 
-
 // vi.  probes
 //////////////////////////////////////////
 //   One per declarator, plus the awkward ones.  Namespace scope, so every
@@ -762,7 +752,6 @@ D_TEST_CONSTEXPR_PROBE(p_sizeof_ce, sizeof(Type))
 // probe - which is the separation that fixture exists to make.
 D_TEST_EXPR_PROBE(p_convertible_to_size,
                   static_cast<std::size_t>(std::declval<const Type&>()))
-
 
 // vii. concept subjects  (C++20)
 //////////////////////////////////////////
@@ -844,9 +833,7 @@ D_TEST_DECLARE_SUBSUMES(subsumes_nothing, unrelated_c, value_typed_c)
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 #endif  // !DTEST_SPEC_MODE  (subject usings / check macros / fixtures)
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                IV.  TEST DECLARATIONS                                    ///
@@ -970,7 +957,6 @@ bool tests_declare_subsumes_partial();
 bool tests_declare_subsumes_shape();
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 // =============================================================================
 //  SUITE SPEC PROVIDER (spec mode)
@@ -1242,9 +1228,7 @@ dt::DModuleSpec traits_spec()
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTING_TEST_TRAITS_TESTS_

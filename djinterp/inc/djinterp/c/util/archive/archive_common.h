@@ -163,7 +163,6 @@ D_EXTERN_C_BEGIN
 // 1.  FORMAT IDENTITY
 //==============================================================================
 
-
 //   Values are pinned explicitly and must not be reordered.  This ordering -
 // zip, tar, gz, tar_gz, sevenzip, rar - is the one output_packaging and
 // document_bundle already pass by value, and it deliberately differs from
@@ -203,7 +202,6 @@ enum dj_format_id
 // entry is a formal error, not a truncation.
 #define D_FORMAT_ID_IS_SINGLE_STREAM(_f)                                       \
     ( (int)(_f) == (int)D_FORMAT_ID_GZ )
-
 
 /**
  * @brief The format's canonical name.
@@ -276,7 +274,6 @@ d_format_default_codec(
 // 2.  KNOB CONSTANT SETS
 //==============================================================================
 
-
 //   As in compress_common.h, these are named constant sets and not member
 // types: every numeric option member below is an int32_t, because a struct
 // member declared with an enum type has an implementation-defined size that C
@@ -348,7 +345,6 @@ enum dj_sevenzip_method
 //==============================================================================
 // 3.  OPTION LAYOUT
 //==============================================================================
-
 
 //   Declaration order is normative and matches the C++ face member for member,
 // so that a diff report names the same knob in the same position in both
@@ -479,7 +475,6 @@ struct dj_archive_options
 // 4.  THE ENTRY
 //==============================================================================
 
-
 //   One member of a container.  Borrowed throughout: `name` and `data` point
 // at memory the caller owns for the duration of the call, and an entry list is
 // a plain array of these.
@@ -540,7 +535,6 @@ struct dj_archive_layout
 //==============================================================================
 // 5.  LAYOUT ASSERTIONS
 //==============================================================================
-
 
 //   The Layout law, with one difference from compress_common.h that is worth
 // stating because getting it wrong is the obvious mistake here.
@@ -716,7 +710,6 @@ D_STATIC_ASSERT(sizeof(struct dj_archive_layout) == (2 * sizeof(size_t)),
 // 6.  OPTION OPERATIONS
 //==============================================================================
 
-
 //   The archive counterparts of compress_common.h's option operations, and the
 // same division of labour: the core reports, the caller presents.
 //
@@ -775,7 +768,6 @@ enum dj_archive_knob
 
 D_STATIC_ASSERT((D_ARCHIVE_KNOB_RAR_PASSWORD + 1) == D_ARCHIVE_KNOB_COUNT,
                 "dj_archive_knob: index set is not dense");
-
 
 /**
  * @brief The knob's qualified name.
@@ -901,7 +893,6 @@ d_archive_options_validate(
 // 7.  CAPABILITY
 //==============================================================================
 
-
 //   Read and write capability are separate questions and must stay so: RAR is
 // readable by four backends and writable by none of them, and 7z write support
 // depends on the backend rather than on the format.  Collapsing the two into
@@ -1026,7 +1017,6 @@ d_archive_entry_is_valid(
 // 8.  CONTAINER SIGNATURES
 //==============================================================================
 
-
 //   Container recognition, the archive counterpart of d_codec_signature_matches
 // and the core home for the checks test_archive.hpp currently performs by
 // hand against emitted bytes (the ZIP end-of-central-directory scan, the ustar
@@ -1082,7 +1072,6 @@ d_format_detect(
 //==============================================================================
 // 9.  TRANSFORM LEAVES
 //==============================================================================
-
 
 //   Create follows compress_common.h's two-call buffer protocol exactly:
 // _out == NULL with _out_capacity == 0 measures, a too-small buffer returns
@@ -1354,7 +1343,6 @@ d_archive_extract_entry(
 // 10. LOG CODES
 //==============================================================================
 
-
 // D_ARCHIVE_LOG_CODES
 //   table: archive's codes for the log, the module "archive", numbered as
 // dj_pack_status numbers them, in archive's own words; D_PACK_STATUS_OK has
@@ -1379,8 +1367,6 @@ d_archive_extract_entry(
     X(m, 258, sink_error, IO_FAILED, FAILED, "{?format}{format}: {/}the sink refused bytes", (format))                                                                                          \
     X(m, 259, backend_error, GENERIC_CALLEE, FAILED, "{?format}{format}: {/}the codec's library failed" "{?native} (its code {native}){/}", (format, native))
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_UTIL_ARCHIVE_COMMON_H

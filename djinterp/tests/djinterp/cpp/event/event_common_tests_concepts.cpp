@@ -25,13 +25,11 @@
 // djinterp
 #include "event_common_tests.hpp"
 
-
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
 NS_DJINTERP
 NS_TESTING
-
 
 // tests_concept_is_event
 bool tests_concept_is_event()
@@ -50,7 +48,6 @@ bool tests_concept_is_event()
     return ok;
 }
 
-
 // tests_concept_event_type
 bool tests_concept_event_type()
 {
@@ -67,7 +64,6 @@ bool tests_concept_event_type()
     return ok;
 }
 
-
 // tests_concept_non_event_type
 bool tests_concept_non_event_type()
 {
@@ -81,7 +77,6 @@ bool tests_concept_non_event_type()
 
     return ok;
 }
-
 
 // tests_concept_empty_event_type
 bool tests_concept_empty_event_type()
@@ -99,7 +94,6 @@ bool tests_concept_empty_event_type()
     return ok;
 }
 
-
 // tests_concept_argument_event_type
 bool tests_concept_argument_event_type()
 {
@@ -116,7 +110,6 @@ bool tests_concept_argument_event_type()
     return ok;
 }
 
-
 // tests_concept_named_event_type
 bool tests_concept_named_event_type()
 {
@@ -132,7 +125,6 @@ bool tests_concept_named_event_type()
     return ok;
 }
 
-
 // tests_concept_unnamed_event_type
 bool tests_concept_unnamed_event_type()
 {
@@ -147,7 +139,6 @@ bool tests_concept_unnamed_event_type()
 
     return ok;
 }
-
 
 // tests_concept_event_of_arity
 bool tests_concept_event_of_arity()
@@ -168,7 +159,6 @@ bool tests_concept_event_of_arity()
     return ok;
 }
 
-
 // tests_concept_nullary_unary
 bool tests_concept_nullary_unary()
 {
@@ -188,7 +178,6 @@ bool tests_concept_nullary_unary()
 
     return ok;
 }
-
 
 // tests_concept_binary_ternary
 bool tests_concept_binary_ternary()
@@ -211,7 +200,6 @@ bool tests_concept_binary_ternary()
     return ok;
 }
 
-
 // tests_concept_variadic_event_type
 bool tests_concept_variadic_event_type()
 {
@@ -229,17 +217,13 @@ bool tests_concept_variadic_event_type()
     return ok;
 }
 
-
 NS_END  // testing
 NS_END  // djinterp
 
-
 #else   // !D_ENV_CPP_FEATURE_LANG_CONCEPTS - concept layer absent
-
 
 NS_DJINTERP
 NS_TESTING
-
 
 // On standards without concepts the header omits the concept layer entirely,
 // so these tests have nothing to bind to and pass vacuously.  The declarations
@@ -258,9 +242,7 @@ bool tests_concept_nullary_unary()        { return true; }
 bool tests_concept_binary_ternary()       { return true; }
 bool tests_concept_variadic_event_type()  { return true; }
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS

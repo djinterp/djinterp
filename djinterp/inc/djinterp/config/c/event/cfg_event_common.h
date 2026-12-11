@@ -77,6 +77,7 @@ TABLE OF CONTENTS
 // (0) root first: helpers, user overrides, testing flag and preset.
 #include "../../cfg_common.h"  // D_CFG_NORM, D_CFG_IS_INT_LITERAL
 
+
 //   PREREQUISITE. Two knobs below resolve by DETECTION - the iteration tier
 // probes dmacro's generated tables, the notation tier probes the environment's
 // concepts feature. Whoever includes this file must already have loaded
@@ -84,7 +85,6 @@ TABLE OF CONTENTS
 // "absent" and the build silently takes a fallback tier it did not need.
 // c/event/event.h and every c/event module header load them first; if
 // you include this config directly, do the same.
-
 
 // ---------------------------------------------------------------------------
 //  contents
@@ -103,7 +103,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  AGGREGATE AND PRESETS
 //==============================================================================
-
 
 // D_CFG_EVENT_ALL
 //   brief: aggregate fallback for every optional event feature. Not defined by
@@ -197,7 +196,6 @@ TABLE OF CONTENTS
 // with the content-derived form as the shipped default and the alternative
 // reachable without editing a header.
 
-
 // D_CFG_EVENT_KEY_NAME_HASH
 //   brief: D_CFG_EVENT_KEY_POLICY's value for a key hashed from the name.
 #define D_CFG_EVENT_KEY_NAME_HASH   0
@@ -274,7 +272,6 @@ TABLE OF CONTENTS
 // 3.  ITERATION TIER AND ARITY CEILING
 //==============================================================================
 
-
 // D_CFG_EVENT_ITERATION_DMACRO
 //   brief: 1 expands event payload blocks with dmacro.h's indexed iteration
 // (arity up to D_VARG_COUNT_MAX), 0 with the event subframework's own
@@ -313,7 +310,6 @@ TABLE OF CONTENTS
 // 4.  ASSERTION LEVEL
 //==============================================================================
 
-
 // D_CFG_EVENT_ASSERT_LAYOUT
 //   brief: 1 emits the sizeof/offsetof assertions that make layout drift a
 // compile error rather than a wire-format bug. Defaults ON because goals
@@ -342,7 +338,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 5.  ARGUMENT AND PAYLOAD VALIDATION
 //==============================================================================
-
 
 // D_CFG_EVENT_STRICT_ARGS
 //   brief: 0 (default) makes the core tolerate a null argument and report it
@@ -378,7 +373,6 @@ TABLE OF CONTENTS
 // 6.  C++ NOTATION TIER
 //==============================================================================
 
-
 // D_CFG_EVENT_USE_CONCEPTS
 //   brief: 1 compiles the event subframework's concept constraints. Left unset
 // it follows env detection of C++20 concepts. Setting it to 0 on a tier that
@@ -412,7 +406,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 7.  VALIDATION
 //==============================================================================
-
 
 #ifdef D_CFG_EVENT_ALL
 #   if !D_CFG_IS_ON(D_CFG_EVENT_ALL) && !D_CFG_IS_OFF(D_CFG_EVENT_ALL)
@@ -468,7 +461,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // 8.  DERIVED VALUES
 //==============================================================================
-
 
 // D_INTERNAL_EVENT_ITERATION_DMACRO
 //   brief: 1 when event_common.h should expand payload blocks through
@@ -534,6 +526,5 @@ TABLE OF CONTENTS
 //   brief: 1 when the C++ faces should compile their structural detectors.
 #define D_INTERNAL_EVENT_TRAIT_DETECTORS                                      \
     D_CFG_NORM(D_CFG_EVENT_TRAIT_DETECTORS)
-
 
 #endif  // DJINTERP_CONFIG_C_EVENT_CFG_EVENT_COMMON_H

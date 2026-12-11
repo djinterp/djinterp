@@ -132,5 +132,4 @@ d_tests_arg_command_out_of_range(void);
 extern const struct dj_tests_section d_tests_arg_command[];
 extern const size_t                 d_tests_arg_command_count;
 
-
 #endif  // DJINTERP_PARSE_CLI_ARG_PARSER_C_ARG_COMMAND_TESTS_H

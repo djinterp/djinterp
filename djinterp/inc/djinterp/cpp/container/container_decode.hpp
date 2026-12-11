@@ -416,7 +416,6 @@ DDecodeResult<clean_t<Container>> decode_container(
     return decode_container<Container>(_reader);
 }
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now

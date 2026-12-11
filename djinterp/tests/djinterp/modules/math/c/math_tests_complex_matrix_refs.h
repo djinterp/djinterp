@@ -15,16 +15,15 @@
 * determinant are exact, from rationals, an integer written whole, with the
 * system's condition number |A|_F |A^-1|_F.
 *
+*
 * path:      /tests/djinterp/modules/math/c/math_tests_complex_matrix_refs.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.30
 *                                                            revised: 2026.11.28
 *******************************************************************************/
 
-
 #ifndef DJINTERP_TESTS_C_MATH_MATH_TESTS_COMPLEX_MATRIX_REFS_H
 #define DJINTERP_TESTS_C_MATH_MATH_TESTS_COMPLEX_MATRIX_REFS_H 1
-
 
 // dj_tests_complex_matrix_entry
 //   struct: a complex entry, rm 2^re + i im 2^ie.
@@ -71,7 +70,6 @@ struct dj_tests_complex_matrix_system
     int         x;
     const char* cond;
 };
-
 
 // g_cmat_entries
 //   every case's and system's entries.
@@ -4246,6 +4244,5 @@ static const struct dj_tests_complex_matrix_system g_cmat_systems[] =
     { 6, 3898, 3934, 1334, "1.20984e+1" },
     { 5, 3946, 3971, 1383, "7.01833" },
 };
-
 
 #endif  // DJINTERP_TESTS_C_MATH_MATH_TESTS_COMPLEX_MATRIX_REFS_H

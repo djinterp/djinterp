@@ -39,11 +39,9 @@ namespace
     }
 }
 
-
 // unique letters per suite (CO == Compress Options) so co-compiled suites never
 // collide on the macro name
 #define D_CO_RUN(_fn)   run(#_fn, &::djinterp::testing::_fn)
-
 
 int main()
 {

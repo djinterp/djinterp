@@ -24,7 +24,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 sink_inner_two
   An inner test with two requires, both held.
@@ -230,7 +229,6 @@ tests_suite_sink_once()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

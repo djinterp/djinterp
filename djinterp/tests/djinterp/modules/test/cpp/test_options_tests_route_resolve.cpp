@@ -21,9 +21,9 @@
 // djinterp
 #include "test_options_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // tests_route_default
 //   a default route matches everything and overrides nothing.
@@ -288,7 +288,6 @@ bool tests_resolve_predicate_selectivity()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

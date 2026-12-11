@@ -23,7 +23,6 @@ NS_TESTING
 
 namespace dt = ::djinterp::test;
 
-
 /*
 tests_aempty_opt_int_empty
   Tests the following:
@@ -93,7 +92,6 @@ bool tests_aempty_distinct_types()
              (!ed.engaged) );
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                BLOCK PROVIDER                                            ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -133,7 +131,6 @@ dt::DBlockSpec alternative_aempty_block()
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

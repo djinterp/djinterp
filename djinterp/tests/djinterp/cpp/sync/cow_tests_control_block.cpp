@@ -336,6 +336,5 @@ bool tests_control_block_lives_in_internal()
     return (in_internal && publicly_aliased);
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

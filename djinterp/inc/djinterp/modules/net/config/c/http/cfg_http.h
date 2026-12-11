@@ -59,7 +59,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // Each is #ifndef-guarded, so a value defined earlier wins.
 
-
 // 1.1    Head limits
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -95,7 +94,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // What the module reads; never set by users.
 
-
 // 2.1    Read by the module
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -107,6 +105,5 @@ TABLE OF CONTENTS
 // D_INTERNAL_HTTP_HEAD_MAX
 //   constant: D_CFG_HTTP_HEAD_MAX, as d_http1_parser_init gives it.
 #define D_INTERNAL_HTTP_HEAD_MAX D_CFG_NORM(D_CFG_HTTP_HEAD_MAX)
-
 
 #endif  // DJINTERP_CONFIG_C_NET_HTTP_CFG_HTTP_H

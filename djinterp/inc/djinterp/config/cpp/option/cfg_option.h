@@ -68,7 +68,6 @@
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
 
 
-
 // I.     the knobs
 
 // D_CFG_OPTION_KEY_TYPE
@@ -119,7 +118,6 @@
 #   define D_CFG_OPTION_SIZE_TYPE       uint32_t
 #endif  // D_CFG_OPTION_SIZE_TYPE
 
-
 // II.    normalisation
 
 // D_INTERNAL_OPTION_LAYOUT_IS_DEFAULT
@@ -144,6 +142,5 @@
     ( (sizeof(D_CFG_OPTION_KEY_TYPE)    == 8u) &&                              \
       (sizeof(D_CFG_OPTION_OFFSET_TYPE) == 4u) &&                              \
       (sizeof(D_CFG_OPTION_SIZE_TYPE)   == 4u) )
-
 
 #endif  // DJINTERP_CONFIG_CPP_OPTION_CFG_OPTION_H

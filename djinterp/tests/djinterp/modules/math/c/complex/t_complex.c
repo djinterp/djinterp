@@ -72,7 +72,6 @@
 #include "../math_tests_complex_five_refs.h"  // g_ref_exp2 ... g_wide_ldbl_expm1
 #include "../math_tests_complex_pow_refs.h"   // g_power_f ... g_power_ld
 
-
 #define D_TESTS_COUNT(array)                                                   \
     (sizeof(array) / sizeof((array)[0]))
 
@@ -931,7 +930,6 @@ d_tests_references(void)
     return;
 }
 
-
 // dj_tests_edge
 //   struct: one family's points at the ends of its range, for one function.
 struct dj_tests_edge
@@ -1007,7 +1005,6 @@ d_tests_edges(void)
 
     return;
 }
-
 
 // d_tests_full_point
 //   a full-width part, (_m[0] 2^48 + _m[1] 2^24 + _m[2]) 2^_e, exactly in
@@ -2769,7 +2766,6 @@ d_tests_infinities(void)
 
     return;
 }
-
 
 // d_tests_paths
 //   the paths no reference reaches, each family's, both bodies where there

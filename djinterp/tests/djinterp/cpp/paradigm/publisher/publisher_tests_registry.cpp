@@ -63,7 +63,6 @@ namespace
     };
 }
 
-
 /*
 tests_registry_default
   Verifies a default-constructed registry.
@@ -564,7 +563,6 @@ bool tests_registry_reserve_topics()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -111,13 +111,13 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // uint16_t, uint32_t
 
+
 // 64-bit floor: this header needs a 64-bit integer type, and compiles to
 // nothing where the build has none - ISO strict C++98 wherever int64_t is
 // `long long`: a 32-bit target, 64-bit Windows or macOS (the owner's ruling of
 // 2026.10.03 on round 3's question 1, (a)). The answer is net_common.h's, taken
 // once per translation unit, so that net's gated headers agree.
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
-
 
 namespace djinterp
 {
@@ -133,7 +133,6 @@ namespace ftp
 // Each enumeration is scoped in a struct at every level (decision 3.4): the
 // enumerators are spelled type::enumerator, the type is type::value, and
 // each value is its C counterpart's.
-
 
 // 1.1    Errors
 //------------------------------------------------------------------------------
@@ -335,7 +334,6 @@ from_c(
 //==============================================================================
 // 2.  OPTIONS
 //==============================================================================
-
 
 // 2.1    Builder
 //------------------------------------------------------------------------------
@@ -545,7 +543,6 @@ private:
 //==============================================================================
 // 3.  CLIENT
 //==============================================================================
-
 
 // 3.1    Callbacks
 //------------------------------------------------------------------------------
@@ -1121,11 +1118,9 @@ private:
     ::dj_ftp_client m_client;
 };
 
-
 }  // namespace ftp
 }  // namespace net
 }  // namespace djinterp
-
 
 #elif (D_INTERNAL_NET_REQUIRE_BACKENDS == 1)
     #error "ftp_client.hpp: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"

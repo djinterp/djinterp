@@ -122,13 +122,13 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint16_t, uint32_t
 
+
 // 64-bit floor: this header needs a 64-bit integer type, and compiles to
 // nothing where the build has none - ISO strict C++98 wherever int64_t is
 // `long long`: a 32-bit target, 64-bit Windows or macOS (the owner's ruling of
 // 2026.10.03 on round 3's question 1, (a)). The answer is net_common.h's, taken
 // once per translation unit, so that net's gated headers agree.
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
-
 
 // Linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
 // translation units link against the C definitions in ftp_client.c.
@@ -138,7 +138,6 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  CONSTANTS
 //==============================================================================
-
 
 // 1.1    Buffer sizes
 //------------------------------------------------------------------------------
@@ -180,7 +179,6 @@ D_EXTERN_C_BEGIN
 // 2.  TYPES
 //==============================================================================
 
-
 // 2.1    Transfer callbacks
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -201,7 +199,6 @@ typedef enum dj_ftp_error (*dj_ftp_source_fn)(void*   _context,
                                             void*   _buffer,
                                             size_t  _capacity,
                                             size_t* _out_size);
-
 
 // 2.2    Security layers
 //------------------------------------------------------------------------------
@@ -277,7 +274,6 @@ struct dj_ftp_security_ops
                           const struct dj_ftp_connection* _connection);
 };
 
-
 // 2.3    Connections and clients
 //------------------------------------------------------------------------------
 // 2.3.1
@@ -329,7 +325,6 @@ struct dj_ftp_client
 //==============================================================================
 // 3.  CLIENT
 //==============================================================================
-
 
 // 3.1    Setup
 //------------------------------------------------------------------------------
@@ -566,9 +561,7 @@ d_ftp_client_close(
     struct dj_ftp_client* _client
 );
 
-
 D_EXTERN_C_END
-
 
 #elif (D_INTERNAL_NET_REQUIRE_BACKENDS == 1)
     #error "ftp_client.h: no 64-bit integer type (D_INTERNAL_NET_HAS_INT64)"

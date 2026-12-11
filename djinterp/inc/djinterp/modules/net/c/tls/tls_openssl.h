@@ -77,7 +77,6 @@ D_EXTERN_C_BEGIN
 //   A program using the engine links the library's ssl and crypto libraries,
 // and on Windows crypt32 as well.
 
-
 // 1.1    OpenSSL
 //------------------------------------------------------------------------------
 /**
@@ -89,8 +88,6 @@ D_NODISCARD
 const struct dj_tls_engine*
 d_tls_engine_openssl(void);
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_NET_TLS_OPENSSL_H

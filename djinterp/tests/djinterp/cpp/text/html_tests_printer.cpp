@@ -19,8 +19,8 @@
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "../../../../inc/djinterp/cpp/text/html/html_printer.hpp"  // policy
 
-
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
+
 
 /*
 d_tests_html_printer_build
@@ -43,7 +43,6 @@ d_tests_html_printer_build(
 
     return;
 }
-
 
 /*
 d_tests_html_printer

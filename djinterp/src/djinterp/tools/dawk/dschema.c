@@ -28,7 +28,6 @@ struct dj_schema_binding
     size_t                            limit;
 };
 
-
 const struct dj_schema_property* d_schema_find(
     const struct dj_schema* _schema,
     const char*             _name
@@ -44,7 +43,6 @@ const struct dj_schema_property* d_schema_find(
 
     return NULL;
 }
-
 
 /*
 d_schema_validate
@@ -102,7 +100,6 @@ bool d_schema_validate(
     return true;
 }
 
-
 /*
 d_schema_bind
   Interns every registered name, so the array can be sized to cover them.
@@ -158,7 +155,6 @@ struct dj_schema_binding* d_schema_bind(
     return binding;
 }
 
-
 void d_schema_binding_free(
     struct dj_schema_binding* _binding
 )
@@ -172,7 +168,6 @@ void d_schema_binding_free(
     return;
 }
 
-
 const struct dj_schema_property* d_schema_lookup(
     const struct dj_schema_binding* _binding,
     uint32_t                        _symbol
@@ -185,7 +180,6 @@ const struct dj_schema_property* d_schema_lookup(
 
     return _binding->by_symbol[_symbol];
 }
-
 
 /*
 d_schema_evaluate

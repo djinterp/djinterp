@@ -20,7 +20,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool tests_factory_make_test_thread()
 {
     DHtWorkerRan sink;
@@ -89,7 +88,6 @@ bool tests_factory_worker_forwarding()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

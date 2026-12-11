@@ -74,5 +74,4 @@ d_tests_cli_edit_nulls(void);
 extern const struct dj_test_case_spec  d_tests_cli_edit[];
 extern const struct dj_test_block_spec d_tests_cli_edit_block;
 
-
 #endif  // DJINTERP_TOOLS_CLI_C_CLI_EDIT_TESTS_H

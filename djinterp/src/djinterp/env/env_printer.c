@@ -50,8 +50,8 @@
 // re_std
 #include "../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, int64_t
 
-
 #if RE_STD_HAS_INT64
+
 
 // D_INTERNAL_ENV_PRINTER_SCOPES
 //   constant: the scopes: one per section the printer knows, by slug.
@@ -68,6 +68,7 @@
 // D_INTERNAL_ENV_PRINTER_WIDTH
 //   constant: the widest column key_width and name_width take.
 #define D_INTERNAL_ENV_PRINTER_WIDTH   255
+
 
 //==============================================================================
 // 1.  THE SCHEMA
@@ -252,6 +253,7 @@ static const char* const VALUE_KIND_NAMES[] =
     "text", "integer", "boolean"
 };
 
+
 //==============================================================================
 // 2.  THE PRESETS
 //==============================================================================
@@ -347,6 +349,7 @@ static const char* const PRESETS[D_ENV_STYLE_COUNT][D_ENV_TEMPLATE_COUNT] =
         ""
     }
 };
+
 
 //==============================================================================
 // 3.  THE DJIN
@@ -451,6 +454,7 @@ d_env_printer_register(
                                          : d_option_env_registry(),
                                      &d_internal_env_printer_djin.frame);
 }
+
 
 //==============================================================================
 // 4.  COMPILING THE PROGRAM
@@ -740,6 +744,7 @@ d_internal_env_printer_after(
 
     return _result;
 }
+
 
 //==============================================================================
 // 5.  SETTING UP AND CHANGING VARIABLES
@@ -1227,6 +1232,7 @@ d_env_style_template(
     return PRESETS[_style][_part];
 }
 
+
 //==============================================================================
 // 6.  WHAT SHOWS
 //==============================================================================
@@ -1669,6 +1675,7 @@ d_internal_env_printer_count(
 
     return count;
 }
+
 
 //==============================================================================
 // 7.  RUNNING THE PROGRAM
@@ -2306,6 +2313,7 @@ d_env_printer_print(
 
     return d_ostream_is_ok(_os);
 }
+
 
 //==============================================================================
 // 8.  DUMPING THE VARIABLES

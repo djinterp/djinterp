@@ -57,7 +57,6 @@ D_EXTERN_C_BEGIN
 // 1.  THE TABLE
 //==============================================================================
 
-
 // 1.1    Declared
 //------------------------------------------------------------------------------
 // d_log_module_net, and a code apiece: d_log_code_net_closed,
@@ -76,8 +75,6 @@ D_LOG_CODES_DECLARE(net, D_NET_LOG_CODES)
 int
 d_net_log_add(void);
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_NET_LOG_H

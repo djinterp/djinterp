@@ -10,14 +10,13 @@
 // djinterp
 #include "./test_archive_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // ta_no_entry
 //   constant: the null result find_entry returns on a miss.
 static const dj::entry* const ta_no_entry = 0;
-
 
 /*
 tests_archive_normalize_name_drops_slash

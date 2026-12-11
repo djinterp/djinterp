@@ -30,7 +30,6 @@
 
 static uint64_t g_state = 0x2545F4914F6CDD1DULL;
 
-
 /*
 d_fuzz_next
   Produces the next value of the xorshift generator driving the test.
@@ -50,7 +49,6 @@ uint64_t d_fuzz_next(void)
     return g_state;
 }
 
-
 /*
 d_fuzz_below
   Produces a pseudo-random value below a bound.
@@ -67,7 +65,6 @@ unsigned d_fuzz_below(
 {
     return (unsigned)(d_fuzz_next() % _bound);
 }
-
 
 /*
 d_fuzz_atom
@@ -88,7 +85,6 @@ void d_fuzz_atom(
     size_t  _limit,
     int     _depth
 );
-
 
 /*
 d_fuzz_branch
@@ -168,7 +164,6 @@ void d_fuzz_branch(
     return;
 }
 
-
 /*
 d_fuzz_alternation
   Appends one to three branches separated by `|`.
@@ -205,7 +200,6 @@ void d_fuzz_alternation(
 
     return;
 }
-
 
 static
 void d_fuzz_atom(
@@ -277,7 +271,6 @@ void d_fuzz_atom(
 
     return;
 }
-
 
 /*
 main

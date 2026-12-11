@@ -34,5 +34,4 @@ struct dj_tests_section
     bool      (*run)(void);
 };
 
-
 #endif  // DJINTERP_PARSE_C_TESTS_SECTION_H

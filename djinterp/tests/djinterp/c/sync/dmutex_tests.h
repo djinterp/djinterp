@@ -61,7 +61,6 @@ bool d_tests_mutex_basic_all(
     struct dj_test_suite* _suite
 );
 
-
 /******************************************************************************
  * III-B. RECURSIVE MUTEX OPERATION TESTS
  *****************************************************************************/
@@ -93,7 +92,6 @@ bool d_tests_recursive_mutex_reentrant(
 bool d_tests_mutex_recursive_all(
     struct dj_test_suite* _suite
 );
-
 
 /******************************************************************************
  * IV. THREAD OPERATION TESTS
@@ -127,7 +125,6 @@ bool d_tests_thread_ops_all(
     struct dj_test_suite* _suite
 );
 
-
 /******************************************************************************
  * IV-B. THREAD-SPECIFIC STORAGE TESTS
  *****************************************************************************/
@@ -147,7 +144,6 @@ bool d_tests_tss_per_thread(
 bool d_tests_tss_all(
     struct dj_test_suite* _suite
 );
-
 
 /******************************************************************************
  * V. CONDITION VARIABLE TESTS
@@ -176,7 +172,6 @@ bool d_tests_cond_timedwait(
 bool d_tests_cond_all(
     struct dj_test_suite* _suite
 );
-
 
 /******************************************************************************
  * VI. READ-WRITE LOCK TESTS
@@ -222,7 +217,6 @@ bool d_tests_rwlock_all(
     struct dj_test_suite* _suite
 );
 
-
 /******************************************************************************
  * VII. SYNCHRONIZATION PRIMITIVE TESTS
  *****************************************************************************/
@@ -239,7 +233,6 @@ bool d_tests_sync_all(
     struct dj_test_suite* _suite
 );
 
-
 /******************************************************************************
  * IX. UTILITY FUNCTION TESTS
  *****************************************************************************/
@@ -255,13 +248,11 @@ bool d_tests_utility_all(
     struct dj_test_suite* _suite
 );
 
-
 /******************************************************************************
  * MODULE-LEVEL AGGREGATION
  *****************************************************************************/
 bool d_tests_dmutex_run_all(
     struct dj_test_suite* _suite
 );
-
 
 #endif  // DJINTERP_TESTS_C_SYNC_DMUTEX_TESTS_H

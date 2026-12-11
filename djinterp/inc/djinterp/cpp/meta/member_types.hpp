@@ -148,10 +148,8 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_META_MEMBER_TYPES_HPP

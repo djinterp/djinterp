@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_fixed_string_layout
   The object's shape in memory.
@@ -178,7 +177,6 @@ bool tests_fixed_string_distinctness()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -20,7 +20,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // literal() appends the run
@@ -36,7 +35,6 @@ bool test_sink_literal()
     return true;
 }
 
-
 // value() appends, accepting both an owning string and a view
 bool test_sink_value()
 {
@@ -50,7 +48,6 @@ bool test_sink_value()
 
     return true;
 }
-
 
 // mixed literal / value calls accumulate in order
 bool test_sink_multiple()
@@ -67,7 +64,6 @@ bool test_sink_multiple()
     return true;
 }
 
-
 // the caller's buffer is appended to, not overwritten
 bool test_sink_reuse()
 {
@@ -80,7 +76,6 @@ bool test_sink_reuse()
 
     return true;
 }
-
 
 // an empty run appends nothing
 bool test_sink_empty()
@@ -97,7 +92,6 @@ bool test_sink_empty()
 }
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
-
 
 dt::DBlockSpec sink_block()
 {
@@ -117,7 +111,6 @@ dt::DBlockSpec sink_block()
     return dt::DBlockSpec{ "sink", "string sink (requires C++17)", {} };
 #endif
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

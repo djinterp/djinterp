@@ -70,7 +70,6 @@ class owning_view : public view_interface<owning_view<Range> >
 private:
     Range m_range;
 
-
 public:
     // default ctor
     //   function: requires Range to be default-constructible.
@@ -98,7 +97,6 @@ public:
     // copy ctor / copy assign — deleted (move-only).
     owning_view(owning_view const&) = delete;
     owning_view& operator=(owning_view const&) = delete;
-
 
     // base (mutable lvalue)
     //   function: returns a reference to the held range. ref-
@@ -136,7 +134,6 @@ public:
         return static_cast<Range const&&>(m_range);
     }
 
-
     // begin / end — forward to the underlying range. Both lvalue
     // and const-lvalue overloads provided.
     RE_STD_CONSTEXPR_CPP14
@@ -170,7 +167,6 @@ public:
     {
         return re_std::end(m_range);
     }
-
 
     // empty / size / data — forward; SFINAE on the underlying.
     RE_STD_CONSTEXPR_CPP14
@@ -239,11 +235,8 @@ struct enable_borrowed_range<owning_view<Range> >
     : enable_borrowed_range<Range>
 {};
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_RANGES_OWNING_VIEW_HPP

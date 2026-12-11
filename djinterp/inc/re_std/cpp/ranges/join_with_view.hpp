@@ -58,7 +58,6 @@
 namespace re_std
 {
 
-
 // ===========================================================================
 // I.   JOIN_WITH_VIEW
 // ===========================================================================
@@ -73,7 +72,6 @@ class join_with_view : public view_interface<join_with_view<View, Sep> >
 public:
     typedef View   base_view;
     typedef Sep    separator_type;
-
 
 private:
     typedef typename remove_reference<
@@ -92,10 +90,8 @@ private:
         "non-propagating cache, not yet shipped in re_std."
     );
 
-
     View   m_base;
     Sep    m_sep;
-
 
 public:
     // =======================================================
@@ -135,13 +131,11 @@ public:
         typedef value_type                                     reference;
         typedef void                                           pointer;
 
-
     private:
         iterator_t<View>           m_outer;
         iterator_t<inner_range>     m_inner;
         bool                        m_in_sep;
         join_with_view const*       m_parent;
-
 
         // satisfy_outer
         //   function: after advancing m_outer, skip empty inner
@@ -162,7 +156,6 @@ public:
                 ++m_outer;
             }
         }
-
 
         // _back_up_to_inner_last
         //   function: steps m_outer backward, skipping empty inners;
@@ -189,7 +182,6 @@ public:
             }
         }
 
-
     public:
         RE_STD_CONSTEXPR
         iterator()
@@ -210,13 +202,11 @@ public:
             satisfy_outer();
         }
 
-
         RE_STD_CONSTEXPR iterator_t<View>
         outer_base() const
         {
             return m_outer;
         }
-
 
         // operator*
         //   function: yields the separator (by copy) when in
@@ -230,7 +220,6 @@ public:
             }
             return reference(*m_inner);
         }
-
 
         // operator++
         //   function: R28 — restructured so the canonical state
@@ -282,7 +271,6 @@ public:
             ++(*this);
             return tmp;
         }
-
 
         // operator-- (pre, bidirectional path)
         //   function: three cases.
@@ -338,7 +326,6 @@ public:
             return tmp;
         }
 
-
         RE_STD_CONSTEXPR bool
         operator==(
             iterator const& _rhs
@@ -360,7 +347,6 @@ public:
         }
     };
 
-
     // =======================================================
     // I.B   NESTED SENTINEL
     // =======================================================
@@ -369,7 +355,6 @@ public:
     {
     private:
         sentinel_t<View>  m_outer_end;
-
 
     public:
         RE_STD_CONSTEXPR
@@ -383,7 +368,6 @@ public:
         )
             : m_outer_end(_e)
         {}
-
 
         friend RE_STD_CONSTEXPR bool
         operator==(
@@ -422,7 +406,6 @@ public:
         }
     };
 
-
 public:
     RE_STD_CONSTEXPR
     join_with_view()
@@ -439,7 +422,6 @@ public:
           m_sep(static_cast<Sep&&>(_sep))
     {}
 
-
     RE_STD_CONSTEXPR View
     base() const
     {
@@ -453,7 +435,6 @@ public:
         return m_sep;
     }
 
-
     iterator
     begin() const
     {
@@ -466,7 +447,6 @@ public:
         return sentinel(re_std::end(m_base));
     }
 };
-
 
 // ===========================================================================
 // II.  JOIN_WITH_CLOSURE (bound form for pipe syntax)
@@ -509,7 +489,6 @@ struct join_with_closure : range_adaptor_closure<join_with_closure<Sep> >
 
 }  // internal
 
-
 // ===========================================================================
 // III. VIEWS::JOIN_WITH
 // ===========================================================================
@@ -549,11 +528,8 @@ namespace views
     }
 }  // namespace views
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_RANGES_JOIN_WITH_VIEW_HPP

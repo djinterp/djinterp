@@ -12,6 +12,7 @@
 // djinterp
 #include "./dfile_tests.h"
 
+
 /******************************************************************************
  * XIII. SYMBOLIC LINK TESTS
  *****************************************************************************/
@@ -65,7 +66,6 @@ bool d_tests_dfile_symlinks_available(void)
 
     return false;
 }
-
 
 /*
 d_tests_dfile_symlink
@@ -166,7 +166,6 @@ bool d_tests_dfile_symlink(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dfile_readlink
@@ -273,7 +272,6 @@ bool d_tests_dfile_readlink(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dfile_is_symlink
   Tests d_file_is_symlink for checking if path is symbolic link.
@@ -368,7 +366,6 @@ bool d_tests_dfile_is_symlink(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dfile_symbolic_links_all

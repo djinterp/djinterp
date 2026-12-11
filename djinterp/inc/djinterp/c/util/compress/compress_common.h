@@ -1539,8 +1539,6 @@ d_decompress_gzip_to_sink(
     size_t*                _out_size
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_UTIL_COMPRESS_COMMON_H

@@ -83,7 +83,6 @@
                                                         // / run_suite
 #endif
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -93,7 +92,6 @@ namespace dt = ::djinterp::test;
 
 // fixtures + check helper: normal (section-file) mode only
 #ifndef DTEST_SPEC_MODE
-
 
 // =========================================================================
 //  shared check helper
@@ -118,7 +116,6 @@ bool test_builder_check(
 
     return _condition;
 }
-
 
 // =========================================================================
 //  event-handler fixtures
@@ -223,7 +220,6 @@ struct DSessionEndRecorder
     }
 };
 
-
 // =========================================================================
 //  a custom event tag (for the generic on<> / fire<> surface)
 // =========================================================================
@@ -232,7 +228,6 @@ struct DSessionEndRecorder
 //   a user-declared test event carrying the visited node - proves on<> and
 // fire<> work for events beyond the built-in lifecycle set.
 D_TEST_EVENT(DOnCustomProbe, "t.test.builder.custom_probe");
-
 
 // =========================================================================
 //  a kind set in which `block` is a leaf (to drive rank rejection)
@@ -257,7 +252,6 @@ std::vector<dt::DTestKind> leaf_block_kinds()
 }
 
 #endif  // !DTEST_SPEC_MODE
-
 
 // =========================================================================
 //  test declarations (visible in both modes; defined in the section TUs)
@@ -364,7 +358,6 @@ bool tests_traversal_fold();
 bool tests_clear_resets_state();
 
 bool tests_accessors_tree_and_callables();
-
 
 #ifdef DTEST_SPEC_MODE
 
@@ -577,7 +570,6 @@ dt::DModuleSpec builder_spec()
 NS_END  // testing
 NS_END  // djinterp
 
-
 // D_TB_CHECK
 //   macro: evaluates its expression exactly once and routes the result
 // through test_builder_check, capturing the expression text and source
@@ -586,6 +578,5 @@ NS_END  // djinterp
 #define D_TB_CHECK(...)                                                        \
     ::djinterp::testing::test_builder_check(                                   \
         (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__)
-
 
 #endif  // DJINTERP_TEST_BUILDER_TESTS_

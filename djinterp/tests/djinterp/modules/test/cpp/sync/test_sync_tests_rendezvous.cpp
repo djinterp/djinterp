@@ -29,7 +29,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 bool tests_rendezvous_try_receive_empty()
 {
     dt::DTestRendezvous<int> rv;
@@ -178,7 +177,6 @@ bool tests_rendezvous_multiple_exchanges_mt()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

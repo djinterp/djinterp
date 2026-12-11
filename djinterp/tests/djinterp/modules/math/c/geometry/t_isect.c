@@ -27,7 +27,6 @@
 // unit under test
 #include "../../../../../../inc/djinterp/modules/math/c/geometry/isect.h"
 
-
 static long          g_checks   = 0;
 static long          g_failures = 0;
 static unsigned long g_state    = 1618033u;

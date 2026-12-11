@@ -103,7 +103,6 @@ TABLE OF CONTENTS
 // classifiers; the OPERATIONS (map / map_inplace / filter_rows / select_rows)
 // are unaffected.
 
-
 NS_DJINTERP
 
 
@@ -205,7 +204,6 @@ NS_INTERNAL
         pointer   m_data;
         size_type m_size;
     };
-
 
     // column_cursor
     //   class: a strided random-access iterator stepping down one column of a
@@ -390,7 +388,6 @@ NS_INTERNAL
         difference_type m_stride;
     };
 
-
     // basic_column_view
     //   class: a non-owning strided window onto one column - the projection
     // T[*,c] = (v_{r,c})_r. Read-only when Cell is const-qualified.
@@ -470,7 +467,6 @@ NS_INTERNAL
         size_type       m_count;
         difference_type m_stride;
     };
-
 
     // row_arrow
     //   type: arrow-operator proxy for row_cursor, holding the dereferenced
@@ -1087,7 +1083,6 @@ template<typename Derived,
          typename SizeType,
          typename DifferenceType>
 using table_base = DTableBase<Derived, Type, SizeType, DifferenceType>;
-
 
 NS_END  // djinterp
 

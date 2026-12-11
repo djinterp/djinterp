@@ -31,7 +31,6 @@
 
 NS_DJINTERP
 
-
 // channel_t
 //   the scalar every model stores: the C kernel's float, since each model
 // derives from its C struct.  D_COLOR_CHANNEL_TYPE once offered to change it,
@@ -45,7 +44,6 @@ static_assert(std::is_same<D_COLOR_CHANNEL_TYPE, float>::value,
               "kernel's float, which every color model stores. Remove the "
               "definition.");
 #endif
-
 
 // clamp_channel / approx_equal
 //   the two generic scalar helpers the foundation exposes.  Single-return
@@ -72,7 +70,6 @@ bool approx_equal(
     return (_a < _b ? _b - _a : _a - _b) <= _eps;
 }
 
-
 // ---- model-tag hierarchy ----------------------------------------------------
 // Empty base + one tag per model; a wrapper advertises membership of the
 // conversion graph by exposing a nested model_tag.
@@ -85,7 +82,6 @@ struct hsv_tag     : DColorModelTag {};
 struct ycbcr_tag   : DColorModelTag {};
 struct cie_xyz_tag : DColorModelTag {};
 struct cie_lab_tag : DColorModelTag {};
-
 
 NS_INTERNAL
 
@@ -108,7 +104,6 @@ NS_INTERNAL
 
 NS_END   // internal
 
-
 // is_color_model
 //   a model participates in the conversion graph; transport types (rgba,
 // rgba_premul) deliberately do not.  cv/ref are stripped first.
@@ -126,7 +121,6 @@ struct is_color_model
 template <typename Type>
 D_CONSTEXPR bool is_color_model_v = is_color_model<Type>::value;
 #endif
-
 
 NS_END   // djinterp
 

@@ -61,7 +61,6 @@ D_EXTERN_C_BEGIN
 // 1.  CONNECTIONS
 //==============================================================================
 
-
 // 1.1    Options
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -439,8 +438,6 @@ int d_postgres_cancel_finish(
     struct pg_cancel_conn* _cancel
 ) D_NOTHROW;
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_DB_POSTGRES_POSTGRES_CONNECTION_H

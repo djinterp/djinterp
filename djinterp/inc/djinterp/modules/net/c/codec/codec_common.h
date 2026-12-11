@@ -53,7 +53,6 @@ D_EXTERN_C_BEGIN
 // 1.  ERRORS
 //==============================================================================
 
-
 // 1.1    Error codes
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -83,8 +82,6 @@ d_net_codec_error_to_net(
     enum dj_net_codec_error _error
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_NET_CODEC_COMMON_H

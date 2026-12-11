@@ -55,7 +55,6 @@ using one_col = DTableShape<5, int>;
 
 }  // namespace
 
-
 /*
 tests_table_shape
   the type-level shape and its queries

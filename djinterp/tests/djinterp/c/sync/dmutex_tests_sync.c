@@ -51,11 +51,9 @@ dj_thread_result_t d_test_once_conc_worker(
     return D_THREAD_SUCCESS;
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 // test functions
 ///////////////////////////////////////////////////////////////////////////////
-
 
 /*
 d_tests_call_once
@@ -119,7 +117,6 @@ bool d_tests_call_once(
     return result;
 }
 
-
 /*
 d_tests_call_once_concurrent
   Tests d_call_once with multiple threads racing.
@@ -176,7 +173,6 @@ bool d_tests_call_once_concurrent(
 
     return result;
 }
-
 
 /*
 d_tests_sync_all

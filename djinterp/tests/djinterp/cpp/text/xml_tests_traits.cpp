@@ -27,8 +27,8 @@
 #include "../../../../inc/djinterp/cpp/text/xml/xml.hpp"  // traits, vocabulary
 #include "../../../../inc/djinterp/cpp/text/xml/xml_dialect.hpp"  // dialects
 
-
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
+
 
 //==============================================================================
 // PROBES
@@ -257,7 +257,6 @@ d_tests_xml_vocabulary(void)
     return;
 }
 
-
 /*
 d_tests_xml_accessors
   Tests the following:
@@ -303,7 +302,6 @@ d_tests_xml_accessors(void)
 
     return;
 }
-
 
 /*
 d_tests_xml_structure
@@ -394,7 +392,6 @@ d_tests_xml_structure(void)
     return;
 }
 
-
 /*
 d_tests_xml_documents
   Tests the following:
@@ -462,8 +459,8 @@ d_tests_xml_documents(void)
 
 #endif  // C++11
 
-
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
+
 
 //==============================================================================
 // xml_dialect.hpp
@@ -474,7 +471,6 @@ static_assert(djinterp::DXmlDialect1_0::is_valid_element_name("ns:a-b.c_1"),
               "a valid name, at compile time");
 static_assert(!djinterp::DXmlDialect1_0::is_valid_element_name("1a"),
               "a name can't start with a digit, at compile time");
-
 
 // DTestsXmlCustomDialect
 //   probe: a dialect of its own, by its flag.
@@ -490,7 +486,6 @@ struct DTestsXmlIntFlag
 {
     static constexpr int flag = 0;
 };
-
 
 /*
 d_tests_xml_dialect_properties
@@ -568,7 +563,6 @@ d_tests_xml_dialect_properties(void)
     return;
 }
 
-
 /*
 d_tests_xml_dialect_names
   Tests the following:
@@ -604,7 +598,6 @@ d_tests_xml_dialect_names(void)
 
     return;
 }
-
 
 /*
 d_tests_xml_dialect_detection

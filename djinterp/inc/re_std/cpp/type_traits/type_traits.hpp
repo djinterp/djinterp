@@ -214,5 +214,4 @@ XIV.  LOGICAL OPERATORS
 
 #endif  // floor, for now
 
-
 #endif  // RE_STD_TYPE_TRAITS_TYPE_TRAITS_HPP

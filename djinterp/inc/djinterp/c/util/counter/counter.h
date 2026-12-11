@@ -131,7 +131,6 @@ D_EXTERN_C_BEGIN
 // 1.  TYPES
 //==============================================================================
 
-
 // 1.1    The types a counter counts in
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -394,7 +393,6 @@ extern const struct dj_counter_ops d_counter_bounded_ops;
 // its address, so counters, timers and the other kinds share them. Values
 // here are biased: the stored bits with the sign bit flipped for a signed
 // type, so that every type orders as its unsigned type does.
-
 
 // 2.1    What a type implies
 //------------------------------------------------------------------------------
@@ -1182,7 +1180,6 @@ d_internal_counter_at_max64(
 //                                            0)) );
 //     }
 
-
 // 3.1    Unbounded
 //------------------------------------------------------------------------------
 //   d_counter_<t>_init(counter, initial)          set at `initial`
@@ -1797,8 +1794,6 @@ d_count_compare(
     struct dj_count _b
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_UTIL_COUNTER_H

@@ -27,7 +27,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 namespace
 {
 
@@ -267,8 +266,6 @@ parity_in_range(
              (_value <= _range.upper) );
 }
 
-
-
 // parity_step_by
 //   function: step `_step` of the 2 x k_parity_value_count steps the tests
 // try (the first half increments, the second decrements) on both counters.
@@ -501,7 +498,6 @@ D_INTERNAL_PARITY_OPS(i64, std::int64_t,  std::uint64_t)
 
 }  // namespace
 
-
 /*
 tests_counter_parity_steps
   Two steps from every start, against the C counter.
@@ -655,7 +651,6 @@ bool tests_counter_parity_compare_reset()
     return true;
 }
 
-
 /*
 tests_counter_parity_widths
   Every integer width, against C's counter of the same type.
@@ -680,7 +675,6 @@ bool tests_counter_parity_widths()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

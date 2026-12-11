@@ -30,6 +30,5 @@ struct random_access_iterator_tag : public bidirectional_iterator_tag
 {
 };
 
-
 }  // re_std
 #endif  // RE_STD_ITERATOR_RANDOM_ACCESS_ITERATOR_TAG_HPP

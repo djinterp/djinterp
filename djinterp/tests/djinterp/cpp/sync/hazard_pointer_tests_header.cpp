@@ -28,7 +28,6 @@
 // this time - the first inclusion already brought djinterp.hpp in behind it.
 #include "../../../../inc/djinterp/cpp/sync/hazard_pointer.hpp"
 
-
 NS_DJINTERP
 NS_TESTING
 
@@ -307,7 +306,6 @@ bool tests_the_std_delegation_aliases_exist_when_selected()
     return true;
 #endif
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -28,7 +28,6 @@ static int  g_checks = 0;
 static int  g_failed = 0;
 static char g_path[1024];
 
-
 /*
 d_tests_check
   Counts one check, and names it when it fails.

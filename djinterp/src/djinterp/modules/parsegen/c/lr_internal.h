@@ -37,7 +37,6 @@
 #include "../../../../../inc/djinterp/modules/parsegen/c/lr.h"  // the tables,
                                                                 // the options
 
-
 // dj_parsegen_lr_vec
 //   struct: a growing array drawn from an arena.
 struct dj_parsegen_lr_vec
@@ -145,7 +144,6 @@ struct dj_parsegen_lr_build
     struct dj_parsegen_lr_vec            closure;
     struct dj_parsegen_lr_grammar        g;
 };
-
 
 // vec
 /**
@@ -438,6 +436,5 @@ d_parsegen_lr_internal_ielr(
     const struct dj_parsegen_lr_lalr*      _lalr,
     struct dj_parsegen_lr_automaton*       _split
 );
-
 
 #endif  // DJINTERP_C_PARSEGEN_LR_INTERNAL_H

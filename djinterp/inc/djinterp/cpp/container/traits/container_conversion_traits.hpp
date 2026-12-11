@@ -531,7 +531,6 @@ public:
             native_content_level_of<to_type>::value );
 };
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now

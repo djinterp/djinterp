@@ -59,12 +59,10 @@
 #include "djinterp/modules/test/cpp/test_defaults.hpp"   // spec mode: enriched authoring surface + run_module / run_suite
 #endif
 
-
 NS_DJINTERP
 NS_TESTING
 
 #ifndef DTEST_SPEC_MODE  // fixtures + check helper: normal (section-file) mode only
-
 
 // =========================================================================
 //  shared check helper
@@ -89,7 +87,6 @@ bool event_table_check(
 
     return _condition;
 }
-
 
 // =========================================================================
 //  shared fixtures - bucket keys and erased handlers
@@ -126,7 +123,6 @@ verdict ret_consume(
     return verdict::consume;
 }
 
-
 // =========================================================================
 //  shared fixtures - types for the erasure key (kappa)
 // =========================================================================
@@ -141,7 +137,6 @@ struct DTkA
 struct DTkB
 {
 };
-
 
 // =========================================================================
 //  shared fixtures - iteration visitors
@@ -199,7 +194,6 @@ struct DBucketVisitCounter
         }
     }
 };
-
 
 // =========================================================================
 //  shared fixtures - structural fakes for detection / concepts
@@ -277,7 +271,6 @@ struct DWrongInsertTable
     }
 };
 
-
 // =========================================================================
 //  test declarations
 // =========================================================================
@@ -341,7 +334,6 @@ bool tests_concept_clearable_counting();
 bool tests_concept_optional_features();
 bool tests_concept_extended();
 bool tests_concept_derived_false_on_non_table();
-
 
 #ifdef DTEST_SPEC_MODE
 
@@ -547,7 +539,6 @@ dt::DModuleSpec event_table_spec()
 NS_END  // testing
 NS_END  // djinterp
 
-
 // D_ET_CHECK
 //   macro: evaluates its expression exactly once and routes the result
 // through event_table_check, capturing the expression text and source
@@ -557,6 +548,5 @@ NS_END  // djinterp
 #define D_ET_CHECK(...)                                                       \
     ::djinterp::testing::event_table_check(                                   \
         (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__)
-
 
 #endif  // DJINTERP_EVENT_TABLE_TESTS_

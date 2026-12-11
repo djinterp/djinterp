@@ -59,7 +59,6 @@ IV.   INSTANCE                                      (profn<F>)
       --------------------------------------------------------
 */
 
-
 #ifndef DJINTERP_FUNCTIONAL_PROFUNCTOR_HPP
 #define DJINTERP_FUNCTIONAL_PROFUNCTOR_HPP 1
 
@@ -77,7 +76,6 @@ IV.   INSTANCE                                      (profn<F>)
 
 
 NS_DJINTERP
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             I.    THE ARROW WRAPPER  (profn<F>)                         ///
@@ -110,7 +108,6 @@ struct DProfn
     }
 };
 
-
 // make_profn
 //   function: wraps a callable into a profn (deducing and decaying F).
 template<typename Fn>
@@ -122,7 +119,6 @@ DProfn<typename std::decay<Fn>::type> make_profn(
 {
     return DProfn<typename std::decay<Fn>::type>(std::forward<Fn>(_f));
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             II.   PROFUNCTOR PROTOCOL                                   ///
@@ -143,7 +139,6 @@ DProfn<typename std::decay<Fn>::type> make_profn(
 template<typename Profunctor,
          typename Enable = void>
 struct profunctor_traits;
-
 
 NS_INTERNAL
 
@@ -211,7 +206,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // is_profunctor
 //   trait: true if Type has a specialization of profunctor_traits (after
 // cv-ref stripping).
@@ -221,14 +215,12 @@ struct is_profunctor
 {
 };
 
-
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 // is_profunctor_v
 //   value: convenience alias for is_profunctor<Type>::value.
 template<typename Type>
 static constexpr bool is_profunctor_v = is_profunctor<Type>::value;
 #endif
-
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -238,7 +230,6 @@ static constexpr bool is_profunctor_v = is_profunctor<Type>::value;
     concept Profunctor = is_profunctor<Type>::value;
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             III.  GENERIC PROFUNCTOR OPERATIONS                         ///
@@ -266,7 +257,6 @@ auto dimap(
         _post);
 }
 
-
 // lmap
 //   function: adapts only the input - pre : A' -> A - leaving the output.
 // dimap with identity on the right (the contravariant map).
@@ -285,7 +275,6 @@ auto lmap(
         internal::DProfunctorIdentityHelper());
 }
 
-
 // rmap
 //   function: adapts only the output - post : B -> B' - leaving the input.
 // dimap with identity on the left (the covariant map; the profunctor's fmap).
@@ -303,7 +292,6 @@ auto rmap(
         internal::DProfunctorIdentityHelper(),
         _post);
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///             IV.   INSTANCE  (profn<F>)                                  ///
@@ -333,10 +321,8 @@ struct profunctor_traits<DProfn<Fn>, void>
     }
 };
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_FUNCTIONAL_PROFUNCTOR_HPP

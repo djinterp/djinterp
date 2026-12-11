@@ -54,9 +54,7 @@
                                                    // uint16_t, uint8_t,
                                                    // uint64_t
 
-
 NS_DJINTERP
-
 
 // =============================================================================
 // I.   dom_string_id / null_string
@@ -70,7 +68,6 @@ using dom_string_id = re_std::uint32_t;
 // D_DOM_NULL_STRING
 //   constant: sentinel string ID meaning "no string".
 constexpr dom_string_id D_DOM_NULL_STRING = 0;
-
 
 // =============================================================================
 // II.  dom_string_table
@@ -159,7 +156,6 @@ private:
     std::unordered_map<std::string, dom_string_id>   m_index;
 };
 
-
 // =============================================================================
 // III. dom_node
 // =============================================================================
@@ -199,7 +195,6 @@ struct dom_node
     // parses.  Matches arena_node::stable_id semantics.
     re_std::uint64_t   stable_id;
 
-
     // ---- string references ----
 
     // name
@@ -216,7 +211,6 @@ struct dom_node
     //   field: raw documentation comment text.
     dom_string_id   comment;
 
-
     // ---- source location ----
 
     // file
@@ -231,14 +225,12 @@ struct dom_node
     //   field: 1-based source column.  0 = unknown.
     re_std::uint32_t   column;
 
-
     // ---- flags ----
 
     // is_definition
     //   field: true if this node is a definition (as opposed
     // to a forward declaration).
     bool            is_definition;
-
 
     // ============================================================
     //  construction
@@ -278,10 +270,8 @@ struct dom_node
     }
 };
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARSE_PARSERS_CPP_DOM_NODE_HPP

@@ -27,7 +27,6 @@ NS_TESTING
 
 namespace dt = ::djinterp::test;
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                lift_a2 OVER THE BRIDGE APPLICATIVE  (box)                ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -191,7 +190,6 @@ bool tests_lift_a2_box_result_type()
     return std::is_same< decltype(r), box<int> >::value;
 }
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                lift_a2 OVER THE DIRECT APPLICATIVE  (ident)              ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -235,7 +233,6 @@ bool tests_lift_a2_ident_arg_order()
 
     return (r == ident<int>(7));
 }
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                BLOCK PROVIDER                                            ///
@@ -301,7 +298,6 @@ dt::DBlockSpec applicative_lift_a2_block()
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

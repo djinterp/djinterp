@@ -106,7 +106,6 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
-
 //   match.hpp names no new carrier: a clause is a pattern (pattern.hpp)
 // paired with a handler, evaluation returns maybe / result (the functional
 // carriers), and the ordered-choice semantics are shared verbatim with the
@@ -284,7 +283,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 // match_handler_result
 //   trait: the return type of Handler when applied to Input (with the
 // pattern's Captures available), or the no_handler_result sentinel if Handler
@@ -305,7 +303,6 @@ template<typename Handler,
          typename Captures>
 using match_handler_result_t =
     typename match_handler_result<Handler, Input, Captures>::type;
-
 
 // is_match_handler
 //   trait: true iff Handler is callable in one of the accepted shapes
@@ -333,7 +330,6 @@ struct is_input_handler
         internal::handler_takes_input<Handler, Input>::value;
 };
 
-
 // is_match_guard
 //   trait: true iff Guard is callable as (const Input&) with a
 // bool-convertible result - the shape accepted by the guarded when().
@@ -352,7 +348,6 @@ struct is_match_guard<Guard, Input, void_t<
                 std::declval<const Input&>())))
 >> : std::true_type
 {};
-
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
@@ -521,7 +516,6 @@ private:
 template<typename Pattern,
          typename Handler>
 using match_clause = DMatchClause<Pattern, Handler>;
-
 
 // =================================================================
 //  b. when
@@ -993,7 +987,6 @@ make_matcher()
     return DMatcher<Input, Output>();
 }
 
-
 // =================================================================
 //  b. apply_range
 // =================================================================
@@ -1062,7 +1055,6 @@ struct is_match_clause<Type, void_t<
 >> : std::true_type
 {};
 
-
 // is_matcher_like
 //   trait: detects the runtime matcher surface - nested input_type and
 // output_type plus an apply(input) face.  Element-agnostic beyond those.
@@ -1080,7 +1072,6 @@ struct is_matcher_like<Type, void_t<
             std::declval<const typename Type::input_type&>()))
 >> : std::true_type
 {};
-
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
@@ -1131,10 +1122,8 @@ concept matcher_c = is_matcher_like<Type>::value;
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARADIGM_MATCH_HPP

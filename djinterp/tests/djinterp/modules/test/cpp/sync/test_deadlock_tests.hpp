@@ -111,18 +111,15 @@
                                                         // run_module (spec)
 #endif
 
-
 // D_HD_FACTORY_RETURNABLE - see the header banner.
 #ifndef D_HD_FACTORY_RETURNABLE
 #define D_HD_FACTORY_RETURNABLE 0
 #endif
 
-
 NS_DJINTERP
 NS_TESTING
 
 namespace dt = ::djinterp::test;
-
 
 // D_HD_CHECK - unique two-letter suffix (hD = deadlock).
 inline
@@ -144,7 +141,6 @@ bool hd_check(
 #define D_HD_CHECK(...)                                                        \
     ::djinterp::testing::hd_check(                                            \
         (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__)
-
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
@@ -179,7 +175,6 @@ std::chrono::seconds hd_long_timeout()
 }
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 // - (part 2) declarations - visible in BOTH modes -------------------------
 
@@ -286,7 +281,6 @@ bool tests_dfactory_make_deadlock_watchdog();
 bool tests_dfactory_make_with_description();
 
 #endif  // D_HD_FACTORY_RETURNABLE
-
 
 // - (part 3) the spec provider - spec mode only ---------------------------
 #ifdef DTEST_SPEC_MODE
@@ -511,7 +505,6 @@ dt::DModuleSpec deadlock_spec()
     };
 }
 #endif  // DTEST_SPEC_MODE
-
 
 NS_END  // testing
 NS_END  // djinterp

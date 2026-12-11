@@ -36,7 +36,6 @@
 static int g_checks = 0;
 static int g_failed = 0;
 
-
 /*
 d_tests_check
   Counts one check, and names it when it fails.
@@ -58,7 +57,6 @@ void d_tests_check(
 
     return;
 }
-
 
 /*
 d_tests_read
@@ -86,7 +84,6 @@ bool d_tests_read(
 
     return read;
 }
-
 
 /*
 d_tests_value_is
@@ -123,7 +120,6 @@ bool d_tests_value_is(
     return same;
 }
 
-
 /*
 d_tests_raw_is
   Whether an argument is written as the text expected.
@@ -149,7 +145,6 @@ bool d_tests_raw_is(
              (memcmp(&_cmake->text[argument->start], _expected,
                      length) == 0) );
 }
-
 
 /*
 d_tests_arguments
@@ -263,7 +258,6 @@ void d_tests_arguments(void)
     return;
 }
 
-
 /*
 d_tests_comments
   Tests the following:
@@ -325,7 +319,6 @@ void d_tests_comments(void)
     return;
 }
 
-
 /*
 d_tests_lines
   Tests the following:
@@ -379,7 +372,6 @@ void d_tests_lines(void)
 
     return;
 }
-
 
 /*
 d_tests_blocks
@@ -469,7 +461,6 @@ void d_tests_blocks(void)
     return;
 }
 
-
 /*
 d_tests_refusals
   Tests the following:
@@ -550,7 +541,6 @@ void d_tests_refusals(void)
     return;
 }
 
-
 /*
 d_tests_generated
   Tests the following:
@@ -580,7 +570,6 @@ void d_tests_generated(void)
 
     return;
 }
-
 
 /*
 d_tests_reads_back
@@ -614,7 +603,6 @@ bool d_tests_reads_back(
 
     return same;
 }
-
 
 /*
 d_tests_writing
@@ -717,7 +705,6 @@ void d_tests_writing(void)
     return;
 }
 
-
 // d_tests_corpus
 //   struct: what a corpus run counted.
 struct dj_tests_corpus
@@ -731,7 +718,6 @@ struct dj_tests_corpus
     size_t unpaired;
     size_t failed;
 };
-
 
 /*
 d_tests_slurp
@@ -788,7 +774,6 @@ char* d_tests_slurp(
     return text;
 }
 
-
 /*
 d_tests_place_holds
   Whether a record's line and column are the ones its offset gives.
@@ -814,7 +799,6 @@ bool d_tests_place_holds(
                (_start < _line_starts[_line]) ) &&
              ((_start - _line_starts[_line - 1u] + 1u) == _column) );
 }
-
 
 /*
 d_tests_whole
@@ -999,7 +983,6 @@ size_t d_tests_whole(
     return broken;
 }
 
-
 /*
 d_tests_corpus_file
   Reads one file and proves the reading whole.
@@ -1078,7 +1061,6 @@ void d_tests_corpus_file(
     return;
 }
 
-
 /*
 d_tests_is_cmake
   Whether a file name is CMake's: CMakeLists.txt, *.cmake or *.cmake.in.
@@ -1096,7 +1078,6 @@ bool d_tests_is_cmake(
              ( (span > 9u) &&
                (strcmp(&_name[span - 9u], ".cmake.in") == 0) ) );
 }
-
 
 /*
 d_tests_corpus_walk
@@ -1152,7 +1133,6 @@ void d_tests_corpus_walk(
     return;
 }
 
-
 /*
 d_tests_print_passed
   Prints the arguments CMake passes for one argument, as `show` prints
@@ -1202,7 +1182,6 @@ size_t d_tests_print_passed(
 
     return count;
 }
-
 
 /*
 d_tests_values
@@ -1279,7 +1258,6 @@ int d_tests_values(
 
     return read ? 0 : 1;
 }
-
 
 /*
 main

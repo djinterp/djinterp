@@ -42,7 +42,6 @@
 *******************************************************************************/
 #include "../../../../../inc/djinterp/cpp/util/archive/archive.hpp"
 
-
 // std
 #include <vector>
 #include "../../../../../inc/djinterp/env/util/compress/env_compress_link.h"

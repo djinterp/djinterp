@@ -47,7 +47,6 @@ struct dj_tests_test_suite_held
     char                    text[D_TESTS_TEST_SUITE_OUT_ROOM];
 };
 
-
 /**
  * @brief Opens a fixed ostream over a holder's array, NUL-terminated.
  *
@@ -132,7 +131,6 @@ d_tests_test_suite_out_path(
     return ( (written > 0) &&
              ((size_t)written < _size) );
 }
-
 
 /*
 d_tests_test_suite_output_ostream

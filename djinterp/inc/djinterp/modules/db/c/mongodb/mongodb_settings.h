@@ -55,14 +55,12 @@ TABLE OF CONTENTS
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: section 1.5's
                                                  // floor; int64_t
 
-
 D_EXTERN_C_BEGIN
 
 
 //==============================================================================
 // 1.  SETTINGS
 //==============================================================================
-
 
 // 1.1    Read concern
 //------------------------------------------------------------------------------
@@ -137,8 +135,6 @@ int64_t d_mongodb_get_max_time_ms(
 ) D_NOTHROW;
 #endif  // defined(INT64_MAX)
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_DB_MONGODB_MONGODB_SETTINGS_H

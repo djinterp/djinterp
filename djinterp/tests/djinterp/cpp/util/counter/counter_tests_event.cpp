@@ -17,7 +17,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_counter_event_counts
   Counting an event.
@@ -170,7 +169,6 @@ bool tests_counter_event_other_counters()
 
     return true;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

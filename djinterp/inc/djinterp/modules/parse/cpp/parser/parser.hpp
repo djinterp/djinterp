@@ -82,7 +82,6 @@
 NS_DJINTERP
 NS_PARSE
 
-
 // ================================================================
 //  I.   DParserExpr<Derived>
 // ================================================================
@@ -171,7 +170,6 @@ protected:
     ) = default;
 };
 
-
 // ================================================================
 //  II.  is_parser  /  parser concept
 // ================================================================
@@ -193,7 +191,6 @@ struct is_parser
     template<typename T>
     static constexpr bool is_parser_v = is_parser<T>::value;
 #endif
-
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -222,7 +219,6 @@ struct is_parser
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-
 // ================================================================
 //  III. SFINAE-safe member-type extractors
 // ================================================================
@@ -235,7 +231,6 @@ D_DEFINE_MEMBER_TYPE_OR(parser_input_type, input_type, void)
 // parser_result_type / parser_result_type_t
 //   trait/type: SFINAE-safe extraction of a parser's result_type.
 D_DEFINE_MEMBER_TYPE_OR(parser_result_type, result_type, void)
-
 
 // ================================================================
 //  IV.  is_text_parser  /  is_binary_parser
@@ -308,7 +303,6 @@ struct is_binary_parser : internal::is_binary_parser_helper<T>
         is_binary_parser<T>::value;
 #endif
 
-
 // ================================================================
 //  V.   DParsersCompatible
 // ================================================================
@@ -356,7 +350,6 @@ struct DParsersCompatible
     static constexpr bool parsers_compatible_v =
         DParsersCompatible<A, B>::value;
 #endif
-
 
 // ================================================================
 //  VI.  parser<R, E>  —  the type-erasing handle
@@ -421,7 +414,6 @@ public:
     parser& operator=(parser&&)      = default;
     ~parser() = default;
 
-
     // parse_impl
     //   method: the CRTP hook the DParserExpr base dispatches to.
     // An uninitialised handle (constructed by `parser()`) yields an
@@ -464,9 +456,7 @@ private:
     function_type m_fn;
 };
 
-
 NS_END  // parse
-
 
 // ================================================================
 //  VII.  monad_traits<parser<R, E>>
@@ -547,7 +537,6 @@ struct monad_traits<parse::parser<Result, Element>>
     }
 };
 
-
 // applicative_traits<parser<R, E>>
 //   specialisation: parser is an Applicative.  pure is the monad's
 // unit; ap runs the function-producing parser, then the value-
@@ -617,7 +606,6 @@ struct applicative_traits<parse::parser<Result, Element>>
     }
 };
 
-
 // alternative_traits<parser<R, E>>
 //   specialisation: parser is an Alternative.  empty() always fails;
 // choice(p, q) is PEG ordered choice — try p first, commit on
@@ -679,11 +667,8 @@ struct alternative_traits<parse::parser<Result, Element>>
     }
 };
 
-
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_PARSE_PARSER_HPP

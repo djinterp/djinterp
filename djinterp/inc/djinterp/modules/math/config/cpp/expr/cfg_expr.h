@@ -54,7 +54,6 @@ TABLE OF CONTENTS
 // 1.  KNOBS
 //==============================================================================
 
-
 // 1.1    A compiled term
 //------------------------------------------------------------------------------
 // A compiled term runs on a stack of operands whose greatest depth is known
@@ -78,6 +77,5 @@ TABLE OF CONTENTS
 #if ( (D_CFG_MATH_EXPR_PROGRAM_STACK) < 1 )
     #error "D_CFG_MATH_EXPR_PROGRAM_STACK must be a number from 1"
 #endif
-
 
 #endif  // DJINTERP_CONFIG_CPP_MATH_EXPR_CFG_EXPR_H

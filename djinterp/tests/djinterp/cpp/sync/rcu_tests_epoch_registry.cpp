@@ -291,6 +291,5 @@ bool tests_registry_is_not_copyable_or_movable()
     return pinned;
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

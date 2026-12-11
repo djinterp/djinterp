@@ -22,7 +22,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 tests_move_backward_basic
   Verifies the algorithm moves a range in reverse and returns the destination
@@ -123,7 +122,6 @@ tests_move_backward_empty()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

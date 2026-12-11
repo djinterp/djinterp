@@ -21,9 +21,9 @@
 // djinterp
 #include "test_builder_tests.hpp"  // corresponding header
 
+
 NS_DJINTERP
 NS_TESTING
-
 
 // tests_structure_module_block_test_counts
 //   a module / block / test chain builds the three-level forest and the
@@ -221,7 +221,6 @@ bool tests_structure_explicit_tree_keeps_kinds()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

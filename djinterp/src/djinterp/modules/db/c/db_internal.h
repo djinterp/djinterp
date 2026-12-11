@@ -80,7 +80,6 @@ TABLE OF CONTENTS
 // 1.  BUFFERS
 //==============================================================================
 
-
 // 1.1    Buffer type
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -155,7 +154,6 @@ void d_internal_db_buffer_release(
 // Each builder starts all zero, takes entries until it is finished or
 // released, and must be one or the other: finishing hands its memory to the
 // list, releasing frees it. Both leave the builder empty and reusable.
-
 
 // 2.1    Name lists
 //------------------------------------------------------------------------------
@@ -326,7 +324,6 @@ void d_internal_db_rows_release(
 // 3.  STATEMENT TEXT
 //==============================================================================
 
-
 // 3.1    Quoting
 //------------------------------------------------------------------------------
 // 3.1.1
@@ -457,7 +454,6 @@ enum dj_internal_db_format_status d_internal_db_vformat_dialect(
 // 4.  VALUES
 //==============================================================================
 
-
 // 4.1    Numbers
 //------------------------------------------------------------------------------
 // numbers - read as a server writes them in text: an optional sign, digits,
@@ -482,7 +478,6 @@ bool d_internal_db_parse_real(
 // 5.  COLUMN DEFINITIONS
 //==============================================================================
 
-
 // 5.1    Primary keys
 //------------------------------------------------------------------------------
 // primary keys - a column set's key, in the order struct dj_db_column's
@@ -502,11 +497,9 @@ size_t d_internal_db_key_column(
 );
 
 
-
 //==============================================================================
 // 6.  KINDS
 //==============================================================================
-
 
 // 6.1    SQLSTATEs
 //------------------------------------------------------------------------------
@@ -518,6 +511,5 @@ size_t d_internal_db_key_column(
 enum dj_db_vendor_kind d_internal_db_kind_of_sqlstate(
     const char* _sqlstate
 );
-
 
 #endif  // DJINTERP_C_DB_DB_INTERNAL_H

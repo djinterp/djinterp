@@ -29,7 +29,6 @@ int dt_swap_eval()
     return (_a * 10) + _b;
 }
 
-
 /*
 tests_constexpr_swap_runtime
   Tests the following:

@@ -39,7 +39,6 @@
 #include "../type_utility.hpp"  // clean_t
 #include "../lifetime.hpp"
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
@@ -49,7 +48,6 @@ NS_DJINTERP
 //  WHEN A VALUE IS FIXED
 // ==========================================================================
 
-
 // ConstexprLifetimeTyped
 // concept: constexpr-capable - its lifetime includes the compile-time stage.
 // The meta-level predicate; ConstexprContainer is the container view.
@@ -57,13 +55,11 @@ template<typename Type>
 concept ConstexprLifetimeTyped =
     is_constexpr_lifetime_v<clean_t<Type>>;
 
-
 // RuntimeOnlyLifetimeTyped
 //   concept: the runtime stage EXCLUSIVELY - not constant-evaluable.
 template<typename Type>
 concept RuntimeOnlyLifetimeTyped =
     is_runtime_only_lifetime_v<clean_t<Type>>;
-
 
 // DualLifetimeTyped
 // concept: spans BOTH stages - the literal-type case, constexpr-capable and
@@ -73,11 +69,9 @@ template<typename Type>
 concept DualLifetimeTyped =
     is_dual_lifetime_v<clean_t<Type>>;
 
-
 // ==========================================================================
 //  SIGNALS
 // ==========================================================================
-
 
 // LiteralTyped
 // concept: a literal type by the portable probe - the general structural
@@ -85,7 +79,6 @@ concept DualLifetimeTyped =
 template<typename Type>
 concept LiteralTyped =
     is_literal_type_v<clean_t<Type>>;
-
 
 // DeclaresLifetimeCategory
 //   concept: carries the static `lifetime_category` member - the opt-in that
@@ -96,10 +89,8 @@ concept DeclaresLifetimeCategory =
 
 NS_END  // djinterp
 
-
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_META_CONCEPTS_LIFETIME_CONCEPTS_HPP

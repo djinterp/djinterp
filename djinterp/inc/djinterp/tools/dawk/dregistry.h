@@ -46,7 +46,6 @@ TABLE OF CONTENTS
 // 1.  OPERATIONS
 //==============================================================================
 
-
 // 1.1    Evaluation
 //------------------------------------------------------------------------------
 bool d_registry_evaluate(
@@ -84,6 +83,5 @@ bool d_registry_repair(
     char*                _out,
     size_t               _out_size
 );
-
 
 #endif  // DJINTERP_TOOLS_DAWK_DREGISTRY_H

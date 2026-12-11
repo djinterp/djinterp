@@ -80,7 +80,6 @@ TABLE OF CONTENTS
 #include <djinterp/cpp/djinterp.hpp>                         // framework root
 #include <djinterp/cpp/util/compress/compress_options.hpp>  // the options
 
-
 NS_DJINTERP
 
 
@@ -110,7 +109,6 @@ enum status
 //==============================================================================
 // 2.  CODECS
 //==============================================================================
-
 
 // 2.1    The tags
 //------------------------------------------------------------------------------
@@ -745,8 +743,6 @@ NS_INTERNAL
 
 NS_END  // internal
 
-
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TEST_PACK_FACADE_COMPRESS_HPP

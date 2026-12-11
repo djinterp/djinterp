@@ -25,13 +25,11 @@
 // djinterp
 #include "event_handler_tests.hpp"
 
-
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
 
 NS_DJINTERP
 NS_TESTING
-
 
 // tests_concept_is_handler
 bool tests_concept_is_handler()
@@ -58,7 +56,6 @@ bool tests_concept_is_handler()
     return ok;
 }
 
-
 // tests_concept_handler_for
 bool tests_concept_handler_for()
 {
@@ -71,7 +68,6 @@ bool tests_concept_handler_for()
 
     return ok;
 }
-
 
 // tests_concept_void_verdict_handler_for
 bool tests_concept_void_verdict_handler_for()
@@ -88,7 +84,6 @@ bool tests_concept_void_verdict_handler_for()
 
     return ok;
 }
-
 
 // tests_concept_nothrow_handlers
 bool tests_concept_nothrow_handlers()
@@ -109,7 +104,6 @@ bool tests_concept_nothrow_handlers()
     return ok;
 }
 
-
 // tests_concept_handler_for_event_of_arity
 bool tests_concept_handler_for_event_of_arity()
 {
@@ -125,7 +119,6 @@ bool tests_concept_handler_for_event_of_arity()
 
     return ok;
 }
-
 
 // tests_concept_arity_aliases
 bool tests_concept_arity_aliases()
@@ -149,7 +142,6 @@ bool tests_concept_arity_aliases()
 
     return ok;
 }
-
 
 // tests_concept_non_event_safety
 bool tests_concept_non_event_safety()
@@ -177,17 +169,13 @@ bool tests_concept_non_event_safety()
     return ok;
 }
 
-
 NS_END  // testing
 NS_END  // djinterp
 
-
 #else   // !D_ENV_CPP_FEATURE_LANG_CONCEPTS - concept layer absent
-
 
 NS_DJINTERP
 NS_TESTING
-
 
 // On standards without concepts the header omits the concept layer entirely,
 // so these tests have nothing to bind to and pass vacuously.  The declarations
@@ -202,9 +190,7 @@ bool tests_concept_handler_for_event_of_arity()  { return true; }
 bool tests_concept_arity_aliases()               { return true; }
 bool tests_concept_non_event_safety()            { return true; }
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS

@@ -69,8 +69,6 @@ struct remove_cv
 
 #endif  // RE_STD_LANG_HAS_ALIAS_TEMPLATES
 
-
 }  // re_std
-
 
 #endif  // RE_STD_TYPE_TRAITS_REMOVE_CV_HPP

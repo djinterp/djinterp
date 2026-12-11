@@ -15,7 +15,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 // tests_sort_monoid_run_default_construction
 bool tests_sort_monoid_run_default_construction()
 {
@@ -46,7 +45,6 @@ bool tests_sort_monoid_run_default_construction()
     return result.ok();
 }
 
-
 // tests_sort_monoid_run_comparator_construction
 bool tests_sort_monoid_run_comparator_construction()
 {
@@ -73,7 +71,6 @@ bool tests_sort_monoid_run_comparator_construction()
 
     return result.ok();
 }
-
 
 // tests_sort_monoid_run_adopting_construction
 bool tests_sort_monoid_run_adopting_construction()
@@ -110,7 +107,6 @@ bool tests_sort_monoid_run_adopting_construction()
 
     return result.ok();
 }
-
 
 // tests_sort_monoid_run_accessors
 bool tests_sort_monoid_run_accessors()
@@ -149,7 +145,6 @@ bool tests_sort_monoid_run_accessors()
 
     return result.ok();
 }
-
 
 // tests_sort_monoid_run_value_semantics
 bool tests_sort_monoid_run_value_semantics()
@@ -198,7 +193,6 @@ bool tests_sort_monoid_run_value_semantics()
 
     return result.ok();
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

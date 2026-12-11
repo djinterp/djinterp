@@ -126,7 +126,6 @@ TABLE OF CONTENTS
                                                //   has_tuple_size,
                                                // DSizeLifetime
 
-
 NS_DJINTERP
 
 
@@ -344,7 +343,6 @@ public:
     static constexpr bool size_lifetime_consistent =
         static_storage_implies_constexpr_size<clean_type>::value;
 };
-
 
 NS_END  // djinterp
 

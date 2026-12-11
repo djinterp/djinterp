@@ -48,13 +48,13 @@
 #include "../../../../../inc/djinterp/cpp/paradigm/template/template.hpp"  // the header under test (bare form)
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 
+
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
 namespace djinterp { namespace test {} }
 
 NS_DJINTERP
 NS_TESTING
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                SHARED FIXTURES                                          ///
@@ -74,7 +74,6 @@ using carrier  = std::string;
 // err_type
 //   type: E, the error arm of the parser sink sigma = (rho x tau) + E.
 using err_type = std::string;
-
 
 // - transformations F : tau x tau -> sigma ---------------------------------
 
@@ -106,7 +105,6 @@ struct total_len
         return _bound_template.size() + _source.size();
     }
 };
-
 
 // - unary stages g : x -> y ------------------------------------------------
 
@@ -146,7 +144,6 @@ struct twice
     }
 };
 
-
 // - ambient-template (Reader) stages f : (t, x) -> y ------------------------
 
 // wrap
@@ -175,7 +172,6 @@ struct DSuffixTemplate
         return _x + "/" + _bound_template;
     }
 };
-
 
 // - non-conforming shapes (the traits must reject these) --------------------
 
@@ -244,7 +240,6 @@ struct DMutableUnary
     }
 };
 
-
 // - noexcept witnesses (evaluate carries D_NOEXCEPT_IF) ---------------------
 
 // DNoexceptUnary
@@ -270,7 +265,6 @@ struct DThrowingUnary
         return _source;
     }
 };
-
 
 // - constexpr fixtures over carrier tau = int -------------------------------
 //   Every public entry point in the module is D_CONSTEXPR.  std::string is not
@@ -327,7 +321,6 @@ struct DReaderAdd
         return _bound_template + _x;
     }
 };
-
 
 // - parsers: sigma = (rho x tau) + E ----------------------------------------
 
@@ -451,7 +444,6 @@ struct DFoldContinuation
     }
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                TEST DECLARATIONS                                         ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -550,7 +542,6 @@ bool tests_concept_source_transformer_for_rejects_non_const_callable();
 bool tests_concept_parse_outcome_c();
 bool tests_concepts_agree_with_their_traits();
 bool tests_concept_constrains_a_template();
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                SPEC-PROVIDER FACE  (DTEST_SPEC_MODE)                     ///
@@ -857,9 +848,7 @@ inline
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TEST_TEMPLATE_TESTS_

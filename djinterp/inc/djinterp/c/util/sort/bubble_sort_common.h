@@ -86,7 +86,6 @@ D_EXTERN_C_BEGIN
 // 1.  PROPERTIES
 //==============================================================================
 
-
 // D_BUBBLE_SORT_IS_STABLE
 //   macro: 1 - only a strict precedence exchanges a pair, so equivalent
 // elements never move past one another.
@@ -105,7 +104,6 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 2.  SWEEPING A RUN OF PAIRS
 //==============================================================================
-
 
 /**
  * @brief Sweeps the adjacent pairs (i-1, i) for i in [`_begin`, `_end`),
@@ -138,7 +136,6 @@ d_bubble_pass(
 //==============================================================================
 // 3.  THE ADJACENT PAIR
 //==============================================================================
-
 
 /**
  * @brief Exchanges the pair at `_earlier` and `_later` when the later element
@@ -185,8 +182,6 @@ d_bubble_compare_exchange(
     return true;
 }
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_UTIL_SORT_BUBBLE_SORT_COMMON_H

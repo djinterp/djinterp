@@ -685,7 +685,6 @@ bool d_tests_dstring_is_whitespace(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /******************************************************************************
  * II. COUNTING TESTS
  *****************************************************************************/
@@ -945,7 +944,6 @@ bool d_tests_dstring_count_substr(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /******************************************************************************
  * III. HASHING TESTS
  *****************************************************************************/
@@ -1052,7 +1050,6 @@ bool d_tests_dstring_hash(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /******************************************************************************
  * UTIL ALL - AGGREGATE RUNNER

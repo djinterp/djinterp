@@ -39,6 +39,7 @@
 #include "../../../../../../inc/djinterp/cpp/paradigm/adapter/adapter.hpp"  // the header under test (bare form)
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module (full-from-inc)
 
+
 ///////////////////////////////////////////////////////////////////////////////
 ///                BUG NOTES (adapter.hpp, as shipped)                       ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -86,14 +87,12 @@
 //   constrained_adapt (uncomment the line below, or pass -D on the build).
 // #define D_ADAPTER_BYREF_FIXED 1
 
-
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
 namespace djinterp { namespace test {} }
 
 NS_DJINTERP
 NS_TESTING
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                SHARED HELPER TYPES                                       ///
@@ -217,7 +216,6 @@ struct vector_policy
     }
 };
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///                TEST DECLARATIONS                                         ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -301,7 +299,6 @@ bool tests_adaptable_to();
 bool tests_adapter_for();
 bool tests_function_adaptable();
 bool tests_constrained_adapt();
-
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                SPEC-PROVIDER FACE  (DTEST_SPEC_MODE)                     ///
@@ -552,9 +549,7 @@ inline
 
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TEST_ADAPTER_TESTS_

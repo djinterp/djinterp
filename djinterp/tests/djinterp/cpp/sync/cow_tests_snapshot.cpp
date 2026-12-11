@@ -389,6 +389,5 @@ bool tests_snapshot_use_count()
              is_noexcept );
 }
 
-
 NS_END  // testing
 NS_END  // djinterp

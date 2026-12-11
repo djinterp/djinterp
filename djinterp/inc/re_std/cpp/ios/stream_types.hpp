@@ -43,6 +43,7 @@
 #include "../../config.hpp"  // RE_STD_* configuration
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
+
 // std
 //   mbstate_t is a C library type; <cwchar> is the portable spelling and is
 // available in C++98.
@@ -135,6 +136,5 @@ typedef fpos<std::mbstate_t> u32streampos;
 }
 
 #endif  // floor, for now
-
 
 #endif  // RE_STD_IOS_STREAM_TYPES_HPP

@@ -76,7 +76,6 @@ TABLE OF CONTENTS
 //==============================================================================
 // The socket APIs tcp.c has an implementation for.
 
-
 // 1.1    Backend identifiers
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -118,7 +117,6 @@ TABLE OF CONTENTS
 // 2.  CAPABILITIES
 //==============================================================================
 // What the selected API offers. Each flag is 0 without a backend.
-
 
 // 2.1    Features
 //------------------------------------------------------------------------------
@@ -234,6 +232,5 @@ TABLE OF CONTENTS
         #define D_ENV_TCP_CAN_COUNT 0
     #endif
 #endif  // D_ENV_TCP_CAN_COUNT
-
 
 #endif  // DJINTERP_ENV_NET_TCP_ENV_TCP_H

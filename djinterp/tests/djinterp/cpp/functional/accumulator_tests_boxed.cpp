@@ -17,7 +17,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 test_boxed_run_container
   Folds a container through a type-erased accumulator.
@@ -39,7 +38,6 @@ bool test_boxed_run_container()
     return true;
 }
 
-
 /*
 test_boxed_step_finalize
   Drives a boxed accumulator one value at a time.
@@ -57,7 +55,6 @@ bool test_boxed_step_finalize()
 
     return true;
 }
-
 
 /*
 test_boxed_run_non_vector_container
@@ -79,7 +76,6 @@ bool test_boxed_run_non_vector_container()
 
     return true;
 }
-
 
 /*
 test_boxed_factory_deduction
@@ -107,7 +103,6 @@ bool test_boxed_factory_deduction()
     return true;
 }
 
-
 /*
 run_boxed_tests
   Aggregates every boxed-section test.
@@ -121,7 +116,6 @@ bool run_boxed_tests()
              test_boxed_run_non_vector_container() &&
              test_boxed_factory_deduction() );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

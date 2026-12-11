@@ -60,7 +60,6 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // Single digits, and the flag that chooses their case, are net_common.h's.
 
-
 // 1.1    Encoding and decoding
 //------------------------------------------------------------------------------
 /**
@@ -113,8 +112,6 @@ d_net_hex_decode(
     size_t*             _size
 );
 
-
 D_EXTERN_C_END
-
 
 #endif  // DJINTERP_C_NET_CODEC_HEX_H

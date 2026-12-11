@@ -69,7 +69,6 @@ class ref_view : public view_interface<ref_view<Range> >
 private:
     Range* m_range;
 
-
 public:
     // value ctor (lvalue ref)
     //   function: stores the address of _r. The ref_view's
@@ -89,7 +88,6 @@ public:
         Range&&
     ) = delete;
 
-
     // base
     //   function: returns the underlying range by reference.
     RE_STD_CONSTEXPR Range&
@@ -98,7 +96,6 @@ public:
     {
         return *m_range;
     }
-
 
     // begin / end — forward to the underlying range's begin / end.
     RE_STD_CONSTEXPR
@@ -116,7 +113,6 @@ public:
     {
         return re_std::end(*m_range);
     }
-
 
     // empty / size / data — forward to the underlying range when
     // each operation is well-formed. SFINAE via trailing return
@@ -160,11 +156,8 @@ struct enable_borrowed_range<ref_view<Range> >
     : true_type
 {};
 
-
 }  // re_std
 
-
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
-
 
 #endif  // RE_STD_RANGES_REF_VIEW_HPP

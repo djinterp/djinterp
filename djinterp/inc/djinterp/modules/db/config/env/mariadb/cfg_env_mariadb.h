@@ -51,7 +51,6 @@ TABLE OF CONTENTS
 // 1.  VENDOR HEADER INCLUSION CONTROL
 //==============================================================================
 
-
 // 1.1    Client header
 //------------------------------------------------------------------------------
 // 1.1.1
@@ -94,7 +93,6 @@ TABLE OF CONTENTS
 // 2.  DETECTION MODE
 //==============================================================================
 
-
 // 2.1    Client detection
 //------------------------------------------------------------------------------
 // 2.1.1
@@ -133,6 +131,5 @@ TABLE OF CONTENTS
 #if !D_CFG_IS_BOOL(D_CFG_ENV_MARIADB_CUSTOM)
     #error "D_CFG_ENV_MARIADB_CUSTOM must be 0 or 1"
 #endif
-
 
 #endif  // DJINTERP_CONFIG_ENV_DB_MARIADB_CFG_ENV_MARIADB_H

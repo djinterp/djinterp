@@ -34,7 +34,6 @@ namespace
     using non_t = int;
 }
 
-
 /*
 tests_trait_has_connect
   Verifies has_connect detects a .connect(callable) method.
@@ -324,7 +323,6 @@ bool tests_trait_observable_arity()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

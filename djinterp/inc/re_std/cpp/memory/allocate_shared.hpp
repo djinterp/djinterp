@@ -30,7 +30,6 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // std
@@ -90,7 +89,6 @@ allocate_shared(const Alloc& _alloc, Args&&... _args)
     return shared_ptr<T>::_sp_internal_from_cb(_cb->get(), _cb);
 }
 
-
 // All array forms share this internal byte-allocation + element-loop
 // pattern. The two control points are:
 //   - the count (runtime for unbounded, compile-time for bounded)
@@ -149,7 +147,6 @@ allocate_shared(const Alloc& _alloc, std::size_t _n)
     return shared_ptr<T>::_sp_internal_from_cb(_arr, _cb);
 }
 
-
 // ---------------------------------------------------------------------
 // allocate_shared<T[]>(alloc, _n, _u)  -  unbounded, copy-init
 // ---------------------------------------------------------------------
@@ -200,7 +197,6 @@ allocate_shared(const Alloc& _alloc, std::size_t _n,
 
     return shared_ptr<T>::_sp_internal_from_cb(_arr, _cb);
 }
-
 
 // ---------------------------------------------------------------------
 // allocate_shared<T[_N]>(alloc)  -  bounded, value-init
@@ -253,7 +249,6 @@ allocate_shared(const Alloc& _alloc)
     return shared_ptr<T>::_sp_internal_from_cb(_arr, _cb);
 }
 
-
 // ---------------------------------------------------------------------
 // allocate_shared<T[_N]>(alloc, _u)  -  bounded, copy-init
 // ---------------------------------------------------------------------
@@ -305,7 +300,6 @@ allocate_shared(const Alloc& _alloc,
 
     return shared_ptr<T>::_sp_internal_from_cb(_arr, _cb);
 }
-
 
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

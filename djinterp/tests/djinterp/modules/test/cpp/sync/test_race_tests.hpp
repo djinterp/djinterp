@@ -87,18 +87,15 @@
                                                         // run_module (spec)
 #endif
 
-
 // D_HR_FACTORY_RETURNABLE - see the header banner.
 #ifndef D_HR_FACTORY_RETURNABLE
 #define D_HR_FACTORY_RETURNABLE 0
 #endif
 
-
 NS_DJINTERP
 NS_TESTING
 
 namespace dt = ::djinterp::test;
-
 
 // D_HR_CHECK - unique two-letter suffix (hR = race).
 inline
@@ -120,7 +117,6 @@ bool hr_check(
 #define D_HR_CHECK(...)                                                        \
     ::djinterp::testing::hr_check(                                            \
         (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__)
-
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
@@ -168,7 +164,6 @@ void hr_fill_log(
 }
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
 
 // - (part 2) declarations - visible in BOTH modes -------------------------
 
@@ -275,7 +270,6 @@ bool tests_rfactory_make_race_probe();
 bool tests_rfactory_make_and_run();
 
 #endif  // D_HR_FACTORY_RETURNABLE
-
 
 // - (part 3) the spec provider - spec mode only ---------------------------
 #ifdef DTEST_SPEC_MODE
@@ -488,7 +482,6 @@ dt::DModuleSpec race_spec()
     };
 }
 #endif  // DTEST_SPEC_MODE
-
 
 NS_END  // testing
 NS_END  // djinterp

@@ -121,7 +121,6 @@ std::string long_chain(
 
 }  // anonymous namespace
 
-
 /*
 tests_session_ebnf
   An EBNF grammar, from text to a parser that runs.

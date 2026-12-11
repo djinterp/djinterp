@@ -19,7 +19,6 @@ NS_TESTING
 
 using namespace ::djinterp::test;
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///   compile-time invariants - II. STATUS CLASSIFICATION                    ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -50,7 +49,6 @@ static_assert(DTestStatus::failed  < DTestStatus::skipped, "");
 static_assert(DTestStatus::skipped < DTestStatus::pending, "");
 static_assert(DTestStatus::pending < DTestStatus::error,   "");
 
-
 ///////////////////////////////////////////////////////////////////////////////
 ///   runtime tests - II. STATUS CLASSIFICATION                              ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -76,7 +74,6 @@ namespace
         return -1;
     }
 }  // namespace
-
 
 /*
 tests_test_status
@@ -191,7 +188,6 @@ bool tests_test_status()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

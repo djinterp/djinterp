@@ -170,7 +170,6 @@ bool d_tests_dtime_monotonic_time_ms(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dtime_monotonic_time_us
   Tests d_monotonic_time_us for getting monotonic time in microseconds.
@@ -367,7 +366,6 @@ bool d_tests_dtime_monotonic_time_us(struct dj_test_suite* _suite)
     return true;
 }
 
-
 /*
 d_tests_dtime_monotonic_time_ns
   Tests d_monotonic_time_ns for getting monotonic time in nanoseconds.
@@ -554,7 +552,6 @@ bool d_tests_dtime_monotonic_time_ns(struct dj_test_suite* _suite)
 
     return true;
 }
-
 
 /*
 d_tests_dtime_monotonic_time_all

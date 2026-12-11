@@ -23,7 +23,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
 // DGenFull
 //   the running example from the header: two valued ints, a unary flag, and a
@@ -42,7 +41,6 @@ using DFullSet = ::djinterp::option_set<
     ::djinterp::DUnaryOption<setting::visible>,
     ::djinterp::option<setting::name,   ::djinterp::field< ::djinterp::DFixedString<4> >> >;
 #endif
-
 
 ::djinterp::test::DBlockSpec option_generator_frontend_block()
 {
@@ -264,7 +262,6 @@ using DFullSet = ::djinterp::option_set<
 
     return block;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

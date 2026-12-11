@@ -85,7 +85,6 @@ IV.   traversable_traits specialisations  (djinterp:: scope)
 
 NS_DJINTERP
 
-
 // ================================================================
 //  I.   value-level polynomial-functor vocabulary
 // ================================================================
@@ -125,7 +124,6 @@ struct DPolyVar
 template<typename X>
 using poly_var = DPolyVar<X>;
 
-
 // DPolyUnit
 //   struct: the unit variant.  F(X) = 1.  Carries no payload; the
 // X parameter is phantom and exists only to satisfy the functor
@@ -143,7 +141,6 @@ struct DPolyUnit
 // old name, until 0.9.0-rc.1
 template<typename X>
 using poly_unit = DPolyUnit<X>;
-
 
 // DPolyConst
 //   struct: a constant variant.  F(X) = K_C, a fixed value of type
@@ -173,7 +170,6 @@ struct DPolyConst
 template<typename C,
          typename X>
 using poly_const = DPolyConst<C, X>;
-
 
 // DPolySum
 //   struct: a binary sum.  F(X) = L(X) + R(X).  Tagged union of two
@@ -232,7 +228,6 @@ template<typename Left,
          typename Right>
 using poly_sum = DPolySum<Left, Right>;
 
-
 // DPolyProduct
 //   struct: a binary product.  F(X) = First(X) × Second(X).
 // Encodes a production's RHS string (or a constructor's argument
@@ -273,7 +268,6 @@ struct DPolyProduct
 template<typename First,
          typename Second>
 using poly_product = DPolyProduct<First, Second>;
-
 
 // ================================================================
 //  II.  type-level shapes  (documentation only)
@@ -338,9 +332,6 @@ struct poly_mu_t
     using functor = F;
 };
 
-
-
-
 // ================================================================
 //  III. functor_traits specialisations
 //  IV.  traversable_traits specialisations
@@ -382,7 +373,6 @@ struct functor_traits<DPolyVar<X>, void>
     }
 };
 
-
 // traversable_traits<poly_var<X>>
 //   specialisation: the identity functor as a Traversable.
 // traverse(fa, f) runs f on the single value and rebuilds.
@@ -413,7 +403,6 @@ struct traversable_traits<DPolyVar<X>, void>
             });
     }
 };
-
 
 // --- poly_unit -------------------------------------------------
 
@@ -446,7 +435,6 @@ struct functor_traits<DPolyUnit<X>, void>
         return DPolyUnit<out_t>();
     }
 };
-
 
 // traversable_traits<poly_unit<X>>
 //   specialisation: traverse never invokes _function (no X
@@ -484,7 +472,6 @@ struct traversable_traits<DPolyUnit<X>, void>
     }
 };
 
-
 // --- poly_const ------------------------------------------------
 
 // functor_traits<poly_const<C, X>>
@@ -514,7 +501,6 @@ struct functor_traits<DPolyConst<C, X>, void>
         return DPolyConst<C, out_t>(_fa.content);
     }
 };
-
 
 // traversable_traits<poly_const<C, X>>
 //   specialisation: traverse never invokes _function (X is
@@ -552,7 +538,6 @@ struct traversable_traits<DPolyConst<C, X>, void>
             shape_t(_fa.content));
     }
 };
-
 
 // --- poly_sum --------------------------------------------------
 
@@ -595,7 +580,6 @@ struct functor_traits<DPolySum<L, R>, void>
     }
 };
 
-
 // --- poly_product ----------------------------------------------
 
 // functor_traits<poly_product<F, G>>
@@ -630,10 +614,8 @@ struct functor_traits<DPolyProduct<F, G>, void>
     }
 };
 
-
 NS_END  // djinterp
 
 #endif  // floor, for now
-
 
 #endif  // DJINTERP_FUNCTIONAL_POLYNOMIAL_HPP

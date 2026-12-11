@@ -14,8 +14,8 @@
 // posix
 #include <unistd.h>  // alarm
 
-
 #if !(D_INTERNAL_NET_HAS_INT64 == 1)
+
 
 /*
 tests_tls_without_int64

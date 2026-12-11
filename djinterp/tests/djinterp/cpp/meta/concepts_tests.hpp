@@ -100,7 +100,6 @@ void record_assertion(
     return;
 }
 
-
 // record_assertion (with detail)
 //   function: the five-argument form the bodies also used: the detail and
 // the extra text are printed with a failure.
@@ -163,8 +162,6 @@ void run_unit_test(
 #define D_CONCEPTS_CHECK(...) \
     record_assertion(verdict, (__VA_ARGS__), #__VA_ARGS__)
 
-
-
 // =============================================================================
 // A.   ASSERTION MACROS
 // =============================================================================
@@ -189,8 +186,6 @@ void run_unit_test(
         record_assertion(verdict, !(expr), "!(" #expr ")");                   \
     } while (0)
 
-
-
 namespace fixtures
 {
 
@@ -205,8 +200,6 @@ namespace fixtures
 // IMPORTANT: these are *fixtures*, not part of the production surface;
 // they live in a sub-namespace specifically so they cannot collide with
 // the djinterp:: names they're testing.
-
-
 
 // -----------------------------------------------------------------------------
 // C.1  Class fixtures (triviality / polymorphism / abstraction / finality)
@@ -357,7 +350,6 @@ public:
     ~noncopyable_class() = default;
 };
 
-
 // -----------------------------------------------------------------------------
 // C.2  Enum fixtures
 // -----------------------------------------------------------------------------
@@ -379,7 +371,6 @@ enum class scoped_enum_t
     B
 };
 
-
 // -----------------------------------------------------------------------------
 // C.3  Union fixture
 // -----------------------------------------------------------------------------
@@ -392,7 +383,6 @@ union union_t
     int   i;
     float f;
 };
-
 
 // -----------------------------------------------------------------------------
 // C.4  Pointer-to-member fixtures
@@ -407,7 +397,6 @@ struct pointee_class
     int  data;
     void member_fn() {}
 };
-
 
 // -----------------------------------------------------------------------------
 // C.5  Container-shaped fixtures (nested types, size(), max_size, ...)
@@ -459,7 +448,6 @@ struct no_size_type
     std::size_t size() const D_NOEXCEPT { return 0; }
 };
 
-
 // -----------------------------------------------------------------------------
 // C.6  Allocator fixture
 // -----------------------------------------------------------------------------
@@ -487,7 +475,6 @@ struct minimal_allocator
     bool operator==(const minimal_allocator&) const D_NOEXCEPT { return true; }
     bool operator!=(const minimal_allocator&) const D_NOEXCEPT { return false; }
 };
-
 
 // -----------------------------------------------------------------------------
 // C.7  Template fixtures
@@ -531,7 +518,6 @@ struct template_with_base_value_type : base_for_value_type
     using value_type = base_for_value_type;
 };
 
-
 // -----------------------------------------------------------------------------
 // C.8  Tuple fixtures
 // -----------------------------------------------------------------------------
@@ -552,7 +538,6 @@ using empty_tuple_t = std::tuple<>;
 // single_element_tuple_t
 //   helper: a one-element tuple.
 using single_element_tuple_t = std::tuple<int>;
-
 
 // -----------------------------------------------------------------------------
 // C.9  Callable fixtures (invocable concepts)
@@ -579,7 +564,6 @@ struct returns_void
 {
     void operator()() const { }
 };
-
 
 // -----------------------------------------------------------------------------
 // C.10  Method-detection fixtures
@@ -608,11 +592,8 @@ struct method_haver
 struct method_lacker
 {};
 
-
 }  // namespace fixtures
 #endif  // !DTEST_SPEC_MODE  (fixtures)
-
-
 
 // =============================================================================
 // B.   PER-SECTION TEST FUNCTION DECLARATIONS
@@ -645,7 +626,6 @@ bool concepts_tests_logical();
 bool concepts_tests_invocable();
 bool concepts_tests_numeric();
 bool concepts_tests_pack();
-
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -709,9 +689,7 @@ concepts_spec()
 }
 #endif  // DTEST_SPEC_MODE
 
-
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_TESTS_META_CONCEPTS_TESTS_

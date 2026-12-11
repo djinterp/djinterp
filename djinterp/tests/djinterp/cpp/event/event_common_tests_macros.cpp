@@ -29,7 +29,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 namespace
 {
     // DMacEmpty
@@ -97,7 +96,6 @@ namespace
     D_EVENT_EMPTY(DMacAfter, "t.event.macros.after");
 }
 
-
 // tests_d_event_payload
 bool tests_d_event_payload()
 {
@@ -120,7 +118,6 @@ bool tests_d_event_payload()
 
     return ok;
 }
-
 
 // tests_d_event_name
 bool tests_d_event_name()
@@ -145,7 +142,6 @@ bool tests_d_event_name()
     return ok;
 }
 
-
 // tests_d_event_empty
 bool tests_d_event_empty()
 {
@@ -164,7 +160,6 @@ bool tests_d_event_empty()
     return ok;
 }
 
-
 // tests_d_event_arity_range
 bool tests_d_event_arity_range()
 {
@@ -180,7 +175,6 @@ bool tests_d_event_arity_range()
 
     return ok;
 }
-
 
 // tests_d_event_is_event
 bool tests_d_event_is_event()
@@ -202,7 +196,6 @@ bool tests_d_event_is_event()
 
     return ok;
 }
-
 
 // tests_d_event_name_agrees
 bool tests_d_event_name_agrees()
@@ -245,7 +238,6 @@ bool tests_d_event_name_agrees()
     return ok;
 }
 
-
 // tests_d_event_namespace
 bool tests_d_event_namespace()
 {
@@ -282,7 +274,6 @@ bool tests_d_event_namespace()
 
     return ok;
 }
-
 
 NS_END  // testing
 NS_END  // djinterp

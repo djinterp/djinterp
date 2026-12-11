@@ -134,5 +134,4 @@ static const struct dj_tests_expr_complex_ref g_expr_five_refs[] =
       1 },
 };
 
-
 #endif  // DJINTERP_TESTS_MATH_EXPR_MATH_TESTS_EXPR_FIVE_REFS_H

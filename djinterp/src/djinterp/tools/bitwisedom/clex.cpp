@@ -28,7 +28,6 @@ extern "C"
 #include "djinterp/modules/parse/c/lang/cpp/lex_cpp.h"  // d_lex_cpp_create
 #include "djinterp/modules/parse/c/lex/lex_literal.h"   // d_lex_literal_decode
 
-
 }
 
 namespace bitwisedom

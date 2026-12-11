@@ -132,7 +132,6 @@ d_tests_sync_rise(
     return true;
 }
 
-
 /*
 d_tests_test_sync_invariant_monitor
   Tests the following:

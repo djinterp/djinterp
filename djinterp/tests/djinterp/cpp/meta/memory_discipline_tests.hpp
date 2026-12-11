@@ -57,7 +57,6 @@ NS_TESTING
 // dt names the entities under test (djinterp::test).
 namespace dt = ::djinterp::test;
 
-
 // memory_discipline_check
 //   function: routes one D_MD_CHECK evaluation.  Prints the failing
 // expression and its location and hands the condition back.
@@ -93,7 +92,6 @@ bool memory_discipline_check(
         }                                                                     \
     }                                                                         \
     while (0)
-
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
@@ -284,7 +282,6 @@ struct md_member_constants
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-
 // ===========================================================================
 // Declarations  (grouped by the section of memory_discipline.hpp they exercise)
 // ===========================================================================
@@ -314,7 +311,6 @@ bool tests_memory_discipline_classify_arena();
 bool tests_memory_discipline_classify_pooled_individual();
 bool tests_memory_discipline_classify_allocate_isolation();
 bool tests_memory_discipline_classify_aliases_and_v();
-
 
 // ===========================================================================
 // The spec  (spec mode only)
@@ -429,6 +425,5 @@ dt::DModuleSpec memory_discipline_spec()
 
 NS_END  // testing
 NS_END  // djinterp
-
 
 #endif  // DJINTERP_META_MEMORY_DISCIPLINE_TESTS_

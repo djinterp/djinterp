@@ -62,7 +62,6 @@
 
 NS_DJINTERP
 
-
 // is_read_only_container
 //   trait: true iff a handle to the type grants observation only - the
 // read_only corner of the access lattice. Delegates to the baseline access
@@ -75,7 +74,6 @@ struct is_read_only_container
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(is_read_only_container)
-
 
 NS_END  // djinterp
 

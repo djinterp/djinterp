@@ -14,7 +14,6 @@
 NS_DJINTERP
 NS_TESTING
 
-
 /*
 test_pipeline_then_adapter
   Verifies the `primary | then(secondary)` pipeline form builds the same
@@ -43,7 +42,6 @@ bool test_pipeline_then_adapter()
     return true;
 }
 
-
 /*
 test_pipeline_reversed_adapter
   Verifies the `comparator | reversed()` pipeline form wraps its left-hand
@@ -66,7 +64,6 @@ bool test_pipeline_reversed_adapter()
     return true;
 }
 
-
 /*
 test_pipeline_reversed_adapter_equiv
   Confirms `cmp | reversed()` is equivalent to reversed(cmp).
@@ -85,7 +82,6 @@ bool test_pipeline_reversed_adapter_equiv()
 
     return true;
 }
-
 
 /*
 test_pipeline_combined_adapters
@@ -118,7 +114,6 @@ bool test_pipeline_combined_adapters()
     return true;
 }
 
-
 /*
 test_pipeline_raw_callable_lhs
   Confirms the pipeline operators accept a raw comparator-shaped functor on
@@ -137,7 +132,6 @@ bool test_pipeline_raw_callable_lhs()
     return true;
 }
 
-
 /*
 run_pipeline_tests
   Aggregates every pipeline-section test.
@@ -153,7 +147,6 @@ bool run_pipeline_tests()
              test_pipeline_combined_adapters()       &&
              test_pipeline_raw_callable_lhs() );
 }
-
 
 NS_END  // testing
 NS_END  // djinterp
