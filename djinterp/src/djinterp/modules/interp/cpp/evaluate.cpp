@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/interp/cpp/evaluate.cpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/interp/cpp/evaluate.hpp"  // corresponding header
 
@@ -872,8 +872,8 @@ same_scalar(
                             (d_value_tag(_a) == D_VALUE_REAL) );
     const bool b_number = ( (d_value_tag(_b) == D_VALUE_INTEGER) ||
                             (d_value_tag(_b) == D_VALUE_REAL) );
-    DNumber    a;
-    DNumber    b;
+    DNumber    a        = {};
+    DNumber    b        = {};
 
     (void)_context;
 
@@ -1008,8 +1008,8 @@ compared(
                                            (_a.kind() == DValue::real)    ||
                                            (_b.kind() == DValue::integer) ||
                                            (_b.kind() == DValue::real) );
-    DNumber                  a;
-    DNumber                  b;
+    DNumber                  a         = {};
+    DNumber                  b         = {};
     int                      order     = 0;
 
     // `=~`
@@ -1088,7 +1088,7 @@ literal_of(
 )
 {
     const std::string& word = _script.word(_node);
-    DNumber            read;
+    DNumber            read = {};
 
     // a NUMBER: an integer or a real
     if ( (_leaf->op == (re_std::uint32_t)token_number) &&

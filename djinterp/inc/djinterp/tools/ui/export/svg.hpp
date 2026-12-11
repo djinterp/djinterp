@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/tools/ui/export/svg.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_UI_EXPORT_SVG_HPP
@@ -89,7 +89,7 @@ NS_INTERNAL
         DScalar _v
     )
     {
-        char text[32];
+        char text[32];  // filled before it is read
         std::snprintf(text,
                       sizeof(text),
                       "%.2f",
@@ -149,7 +149,7 @@ NS_INTERNAL
         const DRgba& _c
     )
     {
-        char text[64];
+        char text[64];  // filled before it is read
         std::snprintf(text,
                       sizeof(text),
                       " %s=\"#%02x%02x%02x\"",

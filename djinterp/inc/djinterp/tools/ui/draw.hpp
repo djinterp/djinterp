@@ -1205,7 +1205,7 @@ NS_INTERNAL
         DScalar _value
     )
     {
-        char text[32];
+        char text[32];  // filled before it is read
         std::snprintf(text,
                       sizeof(text),
                       "%.6g",

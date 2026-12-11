@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/tools/ui/lenses/common.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_UI_LENSES_COMMON_HPP
@@ -339,7 +339,7 @@ NS_INTERNAL
         DScalar      _coord
     )
     {
-        DScalar p;
+        DScalar p = static_cast<DScalar>(0);
 
         // a discrete axis: by its states
         if (_axis.kind == DAxisKind::discrete)
