@@ -1,54 +1,75 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                                    archive_options.hpp
 *
-*   Container tuning knobs for the C++ facade - RE-BASED onto the shared
-* kernel, but NOT the same way compress_options was, and the difference is
-* worth understanding before editing either.
+* Container tuning knobs for the C++ facade - re-based onto the shared kernel,
+* but not the same way DCompressOptions was, and the difference is worth
+* understanding before editing either.
 *
-*   THE ASYMMETRY
-*   -------------
-*   compress_options DERIVES from dj_compress_options at zero cost, because
-* every one of its fifty knobs is numeric.  archive_options cannot: five of its
-* knobs are text - the archive comment, three passwords, and the gzip original
-* filename - and the C++ vocabulary for text is std::string while the kernel's
-* is a borrowed span (pointer plus length, owning nothing).  A type holding
-* std::string cannot also be a type holding dj_pack_text.
+*   The asymmetry. DCompressOptions derives from dj_compress_options at zero
+* cost, because every one of its fifty knobs is numeric. DArchiveOptions cannot:
+* five of its knobs are text - the archive comment, three passwords, and the
+* gzip original filename - and the C++ vocabulary for text is std::string while
+* the kernel's is a borrowed span (pointer plus length, owning nothing). A type
+* holding std::string cannot also be a type holding dj_pack_text.
 *
-*   So this one is a PARALLEL SHAPE with an explicit lowering.  That is a real
+*   So this one is a parallel shape with an explicit lowering. That is a real
 * cost - a second field list that can drift from the kernel's, and a copy at
 * every dispatch - and it is accepted because the alternative is worse: making
 * the C++ facade speak borrowed spans would push lifetime management onto every
-* caller of a convenience API, to save one struct copy per archive.  Goals §4
-* permits a cost demanded by another goal; it forbids an unnecessary one.  This
+* caller of a convenience API, to save one struct copy per archive. Goals §4
+* permits a cost demanded by another goal; it forbids an unnecessary one. This
 * is the former, and recording which is the point of this paragraph.
 *
-*   LIFETIME, STATED ONCE
-*   ---------------------
-*   lower() returns a dj_archive_options whose text spans POINT INTO this
-* object.  It is valid for exactly as long as this object lives unmodified.
-* Every use in archive.cpp takes the lowering as a local, uses it within one
-* call, and discards it - which is the only pattern that is obviously
+*   Lifetime, stated once. lower() returns a dj_archive_options whose text spans
+* point into this object. It is valid for exactly as long as this object lives
+* unmodified. Every use in archive.cpp takes the lowering as a local, uses it
+* within one call, and discards it - which is the only pattern that is obviously
 * correct, and the only one this header endorses.
 *
-*   WHAT IS SHARED ANYWAY
-*   ---------------------
-*   The embedded codec block is a compress_options, which IS a
-* dj_compress_options, so the fifty codec knobs have one definition even here.
-* Only the container layer is duplicated, and only because of the five strings.
+*   What is shared anyway. The embedded codec block is a DCompressOptions, which
+* is a dj_compress_options, so the fifty codec knobs have one definition even
+* here. Only the container layer is duplicated, and only because of the five
+* strings.
 *
-*   PORTABILITY:
-*   Target floor is C++98.  The EFFECTIVE floor today is C++11, and not because
-* of anything in this header - djinterp.hpp gates below it outright ("djinterp
-* requires C++11 or later"), so no header that includes it can compile at C++98
-* regardless of what it uses.  Nothing here needs C++11 in its own right, so
-* this returns to the target floor the day the gate moves.  Verified building
-* at C++11, C++17 and C++20.
+*   Portability. Target floor is C++98. The effective floor today is C++11, and
+* not because of anything in this header - djinterp.hpp gates below it outright
+* ("djinterp requires C++11 or later"), so no header that includes it can
+* compile at C++98 regardless of what it uses. Nothing here needs C++11 in its
+* own right, so this returns to the target floor the day the gate moves.
+* Verified building at C++11, C++17 and C++20.
+*
+* HOW TO USE
+* ----------
+*   Start from a preset or a default-constructed set, change what matters, and
+* pass it to archive():
+*
+*     DArchiveOptions opt = level_options(9);
+*
+*     opt.comment = "nightly";
+*     byte_blob blob = archive<formats::zip>(entries, opt);
+*
+*   describe_diff_from_default says what a set changes.
+*
+* OPTIONS
+* -------
+*   Every field of DArchiveOptions and its blocks, at run time; a knob left
+* unset resolves to the kernel's default.
+*
+* CONFIGURATION
+* -------------
+*   The archive kernel's knobs (config/c/util/archive/cfg_archive.h) reach it
+* through archive_common.h: D_CFG_ARCHIVE_ALL and the D_CFG_ARCHIVE_FORMAT_*
+* knobs, which formats are compiled in; D_CFG_ARCHIVE_PREFER_BUILTIN,
+* D_CFG_ARCHIVE_REPRODUCIBLE, D_CFG_ARCHIVE_EPOCH,
+* D_CFG_ARCHIVE_CHECK_ENTRY_NAMES and D_CFG_ARCHIVE_TAR_GZ_STAGING; and
+* D_CFG_ARCHIVE_STORE_ONLY, D_CFG_ARCHIVE_LEVEL, D_CFG_ARCHIVE_ZIP_METHOD and
+* D_CFG_ARCHIVE_SEVENZIP_METHOD, the defaults entries are written with.
 *
 *
 * path:      /inc/djinterp/cpp/util/archive/archive_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -72,16 +93,16 @@ TABLE OF CONTENTS
     ---------------
 */
 
-#ifndef DJINTERP_UTIL_ARCHIVE_ARCHIVE_OPTIONS_HPP
-#define DJINTERP_UTIL_ARCHIVE_ARCHIVE_OPTIONS_HPP 1
+#ifndef DJINTERP_UTIL_ARCHIVE_OPTIONS_HPP
+#define DJINTERP_UTIL_ARCHIVE_OPTIONS_HPP 1
 
 // std
-#include <cstring>                         // std::strchr, std::strlen
-#include <string>
+#include <cstring>  // std::strchr, std::strlen
+#include <string>   // std::string
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../../c/util/archive/archive_common.h"
-#include "../compress/compress_options.hpp"
+#include "../../djinterp.hpp"                        // framework root
+#include "../../../c/util/archive/archive_common.h"  // dj_zip_method
+#include "../compress/compress_options.hpp"          // DCompressOptions
 
 
 NS_DJINTERP
@@ -93,6 +114,8 @@ NS_DJINTERP
 //   Aliases of the kernel's enums plus named constants, exactly as
 // compress_options.hpp does: one declaration, two vocabularies.
 
+// zip_method
+//   type: the kernel's dj_zip_method, with its constants below.
 typedef enum dj_zip_method zip_method;
 D_STATIC const zip_method zip_method_store   = D_ZIP_METHOD_STORE;
 D_STATIC const zip_method zip_method_deflate = D_ZIP_METHOD_DEFLATE;
@@ -101,6 +124,8 @@ D_STATIC const zip_method zip_method_lzma    = D_ZIP_METHOD_LZMA;
 D_STATIC const zip_method zip_method_zstd    = D_ZIP_METHOD_ZSTD;
 D_STATIC const zip_method zip_method_xz      = D_ZIP_METHOD_XZ;
 
+// zip_encryption
+//   type: the kernel's dj_zip_encryption, with its constants below.
 typedef enum dj_zip_encryption zip_encryption;
 D_STATIC const zip_encryption zip_encryption_none    = D_ZIP_ENCRYPTION_NONE;
 D_STATIC const zip_encryption zip_encryption_legacy  = D_ZIP_ENCRYPTION_LEGACY;
@@ -108,12 +133,16 @@ D_STATIC const zip_encryption zip_encryption_aes_128 = D_ZIP_ENCRYPTION_AES_128;
 D_STATIC const zip_encryption zip_encryption_aes_192 = D_ZIP_ENCRYPTION_AES_192;
 D_STATIC const zip_encryption zip_encryption_aes_256 = D_ZIP_ENCRYPTION_AES_256;
 
+// tar_format
+//   type: the kernel's dj_tar_format, with its constants below.
 typedef enum dj_tar_format tar_format;
 D_STATIC const tar_format tar_format_ustar = D_TAR_FORMAT_USTAR;
 D_STATIC const tar_format tar_format_gnu   = D_TAR_FORMAT_GNU;
 D_STATIC const tar_format tar_format_pax   = D_TAR_FORMAT_PAX;
 D_STATIC const tar_format tar_format_v7    = D_TAR_FORMAT_V7;
 
+// sevenzip_method
+//   type: the kernel's dj_sevenzip_method, with its constants below.
 typedef enum dj_sevenzip_method sevenzip_method;
 D_STATIC const sevenzip_method sevenzip_method_lzma2   =
     D_SEVENZIP_METHOD_LZMA2;
@@ -153,6 +182,10 @@ struct DZipOptions
     int          utf8_names;
     std::string  password;
 
+    /**
+     * @brief Constructs a zip block with every knob unset, so the build's
+     *        defaults apply.
+     */
     DZipOptions()
         : method(D_ARCHIVE_KNOB_UNSET),
           encryption(D_ARCHIVE_KNOB_UNSET),
@@ -168,6 +201,10 @@ struct DTarOptions
     int  format;                // a tar_format value
     int  numeric_owner;
 
+    /**
+     * @brief Constructs a tar block with every knob unset, so the build's
+     *        defaults apply.
+     */
     DTarOptions()
         : format(D_ARCHIVE_KNOB_UNSET),
           numeric_owner(D_ARCHIVE_KNOB_UNSET)
@@ -187,6 +224,10 @@ struct DGzOptions
     int          os;
     std::string  original_name;
 
+    /**
+     * @brief Constructs a gz block with every knob unset, so the build's
+     *        defaults apply.
+     */
     DGzOptions()
         : store_name(D_ARCHIVE_KNOB_UNSET),
           store_mtime(D_ARCHIVE_KNOB_UNSET),
@@ -205,6 +246,10 @@ struct DSevenzipOptions
     int          threads;
     std::string  password;
 
+    /**
+     * @brief Constructs a 7z block with every knob unset, so the build's
+     *        defaults apply.
+     */
     DSevenzipOptions()
         : method(D_ARCHIVE_KNOB_UNSET),
           solid(D_ARCHIVE_KNOB_UNSET),
@@ -225,6 +270,10 @@ struct DRarOptions
     int          recovery_record;
     std::string  password;
 
+    /**
+     * @brief Constructs a rar block with every knob unset, so the build's
+     *        defaults apply.
+     */
     DRarOptions()
         : level(D_ARCHIVE_KNOB_UNSET),
           solid(D_ARCHIVE_KNOB_UNSET),
@@ -237,7 +286,7 @@ struct DRarOptions
 // 3.  THE OPTION SET
 //==============================================================================
 
-// archive_options
+// DArchiveOptions
 //   struct: the whole container surface - the archive-level knobs, the
 // embedded codec tuning, and one block per format.
 //
@@ -245,31 +294,40 @@ struct DRarOptions
 // container's effort, the second tunes the stream inside it.  A call site that
 // consults one and not the other is testable precisely because they are
 // separate knobs.
-struct archive_options
+struct DArchiveOptions
 {
     int                level;
     int                store_only;
     int                preserve_permissions;
     int                preserve_mtime;
     std::string        comment;
-    compress_options   codec;
+    DCompressOptions   codec;
     DZipOptions        zip;
     DTarOptions        tar;
     DGzOptions         gz;
     DSevenzipOptions   sevenzip;
     DRarOptions        rar;
 
-    archive_options()
+    /**
+     * @brief Constructs a pristine option set: every archive knob unset, the
+     *        embedded codec's and every format block's too.
+     */
+    DArchiveOptions()
         : level(D_ARCHIVE_KNOB_UNSET),
           store_only(D_ARCHIVE_KNOB_UNSET),
           preserve_permissions(D_ARCHIVE_KNOB_UNSET),
           preserve_mtime(D_ARCHIVE_KNOB_UNSET)
     {}
 
-    // lower
-    //   function: the kernel's view of this option set.  Text spans BORROW
-    // from this object and are valid only while it lives unmodified - see the
-    // header banner.  Use the result within a single call and discard it.
+    /**
+     * @brief Gives the kernel's view of this option set.
+     *
+     * @note Its text spans borrow from this object and hold only while it lives
+     *       unchanged; use the result within one call and discard it. The
+     *       banner says more.
+     *
+     * @return the C option set.
+     */
     dj_archive_options lower() const
     {
         dj_archive_options out;
@@ -316,10 +374,14 @@ struct archive_options
     }
 
 private:
-    // span
-    //   function: a borrowed view of _s.  An empty string yields the null span
-    // rather than a pointer to a terminator, so "unset" and "set to empty" are
-    // the same answer - which is what the kernel's knob comparison expects.
+    /**
+     * @brief Gives a borrowed view of a string.
+     *
+     * @param[in] _s  the string; must outlive the view.
+     * @return the view; the null span for an empty string, so unset and set to
+     *         empty are the same answer, as the kernel's knob comparison
+     *         expects.
+     */
     static
     dj_pack_text span(
         const std::string& _s
@@ -342,22 +404,40 @@ private:
 // means the same thing in both languages.  The lowerings are locals and die at
 // the end of the expression, which is exactly the endorsed lifetime.
 
+/**
+ * @brief Compares two option sets knob by knob, through the kernel.
+ *
+ * @param[in] _a  one set.
+ * @param[in] _b  the other.
+ * @return true if every knob, archive, codec and format alike, holds the same
+ *         value.
+ */
 inline
-bool operator==(
-    const archive_options& _a,
-    const archive_options& _b
+bool
+operator==(
+    const DArchiveOptions& _a,
+    const DArchiveOptions& _b
 )
 {
     dj_archive_options la = _a.lower();
     dj_archive_options lb = _b.lower();
 
-    return (d_archive_options_equal(&la, &lb) != 0);
+    return (d_archive_options_equal(&la,
+                                    &lb) != 0);
 }
 
+/**
+ * @brief Compares two option sets for inequality: the negation of operator==.
+ *
+ * @param[in] _a  one set.
+ * @param[in] _b  the other.
+ * @return true if any knob differs.
+ */
 inline
-bool operator!=(
-    const archive_options& _a,
-    const archive_options& _b
+bool
+operator!=(
+    const DArchiveOptions& _a,
+    const DArchiveOptions& _b
 )
 {
     return !(_a == _b);
@@ -384,16 +464,22 @@ bool operator!=(
 // deleted for that reason - it had no callers, and its one plausible use was
 // the wrong one.  Embedding sidesteps the question entirely.
 
-// zip_options_equal / tar_options_equal / ...
-//   function: whether two per-format blocks carry the same knob values.
+/**
+ * @brief Tells whether two zip blocks carry the same knob values.
+ *
+ * @param[in] _a  one block.
+ * @param[in] _b  the other.
+ * @return true if they do.
+ */
 inline
-bool zip_options_equal(
+bool
+zip_options_equal(
     const DZipOptions& _a,
     const DZipOptions& _b
 )
 {
-    archive_options   oa;
-    archive_options   ob;
+    DArchiveOptions   oa;
+    DArchiveOptions   ob;
 
     oa.zip = _a;
     ob.zip = _b;
@@ -401,17 +487,26 @@ bool zip_options_equal(
     dj_archive_options la = oa.lower();
     dj_archive_options lb = ob.lower();
 
-    return (d_archive_options_equal(&la, &lb) != 0);
+    return (d_archive_options_equal(&la,
+                                    &lb) != 0);
 }
 
+/**
+ * @brief Tells whether two tar blocks carry the same knob values.
+ *
+ * @param[in] _a  one block.
+ * @param[in] _b  the other.
+ * @return true if they do.
+ */
 inline
-bool tar_options_equal(
+bool
+tar_options_equal(
     const DTarOptions& _a,
     const DTarOptions& _b
 )
 {
-    archive_options   oa;
-    archive_options   ob;
+    DArchiveOptions   oa;
+    DArchiveOptions   ob;
 
     oa.tar = _a;
     ob.tar = _b;
@@ -419,17 +514,26 @@ bool tar_options_equal(
     dj_archive_options la = oa.lower();
     dj_archive_options lb = ob.lower();
 
-    return (d_archive_options_equal(&la, &lb) != 0);
+    return (d_archive_options_equal(&la,
+                                    &lb) != 0);
 }
 
+/**
+ * @brief Tells whether two gz blocks carry the same knob values.
+ *
+ * @param[in] _a  one block.
+ * @param[in] _b  the other.
+ * @return true if they do.
+ */
 inline
-bool gz_options_equal(
+bool
+gz_options_equal(
     const DGzOptions& _a,
     const DGzOptions& _b
 )
 {
-    archive_options   oa;
-    archive_options   ob;
+    DArchiveOptions   oa;
+    DArchiveOptions   ob;
 
     oa.gz = _a;
     ob.gz = _b;
@@ -437,17 +541,26 @@ bool gz_options_equal(
     dj_archive_options la = oa.lower();
     dj_archive_options lb = ob.lower();
 
-    return (d_archive_options_equal(&la, &lb) != 0);
+    return (d_archive_options_equal(&la,
+                                    &lb) != 0);
 }
 
+/**
+ * @brief Tells whether two 7z blocks carry the same knob values.
+ *
+ * @param[in] _a  one block.
+ * @param[in] _b  the other.
+ * @return true if they do.
+ */
 inline
-bool sevenzip_options_equal(
+bool
+sevenzip_options_equal(
     const DSevenzipOptions& _a,
     const DSevenzipOptions& _b
 )
 {
-    archive_options   oa;
-    archive_options   ob;
+    DArchiveOptions   oa;
+    DArchiveOptions   ob;
 
     oa.sevenzip = _a;
     ob.sevenzip = _b;
@@ -455,17 +568,26 @@ bool sevenzip_options_equal(
     dj_archive_options la = oa.lower();
     dj_archive_options lb = ob.lower();
 
-    return (d_archive_options_equal(&la, &lb) != 0);
+    return (d_archive_options_equal(&la,
+                                    &lb) != 0);
 }
 
+/**
+ * @brief Tells whether two rar blocks carry the same knob values.
+ *
+ * @param[in] _a  one block.
+ * @param[in] _b  the other.
+ * @return true if they do.
+ */
 inline
-bool rar_options_equal(
+bool
+rar_options_equal(
     const DRarOptions& _a,
     const DRarOptions& _b
 )
 {
-    archive_options   oa;
-    archive_options   ob;
+    DArchiveOptions   oa;
+    DArchiveOptions   ob;
 
     oa.rar = _a;
     ob.rar = _b;
@@ -473,16 +595,23 @@ bool rar_options_equal(
     dj_archive_options la = oa.lower();
     dj_archive_options lb = ob.lower();
 
-    return (d_archive_options_equal(&la, &lb) != 0);
+    return (d_archive_options_equal(&la,
+                                    &lb) != 0);
 }
 
-// archive_options_equal
-//   function: the named spelling of operator==, kept because a caller reading
-// a chain of block comparisons wants the aggregate to read the same way.
+/**
+ * @brief Compares two option sets: operator== by name, kept so a chain of block
+ *        comparisons reads the same way for the whole set.
+ *
+ * @param[in] _a  one set.
+ * @param[in] _b  the other.
+ * @return true if every knob holds the same value.
+ */
 inline
-bool archive_options_equal(
-    const archive_options& _a,
-    const archive_options& _b
+bool
+archive_options_equal(
+    const DArchiveOptions& _a,
+    const DArchiveOptions& _b
 )
 {
     return (_a == _b);
@@ -496,21 +625,30 @@ bool archive_options_equal(
 // owns the pristine value of every knob, rather than comparing against a
 // locally constructed baseline.
 
-// default_archive_options
-//   function: a pristine set.  Named rather than left to the default
-// constructor so that "compare against pristine" reads as one expression.
+/**
+ * @brief Makes a pristine option set; named, so "compare against pristine"
+ *        reads as one expression.
+ *
+ * @return the set.
+ */
 inline
-archive_options default_archive_options()
+DArchiveOptions
+default_archive_options()
 {
-    return archive_options();
+    return DArchiveOptions();
 }
 
-// options_are_default
-//   function: whether nothing anywhere - archive level, embedded codec, or
-// any format block - has been touched.
+/**
+ * @brief Tells whether nothing anywhere, archive knob, embedded codec or format
+ *        block, has been touched.
+ *
+ * @param[in] _opt  the option set.
+ * @return true if it is pristine.
+ */
 inline
-bool options_are_default(
-    const archive_options& _opt
+bool
+options_are_default(
+    const DArchiveOptions& _opt
 )
 {
     dj_archive_options lowered = _opt.lower();
@@ -518,14 +656,18 @@ bool options_are_default(
     return (d_archive_options_are_default(&lowered) != 0);
 }
 
-// codec_is_default
-//   function: whether the EMBEDDED CODEC alone is pristine, saying nothing
-// about the archive-level or per-format knobs.  The question a caller asks
-// when it wants to prove a container knob moved without disturbing the stream
-// tuning inside it.
+/**
+ * @brief Tells whether the embedded codec alone is pristine, saying nothing of
+ *        the archive or format knobs: what a caller asks to prove a container
+ *        knob moved without disturbing the stream's tuning inside it.
+ *
+ * @param[in] _opt  the option set.
+ * @return true if the codec's knobs are all unset.
+ */
 inline
-bool codec_is_default(
-    const archive_options& _opt
+bool
+codec_is_default(
+    const DArchiveOptions& _opt
 )
 {
     dj_archive_options lowered = _opt.lower();
@@ -553,23 +695,126 @@ bool codec_is_default(
 // prefix of the fine ones: the lzma.* knobs xz takes report as "codec.lzma",
 // the member they live in, not as the codec "xz".
 
-// describe_option_diff
-//   function: a comma-separated list of every knob that differs between two
-// option sets, or an empty string when the two are identical.
+NS_INTERNAL
+
+    /**
+     * @brief Appends, comma-separated, the codec blocks that differ between two
+     *        codec option sets, codec.level by name.
+     *
+     * @note The blocks are walked in knob order and named once each, so a codec
+     *       whose knobs spread across the table is still named once.
+     *
+     * @param[in]     _a    one set.
+     * @param[in]     _b    the other.
+     * @param[in,out] _out  the list so far.
+     */
+    inline
+    void
+    describe_codec_blocks_helper(
+        const DCompressOptions& _a,
+        const DCompressOptions& _b,
+        std::string&            _out
+    )
+    {
+        enum dj_compress_knob cmoved[D_COMPRESS_KNOB_COUNT];
+        size_t                cn;
+        size_t                j;
+        int                   seen[D_CODEC_ID_COUNT];
+        int                   k;
+        int                   level_named = 0;
+
+        for (k = 0; k < D_CODEC_ID_COUNT; ++k)
+        {
+            seen[k] = 0;
+        }
+
+        cn = d_compress_options_diff(&_a,
+                                     &_b,
+                                     cmoved,
+                                     (size_t)D_COMPRESS_KNOB_COUNT);
+
+        for (j = 0; j < cn; ++j)
+        {
+            if (cmoved[j] == D_COMPRESS_KNOB_LEVEL)
+            {
+                if (level_named)
+                {
+                    continue;
+                }
+
+                level_named = 1;
+
+                if (!_out.empty())
+                {
+                    _out += ", ";
+                }
+
+                _out += "codec.level";
+
+                continue;
+            }
+
+            {
+                enum dj_codec_id c = d_compress_knob_codec(cmoved[j]);
+
+                if ( (!D_CODEC_ID_IS_VALID(c)) ||
+                     (seen[(int)c]) )
+                {
+                    continue;
+                }
+
+                seen[(int)c] = 1;
+
+                if (!_out.empty())
+                {
+                    _out += ", ";
+                }
+
+                // the block's own name: the knob name up to its dot
+                {
+                    const char* name = d_compress_knob_name(cmoved[j]);
+                    const char* dot  = std::strchr(name,
+                                                   '.');
+
+                    _out += "codec.";
+                    _out.append(name,
+                                (dot != NULL) ?
+                                    (size_t)(dot - name) :
+                                    std::strlen(name));
+                }
+            }
+        }
+
+        return;
+    }
+
+NS_END  // internal
+
+/**
+ * @brief Lists every knob that differs between two option sets.
+ *
+ * @param[in] _a  one set.
+ * @param[in] _b  the other.
+ * @return the knobs, comma-separated; empty if the sets are identical.
+ */
 inline
-std::string describe_option_diff(
-    const archive_options& _a,
-    const archive_options& _b
+std::string
+describe_option_diff(
+    const DArchiveOptions& _a,
+    const DArchiveOptions& _b
 )
 {
     enum dj_archive_knob moved[D_ARCHIVE_KNOB_COUNT];
     dj_archive_options   la = _a.lower();
     dj_archive_options   lb = _b.lower();
-    std::string         out;
-    size_t              n;
-    size_t              i;
+    std::string          out;
+    size_t               n;
+    size_t               i;
 
-    n = d_archive_options_diff(&la, &lb, moved, (size_t)D_ARCHIVE_KNOB_COUNT);
+    n = d_archive_options_diff(&la,
+                               &lb,
+                               moved,
+                               (size_t)D_ARCHIVE_KNOB_COUNT);
 
     for (i = 0; i < n; ++i)
     {
@@ -579,95 +824,37 @@ std::string describe_option_diff(
             {
                 out += ", ";
             }
+
             out += d_archive_knob_name(moved[i]);
 
             continue;
         }
 
-        // the codec block: expand to block granularity, level by name.  The
-        // block set is walked in knob order and de-duplicated, so a codec
-        // whose knobs are spread across the table still names it once.
-        {
-            enum dj_compress_knob cmoved[D_COMPRESS_KNOB_COUNT];
-            size_t               cn;
-            size_t               j;
-            int                  seen[D_CODEC_ID_COUNT];
-            int                  k;
-            int                  level_named = 0;
-
-            for (k = 0; k < D_CODEC_ID_COUNT; ++k)
-            {
-                seen[k] = 0;
-            }
-
-            cn = d_compress_options_diff(&_a.codec,
-                                         &_b.codec,
-                                         cmoved,
-                                         (size_t)D_COMPRESS_KNOB_COUNT);
-
-            for (j = 0; j < cn; ++j)
-            {
-                if (cmoved[j] == D_COMPRESS_KNOB_LEVEL)
-                {
-                    if (level_named)
-                    {
-                        continue;
-                    }
-                    level_named = 1;
-
-                    if (!out.empty())
-                    {
-                        out += ", ";
-                    }
-                    out += "codec.level";
-
-                    continue;
-                }
-
-                {
-                    enum dj_codec_id c = d_compress_knob_codec(cmoved[j]);
-
-                    if (!D_CODEC_ID_IS_VALID(c) || seen[(int)c])
-                    {
-                        continue;
-                    }
-                    seen[(int)c] = 1;
-
-                    if (!out.empty())
-                    {
-                        out += ", ";
-                    }
-
-                    // the block's own name: the knob name up to its dot
-                    {
-                        const char* name = d_compress_knob_name(cmoved[j]);
-                        const char* dot  = std::strchr(name, '.');
-
-                        out += "codec.";
-                        out.append(name,
-                                   (dot != NULL) ?
-                                       (size_t)(dot - name) :
-                                       std::strlen(name));
-                    }
-                }
-            }
-        }
+        // the codec block: expand to block granularity, level by name
+        internal::describe_codec_blocks_helper(_a.codec,
+                                               _b.codec,
+                                               out);
     }
 
     return out;
 }
 
-// describe_diff_from_default
-//   function: the same list taken against a freshly constructed set - "what
-// has this option set changed from pristine?".
+/**
+ * @brief Lists every knob an option set has changed from pristine.
+ *
+ * @param[in] _opt  the option set.
+ * @return the knobs, comma-separated; empty if it is pristine.
+ */
 inline
-std::string describe_diff_from_default(
-    const archive_options& _opt
+std::string
+describe_diff_from_default(
+    const DArchiveOptions& _opt
 )
 {
-    const archive_options fresh;
+    const DArchiveOptions fresh;
 
-    return describe_option_diff(_opt, fresh);
+    return describe_option_diff(_opt,
+                                fresh);
 }
 
 
@@ -678,73 +865,98 @@ std::string describe_diff_from_default(
 // thing, so a caller can assert both the intended change and that nothing else
 // drifted.
 
-// store_only_options
-//   function: a pristine set that asks for no compression at all.
+/**
+ * @brief Makes a pristine option set that asks for no compression at all.
+ *
+ * @return the set, store_only on.
+ */
 inline
-archive_options store_only_options()
+DArchiveOptions
+store_only_options()
 {
-    archive_options opt;
+    DArchiveOptions opt;
 
     opt.store_only = 1;
 
     return opt;
 }
 
-// level_options
-//   function: a pristine set with the CONTAINER's effort set, leaving the
-// embedded codec's own level untouched.
+/**
+ * @brief Makes a pristine option set with the container's effort set, the
+ *        embedded codec's own level untouched.
+ *
+ * @param[in] _level  the effort.
+ * @return the set.
+ */
 inline
-archive_options level_options(
+DArchiveOptions
+level_options(
     int _level
 )
 {
-    archive_options opt;
+    DArchiveOptions opt;
 
     opt.level = _level;
 
     return opt;
 }
 
-// codec_level_options
-//   function: a pristine set with the EMBEDDED CODEC's level set, leaving the
-// container's effort untouched.  Pairs with level_options for testing which of
-// the two a call site actually consults.
+/**
+ * @brief Makes a pristine option set with the embedded codec's level set, the
+ *        container's effort untouched; with level_options, it tests which of
+ *        the two a call site reads.
+ *
+ * @param[in] _level  the codec's level.
+ * @return the set.
+ */
 inline
-archive_options codec_level_options(
+DArchiveOptions
+codec_level_options(
     int _level
 )
 {
-    archive_options opt;
+    DArchiveOptions opt;
 
     opt.codec.level = _level;
 
     return opt;
 }
 
-// zip_method_options
-//   function: a pristine set with the zip block's method selected.
+/**
+ * @brief Makes a pristine option set with the zip block's method chosen.
+ *
+ * @param[in] _method  the method.
+ * @return the set.
+ */
 inline
-archive_options zip_method_options(
+DArchiveOptions
+zip_method_options(
     zip_method _method
 )
 {
-    archive_options opt;
+    DArchiveOptions opt;
 
     opt.zip.method = _method;
 
     return opt;
 }
 
-// zip_encrypted_options
-//   function: a pristine set with the zip block's encryption scheme and
-// password set together, since neither is meaningful alone.
+/**
+ * @brief Makes a pristine option set with the zip block's encryption scheme and
+ *        password, set together, as neither means anything alone.
+ *
+ * @param[in] _scheme    the scheme.
+ * @param[in] _password  the password.
+ * @return the set.
+ */
 inline
-archive_options zip_encrypted_options(
+DArchiveOptions
+zip_encrypted_options(
     zip_encryption     _scheme,
     const std::string& _password
 )
 {
-    archive_options opt;
+    DArchiveOptions opt;
 
     opt.zip.encryption = _scheme;
     opt.zip.password   = _password;
@@ -754,4 +966,4 @@ archive_options zip_encrypted_options(
 
 NS_END  // djinterp
 
-#endif  // DJINTERP_UTIL_ARCHIVE_ARCHIVE_OPTIONS_HPP
+#endif  // DJINTERP_UTIL_ARCHIVE_OPTIONS_HPP

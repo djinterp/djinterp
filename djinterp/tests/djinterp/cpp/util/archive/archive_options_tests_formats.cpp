@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                      archive_options_tests_formats.cpp
 *
-*   Tests for the tar, gz, 7z and rar blocks (sections II.ii-v of
+*   Tests for the tar, gz, 7z and rar blocks (section 2 of
 * archive_options.hpp): each fresh block is pristine, every numeric knob unset
 * and every text knob empty, and the kernel resolves each unset knob to its
 * format's default.  A block resolves only for its own format: the others
@@ -18,8 +18,7 @@
 *                                                            revised: 2026.11.17
 *******************************************************************************/
 
-// djinterp
-#include "./archive_options_tests.hpp"
+#include "./archive_options_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -36,8 +35,10 @@ numeric owners for a tar or a tar.gz.
   - resolved for zip, the tar block is left unset
   - setting one field leaves the other alone, is visible to the shared
     comparator, and survives resolution
+
 */
-bool tests_tar_options_defaults()
+bool
+tests_tar_options_defaults()
 {
     bool              _ok = true;
     const DTarOptions t;
@@ -46,23 +47,29 @@ bool tests_tar_options_defaults()
     D_AO_CHECK(t.numeric_owner == archive_knob_unset);
 
     {
-        const archive_options o;
+        const DArchiveOptions o;
 
-        D_AO_CHECK(resolved_for(format_id_tar, o).tar.format ==
+        D_AO_CHECK(resolved_for(format_id_tar,
+                                o).tar.format ==
                    tar_format_pax);
-        D_AO_CHECK(resolved_for(format_id_tar_gz, o).tar.format ==
+        D_AO_CHECK(resolved_for(format_id_tar_gz,
+                                o).tar.format ==
                    tar_format_pax);
-        D_AO_CHECK(resolved_for(format_id_tar, o).tar.numeric_owner == 1);
-        D_AO_CHECK(resolved_for(format_id_zip, o).tar.format ==
+        D_AO_CHECK(resolved_for(format_id_tar,
+                                o).tar.numeric_owner == 1);
+        D_AO_CHECK(resolved_for(format_id_zip,
+                                o).tar.format ==
                    archive_knob_unset);
     }
     {
-        archive_options o;
+        DArchiveOptions o;
         o.tar.format = tar_format_ustar;
 
         D_AO_CHECK(o.tar.numeric_owner == archive_knob_unset);
-        D_AO_CHECK(!::djinterp::test::tar_options_equal(o.tar, t));
-        D_AO_CHECK(resolved_for(format_id_tar, o).tar.format ==
+        D_AO_CHECK(!::djinterp::test::tar_options_equal(o.tar,
+                                                        t));
+        D_AO_CHECK(resolved_for(format_id_tar,
+                                o).tar.format ==
                    tar_format_ustar);
     }
 
@@ -81,8 +88,10 @@ reproducible header: no name, no time, and the codec block's OS byte.
   - a set os is lowered to the kernel's gz.os
   - setting original_name does not implicitly raise store_name - the two
     are independent, as the header documents
+
 */
-bool tests_gz_options_defaults()
+bool
+tests_gz_options_defaults()
 {
     bool             _ok = true;
     const DGzOptions g;
@@ -94,27 +103,30 @@ bool tests_gz_options_defaults()
 
     {
         const dj_archive_options r = resolved_for(format_id_gz,
-                                                  archive_options());
+                                                  DArchiveOptions());
 
         D_AO_CHECK(r.gz.store_name  == 0);
         D_AO_CHECK(r.gz.store_mtime == 0);
         D_AO_CHECK(r.gz.os          == D_GZIP_OS_DEFAULT);
     }
     {
-        archive_options o;
+        DArchiveOptions o;
         o.gz.os = 3;
 
         D_AO_CHECK(o.lower().gz.os == 3);
-        D_AO_CHECK(resolved_for(format_id_gz, o).gz.os == 3);
+        D_AO_CHECK(resolved_for(format_id_gz,
+                                o).gz.os == 3);
     }
     {
-        archive_options o;
+        DArchiveOptions o;
         o.gz.original_name = "payload.bin";
 
         // naming a file does not by itself request that the name be written
         D_AO_CHECK(o.gz.store_name == archive_knob_unset);
-        D_AO_CHECK(resolved_for(format_id_gz, o).gz.store_name == 0);
-        D_AO_CHECK(!::djinterp::test::gz_options_equal(o.gz, g));
+        D_AO_CHECK(resolved_for(format_id_gz,
+                                o).gz.store_name == 0);
+        D_AO_CHECK(!::djinterp::test::gz_options_equal(o.gz,
+                                                       g));
     }
 
     return _ok;
@@ -130,8 +142,10 @@ tests_sevenzip_options_defaults
     unencrypted headers, one thread
   - store_only resolves the method to copy, 7z's store
   - a field the caller set survives resolution
+
 */
-bool tests_sevenzip_options_defaults()
+bool
+tests_sevenzip_options_defaults()
 {
     bool                   _ok = true;
     const DSevenzipOptions s;
@@ -145,7 +159,7 @@ bool tests_sevenzip_options_defaults()
 
     {
         const dj_archive_options r = resolved_for(format_id_sevenzip,
-                                                  archive_options());
+                                                  DArchiveOptions());
 
         D_AO_CHECK(r.sevenzip.method             == expected_sevenzip_method());
         D_AO_CHECK(r.sevenzip.solid              == 1);
@@ -154,15 +168,17 @@ bool tests_sevenzip_options_defaults()
         D_AO_CHECK(r.sevenzip.threads            == 1);
     }
     {
-        archive_options o;
+        DArchiveOptions o;
         o.store_only       = 1;
         o.sevenzip.threads = 4;
 
-        const dj_archive_options r = resolved_for(format_id_sevenzip, o);
+        const dj_archive_options r = resolved_for(format_id_sevenzip,
+                                                  o);
 
         D_AO_CHECK(r.sevenzip.method  == sevenzip_method_copy);
         D_AO_CHECK(r.sevenzip.threads == 4);
-        D_AO_CHECK(!::djinterp::test::sevenzip_options_equal(o.sevenzip, s));
+        D_AO_CHECK(!::djinterp::test::sevenzip_options_equal(o.sevenzip,
+                                                             s));
     }
 
     return _ok;
@@ -178,8 +194,10 @@ the archive's.
     recovery record off
   - an archive level the caller set is the RAR level too, unless the RAR
     block sets its own
+
 */
-bool tests_rar_options_defaults()
+bool
+tests_rar_options_defaults()
 {
     bool              _ok = true;
     const DRarOptions r;
@@ -191,20 +209,23 @@ bool tests_rar_options_defaults()
 
     {
         const dj_archive_options got = resolved_for(format_id_rar,
-                                                    archive_options());
+                                                    DArchiveOptions());
 
         D_AO_CHECK(got.rar.level           == got.level);
         D_AO_CHECK(got.rar.solid           == 0);
         D_AO_CHECK(got.rar.recovery_record == 0);
     }
     {
-        archive_options o;
+        DArchiveOptions o;
         o.level = 3;
-        D_AO_CHECK(resolved_for(format_id_rar, o).rar.level == 3);
+        D_AO_CHECK(resolved_for(format_id_rar,
+                                o).rar.level == 3);
 
         o.rar.level = 5;
-        D_AO_CHECK(resolved_for(format_id_rar, o).rar.level == 5);
-        D_AO_CHECK(!::djinterp::test::rar_options_equal(o.rar, r));
+        D_AO_CHECK(resolved_for(format_id_rar,
+                                o).rar.level == 5);
+        D_AO_CHECK(!::djinterp::test::rar_options_equal(o.rar,
+                                                        r));
     }
 
     return _ok;

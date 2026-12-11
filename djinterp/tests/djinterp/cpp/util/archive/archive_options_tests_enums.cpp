@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                        archive_options_tests_enums.cpp
 *
-*   Tests for the categorical enums (section I of archive_options.hpp): each is
+*   Tests for the categorical enums (section 1 of archive_options.hpp): each is
 * an alias of the kernel's enum with the kernel's values, which are the values
 * on the wire where the format has one; none of them is the pristine knob
 * value, which marks a knob the caller left for the kernel to resolve; and
@@ -18,8 +18,9 @@
 *                                                            revised: 2026.11.11
 *******************************************************************************/
 
-// djinterp
-#include "./archive_options_tests.hpp"
+#include "./archive_options_tests.hpp"  // corresponding header
+// std
+#include <cstddef>  // std::size_t
 
 
 NS_DJINTERP
@@ -29,7 +30,8 @@ namespace
 {
     // ao_distinct
     //   function: whether no two of _n values are equal.
-    bool ao_distinct(
+    bool
+    ao_distinct(
         const int*  _v,
         std::size_t _n
     )
@@ -50,7 +52,8 @@ namespace
 
     // ao_none_unset
     //   function: whether none of _n values is the pristine knob value.
-    bool ao_none_unset(
+    bool
+    ao_none_unset(
         const int*  _v,
         std::size_t _n
     )
@@ -93,16 +96,22 @@ resolved by the kernel; a knob holding an enumerator is the caller's.
   - archive_knob_unset is D_ARCHIVE_KNOB_UNSET
   - no zip_method, zip_encryption, tar_format or sevenzip_method enumerator
     equals it
+
 */
-bool tests_enum_unset_is_no_enumerator()
+bool
+tests_enum_unset_is_no_enumerator()
 {
     bool _ok = true;
 
     D_AO_CHECK(archive_knob_unset == D_ARCHIVE_KNOB_UNSET);
-    D_AO_CHECK(ao_none_unset(ao_zip_methods, 6u));
-    D_AO_CHECK(ao_none_unset(ao_zip_encryptions, 5u));
-    D_AO_CHECK(ao_none_unset(ao_tar_formats, 4u));
-    D_AO_CHECK(ao_none_unset(ao_sevenzip_methods, 6u));
+    D_AO_CHECK(ao_none_unset(ao_zip_methods,
+                             6u));
+    D_AO_CHECK(ao_none_unset(ao_zip_encryptions,
+                             5u));
+    D_AO_CHECK(ao_none_unset(ao_tar_formats,
+                             4u));
+    D_AO_CHECK(ao_none_unset(ao_sevenzip_methods,
+                             6u));
 
     return _ok;
 }
@@ -115,15 +124,21 @@ act on them.
   Tests the following:
   - the 6 zip_method, 5 zip_encryption, 4 tar_format, and 6 sevenzip_method
     enumerators are pairwise distinct within their own enum
+
 */
-bool tests_enum_distinct_values()
+bool
+tests_enum_distinct_values()
 {
     bool _ok = true;
 
-    D_AO_CHECK(ao_distinct(ao_zip_methods, 6u));
-    D_AO_CHECK(ao_distinct(ao_zip_encryptions, 5u));
-    D_AO_CHECK(ao_distinct(ao_tar_formats, 4u));
-    D_AO_CHECK(ao_distinct(ao_sevenzip_methods, 6u));
+    D_AO_CHECK(ao_distinct(ao_zip_methods,
+                           6u));
+    D_AO_CHECK(ao_distinct(ao_zip_encryptions,
+                           5u));
+    D_AO_CHECK(ao_distinct(ao_tar_formats,
+                           4u));
+    D_AO_CHECK(ao_distinct(ao_sevenzip_methods,
+                           6u));
 
     return _ok;
 }
@@ -140,8 +155,10 @@ any value already stored or passed across the C/C++ boundary.
   - zip encryption: none 0, legacy 1, aes_128 2, aes_192 3, aes_256 4
   - tar formats: ustar 0, gnu 1, pax 2, v7 3
   - 7z methods: lzma2 0, lzma 1, bzip2 2, deflate 3, zstd 4, copy 5
+
 */
-bool tests_enum_wire_values()
+bool
+tests_enum_wire_values()
 {
     bool _ok = true;
 
@@ -180,8 +197,10 @@ this test is as much a compile-time assertion as a run-time one.
   - an enum variable is assignable and comparable, and round-trips through an
     explicit cast from its integer value
   - a knob, which is an int, takes an enumerator directly
+
 */
-bool tests_enum_plain_not_scoped()
+bool
+tests_enum_plain_not_scoped()
 {
     bool _ok = true;
 
@@ -210,7 +229,7 @@ bool tests_enum_plain_not_scoped()
     D_AO_CHECK((sevenzip_method)szm == sevenzip_method_copy);
 
     // a knob is an int and takes an enumerator as it is
-    archive_options o;
+    DArchiveOptions o;
     o.tar.format = tar_format_ustar;
     D_AO_CHECK(o.tar.format == 0);
 

@@ -16,8 +16,7 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 
-// djinterp
-#include "./archive_tests.hpp"
+#include "./archive_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -30,11 +29,13 @@ tests_entry_defaults
   - a default-constructed entry is a regular file (is_directory false)
   - mode and mtime default to 0 (the writer's "pick a default" sentinels)
   - name and data default to empty
+
 */
-bool tests_entry_defaults()
+bool
+tests_entry_defaults()
 {
     bool  _ok = true;
-    entry e;
+    DArchiveEntry e;
 
     D_AR_CHECK(e.is_directory == false);
     D_AR_CHECK(e.mode == 0u);
@@ -52,8 +53,10 @@ tests_entry_list_basics
   - entry_list is an ordered, indexable, growable collection
   - entries preserve arbitrary binary data, including embedded NULs and
     high-bit bytes (byte_blob is not NUL-terminated)
+
 */
-bool tests_entry_list_basics()
+bool
+tests_entry_list_basics()
 {
     bool       _ok = true;
     entry_list items;
@@ -61,13 +64,13 @@ bool tests_entry_list_basics()
     D_AR_CHECK(items.empty());
 
     {
-        entry a;
+        DArchiveEntry a;
         a.name = "first";
         a.data = binary_sample();
         items.push_back(a);
     }
     {
-        entry b;
+        DArchiveEntry b;
         b.name = "second";
         items.push_back(b);
     }
@@ -94,30 +97,34 @@ the rest of the suite (and other modules' tests) rely on.
   - find_entry / has_entry locate members with trailing-slash tolerance
   - count_files / count_dirs partition a list correctly
   - normalize_name strips exactly one trailing slash
+
 */
-bool tests_entry_helpers()
+bool
+tests_entry_helpers()
 {
     bool _ok = true;
 
-    entry f = ::djinterp::test::make_file_entry("a.txt", binary_sample());
+    DArchiveEntry f = ::djinterp::test::make_file_entry("a.txt",
+                                                        binary_sample());
     D_AR_CHECK(f.name == "a.txt");
     D_AR_CHECK(f.is_directory == false);
     D_AR_CHECK(f.data == binary_sample());
 
-    entry t = ::djinterp::test::make_text_entry("b.txt", "hello");
+    DArchiveEntry t = ::djinterp::test::make_text_entry("b.txt",
+                                                        "hello");
     D_AR_CHECK(t.is_directory == false);
     D_AR_CHECK(t.data == byte_blob("hello"));
 
-    entry d = ::djinterp::test::make_dir_entry("dir");
+    DArchiveEntry d = ::djinterp::test::make_dir_entry("dir");
     D_AR_CHECK(d.name == "dir");
     D_AR_CHECK(d.is_directory == true);
     D_AR_CHECK(d.data.empty());
 
-    entry full = ::djinterp::test::make_entry("c.bin",
-                                              byte_blob("xyz"),
-                                              false,
-                                              0640u,
-                                              123456789L);
+    DArchiveEntry full = ::djinterp::test::make_entry("c.bin",
+                                                      byte_blob("xyz"),
+                                                      false,
+                                                      0640u,
+                                                      123456789L);
     D_AR_CHECK(full.mode == 0640u);
     D_AR_CHECK(full.mtime == 123456789L);
 
@@ -127,10 +134,15 @@ bool tests_entry_helpers()
     items.push_back(d);
     items.push_back(t);
 
-    D_AR_CHECK(::djinterp::test::has_entry(items, "a.txt"));
-    D_AR_CHECK(::djinterp::test::has_entry(items, "dir"));
-    D_AR_CHECK(::djinterp::test::has_entry(items, "dir/"));   // slash-tolerant
-    D_AR_CHECK(!::djinterp::test::has_entry(items, "missing"));
+    D_AR_CHECK(::djinterp::test::has_entry(items,
+                                           "a.txt"));
+    D_AR_CHECK(::djinterp::test::has_entry(items,
+                                           "dir"));
+    // slash-tolerant
+    D_AR_CHECK(::djinterp::test::has_entry(items,
+                                           "dir/"));
+    D_AR_CHECK(!::djinterp::test::has_entry(items,
+                                            "missing"));
 
     D_AR_CHECK(::djinterp::test::count_files(items) == 2u);
     D_AR_CHECK(::djinterp::test::count_dirs(items) == 1u);
@@ -141,8 +153,9 @@ bool tests_entry_helpers()
     D_AR_CHECK(::djinterp::test::normalize_name("") == "");
 
     {
-        const entry* got = ::djinterp::test::find_entry(items, "b.txt");
-        D_AR_REQUIRE(got != (const entry*)0);
+        const DArchiveEntry* got = ::djinterp::test::find_entry(items,
+                                                                "b.txt");
+        D_AR_REQUIRE(got != (const DArchiveEntry*)0);
         D_AR_CHECK(got->data == byte_blob("hello"));
     }
 

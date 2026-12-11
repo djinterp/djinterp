@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                          archive_options_tests_zip.cpp
 *
-*   Tests for DZipOptions (section II.i of archive_options.hpp): a fresh block
+*   Tests for DZipOptions (section 2 of archive_options.hpp): a fresh block
 * is pristine, every knob unset and the password empty; the kernel resolves
 * each unset knob to its ZIP default; and each field is plain data, settable
 * without moving its neighbours.
@@ -17,8 +17,9 @@
 *                                                            revised: 2026.11.11
 *******************************************************************************/
 
-// djinterp
-#include "./archive_options_tests.hpp"
+#include "./archive_options_tests.hpp"  // corresponding header
+// std
+#include <string>  // std::string
 
 
 NS_DJINTERP
@@ -36,8 +37,10 @@ that for a ZIP.
   - resolved for zip: the build's method (deflate where DEFLATE can
     compress and the build names none, else store), no encryption, zip64
     off, and the UTF-8 name flag on
+
 */
-bool tests_zip_options_defaults()
+bool
+tests_zip_options_defaults()
 {
     bool              _ok = true;
     const DZipOptions z;
@@ -50,12 +53,13 @@ bool tests_zip_options_defaults()
 
     {
         const DZipOptions other;
-        D_AO_CHECK(::djinterp::test::zip_options_equal(z, other));
+        D_AO_CHECK(::djinterp::test::zip_options_equal(z,
+                                                       other));
     }
 
     {
         const dj_archive_options r = resolved_for(format_id_zip,
-                                                  archive_options());
+                                                  DArchiveOptions());
 
         D_AO_CHECK(r.zip.method     == expected_zip_method());
         D_AO_CHECK(r.zip.encryption == zip_encryption_none);
@@ -77,8 +81,10 @@ arbitrary bytes.
   - the block round-trips a password containing non-ASCII and embedded NUL
     bytes (std::string is not treated as a C string)
   - a mutated block no longer compares equal to a fresh one
+
 */
-bool tests_zip_options_fields()
+bool
+tests_zip_options_fields()
 {
     bool _ok = true;
 
@@ -94,12 +100,13 @@ bool tests_zip_options_fields()
         D_AO_CHECK(z.utf8_names == archive_knob_unset);
     }
     {
-        archive_options o;
+        DArchiveOptions o;
         o.zip.utf8_names = 0;
 
         D_AO_CHECK(o.zip.method == archive_knob_unset);
         D_AO_CHECK(o.zip.zip64  == archive_knob_unset);
-        D_AO_CHECK(resolved_for(format_id_zip, o).zip.utf8_names == 0);
+        D_AO_CHECK(resolved_for(format_id_zip,
+                                o).zip.utf8_names == 0);
     }
     {
         DZipOptions z;
@@ -113,7 +120,8 @@ bool tests_zip_options_fields()
     {
         static const char raw[] = { 'p', '\0', 's', (char)0xC3, (char)0xA9,
                                     'z' };
-        const std::string secret(raw, sizeof(raw));
+        const std::string secret(raw,
+                                 sizeof(raw));
 
         DZipOptions z;
         z.encryption = zip_encryption_aes_256;
@@ -130,7 +138,8 @@ bool tests_zip_options_fields()
         DZipOptions       z;
 
         z.encryption = zip_encryption_legacy;
-        D_AO_CHECK(!::djinterp::test::zip_options_equal(z, fresh));
+        D_AO_CHECK(!::djinterp::test::zip_options_equal(z,
+                                                        fresh));
     }
 
     return _ok;

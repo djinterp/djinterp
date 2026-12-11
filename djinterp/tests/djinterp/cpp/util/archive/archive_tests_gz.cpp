@@ -16,8 +16,7 @@
 *                                                            revised: 2026.11.10
 *******************************************************************************/
 
-// djinterp
-#include "./archive_tests.hpp"
+#include "./archive_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -30,8 +29,10 @@ availability (the count is checked before any compression).
   Tests the following:
   - an empty entry list is rejected with status_invalid_argument
   - a list of two entries is rejected with status_invalid_argument
+
 */
-bool tests_gz_requires_single_entry()
+bool
+tests_gz_requires_single_entry()
 {
     using namespace ::djinterp::formats;
 
@@ -40,16 +41,21 @@ bool tests_gz_requires_single_entry()
     {
         entry_list  empty;
         byte_blob blob;
-        D_AR_CHECK_STATUS(try_archive<gz>(empty, blob),
+        D_AR_CHECK_STATUS(try_archive<gz>(empty,
+                                          blob),
                           status_invalid_argument);
     }
     {
         entry_list two;
-        two.push_back(::djinterp::test::make_text_entry("a", "aaa"));
-        two.push_back(::djinterp::test::make_text_entry("b", "bbb"));
+        two.push_back(::djinterp::test::make_text_entry("a",
+                                                        "aaa"));
+        two.push_back(::djinterp::test::make_text_entry("b",
+                                                        "bbb"));
 
         byte_blob blob;
-        D_AR_CHECK_STATUS(try_archive<gz>(two, blob), status_invalid_argument);
+        D_AR_CHECK_STATUS(try_archive<gz>(two,
+                                          blob),
+                          status_invalid_argument);
     }
 
     return _ok;
@@ -64,8 +70,10 @@ degrades cleanly when it is not.
     back to a single entry whose data matches and whose name is empty (gzip
     carries no reliable name)
   - when gz is unavailable: creation returns status_unavailable
+
 */
-bool tests_gz_roundtrip()
+bool
+tests_gz_roundtrip()
 {
     using namespace ::djinterp::formats;
 
@@ -73,16 +81,22 @@ bool tests_gz_roundtrip()
     entry_list one;
 
     one.push_back(
-        ::djinterp::test::make_file_entry("payload", repeat_bytes('Q', 500)));
+        ::djinterp::test::make_file_entry("payload",
+                                          repeat_bytes('Q',
+                                                       500)));
 
     if (format_is_writable<gz>())
     {
         byte_blob blob;
-        D_AR_CHECK_STATUS(try_archive<gz>(one, blob), status_ok);
+        D_AR_CHECK_STATUS(try_archive<gz>(one,
+                                          blob),
+                          status_ok);
         D_AR_CHECK(::djinterp::test::looks_like_gzip(blob));
 
         entry_list out;
-        D_AR_CHECK_STATUS(try_extract<gz>(blob, out), status_ok);
+        D_AR_CHECK_STATUS(try_extract<gz>(blob,
+                                          out),
+                          status_ok);
         D_AR_REQUIRE(out.size() == 1u);
         D_AR_CHECK(out[0].data == one[0].data);
         D_AR_CHECK(out[0].name.empty());     // gzip does not carry a name
@@ -90,7 +104,9 @@ bool tests_gz_roundtrip()
     else
     {
         byte_blob blob;
-        D_AR_CHECK_STATUS(try_archive<gz>(one, blob), status_unavailable);
+        D_AR_CHECK_STATUS(try_archive<gz>(one,
+                                          blob),
+                          status_unavailable);
     }
 
     return _ok;
@@ -104,36 +120,48 @@ members) when the gzip codec is present, and degrades cleanly otherwise.
   - when tar.gz is writable: several files gzip-wrap (gzip magic present) and
     round-trip with payloads intact and the right count
   - when tar.gz is unavailable: creation returns status_unavailable
+
 */
-bool tests_targz_roundtrip_files()
+bool
+tests_targz_roundtrip_files()
 {
     using namespace ::djinterp::formats;
 
     bool       _ok = true;
     entry_list items;
 
-    items.push_back(::djinterp::test::make_text_entry("one.txt", "first file"));
+    items.push_back(::djinterp::test::make_text_entry("one.txt",
+                                                      "first file"));
     items.push_back(
-        ::djinterp::test::make_file_entry("two.bin", binary_sample()));
+        ::djinterp::test::make_file_entry("two.bin",
+                                          binary_sample()));
     items.push_back(
-        ::djinterp::test::make_file_entry("three", repeat_bytes('T', 300)));
+        ::djinterp::test::make_file_entry("three",
+                                          repeat_bytes('T',
+                                                       300)));
 
     if (format_is_writable<tar_gz>())
     {
         byte_blob blob;
-        D_AR_CHECK_STATUS(try_archive<tar_gz>(items, blob), status_ok);
+        D_AR_CHECK_STATUS(try_archive<tar_gz>(items,
+                                              blob),
+                          status_ok);
         D_AR_CHECK(::djinterp::test::looks_like_gzip(blob));
 
         entry_list out;
-        D_AR_CHECK_STATUS(::djinterp::test::roundtrip<tar_gz>(items, out),
+        D_AR_CHECK_STATUS(::djinterp::test::roundtrip<tar_gz>(items,
+                                                              out),
                           status_ok);
         D_AR_CHECK(::djinterp::test::count_files(out) == 3u);
-        D_AR_CHECK(::djinterp::test::files_preserved(items, out));
+        D_AR_CHECK(::djinterp::test::files_preserved(items,
+                                                     out));
     }
     else
     {
         byte_blob blob;
-        D_AR_CHECK_STATUS(try_archive<tar_gz>(items, blob), status_unavailable);
+        D_AR_CHECK_STATUS(try_archive<tar_gz>(items,
+                                              blob),
+                          status_unavailable);
     }
 
     return _ok;
@@ -146,8 +174,10 @@ tests_targz_empty_archive
   - when tar.gz is writable: an empty list produces a valid gzip stream that
     extracts back to no entries
   - when tar.gz is unavailable: creation returns status_unavailable
+
 */
-bool tests_targz_empty_archive()
+bool
+tests_targz_empty_archive()
 {
     using namespace ::djinterp::formats;
 
@@ -157,17 +187,23 @@ bool tests_targz_empty_archive()
     if (format_is_writable<tar_gz>())
     {
         byte_blob blob;
-        D_AR_CHECK_STATUS(try_archive<tar_gz>(empty, blob), status_ok);
+        D_AR_CHECK_STATUS(try_archive<tar_gz>(empty,
+                                              blob),
+                          status_ok);
         D_AR_CHECK(::djinterp::test::looks_like_gzip(blob));
 
         entry_list out;
-        D_AR_CHECK_STATUS(try_extract<tar_gz>(blob, out), status_ok);
+        D_AR_CHECK_STATUS(try_extract<tar_gz>(blob,
+                                              out),
+                          status_ok);
         D_AR_CHECK(out.empty());
     }
     else
     {
         byte_blob blob;
-        D_AR_CHECK_STATUS(try_archive<tar_gz>(empty, blob), status_unavailable);
+        D_AR_CHECK_STATUS(try_archive<tar_gz>(empty,
+                                              blob),
+                          status_unavailable);
     }
 
     return _ok;
@@ -181,24 +217,31 @@ corrupt.  This exercises the reader's gzip-decompress failure arm.
   - when gz is writable and readable: a real gzip stream whose compressed body
     is overwritten with an undecodable run extracts to status_backend_error
   - otherwise: the case does not apply and the test is a no-op
+
 */
-bool tests_gz_extract_corrupt()
+bool
+tests_gz_extract_corrupt()
 {
     using namespace ::djinterp::formats;
 
     bool _ok = true;
 
-    if (!(format_is_writable<gz>() && format_is_readable<gz>()))
+    if (!( (format_is_writable<gz>()) &&
+           (format_is_readable<gz>()) ))
     {
         return _ok;   // no gzip codec to produce or read a stream here
     }
 
     entry_list one;
     one.push_back(
-        ::djinterp::test::make_file_entry("p", repeat_bytes('Q', 2000)));
+        ::djinterp::test::make_file_entry("p",
+                                          repeat_bytes('Q',
+                                                       2000)));
 
     byte_blob blob;
-    D_AR_CHECK_STATUS(try_archive<gz>(one, blob), status_ok);
+    D_AR_CHECK_STATUS(try_archive<gz>(one,
+                                      blob),
+                      status_ok);
     D_AR_REQUIRE(::djinterp::test::looks_like_gzip(blob));
     D_AR_REQUIRE(blob.size() > 18u);   // 10-byte header + body + 8-byte trailer
 
@@ -209,7 +252,9 @@ bool tests_gz_extract_corrupt()
     blob[12] = (char)0xFF;
 
     entry_list out;
-    D_AR_CHECK_STATUS(try_extract<gz>(blob, out), status_corrupt_input);
+    D_AR_CHECK_STATUS(try_extract<gz>(blob,
+                                      out),
+                      status_corrupt_input);
 
     return _ok;
 }
@@ -223,25 +268,33 @@ wrapper is corrupt (the gunzip step fails before any tar parsing).
     compressed body is overwritten with an undecodable run extracts to
     status_corrupt_input
   - otherwise: the case does not apply and the test is a no-op
+
 */
-bool tests_targz_extract_corrupt()
+bool
+tests_targz_extract_corrupt()
 {
     using namespace ::djinterp::formats;
 
     bool _ok = true;
 
-    if (!(format_is_writable<tar_gz>() && format_is_readable<tar_gz>()))
+    if (!( (format_is_writable<tar_gz>()) &&
+           (format_is_readable<tar_gz>()) ))
     {
         return _ok;   // no gzip codec to produce or read a stream here
     }
 
     entry_list items;
-    items.push_back(::djinterp::test::make_text_entry("a.txt", "first"));
+    items.push_back(::djinterp::test::make_text_entry("a.txt",
+                                                      "first"));
     items.push_back(
-        ::djinterp::test::make_file_entry("b", repeat_bytes('T', 800)));
+        ::djinterp::test::make_file_entry("b",
+                                          repeat_bytes('T',
+                                                       800)));
 
     byte_blob blob;
-    D_AR_CHECK_STATUS(try_archive<tar_gz>(items, blob), status_ok);
+    D_AR_CHECK_STATUS(try_archive<tar_gz>(items,
+                                          blob),
+                      status_ok);
     D_AR_REQUIRE(::djinterp::test::looks_like_gzip(blob));
     D_AR_REQUIRE(blob.size() > 18u);
 
@@ -252,7 +305,9 @@ bool tests_targz_extract_corrupt()
     blob[12] = (char)0xFF;
 
     entry_list out;
-    D_AR_CHECK_STATUS(try_extract<tar_gz>(blob, out), status_corrupt_input);
+    D_AR_CHECK_STATUS(try_extract<tar_gz>(blob,
+                                          out),
+                      status_corrupt_input);
 
     return _ok;
 }

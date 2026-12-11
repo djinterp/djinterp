@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                    archive_options_tests_aggregate.cpp
 *
-*   Tests for the archive_options aggregate (section III of
+*   Tests for the DArchiveOptions aggregate (section 3 of
 * archive_options.hpp): its archive-level knobs are pristine until set and
 * resolve to the build's defaults; it is still the stub's superset, so call
 * sites written against the stub are unaffected; and constructing it
@@ -18,8 +18,7 @@
 *                                                            revised: 2026.11.17
 *******************************************************************************/
 
-// djinterp
-#include "./archive_options_tests.hpp"
+#include "./archive_options_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -35,11 +34,13 @@ resolve to.
   - the shared "is this pristine?" predicate agrees, and reports no diff
   - resolved: the build's level and store_only (cfg_archive.h), and both
     preserve_* flags on
+
 */
-bool tests_archive_options_defaults()
+bool
+tests_archive_options_defaults()
 {
     bool                  _ok = true;
-    const archive_options o;
+    const DArchiveOptions o;
 
     D_AO_CHECK(o.level                == archive_knob_unset);
     D_AO_CHECK(o.store_only           == archive_knob_unset);
@@ -51,11 +52,13 @@ bool tests_archive_options_defaults()
     D_AO_CHECK(::djinterp::test::describe_diff_from_default(o).empty());
 
     {
-        const archive_options other;
-        D_AO_CHECK_EQUAL_OPT(o, other);
+        const DArchiveOptions other;
+        D_AO_CHECK_EQUAL_OPT(o,
+                             other);
     }
     {
-        const dj_archive_options r = resolved_for(format_id_tar, o);
+        const dj_archive_options r = resolved_for(format_id_tar,
+                                                  o);
 
         D_AO_CHECK(r.level                == D_INTERNAL_ARCHIVE_LEVEL);
         D_AO_CHECK(r.store_only           == D_INTERNAL_ARCHIVE_STORE_ONLY);
@@ -77,8 +80,10 @@ their names; fresh, they now say nothing and the build's defaults apply.
   - a fresh aggregate is accepted by the facade's default argument, i.e. the
     type is still default-constructible in that position
   - the two stub fields are independently settable and survive a copy
+
 */
-bool tests_archive_options_stub_superset()
+bool
+tests_archive_options_stub_superset()
 {
     using namespace ::djinterp::formats;
 
@@ -86,7 +91,7 @@ bool tests_archive_options_stub_superset()
 
     // the two stub fields, saying nothing
     {
-        const archive_options o;
+        const DArchiveOptions o;
         D_AO_CHECK(o.level      == archive_knob_unset);
         D_AO_CHECK(o.store_only == archive_knob_unset);
     }
@@ -97,20 +102,23 @@ bool tests_archive_options_stub_superset()
         entry_list items = sample_entries();
         byte_blob  blob;
 
-        D_AO_CHECK_STATUS(try_archive<tar>(items, blob), status_ok);
+        D_AO_CHECK_STATUS(try_archive<tar>(items,
+                                           blob),
+                          status_ok);
         D_AO_CHECK(!blob.empty());
     }
 
     // stub-era usage: set the two fields, pass by const reference, copy
     {
-        archive_options o;
+        DArchiveOptions o;
         o.level      = 6;
         o.store_only = 1;
 
-        const archive_options copy(o);
+        const DArchiveOptions copy(o);
         D_AO_CHECK(copy.level      == 6);
         D_AO_CHECK(copy.store_only == 1);
-        D_AO_CHECK_EQUAL_OPT(copy, o);
+        D_AO_CHECK_EQUAL_OPT(copy,
+                             o);
     }
 
     return _ok;
@@ -128,11 +136,13 @@ initialiser list.
   - the embedded codec likewise matches a standalone fresh compress_options
   - spot-checked fields inside the nested blocks are archive_knob_unset,
     reached through the aggregate
+
 */
-bool tests_archive_options_nested_blocks_default()
+bool
+tests_archive_options_nested_blocks_default()
 {
     bool                  _ok = true;
-    const archive_options o;
+    const DArchiveOptions o;
 
     {
         const DZipOptions      z;
@@ -140,14 +150,20 @@ bool tests_archive_options_nested_blocks_default()
         const DGzOptions       g;
         const DSevenzipOptions s;
         const DRarOptions      r;
-        const compress_options c;
+        const DCompressOptions c;
 
-        D_AO_CHECK(::djinterp::test::zip_options_equal(o.zip, z));
-        D_AO_CHECK(::djinterp::test::tar_options_equal(o.tar, t));
-        D_AO_CHECK(::djinterp::test::gz_options_equal(o.gz, g));
-        D_AO_CHECK(::djinterp::test::sevenzip_options_equal(o.sevenzip, s));
-        D_AO_CHECK(::djinterp::test::rar_options_equal(o.rar, r));
-        D_AO_CHECK(::djinterp::test::compress_options_equal(o.codec, c));
+        D_AO_CHECK(::djinterp::test::zip_options_equal(o.zip,
+                                                       z));
+        D_AO_CHECK(::djinterp::test::tar_options_equal(o.tar,
+                                                       t));
+        D_AO_CHECK(::djinterp::test::gz_options_equal(o.gz,
+                                                      g));
+        D_AO_CHECK(::djinterp::test::sevenzip_options_equal(o.sevenzip,
+                                                            s));
+        D_AO_CHECK(::djinterp::test::rar_options_equal(o.rar,
+                                                       r));
+        D_AO_CHECK(::djinterp::test::compress_options_equal(o.codec,
+                                                            c));
     }
 
     // reached through the aggregate (a partially initialised block would

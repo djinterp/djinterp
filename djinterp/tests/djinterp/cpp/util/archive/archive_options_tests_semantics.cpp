@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                    archive_options_tests_semantics.cpp
 *
-*   Tests for the value semantics archive_options relies on - copy, assign, and
+*   Tests for the value semantics DArchiveOptions relies on - copy, assign, and
 * the deep independence its std::string members require - and for the shared
 * comparators in test_archive_options.hpp that the rest of the suite trusts.
 *
@@ -21,8 +21,9 @@
 *                                                            revised: 2026.11.17
 *******************************************************************************/
 
-// djinterp
-#include "./archive_options_tests.hpp"
+#include "./archive_options_tests.hpp"  // corresponding header
+// std
+#include <string>  // std::string
 
 
 NS_DJINTERP
@@ -39,13 +40,15 @@ namespace
     //   _mutated: the option set with exactly one field moved.
     // Return:
     //   true when the comparator noticed the change.
-    bool ao_moved(
-        const archive_options& _mutated
+    bool
+    ao_moved(
+        const DArchiveOptions& _mutated
     )
     {
-        const archive_options fresh;
+        const DArchiveOptions fresh;
 
-        return !::djinterp::test::archive_options_equal(_mutated, fresh);
+        return !::djinterp::test::archive_options_equal(_mutated,
+                                                        fresh);
     }
 }
 
@@ -55,7 +58,7 @@ namespace
 #define D_AO_MOVES(_field, _value)                                             \
     do                                                                         \
     {                                                                          \
-        archive_options _o;                                                    \
+        DArchiveOptions _o;                                                    \
         _o._field = (_value);                                                  \
         D_AO_CHECK(ao_moved(_o));                                              \
     }                                                                          \
@@ -69,11 +72,13 @@ blocks and the embedded codec.
   - a copy of a heavily customised set compares equal to its source
   - the copy's nested and codec fields carry the customised values, not defaults
   - a copy of a pristine set is itself pristine
+
 */
-bool tests_options_copy_construction()
+bool
+tests_options_copy_construction()
 {
     bool            _ok = true;
-    archive_options src;
+    DArchiveOptions src;
 
     src.level                = 7;
     src.store_only           = 1;
@@ -89,9 +94,10 @@ bool tests_options_copy_construction()
     src.sevenzip.threads     = 8;
     src.rar.recovery_record  = 1;
 
-    const archive_options copy(src);
+    const DArchiveOptions copy(src);
 
-    D_AO_CHECK_EQUAL_OPT(copy, src);
+    D_AO_CHECK_EQUAL_OPT(copy,
+                         src);
 
     D_AO_CHECK(copy.level                == 7);
     D_AO_CHECK(copy.comment              == "built by the suite");
@@ -106,8 +112,8 @@ bool tests_options_copy_construction()
     D_AO_CHECK(copy.rar.recovery_record  == 1);
 
     {
-        const archive_options pristine;
-        const archive_options pristine_copy(pristine);
+        const DArchiveOptions pristine;
+        const DArchiveOptions pristine_copy(pristine);
         D_AO_CHECK(::djinterp::test::options_are_default(pristine_copy));
     }
 
@@ -123,18 +129,20 @@ target's previous state behind.
     equal to the source, with none of the target's old values surviving
   - assigning a pristine set over a customised one restores pristine state
   - self-assignment is harmless
+
 */
-bool tests_options_assignment()
+bool
+tests_options_assignment()
 {
     bool _ok = true;
 
-    archive_options src;
+    DArchiveOptions src;
     src.level        = 2;
     src.comment      = "source";
     src.zip.zip64    = 1;
     src.codec.lz4.level = 9;
 
-    archive_options dst;
+    DArchiveOptions dst;
     dst.level            = 5;
     dst.comment          = "target";
     dst.tar.numeric_owner = 1;
@@ -142,7 +150,8 @@ bool tests_options_assignment()
 
     dst = src;
 
-    D_AO_CHECK_EQUAL_OPT(dst, src);
+    D_AO_CHECK_EQUAL_OPT(dst,
+                         src);
     D_AO_CHECK(dst.level             == 2);
     D_AO_CHECK(dst.comment           == "source");
     D_AO_CHECK(dst.zip.zip64         == 1);
@@ -153,8 +162,8 @@ bool tests_options_assignment()
 
     // pristine over customised
     {
-        archive_options       back;
-        const archive_options pristine;
+        DArchiveOptions       back;
+        const DArchiveOptions pristine;
 
         back = pristine;
         D_AO_CHECK(::djinterp::test::options_are_default(back));
@@ -162,7 +171,7 @@ bool tests_options_assignment()
 
     // self-assignment
     {
-        archive_options       s;
+        DArchiveOptions       s;
         s.comment      = "self";
         s.zip.password = "keep";
 
@@ -186,11 +195,13 @@ never reaches back into its source (and vice versa) - the property every
     independent after a copy is mutated
   - mutating the source after the copy likewise leaves the copy untouched
   - rar.password is independent too
+
 */
-bool tests_options_deep_string_independence()
+bool
+tests_options_deep_string_independence()
 {
     bool            _ok = true;
-    archive_options src;
+    DArchiveOptions src;
 
     src.comment            = "original comment";
     src.zip.password       = "zip-secret";
@@ -198,7 +209,7 @@ bool tests_options_deep_string_independence()
     src.sevenzip.password  = "7z-secret";
     src.rar.password       = "rar-secret";
 
-    archive_options copy(src);
+    DArchiveOptions copy(src);
 
     // mutate the copy: the source must not move
     copy.comment           = "changed";
@@ -231,16 +242,23 @@ suite's equality assertions vacuous.
   Tests the following:
   - level, store_only, comment, preserve_permissions, and preserve_mtime are
     each detected when moved off their default, one at a time
+
 */
-bool tests_comparator_detects_archive_fields()
+bool
+tests_comparator_detects_archive_fields()
 {
     bool _ok = true;
 
-    D_AO_MOVES(level, 5);
-    D_AO_MOVES(store_only, 1);
-    D_AO_MOVES(comment, "c");
-    D_AO_MOVES(preserve_permissions, 0);
-    D_AO_MOVES(preserve_mtime, 0);
+    D_AO_MOVES(level,
+               5);
+    D_AO_MOVES(store_only,
+               1);
+    D_AO_MOVES(comment,
+               "c");
+    D_AO_MOVES(preserve_permissions,
+               0);
+    D_AO_MOVES(preserve_mtime,
+               0);
 
     return _ok;
 }
@@ -257,41 +275,64 @@ rar.
   - each DSevenzipOptions field (method, solid, header_compression,
     header_encryption, password, threads)
   - each DRarOptions field (level, solid, recovery_record, password)
+
 */
-bool tests_comparator_detects_format_fields()
+bool
+tests_comparator_detects_format_fields()
 {
     bool _ok = true;
 
     // zip
-    D_AO_MOVES(zip.method, zip_method_store);
-    D_AO_MOVES(zip.encryption, zip_encryption_aes_128);
-    D_AO_MOVES(zip.password, "p");
-    D_AO_MOVES(zip.zip64, 0);
-    D_AO_MOVES(zip.utf8_names, 0);
+    D_AO_MOVES(zip.method,
+               zip_method_store);
+    D_AO_MOVES(zip.encryption,
+               zip_encryption_aes_128);
+    D_AO_MOVES(zip.password,
+               "p");
+    D_AO_MOVES(zip.zip64,
+               0);
+    D_AO_MOVES(zip.utf8_names,
+               0);
 
     // tar
-    D_AO_MOVES(tar.format, tar_format_v7);
-    D_AO_MOVES(tar.numeric_owner, 1);
+    D_AO_MOVES(tar.format,
+               tar_format_v7);
+    D_AO_MOVES(tar.numeric_owner,
+               1);
 
     // gz
-    D_AO_MOVES(gz.store_name, 1);
-    D_AO_MOVES(gz.store_mtime, 0);
-    D_AO_MOVES(gz.os, 3);
-    D_AO_MOVES(gz.original_name, "n");
+    D_AO_MOVES(gz.store_name,
+               1);
+    D_AO_MOVES(gz.store_mtime,
+               0);
+    D_AO_MOVES(gz.os,
+               3);
+    D_AO_MOVES(gz.original_name,
+               "n");
 
     // sevenzip
-    D_AO_MOVES(sevenzip.method, sevenzip_method_copy);
-    D_AO_MOVES(sevenzip.solid, 0);
-    D_AO_MOVES(sevenzip.header_compression, 0);
-    D_AO_MOVES(sevenzip.header_encryption, 1);
-    D_AO_MOVES(sevenzip.password, "s");
-    D_AO_MOVES(sevenzip.threads, 2);
+    D_AO_MOVES(sevenzip.method,
+               sevenzip_method_copy);
+    D_AO_MOVES(sevenzip.solid,
+               0);
+    D_AO_MOVES(sevenzip.header_compression,
+               0);
+    D_AO_MOVES(sevenzip.header_encryption,
+               1);
+    D_AO_MOVES(sevenzip.password,
+               "s");
+    D_AO_MOVES(sevenzip.threads,
+               2);
 
     // rar
-    D_AO_MOVES(rar.level, 5);
-    D_AO_MOVES(rar.solid, 1);
-    D_AO_MOVES(rar.recovery_record, 1);
-    D_AO_MOVES(rar.password, "r");
+    D_AO_MOVES(rar.level,
+               5);
+    D_AO_MOVES(rar.solid,
+               1);
+    D_AO_MOVES(rar.recovery_record,
+               1);
+    D_AO_MOVES(rar.password,
+               "r");
 
     return _ok;
 }
@@ -305,73 +346,125 @@ the part most easily left half-written, so every field is walked.
   - codec.level
   - all 3 deflate, 4 bzip2, 11 lzma, 19 zstd, 7 lz4, and 5 brotli fields are
     each detected when moved off their sentinel, one at a time
+
 */
-bool tests_comparator_detects_codec_fields()
+bool
+tests_comparator_detects_codec_fields()
 {
     bool _ok = true;
 
-    D_AO_MOVES(codec.level, 1);
+    D_AO_MOVES(codec.level,
+               1);
 
     // deflate (3)
-    D_AO_MOVES(codec.deflate.window_bits, 15);
-    D_AO_MOVES(codec.deflate.mem_level, 9);
-    D_AO_MOVES(codec.deflate.strategy, deflate_strategy_rle);
+    D_AO_MOVES(codec.deflate.window_bits,
+               15);
+    D_AO_MOVES(codec.deflate.mem_level,
+               9);
+    D_AO_MOVES(codec.deflate.strategy,
+               deflate_strategy_rle);
 
     // bzip2 (4)
-    D_AO_MOVES(codec.bzip2.block_size_100k, 9);
-    D_AO_MOVES(codec.bzip2.work_factor, 30);
-    D_AO_MOVES(codec.bzip2.verbosity, 1);
-    D_AO_MOVES(codec.bzip2.small_decompress, true);
+    D_AO_MOVES(codec.bzip2.block_size_100k,
+               9);
+    D_AO_MOVES(codec.bzip2.work_factor,
+               30);
+    D_AO_MOVES(codec.bzip2.verbosity,
+               1);
+    D_AO_MOVES(codec.bzip2.small_decompress,
+               true);
 
     // lzma (11)
-    D_AO_MOVES(codec.lzma.extreme, true);
-    D_AO_MOVES(codec.lzma.check, lzma_check_sha256);
-    D_AO_MOVES(codec.lzma.dict_size, 1u << 20);
-    D_AO_MOVES(codec.lzma.lc, 0);
-    D_AO_MOVES(codec.lzma.lp, 0);
-    D_AO_MOVES(codec.lzma.pb, 0);
-    D_AO_MOVES(codec.lzma.mode, lzma_mode_fast);
-    D_AO_MOVES(codec.lzma.nice_len, 64);
-    D_AO_MOVES(codec.lzma.mf, lzma_mf_bt4);
-    D_AO_MOVES(codec.lzma.depth, 10);
-    D_AO_MOVES(codec.lzma.threads, 4);
+    D_AO_MOVES(codec.lzma.extreme,
+               true);
+    D_AO_MOVES(codec.lzma.check,
+               lzma_check_sha256);
+    D_AO_MOVES(codec.lzma.dict_size,
+               1u << 20);
+    D_AO_MOVES(codec.lzma.lc,
+               0);
+    D_AO_MOVES(codec.lzma.lp,
+               0);
+    D_AO_MOVES(codec.lzma.pb,
+               0);
+    D_AO_MOVES(codec.lzma.mode,
+               lzma_mode_fast);
+    D_AO_MOVES(codec.lzma.nice_len,
+               64);
+    D_AO_MOVES(codec.lzma.mf,
+               lzma_mf_bt4);
+    D_AO_MOVES(codec.lzma.depth,
+               10);
+    D_AO_MOVES(codec.lzma.threads,
+               4);
 
     // zstd (19)
-    D_AO_MOVES(codec.zstd.level, 19);
-    D_AO_MOVES(codec.zstd.window_log, 27);
-    D_AO_MOVES(codec.zstd.hash_log, 20);
-    D_AO_MOVES(codec.zstd.chain_log, 20);
-    D_AO_MOVES(codec.zstd.search_log, 5);
-    D_AO_MOVES(codec.zstd.min_match, 4);
-    D_AO_MOVES(codec.zstd.target_length, 64);
-    D_AO_MOVES(codec.zstd.strategy, zstd_strategy_btopt);
-    D_AO_MOVES(codec.zstd.long_distance_matching, true);
-    D_AO_MOVES(codec.zstd.ldm_hash_log, 20);
-    D_AO_MOVES(codec.zstd.ldm_min_match, 32);
-    D_AO_MOVES(codec.zstd.ldm_bucket_size_log, 3);
-    D_AO_MOVES(codec.zstd.ldm_hash_rate_log, 4);
-    D_AO_MOVES(codec.zstd.content_size_flag, false);
-    D_AO_MOVES(codec.zstd.checksum_flag, true);
-    D_AO_MOVES(codec.zstd.dict_id_flag, false);
-    D_AO_MOVES(codec.zstd.workers, 4);
-    D_AO_MOVES(codec.zstd.job_size, 1u << 20);
-    D_AO_MOVES(codec.zstd.overlap_log, 6);
+    D_AO_MOVES(codec.zstd.level,
+               19);
+    D_AO_MOVES(codec.zstd.window_log,
+               27);
+    D_AO_MOVES(codec.zstd.hash_log,
+               20);
+    D_AO_MOVES(codec.zstd.chain_log,
+               20);
+    D_AO_MOVES(codec.zstd.search_log,
+               5);
+    D_AO_MOVES(codec.zstd.min_match,
+               4);
+    D_AO_MOVES(codec.zstd.target_length,
+               64);
+    D_AO_MOVES(codec.zstd.strategy,
+               zstd_strategy_btopt);
+    D_AO_MOVES(codec.zstd.long_distance_matching,
+               true);
+    D_AO_MOVES(codec.zstd.ldm_hash_log,
+               20);
+    D_AO_MOVES(codec.zstd.ldm_min_match,
+               32);
+    D_AO_MOVES(codec.zstd.ldm_bucket_size_log,
+               3);
+    D_AO_MOVES(codec.zstd.ldm_hash_rate_log,
+               4);
+    D_AO_MOVES(codec.zstd.content_size_flag,
+               false);
+    D_AO_MOVES(codec.zstd.checksum_flag,
+               true);
+    D_AO_MOVES(codec.zstd.dict_id_flag,
+               false);
+    D_AO_MOVES(codec.zstd.workers,
+               4);
+    D_AO_MOVES(codec.zstd.job_size,
+               1u << 20);
+    D_AO_MOVES(codec.zstd.overlap_log,
+               6);
 
     // lz4 (7)
-    D_AO_MOVES(codec.lz4.level, 9);
-    D_AO_MOVES(codec.lz4.block_size, lz4_block_size_4mb);
-    D_AO_MOVES(codec.lz4.block_mode, lz4_block_mode_independent);
-    D_AO_MOVES(codec.lz4.content_checksum, true);
-    D_AO_MOVES(codec.lz4.block_checksum, true);
-    D_AO_MOVES(codec.lz4.store_content_size, true);
-    D_AO_MOVES(codec.lz4.favor_dec_speed, true);
+    D_AO_MOVES(codec.lz4.level,
+               9);
+    D_AO_MOVES(codec.lz4.block_size,
+               lz4_block_size_4mb);
+    D_AO_MOVES(codec.lz4.block_mode,
+               lz4_block_mode_independent);
+    D_AO_MOVES(codec.lz4.content_checksum,
+               true);
+    D_AO_MOVES(codec.lz4.block_checksum,
+               true);
+    D_AO_MOVES(codec.lz4.store_content_size,
+               true);
+    D_AO_MOVES(codec.lz4.favor_dec_speed,
+               true);
 
     // brotli (5)
-    D_AO_MOVES(codec.brotli.quality, 11);
-    D_AO_MOVES(codec.brotli.window_bits, 22);
-    D_AO_MOVES(codec.brotli.block_bits, 20);
-    D_AO_MOVES(codec.brotli.mode, brotli_mode_text);
-    D_AO_MOVES(codec.brotli.large_window, true);
+    D_AO_MOVES(codec.brotli.quality,
+               11);
+    D_AO_MOVES(codec.brotli.window_bits,
+               22);
+    D_AO_MOVES(codec.brotli.block_bits,
+               20);
+    D_AO_MOVES(codec.brotli.mode,
+               brotli_mode_text);
+    D_AO_MOVES(codec.brotli.large_window,
+               true);
 
     return _ok;
 }
@@ -390,27 +483,30 @@ codec's per-codec blocks by block with codec.level called out by name.
   - every block's coarse name is the prefix of its knobs' fine names, so the
     lzma.* knobs report as "codec.lzma"
   - the description is symmetric in its two arguments
+
 */
-bool tests_option_diff_description()
+bool
+tests_option_diff_description()
 {
     bool                  _ok = true;
-    const archive_options fresh;
+    const DArchiveOptions fresh;
 
     // identical: no diff
     {
-        const archive_options same;
-        D_AO_CHECK(::djinterp::test::describe_option_diff(same, fresh).empty());
+        const DArchiveOptions same;
+        D_AO_CHECK(::djinterp::test::describe_option_diff(same,
+                                                          fresh).empty());
     }
 
     // one field
     {
-        archive_options o;
+        DArchiveOptions o;
         o.store_only = 1;
         D_AO_CHECK(::djinterp::test::describe_diff_from_default(o)
                        == std::string("store_only"));
     }
     {
-        archive_options o;
+        DArchiveOptions o;
         o.zip.password = "p";
         D_AO_CHECK(::djinterp::test::describe_diff_from_default(o)
                        == std::string("zip.password"));
@@ -418,13 +514,13 @@ bool tests_option_diff_description()
 
     // codec.level by name; an advanced knob by block
     {
-        archive_options o;
+        DArchiveOptions o;
         o.codec.level = 5;
         D_AO_CHECK(::djinterp::test::describe_diff_from_default(o)
                        == std::string("codec.level"));
     }
     {
-        archive_options o;
+        DArchiveOptions o;
         o.codec.zstd.workers = 4;
         D_AO_CHECK(::djinterp::test::describe_diff_from_default(o)
                        == std::string("codec.zstd"));
@@ -434,7 +530,7 @@ bool tests_option_diff_description()
     // describe_compress_option_diff's fine one, for every block - lzma's
     // included, whose knobs xz takes and which reports as codec.lzma
     {
-        archive_options moved[6];
+        DArchiveOptions moved[6];
         size_t          k;
 
         moved[0].codec.deflate.window_bits = 12;
@@ -453,7 +549,8 @@ bool tests_option_diff_description()
                                                           fresh.codec);
 
             D_AO_CHECK(fine.find('.') != std::string::npos);
-            D_AO_CHECK(coarse == ("codec." + fine.substr(0, fine.find('.'))));
+            D_AO_CHECK(coarse == ("codec." + fine.substr(0,
+                                                         fine.find('.'))));
         }
 
         D_AO_CHECK(::djinterp::test::describe_diff_from_default(moved[2])
@@ -462,7 +559,7 @@ bool tests_option_diff_description()
 
     // several fields, in the helper's documented order
     {
-        archive_options o;
+        DArchiveOptions o;
         o.level         = 3;
         o.comment       = "c";
         o.tar.format    = tar_format_pax;
@@ -473,11 +570,13 @@ bool tests_option_diff_description()
 
     // symmetry: the same fields are named whichever way round the call goes
     {
-        archive_options o;
+        DArchiveOptions o;
         o.gz.store_name = 1;
 
-        D_AO_CHECK(::djinterp::test::describe_option_diff(o, fresh)
-                       == ::djinterp::test::describe_option_diff(fresh, o));
+        D_AO_CHECK(::djinterp::test::describe_option_diff(o,
+                                                          fresh)
+                       == ::djinterp::test::describe_option_diff(fresh,
+                                                                 o));
     }
 
     return _ok;
@@ -494,40 +593,42 @@ as the starting point of a focused assertion.
   - codec_level_options moves only codec.level, and leaves level alone
   - zip_method_options moves only zip.method
   - zip_encrypted_options moves exactly zip.encryption and zip.password
+
 */
-bool tests_option_builders()
+bool
+tests_option_builders()
 {
     bool _ok = true;
 
     {
-        const archive_options o = ::djinterp::test::store_only_options();
+        const DArchiveOptions o = ::djinterp::test::store_only_options();
         D_AO_CHECK(o.store_only == 1);
         D_AO_CHECK(::djinterp::test::describe_diff_from_default(o)
                        == std::string("store_only"));
     }
     {
-        const archive_options o = ::djinterp::test::level_options(9);
+        const DArchiveOptions o = ::djinterp::test::level_options(9);
         D_AO_CHECK(o.level       == 9);
         D_AO_CHECK(o.codec.level == archive_knob_unset);
         D_AO_CHECK(::djinterp::test::describe_diff_from_default(o)
                        == std::string("level"));
     }
     {
-        const archive_options o = ::djinterp::test::codec_level_options(4);
+        const DArchiveOptions o = ::djinterp::test::codec_level_options(4);
         D_AO_CHECK(o.codec.level == 4);
         D_AO_CHECK(o.level       == archive_knob_unset);
         D_AO_CHECK(::djinterp::test::describe_diff_from_default(o)
                        == std::string("codec.level"));
     }
     {
-        const archive_options o =
+        const DArchiveOptions o =
             ::djinterp::test::zip_method_options(zip_method_bzip2);
         D_AO_CHECK(o.zip.method == zip_method_bzip2);
         D_AO_CHECK(::djinterp::test::describe_diff_from_default(o)
                        == std::string("zip.method"));
     }
     {
-        const archive_options o =
+        const DArchiveOptions o =
             ::djinterp::test::zip_encrypted_options(zip_encryption_aes_192,
                                                     "s3cret");
         D_AO_CHECK(o.zip.encryption == zip_encryption_aes_192);
@@ -538,7 +639,7 @@ bool tests_option_builders()
 
     // the default builder really is pristine
     {
-        const archive_options o = ::djinterp::test::default_archive_options();
+        const DArchiveOptions o = ::djinterp::test::default_archive_options();
         D_AO_CHECK(::djinterp::test::options_are_default(o));
     }
 

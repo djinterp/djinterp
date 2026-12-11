@@ -17,8 +17,7 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 
-// djinterp
-#include "./archive_tests.hpp"
+#include "./archive_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -33,35 +32,46 @@ reports status_unavailable, never anything in between.
     round-trips with payloads intact
   - when 7z is not writable, creation returns status_unavailable
   - when 7z is not readable, extraction returns status_unavailable
+
 */
-bool tests_sevenzip_capability_consistency()
+bool
+tests_sevenzip_capability_consistency()
 {
     using namespace ::djinterp::formats;
 
     bool       _ok = true;
     entry_list items;
 
-    items.push_back(::djinterp::test::make_text_entry("a.txt", "alpha"));
-    items.push_back(::djinterp::test::make_file_entry("b.bin", binary_sample()));
+    items.push_back(::djinterp::test::make_text_entry("a.txt",
+                                                      "alpha"));
+    items.push_back(::djinterp::test::make_file_entry("b.bin",
+                                                      binary_sample()));
 
     // creation path
     if (format_is_writable<sevenzip>())
     {
         byte_blob blob;
-        D_AR_CHECK_STATUS(try_archive<sevenzip>(items, blob), status_ok);
+        D_AR_CHECK_STATUS(try_archive<sevenzip>(items,
+                                                blob),
+                          status_ok);
 
         // if we can also read, verify the round-trip
         if (format_is_readable<sevenzip>())
         {
             entry_list out;
-            D_AR_CHECK_STATUS(try_extract<sevenzip>(blob, out), status_ok);
-            D_AR_CHECK(::djinterp::test::files_preserved(items, out));
+            D_AR_CHECK_STATUS(try_extract<sevenzip>(blob,
+                                                    out),
+                              status_ok);
+            D_AR_CHECK(::djinterp::test::files_preserved(items,
+                                                         out));
         }
     }
     else
     {
         byte_blob blob;
-        D_AR_CHECK_STATUS(try_archive<sevenzip>(items, blob), status_unavailable);
+        D_AR_CHECK_STATUS(try_archive<sevenzip>(items,
+                                                blob),
+                          status_unavailable);
     }
 
     // extraction path when unreadable
@@ -69,7 +79,9 @@ bool tests_sevenzip_capability_consistency()
     {
         byte_blob dummy("this is not a 7z archive");
         entry_list  out;
-        D_AR_CHECK_STATUS(try_extract<sevenzip>(dummy, out), status_unavailable);
+        D_AR_CHECK_STATUS(try_extract<sevenzip>(dummy,
+                                                out),
+                          status_unavailable);
     }
 
     return _ok;
@@ -84,26 +96,33 @@ otherwise both directions report status_unavailable.
   - when rar is writable, creation succeeds
   - when rar is not writable, creation returns status_unavailable
   - when rar is not readable, extraction returns status_unavailable
+
 */
-bool tests_rar_capability_consistency()
+bool
+tests_rar_capability_consistency()
 {
     using namespace ::djinterp::formats;
 
     bool       _ok = true;
     entry_list items;
 
-    items.push_back(::djinterp::test::make_text_entry("note.txt", "content"));
+    items.push_back(::djinterp::test::make_text_entry("note.txt",
+                                                      "content"));
 
     // creation path
     if (format_is_writable<rar>())
     {
         byte_blob blob;
-        D_AR_CHECK_STATUS(try_archive<rar>(items, blob), status_ok);
+        D_AR_CHECK_STATUS(try_archive<rar>(items,
+                                           blob),
+                          status_ok);
     }
     else
     {
         byte_blob blob;
-        D_AR_CHECK_STATUS(try_archive<rar>(items, blob), status_unavailable);
+        D_AR_CHECK_STATUS(try_archive<rar>(items,
+                                           blob),
+                          status_unavailable);
     }
 
     // extraction path when unreadable
@@ -111,7 +130,9 @@ bool tests_rar_capability_consistency()
     {
         byte_blob dummy("this is not a rar archive");
         entry_list  out;
-        D_AR_CHECK_STATUS(try_extract<rar>(dummy, out), status_unavailable);
+        D_AR_CHECK_STATUS(try_extract<rar>(dummy,
+                                           out),
+                          status_unavailable);
     }
 
     return _ok;

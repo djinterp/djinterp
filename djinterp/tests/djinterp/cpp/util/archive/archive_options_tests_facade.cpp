@@ -1,33 +1,34 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                       archive_options_tests_facade.cpp
 *
-*   Tests for what the facade actually DOES with an archive_options.  The rest
-* of the suite pins the vocabulary's data contract; this section drives
-* archive.hpp to record which knobs the built-in writers consult.
+* Tests for what the facade actually does with a DArchiveOptions.
+*   The rest of the suite pins the vocabulary's data contract; this section
+* drives archive.hpp to record which knobs the built-in writers consult.
 *
-*   WHAT IS HONOURED:
-*   The facade lowers the set and the kernel resolves it once, so every knob
-* the built-in writers consult reaches them: store_only, level, the embedded
-* codec block (its level the archive's unless it sets its own), the ZIP
-* method, the UTF-8 flag and comment, the preserve_* flags, and the tar
-* format.  A request the writers cannot honour - ZIP encryption, ZIP's LZMA,
-* tar's gnu and v7 - is refused with a status, never written as something
-* else.  zip64, numeric_owner and the gz header block are not consulted by
-* the built-in writers; requesting them is safe.
+*   What is honoured. The facade lowers the set and the kernel resolves it once,
+* so every knob the built-in writers consult reaches them: store_only, level,
+* the embedded codec block (its level the archive's unless it sets its own), the
+* ZIP method, the UTF-8 flag and comment, the preserve_* flags, and the tar
+* format. A request the writers cannot honour - ZIP encryption, ZIP's LZMA,
+* tar's gnu and v7 - is refused with a status, never written as something else.
+* zip64, numeric_owner and the gz header block are not consulted by the built-in
+* writers; requesting them is safe.
 *
 *   Part of the archive_options.hpp unit-test suite; the declarations, shared
-* helpers, and per-suite check macros live in archive_options_tests.hpp.  These
+* helpers, and per-suite check macros live in archive_options_tests.hpp. These
 * functions are flat in djinterp::testing and are called by the suite runner.
 *
 *
 * path:      /tests/djinterp/cpp/util/archive/archive_options_tests_facade.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
-// djinterp
-#include "./archive_options_tests.hpp"
+#include "./archive_options_tests.hpp"  // corresponding header
+// std
+#include <cstddef>  // std::size_t
+#include <vector>   // std::vector
 
 
 NS_DJINTERP
@@ -43,8 +44,10 @@ tests_facade_honours_store_only
     recorded with method 8 instead, so the flag is demonstrably what moved
   - the flag is inert for tar, which has no compression to suppress: the two
     tar archives are byte-identical
+
 */
-bool tests_facade_honours_store_only()
+bool
+tests_facade_honours_store_only()
 {
     using namespace ::djinterp::formats;
 
@@ -53,46 +56,63 @@ bool tests_facade_honours_store_only()
 
     // store_only raised: every member stored
     {
-        const archive_options opt = ::djinterp::test::store_only_options();
+        const DArchiveOptions opt = ::djinterp::test::store_only_options();
 
         byte_blob blob;
-        D_AO_CHECK_STATUS(try_archive<zip>(items, blob, opt), status_ok);
+        D_AO_CHECK_STATUS(try_archive<zip>(items,
+                                           blob,
+                                           opt),
+                          status_ok);
 
         std::vector<unsigned int> methods;
-        D_AO_REQUIRE(::djinterp::test::zip_local_methods(blob, methods));
+        D_AO_REQUIRE(::djinterp::test::zip_local_methods(blob,
+                                                         methods));
         for (std::size_t i = 0; i < methods.size(); ++i)
         {
             D_AO_CHECK(methods[i] == 0u);
         }
 
         entry_list out;
-        D_AO_CHECK_STATUS(try_extract<zip>(blob, out), status_ok);
-        D_AO_CHECK(::djinterp::test::files_preserved(items, out));
+        D_AO_CHECK_STATUS(try_extract<zip>(blob,
+                                           out),
+                          status_ok);
+        D_AO_CHECK(::djinterp::test::files_preserved(items,
+                                                     out));
     }
 
     // store_only clear: the compressible member deflates instead
     if (codec_is_available<codecs::deflate>())
     {
-        const archive_options opt;   // pristine
+        const DArchiveOptions opt;   // pristine
 
         byte_blob blob;
-        D_AO_CHECK_STATUS(try_archive<zip>(items, blob, opt), status_ok);
+        D_AO_CHECK_STATUS(try_archive<zip>(items,
+                                           blob,
+                                           opt),
+                          status_ok);
 
         std::vector<unsigned int> methods;
-        D_AO_REQUIRE(::djinterp::test::zip_local_methods(blob, methods));
+        D_AO_REQUIRE(::djinterp::test::zip_local_methods(blob,
+                                                         methods));
         D_AO_REQUIRE(!methods.empty());
         D_AO_CHECK(methods[0] == 8u);   // the 600-byte run of 'a'
     }
 
     // tar has nothing to suppress: the flag cannot change its output
     {
-        const archive_options plain;
-        const archive_options stored = ::djinterp::test::store_only_options();
+        const DArchiveOptions plain;
+        const DArchiveOptions stored = ::djinterp::test::store_only_options();
 
         byte_blob a;
         byte_blob b;
-        D_AO_CHECK_STATUS(try_archive<tar>(items, a, plain), status_ok);
-        D_AO_CHECK_STATUS(try_archive<tar>(items, b, stored), status_ok);
+        D_AO_CHECK_STATUS(try_archive<tar>(items,
+                                           a,
+                                           plain),
+                          status_ok);
+        D_AO_CHECK_STATUS(try_archive<tar>(items,
+                                           b,
+                                           stored),
+                          status_ok);
         D_AO_CHECK(a == b);
     }
 
@@ -112,8 +132,10 @@ any DEFLATE backend.
   - archives at every level still round-trip with payloads intact
   - when no DEFLATE codec is present, the level is simply inert and creation
     still succeeds
+
 */
-bool tests_facade_honours_level()
+bool
+tests_facade_honours_level()
 {
     using namespace ::djinterp::formats;
 
@@ -127,19 +149,23 @@ bool tests_facade_honours_level()
     }
 
     entry_list items;
-    items.push_back(::djinterp::test::make_file_entry("p.txt", payload));
+    items.push_back(::djinterp::test::make_file_entry("p.txt",
+                                                      payload));
 
     byte_blob at0;
     byte_blob at1;
     byte_blob at9;
 
-    D_AO_CHECK_STATUS(try_archive<zip>(items, at0,
+    D_AO_CHECK_STATUS(try_archive<zip>(items,
+                                       at0,
                                        ::djinterp::test::level_options(0)),
                       status_ok);
-    D_AO_CHECK_STATUS(try_archive<zip>(items, at1,
+    D_AO_CHECK_STATUS(try_archive<zip>(items,
+                                       at1,
                                        ::djinterp::test::level_options(1)),
                       status_ok);
-    D_AO_CHECK_STATUS(try_archive<zip>(items, at9,
+    D_AO_CHECK_STATUS(try_archive<zip>(items,
+                                       at9,
                                        ::djinterp::test::level_options(9)),
                       status_ok);
 
@@ -152,13 +178,19 @@ bool tests_facade_honours_level()
     // every level still produces a readable archive
     {
         entry_list out;
-        D_AO_CHECK_STATUS(try_extract<zip>(at0, out), status_ok);
-        D_AO_CHECK(::djinterp::test::files_preserved(items, out));
+        D_AO_CHECK_STATUS(try_extract<zip>(at0,
+                                           out),
+                          status_ok);
+        D_AO_CHECK(::djinterp::test::files_preserved(items,
+                                                     out));
     }
     {
         entry_list out;
-        D_AO_CHECK_STATUS(try_extract<zip>(at9, out), status_ok);
-        D_AO_CHECK(::djinterp::test::files_preserved(items, out));
+        D_AO_CHECK_STATUS(try_extract<zip>(at9,
+                                           out),
+                          status_ok);
+        D_AO_CHECK(::djinterp::test::files_preserved(items,
+                                                     out));
     }
 
     return _ok;
@@ -176,8 +208,10 @@ another codec changes nothing.
     byte for byte codec.level 9 alone
   - knobs of codecs ZIP does not use (zstd, brotli) leave the archive as it
     was, and never fail the call
+
 */
-bool tests_facade_honours_codec_block()
+bool
+tests_facade_honours_codec_block()
 {
     using namespace ::djinterp::formats;
 
@@ -185,13 +219,17 @@ bool tests_facade_honours_codec_block()
     const entry_list items = sample_entries();
 
     byte_blob baseline;
-    D_AO_CHECK_STATUS(try_archive<zip>(items, baseline, archive_options()),
+    D_AO_CHECK_STATUS(try_archive<zip>(items,
+                                       baseline,
+                                       DArchiveOptions()),
                       status_ok);
 
     if (codec_is_available<codecs::deflate>())
     {
         byte_blob blob;
-        D_AO_CHECK_STATUS(try_archive<zip>(items, blob,
+        D_AO_CHECK_STATUS(try_archive<zip>(
+                              items,
+                              blob,
                               ::djinterp::test::codec_level_options(0)),
                           status_ok);
         D_AO_CHECK(blob != baseline);
@@ -199,13 +237,18 @@ bool tests_facade_honours_codec_block()
 
     // codec.level wins over level
     {
-        archive_options both = ::djinterp::test::level_options(0);
+        DArchiveOptions both = ::djinterp::test::level_options(0);
         both.codec.level = 9;
 
         byte_blob a;
         byte_blob b;
-        D_AO_CHECK_STATUS(try_archive<zip>(items, a, both), status_ok);
-        D_AO_CHECK_STATUS(try_archive<zip>(items, b,
+        D_AO_CHECK_STATUS(try_archive<zip>(items,
+                                           a,
+                                           both),
+                          status_ok);
+        D_AO_CHECK_STATUS(try_archive<zip>(
+                              items,
+                              b,
                               ::djinterp::test::codec_level_options(9)),
                           status_ok);
         D_AO_CHECK(a == b);
@@ -213,12 +256,15 @@ bool tests_facade_honours_codec_block()
 
     // knobs of codecs ZIP does not use: inert, and harmless
     {
-        archive_options opt;
+        DArchiveOptions opt;
         opt.codec.zstd.window_log = 27;
         opt.codec.brotli.quality  = 11;
 
         byte_blob blob;
-        D_AO_CHECK_STATUS(try_archive<zip>(items, blob, opt), status_ok);
+        D_AO_CHECK_STATUS(try_archive<zip>(items,
+                                           blob,
+                                           opt),
+                          status_ok);
         D_AO_CHECK(blob == baseline);
     }
 
@@ -233,8 +279,9 @@ namespace
     // corrupt archive: whenever it reports success, the result round-trips.
     // lzma is refused outright: ZIP's LZMA is not a stream the codec set
     // makes.
-    bool ao_unhonoured_requests(
-        const entry_list& items
+    bool
+    ao_unhonoured_requests(
+        const entry_list& _items
     )
     {
         using namespace ::djinterp::formats;
@@ -247,21 +294,25 @@ namespace
 
             {
                 byte_blob blob;
-                D_AO_CHECK_STATUS(try_archive<zip>(items, blob,
-                                      ::djinterp::test::zip_method_options(
-                                          zip_method_lzma)),
-                                  status_unsupported);
+                D_AO_CHECK_STATUS(
+                    try_archive<zip>(
+                        _items,
+                        blob,
+                        ::djinterp::test::zip_method_options(zip_method_lzma)),
+                    status_unsupported);
             }
 
             const std::size_t n = sizeof(methods) / sizeof(methods[0]);
 
             for (std::size_t i = 0; i < n; ++i)
             {
-                const archive_options opt =
+                const DArchiveOptions opt =
                     ::djinterp::test::zip_method_options(methods[i]);
 
                 byte_blob blob;
-                const status s = try_archive<zip>(items, blob, opt);
+                const status s = try_archive<zip>(_items,
+                                                  blob,
+                                                  opt);
 
                 D_AO_CHECK( (s == status_ok)          ||
                             (s == status_unavailable) ||
@@ -270,20 +321,23 @@ namespace
                 if (s == status_ok)
                 {
                     entry_list out;
-                    D_AO_CHECK_STATUS(try_extract<zip>(blob, out),
+                    D_AO_CHECK_STATUS(try_extract<zip>(blob,
+                                                       out),
                                       status_ok);
-                    D_AO_CHECK(::djinterp::test::files_preserved(items,
+                    D_AO_CHECK(::djinterp::test::files_preserved(_items,
                                                                  out));
                 }
             }
         }
         {
-            const archive_options opt =
-                ::djinterp::test::zip_encrypted_options(
-                    zip_encryption_aes_256, "hunter2");
+            const DArchiveOptions opt =
+                ::djinterp::test::zip_encrypted_options(zip_encryption_aes_256,
+                                                        "hunter2");
 
             byte_blob  blob;
-            const status s = try_archive<zip>(items, blob, opt);
+            const status s = try_archive<zip>(_items,
+                                              blob,
+                                              opt);
 
             D_AO_CHECK( (s == status_ok)          ||
                         (s == status_unavailable) ||
@@ -310,8 +364,10 @@ them.
   - requesting a ZIP method or encryption scheme the built-in writer cannot
     provide returns one of the facade's defined statuses, and never a corrupt
     archive: whenever it reports success the result round-trips
+
 */
-bool tests_facade_container_knobs_do_not_corrupt()
+bool
+tests_facade_container_knobs_do_not_corrupt()
 {
     using namespace ::djinterp::formats;
 
@@ -320,7 +376,7 @@ bool tests_facade_container_knobs_do_not_corrupt()
 
     // zip container knobs
     {
-        archive_options opt;
+        DArchiveOptions opt;
         opt.zip.zip64            = 1;
         opt.zip.utf8_names       = 0;
         opt.comment              = "suite comment";
@@ -328,47 +384,66 @@ bool tests_facade_container_knobs_do_not_corrupt()
         opt.preserve_mtime       = 0;
 
         byte_blob blob;
-        D_AO_CHECK_STATUS(try_archive<zip>(items, blob, opt), status_ok);
+        D_AO_CHECK_STATUS(try_archive<zip>(items,
+                                           blob,
+                                           opt),
+                          status_ok);
         D_AO_CHECK(::djinterp::test::looks_like_zip(blob));
 
         entry_list out;
-        D_AO_CHECK_STATUS(try_extract<zip>(blob, out), status_ok);
-        D_AO_CHECK(::djinterp::test::files_preserved(items, out));
+        D_AO_CHECK_STATUS(try_extract<zip>(blob,
+                                           out),
+                          status_ok);
+        D_AO_CHECK(::djinterp::test::files_preserved(items,
+                                                     out));
     }
 
     // tar variant request
     {
-        archive_options opt;
+        DArchiveOptions opt;
         opt.tar.format        = tar_format_pax;
         opt.tar.numeric_owner = 1;
 
         byte_blob blob;
-        D_AO_CHECK_STATUS(try_archive<tar>(items, blob, opt), status_ok);
+        D_AO_CHECK_STATUS(try_archive<tar>(items,
+                                           blob,
+                                           opt),
+                          status_ok);
         D_AO_CHECK(::djinterp::test::tar_has_ustar_magic(blob));
 
         entry_list out;
-        D_AO_CHECK_STATUS(try_extract<tar>(blob, out), status_ok);
-        D_AO_CHECK(::djinterp::test::files_preserved(items, out));
+        D_AO_CHECK_STATUS(try_extract<tar>(blob,
+                                           out),
+                          status_ok);
+        D_AO_CHECK(::djinterp::test::files_preserved(items,
+                                                     out));
     }
 
     // gz header knobs
-    if (format_is_writable<gz>() && format_is_readable<gz>())
+    if ( (format_is_writable<gz>()) &&
+         (format_is_readable<gz>()) )
     {
-        archive_options opt;
+        DArchiveOptions opt;
         opt.gz.store_name    = 1;
         opt.gz.original_name = "carried.txt";
         opt.gz.store_mtime   = 0;
 
         entry_list one;
         one.push_back(::djinterp::test::make_file_entry("carried.txt",
-                                                        byte_blob(400, 'g')));
+                                                        byte_blob(400,
+                                                                  'g')));
 
         byte_blob blob;
-        D_AO_CHECK_STATUS(try_archive<gz>(one, blob, opt), status_ok);
+        D_AO_CHECK_STATUS(try_archive<gz>(one,
+                                          blob,
+                                          opt),
+                          status_ok);
         D_AO_CHECK(::djinterp::test::looks_like_gzip(blob));
 
         entry_list out;
-        D_AO_CHECK_STATUS(try_extract<gz>(blob, out), status_ok);
+        D_AO_CHECK_STATUS(try_extract<gz>(blob,
+                                          out),
+                          status_ok);
         D_AO_REQUIRE(out.size() == 1u);
         D_AO_CHECK(out[0].data == one[0].data);
     }
@@ -393,15 +468,17 @@ in place.
     more than one entry)
   - the same option set drives two successive creates to identical output, so
     no hidden state is carried between calls
+
 */
-bool tests_facade_does_not_mutate_options()
+bool
+tests_facade_does_not_mutate_options()
 {
     using namespace ::djinterp::formats;
 
     bool             _ok = true;
     const entry_list items = sample_entries();
 
-    archive_options opt;
+    DArchiveOptions opt;
     opt.level                = 6;
     opt.comment              = "unchanged";
     opt.zip.zip64            = 1;
@@ -411,34 +488,48 @@ bool tests_facade_does_not_mutate_options()
     opt.sevenzip.threads     = 4;
     opt.preserve_mtime       = 0;
 
-    const archive_options before(opt);
+    const DArchiveOptions before(opt);
 
     // after a successful create
     byte_blob blob;
-    D_AO_CHECK_STATUS(try_archive<zip>(items, blob, opt), status_ok);
-    D_AO_CHECK_EQUAL_OPT(opt, before);
+    D_AO_CHECK_STATUS(try_archive<zip>(items,
+                                       blob,
+                                       opt),
+                      status_ok);
+    D_AO_CHECK_EQUAL_OPT(opt,
+                         before);
 
     // after an extract
     {
         entry_list out;
-        D_AO_CHECK_STATUS(try_extract<zip>(blob, out), status_ok);
-        D_AO_CHECK_EQUAL_OPT(opt, before);
+        D_AO_CHECK_STATUS(try_extract<zip>(blob,
+                                           out),
+                          status_ok);
+        D_AO_CHECK_EQUAL_OPT(opt,
+                             before);
     }
 
     // after a failed create (gz rejects a multi-entry list)
     {
         byte_blob rejected;
-        D_AO_CHECK_STATUS(try_archive<gz>(items, rejected, opt),
+        D_AO_CHECK_STATUS(try_archive<gz>(items,
+                                          rejected,
+                                          opt),
                           status_invalid_argument);
-        D_AO_CHECK_EQUAL_OPT(opt, before);
+        D_AO_CHECK_EQUAL_OPT(opt,
+                             before);
     }
 
     // no hidden state between calls: same options in, same bytes out
     {
         byte_blob again;
-        D_AO_CHECK_STATUS(try_archive<zip>(items, again, opt), status_ok);
+        D_AO_CHECK_STATUS(try_archive<zip>(items,
+                                           again,
+                                           opt),
+                          status_ok);
         D_AO_CHECK(again == blob);
-        D_AO_CHECK_EQUAL_OPT(opt, before);
+        D_AO_CHECK_EQUAL_OPT(opt,
+                             before);
     }
 
     return _ok;

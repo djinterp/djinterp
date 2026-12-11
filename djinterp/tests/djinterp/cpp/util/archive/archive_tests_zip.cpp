@@ -17,8 +17,10 @@
 *                                                            revised: 2026.11.10
 *******************************************************************************/
 
-// djinterp
-#include "./archive_tests.hpp"
+#include "./archive_tests.hpp"  // corresponding header
+// std
+#include <cstddef>  // std::size_t
+#include <vector>   // std::vector
 
 
 NS_DJINTERP
@@ -32,8 +34,10 @@ that the produced container has zip shape with the right member count.
   - text, binary (embedded-NUL), and empty files all round-trip
   - payloads come back byte-identical with the right count
   - the produced bytes look like a zip and the EOCD advertises the entry count
+
 */
-bool tests_zip_roundtrip_files()
+bool
+tests_zip_roundtrip_files()
 {
     using namespace ::djinterp::formats;
 
@@ -41,21 +45,29 @@ bool tests_zip_roundtrip_files()
     entry_list items;
 
     items.push_back(
-        ::djinterp::test::make_text_entry("readme.txt", "hello zip"));
+        ::djinterp::test::make_text_entry("readme.txt",
+                                          "hello zip"));
     items.push_back(
-        ::djinterp::test::make_file_entry("data.bin", binary_sample()));
+        ::djinterp::test::make_file_entry("data.bin",
+                                          binary_sample()));
     items.push_back(
-        ::djinterp::test::make_file_entry("empty.dat", byte_blob()));
+        ::djinterp::test::make_file_entry("empty.dat",
+                                          byte_blob()));
 
     byte_blob blob;
-    D_AR_CHECK_STATUS(try_archive<zip>(items, blob), status_ok);
+    D_AR_CHECK_STATUS(try_archive<zip>(items,
+                                       blob),
+                      status_ok);
     D_AR_CHECK(::djinterp::test::looks_like_zip(blob));
     D_AR_CHECK(::djinterp::test::zip_total_entries(blob) == 3L);
 
     entry_list out;
-    D_AR_CHECK_STATUS(::djinterp::test::roundtrip<zip>(items, out), status_ok);
+    D_AR_CHECK_STATUS(::djinterp::test::roundtrip<zip>(items,
+                                                       out),
+                      status_ok);
     D_AR_REQUIRE(out.size() == 3u);
-    D_AR_CHECK(::djinterp::test::files_preserved(items, out));
+    D_AR_CHECK(::djinterp::test::files_preserved(items,
+                                                 out));
     D_AR_CHECK(::djinterp::test::count_files(out) == 3u);
 
     return _ok;
@@ -68,37 +80,50 @@ tests_zip_store_mode
   - with store_only set, every local header records method 0 (stored) even for
     highly compressible data
   - the archive still round-trips with payloads intact
+
 */
-bool tests_zip_store_mode()
+bool
+tests_zip_store_mode()
 {
     using namespace ::djinterp::formats;
 
     bool            _ok = true;
-    archive_options opt;
+    DArchiveOptions opt;
 
     opt.store_only = true;
 
     entry_list items;
     items.push_back(
-        ::djinterp::test::make_file_entry("a", repeat_bytes('A', 1000)));
+        ::djinterp::test::make_file_entry("a",
+                                          repeat_bytes('A',
+                                                       1000)));
     items.push_back(
-        ::djinterp::test::make_file_entry("b", repeat_bytes('B', 1000)));
+        ::djinterp::test::make_file_entry("b",
+                                          repeat_bytes('B',
+                                                       1000)));
 
     byte_blob blob;
-    D_AR_CHECK_STATUS(try_archive<zip>(items, blob, opt), status_ok);
+    D_AR_CHECK_STATUS(try_archive<zip>(items,
+                                       blob,
+                                       opt),
+                      status_ok);
 
     {
         std::vector<unsigned int> methods;
-        D_AR_REQUIRE(::djinterp::test::zip_local_methods(blob, methods));
+        D_AR_REQUIRE(::djinterp::test::zip_local_methods(blob,
+                                                         methods));
         D_AR_REQUIRE(methods.size() == 2u);
         D_AR_CHECK(methods[0] == 0u);
         D_AR_CHECK(methods[1] == 0u);
     }
 
     entry_list out;
-    D_AR_CHECK_STATUS(::djinterp::test::roundtrip<zip>(items, out, opt),
+    D_AR_CHECK_STATUS(::djinterp::test::roundtrip<zip>(items,
+                                                       out,
+                                                       opt),
                       status_ok);
-    D_AR_CHECK(::djinterp::test::files_preserved(items, out));
+    D_AR_CHECK(::djinterp::test::files_preserved(items,
+                                                 out));
 
     return _ok;
 }
@@ -112,8 +137,10 @@ back to store when it does not.
     method 8, while a tiny entry that would not shrink falls back to method 0
   - when no DEFLATE codec is present, entries are stored (method 0)
   - in both configurations the archive round-trips with payloads intact
+
 */
-bool tests_zip_deflate_mode()
+bool
+tests_zip_deflate_mode()
 {
     using namespace ::djinterp::formats;
 
@@ -121,16 +148,21 @@ bool tests_zip_deflate_mode()
 
     entry_list items;
     items.push_back(
-        ::djinterp::test::make_file_entry("big", repeat_bytes('A', 1000)));
-    items.push_back(::djinterp::test::make_file_entry("tiny", byte_blob("hi")));
+        ::djinterp::test::make_file_entry("big",
+                                          repeat_bytes('A',
+                                                       1000)));
+    items.push_back(::djinterp::test::make_file_entry("tiny",
+                                                      byte_blob("hi")));
 
     byte_blob blob;
-    D_AR_CHECK_STATUS(try_archive<zip>(items, blob),
+    D_AR_CHECK_STATUS(try_archive<zip>(items,
+                                       blob),
                       status_ok);   // default opts
 
     {
         std::vector<unsigned int> methods;
-        D_AR_REQUIRE(::djinterp::test::zip_local_methods(blob, methods));
+        D_AR_REQUIRE(::djinterp::test::zip_local_methods(blob,
+                                                         methods));
         D_AR_REQUIRE(methods.size() == 2u);
 
         if (codec_is_available<codecs::deflate>())
@@ -148,8 +180,11 @@ bool tests_zip_deflate_mode()
     }
 
     entry_list out;
-    D_AR_CHECK_STATUS(::djinterp::test::roundtrip<zip>(items, out), status_ok);
-    D_AR_CHECK(::djinterp::test::files_preserved(items, out));
+    D_AR_CHECK_STATUS(::djinterp::test::roundtrip<zip>(items,
+                                                       out),
+                      status_ok);
+    D_AR_CHECK(::djinterp::test::files_preserved(items,
+                                                 out));
 
     return _ok;
 }
@@ -161,8 +196,10 @@ tests_zip_directories
   - a directory entry is recorded (counted in the EOCD) and comes back flagged
     is_directory with a trailing-slash name and no data
   - the accompanying file is preserved
+
 */
-bool tests_zip_directories()
+bool
+tests_zip_directories()
 {
     using namespace ::djinterp::formats;
 
@@ -170,26 +207,34 @@ bool tests_zip_directories()
     entry_list items;
 
     items.push_back(::djinterp::test::make_dir_entry("d"));
-    items.push_back(::djinterp::test::make_text_entry("d/f.txt", "inside"));
+    items.push_back(::djinterp::test::make_text_entry("d/f.txt",
+                                                      "inside"));
 
     byte_blob blob;
-    D_AR_CHECK_STATUS(try_archive<zip>(items, blob), status_ok);
+    D_AR_CHECK_STATUS(try_archive<zip>(items,
+                                       blob),
+                      status_ok);
     D_AR_CHECK(::djinterp::test::zip_total_entries(blob) == 2L);
 
     entry_list out;
-    D_AR_CHECK_STATUS(::djinterp::test::roundtrip<zip>(items, out), status_ok);
+    D_AR_CHECK_STATUS(::djinterp::test::roundtrip<zip>(items,
+                                                       out),
+                      status_ok);
     D_AR_REQUIRE(out.size() == 2u);
 
     {
-        const entry* d = ::djinterp::test::find_entry(out, "d");
-        D_AR_REQUIRE(d != (const entry*)0);
+        const DArchiveEntry* d = ::djinterp::test::find_entry(out,
+                                                              "d");
+        D_AR_REQUIRE(d != (const DArchiveEntry*)0);
         D_AR_CHECK(d->is_directory == true);
         D_AR_CHECK(d->data.empty());
         // the writer appends the conventional trailing separator
-        D_AR_CHECK(!d->name.empty() && d->name[d->name.size() - 1] == '/');
+        D_AR_CHECK( (!d->name.empty()) &&
+                    (d->name[d->name.size() - 1] == '/') );
     }
 
-    D_AR_CHECK(::djinterp::test::files_preserved(items, out));
+    D_AR_CHECK(::djinterp::test::files_preserved(items,
+                                                 out));
 
     return _ok;
 }
@@ -201,8 +246,10 @@ tests_zip_empty_archive
   - creating a zip from an empty list yields just an end-of-central-directory
     record advertising zero entries
   - it still looks like a zip and extracts to no entries
+
 */
-bool tests_zip_empty_archive()
+bool
+tests_zip_empty_archive()
 {
     using namespace ::djinterp::formats;
 
@@ -210,12 +257,16 @@ bool tests_zip_empty_archive()
     entry_list empty;
 
     byte_blob blob;
-    D_AR_CHECK_STATUS(try_archive<zip>(empty, blob), status_ok);
+    D_AR_CHECK_STATUS(try_archive<zip>(empty,
+                                       blob),
+                      status_ok);
     D_AR_CHECK(::djinterp::test::looks_like_zip(blob));
     D_AR_CHECK(::djinterp::test::zip_total_entries(blob) == 0L);
 
     entry_list out;
-    D_AR_CHECK_STATUS(try_extract<zip>(blob, out), status_ok);
+    D_AR_CHECK_STATUS(try_extract<zip>(blob,
+                                       out),
+                      status_ok);
     D_AR_CHECK(out.empty());
 
     return _ok;
@@ -229,21 +280,27 @@ handle.
   - an entry advertising an unknown method (99) in its local header and its
     central-directory record extracts to status_unsupported (the reader takes
     the method from the central directory, as ZIP readers do)
+
 */
-bool tests_zip_unsupported_method()
+bool
+tests_zip_unsupported_method()
 {
     using namespace ::djinterp::formats;
 
     bool            _ok = true;
-    archive_options opt;
+    DArchiveOptions opt;
 
     opt.store_only = true;   // simplest, deterministic layout
 
     entry_list items;
-    items.push_back(::djinterp::test::make_text_entry("x.txt", "data"));
+    items.push_back(::djinterp::test::make_text_entry("x.txt",
+                                                      "data"));
 
     byte_blob blob;
-    D_AR_CHECK_STATUS(try_archive<zip>(items, blob, opt), status_ok);
+    D_AR_CHECK_STATUS(try_archive<zip>(items,
+                                       blob,
+                                       opt),
+                      status_ok);
     D_AR_REQUIRE(blob.size() > 10u);
 
     // the first local header's 2-byte method field is at offset 8, and the
@@ -259,7 +316,9 @@ bool tests_zip_unsupported_method()
     }
 
     entry_list out;
-    D_AR_CHECK_STATUS(try_extract<zip>(blob, out), status_unsupported);
+    D_AR_CHECK_STATUS(try_extract<zip>(blob,
+                                       out),
+                      status_unsupported);
 
     return _ok;
 }
@@ -273,36 +332,49 @@ tests_zip_extract_truncated
     record, which a cut removes, so what is left is not a ZIP at all
   - a stream cut inside the first local header (fewer than 30 bytes) is
     rejected with status_corrupt_input
+
 */
-bool tests_zip_extract_truncated()
+bool
+tests_zip_extract_truncated()
 {
     using namespace ::djinterp::formats;
 
     bool            _ok = true;
-    archive_options opt;
+    DArchiveOptions opt;
 
     opt.store_only = true;
 
     entry_list items;
     items.push_back(
-        ::djinterp::test::make_file_entry("f", repeat_bytes('D', 50)));
+        ::djinterp::test::make_file_entry("f",
+                                          repeat_bytes('D',
+                                                       50)));
 
     byte_blob full;
-    D_AR_CHECK_STATUS(try_archive<zip>(items, full, opt), status_ok);
+    D_AR_CHECK_STATUS(try_archive<zip>(items,
+                                       full,
+                                       opt),
+                      status_ok);
 
     // name "f" (1 byte): data begins at 30 + 1 = 31; cut inside the 50
     // data bytes
     {
-        byte_blob cut(full.data(), 41u);
+        byte_blob cut(full.data(),
+                      41u);
         entry_list  out;
-        D_AR_CHECK_STATUS(try_extract<zip>(cut, out), status_corrupt_input);
+        D_AR_CHECK_STATUS(try_extract<zip>(cut,
+                                           out),
+                          status_corrupt_input);
     }
 
     // cut inside the fixed 30-byte local header
     {
-        byte_blob stub(full.data(), 20u);
+        byte_blob stub(full.data(),
+                       20u);
         entry_list  out;
-        D_AR_CHECK_STATUS(try_extract<zip>(stub, out), status_corrupt_input);
+        D_AR_CHECK_STATUS(try_extract<zip>(stub,
+                                           out),
+                          status_corrupt_input);
     }
 
     return _ok;
@@ -320,8 +392,10 @@ unknown-method and truncation arms above.
     status_backend_error
   - when no DEFLATE codec is present: there is no deflated member to corrupt, so
     the case does not apply and the test is a no-op
+
 */
-bool tests_zip_extract_corrupt_deflate()
+bool
+tests_zip_extract_corrupt_deflate()
 {
     using namespace ::djinterp::formats;
 
@@ -335,15 +409,20 @@ bool tests_zip_extract_corrupt_deflate()
     // a long, highly compressible run so the writer chooses deflate (method 8)
     entry_list items;
     items.push_back(
-        ::djinterp::test::make_file_entry("c", repeat_bytes('Z', 4000)));
+        ::djinterp::test::make_file_entry("c",
+                                          repeat_bytes('Z',
+                                                       4000)));
 
     byte_blob blob;
-    D_AR_CHECK_STATUS(try_archive<zip>(items, blob), status_ok);
+    D_AR_CHECK_STATUS(try_archive<zip>(items,
+                                       blob),
+                      status_ok);
 
     // confirm the single member really is deflated before we corrupt it
     {
         std::vector<unsigned int> methods;
-        D_AR_REQUIRE(::djinterp::test::zip_local_methods(blob, methods));
+        D_AR_REQUIRE(::djinterp::test::zip_local_methods(blob,
+                                                         methods));
         D_AR_REQUIRE(methods.size() == 1u);
         D_AR_REQUIRE(methods[0] == 8u);
     }
@@ -373,7 +452,9 @@ bool tests_zip_extract_corrupt_deflate()
     }
 
     entry_list out;
-    D_AR_CHECK_STATUS(try_extract<zip>(blob, out), status_corrupt_input);
+    D_AR_CHECK_STATUS(try_extract<zip>(blob,
+                                       out),
+                      status_corrupt_input);
 
     return _ok;
 }

@@ -17,8 +17,11 @@
 *                                                            revised: 2026.11.10
 *******************************************************************************/
 
-// djinterp
-#include "./archive_tests.hpp"
+#include "./archive_tests.hpp"  // corresponding header
+// std
+#include <cstdio>     // std::printf
+#include <exception>  // std::exception
+#include <string>     // std::string
 
 
 NS_DJINTERP
@@ -34,8 +37,10 @@ vector.
     to no entries
   - try_archive<tar> on an empty list produces a valid (empty) tar that extracts
     to no entries
+
 */
-bool tests_try_api_empty_list()
+bool
+tests_try_api_empty_list()
 {
     using namespace ::djinterp::formats;
 
@@ -44,19 +49,27 @@ bool tests_try_api_empty_list()
 
     {
         byte_blob blob;
-        D_AR_CHECK_STATUS(try_archive<zip>(empty, blob), status_ok);
+        D_AR_CHECK_STATUS(try_archive<zip>(empty,
+                                           blob),
+                          status_ok);
         D_AR_CHECK(::djinterp::test::looks_like_zip(blob));
 
         entry_list out;
-        D_AR_CHECK_STATUS(try_extract<zip>(blob, out), status_ok);
+        D_AR_CHECK_STATUS(try_extract<zip>(blob,
+                                           out),
+                          status_ok);
         D_AR_CHECK(out.empty());
     }
     {
         byte_blob blob;
-        D_AR_CHECK_STATUS(try_archive<tar>(empty, blob), status_ok);
+        D_AR_CHECK_STATUS(try_archive<tar>(empty,
+                                           blob),
+                          status_ok);
 
         entry_list out;
-        D_AR_CHECK_STATUS(try_extract<tar>(blob, out), status_ok);
+        D_AR_CHECK_STATUS(try_extract<tar>(blob,
+                                           out),
+                          status_ok);
         D_AR_CHECK(out.empty());
     }
 
@@ -71,8 +84,10 @@ success path.
   - archive<zip> returns the same bytes as try_archive<zip>
   - extract<zip> returns the members, with file payloads preserved
   (Compiled only where exceptions are enabled.)
+
 */
-bool tests_throwing_roundtrip()
+bool
+tests_throwing_roundtrip()
 {
 #if D_INTERNAL_COMPRESS_EXCEPTIONS
     using namespace ::djinterp::formats;
@@ -80,24 +95,30 @@ bool tests_throwing_roundtrip()
     bool       _ok = true;
     entry_list items;
 
-    items.push_back(::djinterp::test::make_text_entry("a.txt", "alpha"));
+    items.push_back(::djinterp::test::make_text_entry("a.txt",
+                                                      "alpha"));
     items.push_back(
-        ::djinterp::test::make_file_entry("b.bin", binary_sample()));
+        ::djinterp::test::make_file_entry("b.bin",
+                                          binary_sample()));
 
     try
     {
         byte_blob viatry;
-        D_AR_CHECK_STATUS(try_archive<zip>(items, viatry), status_ok);
+        D_AR_CHECK_STATUS(try_archive<zip>(items,
+                                           viatry),
+                          status_ok);
 
         byte_blob viathrow = archive<zip>(items);
         D_AR_CHECK(viathrow == viatry);
 
         entry_list out = extract<zip>(viathrow);
-        D_AR_CHECK(::djinterp::test::files_preserved(items, out));
+        D_AR_CHECK(::djinterp::test::files_preserved(items,
+                                                     out));
     }
     catch (const std::exception& _e)
     {
-        std::printf("      unexpected exception: %s\n", _e.what());
+        std::printf("      unexpected exception: %s\n",
+                    _e.what());
         _ok = false;
     }
 
@@ -115,8 +136,10 @@ message names the format and the underlying status.
   - archive<gz> on a two-entry list (invalid for gz) throws DArchiveError
   - the exception message mentions the format ("gz") and the status text
   (Compiled only where exceptions are enabled.)
+
 */
-bool tests_throwing_error_on_create()
+bool
+tests_throwing_error_on_create()
 {
 #if D_INTERNAL_COMPRESS_EXCEPTIONS
     using namespace ::djinterp::formats;
@@ -124,8 +147,10 @@ bool tests_throwing_error_on_create()
     bool       _ok = true;
     entry_list two;
 
-    two.push_back(::djinterp::test::make_text_entry("a", "aaa"));
-    two.push_back(::djinterp::test::make_text_entry("b", "bbb"));
+    two.push_back(::djinterp::test::make_text_entry("a",
+                                                    "aaa"));
+    two.push_back(::djinterp::test::make_text_entry("b",
+                                                    "bbb"));
 
     bool caught = false;
 
@@ -159,26 +184,34 @@ tests_throwing_error_on_extract
   - extract<zip> on a truncated container throws DArchiveError
   - the exception message mentions the format ("zip") and the status text
   (Compiled only where exceptions are enabled.)
+
 */
-bool tests_throwing_error_on_extract()
+bool
+tests_throwing_error_on_extract()
 {
 #if D_INTERNAL_COMPRESS_EXCEPTIONS
     using namespace ::djinterp::formats;
 
     bool            _ok = true;
-    archive_options opt;
+    DArchiveOptions opt;
 
     opt.store_only = true;
 
     entry_list items;
     items.push_back(
-        ::djinterp::test::make_file_entry("f", repeat_bytes('D', 50)));
+        ::djinterp::test::make_file_entry("f",
+                                          repeat_bytes('D',
+                                                       50)));
 
     byte_blob full;
-    D_AR_CHECK_STATUS(try_archive<zip>(items, full, opt), status_ok);
+    D_AR_CHECK_STATUS(try_archive<zip>(items,
+                                       full,
+                                       opt),
+                      status_ok);
 
     // truncate inside the first local header so extraction fails
-    byte_blob truncated(full.data(), 20u);
+    byte_blob truncated(full.data(),
+                        20u);
 
     bool caught = false;
 

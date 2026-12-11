@@ -1,42 +1,59 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                                     archive_detect.hpp
 *
-*   Container recognition: "what format are these bytes, and how many members
-* does the directory claim?"  The archive counterpart of compress_detect.hpp.
+* Container recognition: "what format are these bytes, and how many members does
+* the directory claim?" The archive counterpart of compress_detect.hpp.
 *
-*   WHY IT IS NOT PART OF archive.hpp:
-*   Recognition reads bytes.  It calls no backend, so a caller that only wants
-* to IDENTIFY or COUNT - a bundler choosing an extension, a report writer
-* checking what it just wrote, a suite asserting another module emitted the
-* container it claimed - should not link the format dispatcher it never
-* invokes.  Same split, same reason, as compress_options.hpp and
-* compress_detect.hpp.
+*   Why it is not part of archive.hpp. Recognition reads bytes. It calls no
+* backend, so a caller that only wants to identify or count - a bundler choosing
+* an extension, a report writer checking what it just wrote, a suite asserting
+* another module emitted the container it claimed - should not link the format
+* dispatcher it never invokes. Same split, same reason, as compress_options.hpp
+* and compress_detect.hpp.
 *
-*   LINKAGE, STATED PLAINLY:
-*   Requires archive_common.c for the signature table and archive_detect.c
-* for the probes.  Does NOT require archive.cpp or any format backend.
+*   Linkage, stated plainly. Requires archive_common.c for the signature table
+* and archive_detect.c for the probes. Does not require archive.cpp or any
+* format backend.
 *
-*   TWO KINDS OF QUESTION LIVE HERE:
-*   The format predicates forward to the kernel, so the framing rule stays with
-* the format.  The ZIP directory probes do not: scanning back for an
-* end-of-central-directory record and reading its member count is structural
-* inspection with no kernel equivalent that avoids a backend - d_archive_measure
-* dispatches.  Those live in C, in archive_detect.h, deliberately lenient, and
-* this header puts them over a std::string.  They answer "this looks
-* like format X and claims N members", not byte-for-byte exactness, which
-* belongs to a suite that knows what it wrote.
+*   Two kinds of question live here. The format predicates forward to the
+* kernel, so the framing rule stays with the format. The ZIP directory probes do
+* not: scanning back for an end-of-central-directory record and reading its
+* member count is structural inspection with no kernel equivalent that avoids a
+* backend - d_archive_measure dispatches. Those live in C, in archive_detect.h,
+* deliberately lenient, and this header puts them over a std::string. They
+* answer "this looks like format X and claims N members", not byte-for-byte
+* exactness, which belongs to a suite that knows what it wrote.
 *
-*   tar has no magic at offset 0 - `ustar` sits at byte 257 - so recognising
-* a tar needs a full 512-byte record.  d_format_signature_length reports that
+*   tar has no magic at offset 0 - `ustar` sits at byte 257 - so recognising a
+* tar needs a full 512-byte record. d_format_signature_length reports that
 * rather than a nominal small number.
 *
-*   PORTABILITY:
-*   Target floor is C++98.  The EFFECTIVE floor today is C++11, and not because
-* of anything in this header - djinterp.hpp gates below it outright ("djinterp
-* requires C++11 or later"), so no header that includes it can compile at C++98
-* regardless of what it uses.  Nothing here needs C++11 in its own right, so
-* this returns to the target floor the day the gate moves.  Verified building
-* at C++11, C++17 and C++20.
+*   Portability. Target floor is C++98. The effective floor today is C++11, and
+* not because of anything in this header - djinterp.hpp gates below it outright
+* ("djinterp requires C++11 or later"), so no header that includes it can
+* compile at C++98 regardless of what it uses. Nothing here needs C++11 in its
+* own right, so this returns to the target floor the day the gate moves.
+* Verified building at C++11, C++17 and C++20.
+*
+* HOW TO USE
+* ----------
+*   Ask what framing a blob carries, or what its ZIP directory claims:
+*
+*     format_id f;
+*
+*     if (detect_format(blob, &f))
+*     {
+*         // f is the container
+*     }
+*     long n = zip_total_entries(blob);
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
 *
 *
 * path:      /inc/djinterp/cpp/util/archive/archive_detect.hpp
@@ -48,169 +65,202 @@
 /*
 TABLE OF CONTENTS
 =================
-I.    INTERNAL: LITTLE-ENDIAN READ HELPERS
-      ------------------------------------
-
-II.   FORMAT PREDICATES
-      -----------------
-
-III.  GENERAL SIGNATURE QUERY AND DETECTION
-      -------------------------------------
-
-IV.   ZIP DIRECTORY PROBES
-      --------------------
-
-V.    TAR STRUCTURE PROBES
-      --------------------
+1.  INTERNAL: LITTLE-ENDIAN READ HELPERS
+    ------------------------------------
+2.  FORMAT PREDICATES
+    -----------------
+3.  GENERAL SIGNATURE QUERY AND DETECTION
+    -------------------------------------
+4.  ZIP DIRECTORY AND TAR STRUCTURE PROBES
+    --------------------------------------
 */
 
-#ifndef DJINTERP_UTIL_ARCHIVE_ARCHIVE_DETECT_HPP
-#define DJINTERP_UTIL_ARCHIVE_ARCHIVE_DETECT_HPP 1
+#ifndef DJINTERP_UTIL_ARCHIVE_DETECT_HPP
+#define DJINTERP_UTIL_ARCHIVE_DETECT_HPP 1
 
 // std
-#include <cstddef>
-#include <string>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
+#include <vector>   // std::vector
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../../c/util/archive/archive_common.h"   // the signature table
-#include "../../../c/util/archive/archive_detect.h"   // the probes
+#include "../../djinterp.hpp"                        // framework root
+#include "../../../c/util/archive/archive_common.h"  // the signature table
+#include "../../../c/util/archive/archive_detect.h"  // the probes
 
 
 NS_DJINTERP
 
-// =============================================================================
-// I.   INTERNAL: LITTLE-ENDIAN READ HELPERS
-// =============================================================================
+
+//==============================================================================
+// 1.  INTERNAL: LITTLE-ENDIAN READ HELPERS
+//==============================================================================
 //   ZIP records are little-endian regardless of host byte order, so the probes
-// decode explicitly rather than casting.  Both read through archive_detect.h's
+// decode explicitly rather than casting. Both read through archive_detect.h's
 // readers, which the C probes use too.
 
 namespace archive_detect_internal
 {
-    // read_u16_le
-    //   function: read a 16-bit little-endian value from _p at byte offset
-    // _at.  The caller guarantees _at + 2 <= size.
-    //
-    // Parameter(s):
-    //   _p:  base of the byte range.
-    //   _at: offset of the low byte.
-    // Return:
-    //   the decoded value.
+    /**
+     * @brief Reads a 16-bit little-endian value.
+     *
+     * @param[in] _p   the bytes.
+     * @param[in] _at  the low byte's offset; `_at` + 2 must not pass their end.
+     * @return the value.
+     */
     D_INLINE
-    unsigned int read_u16_le(
+    unsigned int
+    read_u16_le(
         const char* _p,
         std::size_t _at
     )
     {
         return (unsigned int)d_internal_archive_read_u16_le(
-                   (const unsigned char*)_p, _at);
+                   (const unsigned char*)_p,
+                   _at);
     }
 
-    // read_u32_le
-    //   function: read a 32-bit little-endian value from _p at byte offset
-    // _at.  The caller guarantees _at + 4 <= size.
-    //
-    // Parameter(s):
-    //   _p:  base of the byte range.
-    //   _at: offset of the low byte.
-    // Return:
-    //   the decoded value.
+    /**
+     * @brief Reads a 32-bit little-endian value.
+     *
+     * @param[in] _p   the bytes.
+     * @param[in] _at  the low byte's offset; `_at` + 4 must not pass their end.
+     * @return the value.
+     */
     D_INLINE
-    unsigned long read_u32_le(
+    unsigned long
+    read_u32_le(
         const char* _p,
         std::size_t _at
     )
     {
         return (unsigned long)d_internal_archive_read_u32_le(
-                   (const unsigned char*)_p, _at);
+                   (const unsigned char*)_p,
+                   _at);
     }
 }   // namespace archive_detect_internal
 
-// zip_find_eocd is defined in section IV; looks_like_zip below needs it.
-std::size_t zip_find_eocd(
-    const std::string& _blob
-);
 
-// =============================================================================
-// II.  FORMAT PREDICATES
-// =============================================================================
+//==============================================================================
+// 2.  FORMAT PREDICATES
+//==============================================================================
 //   Each forwards to the kernel, so the framing rule lives with the format.
 
-// format_magic_at
-//   function: whether the bytes at _data carry _format's signature.  A blob
-// shorter than the signature answers false rather than reading past the end.
-inline bool
+/**
+ * @brief Tells whether bytes carry a format's signature.
+ *
+ * @param[in] _format  the format.
+ * @param[in] _data    the bytes.
+ * @param[in] _size    how many; fewer than the signature answers false rather
+ *                     than reading past them.
+ * @return true if they carry it.
+ */
+inline
+bool
 format_magic_at(
     enum dj_format_id _format,
-    const void*      _data,
-    std::size_t      _size
+    const void*       _data,
+    std::size_t       _size
 )
 {
-    return (d_format_signature_matches(_format, _data, _size) != 0);
+    return (d_format_signature_matches(_format,
+                                       _data,
+                                       _size) != 0);
 }
 
-// looks_like_gzip
-//   function: the gzip framing.  A pure forward - the kernel checks the same
-// three bytes (1F 8B 08) the hand-written probe did, at the same minimum size.
-inline bool looks_like_gzip(const std::string& _b)
-{ return d_archive_looks_like_gzip(_b.data(), _b.size()); }
-
-// looks_like_zip
-//   function: front signature AND a findable end-of-central-directory.
-//
-//   NOT a pure forward, deliberately.  d_format_signature_matches answers on
-// the leading four bytes alone, so it says yes to a TRUNCATED zip - one that
-// begins PK\003\004 and was cut before its directory.  The question this name
-// asks is whether the blob is a plausible container, and a truncated one is
-// not.  The composite is what callers have been asserting against, so it is
-// preserved rather than quietly weakened.  The kernel's front-only answer is
-// still reachable as format_signature_matches(D_FORMAT_ID_ZIP, blob).
+/**
+ * @brief Tells whether bytes carry gzip's framing: the kernel checks the same
+ *        three bytes, 1F 8B 08, at the same minimum size.
+ *
+ * @param[in] _b  the bytes.
+ * @return true if they do.
+ */
 inline
-bool looks_like_zip(
+bool
+looks_like_gzip(
     const std::string& _b
 )
 {
-    return d_archive_looks_like_zip(_b.data(), _b.size());
+    return d_archive_looks_like_gzip(_b.data(),
+                                     _b.size());
 }
 
-// tar_has_ustar_magic
-//   function: the `ustar` magic at byte 257, and nothing more.
-//
-//   NOT a forward either, for the opposite reason: the kernel requires a full
-// 512-byte record before it will answer for tar (d_format_signature_length
-// returns D_INTERNAL_TAR_BLOCK), which is the right rule for RECOGNISING a tar
-// but a stricter question than this name asks.  A 300-byte fragment carrying
-// the magic answers true here and false to the kernel.  Both are correct
-// answers to different questions; use format_signature_matches(D_FORMAT_ID_TAR,
-// blob) for the recognition one.
+/**
+ * @brief Tells whether bytes are a plausible ZIP: the front signature and a
+ *        findable end-of-central-directory.
+ *
+ * @note Not a pure forward of the kernel's recognition, deliberately: that
+ *       answers on the leading four bytes alone, so it says yes to a ZIP cut
+ *       before its directory, which is not a plausible container. The kernel's
+ *       front-only answer is format_signature_matches(D_FORMAT_ID_ZIP, blob).
+ *
+ * @param[in] _b  the bytes.
+ * @return true if they are.
+ */
 inline
-bool tar_has_ustar_magic(
+bool
+looks_like_zip(
     const std::string& _b
 )
 {
-    return d_archive_tar_has_ustar_magic(_b.data(), _b.size());
+    return d_archive_looks_like_zip(_b.data(),
+                                    _b.size());
 }
 
-// =============================================================================
-// III. GENERAL SIGNATURE QUERY AND DETECTION
-// =============================================================================
+/**
+ * @brief Tells whether bytes carry the `ustar` magic at byte 257, and nothing
+ *        more.
+ *
+ * @note Not the kernel's recognition either: the kernel answers for tar only on
+ *       a full 512-byte record, the right rule for recognising one, so a
+ *       300-byte fragment with the magic answers true here and false there.
+ *       format_signature_matches(D_FORMAT_ID_TAR, blob) is the recognition.
+ *
+ * @param[in] _b  the bytes.
+ * @return true if the magic is there.
+ */
+inline
+bool
+tar_has_ustar_magic(
+    const std::string& _b
+)
+{
+    return d_archive_tar_has_ustar_magic(_b.data(),
+                                         _b.size());
+}
 
-// format_signature_matches
-//   function: whether _blob carries _format's signature.
-inline bool
+
+//==============================================================================
+// 3.  GENERAL SIGNATURE QUERY AND DETECTION
+//==============================================================================
+
+/**
+ * @brief Tells whether bytes carry a format's signature.
+ *
+ * @param[in] _format  the format.
+ * @param[in] _blob    the bytes.
+ * @return true if they do.
+ */
+inline
+bool
 format_signature_matches(
-    enum dj_format_id   _format,
+    enum dj_format_id  _format,
     const std::string& _blob
 )
 {
-    return format_magic_at(_format, _blob.data(), _blob.size());
+    return format_magic_at(_format,
+                           _blob.data(),
+                           _blob.size());
 }
 
-// format_signature_length
-//   function: how many leading bytes must be present to answer for _format.
-// For tar this is a full record, not a short magic.
-inline int
+/**
+ * @brief Gives how many leading bytes must be present to answer for a format;
+ *        for tar, a full record, not a short magic.
+ *
+ * @param[in] _format  the format.
+ * @return the count.
+ */
+inline
+int
 format_signature_length(
     enum dj_format_id _format
 )
@@ -218,82 +268,103 @@ format_signature_length(
     return d_format_signature_length(_format);
 }
 
-// detect_format
-//   function: identify the container framing _blob.  Returns false and leaves
-// _out_format untouched when nothing matches.
-inline bool
+/**
+ * @brief Identifies a container's framing.
+ *
+ * @param[in]  _data        the bytes.
+ * @param[in]  _size        how many.
+ * @param[out] _out_format  the format; untouched when nothing matches.
+ * @return true if a format matched.
+ */
+inline
+bool
 detect_format(
-    const void*       _data,
-    std::size_t       _size,
+    const void*        _data,
+    std::size_t        _size,
     enum dj_format_id* _out_format
 )
 {
-    return (d_format_detect(_data, _size, _out_format) != 0);
+    return (d_format_detect(_data,
+                            _size,
+                            _out_format) != 0);
 }
 
-inline bool
+/**
+ * @brief Identifies a container's framing.
+ *
+ * @param[in]  _blob        the bytes.
+ * @param[out] _out_format  the format; untouched when nothing matches.
+ * @return true if a format matched.
+ */
+inline
+bool
 detect_format(
     const std::string& _blob,
-    enum dj_format_id*  _out_format
+    enum dj_format_id* _out_format
 )
 {
-    return detect_format(_blob.data(), _blob.size(), _out_format);
+    return detect_format(_blob.data(),
+                         _blob.size(),
+                         _out_format);
 }
 
-// =============================================================================
-// IV.  ZIP DIRECTORY PROBES / V.  TAR STRUCTURE PROBES
-// =============================================================================
-//   Forwards to archive_detect.h's probes.  They have no kernel equivalent
-// that avoids a backend, which is why they are probes and not the kernel's
+
+//==============================================================================
+// 4.  ZIP DIRECTORY AND TAR STRUCTURE PROBES
+//==============================================================================
+//   Forwards to archive_detect.h's probes. They have no kernel equivalent that
+// avoids a backend, which is why they are probes and not the kernel's
 // recognition rules.
 
-// zip_find_eocd
-//   function: locate the ZIP end-of-central-directory record by scanning
-// backward for its "PK\5\6" signature (the record is within the last 22 bytes
-// when there is no archive comment, which the built-in writer never emits).
-//
-// Parameter(s):
-//   _blob: the candidate archive bytes.
-// Return:
-//   the offset of the EOCD signature, or (std::size_t)-1 when not found.
+/**
+ * @brief Finds a ZIP's end-of-central-directory record, scanning back for its
+ *        "PK\5\6" signature; with no archive comment, which the built-in writer
+ *        never writes, it lies in the last 22 bytes.
+ *
+ * @param[in] _blob  the bytes.
+ * @return the record's offset, or (std::size_t)-1 if there is none.
+ */
 inline
-std::size_t zip_find_eocd(
+std::size_t
+zip_find_eocd(
     const std::string& _blob
 )
 {
-    return d_archive_zip_find_eocd(_blob.data(), _blob.size());
+    return d_archive_zip_find_eocd(_blob.data(),
+                                   _blob.size());
 }
 
-// zip_total_entries
-//   function: read the member count the ZIP end-of-central-directory record
-// advertises (the "total entries" field), letting a caller assert how many
-// files a producer wrote without a full extract.
-//
-// Parameter(s):
-//   _blob: the candidate archive bytes.
-// Return:
-//   the advertised entry count, or -1 when no EOCD is present.
+/**
+ * @brief Reads how many members a ZIP's end-of-central-directory record
+ *        advertises, so a caller can check what a producer wrote without
+ *        extracting it.
+ *
+ * @param[in] _blob  the bytes.
+ * @return the count, or -1 if there is no record.
+ */
 D_INLINE
-long zip_total_entries(
+long
+zip_total_entries(
     const std::string& _blob
 )
 {
-    return d_archive_zip_total_entries(_blob.data(), _blob.size());
+    return d_archive_zip_total_entries(_blob.data(),
+                                       _blob.size());
 }
 
-// zip_local_methods
-//   function: walk the local file headers from the front of a ZIP, appending
-// each entry's 2-byte compression method to _out (0 = stored, 8 = deflate),
-// stopping at the central directory.  Lets a suite confirm that compression
-// actually engaged (or that store was forced).
-//
-// Parameter(s):
-//   _blob: the ZIP bytes.
-//   _out:  receives one method code per local header (cleared first).
-// Return:
-//   true when the local-header chain parsed without running past the end.
+/**
+ * @brief Walks a ZIP's local file headers from the front to the central
+ *        directory, collecting each entry's compression method, to confirm
+ *        compression engaged or store was forced.
+ *
+ * @param[in]  _blob  the bytes.
+ * @param[out] _out   one method a header, 0 stored and 8 deflate; cleared
+ *                    first.
+ * @return true if the chain parsed without running past the end.
+ */
 D_INLINE
-bool zip_local_methods(
+bool
+zip_local_methods(
     const std::string&         _blob,
     std::vector<unsigned int>& _out
 )
@@ -302,33 +373,40 @@ bool zip_local_methods(
     bool        whole = false;
 
     // count, then fill: the C probe keeps at most what it is given room for
-    (void)d_archive_zip_local_methods(_blob.data(), _blob.size(), NULL, 0u,
+    (void)d_archive_zip_local_methods(_blob.data(),
+                                      _blob.size(),
+                                      NULL,
+                                      0u,
                                       &count);
-    _out.assign(count, 0u);
-    whole = d_archive_zip_local_methods(_blob.data(), _blob.size(),
+    _out.assign(count,
+                0u);
+    whole = d_archive_zip_local_methods(_blob.data(),
+                                        _blob.size(),
                                         _out.empty() ? NULL : &_out[0],
-                                        _out.size(), &count);
+                                        _out.size(),
+                                        &count);
     _out.resize(count);
 
     return whole;
 }
 
-// tar_is_terminated
-//   function: whether a tar stream ends with the mandatory two 512-byte zero
-// blocks (a 1024-byte all-zero tail).
-//
-// Parameter(s):
-//   _blob: the tar bytes.
-// Return:
-//   true when the final 1024 bytes are all zero.
+/**
+ * @brief Tells whether a tar stream ends with the two 512-byte zero blocks it
+ *        must.
+ *
+ * @param[in] _blob  the bytes.
+ * @return true if the last 1024 bytes are zero.
+ */
 D_INLINE
-bool tar_is_terminated(
+bool
+tar_is_terminated(
     const std::string& _blob
 )
 {
-    return d_archive_tar_is_terminated(_blob.data(), _blob.size());
+    return d_archive_tar_is_terminated(_blob.data(),
+                                       _blob.size());
 }
 
 NS_END  // djinterp
 
-#endif  // DJINTERP_UTIL_ARCHIVE_ARCHIVE_DETECT_HPP
+#endif  // DJINTERP_UTIL_ARCHIVE_DETECT_HPP

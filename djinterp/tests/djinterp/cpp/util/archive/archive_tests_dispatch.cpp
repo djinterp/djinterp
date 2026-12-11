@@ -17,8 +17,7 @@
 *                                                            revised: 2026.11.10
 *******************************************************************************/
 
-// djinterp
-#include "./archive_tests.hpp"
+#include "./archive_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -39,41 +38,57 @@ public API cannot exercise (it never passes a null base with a non-zero count).
     failure: it reaches the reader, which finds no ZIP in zero bytes (an empty
     ZIP is a 22-byte end record) and reports status_corrupt_input, with no
     entries
+
 */
-bool tests_dispatch_null_base_guard()
+bool
+tests_dispatch_null_base_guard()
 {
     bool            _ok = true;
-    archive_options opt;
+    DArchiveOptions opt;
 
     // create: null base + non-zero count -> invalid_argument
     {
-        byte_blob out;
-        D_AR_CHECK_STATUS(::djinterp::internal::archive_create(
-                              format_id_zip, (const entry*)0, 5u, opt, out),
+        byte_blob            out;
+        const DArchiveEntry* no_entries = 0;
+
+        D_AR_CHECK_STATUS(::djinterp::internal::archive_create(format_id_zip,
+                                                               no_entries,
+                                                               5u,
+                                                               opt,
+                                                               out),
                           status_invalid_argument);
     }
 
     // create: null base + zero count -> valid empty archive
     {
-        byte_blob out;
-        D_AR_CHECK_STATUS(::djinterp::internal::archive_create(
-                              format_id_zip, (const entry*)0, 0u, opt, out),
+        byte_blob            out;
+        const DArchiveEntry* no_entries = 0;
+
+        D_AR_CHECK_STATUS(::djinterp::internal::archive_create(format_id_zip,
+                                                               no_entries,
+                                                               0u,
+                                                               opt,
+                                                               out),
                           status_ok);
     }
 
     // extract: null input + non-zero length -> invalid_argument
     {
         entry_list out;
-        D_AR_CHECK_STATUS(::djinterp::internal::archive_extract(
-                              format_id_zip, (const char*)0, 5u, out),
+        D_AR_CHECK_STATUS(::djinterp::internal::archive_extract(format_id_zip,
+                                                                (const char*)0,
+                                                                5u,
+                                                                out),
                           status_invalid_argument);
     }
 
     // extract: null input + zero length -> past the guard; not a ZIP
     {
         entry_list out;
-        D_AR_CHECK_STATUS(::djinterp::internal::archive_extract(
-                              format_id_zip, (const char*)0, 0u, out),
+        D_AR_CHECK_STATUS(::djinterp::internal::archive_extract(format_id_zip,
+                                                                (const char*)0,
+                                                                0u,
+                                                                out),
                           status_corrupt_input);
         D_AR_CHECK(out.empty());
     }
@@ -90,22 +105,27 @@ out-of-range format id.
   - archive_extract with an unknown format id returns status_invalid_argument
   (an id outside the enumeration is a malformed request; status_unavailable
   is for a format this build was compiled without)
+
 */
-bool tests_dispatch_unknown_format()
+bool
+tests_dispatch_unknown_format()
 {
     bool             _ok = true;
-    archive_options  opt;
+    DArchiveOptions  opt;
     const format_id  bad = (format_id)999;
 
     {
-        entry       one[1];
+        DArchiveEntry one[1];
         byte_blob out;
 
         one[0].name = "x";
         one[0].data = byte_blob("y");
 
-        D_AR_CHECK_STATUS(::djinterp::internal::archive_create(
-                              bad, one, 1u, opt, out),
+        D_AR_CHECK_STATUS(::djinterp::internal::archive_create(bad,
+                                                               one,
+                                                               1u,
+                                                               opt,
+                                                               out),
                           status_invalid_argument);
     }
 
@@ -113,8 +133,10 @@ bool tests_dispatch_unknown_format()
         byte_blob blob("some bytes");
         entry_list  out;
 
-        D_AR_CHECK_STATUS(::djinterp::internal::archive_extract(
-                              bad, blob.data(), blob.size(), out),
+        D_AR_CHECK_STATUS(::djinterp::internal::archive_extract(bad,
+                                                                blob.data(),
+                                                                blob.size(),
+                                                                out),
                           status_invalid_argument);
     }
 
@@ -130,8 +152,10 @@ default (unknown-id) arm.
   - the gz and tar.gz arms track the gzip codec's availability
   - the 7z and rar arms agree with the template capability wrappers
   - an unknown format id reports neither writable nor readable
+
 */
-bool tests_dispatch_capability_switches()
+bool
+tests_dispatch_capability_switches()
 {
     using namespace ::djinterp::formats;
 

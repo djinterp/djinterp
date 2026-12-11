@@ -16,8 +16,9 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 
-// djinterp
-#include "./archive_tests.hpp"
+#include "./archive_tests.hpp"  // corresponding header
+// std
+#include <string>  // std::string
 
 
 NS_DJINTERP
@@ -30,8 +31,10 @@ tests_format_traits_identity
   - id() returns the matching format_id for every tag
   - name() returns the expected display string for every tag
   - the six format ids are distinct
+
 */
-bool tests_format_traits_identity()
+bool
+tests_format_traits_identity()
 {
     using namespace ::djinterp::formats;
 
@@ -72,26 +75,40 @@ runtime capability queries.
     compile-time flag equals the runtime query exactly
   - for the tool-augmented formats (7z, rar) the compile-time flag implies the
     runtime query (compile-time capability is a subset of runtime capability)
+
 */
-bool tests_format_traits_capability_flags()
+bool
+tests_format_traits_capability_flags()
 {
     using namespace ::djinterp::formats;
 
     bool _ok = true;
 
     // each flag is a genuine boolean 0/1
-    D_AR_CHECK(format_traits<zip>::can_read      == 0 || format_traits<zip>::can_read      == 1);
-    D_AR_CHECK(format_traits<zip>::can_write     == 0 || format_traits<zip>::can_write     == 1);
-    D_AR_CHECK(format_traits<tar>::can_read      == 0 || format_traits<tar>::can_read      == 1);
-    D_AR_CHECK(format_traits<tar>::can_write     == 0 || format_traits<tar>::can_write     == 1);
-    D_AR_CHECK(format_traits<gz>::can_read       == 0 || format_traits<gz>::can_read       == 1);
-    D_AR_CHECK(format_traits<gz>::can_write      == 0 || format_traits<gz>::can_write      == 1);
-    D_AR_CHECK(format_traits<tar_gz>::can_read   == 0 || format_traits<tar_gz>::can_read   == 1);
-    D_AR_CHECK(format_traits<tar_gz>::can_write  == 0 || format_traits<tar_gz>::can_write  == 1);
-    D_AR_CHECK(format_traits<sevenzip>::can_read == 0 || format_traits<sevenzip>::can_read == 1);
-    D_AR_CHECK(format_traits<sevenzip>::can_write== 0 || format_traits<sevenzip>::can_write== 1);
-    D_AR_CHECK(format_traits<rar>::can_read      == 0 || format_traits<rar>::can_read      == 1);
-    D_AR_CHECK(format_traits<rar>::can_write     == 0 || format_traits<rar>::can_write     == 1);
+    D_AR_CHECK( (format_traits<zip>::can_read      == 0) ||
+                (format_traits<zip>::can_read      == 1) );
+    D_AR_CHECK( (format_traits<zip>::can_write     == 0) ||
+                (format_traits<zip>::can_write     == 1) );
+    D_AR_CHECK( (format_traits<tar>::can_read      == 0) ||
+                (format_traits<tar>::can_read      == 1) );
+    D_AR_CHECK( (format_traits<tar>::can_write     == 0) ||
+                (format_traits<tar>::can_write     == 1) );
+    D_AR_CHECK( (format_traits<gz>::can_read       == 0) ||
+                (format_traits<gz>::can_read       == 1) );
+    D_AR_CHECK( (format_traits<gz>::can_write      == 0) ||
+                (format_traits<gz>::can_write      == 1) );
+    D_AR_CHECK( (format_traits<tar_gz>::can_read   == 0) ||
+                (format_traits<tar_gz>::can_read   == 1) );
+    D_AR_CHECK( (format_traits<tar_gz>::can_write  == 0) ||
+                (format_traits<tar_gz>::can_write  == 1) );
+    D_AR_CHECK( (format_traits<sevenzip>::can_read == 0) ||
+                (format_traits<sevenzip>::can_read == 1) );
+    D_AR_CHECK( (format_traits<sevenzip>::can_write== 0) ||
+                (format_traits<sevenzip>::can_write== 1) );
+    D_AR_CHECK( (format_traits<rar>::can_read      == 0) ||
+                (format_traits<rar>::can_read      == 1) );
+    D_AR_CHECK( (format_traits<rar>::can_write     == 0) ||
+                (format_traits<rar>::can_write     == 1) );
 
     // built-in guarantees
     D_AR_CHECK(format_traits<zip>::can_read  == 1);
@@ -104,20 +121,32 @@ bool tests_format_traits_capability_flags()
     D_AR_CHECK(format_is_readable<tar>());
 
     // no runtime probe: flag == query exactly
-    D_AR_CHECK((format_traits<zip>::can_write    != 0) == format_is_writable<zip>());
-    D_AR_CHECK((format_traits<zip>::can_read     != 0) == format_is_readable<zip>());
-    D_AR_CHECK((format_traits<tar>::can_write    != 0) == format_is_writable<tar>());
-    D_AR_CHECK((format_traits<tar>::can_read     != 0) == format_is_readable<tar>());
-    D_AR_CHECK((format_traits<gz>::can_write     != 0) == format_is_writable<gz>());
-    D_AR_CHECK((format_traits<gz>::can_read      != 0) == format_is_readable<gz>());
-    D_AR_CHECK((format_traits<tar_gz>::can_write != 0) == format_is_writable<tar_gz>());
-    D_AR_CHECK((format_traits<tar_gz>::can_read  != 0) == format_is_readable<tar_gz>());
+    D_AR_CHECK((format_traits<zip>::can_write    != 0) ==
+               format_is_writable<zip>());
+    D_AR_CHECK((format_traits<zip>::can_read     != 0) ==
+               format_is_readable<zip>());
+    D_AR_CHECK((format_traits<tar>::can_write    != 0) ==
+               format_is_writable<tar>());
+    D_AR_CHECK((format_traits<tar>::can_read     != 0) ==
+               format_is_readable<tar>());
+    D_AR_CHECK((format_traits<gz>::can_write     != 0) ==
+               format_is_writable<gz>());
+    D_AR_CHECK((format_traits<gz>::can_read      != 0) ==
+               format_is_readable<gz>());
+    D_AR_CHECK((format_traits<tar_gz>::can_write != 0) ==
+               format_is_writable<tar_gz>());
+    D_AR_CHECK((format_traits<tar_gz>::can_read  != 0) ==
+               format_is_readable<tar_gz>());
 
     // tool-augmented: compile-time capability implies runtime capability
-    D_AR_CHECK(!(format_traits<sevenzip>::can_write != 0) || format_is_writable<sevenzip>());
-    D_AR_CHECK(!(format_traits<sevenzip>::can_read  != 0) || format_is_readable<sevenzip>());
-    D_AR_CHECK(!(format_traits<rar>::can_write      != 0) || format_is_writable<rar>());
-    D_AR_CHECK(!(format_traits<rar>::can_read       != 0) || format_is_readable<rar>());
+    D_AR_CHECK( (!(format_traits<sevenzip>::can_write != 0)) ||
+                (format_is_writable<sevenzip>()) );
+    D_AR_CHECK( (!(format_traits<sevenzip>::can_read  != 0)) ||
+                (format_is_readable<sevenzip>()) );
+    D_AR_CHECK( (!(format_traits<rar>::can_write      != 0)) ||
+                (format_is_writable<rar>()) );
+    D_AR_CHECK( (!(format_traits<rar>::can_read       != 0)) ||
+                (format_is_readable<rar>()) );
 
     return _ok;
 }
@@ -128,26 +157,40 @@ tests_format_capability_queries
   Tests the following:
   - format_is_writable<F>() equals internal::format_can_write(id) for every F
   - format_is_readable<F>() equals internal::format_can_read(id) for every F
+
 */
-bool tests_format_capability_queries()
+bool
+tests_format_capability_queries()
 {
     using namespace ::djinterp::formats;
 
     bool _ok = true;
 
-    D_AR_CHECK(format_is_writable<zip>()      == internal::format_can_write(format_id_zip));
-    D_AR_CHECK(format_is_writable<tar>()      == internal::format_can_write(format_id_tar));
-    D_AR_CHECK(format_is_writable<gz>()       == internal::format_can_write(format_id_gz));
-    D_AR_CHECK(format_is_writable<tar_gz>()   == internal::format_can_write(format_id_tar_gz));
-    D_AR_CHECK(format_is_writable<sevenzip>() == internal::format_can_write(format_id_sevenzip));
-    D_AR_CHECK(format_is_writable<rar>()      == internal::format_can_write(format_id_rar));
+    D_AR_CHECK(format_is_writable<zip>()      ==
+               internal::format_can_write(format_id_zip));
+    D_AR_CHECK(format_is_writable<tar>()      ==
+               internal::format_can_write(format_id_tar));
+    D_AR_CHECK(format_is_writable<gz>()       ==
+               internal::format_can_write(format_id_gz));
+    D_AR_CHECK(format_is_writable<tar_gz>()   ==
+               internal::format_can_write(format_id_tar_gz));
+    D_AR_CHECK(format_is_writable<sevenzip>() ==
+               internal::format_can_write(format_id_sevenzip));
+    D_AR_CHECK(format_is_writable<rar>()      ==
+               internal::format_can_write(format_id_rar));
 
-    D_AR_CHECK(format_is_readable<zip>()      == internal::format_can_read(format_id_zip));
-    D_AR_CHECK(format_is_readable<tar>()      == internal::format_can_read(format_id_tar));
-    D_AR_CHECK(format_is_readable<gz>()       == internal::format_can_read(format_id_gz));
-    D_AR_CHECK(format_is_readable<tar_gz>()   == internal::format_can_read(format_id_tar_gz));
-    D_AR_CHECK(format_is_readable<sevenzip>() == internal::format_can_read(format_id_sevenzip));
-    D_AR_CHECK(format_is_readable<rar>()      == internal::format_can_read(format_id_rar));
+    D_AR_CHECK(format_is_readable<zip>()      ==
+               internal::format_can_read(format_id_zip));
+    D_AR_CHECK(format_is_readable<tar>()      ==
+               internal::format_can_read(format_id_tar));
+    D_AR_CHECK(format_is_readable<gz>()       ==
+               internal::format_can_read(format_id_gz));
+    D_AR_CHECK(format_is_readable<tar_gz>()   ==
+               internal::format_can_read(format_id_tar_gz));
+    D_AR_CHECK(format_is_readable<sevenzip>() ==
+               internal::format_can_read(format_id_sevenzip));
+    D_AR_CHECK(format_is_readable<rar>()      ==
+               internal::format_can_read(format_id_rar));
 
     return _ok;
 }

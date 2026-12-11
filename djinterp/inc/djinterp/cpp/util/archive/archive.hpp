@@ -1,64 +1,80 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                                            archive.hpp
 *
-*   djinterp portable archive facade:
-* A version-portable (C++98 - C++23), OS-cross-platform interface for creating
-* and extracting archives. The user selects a format with a tag type and the
-* call dispatches, at runtime, to whichever backend env_archive.h detected for
-* this build (with built-in, dependency-free writers for tar / zip / gz so the
-* common formats work anywhere zlib is present):
+* The portable archive facade: one interface, from C++98 to C++23 and on every
+* OS, for creating and extracting archives.
+*   The user selects a format with a tag type and the call dispatches, at
+* runtime, to whichever backend env_archive.h detected for this build (with
+* built-in, dependency-free writers for tar / zip / gz so the common formats
+* work anywhere zlib is present).
 *
-*     using namespace djinterp::formats;
-*     byte_blob blob = archive<zip>(entries);       // throwing
-*     status s = try_archive<tar_gz>(entries, blob);   // non-throwing
-*     entry_list items = extract<zip>(blob);
+*   As with compress.hpp, tag dispatch keeps the public surface identical across
+* every C++ standard, and thin template entry points forward to non-template
+* leaves defined in archive.cpp.
 *
-* As with compress.hpp, tag dispatch keeps the public surface identical
-* across every C++ standard, and thin template entry points forward to
-* non-template leaves defined in archive.cpp.
+*   Formats: zip, tar, gz, tar_gz, sevenzip (7z), rar
 *
-* formats:
-*   zip, tar, gz, tar_gz, sevenzip (7z), rar
-*
-* availability:
-*   each format maps to D_INTERNAL_ARCHIVE_CAN_{READ,WRITE}_*, cfg_archive.h's
-* capability flags: env's detection ANDed with the format knobs.
+*   Availability: each format maps to D_INTERNAL_ARCHIVE_CAN_{READ,WRITE}_*,
+* cfg_archive.h's capability flags: env's detection ANDed with the format knobs.
 *   Unavailable operations compile fine and return status_unavailable at
-*   runtime; query at compile time with format_traits<Format>::can_{read,write}.
-*   Note: RAR creation requires the proprietary rar/WinRAR tool; no library can
-*   write RAR.
+* runtime; query at compile time with format_traits<Format>::can_{read,write}.
+*   Note: Rar creation requires the proprietary rar/WinRAR tool; no library can
+* write rar.
 *
-*   RE-BASED ONTO THE SHARED KERNEL (2026-07-30)
-*   ============================================
-*   The public surface is unchanged.  `format_id`, the entry model and the
-* container options now come from archive_common.h, which both languages
-* compile, instead of being declared here in parallel with the C fork's copies.
-* format_id's values are identical to before (zip = 0 through rar = 5) and are
-* now pinned explicitly in the kernel - test_packaging.hpp records that DTest's
-* own format enum orders gz and tar_gz differently, so the bridge between them
-* must stay a switch and must never become a cast.
+*   Re-based onto the shared kernel (2026-07-30). The public surface is
+* unchanged. `format_id`, the entry model and the container options now come
+* from archive_common.h, which both languages compile, instead of being declared
+* here in parallel with the C fork's copies. format_id's values are identical to
+* before (zip = 0 through rar = 5) and are now pinned explicitly in the kernel -
+* test_packaging.hpp records that DTest's own format enum orders gz and tar_gz
+* differently, so the bridge between them must stay a switch and must never
+* become a cast.
 *
-*   archive.cpp no longer contains backend code.  What remains is four adapter
+*   archive.cpp no longer contains backend code. What remains is four adapter
 * functions over the kernel, which also carries dependency-free ustar and ZIP
-* writers AND readers - so tar and zip now work on a build with no third-party
+* writers and readers - so tar and zip now work on a build with no third-party
 * archive library at all, rather than depending on which headers happen to be
 * installed.
 *
-*   ONE BEHAVIOURAL CHANGE A CALLER WILL SEE
-*   ----------------------------------------
-*   `entry::mtime == 0` used to mean "now".  It now means a pinned epoch
-* (1980-01-01, the earliest instant both tar and zip represent).  Reading the
-* clock makes two runs over identical entries produce different bytes, which
-* defeats the differential test that compares a C archive against a C++ one -
-* the reason this facade was re-based in the first place.  A caller who wants
-* the current time now passes it explicitly, which is also the only way to say
-* so unambiguously.
+*   One behavioural change a caller will see. `DArchiveEntry::mtime == 0` used
+* to mean "now". It now means a pinned epoch (1980-01-01, the earliest instant
+* both tar and zip represent). Reading the clock makes two runs over identical
+* entries produce different bytes, which defeats the differential test that
+* compares a C archive against a C++ one - the reason this facade was re-based
+* in the first place. A caller who wants the current time now passes it
+* explicitly, which is also the only way to say so unambiguously.
+*
+* HOW TO USE
+* ----------
+*   Name a format by its tag and archive a list of entries, or extract one; the
+* try_ forms return a status instead of throwing:
+*
+*     using namespace djinterp::formats;
+*
+*     byte_blob  blob  = archive<zip>(entries);              // throwing
+*     status     s     = try_archive<tar_gz>(entries, out);  // non-throwing
+*     entry_list items = extract<zip>(blob);
+*
+* OPTIONS
+* -------
+*   The format, a tag at compile time; the DArchiveOptions (archive_options.hpp)
+* given to each call.
+*
+* CONFIGURATION
+* -------------
+*   The archive kernel's knobs (config/c/util/archive/cfg_archive.h) reach it
+* through archive_common.h: D_CFG_ARCHIVE_ALL and the D_CFG_ARCHIVE_FORMAT_*
+* knobs, which formats are compiled in; D_CFG_ARCHIVE_PREFER_BUILTIN,
+* D_CFG_ARCHIVE_REPRODUCIBLE, D_CFG_ARCHIVE_EPOCH,
+* D_CFG_ARCHIVE_CHECK_ENTRY_NAMES and D_CFG_ARCHIVE_TAR_GZ_STAGING; and
+* D_CFG_ARCHIVE_STORE_ONLY, D_CFG_ARCHIVE_LEVEL, D_CFG_ARCHIVE_ZIP_METHOD and
+* D_CFG_ARCHIVE_SEVENZIP_METHOD, the defaults entries are written with.
 *
 *
 * path:      /inc/djinterp/cpp/util/archive/archive.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.10.31
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -80,32 +96,30 @@ TABLE OF CONTENTS
     ------------------------
 */
 
-#ifndef DJINTERP_UTIL_ARCHIVE_ARCHIVE_HPP
-#define DJINTERP_UTIL_ARCHIVE_ARCHIVE_HPP 1
+#ifndef DJINTERP_UTIL_ARCHIVE_HPP
+#define DJINTERP_UTIL_ARCHIVE_HPP 1
 
 // A test build that defines DTEST_PACK_USE_FACADE_DOUBLE gets the recording
 // double instead of this facade, wherever this header is reached, so a unit
 // never holds both (the owner's ruling of 2026.10.02, lane 4's Q4). The
 // double keeps its own path-derived guard: the guard rule has no exceptions.
 #ifdef DTEST_PACK_USE_FACADE_DOUBLE
-    #include "../../../modules/test/cpp/pack_facade/archive.hpp" // the double
+    // djinterp
+    #include "../../../modules/test/cpp/pack_facade/archive.hpp"  // the double
 #else
 
 // std
-#include <cstddef>
-#include <cstdio>
-#include <cstdlib>
-#include <cstring>
-#include <ctime>
-#include <string>
-#include <vector>
+#include <cstddef>    // std::size_t
+#include <stdexcept>  // std::runtime_error
+#include <string>     // std::string
+#include <vector>     // std::vector
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../../env/util/archive/env_archive.h"
+#include "../../djinterp.hpp"  // framework root
+#include "../../../env/util/archive/env_archive.h"  // D_ENV_ARCHIVE_*, for this facade's users
 #include "../../../env/util/compress/env_compress.h"  // D_ENV_COMPRESSION_*
-#include "../../../c/util/archive/archive_common.h"       // format_id, the entry model, transforms
-#include "./archive_options.hpp"    // archive_options (full, format-aware)
-#include "../compress/compress.hpp"
+#include "../../../c/util/archive/archive_common.h"  // format_id, the entry model, transforms
+#include "./archive_options.hpp"  // DArchiveOptions (full, format-aware)
+#include "../compress/compress.hpp"  // byte_blob, mtime, status_message
 
 
 NS_DJINTERP
@@ -115,10 +129,10 @@ NS_DJINTERP
 // 1.  ARCHIVE ENTRY MODEL
 //==============================================================================
 
-// entry
+// DArchiveEntry
 //   struct: a single member of an archive. For creation, populate name and
 // data (or set is_directory). For extraction, these fields are filled in.
-struct entry
+struct DArchiveEntry
 {
     // name: path within the archive; use '/' as the separator on all OSes.
     std::string  name;
@@ -140,7 +154,11 @@ struct entry
     // two platforms different representations of one declaration.
     long         mtime;
 
-    entry()
+    /**
+     * @brief Constructs an empty file entry: no name, no data, mode 0 and mtime
+     *        0, which select a default mode and the pinned epoch.
+     */
+    DArchiveEntry()
         : is_directory(false),
           mode(0),
           mtime(0)
@@ -149,7 +167,7 @@ struct entry
 
 // entry_list
 //   type: an ordered collection of archive entries.
-typedef std::vector<entry> entry_list;
+typedef std::vector<DArchiveEntry> entry_list;
 
 
 //==============================================================================
@@ -224,8 +242,28 @@ struct format_traits<formats::zip>
 {
     enum { can_read  = (D_INTERNAL_ARCHIVE_CAN_READ_ZIP  != 0) };
     enum { can_write = (D_INTERNAL_ARCHIVE_CAN_WRITE_ZIP != 0) };
-    static format_id   id()   { return format_id_zip; }
-    static const char* name() { return "zip"; }
+
+    /**
+     * @brief Gives the format's id.
+     *
+     * @return format_id_zip.
+     */
+    static
+    format_id id()
+    {
+        return format_id_zip;
+    }
+
+    /**
+     * @brief Gives the format's name, for messages.
+     *
+     * @return "zip".
+     */
+    static
+    const char* name()
+    {
+        return "zip";
+    }
 };
 
 // format_traits<formats::tar>
@@ -235,8 +273,28 @@ struct format_traits<formats::tar>
 {
     enum { can_read  = (D_INTERNAL_ARCHIVE_CAN_READ_TAR  != 0) };
     enum { can_write = (D_INTERNAL_ARCHIVE_CAN_WRITE_TAR != 0) };
-    static format_id   id()   { return format_id_tar; }
-    static const char* name() { return "tar"; }
+
+    /**
+     * @brief Gives the format's id.
+     *
+     * @return format_id_tar.
+     */
+    static
+    format_id id()
+    {
+        return format_id_tar;
+    }
+
+    /**
+     * @brief Gives the format's name, for messages.
+     *
+     * @return "tar".
+     */
+    static
+    const char* name()
+    {
+        return "tar";
+    }
 };
 
 // format_traits<formats::gz>
@@ -246,8 +304,28 @@ struct format_traits<formats::gz>
 {
     enum { can_read  = (D_INTERNAL_ARCHIVE_CAN_READ_GZ  != 0) };
     enum { can_write = (D_INTERNAL_ARCHIVE_CAN_WRITE_GZ != 0) };
-    static format_id   id()   { return format_id_gz; }
-    static const char* name() { return "gz"; }
+
+    /**
+     * @brief Gives the format's id.
+     *
+     * @return format_id_gz.
+     */
+    static
+    format_id id()
+    {
+        return format_id_gz;
+    }
+
+    /**
+     * @brief Gives the format's name, for messages.
+     *
+     * @return "gz".
+     */
+    static
+    const char* name()
+    {
+        return "gz";
+    }
 };
 
 // format_traits<formats::tar_gz>
@@ -257,8 +335,28 @@ struct format_traits<formats::tar_gz>
 {
     enum { can_read  = (D_INTERNAL_ARCHIVE_CAN_READ_GZ   != 0) };
     enum { can_write = (D_INTERNAL_ARCHIVE_CAN_WRITE_TGZ != 0) };
-    static format_id   id()   { return format_id_tar_gz; }
-    static const char* name() { return "tar.gz"; }
+
+    /**
+     * @brief Gives the format's id.
+     *
+     * @return format_id_tar_gz.
+     */
+    static
+    format_id id()
+    {
+        return format_id_tar_gz;
+    }
+
+    /**
+     * @brief Gives the format's name, for messages.
+     *
+     * @return "tar.gz".
+     */
+    static
+    const char* name()
+    {
+        return "tar.gz";
+    }
 };
 
 // format_traits<formats::sevenzip>
@@ -268,8 +366,28 @@ struct format_traits<formats::sevenzip>
 {
     enum { can_read  = (D_INTERNAL_ARCHIVE_CAN_READ_7Z  != 0) };
     enum { can_write = (D_INTERNAL_ARCHIVE_CAN_WRITE_7Z != 0) };
-    static format_id   id()   { return format_id_sevenzip; }
-    static const char* name() { return "7z"; }
+
+    /**
+     * @brief Gives the format's id.
+     *
+     * @return format_id_sevenzip.
+     */
+    static
+    format_id id()
+    {
+        return format_id_sevenzip;
+    }
+
+    /**
+     * @brief Gives the format's name, for messages.
+     *
+     * @return "7z".
+     */
+    static
+    const char* name()
+    {
+        return "7z";
+    }
 };
 
 // format_traits<formats::rar>
@@ -279,8 +397,28 @@ struct format_traits<formats::rar>
 {
     enum { can_read  = (D_INTERNAL_ARCHIVE_CAN_READ_RAR  != 0) };
     enum { can_write = (D_INTERNAL_ARCHIVE_CAN_WRITE_RAR != 0) };
-    static format_id   id()   { return format_id_rar; }
-    static const char* name() { return "rar"; }
+
+    /**
+     * @brief Gives the format's id.
+     *
+     * @return format_id_rar.
+     */
+    static
+    format_id id()
+    {
+        return format_id_rar;
+    }
+
+    /**
+     * @brief Gives the format's name, for messages.
+     *
+     * @return "rar".
+     */
+    static
+    const char* name()
+    {
+        return "rar";
+    }
 };
 
 
@@ -288,14 +426,14 @@ struct format_traits<formats::rar>
 // 4.  OPTIONS
 //==============================================================================
 
-// archive_options
+// DArchiveOptions
 //   struct: tuning knobs passed to a creation call.  The full, format-aware
 // definition lives in archive_options.hpp, included above.
 //
-//   Unlike compress_options - which now DERIVES from its kernel struct at zero
-// cost - archive_options is a parallel shape with an explicit lowering,
-// because five of its knobs are text and the C++ vocabulary for text is
-// std::string while the kernel's is a borrowed span.  That asymmetry is deliberate and its
+//   Unlike DCompressOptions - which now DERIVES from its kernel struct at zero
+// cost - DArchiveOptions is a parallel shape with an explicit lowering, because
+// five of its knobs are text and the C++ vocabulary for text is std::string
+// while the kernel's is a borrowed span.  That asymmetry is deliberate and its
 // cost is recorded in archive_options.hpp; read that note before editing either
 // field list.
 
@@ -308,33 +446,62 @@ struct format_traits<formats::rar>
 // the kernel's borrowed forms and calls in.  No format knowledge remains in
 // archive.cpp.
 NS_INTERNAL
-    // archive_create
-    //   function: builds an archive of [_items, _items + _count) in format
-    // _fmt into _out.
-    status archive_create(
+    /**
+     * @brief Builds an archive of a range of entries.
+     *
+     * @param[in]  _fmt    the format.
+     * @param[in]  _items  the first entry; null with a non-zero `_count` is
+     *                     refused.
+     * @param[in]  _count  how many entries.
+     * @param[in]  _opt    the options.
+     * @param[out] _out    the archive's bytes.
+     * @return status_ok, or why it failed.
+     */
+    status
+    archive_create(
         format_id              _fmt,
-        const entry*           _items,
+        const DArchiveEntry*   _items,
         std::size_t            _count,
-        const archive_options& _opt,
+        const DArchiveOptions& _opt,
         byte_blob&             _out
     );
 
-    // archive_extract
-    //   function: extracts the archive in [_in, _in + _n) of format _fmt into
-    // _out.
-    status archive_extract(
+    /**
+     * @brief Extracts an archive's members.
+     *
+     * @param[in]  _fmt  the format.
+     * @param[in]  _in   the archive's first byte.
+     * @param[in]  _n    how many bytes.
+     * @param[out] _out  the members.
+     * @return status_ok, or why it failed.
+     */
+    status
+    archive_extract(
         format_id   _fmt,
         const char* _in,
         std::size_t _n,
         entry_list& _out
     );
 
-    // format_can_write / format_can_read
-    //   function: runtime capability of a format id.
-    bool format_can_write(
+    /**
+     * @brief Tells whether this build can write a format.
+     *
+     * @param[in] _fmt  the format.
+     * @return true if it can.
+     */
+    bool
+    format_can_write(
         format_id _fmt
     );
-    bool format_can_read(
+
+    /**
+     * @brief Tells whether this build can read a format.
+     *
+     * @param[in] _fmt  the format.
+     * @return true if it can.
+     */
+    bool
+    format_can_read(
         format_id _fmt
     );
 NS_END  // namespace internal
@@ -344,20 +511,27 @@ NS_END  // namespace internal
 // 6.  NON-THROWING TEMPLATE API
 //==============================================================================
 
-// try_archive
-//   function: builds an archive of _items in format Format into _out.
-// returns a status; never throws.
+/**
+ * @brief Builds an archive of entries, without throwing.
+ *
+ * @tparam     Format  the format's tag.
+ * @param[in]  _items  the entries.
+ * @param[out] _out    the archive's bytes.
+ * @param[in]  _opt    the options.
+ * @return status_ok, or why it failed.
+ */
 template<typename Format>
-status try_archive(
+status
+try_archive(
     const entry_list&      _items,
     byte_blob&             _out,
-    const archive_options& _opt = archive_options()
+    const DArchiveOptions& _opt = DArchiveOptions()
 )
 {
-    const entry* first;
+    const DArchiveEntry* first;
 
     // an empty vector must not be indexed; pass a null base with count 0
-    first = _items.empty() ? (const entry*)0 : &_items[0];
+    first = _items.empty() ? (const DArchiveEntry*)0 : &_items[0];
 
     return internal::archive_create(format_traits<Format>::id(),
                                     first,
@@ -366,11 +540,17 @@ status try_archive(
                                     _out);
 }
 
-// try_extract
-//   function: extracts archive _in of format Format into _out. returns a
-// status; never throws.
+/**
+ * @brief Extracts an archive's members, without throwing.
+ *
+ * @tparam     Format  the format's tag.
+ * @param[in]  _in     the archive's bytes.
+ * @param[out] _out    the members.
+ * @return status_ok, or why it failed.
+ */
 template<typename Format>
-status try_extract(
+status
+try_extract(
     const byte_blob& _in,
     entry_list&      _out
 )
@@ -381,16 +561,28 @@ status try_extract(
                                      _out);
 }
 
-// format_is_writable / format_is_readable
-//   function: runtime capability query for format Format.
+/**
+ * @brief Tells whether this build can write a format.
+ *
+ * @tparam Format  the format's tag.
+ * @return true if it can.
+ */
 template<typename Format>
-bool format_is_writable()
+bool
+format_is_writable()
 {
     return internal::format_can_write(format_traits<Format>::id());
 }
 
+/**
+ * @brief Tells whether this build can read a format.
+ *
+ * @tparam Format  the format's tag.
+ * @return true if it can.
+ */
 template<typename Format>
-bool format_is_readable()
+bool
+format_is_readable()
 {
     return internal::format_can_read(format_traits<Format>::id());
 }
@@ -407,24 +599,40 @@ bool format_is_readable()
 class DArchiveError : public std::runtime_error
 {
 public:
-    explicit DArchiveError(const std::string& _what)
+    /**
+     * @brief Constructs the error archive() and extract() throw.
+     *
+     * @param[in] _what  the message: the call, the format and the status.
+     */
+    explicit
+    DArchiveError(
+        const std::string& _what
+    )
         : std::runtime_error(_what)
     {}
 };
 
-// archive
-//   function: builds and returns an archive of _items in format Format.
-// throws DArchiveError on failure.
+/**
+ * @brief Builds an archive of entries.
+ *
+ * @tparam    Format  the format's tag.
+ * @param[in] _items  the entries.
+ * @param[in] _opt    the options.
+ * @return the archive's bytes.
+ */
 template<typename Format>
-byte_blob archive(
+byte_blob
+archive(
     const entry_list&      _items,
-    const archive_options& _opt = archive_options()
+    const DArchiveOptions& _opt = DArchiveOptions()
 )
 {
     byte_blob out;
     status      s;
 
-    s = try_archive<Format>(_items, out, _opt);
+    s = try_archive<Format>(_items,
+                            out,
+                            _opt);
 
     // raise on any non-success status
     if (s != status_ok)
@@ -438,18 +646,24 @@ byte_blob archive(
     return out;
 }
 
-// extract
-//   function: extracts and returns the members of archive _in in format
-// Format. throws DArchiveError on failure.
+/**
+ * @brief Extracts an archive's members.
+ *
+ * @tparam    Format  the format's tag.
+ * @param[in] _in     the archive's bytes.
+ * @return the members.
+ */
 template<typename Format>
-entry_list extract(
+entry_list
+extract(
     const byte_blob& _in
 )
 {
     entry_list out;
     status     s;
 
-    s = try_extract<Format>(_in, out);
+    s = try_extract<Format>(_in,
+                            out);
 
     // raise on any non-success status
     if (s != status_ok)
@@ -469,4 +683,4 @@ NS_END  // djinterp
 
 #endif  // DTEST_PACK_USE_FACADE_DOUBLE
 
-#endif  // DJINTERP_UTIL_ARCHIVE_ARCHIVE_HPP
+#endif  // DJINTERP_UTIL_ARCHIVE_HPP
