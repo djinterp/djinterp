@@ -114,34 +114,6 @@ public:
     typedef View   base_view;
     typedef Pred   predicate_type;
 
-private:
-    View                           m_base;
-    internal::movable_box<Pred>    m_pred;
-    mutable bool                m_cache_init;
-    mutable iterator_t<View>   m_cache;
-
-    // find_first
-    //   function: scans forward from begin(base) for the first
-    // element satisfying the predicate. Populates the cache.
-    void
-    find_first() const
-    {
-        if (m_cache_init)
-        {
-            return;
-        }
-
-        iterator_t<View> it = re_std::begin(m_base);
-        sentinel_t<View> e  = re_std::end(m_base);
-        while (it != e && !(*m_pred)(*it))
-        {
-            ++it;
-        }
-        m_cache      = it;
-        m_cache_init = true;
-    }
-
-public:
     // =======================================================
     // I.A   NESTED ITERATOR
     // =======================================================
@@ -175,11 +147,6 @@ public:
                               iterator_t<View>
                           >::reference             reference;
 
-    private:
-        iterator_t<View>           m_it;
-        filter_view const*          m_parent;
-
-    public:
         // default ctor
         RE_STD_CONSTEXPR
         iterator()
@@ -272,6 +239,10 @@ public:
         {
             return (m_it != _rhs.m_it);
         }
+
+    private:
+        iterator_t<View>           m_it;
+        filter_view const*          m_parent;
     };
 
     // =======================================================
@@ -280,9 +251,6 @@ public:
 
     class sentinel
     {
-    private:
-        sentinel_t<View>  m_end;
-
     public:
         RE_STD_CONSTEXPR
         sentinel()
@@ -337,9 +305,11 @@ public:
         {
             return !(_it == _s);
         }
+
+    private:
+        sentinel_t<View>  m_end;
     };
 
-public:
     // default ctor
     RE_STD_CONSTEXPR
     filter_view()
@@ -395,6 +365,33 @@ public:
     {
         return sentinel(re_std::end(m_base));
     }
+
+private:
+    // find_first
+    //   function: scans forward from begin(base) for the first
+    // element satisfying the predicate. Populates the cache.
+    void
+    find_first() const
+    {
+        if (m_cache_init)
+        {
+            return;
+        }
+
+        iterator_t<View> it = re_std::begin(m_base);
+        sentinel_t<View> e  = re_std::end(m_base);
+        while (it != e && !(*m_pred)(*it))
+        {
+            ++it;
+        }
+        m_cache      = it;
+        m_cache_init = true;
+    }
+
+    View                           m_base;
+    internal::movable_box<Pred>    m_pred;
+    mutable bool                m_cache_init;
+    mutable iterator_t<View>   m_cache;
 };
 
 // ===========================================================================
@@ -410,8 +407,6 @@ namespace internal
 template<typename Pred>
 struct filter_closure : range_adaptor_closure<filter_closure<Pred> >
 {
-    Pred pred;
-
     RE_STD_CONSTEXPR
     filter_closure()
         : pred()
@@ -437,6 +432,8 @@ struct filter_closure : range_adaptor_closure<filter_closure<Pred> >
             pred
         );
     }
+
+    Pred pred;
 };
 
 }  // internal

@@ -75,64 +75,81 @@ class enumerate_view : public view_interface<enumerate_view<View> >
     typedef iterator_t<View> _BaseIter;
     typedef sentinel_t<View> _BaseSent;
 
-    View m_base;
-
 public:
     class sentinel
     {
-        _BaseSent m_end;
     public:
         sentinel() : m_end() {}
+
         explicit sentinel(const _BaseSent& e) : m_end(e) {}
+
         const _BaseSent& base() const { return m_end; }
+
+    private:
+        _BaseSent m_end;
     };
 
     class iterator
     {
-        _BaseIter m_it;
-        ptrdiff_t m_index;
-
     public:
         typedef tuple<ptrdiff_t,
                       typename remove_reference<
                           range_reference_t<View> >::type> value_type;
+
         typedef tuple<ptrdiff_t, range_reference_t<View> > reference;
         typedef ptrdiff_t                                   difference_type;
         typedef void                                        pointer;
         typedef input_iterator_tag                          iterator_category;
 
         iterator() : m_it(), m_index(0) {}
+
         iterator(const _BaseIter& it, ptrdiff_t index)
             : m_it(it), m_index(index) {}
 
         const _BaseIter& base()  const { return m_it; }
+
         ptrdiff_t        index() const { return m_index; }
 
         //   index first, matching std - see the header note.
         reference operator*() const { return reference(m_index, *m_it); }
 
         iterator& operator++() { ++m_it; ++m_index; return *this; }
+
         iterator  operator++(int) { iterator t = *this; ++(*this); return t; }
 
         friend bool operator==(const iterator& a, const iterator& b)
         { return a.m_it == b.m_it; }
+
         friend bool operator!=(const iterator& a, const iterator& b)
         { return !(a.m_it == b.m_it); }
+
         friend bool operator==(const iterator& a, const sentinel& s)
         { return a.m_it == s.base(); }
+
         friend bool operator==(const sentinel& s, const iterator& a)
         { return a.m_it == s.base(); }
+
         friend bool operator!=(const iterator& a, const sentinel& s)
         { return !(a.m_it == s.base()); }
+
         friend bool operator!=(const sentinel& s, const iterator& a)
         { return !(a.m_it == s.base()); }
+
+    private:
+        _BaseIter m_it;
+        ptrdiff_t m_index;
     };
 
     enumerate_view() : m_base() {}
+
     explicit enumerate_view(View base) : m_base(static_cast<View&&>(base)) {}
 
     iterator begin() { return iterator(ranges::begin(m_base), 0); }
+
     sentinel end()   { return sentinel(ranges::end(m_base)); }
+
+private:
+    View m_base;
 };
 
 }  // ranges

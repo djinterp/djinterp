@@ -62,6 +62,7 @@
 
 #include "../type_traits/type_traits.hpp"   // remove_reference, decay
 #include "../iterator/iterator_traits.hpp"  // iterator_traits
+#include "../utility/declval.hpp"           // declval
 #include "./view_interface.hpp"             // view_interface
 #include "./iterator_t.hpp"                 // iterator_t
 #include "./sentinel_t.hpp"                 // sentinel_t
@@ -85,15 +86,11 @@ class slide_view : public view_interface<slide_view<View> >
 {
 public:
     typedef View                                       base_view;
+
     typedef typename iterator_traits<
                           iterator_t<View>
                       >::difference_type                difference_type;
 
-private:
-    View            m_base;
-    difference_type  m_n;
-
-public:
     // =======================================================
     // I.A   NESTED ITERATOR
     // =======================================================
@@ -105,7 +102,6 @@ public:
     // previous-yielded window was the last fittable one.
     class iterator
     {
-    private:
         // _bidi_clamp — passthrough; R28 promoted from forward-only,
         // R29 lifted the clamp to allow RA underlyings to yield an
         // RA slide iterator (O(1) window shift).
@@ -121,21 +117,17 @@ public:
                                             iterator_t<View>
                                         >::iterator_category
                           >::type                       iterator_category;
+
         typedef subrange<iterator_t<View>,
                          iterator_t<View> >            value_type;
+
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::difference_type            difference_type;
+
         typedef value_type                              reference;
         typedef void                                    pointer;
 
-    private:
-        iterator_t<View>   m_start;
-        iterator_t<View>   m_window_end;
-        sentinel_t<View>   m_base_end;
-        bool                m_exhausted;
-
-    public:
         // default ctor
         RE_STD_CONSTEXPR
         iterator()
@@ -426,6 +418,12 @@ public:
         {
             return !(*this == _rhs);
         }
+
+    private:
+        iterator_t<View>   m_start;
+        iterator_t<View>   m_window_end;
+        sentinel_t<View>   m_base_end;
+        bool                m_exhausted;
     };
 
     // =======================================================
@@ -479,7 +477,6 @@ public:
         }
     };
 
-public:
     // default ctor
     RE_STD_CONSTEXPR
     slide_view()
@@ -529,13 +526,17 @@ public:
     RE_STD_CONSTEXPR_CPP14
     auto
     size() const
-        -> decltype(re_std::size(m_base))
+        -> decltype(re_std::size(re_std::declval<View const&>()))
     {
         typedef decltype(re_std::size(m_base)) size_type;
         size_type s = re_std::size(m_base);
         size_type n = static_cast<size_type>(m_n);
         return (s >= n) ? (s - n + 1) : static_cast<size_type>(0);
     }
+
+private:
+    View            m_base;
+    difference_type  m_n;
 };
 
 // ===========================================================================
@@ -548,8 +549,6 @@ namespace internal
 template<typename N>
 struct slide_closure : range_adaptor_closure<slide_closure<N> >
 {
-    N count;
-
     RE_STD_CONSTEXPR
     slide_closure()
         : count()
@@ -578,6 +577,8 @@ struct slide_closure : range_adaptor_closure<slide_closure<N> >
             static_cast<diff_type>(count)
         );
     }
+
+    N count;
 };
 
 }  // internal

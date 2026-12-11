@@ -82,18 +82,12 @@ public:
     typedef View   base_view;
     typedef Delim  delimiter_type;
 
-private:
-    View   m_base;
-    Delim  m_delim;
-
-public:
     // =======================================================
     // I.A   NESTED ITERATOR
     // =======================================================
 
     class iterator
     {
-    private:
         // _bidi_clamp — clamps RA underlyings to bidi (R28 pattern).
         template<typename Cat>
         struct _bidi_clamp
@@ -107,37 +101,17 @@ public:
                                             iterator_t<View>
                                         >::iterator_category
                           >::type                       iterator_category;
+
         typedef subrange<iterator_t<View>,
                          iterator_t<View> >            value_type;
+
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::difference_type            difference_type;
+
         typedef value_type                              reference;
         typedef void                                    pointer;
 
-    private:
-        iterator_t<View>       m_chunk_start;
-        iterator_t<View>       m_chunk_end;
-        iterator_t<View>       m_base_begin;  // R28: enables operator-- termination
-        bool                    m_at_end;
-        split_view const*       m_parent;
-
-        // find_chunk_end
-        //   function: from m_chunk_start, scans forward to the next
-        // delimiter or to the base end.
-        void
-        find_chunk_end()
-        {
-            iterator_t<View> base_end = re_std::end(m_parent->m_base);
-            m_chunk_end = m_chunk_start;
-            while (m_chunk_end != base_end
-                   && !(*m_chunk_end == m_parent->m_delim))
-            {
-                ++m_chunk_end;
-            }
-        }
-
-    public:
         RE_STD_CONSTEXPR
         iterator()
             : m_chunk_start(),
@@ -283,6 +257,28 @@ public:
         {
             return !(*this == _rhs);
         }
+
+    private:
+        // find_chunk_end
+        //   function: from m_chunk_start, scans forward to the next
+        // delimiter or to the base end.
+        void
+        find_chunk_end()
+        {
+            iterator_t<View> base_end = re_std::end(m_parent->m_base);
+            m_chunk_end = m_chunk_start;
+            while (m_chunk_end != base_end
+                   && !(*m_chunk_end == m_parent->m_delim))
+            {
+                ++m_chunk_end;
+            }
+        }
+
+        iterator_t<View>       m_chunk_start;
+        iterator_t<View>       m_chunk_end;
+        iterator_t<View>       m_base_begin;  // R28: enables operator-- termination
+        bool                    m_at_end;
+        split_view const*       m_parent;
     };
 
     // =======================================================
@@ -333,7 +329,6 @@ public:
         }
     };
 
-public:
     RE_STD_CONSTEXPR
     split_view()
         : m_base(),
@@ -373,6 +368,10 @@ public:
     {
         return sentinel();
     }
+
+private:
+    View   m_base;
+    Delim  m_delim;
 };
 
 // ===========================================================================
@@ -385,8 +384,6 @@ namespace internal
 template<typename Delim>
 struct split_closure : range_adaptor_closure<split_closure<Delim> >
 {
-    Delim delim;
-
     RE_STD_CONSTEXPR
     split_closure()
         : delim()
@@ -412,6 +409,8 @@ struct split_closure : range_adaptor_closure<split_closure<Delim> >
             delim
         );
     }
+
+    Delim delim;
 };
 
 }  // internal

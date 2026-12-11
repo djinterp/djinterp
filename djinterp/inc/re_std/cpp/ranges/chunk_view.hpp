@@ -59,6 +59,7 @@
 
 #include "../type_traits/type_traits.hpp"   // remove_reference, decay
 #include "../iterator/iterator_traits.hpp"  // iterator_traits
+#include "../utility/declval.hpp"           // declval
 #include "./view_interface.hpp"             // view_interface
 #include "./iterator_t.hpp"                 // iterator_t
 #include "./sentinel_t.hpp"                 // sentinel_t
@@ -84,15 +85,11 @@ class chunk_view : public view_interface<chunk_view<View> >
 {
 public:
     typedef View                                       base_view;
+
     typedef typename iterator_traits<
                           iterator_t<View>
                       >::difference_type                difference_type;
 
-private:
-    View            m_base;
-    difference_type  m_n;
-
-public:
     // =======================================================
     // I.A   NESTED ITERATOR
     // =======================================================
@@ -104,7 +101,6 @@ public:
     // a new chunk_end by advancing n times (clamped) — O(N).
     class iterator
     {
-    private:
         // _bidi_clamp — passthrough; R28 promoted from forward-only,
         // R29 lifted the clamp to allow RA underlyings to yield an
         // RA chunk iterator (O(1) advance to chunk K via m_start +=
@@ -121,36 +117,17 @@ public:
                                             iterator_t<View>
                                         >::iterator_category
                           >::type                       iterator_category;
+
         typedef subrange<iterator_t<View>,
                          iterator_t<View> >            value_type;
+
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::difference_type            difference_type;
+
         typedef value_type                              reference;
         typedef void                                    pointer;
 
-    private:
-        iterator_t<View>   m_start;
-        iterator_t<View>   m_chunk_end;
-        sentinel_t<View>   m_base_end;
-        difference_type     m_n;
-
-        // compute_chunk_end
-        //   function: advances m_chunk_end from m_start by up to
-        // m_n positions, stopping at m_base_end.
-        void
-        compute_chunk_end()
-        {
-            m_chunk_end = m_start;
-            for (difference_type _k = m_n;
-                 _k > 0 && m_chunk_end != m_base_end;
-                 --_k)
-            {
-                ++m_chunk_end;
-            }
-        }
-
-    public:
         // default ctor
         RE_STD_CONSTEXPR
         iterator()
@@ -335,8 +312,11 @@ public:
 
         // ordering by m_start.
         RE_STD_CONSTEXPR bool operator<(iterator const& _r)  const { return m_start <  _r.m_start; }
+
         RE_STD_CONSTEXPR bool operator<=(iterator const& _r) const { return m_start <= _r.m_start; }
+
         RE_STD_CONSTEXPR bool operator>(iterator const& _r)  const { return m_start >  _r.m_start; }
+
         RE_STD_CONSTEXPR bool operator>=(iterator const& _r) const { return m_start >= _r.m_start; }
 
         // == / !=
@@ -355,6 +335,27 @@ public:
         {
             return (m_start != _rhs.m_start);
         }
+
+    private:
+        // compute_chunk_end
+        //   function: advances m_chunk_end from m_start by up to
+        // m_n positions, stopping at m_base_end.
+        void
+        compute_chunk_end()
+        {
+            m_chunk_end = m_start;
+            for (difference_type _k = m_n;
+                 _k > 0 && m_chunk_end != m_base_end;
+                 --_k)
+            {
+                ++m_chunk_end;
+            }
+        }
+
+        iterator_t<View>   m_start;
+        iterator_t<View>   m_chunk_end;
+        sentinel_t<View>   m_base_end;
+        difference_type     m_n;
     };
 
     // =======================================================
@@ -363,9 +364,6 @@ public:
 
     class sentinel
     {
-    private:
-        sentinel_t<View>  m_end;
-
     public:
         RE_STD_CONSTEXPR
         sentinel()
@@ -420,9 +418,11 @@ public:
         {
             return !(_it == _s);
         }
+
+    private:
+        sentinel_t<View>  m_end;
     };
 
-public:
     // default ctor
     RE_STD_CONSTEXPR
     chunk_view()
@@ -476,13 +476,17 @@ public:
     RE_STD_CONSTEXPR_CPP14
     auto
     size() const
-        -> decltype(re_std::size(m_base))
+        -> decltype(re_std::size(re_std::declval<View const&>()))
     {
         typedef decltype(re_std::size(m_base)) size_type;
         size_type s = re_std::size(m_base);
         size_type n = static_cast<size_type>(m_n);
         return (s + n - 1) / n;
     }
+
+private:
+    View            m_base;
+    difference_type  m_n;
 };
 
 // ===========================================================================
@@ -495,8 +499,6 @@ namespace internal
 template<typename N>
 struct chunk_closure : range_adaptor_closure<chunk_closure<N> >
 {
-    N count;
-
     RE_STD_CONSTEXPR
     chunk_closure()
         : count()
@@ -525,6 +527,8 @@ struct chunk_closure : range_adaptor_closure<chunk_closure<N> >
             static_cast<diff_type>(count)
         );
     }
+
+    N count;
 };
 
 }  // internal

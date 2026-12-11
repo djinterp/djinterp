@@ -66,6 +66,7 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 #include "../iterator/basic_const_iterator.hpp"  // basic_const_iterator
+#include "../utility/declval.hpp"                // declval
 #include "./view_interface.hpp"                  // view_interface
 #include "./iterator_t.hpp"                      // iterator_t
 #include "./sentinel_t.hpp"                      // sentinel_t
@@ -94,10 +95,6 @@ public:
     typedef basic_const_iterator<iterator_t<View> >        iterator;
     typedef sentinel_t<View>                               sentinel;
 
-private:
-    View   m_base;
-
-public:
     // -------- ctors --------
     RE_STD_CONSTEXPR
     as_const_view()
@@ -152,7 +149,7 @@ public:
     RE_STD_CONSTEXPR_CPP14
     auto
     size()
-        -> decltype(re_std::size(m_base))
+        -> decltype(re_std::size(re_std::declval<View&>()))
     {
         return re_std::size(m_base);
     }
@@ -160,10 +157,13 @@ public:
     RE_STD_CONSTEXPR
     auto
     size() const
-        -> decltype(re_std::size(m_base))
+        -> decltype(re_std::size(re_std::declval<View const&>()))
     {
         return re_std::size(m_base);
     }
+
+private:
+    View   m_base;
 };
 
 

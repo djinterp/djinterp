@@ -86,11 +86,6 @@ template<typename View,
          typename Sep>
 class join_with_view : public view_interface<join_with_view<View, Sep> >
 {
-public:
-    typedef View   base_view;
-    typedef Sep    separator_type;
-
-private:
     typedef typename remove_reference<
                           range_reference_t<View>
                       >::type                              inner_range;
@@ -107,10 +102,10 @@ private:
         "non-propagating cache, not yet shipped in re_std."
     );
 
-    View   m_base;
-    Sep    m_sep;
-
 public:
+    typedef View   base_view;
+    typedef Sep    separator_type;
+
     // =======================================================
     // I.A   NESTED ITERATOR
     // =======================================================
@@ -122,7 +117,6 @@ public:
     // the C++23 interleave semantics.
     class iterator
     {
-    private:
         // _bidi_clamp — clamps RA to bidi (R28 pattern).
         template<typename Cat>
         struct _bidi_clamp
@@ -136,71 +130,21 @@ public:
                                             iterator_t<View>
                                         >::iterator_category
                           >::type                              iterator_category;
+
         typedef typename common_type<
                               typename iterator_traits<
                                             iterator_t<inner_range>
                                         >::value_type,
                               Sep
                           >::type                              value_type;
+
         typedef typename iterator_traits<
                               iterator_t<inner_range>
                           >::difference_type                   difference_type;
+
         typedef value_type                                     reference;
         typedef void                                           pointer;
 
-    private:
-        iterator_t<View>           m_outer;
-        iterator_t<inner_range>     m_inner;
-        bool                        m_in_sep;
-        join_with_view const*       m_parent;
-
-        // satisfy_outer
-        //   function: after advancing m_outer, skip empty inner
-        // ranges; sets m_inner to the start of the next non-empty
-        // inner.
-        void
-        satisfy_outer()
-        {
-            sentinel_t<View> outer_end = re_std::end(m_parent->m_base);
-            while (m_outer != outer_end)
-            {
-                inner_range& inner = *m_outer;
-                m_inner = re_std::begin(inner);
-                if (m_inner != re_std::end(inner))
-                {
-                    return;
-                }
-
-                ++m_outer;
-            }
-        }
-
-        // _back_up_to_inner_last
-        //   function: steps m_outer backward, skipping empty inners;
-        // on the first non-empty inner sets m_inner to the position
-        // just before its end (i.e. its last element). Used by
-        // operator-- in the past-end / in_sep / inner-at-begin
-        // transitions. Precondition: there exists at least one
-        // non-empty inner before m_outer.
-        void
-        _back_up_to_inner_last()
-        {
-            while (true)
-            {
-                --m_outer;
-                inner_range& inner = *m_outer;
-                iterator_t<inner_range> inner_begin = re_std::begin(inner);
-                iterator_t<inner_range> inner_end   = re_std::end(inner);
-                if (inner_begin != inner_end)
-                {
-                    m_inner = inner_end;
-                    --m_inner;
-                    return;
-                }
-            }
-        }
-
-    public:
         RE_STD_CONSTEXPR
         iterator()
             : m_outer(),
@@ -366,6 +310,58 @@ public:
         {
             return !(*this == _rhs);
         }
+
+    private:
+        // satisfy_outer
+        //   function: after advancing m_outer, skip empty inner
+        // ranges; sets m_inner to the start of the next non-empty
+        // inner.
+        void
+        satisfy_outer()
+        {
+            sentinel_t<View> outer_end = re_std::end(m_parent->m_base);
+            while (m_outer != outer_end)
+            {
+                inner_range& inner = *m_outer;
+                m_inner = re_std::begin(inner);
+                if (m_inner != re_std::end(inner))
+                {
+                    return;
+                }
+
+                ++m_outer;
+            }
+        }
+
+        // _back_up_to_inner_last
+        //   function: steps m_outer backward, skipping empty inners;
+        // on the first non-empty inner sets m_inner to the position
+        // just before its end (i.e. its last element). Used by
+        // operator-- in the past-end / in_sep / inner-at-begin
+        // transitions. Precondition: there exists at least one
+        // non-empty inner before m_outer.
+        void
+        _back_up_to_inner_last()
+        {
+            while (true)
+            {
+                --m_outer;
+                inner_range& inner = *m_outer;
+                iterator_t<inner_range> inner_begin = re_std::begin(inner);
+                iterator_t<inner_range> inner_end   = re_std::end(inner);
+                if (inner_begin != inner_end)
+                {
+                    m_inner = inner_end;
+                    --m_inner;
+                    return;
+                }
+            }
+        }
+
+        iterator_t<View>           m_outer;
+        iterator_t<inner_range>     m_inner;
+        bool                        m_in_sep;
+        join_with_view const*       m_parent;
     };
 
     // =======================================================
@@ -374,9 +370,6 @@ public:
 
     class sentinel
     {
-    private:
-        sentinel_t<View>  m_outer_end;
-
     public:
         RE_STD_CONSTEXPR
         sentinel()
@@ -425,9 +418,11 @@ public:
         {
             return !(_it == _s);
         }
+
+    private:
+        sentinel_t<View>  m_outer_end;
     };
 
-public:
     RE_STD_CONSTEXPR
     join_with_view()
         : m_base(),
@@ -467,6 +462,10 @@ public:
     {
         return sentinel(re_std::end(m_base));
     }
+
+private:
+    View   m_base;
+    Sep    m_sep;
 };
 
 // ===========================================================================
@@ -479,8 +478,6 @@ namespace internal
 template<typename Sep>
 struct join_with_closure : range_adaptor_closure<join_with_closure<Sep> >
 {
-    Sep sep;
-
     RE_STD_CONSTEXPR
     join_with_closure()
         : sep()
@@ -506,6 +503,8 @@ struct join_with_closure : range_adaptor_closure<join_with_closure<Sep> >
             sep
         );
     }
+
+    Sep sep;
 };
 
 }  // internal

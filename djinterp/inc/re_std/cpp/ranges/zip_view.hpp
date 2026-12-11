@@ -122,46 +122,36 @@ class zip_view : public view_interface<zip_view<Views...> >
     typedef internal::zip_ops<0, sizeof...(Views)> _Ops;
     typedef make_index_sequence<sizeof...(Views)>  _Indices;
 
-    tuple<Views...> m_views;
-
-    template<size_t... I>
-    _IterTuple make_begin(index_sequence<I...>)
-    { return _IterTuple(ranges::begin(re_std::get<I>(m_views))...); }
-
-    template<size_t... I>
-    _SentTuple make_end(index_sequence<I...>)
-    { return _SentTuple(ranges::end(re_std::get<I>(m_views))...); }
-
 public:
     class sentinel
     {
-        _SentTuple m_ends;
     public:
         sentinel() : m_ends() {}
+
         explicit sentinel(const _SentTuple& ends) : m_ends(ends) {}
+
         const _SentTuple& ends() const { return m_ends; }
+
+    private:
+        _SentTuple m_ends;
     };
 
     class iterator
     {
-        _IterTuple m_its;
-
-        template<size_t... I>
-        tuple<range_reference_t<Views>...> deref(index_sequence<I...>) const
-        { return tuple<range_reference_t<Views>...>(*re_std::get<I>(m_its)...); }
-
     public:
         //   value_type and reference DIFFER - tuple of values versus tuple of
         // references. Declaring both is what lets algorithms copy an element
         // out while still writing through the iterator.
         typedef tuple<typename remove_reference<
                     range_reference_t<Views> >::type...> value_type;
+
         typedef tuple<range_reference_t<Views>...>       reference;
         typedef ptrdiff_t                                 difference_type;
         typedef void                                      pointer;
         typedef input_iterator_tag                        iterator_category;
 
         iterator() : m_its() {}
+
         explicit iterator(const _IterTuple& its) : m_its(its) {}
 
         const _IterTuple& iters() const { return m_its; }
@@ -170,6 +160,7 @@ public:
         { return deref(make_index_sequence<sizeof...(Views)>()); }
 
         iterator& operator++() { _Ops::advance(m_its); return *this; }
+
         iterator  operator++(int) { iterator t = *this; ++(*this); return t; }
 
         //   HIDDEN FRIENDS, not namespace-scope templates. A non-member
@@ -180,26 +171,50 @@ public:
         // deduction entirely and keeps them findable by ADL.
         friend bool operator==(const iterator& a, const iterator& b)
         { return a.m_its == b.m_its; }
+
         friend bool operator!=(const iterator& a, const iterator& b)
         { return !(a.m_its == b.m_its); }
 
         //   the shortest-range rule.
         friend bool operator==(const iterator& it, const sentinel& s)
         { return _Ops::any_at_end(it.m_its, s.ends()); }
+
         friend bool operator==(const sentinel& s, const iterator& it)
         { return _Ops::any_at_end(it.m_its, s.ends()); }
+
         friend bool operator!=(const iterator& it, const sentinel& s)
         { return !_Ops::any_at_end(it.m_its, s.ends()); }
+
         friend bool operator!=(const sentinel& s, const iterator& it)
         { return !_Ops::any_at_end(it.m_its, s.ends()); }
+
+    private:
+        template<size_t... I>
+        tuple<range_reference_t<Views>...> deref(index_sequence<I...>) const
+        { return tuple<range_reference_t<Views>...>(*re_std::get<I>(m_its)...); }
+
+        _IterTuple m_its;
     };
 
     zip_view() : m_views() {}
+
     explicit zip_view(Views... views)
         : m_views(static_cast<Views&&>(views)...) {}
 
     iterator begin() { return iterator(make_begin(_Indices())); }
+
     sentinel end()   { return sentinel(make_end(_Indices())); }
+
+private:
+    template<size_t... I>
+    _IterTuple make_begin(index_sequence<I...>)
+    { return _IterTuple(ranges::begin(re_std::get<I>(m_views))...); }
+
+    template<size_t... I>
+    _SentTuple make_end(index_sequence<I...>)
+    { return _SentTuple(ranges::end(re_std::get<I>(m_views))...); }
+
+    tuple<Views...> m_views;
 };
 
 }  // ranges

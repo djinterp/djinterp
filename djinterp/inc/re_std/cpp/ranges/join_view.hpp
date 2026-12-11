@@ -90,10 +90,6 @@ namespace re_std
 template<typename View>
 class join_view : public view_interface<join_view<View> >
 {
-public:
-    typedef View   base_view;
-
-private:
     // ---- inner-range plumbing ----
     typedef typename remove_reference<
                           range_reference_t<View>
@@ -115,15 +111,9 @@ private:
                           false_type
                       >::type                              is_ref_inner_t;
 
-    View                                                  m_base;
-
-    // m_inner_cache
-    //   variable: mutable cache for prvalue inner ranges. Unused (left
-    // empty) for the reference-inner case. Mutable so that const
-    // iterators (via const join_view* back-pointer) can populate it.
-    mutable internal::non_propagating_cache<inner_range>   m_inner_cache;
-
 public:
+    typedef View   base_view;
+
     // =======================================================
     // I.A   NESTED ITERATOR
     // =======================================================
@@ -135,7 +125,6 @@ public:
     // non-empty inner runs.
     class iterator
     {
-    private:
         // _bidi_clamp — clamps RA underlyings to bidi (R28 pattern).
         // For join_view, the category is also constrained by the
         // inner range's category; here we use the outer's and rely
@@ -173,81 +162,6 @@ public:
                               iterator_t<inner_range>
                           >::pointer                            pointer;
 
-    private:
-        iterator_t<View>           m_outer;
-        iterator_t<inner_range>     m_inner;
-        join_view const*            m_parent;
-
-        // _materialize_inner — tag-dispatched cache population.
-        //   reference case: no-op (the inner range is already live
-        //                    in the outer's iteration).
-        //   prvalue case:   emplace the current *m_outer prvalue
-        //                    into the view's mutable cache. Called
-        //                    ONLY when m_outer advances (otherwise
-        //                    m_inner iterators into the cache would
-        //                    be invalidated).
-        void
-        _materialize_inner(
-            true_type /* reference inner */
-        ) const
-        {
-            // no-op
-        }
-
-        void
-        _materialize_inner(
-            false_type /* prvalue inner */
-        ) const
-        {
-            m_parent->m_inner_cache.emplace_deref(*m_outer);
-        }
-
-        // _current_inner — read-only inner-range accessor.
-        //   reference case: *m_outer.
-        //   prvalue case:   *cache (assumes _materialize_inner has
-        //                    populated it, which satisfy() arranges).
-        inner_range&
-        _current_inner(
-            true_type
-        ) const
-        {
-            return *m_outer;
-        }
-
-        inner_range&
-        _current_inner(
-            false_type
-        ) const
-        {
-            return *(m_parent->m_inner_cache);
-        }
-
-        // satisfy
-        //   function: advances m_outer past empty inner ranges and
-        // sets m_inner to the start of the first non-empty inner
-        // range. If no non-empty inner remains, m_outer ends at the
-        // outer end (and m_inner is irrelevant). For the prvalue
-        // case, materialises the cache on each outer step before
-        // taking m_inner.
-        void
-        satisfy()
-        {
-            sentinel_t<View> outer_end = re_std::end(m_parent->m_base);
-            while (m_outer != outer_end)
-            {
-                _materialize_inner(is_ref_inner_t());
-                inner_range& inner = _current_inner(is_ref_inner_t());
-                m_inner = re_std::begin(inner);
-                if (m_inner != re_std::end(inner))
-                {
-                    return;
-                }
-
-                ++m_outer;
-            }
-        }
-
-    public:
         // default ctor
         RE_STD_CONSTEXPR
         iterator()
@@ -426,6 +340,80 @@ public:
         // friend: comparison against the join_view's sentinel.
         // Defined below the sentinel class (forward-declared
         // friend access).
+
+    private:
+        // _materialize_inner — tag-dispatched cache population.
+        //   reference case: no-op (the inner range is already live
+        //                    in the outer's iteration).
+        //   prvalue case:   emplace the current *m_outer prvalue
+        //                    into the view's mutable cache. Called
+        //                    ONLY when m_outer advances (otherwise
+        //                    m_inner iterators into the cache would
+        //                    be invalidated).
+        void
+        _materialize_inner(
+            true_type /* reference inner */
+        ) const
+        {
+            // no-op
+        }
+
+        void
+        _materialize_inner(
+            false_type /* prvalue inner */
+        ) const
+        {
+            m_parent->m_inner_cache.emplace_deref(*m_outer);
+        }
+
+        // _current_inner — read-only inner-range accessor.
+        //   reference case: *m_outer.
+        //   prvalue case:   *cache (assumes _materialize_inner has
+        //                    populated it, which satisfy() arranges).
+        inner_range&
+        _current_inner(
+            true_type
+        ) const
+        {
+            return *m_outer;
+        }
+
+        inner_range&
+        _current_inner(
+            false_type
+        ) const
+        {
+            return *(m_parent->m_inner_cache);
+        }
+
+        // satisfy
+        //   function: advances m_outer past empty inner ranges and
+        // sets m_inner to the start of the first non-empty inner
+        // range. If no non-empty inner remains, m_outer ends at the
+        // outer end (and m_inner is irrelevant). For the prvalue
+        // case, materialises the cache on each outer step before
+        // taking m_inner.
+        void
+        satisfy()
+        {
+            sentinel_t<View> outer_end = re_std::end(m_parent->m_base);
+            while (m_outer != outer_end)
+            {
+                _materialize_inner(is_ref_inner_t());
+                inner_range& inner = _current_inner(is_ref_inner_t());
+                m_inner = re_std::begin(inner);
+                if (m_inner != re_std::end(inner))
+                {
+                    return;
+                }
+
+                ++m_outer;
+            }
+        }
+
+        iterator_t<View>           m_outer;
+        iterator_t<inner_range>     m_inner;
+        join_view const*            m_parent;
     };
 
     // =======================================================
@@ -438,9 +426,6 @@ public:
     // irrelevant at the end.
     class sentinel
     {
-    private:
-        sentinel_t<View>  m_outer_end;
-
     public:
         RE_STD_CONSTEXPR
         sentinel()
@@ -495,9 +480,11 @@ public:
         {
             return !(_it == _s);
         }
+
+    private:
+        sentinel_t<View>  m_outer_end;
     };
 
-public:
     // default ctor
     RE_STD_CONSTEXPR
     join_view()
@@ -548,6 +535,15 @@ public:
     {
         return sentinel(re_std::end(m_base));
     }
+
+private:
+    View                                                  m_base;
+
+    // m_inner_cache
+    //   variable: mutable cache for prvalue inner ranges. Unused (left
+    // empty) for the reference-inner case. Mutable so that const
+    // iterators (via const join_view* back-pointer) can populate it.
+    mutable internal::non_propagating_cache<inner_range>   m_inner_cache;
 };
 
 // ===========================================================================

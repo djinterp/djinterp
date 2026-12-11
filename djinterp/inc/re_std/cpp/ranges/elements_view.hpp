@@ -76,33 +76,36 @@ class elements_view : public view_interface<elements_view<View, Index> >
     typedef iterator_t<View> _BaseIter;
     typedef sentinel_t<View> _BaseSent;
 
-    View m_base;
-
 public:
     class sentinel
     {
-        _BaseSent m_end;
     public:
         sentinel() : m_end() {}
+
         explicit sentinel(const _BaseSent& e) : m_end(e) {}
+
         const _BaseSent& base() const { return m_end; }
+
+    private:
+        _BaseSent m_end;
     };
 
     class iterator
     {
-        _BaseIter m_it;
-
     public:
         //   derived, not named: get<0> of a pair<const K,V>& is const K&
         // while get<1> is V&, so no single spelling covers both.
         typedef decltype(re_std::get<Index>(*declval<_BaseIter&>())) reference;
+
         typedef typename remove_cv<
             typename remove_reference<reference>::type>::type value_type;
+
         typedef ptrdiff_t          difference_type;
         typedef void               pointer;
         typedef input_iterator_tag iterator_category;
 
         iterator() : m_it() {}
+
         explicit iterator(const _BaseIter& it) : m_it(it) {}
 
         const _BaseIter& base() const { return m_it; }
@@ -110,27 +113,41 @@ public:
         reference operator*() const { return re_std::get<Index>(*m_it); }
 
         iterator& operator++() { ++m_it; return *this; }
+
         iterator  operator++(int) { iterator t = *this; ++(*this); return t; }
 
         friend bool operator==(const iterator& a, const iterator& b)
         { return a.m_it == b.m_it; }
+
         friend bool operator!=(const iterator& a, const iterator& b)
         { return !(a.m_it == b.m_it); }
+
         friend bool operator==(const iterator& a, const sentinel& s)
         { return a.m_it == s.base(); }
+
         friend bool operator==(const sentinel& s, const iterator& a)
         { return a.m_it == s.base(); }
+
         friend bool operator!=(const iterator& a, const sentinel& s)
         { return !(a.m_it == s.base()); }
+
         friend bool operator!=(const sentinel& s, const iterator& a)
         { return !(a.m_it == s.base()); }
+
+    private:
+        _BaseIter m_it;
     };
 
     elements_view() : m_base() {}
+
     explicit elements_view(View base) : m_base(static_cast<View&&>(base)) {}
 
     iterator begin() { return iterator(ranges::begin(m_base)); }
+
     sentinel end()   { return sentinel(ranges::end(m_base)); }
+
+private:
+    View m_base;
 };
 
 //   keys_view / values_view are spellings, not separate types.

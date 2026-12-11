@@ -57,6 +57,7 @@
 
 #include "../type_traits/type_traits.hpp"   // remove_reference, decay
 #include "../iterator/iterator_traits.hpp"  // iterator_traits
+#include "../utility/declval.hpp"           // declval
 #include "./view_interface.hpp"             // view_interface
 #include "./iterator_t.hpp"                 // iterator_t
 #include "./sentinel_t.hpp"                 // sentinel_t
@@ -79,15 +80,11 @@ class stride_view : public view_interface<stride_view<View> >
 {
 public:
     typedef View                                       base_view;
+
     typedef typename iterator_traits<
                           iterator_t<View>
                       >::difference_type                difference_type;
 
-private:
-    View            m_base;
-    difference_type  m_step;
-
-public:
     // =======================================================
     // I.A   NESTED ITERATOR
     // =======================================================
@@ -100,7 +97,6 @@ public:
     // bidirectional or stronger.
     class iterator
     {
-    private:
         // _bidi_clamp
         //   trait: passthrough — R29 lifted the previous bidi
         // clamp so RA underlyings yield an RA stride iterator.
@@ -139,28 +135,6 @@ public:
                               iterator_t<View>
                           >::pointer                            pointer;
 
-    private:
-        iterator_t<View>           m_it;
-        sentinel_t<View>           m_end;
-        difference_type             m_step;
-
-        // m_missing
-        //   variable: the number of positions short of a full stride
-        // the last ++ fell when it hit the underlying end. Zero
-        // for every non-end iterator. When non-zero, operator--
-        // retreats by (step - missing) to land on the actual last
-        // stride boundary rather than (last_stride_boundary - 1).
-        //
-        //   Example: base = [0..7], step = 3, stride boundaries at
-        // positions {0, 3, 6}. After yielding 6, ++ tries to advance
-        // 3 more but the underlying has only 2 left, so the iterator
-        // lands at end (position 8) with m_missing = 1. A subsequent
-        // - retreats 3 - 1 = 2 positions, landing back at position
-        // 6 (the last valid stride boundary). Without m_missing the
-        // retreat would be a full 3, landing at the wrong position.
-        difference_type             m_missing;
-
-    public:
         // default ctor
         RE_STD_CONSTEXPR
         iterator()
@@ -391,6 +365,27 @@ public:
         {
             return (m_it != _rhs.m_it);
         }
+
+    private:
+        iterator_t<View>           m_it;
+        sentinel_t<View>           m_end;
+        difference_type             m_step;
+
+        // m_missing
+        //   variable: the number of positions short of a full stride
+        // the last ++ fell when it hit the underlying end. Zero
+        // for every non-end iterator. When non-zero, operator--
+        // retreats by (step - missing) to land on the actual last
+        // stride boundary rather than (last_stride_boundary - 1).
+        //
+        //   Example: base = [0..7], step = 3, stride boundaries at
+        // positions {0, 3, 6}. After yielding 6, ++ tries to advance
+        // 3 more but the underlying has only 2 left, so the iterator
+        // lands at end (position 8) with m_missing = 1. A subsequent
+        // - retreats 3 - 1 = 2 positions, landing back at position
+        // 6 (the last valid stride boundary). Without m_missing the
+        // retreat would be a full 3, landing at the wrong position.
+        difference_type             m_missing;
     };
 
     // =======================================================
@@ -399,9 +394,6 @@ public:
 
     class sentinel
     {
-    private:
-        sentinel_t<View>  m_end;
-
     public:
         RE_STD_CONSTEXPR
         sentinel()
@@ -456,9 +448,11 @@ public:
         {
             return !(_it == _s);
         }
+
+    private:
+        sentinel_t<View>  m_end;
     };
 
-public:
     // default ctor
     RE_STD_CONSTEXPR
     stride_view()
@@ -512,13 +506,17 @@ public:
     RE_STD_CONSTEXPR_CPP14
     auto
     size() const
-        -> decltype(re_std::size(m_base))
+        -> decltype(re_std::size(re_std::declval<View const&>()))
     {
         typedef decltype(re_std::size(m_base)) size_type;
         size_type s    = re_std::size(m_base);
         size_type step = static_cast<size_type>(m_step);
         return (s + step - 1) / step;  // ceiling division
     }
+
+private:
+    View            m_base;
+    difference_type  m_step;
 };
 
 // ===========================================================================
@@ -531,8 +529,6 @@ namespace internal
 template<typename N>
 struct stride_closure : range_adaptor_closure<stride_closure<N> >
 {
-    N step;
-
     RE_STD_CONSTEXPR
     stride_closure()
         : step()
@@ -561,6 +557,8 @@ struct stride_closure : range_adaptor_closure<stride_closure<N> >
             static_cast<diff_type>(step)
         );
     }
+
+    N step;
 };
 
 }  // internal

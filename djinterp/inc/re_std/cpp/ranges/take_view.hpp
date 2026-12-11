@@ -79,15 +79,11 @@ class take_view : public view_interface<take_view<View> >
 {
 public:
     typedef View                                  base_view;
+
     typedef typename iterator_traits<
                           iterator_t<View>
                       >::difference_type           difference_type;
 
-private:
-    View           m_base;
-    difference_type m_count;
-
-public:
     // =======================================================
     // I.A   NESTED ITERATOR
     // =======================================================
@@ -102,24 +98,23 @@ public:
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::iterator_category   iterator_category;
+
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::value_type          value_type;
+
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::difference_type     difference_type;
+
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::pointer             pointer;
+
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::reference           reference;
 
-    private:
-        iterator_t<View>  m_it;
-        difference_type    m_remaining;
-
-    public:
         // default ctor
         RE_STD_CONSTEXPR
         iterator()
@@ -197,6 +192,10 @@ public:
         {
             return (m_it != _rhs.m_it);
         }
+
+    private:
+        iterator_t<View>  m_it;
+        difference_type    m_remaining;
     };
 
     // =======================================================
@@ -209,9 +208,6 @@ public:
     // the underlying end OR its remaining count has dropped to 0.
     class sentinel
     {
-    private:
-        sentinel_t<View>  m_end;
-
     public:
         RE_STD_CONSTEXPR
         sentinel()
@@ -269,9 +265,11 @@ public:
         {
             return !(_it == _s);
         }
+
+    private:
+        sentinel_t<View>  m_end;
     };
 
-public:
     // default ctor
     RE_STD_CONSTEXPR
     take_view()
@@ -313,6 +311,10 @@ public:
     {
         return sentinel(re_std::end(m_base));
     }
+
+private:
+    View           m_base;
+    difference_type m_count;
 };
 
 // ===========================================================================
@@ -331,8 +333,6 @@ namespace internal
 template<typename N>
 struct take_closure : range_adaptor_closure<take_closure<N> >
 {
-    N count;
-
     RE_STD_CONSTEXPR
     take_closure()
         : count()
@@ -361,6 +361,8 @@ struct take_closure : range_adaptor_closure<take_closure<N> >
             static_cast<diff_type>(count)
         );
     }
+
+    N count;
 };
 
 }  // internal

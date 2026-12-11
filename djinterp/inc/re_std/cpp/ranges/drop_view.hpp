@@ -66,6 +66,7 @@ TABLE OF CONTENTS
 
 #include "../iterator/iterator_traits.hpp"  // iterator_traits
 #include "../iterator/advance.hpp"          // advance
+#include "../utility/declval.hpp"           // declval
 #include "./view_interface.hpp"             // view_interface
 #include "./iterator_t.hpp"                 // iterator_t
 #include "./sentinel_t.hpp"                 // sentinel_t
@@ -90,21 +91,11 @@ class drop_view : public view_interface<drop_view<View> >
 {
 public:
     typedef View                                  base_view;
+
     typedef typename iterator_traits<
                           iterator_t<View>
                       >::difference_type           difference_type;
 
-private:
-    // ---- mutable cache for the first-call advance ----
-    // we don't have re_std::optional yet, so we use a manual
-    // initialised-flag + storage pair. The cache is mutable so
-    // begin() const can populate it.
-    View                       m_base;
-    difference_type             m_count;
-    mutable bool                m_cache_init;
-    mutable iterator_t<View>   m_cache;
-
-public:
     // default ctor
     RE_STD_CONSTEXPR
     drop_view()
@@ -173,13 +164,24 @@ public:
     RE_STD_CONSTEXPR_CPP14
     auto
     size() const
-        -> decltype(re_std::size(m_base))
+        -> decltype(re_std::size(re_std::declval<View const&>()))
     {
         typedef decltype(re_std::size(m_base)) size_type;
         size_type s = re_std::size(m_base);
         size_type n = static_cast<size_type>(m_count);
         return (s > n) ? (s - n) : static_cast<size_type>(0);
     }
+
+private:
+    // ---- mutable cache for the first-call advance ----
+    // we don't have re_std::optional yet, so we use a manual
+    // initialised-flag + storage pair. The cache is mutable so
+    // begin() const can populate it.
+    View                       m_base;
+
+    difference_type             m_count;
+    mutable bool                m_cache_init;
+    mutable iterator_t<View>   m_cache;
 };
 
 
@@ -196,8 +198,6 @@ namespace internal
 template<typename N>
 struct drop_closure : range_adaptor_closure<drop_closure<N> >
 {
-    N count;
-
     RE_STD_CONSTEXPR
     drop_closure()
         : count()
@@ -226,6 +226,8 @@ struct drop_closure : range_adaptor_closure<drop_closure<N> >
             static_cast<diff_type>(count)
         );
     }
+
+    N count;
 };
 
 }  // internal

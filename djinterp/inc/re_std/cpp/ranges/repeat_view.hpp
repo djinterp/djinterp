@@ -88,11 +88,6 @@ public:
     typedef T      value_type;
     typedef Bound  bound_type;
 
-private:
-    internal::movable_box<T>   m_value;
-    Bound                      m_bound;
-
-public:
     // =======================================================
     // I.A   NESTED ITERATOR
     // =======================================================
@@ -106,11 +101,6 @@ public:
         typedef T const*                                   pointer;
         typedef T const&                                   reference;
 
-    private:
-        T const*       m_value;
-        Bound          m_pos;
-
-    public:
         RE_STD_CONSTEXPR
         iterator()
             : m_value(RE_STD_NULLPTR),
@@ -268,9 +258,12 @@ public:
         {
             return m_pos >= _rhs.m_pos;
         }
+
+    private:
+        T const*       m_value;
+        Bound          m_pos;
     };
 
-public:
     RE_STD_CONSTEXPR
     repeat_view()
         : m_value(),
@@ -304,6 +297,10 @@ public:
     {
         return m_bound;
     }
+
+private:
+    internal::movable_box<T>   m_value;
+    Bound                      m_bound;
 };
 
 // ===========================================================================
@@ -317,10 +314,6 @@ class repeat_view<T, unreachable_sentinel_t>
 public:
     typedef T  value_type;
 
-private:
-    internal::movable_box<T>   m_value;
-
-public:
     // iterator
     //   class: identical surface to the bounded form's iterator,
     // but with a std::ptrdiff_t position (since no bound limits the
@@ -334,11 +327,6 @@ public:
         typedef T const*                                   pointer;
         typedef T const&                                   reference;
 
-    private:
-        T const*               m_value;
-        std::ptrdiff_t          m_pos;
-
-    public:
         RE_STD_CONSTEXPR
         iterator()
             : m_value(RE_STD_NULLPTR),
@@ -447,6 +435,10 @@ public:
         {
             return m_pos != _rhs.m_pos;
         }
+
+    private:
+        T const*               m_value;
+        std::ptrdiff_t          m_pos;
     };
 
     RE_STD_CONSTEXPR
@@ -475,6 +467,9 @@ public:
     }
 
     // size and empty deliberately omitted — infinite.
+
+private:
+    internal::movable_box<T>   m_value;
 };
 
 // ===========================================================================

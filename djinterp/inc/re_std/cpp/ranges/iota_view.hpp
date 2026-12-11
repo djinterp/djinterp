@@ -104,10 +104,6 @@ public:
         typedef W const*                   pointer;
         typedef W                          reference;
 
-    private:
-        W m_value;
-
-    public:
         // default ctor
         RE_STD_CONSTEXPR
         iterator()
@@ -275,13 +271,11 @@ public:
         {
             return m_value >= _rhs.m_value;
         }
+
+    private:
+        W m_value;
     };
 
-private:
-    W      m_start;
-    Bound  m_bound;
-
-public:
     // default ctor
     RE_STD_CONSTEXPR
     iota_view()
@@ -330,6 +324,10 @@ public:
     {
         return (m_start == static_cast<W>(m_bound));
     }
+
+private:
+    W      m_start;
+    Bound  m_bound;
 };
 
 // ===========================================================================
@@ -360,10 +358,6 @@ public:
         typedef W const*                   pointer;
         typedef W                          reference;
 
-    private:
-        W m_value;
-
-    public:
         RE_STD_CONSTEXPR
         iterator()
             : m_value()
@@ -519,12 +513,11 @@ public:
         {
             return m_value >= _rhs.m_value;
         }
+
+    private:
+        W m_value;
     };
 
-private:
-    W m_start;
-
-public:
     // default ctor
     RE_STD_CONSTEXPR
     iota_view()
@@ -558,6 +551,9 @@ public:
 
     // size and empty are deliberately omitted — the view has no
     // finite size and is never empty (provided W is incrementable).
+
+private:
+    W m_start;
 };
 
 // ===========================================================================

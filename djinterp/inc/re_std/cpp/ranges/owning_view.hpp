@@ -64,6 +64,7 @@ TABLE OF CONTENTS
 #include "../iterator/size.hpp"         // size
 #include "../iterator/empty.hpp"        // empty
 #include "../iterator/data.hpp"         // data
+#include "../utility/declval.hpp"       // declval
 #include "./view_interface.hpp"         // view_interface
 #include "./enable_borrowed_range.hpp"  // enable_borrowed_range
 
@@ -82,9 +83,6 @@ namespace re_std
 template<typename Range>
 class owning_view : public view_interface<owning_view<Range> >
 {
-private:
-    Range m_range;
-
 public:
     // default ctor
     //   function: requires Range to be default-constructible.
@@ -107,10 +105,12 @@ public:
     // move ctor / move assign
     //   function: defaulted; transfers ownership of the held range.
     owning_view(owning_view&&) = default;
+
     owning_view& operator=(owning_view&&) = default;
 
     // copy ctor / copy assign — deleted (move-only).
     owning_view(owning_view const&) = delete;
+
     owning_view& operator=(owning_view const&) = delete;
 
     // base (mutable lvalue)
@@ -154,7 +154,7 @@ public:
     RE_STD_CONSTEXPR_CPP14
     auto
     begin()
-        -> decltype(re_std::begin(m_range))
+        -> decltype(re_std::begin(re_std::declval<Range&>()))
     {
         return re_std::begin(m_range);
     }
@@ -162,7 +162,7 @@ public:
     RE_STD_CONSTEXPR
     auto
     begin() const
-        -> decltype(re_std::begin(m_range))
+        -> decltype(re_std::begin(re_std::declval<Range const&>()))
     {
         return re_std::begin(m_range);
     }
@@ -170,7 +170,7 @@ public:
     RE_STD_CONSTEXPR_CPP14
     auto
     end()
-        -> decltype(re_std::end(m_range))
+        -> decltype(re_std::end(re_std::declval<Range&>()))
     {
         return re_std::end(m_range);
     }
@@ -178,7 +178,7 @@ public:
     RE_STD_CONSTEXPR
     auto
     end() const
-        -> decltype(re_std::end(m_range))
+        -> decltype(re_std::end(re_std::declval<Range const&>()))
     {
         return re_std::end(m_range);
     }
@@ -187,7 +187,7 @@ public:
     RE_STD_CONSTEXPR_CPP14
     auto
     empty()
-        -> decltype(re_std::empty(m_range))
+        -> decltype(re_std::empty(re_std::declval<Range&>()))
     {
         return re_std::empty(m_range);
     }
@@ -195,7 +195,7 @@ public:
     RE_STD_CONSTEXPR
     auto
     empty() const
-        -> decltype(re_std::empty(m_range))
+        -> decltype(re_std::empty(re_std::declval<Range const&>()))
     {
         return re_std::empty(m_range);
     }
@@ -203,7 +203,7 @@ public:
     RE_STD_CONSTEXPR_CPP14
     auto
     size()
-        -> decltype(re_std::size(m_range))
+        -> decltype(re_std::size(re_std::declval<Range&>()))
     {
         return re_std::size(m_range);
     }
@@ -211,7 +211,7 @@ public:
     RE_STD_CONSTEXPR
     auto
     size() const
-        -> decltype(re_std::size(m_range))
+        -> decltype(re_std::size(re_std::declval<Range const&>()))
     {
         return re_std::size(m_range);
     }
@@ -219,7 +219,7 @@ public:
     RE_STD_CONSTEXPR_CPP14
     auto
     data()
-        -> decltype(re_std::data(m_range))
+        -> decltype(re_std::data(re_std::declval<Range&>()))
     {
         return re_std::data(m_range);
     }
@@ -227,10 +227,13 @@ public:
     RE_STD_CONSTEXPR
     auto
     data() const
-        -> decltype(re_std::data(m_range))
+        -> decltype(re_std::data(re_std::declval<Range const&>()))
     {
         return re_std::data(m_range);
     }
+
+private:
+    Range m_range;
 };
 
 

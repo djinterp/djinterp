@@ -57,6 +57,7 @@
 #include "../utility/utility.hpp"  // index_sequence, operator
 #include "../tuple/tuple.hpp"  // tuple
 #include "../functional/invoke.hpp"  // invoke
+#include "../utility/declval.hpp"  // declval
 #include "./view_interface.hpp"  // view_interface
 #include "./zip_view.hpp"  // _IterTuple, _SentTuple, zip_ops, _Ops
 
@@ -77,49 +78,37 @@ class zip_transform_view
     typedef internal::zip_ops<0, sizeof...(Views)> _Ops;
     typedef make_index_sequence<sizeof...(Views)>  _Indices;
 
-    Func            m_func;
-    tuple<Views...> m_views;
-
-    template<size_t... I>
-    _IterTuple make_begin(index_sequence<I...>)
-    { return _IterTuple(ranges::begin(re_std::get<I>(m_views))...); }
-
-    template<size_t... I>
-    _SentTuple make_end(index_sequence<I...>)
-    { return _SentTuple(ranges::end(re_std::get<I>(m_views))...); }
-
 public:
     class sentinel
     {
-        _SentTuple m_ends;
     public:
         sentinel() : m_ends() {}
+
         explicit sentinel(const _SentTuple& e) : m_ends(e) {}
+
         const _SentTuple& ends() const { return m_ends; }
+
+    private:
+        _SentTuple m_ends;
     };
 
     class iterator
     {
-        const Func* m_func;
-        _IterTuple   m_its;
-
-        template<size_t... I>
-        auto call(index_sequence<I...>) const
-            -> decltype(re_std::invoke(*m_func, *re_std::get<I>(m_its)...))
-        { return re_std::invoke(*m_func, *re_std::get<I>(m_its)...); }
-
     public:
         //   elements as SEPARATE arguments, not one tuple - see the header.
         typedef decltype(re_std::invoke(
             declval<const Func&>(),
             declval<range_reference_t<Views> >()...)) reference;
+
         typedef typename remove_cv<
             typename remove_reference<reference>::type>::type value_type;
+
         typedef ptrdiff_t          difference_type;
         typedef void               pointer;
         typedef input_iterator_tag iterator_category;
 
         iterator() : m_func(0), m_its() {}
+
         iterator(const Func& f, const _IterTuple& its)
             : m_func(&f), m_its(its) {}
 
@@ -129,29 +118,59 @@ public:
         { return call(make_index_sequence<sizeof...(Views)>()); }
 
         iterator& operator++() { _Ops::advance(m_its); return *this; }
+
         iterator  operator++(int) { iterator t = *this; ++(*this); return t; }
 
         friend bool operator==(const iterator& a, const iterator& b)
         { return a.m_its == b.m_its; }
+
         friend bool operator!=(const iterator& a, const iterator& b)
         { return !(a.m_its == b.m_its); }
+
         friend bool operator==(const iterator& it, const sentinel& s)
         { return _Ops::any_at_end(it.m_its, s.ends()); }
+
         friend bool operator==(const sentinel& s, const iterator& it)
         { return _Ops::any_at_end(it.m_its, s.ends()); }
+
         friend bool operator!=(const iterator& it, const sentinel& s)
         { return !_Ops::any_at_end(it.m_its, s.ends()); }
+
         friend bool operator!=(const sentinel& s, const iterator& it)
         { return !_Ops::any_at_end(it.m_its, s.ends()); }
+
+    private:
+        template<size_t... I>
+        auto call(index_sequence<I...>) const
+            -> decltype(re_std::invoke(re_std::declval<Func const&>(),
+                                        *re_std::get<I>(re_std::declval<_IterTuple const&>())...))
+        { return re_std::invoke(*m_func, *re_std::get<I>(m_its)...); }
+
+        const Func* m_func;
+        _IterTuple   m_its;
     };
 
     zip_transform_view() : m_func(), m_views() {}
+
     zip_transform_view(Func f, Views... views)
         : m_func(static_cast<Func&&>(f)),
           m_views(static_cast<Views&&>(views)...) {}
 
     iterator begin() { return iterator(m_func, make_begin(_Indices())); }
+
     sentinel end()   { return sentinel(make_end(_Indices())); }
+
+private:
+    template<size_t... I>
+    _IterTuple make_begin(index_sequence<I...>)
+    { return _IterTuple(ranges::begin(re_std::get<I>(m_views))...); }
+
+    template<size_t... I>
+    _SentTuple make_end(index_sequence<I...>)
+    { return _SentTuple(ranges::end(re_std::get<I>(m_views))...); }
+
+    Func            m_func;
+    tuple<Views...> m_views;
 };
 
 }  // ranges

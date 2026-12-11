@@ -89,9 +89,6 @@ namespace internal
 template<typename T>
 class non_propagating_cache
 {
-private:
-    optional<T>    m_value;
-
 public:
     // -------- ctors --------
     RE_STD_CONSTEXPR
@@ -213,6 +210,9 @@ public:
     {
         m_value.reset();
     }
+
+private:
+    optional<T>    m_value;
 };
 
 }  // internal

@@ -77,26 +77,6 @@ namespace re_std
 template<typename Derived>
 class view_interface : public view_base
 {
-private:
-    // derived (mutable)
-    //   function: CRTP downcast helper. Returns a reference to the
-    // most-derived object.
-    RE_STD_CONSTEXPR_CPP14 Derived&
-    derived()
-    RE_STD_NOEXCEPT
-    {
-        return static_cast<Derived&>(*this);
-    }
-
-    // derived (const)
-    //   function: const CRTP downcast helper.
-    RE_STD_CONSTEXPR Derived const&
-    derived() const
-    RE_STD_NOEXCEPT
-    {
-        return static_cast<Derived const&>(*this);
-    }
-
 public:
     // empty
     //   function: true iff begin() == end(). Available whenever the
@@ -273,6 +253,26 @@ public:
         return (derived().begin() == derived().end())
             ? static_cast<decltype(&(*derived().begin()))>(RE_STD_NULLPTR)
             : &(*derived().begin());
+    }
+
+private:
+    // derived (mutable)
+    //   function: CRTP downcast helper. Returns a reference to the
+    // most-derived object.
+    RE_STD_CONSTEXPR_CPP14 Derived&
+    derived()
+    RE_STD_NOEXCEPT
+    {
+        return static_cast<Derived&>(*this);
+    }
+
+    // derived (const)
+    //   function: const CRTP downcast helper.
+    RE_STD_CONSTEXPR Derived const&
+    derived() const
+    RE_STD_NOEXCEPT
+    {
+        return static_cast<Derived const&>(*this);
     }
 };
 

@@ -63,6 +63,7 @@
 
 #include "../type_traits/type_traits.hpp"   // decay
 #include "../iterator/iterator_traits.hpp"  // iterator_traits
+#include "../utility/declval.hpp"           // declval
 #include "./view_interface.hpp"             // view_interface
 #include "./iterator_t.hpp"                 // iterator_t
 #include "./sentinel_t.hpp"                 // sentinel_t
@@ -89,11 +90,6 @@ public:
     typedef View   base_view;
     typedef Fn     function_type;
 
-private:
-    View                       m_base;
-    internal::movable_box<Fn>  m_fn;
-
-public:
     // =======================================================
     // I.A   NESTED ITERATOR
     // =======================================================
@@ -127,11 +123,6 @@ public:
         // prvalue, so there is no meaningful pointer-to-element.
         typedef void                               pointer;
 
-    private:
-        iterator_t<View>          m_it;
-        transform_view const*      m_parent;
-
-    public:
         // default ctor
         RE_STD_CONSTEXPR
         iterator()
@@ -239,7 +230,8 @@ public:
         operator-(
             iterator const& _rhs
         ) const
-            -> decltype(m_it - _rhs.m_it)
+            -> decltype(re_std::declval<iterator_t<View> const&>() -
+                        re_std::declval<iterator_t<View> const&>())
         {
             return (m_it - _rhs.m_it);
         }
@@ -300,6 +292,10 @@ public:
         {
             return (m_it >= _rhs.m_it);
         }
+
+    private:
+        iterator_t<View>          m_it;
+        transform_view const*      m_parent;
     };
 
     // =======================================================
@@ -311,9 +307,6 @@ public:
     // to iterator when the underlying iterators compare equal.
     class sentinel
     {
-    private:
-        sentinel_t<View>  m_end;
-
     public:
         RE_STD_CONSTEXPR
         sentinel()
@@ -368,9 +361,11 @@ public:
         {
             return !(_it == _s);
         }
+
+    private:
+        sentinel_t<View>  m_end;
     };
 
-public:
     // default ctor
     RE_STD_CONSTEXPR
     transform_view()
@@ -415,10 +410,14 @@ public:
     RE_STD_CONSTEXPR
     auto
     size() const
-        -> decltype(re_std::size(m_base))
+        -> decltype(re_std::size(re_std::declval<View const&>()))
     {
         return re_std::size(m_base);
     }
+
+private:
+    View                       m_base;
+    internal::movable_box<Fn>  m_fn;
 };
 
 // ===========================================================================
@@ -435,8 +434,6 @@ namespace internal
 template<typename Fn>
 struct transform_closure : range_adaptor_closure<transform_closure<Fn> >
 {
-    Fn fn;
-
     RE_STD_CONSTEXPR
     transform_closure()
         : fn()
@@ -462,6 +459,8 @@ struct transform_closure : range_adaptor_closure<transform_closure<Fn> >
             fn
         );
     }
+
+    Fn fn;
 };
 
 }  // internal

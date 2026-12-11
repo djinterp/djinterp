@@ -84,9 +84,6 @@ namespace re_std
 template<typename Type>
 class single_view : public view_interface<single_view<Type> >
 {
-private:
-    Type m_value;
-
 public:
     // default ctor
     //   function: value-initialises the held Type. Requires Type
@@ -176,6 +173,9 @@ public:
     {
         return false;
     }
+
+private:
+    Type m_value;
 };
 
 

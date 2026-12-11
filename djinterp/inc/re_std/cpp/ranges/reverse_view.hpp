@@ -69,6 +69,7 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 #include "../iterator/reverse_iterator.hpp"  // reverse_iterator, operator
+#include "../utility/declval.hpp"            // declval
 #include "./view_interface.hpp"              // view_interface
 #include "./iterator_t.hpp"                  // iterator_t
 #include "./enable_borrowed_range.hpp"       // enable_borrowed_range
@@ -95,10 +96,6 @@ public:
     typedef reverse_iterator<iterator_t<View> >        iterator;
     typedef iterator                                    sentinel;
 
-private:
-    View  m_base;
-
-public:
     // default ctor
     RE_STD_CONSTEXPR
     reverse_view()
@@ -154,7 +151,7 @@ public:
     RE_STD_CONSTEXPR_CPP14
     auto
     size()
-        -> decltype(re_std::size(m_base))
+        -> decltype(re_std::size(re_std::declval<View&>()))
     {
         return re_std::size(m_base);
     }
@@ -162,10 +159,13 @@ public:
     RE_STD_CONSTEXPR
     auto
     size() const
-        -> decltype(re_std::size(m_base))
+        -> decltype(re_std::size(re_std::declval<View const&>()))
     {
         return re_std::size(m_base);
     }
+
+private:
+    View  m_base;
 };
 
 

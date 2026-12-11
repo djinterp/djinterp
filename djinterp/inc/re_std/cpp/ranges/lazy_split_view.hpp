@@ -97,11 +97,6 @@ public:
     typedef View   base_view;
     typedef Delim  delimiter_type;
 
-private:
-    View   m_base;
-    Delim  m_delim;
-
-public:
     class outer_iterator;
     class inner_view;
     class inner_iterator;
@@ -120,23 +115,20 @@ public:
     public:
         typedef forward_iterator_tag                            iterator_category;
         typedef inner_view                                      value_type;
+
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::difference_type                    difference_type;
+
         typedef inner_view                                      reference;
         typedef void                                            pointer;
 
-    private:
         friend class inner_iterator;
+
         friend class inner_sentinel;
+
         friend class inner_view;
 
-        iterator_t<View>           m_current;
-        sentinel_t<View>           m_base_end;
-        bool                        m_trailing;
-        lazy_split_view const*      m_parent;
-
-    public:
         RE_STD_CONSTEXPR
         outer_iterator()
             : m_current(),
@@ -246,6 +238,12 @@ public:
         {
             return !(*this == _rhs);
         }
+
+    private:
+        iterator_t<View>           m_current;
+        sentinel_t<View>           m_base_end;
+        bool                        m_trailing;
+        lazy_split_view const*      m_parent;
     };
 
     // =======================================================
@@ -308,23 +306,23 @@ public:
     {
     public:
         typedef forward_iterator_tag                            iterator_category;
+
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::value_type                         value_type;
+
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::difference_type                    difference_type;
+
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::reference                          reference;
+
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::pointer                            pointer;
 
-    private:
-        outer_iterator*  m_outer;
-
-    public:
         RE_STD_CONSTEXPR
         inner_iterator()
             : m_outer(RE_STD_NULLPTR)
@@ -384,6 +382,9 @@ public:
         {
             return m_outer != _rhs.m_outer;
         }
+
+    private:
+        outer_iterator*  m_outer;
     };
 
     class inner_sentinel
@@ -441,9 +442,6 @@ public:
     // share state with.
     class inner_view : public view_interface<inner_view>
     {
-    private:
-        outer_iterator*  m_outer;
-
     public:
         RE_STD_CONSTEXPR
         inner_view()
@@ -468,9 +466,11 @@ public:
         {
             return inner_sentinel();
         }
+
+    private:
+        outer_iterator*  m_outer;
     };
 
-public:
     // default ctor
     RE_STD_CONSTEXPR
     lazy_split_view()
@@ -520,6 +520,10 @@ public:
     {
         return outer_sentinel();
     }
+
+private:
+    View   m_base;
+    Delim  m_delim;
 };
 
 // ===========================================================================
@@ -532,8 +536,6 @@ namespace internal
 template<typename Delim>
 struct lazy_split_closure : range_adaptor_closure<lazy_split_closure<Delim> >
 {
-    Delim delim;
-
     RE_STD_CONSTEXPR
     lazy_split_closure()
         : delim()
@@ -559,6 +561,8 @@ struct lazy_split_closure : range_adaptor_closure<lazy_split_closure<Delim> >
             delim
         );
     }
+
+    Delim delim;
 };
 
 }  // internal

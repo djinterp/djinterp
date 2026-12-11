@@ -114,30 +114,25 @@ class adjacent_view : public view_interface<adjacent_view<View, Count> >
     typedef iterator_t<View> _BaseIter;
     typedef sentinel_t<View> _BaseSent;
 
-    View m_base;
-
 public:
     typedef typename internal::repeat_tuple<
         range_reference_t<View>, Count>::type window_type;
 
     class sentinel
     {
-        _BaseSent m_end;
     public:
         sentinel() : m_end() {}
+
         explicit sentinel(const _BaseSent& e) : m_end(e) {}
+
         const _BaseSent& base() const { return m_end; }
+
+    private:
+        _BaseSent m_end;
     };
 
     class iterator
     {
-        _BaseIter m_its[Count];
-        bool      m_valid;
-
-        template<size_t... I>
-        window_type deref(index_sequence<I...>) const
-        { return window_type(*m_its[I]...); }
-
     public:
         typedef window_type        reference;
         typedef window_type        value_type;
@@ -182,23 +177,41 @@ public:
 
         friend bool operator==(const iterator& a, const iterator& b)
         { return a.m_its[0] == b.m_its[0]; }
+
         friend bool operator!=(const iterator& a, const iterator& b)
         { return !(a.m_its[0] == b.m_its[0]); }
+
         friend bool operator==(const iterator& a, const sentinel& s)
         { return !a.m_valid || a.m_its[Count - 1] == s.base(); }
+
         friend bool operator==(const sentinel& s, const iterator& a)
         { return !a.m_valid || a.m_its[Count - 1] == s.base(); }
+
         friend bool operator!=(const iterator& a, const sentinel& s)
         { return !(a == s); }
+
         friend bool operator!=(const sentinel& s, const iterator& a)
         { return !(a == s); }
+
+    private:
+        template<size_t... I>
+        window_type deref(index_sequence<I...>) const
+        { return window_type(*m_its[I]...); }
+
+        _BaseIter m_its[Count];
+        bool      m_valid;
     };
 
     adjacent_view() : m_base() {}
+
     explicit adjacent_view(View base) : m_base(static_cast<View&&>(base)) {}
 
     iterator begin() { return iterator(ranges::begin(m_base), ranges::end(m_base)); }
+
     sentinel end()   { return sentinel(ranges::end(m_base)); }
+
+private:
+    View m_base;
 };
 
 // adjacent_transform_view
@@ -209,23 +222,53 @@ class adjacent_transform_view
 {
     typedef adjacent_view<View, Count> _Adjacent;
 
-    Func     m_func;
-    _Adjacent m_adjacent;
-
 public:
     typedef typename _Adjacent::sentinel sentinel;
 
     class iterator
     {
-        const Func*                    m_func;
-        typename _Adjacent::iterator    m_it;
-
     public:
         //   computed from the trait, not from decltype of a member function -
         // naming call() here would make the typedef refer to the class being
         // defined.
         typedef typename internal::adjacent_result<
             Func, range_reference_t<View>, Count>::type reference;
+
+        typedef typename remove_cv<
+            typename remove_reference<reference>::type>::type value_type;
+
+        typedef ptrdiff_t          difference_type;
+        typedef void               pointer;
+        typedef input_iterator_tag iterator_category;
+
+        iterator() : m_func(0), m_it() {}
+
+        iterator(const Func& f, const typename _Adjacent::iterator& it)
+            : m_func(&f), m_it(it) {}
+
+        reference operator*() const { return call(make_index_sequence<Count>()); }
+
+        iterator& operator++() { ++m_it; return *this; }
+
+        iterator  operator++(int) { iterator t = *this; ++(*this); return t; }
+
+        friend bool operator==(const iterator& a, const iterator& b)
+        { return a.m_it == b.m_it; }
+
+        friend bool operator!=(const iterator& a, const iterator& b)
+        { return !(a.m_it == b.m_it); }
+
+        friend bool operator==(const iterator& a, const sentinel& s)
+        { return a.m_it == s; }
+
+        friend bool operator==(const sentinel& s, const iterator& a)
+        { return a.m_it == s; }
+
+        friend bool operator!=(const iterator& a, const sentinel& s)
+        { return !(a.m_it == s); }
+
+        friend bool operator!=(const sentinel& s, const iterator& a)
+        { return !(a.m_it == s); }
 
     private:
         template<size_t... I>
@@ -235,43 +278,23 @@ public:
             return re_std::invoke(*m_func, re_std::get<I>(w)...);
         }
 
-    public:
-        typedef typename remove_cv<
-            typename remove_reference<reference>::type>::type value_type;
-        typedef ptrdiff_t          difference_type;
-        typedef void               pointer;
-        typedef input_iterator_tag iterator_category;
-
-        iterator() : m_func(0), m_it() {}
-        iterator(const Func& f, const typename _Adjacent::iterator& it)
-            : m_func(&f), m_it(it) {}
-
-        reference operator*() const { return call(make_index_sequence<Count>()); }
-
-        iterator& operator++() { ++m_it; return *this; }
-        iterator  operator++(int) { iterator t = *this; ++(*this); return t; }
-
-        friend bool operator==(const iterator& a, const iterator& b)
-        { return a.m_it == b.m_it; }
-        friend bool operator!=(const iterator& a, const iterator& b)
-        { return !(a.m_it == b.m_it); }
-        friend bool operator==(const iterator& a, const sentinel& s)
-        { return a.m_it == s; }
-        friend bool operator==(const sentinel& s, const iterator& a)
-        { return a.m_it == s; }
-        friend bool operator!=(const iterator& a, const sentinel& s)
-        { return !(a.m_it == s); }
-        friend bool operator!=(const sentinel& s, const iterator& a)
-        { return !(a.m_it == s); }
+        const Func*                    m_func;
+        typename _Adjacent::iterator    m_it;
     };
 
     adjacent_transform_view() : m_func(), m_adjacent() {}
+
     adjacent_transform_view(View base, Func f)
         : m_func(static_cast<Func&&>(f)),
           m_adjacent(static_cast<View&&>(base)) {}
 
     iterator begin() { return iterator(m_func, m_adjacent.begin()); }
+
     sentinel end()   { return m_adjacent.end(); }
+
+private:
+    Func     m_func;
+    _Adjacent m_adjacent;
 };
 
 }  // ranges

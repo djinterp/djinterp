@@ -82,11 +82,6 @@ public:
     typedef View   base_view;
     typedef Pred   predicate_type;
 
-private:
-    View                           m_base;
-    internal::movable_box<Pred>    m_pred;
-
-public:
     // =======================================================
     // I.A   NESTED ITERATOR
     // =======================================================
@@ -97,7 +92,6 @@ public:
     // pair satisfies the predicate.
     class iterator
     {
-    private:
         // _bidi_clamp — clamps RA underlyings to bidi (R28 pattern).
         template<typename Cat>
         struct _bidi_clamp
@@ -111,54 +105,17 @@ public:
                                             iterator_t<View>
                                         >::iterator_category
                           >::type                       iterator_category;
+
         typedef subrange<iterator_t<View>,
                          iterator_t<View> >            value_type;
+
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::difference_type            difference_type;
+
         typedef value_type                              reference;
         typedef void                                    pointer;
 
-    private:
-        iterator_t<View>           m_start;
-        iterator_t<View>           m_chunk_end;
-        iterator_t<View>           m_base_begin;  // R28: enables operator-- to stop at the very first chunk
-        chunk_by_view const*        m_parent;
-
-        // find_chunk_end
-        //   function: from m_start, scan forward looking for the
-        // first adjacent pair (prev, cur) where the predicate
-        // returns false; m_chunk_end becomes the position of cur.
-        // If the scan reaches the end, m_chunk_end becomes the
-        // underlying end.
-        void
-        find_chunk_end()
-        {
-            sentinel_t<View> base_end = re_std::end(m_parent->m_base);
-            if (m_start == base_end)
-            {
-                m_chunk_end = m_start;
-                return;
-            }
-
-            iterator_t<View> prev = m_start;
-            iterator_t<View> cur  = m_start;
-            ++cur;
-            while (cur != base_end)
-            {
-                if (!(*(m_parent->m_pred))(*prev, *cur))
-                {
-                    m_chunk_end = cur;
-                    return;
-                }
-
-                prev = cur;
-                ++cur;
-            }
-            m_chunk_end = cur;  // reached base_end
-        }
-
-    public:
         // default ctor
         RE_STD_CONSTEXPR
         iterator()
@@ -274,6 +231,45 @@ public:
         {
             return (m_start != _rhs.m_start);
         }
+
+    private:
+        // find_chunk_end
+        //   function: from m_start, scan forward looking for the
+        // first adjacent pair (prev, cur) where the predicate
+        // returns false; m_chunk_end becomes the position of cur.
+        // If the scan reaches the end, m_chunk_end becomes the
+        // underlying end.
+        void
+        find_chunk_end()
+        {
+            sentinel_t<View> base_end = re_std::end(m_parent->m_base);
+            if (m_start == base_end)
+            {
+                m_chunk_end = m_start;
+                return;
+            }
+
+            iterator_t<View> prev = m_start;
+            iterator_t<View> cur  = m_start;
+            ++cur;
+            while (cur != base_end)
+            {
+                if (!(*(m_parent->m_pred))(*prev, *cur))
+                {
+                    m_chunk_end = cur;
+                    return;
+                }
+
+                prev = cur;
+                ++cur;
+            }
+            m_chunk_end = cur;  // reached base_end
+        }
+
+        iterator_t<View>           m_start;
+        iterator_t<View>           m_chunk_end;
+        iterator_t<View>           m_base_begin;  // R28: enables operator-- to stop at the very first chunk
+        chunk_by_view const*        m_parent;
     };
 
     // =======================================================
@@ -282,9 +278,6 @@ public:
 
     class sentinel
     {
-    private:
-        sentinel_t<View>  m_end;
-
     public:
         RE_STD_CONSTEXPR
         sentinel()
@@ -339,9 +332,11 @@ public:
         {
             return !(_it == _s);
         }
+
+    private:
+        sentinel_t<View>  m_end;
     };
 
-public:
     // default ctor
     RE_STD_CONSTEXPR
     chunk_by_view()
@@ -384,6 +379,10 @@ public:
     {
         return sentinel(re_std::end(m_base));
     }
+
+private:
+    View                           m_base;
+    internal::movable_box<Pred>    m_pred;
 };
 
 // ===========================================================================
@@ -396,8 +395,6 @@ namespace internal
 template<typename Pred>
 struct chunk_by_closure : range_adaptor_closure<chunk_by_closure<Pred> >
 {
-    Pred pred;
-
     RE_STD_CONSTEXPR
     chunk_by_closure()
         : pred()
@@ -423,6 +420,8 @@ struct chunk_by_closure : range_adaptor_closure<chunk_by_closure<Pred> >
             pred
         );
     }
+
+    Pred pred;
 };
 
 }  // internal

@@ -87,9 +87,6 @@ namespace internal
 template<typename T>
 class movable_box
 {
-private:
-    optional<T>    m_value;
-
 public:
     // -------- ctors --------
 
@@ -263,6 +260,8 @@ private:
     {
         _default_init_impl<T>();
     }
+
+    optional<T>    m_value;
 };
 
 }  // internal

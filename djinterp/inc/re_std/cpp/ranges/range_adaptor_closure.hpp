@@ -69,7 +69,8 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"  // U, true_type, false_type, decay
+#include "../type_traits/type_traits.hpp"  // true_type, false_type, decay
+#include "../utility/declval.hpp"         // declval
 
 
 namespace re_std
@@ -108,7 +109,7 @@ namespace internal
 template<typename T>
 class is_rac_helper
 {
-private:
+public:
     template<typename U>
     static RE_STD_CONSTEXPR true_type
     test(range_adaptor_closure<U> const*);
@@ -116,7 +117,6 @@ private:
     static RE_STD_CONSTEXPR false_type
     test(...);
 
-public:
     static const bool value =
         decltype(test(static_cast<typename decay<T>::type*>(RE_STD_NULLPTR)
                   ))::value;
@@ -157,9 +157,6 @@ template<typename C1,
          typename C2>
 struct pipe_composition : range_adaptor_closure<pipe_composition<C1, C2> >
 {
-    C1 first;
-    C2 second;
-
     RE_STD_CONSTEXPR
     pipe_composition()
         : first(),
@@ -183,10 +180,14 @@ struct pipe_composition : range_adaptor_closure<pipe_composition<C1, C2> >
     RE_STD_CONSTEXPR
     auto
     operator()(R&& _r) const
-        -> decltype(second(first(static_cast<R&&>(_r))))
+        -> decltype(re_std::declval<C2 const&>()(
+                        re_std::declval<C1 const&>()(static_cast<R&&>(_r))))
     {
         return second(first(static_cast<R&&>(_r)));
     }
+
+    C1 first;
+    C2 second;
 };
 
 

@@ -53,6 +53,7 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 #include "../type_traits/type_traits.hpp"  // decay
+#include "../utility/declval.hpp"          // declval
 #include "./view_interface.hpp"            // view_interface
 #include "./iterator_t.hpp"                // iterator_t
 #include "./sentinel_t.hpp"                // sentinel_t
@@ -79,11 +80,6 @@ public:
     typedef View   base_view;
     typedef Pred   predicate_type;
 
-private:
-    View                           m_base;
-    internal::movable_box<Pred>    m_pred;
-
-public:
     // =======================================================
     // I.A   NESTED SENTINEL
     // =======================================================
@@ -95,10 +91,6 @@ public:
     // or (b) the predicate returns false on *iter.
     class sentinel
     {
-    private:
-        sentinel_t<View>          m_end;
-        take_while_view const*     m_parent;
-
     public:
         RE_STD_CONSTEXPR
         sentinel()
@@ -161,9 +153,12 @@ public:
         {
             return !(_it == _s);
         }
+
+    private:
+        sentinel_t<View>          m_end;
+        take_while_view const*     m_parent;
     };
 
-public:
     // default ctor
     RE_STD_CONSTEXPR
     take_while_view()
@@ -208,7 +203,7 @@ public:
     RE_STD_CONSTEXPR
     auto
     begin() const
-        -> decltype(re_std::begin(m_base))
+        -> decltype(re_std::begin(re_std::declval<View const&>()))
     {
         return re_std::begin(m_base);
     }
@@ -227,6 +222,10 @@ public:
     {
         return sentinel(re_std::end(m_base), this);
     }
+
+private:
+    View                           m_base;
+    internal::movable_box<Pred>    m_pred;
 };
 
 // ===========================================================================
@@ -239,8 +238,6 @@ namespace internal
 template<typename Pred>
 struct take_while_closure : range_adaptor_closure<take_while_closure<Pred> >
 {
-    Pred pred;
-
     RE_STD_CONSTEXPR
     take_while_closure()
         : pred()
@@ -266,6 +263,8 @@ struct take_while_closure : range_adaptor_closure<take_while_closure<Pred> >
             pred
         );
     }
+
+    Pred pred;
 };
 
 }  // internal

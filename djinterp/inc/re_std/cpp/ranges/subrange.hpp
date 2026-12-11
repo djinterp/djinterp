@@ -60,6 +60,7 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 #include "../iterator/iterator_traits.hpp"  // iterator_traits
+#include "../utility/declval.hpp"           // declval
 #include "./subrange_kind.hpp"              // subrange_kind
 #include "./view_interface.hpp"             // view_interface
 #include "./enable_borrowed_range.hpp"      // enable_borrowed_range
@@ -84,7 +85,6 @@ template<typename Iter,
 class subrange
     : public view_interface<subrange<Iter, Sent, Kind> >
 {
-private:
     // size type derived from iterator_traits. Used only when sized.
     typedef typename iterator_traits<Iter>::difference_type difference_type;
 
@@ -97,11 +97,6 @@ public:
     //   alias: re-export of the sentinel template parameter.
     typedef Sent   sentinel;
 
-private:
-    Iter m_begin;
-    Sent m_end;
-
-public:
     // default ctor
     //   function: value-initialised iterator and sentinel.
     RE_STD_CONSTEXPR
@@ -170,7 +165,8 @@ public:
     RE_STD_CONSTEXPR
     auto
     size() const
-        -> decltype(m_end - m_begin)
+        -> decltype(re_std::declval<Sent const&>() -
+                    re_std::declval<Iter const&>())
     {
         return (m_end - m_begin);
     }
@@ -226,6 +222,10 @@ public:
         result.advance(-_n);
         return result;
     }
+
+private:
+    Iter m_begin;
+    Sent m_end;
 };
 
 
@@ -243,18 +243,12 @@ template<typename Iter,
 class subrange<Iter, Sent, subrange_kind::sized>
     : public view_interface<subrange<Iter, Sent, subrange_kind::sized> >
 {
+    typedef typename iterator_traits<Iter>::difference_type difference_type;
+
 public:
     typedef Iter   iterator;
     typedef Sent   sentinel;
 
-private:
-    typedef typename iterator_traits<Iter>::difference_type difference_type;
-
-    Iter           m_begin;
-    Sent           m_end;
-    difference_type m_size;
-
-public:
     // default ctor
     RE_STD_CONSTEXPR
     subrange()
@@ -359,6 +353,11 @@ public:
         result.advance(-_n);
         return result;
     }
+
+private:
+    Iter           m_begin;
+    Sent           m_end;
+    difference_type m_size;
 };
 
 

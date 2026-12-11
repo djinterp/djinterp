@@ -58,6 +58,7 @@
 #include "../type_traits/type_traits.hpp"  // type_traits
 #include "../iterator/iterator_traits.hpp"  // iterator_traits
 #include "../iterator/iter_move.hpp"  // iter_move, iter_rvalue_reference_t
+#include "../utility/declval.hpp"  // declval
 #include "./view_interface.hpp"  // view_interface
 #include "./iterator_t.hpp"  // iterator_t
 #include "./sentinel_t.hpp"  // sentinel_t
@@ -80,12 +81,6 @@ namespace re_std
 template<typename View>
 class as_rvalue_view : public view_interface<as_rvalue_view<View> >
 {
-public:
-    typedef View   base_view;
-
-private:
-    View  m_base;
-
     // ---- compute the rvalue reference type ----
     typedef typename iterator_traits<
                           iterator_t<View>
@@ -101,6 +96,8 @@ private:
     typedef iter_rvalue_reference_t<iterator_t<View> >  rvalue_ref_t;
 
 public:
+    typedef View   base_view;
+
     // =======================================================
     // I.A   NESTED ITERATOR
     // =======================================================
@@ -127,10 +124,6 @@ public:
 
         typedef void                             pointer;
 
-    private:
-        iterator_t<View>  m_it;
-
-    public:
         RE_STD_CONSTEXPR
         iterator()
             : m_it()
@@ -230,7 +223,8 @@ public:
         operator-(
             iterator const& _rhs
         ) const
-            -> decltype(m_it - _rhs.m_it)
+            -> decltype(re_std::declval<iterator_t<View> const&>() -
+                        re_std::declval<iterator_t<View> const&>())
         {
             return (m_it - _rhs.m_it);
         }
@@ -291,6 +285,9 @@ public:
         {
             return (m_it >= _rhs.m_it);
         }
+
+    private:
+        iterator_t<View>  m_it;
     };
 
     // =======================================================
@@ -299,9 +296,6 @@ public:
 
     class sentinel
     {
-    private:
-        sentinel_t<View>  m_end;
-
     public:
         RE_STD_CONSTEXPR
         sentinel()
@@ -356,9 +350,11 @@ public:
         {
             return !(_it == _s);
         }
+
+    private:
+        sentinel_t<View>  m_end;
     };
 
-public:
     // default ctor
     RE_STD_CONSTEXPR
     as_rvalue_view()
@@ -413,7 +409,7 @@ public:
     RE_STD_CONSTEXPR_CPP14
     auto
     size()
-        -> decltype(re_std::size(m_base))
+        -> decltype(re_std::size(re_std::declval<View&>()))
     {
         return re_std::size(m_base);
     }
@@ -421,10 +417,13 @@ public:
     RE_STD_CONSTEXPR
     auto
     size() const
-        -> decltype(re_std::size(m_base))
+        -> decltype(re_std::size(re_std::declval<View const&>()))
     {
         return re_std::size(m_base);
     }
+
+private:
+    View  m_base;
 };
 
 // ===========================================================================

@@ -102,10 +102,10 @@ private:
     typedef char yes_type;
     struct       no_type { char pad[2]; };
 
+public:
     static yes_type test(view_base const volatile*);
     static no_type  test(...);
 
-public:
     static const bool value =
         (sizeof(test(static_cast<Type*>(0))) == sizeof(yes_type));
 };

@@ -70,17 +70,20 @@ namespace ranges
 template<typename View>
 class common_view : public view_interface<common_view<View> >
 {
-    View m_base;
-
 public:
     typedef common_iterator<iterator_t<View>, sentinel_t<View> > iterator;
 
     common_view() : m_base() {}
+
     explicit common_view(View base) : m_base(static_cast<View&&>(base)) {}
 
     //   both ends are the SAME type - that is the entire point.
     iterator begin() { return iterator(ranges::begin(m_base)); }
+
     iterator end()   { return iterator(ranges::end(m_base)); }
+
+private:
+    View m_base;
 };
 
 }  // ranges

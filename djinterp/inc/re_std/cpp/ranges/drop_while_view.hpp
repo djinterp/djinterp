@@ -61,6 +61,7 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 #include "../type_traits/type_traits.hpp"  // decay
+#include "../utility/declval.hpp"          // declval
 #include "./view_interface.hpp"            // view_interface
 #include "./iterator_t.hpp"                // iterator_t
 #include "./sentinel_t.hpp"                // sentinel_t
@@ -88,34 +89,6 @@ public:
     typedef View   base_view;
     typedef Pred   predicate_type;
 
-private:
-    View                           m_base;
-    internal::movable_box<Pred>    m_pred;
-    mutable bool                m_cache_init;
-    mutable iterator_t<View>   m_cache;
-
-    // find_first_false
-    //   function: scans forward from begin(base) for the first
-    // element NOT satisfying the predicate; populates the cache.
-    void
-    find_first_false() const
-    {
-        if (m_cache_init)
-        {
-            return;
-        }
-
-        iterator_t<View> it = re_std::begin(m_base);
-        sentinel_t<View> e  = re_std::end(m_base);
-        while (it != e && (*m_pred)(*it))
-        {
-            ++it;
-        }
-        m_cache      = it;
-        m_cache_init = true;
-    }
-
-public:
     // default ctor
     RE_STD_CONSTEXPR
     drop_while_view()
@@ -168,10 +141,37 @@ public:
     RE_STD_CONSTEXPR
     auto
     end() const
-        -> decltype(re_std::end(m_base))
+        -> decltype(re_std::end(re_std::declval<View const&>()))
     {
         return re_std::end(m_base);
     }
+
+private:
+    // find_first_false
+    //   function: scans forward from begin(base) for the first
+    // element NOT satisfying the predicate; populates the cache.
+    void
+    find_first_false() const
+    {
+        if (m_cache_init)
+        {
+            return;
+        }
+
+        iterator_t<View> it = re_std::begin(m_base);
+        sentinel_t<View> e  = re_std::end(m_base);
+        while (it != e && (*m_pred)(*it))
+        {
+            ++it;
+        }
+        m_cache      = it;
+        m_cache_init = true;
+    }
+
+    View                           m_base;
+    internal::movable_box<Pred>    m_pred;
+    mutable bool                m_cache_init;
+    mutable iterator_t<View>   m_cache;
 };
 
 
@@ -185,8 +185,6 @@ namespace internal
 template<typename Pred>
 struct drop_while_closure : range_adaptor_closure<drop_while_closure<Pred> >
 {
-    Pred pred;
-
     RE_STD_CONSTEXPR
     drop_while_closure()
         : pred()
@@ -212,6 +210,8 @@ struct drop_while_closure : range_adaptor_closure<drop_while_closure<Pred> >
             pred
         );
     }
+
+    Pred pred;
 };
 
 }  // internal
