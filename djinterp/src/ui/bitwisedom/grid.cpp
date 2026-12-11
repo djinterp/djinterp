@@ -87,6 +87,7 @@
                                                     // ink_on, legible,
                                                     // composite
 
+
 namespace bitwisedom
 {
 namespace gui

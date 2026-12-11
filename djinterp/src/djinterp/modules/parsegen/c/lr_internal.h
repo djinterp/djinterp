@@ -37,6 +37,7 @@
 #include "../../../../../inc/djinterp/modules/parsegen/c/lr.h"  // the tables,
                                                                 // the options
 
+
 // dj_parsegen_lr_vec
 //   struct: a growing array drawn from an arena.
 struct dj_parsegen_lr_vec

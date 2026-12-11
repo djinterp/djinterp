@@ -34,6 +34,7 @@
 #include "../../../../../../inc/djinterp/c/text/text_source.h"  // d_text_read,
                                                                 // d_text_write
 
+
 static int g_checks = 0;
 static int g_failed = 0;
 

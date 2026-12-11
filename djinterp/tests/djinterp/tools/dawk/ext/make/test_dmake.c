@@ -43,6 +43,7 @@
                                                                 // d_text_write
 #include "../../../../../../inc/djinterp/tools/dawk/ext/make/dmake_doc.h"  // dj_make_doc
 
+
 static int g_checks = 0;
 static int g_failed = 0;
 

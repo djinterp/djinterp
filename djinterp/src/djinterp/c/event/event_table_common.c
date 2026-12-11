@@ -28,6 +28,7 @@
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t,
                                                        // SIZE_MAX
 
+
 // D_INTERNAL_EVENT_TABLE_MAX_ENTRIES
 //   constant: the most entries a table can index; D_EVENT_INDEX_NONE itself
 // is the null index, so it cannot name a slot.

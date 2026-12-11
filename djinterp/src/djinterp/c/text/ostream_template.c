@@ -43,6 +43,7 @@
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t,
                                                        // uint16_t, uint8_t
 
+
 // D_INTERNAL_TEMPLATE_NUMBER_BUFFER
 //   constant: the bytes an integer is formatted into: 64 binary digits, a
 // sign and a two-character prefix, with room to spare.

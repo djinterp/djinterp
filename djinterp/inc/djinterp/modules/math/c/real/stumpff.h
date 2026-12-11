@@ -91,6 +91,7 @@ TABLE OF CONTENTS
 #include "../core/math_common.h"       // D_MATH_FN, D_MATH_FN_KERNEL,
                                        // D_MATH_DBL_EVAL_WIDE
 
+
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,
 // section 5.3)

@@ -245,6 +245,7 @@ TABLE OF CONTENTS
 #include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // intmax_t,
                                                                 // uintmax_t
 
+
 // linkage: declared inside the C linkage block so that a C++ test unit
 // links against the C definitions.
 D_EXTERN_C_BEGIN

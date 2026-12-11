@@ -59,6 +59,7 @@
                                                                  // uint8_t
 #endif  // DTEST_SPEC_MODE
 
+
 D_EXTERN_C_BEGIN
 
 

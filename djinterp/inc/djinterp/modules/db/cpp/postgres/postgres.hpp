@@ -142,6 +142,7 @@ TABLE OF CONTENTS
                                                      // failure_kind,
                                                      // buffered_result_set
 
+
 NS_DJINTERP
 NS_DB
 namespace postgres {

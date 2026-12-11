@@ -224,6 +224,7 @@ TABLE OF CONTENTS
     #include "../../../c/option/option_env_registry.h"  // the registry
 #endif  // D_INTERNAL_TEST_SUITE_MACHINE
 
+
 D_EXTERN_C_BEGIN
 
 // dj_ostream

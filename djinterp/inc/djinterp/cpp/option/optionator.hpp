@@ -135,6 +135,7 @@ TABLE OF CONTENTS
 #include "../functional/transducer.hpp"  // DTransducerBase, is_transducer,
                                          // DReducingState, transducer operator|
 
+
 //   optionator leans on the transducer layer (C++14+) and the option<>
 // pack form (auto NTTP, C++17), so the bridge as a whole requires C++17.
 // Below that it is suppressed; the options and functional subframeworks

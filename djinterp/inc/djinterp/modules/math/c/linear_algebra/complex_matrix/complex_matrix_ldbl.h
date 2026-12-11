@@ -62,6 +62,7 @@ TABLE OF CONTENTS
                                            // sums
 #include "../../../config/c/cfg_mat.h"     // D_CFG_MATH_MATRIX_*
 
+
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,
 // section 5.3)

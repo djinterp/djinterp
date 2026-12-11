@@ -145,6 +145,7 @@ TABLE OF CONTENTS
 #include "../database_statement.hpp"             // prepared_statement,
                                                  // failure_kind
 
+
 NS_DJINTERP
 NS_DB
 namespace sqlite {

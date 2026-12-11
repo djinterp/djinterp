@@ -69,6 +69,7 @@ TABLE OF CONTENTS
                                               // _norm_*,
                                               // _scale_*, _add_*
 
+
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,
 // section 5.3)

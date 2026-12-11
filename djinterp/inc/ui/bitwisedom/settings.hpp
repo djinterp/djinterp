@@ -60,6 +60,7 @@
 #include <djinterp/tools/bitwisedom/sheet.hpp>     // DSheet, DRgba
 #include "./shell.hpp"                             // shell_state
 
+
 namespace bitwisedom
 {
 namespace gui

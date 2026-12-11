@@ -52,6 +52,7 @@
     #include <io.h>     // _setmode, _fileno
 #endif  // windows
 
+
 namespace
 {
 

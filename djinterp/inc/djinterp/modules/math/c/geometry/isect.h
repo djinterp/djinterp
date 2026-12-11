@@ -59,6 +59,7 @@ TABLE OF CONTENTS
 #include "../linear_algebra/vector/vector.h"  // d_vector_sub_*, _cross_*,
                                               // _dot_*
 
+
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,
 // section 5.3)

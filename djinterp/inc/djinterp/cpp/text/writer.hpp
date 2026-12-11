@@ -109,6 +109,7 @@ TABLE OF CONTENTS
 #include "../util/output/output_stream_std.hpp"  // attach_std_string,
                                                  // attach_std_ostream
 
+
 // Return-type deduction (`auto` returns) underlies the factories and
 // composition; below C++14 this module contributes nothing.
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER

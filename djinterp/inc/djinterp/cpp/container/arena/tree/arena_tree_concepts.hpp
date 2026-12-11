@@ -67,6 +67,7 @@ TABLE OF CONTENTS
 #include "./arena_tree_traits.hpp"                 // the traits each concept
                                                    // asks
 
+
 // below C++20 concepts this header is empty: a facility above its tier is
 // absent, never an #error
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS_CPP20

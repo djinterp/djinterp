@@ -26,6 +26,7 @@
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t,
                                                        // SIZE_MAX
 
+
 /*
 d_event_registry_init_fixed
   After the null check, the call goes to d_event_table_init_fixed.

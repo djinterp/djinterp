@@ -367,6 +367,7 @@ TABLE OF CONTENTS
                                                 // uint64_t, UINT32_MAX,
                                                 // UINT64_MAX, SIZE_MAX
 
+
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
 // wherever int64_t is `long long`: a 32-bit target, 64-bit Windows or macOS -

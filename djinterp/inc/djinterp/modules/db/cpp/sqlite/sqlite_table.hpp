@@ -49,6 +49,7 @@ TABLE OF CONTENTS
 #include "./sqlite.hpp"           // sqlite_connection, D_SQLITE_STRICT,
                                   // D_SQLITE_WITHOUT_ROWID
 
+
 NS_DJINTERP
 NS_DB
 namespace sqlite {

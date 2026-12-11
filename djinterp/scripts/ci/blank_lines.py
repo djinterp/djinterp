@@ -81,6 +81,11 @@ def include_end(lines):
                 last = i
                 continue
             break
+        if text.startswith('//') and last == i - 1 and \
+                line.index('//') == lines[i - 1].find('//') > 0:
+            # an include's summary, continued on the next line
+            last = i
+            continue
         if text.startswith('//'):
             # a comment heading a group of includes, as // std
             nxt = next((k for k in range(i + 1, len(lines))

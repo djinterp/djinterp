@@ -52,6 +52,7 @@ TABLE OF CONTENTS
 #include "../../core/float_order.h"  // d_internal_math_binade_of_*, _pow2_*
 #include "../../core/math_common.h"  // D_MATH_FN
 
+
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,
 // section 5.3)
