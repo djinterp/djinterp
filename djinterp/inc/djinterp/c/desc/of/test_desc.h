@@ -5,9 +5,10 @@
 * run's summary (struct dj_test_summary) and options (dj_test_suite_options),
 * and the specs a suite header provides: a module's, a block's and a test's
 * (dj_test_module_spec, dj_test_block_spec, dj_test_case_spec), each a
-* struct dj_desc_type, so d_desc_say writes it in prose and d_desc_facts as
-* facts. They are desc's, in djinterp_c_desc_of: DTest includes nothing of
-* desc, and a program that describes none of these links none of this.
+* struct dj_desc_type, so d_desc_units_say writes it in prose and
+* d_desc_facts as facts. They are desc's, in djinterp_c_desc_of: DTest
+* includes nothing of desc, and a program that describes none of these
+* links none of this.
 *   Each describer reads the type's fields and calls none of DTest's
 * functions, so the library needs DTest's C header and not its units. A
 * suite is opaque and is not described; its summary is. A module spec's
@@ -20,7 +21,7 @@
 *
 * HOW TO USE
 * ----------
-*   d_desc_say(D_DESC_OF(dj_test_summary), &summary, ring, layers, 0, put,
+*   d_desc_units_say(D_DESC_OF(dj_test_summary), &summary, ring, layers, 0, put,
 * context) writes a run's counts in prose: "a passing test summary with 30
 * tests and 275 checks"; d_desc_facts(D_DESC_OF(dj_test_module_spec),
 * spec, sink) gives a suite header's spec as facts, its blocks and tests a
@@ -39,7 +40,7 @@
 * path:      /inc/djinterp/c/desc/of/test_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*

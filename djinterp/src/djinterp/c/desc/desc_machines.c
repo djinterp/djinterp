@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/desc/desc_machines.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_machines.h"  // corresponding header
 
@@ -1588,13 +1588,13 @@ d_desc_write(
 
     if (style == D_DESC_STYLE_UNITS)
     {
-        const int said = d_desc_say(_type,
-                                    _object,
-                                    D_DESC_RING_OPTION,
-                                    D_DESC_LAYERS_OPTION,
-                                    D_DESC_CAPITAL,
-                                    d_desc_put_ostream,
-                                    _os);
+        const int said = d_desc_units_say(_type,
+                                          _object,
+                                          D_DESC_RING_OPTION,
+                                          D_DESC_LAYERS_OPTION,
+                                          D_DESC_CAPITAL,
+                                          d_desc_put_ostream,
+                                          _os);
 
         if (said == 0)
         {

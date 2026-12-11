@@ -4,7 +4,7 @@
 *   The harness of the C++ faces of desc's describers of filesys's and
 * DTest's types (cpp/desc/of/filesys_desc.hpp and test_desc.hpp), at every
 * level from C++98: each type's units are its C description and its name
-* is its noun; describe() writes what d_desc_say writes; facts() reaches
+* is its noun; describe() writes what d_desc_units_say writes; facts() reaches
 * the field list, a spec's contents included; and the describers' units
 * lay the types out as this program does. filesys's headers reach
 * memory's, whose variadic macros C++98 has only as an extension: build at
@@ -17,7 +17,7 @@
 * path:      /tests/unintegrated/cpp/desc/t_desc_of.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 // std
 #include <cstdio>   // std::printf
@@ -88,8 +88,8 @@ d_tests_count_fact(
 }
 
 /**
- * @brief What d_desc_say writes of an object at a ring, in every layer, as
- *        a string: what describe() is checked against.
+ * @brief What d_desc_units_say writes of an object at a ring, in every
+ *        layer, as a string: what describe() is checked against.
  *
  * @param[in] _type    the object's description.
  * @param[in] _object  the object.
@@ -110,13 +110,13 @@ d_tests_said(
     d_desc_buffer_init(&buffer,
                        room,
                        sizeof(room));
-    (void)d_desc_say(_type,
-                     _object,
-                     _ring,
-                     D_DESC_LAYERS_ALL,
-                     0u,
-                     d_desc_put_buffer,
-                     &buffer);
+    (void)d_desc_units_say(_type,
+                           _object,
+                           _ring,
+                           D_DESC_LAYERS_ALL,
+                           0u,
+                           d_desc_put_buffer,
+                           &buffer);
 
     return std::string(room);
 }
@@ -139,7 +139,7 @@ d_tests_filesys
   filesys's face.
   Tests the following:
   - each type's units are its C description, and its name its noun
-  - describe() writes what d_desc_say writes, in every ring
+  - describe() writes what d_desc_units_say writes, in every ring
   - a regular file's line
   - the describers' units lay the types out as this program does
 */
@@ -203,7 +203,7 @@ d_tests_dtest
   DTest's face.
   Tests the following:
   - each type's units are its C description, and its name its noun
-  - describe() writes what d_desc_say writes, in every ring
+  - describe() writes what d_desc_units_say writes, in every ring
   - a summary's line
   - facts() reaches the field list, a spec's contents included
   - the describers' units lay the types out as this program does

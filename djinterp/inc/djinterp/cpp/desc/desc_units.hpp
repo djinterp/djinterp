@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_units.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -229,7 +229,7 @@ d_internal_desc_put_string(
 
 // 2.2.1
 /**
- * @brief Describes an object to a put, as d_desc_say, its type's units
+ * @brief Describes an object to a put, as d_desc_units_say, its type's units
  *        chosen by its type.
  *
  * @param[in]     _object   the object.
@@ -238,8 +238,8 @@ d_internal_desc_put_string(
  * @param[in]     _ring     the ring; D_DESC_RING_OPTION takes desc.ring.
  * @param[in]     _layers   the layers; D_DESC_LAYERS_OPTION takes
  *                          desc.layers.
- * @param[in]     _flags    d_desc_say's flags, D_DESC_CAPITAL.
- * @return what d_desc_say says: 0 when the description ran to its end, 1
+ * @param[in]     _flags    d_desc_units_say's flags, D_DESC_CAPITAL.
+ * @return what d_desc_units_say says: 0 when the description ran to its end, 1
  *         when the put stopped it.
  */
 template<typename T>
@@ -253,13 +253,13 @@ say(
     uint32_t    _flags  = 0u
 )
 {
-    return d_desc_say(&units<T>::type(),
-                      &_object,
-                      _ring,
-                      _layers,
-                      _flags,
-                      _put,
-                      _context);
+    return d_desc_units_say(&units<T>::type(),
+                            &_object,
+                            _ring,
+                            _layers,
+                            _flags,
+                            _put,
+                            _context);
 }
 
 // 2.2.2
@@ -269,7 +269,7 @@ say(
  * @param[in] _object  the object.
  * @param[in] _ring    the ring; D_DESC_RING_OPTION takes desc.ring.
  * @param[in] _layers  the layers; D_DESC_LAYERS_OPTION takes desc.layers.
- * @param[in] _flags   d_desc_say's flags, D_DESC_CAPITAL.
+ * @param[in] _flags   d_desc_units_say's flags, D_DESC_CAPITAL.
  * @return the description; empty where units are not built.
  */
 template<typename T>
@@ -283,13 +283,13 @@ describe(
 {
     std::string text;
 
-    (void)d_desc_say(&units<T>::type(),
-                     &_object,
-                     _ring,
-                     _layers,
-                     _flags,
-                     d_internal_desc_put_string,
-                     &text);
+    (void)d_desc_units_say(&units<T>::type(),
+                           &_object,
+                           _ring,
+                           _layers,
+                           _flags,
+                           d_internal_desc_put_string,
+                           &text);
 
     return text;
 }

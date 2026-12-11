@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/c/desc/desc_machines.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -123,7 +123,7 @@ TABLE OF CONTENTS
 #include <stddef.h>  // size_t, NULL
 // djinterp
 #include "./desc.h"                            // machines, sinks
-#include "./desc_units.h"                      // types, d_desc_say
+#include "./desc_units.h"                      // types, d_desc_units_say
 #include "../util/ostream/ostream.h"           // struct dj_ostream
 #include "../../config/c/desc/cfg_desc.h"      // D_CFG_DESC_*
 // re_std
@@ -533,7 +533,7 @@ struct dj_desc_output
 //------------------------------------------------------------------------------
 /**
  * @brief A put onto a struct dj_ostream, its context: text describers and
- *        d_desc_say write to a stream through it.
+ *        d_desc_units_say write to a stream through it.
  *
  * @param[in,out] _context  the stream, a struct dj_ostream.
  * @param[in]     _text     the words.

@@ -14,7 +14,7 @@
 * path:      /src/djinterp/c/desc/desc_units.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_units.h"  // corresponding header
 
@@ -657,7 +657,7 @@ d_internal_desc_begin(
 }
 
 /*
-d_desc_say
+d_desc_units_say
   Decides first, from values alone: the ring and the layers, as asked or as the
 options say; the units that show; the complements' count; and the unit the
 article belongs to. Then writes once, front to back, in a sentence's order: the
@@ -665,7 +665,7 @@ article, then each slot from the condition to the remark, until the put stops
 it.
 */
 int
-d_desc_say(
+d_desc_units_say(
     const struct dj_desc_type* _type,
     const void*                _object,
     uint32_t                   _ring,
@@ -716,11 +716,11 @@ d_desc_say(
 #else  // !(D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS)
 
 /*
-d_desc_say
+d_desc_units_say
   Units are not built: nothing is written, and it says -1.
 */
 int
-d_desc_say(
+d_desc_units_say(
     const struct dj_desc_type* _type,
     const void*                _object,
     uint32_t                   _ring,

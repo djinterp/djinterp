@@ -4,7 +4,7 @@
 *   The harness of the C++ face of desc's describers of memory's types
 * (cpp/desc/of/mem_desc.hpp), at every level from C++98: each type's units
 * are its C description and its name is its noun; describe() writes what
-* d_desc_say writes, over a real arena and pool; facts() reaches the field
+* d_desc_units_say writes, over a real arena and pool; facts() reaches the field
 * list; and the describers' unit lays memory's types out as this program
 * does. memory's headers use variadic macros, which C++98 has only as an
 * extension: build at C++98 with -Wno-variadic-macros beside
@@ -17,7 +17,7 @@
 * path:      /tests/unintegrated/cpp/desc/t_mem_desc.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 // std
 #include <cstdio>   // std::printf
@@ -89,8 +89,8 @@ d_tests_count_fact(
 }
 
 /**
- * @brief What d_desc_say writes of an object at a ring, in every layer, as
- *        a string: what describe() is checked against.
+ * @brief What d_desc_units_say writes of an object at a ring, in every
+ *        layer, as a string: what describe() is checked against.
  *
  * @param[in] _type    the object's description.
  * @param[in] _object  the object.
@@ -111,13 +111,13 @@ d_tests_said(
     d_desc_buffer_init(&buffer,
                        room,
                        sizeof(room));
-    (void)d_desc_say(_type,
-                     _object,
-                     _ring,
-                     D_DESC_LAYERS_ALL,
-                     0u,
-                     d_desc_put_buffer,
-                     &buffer);
+    (void)d_desc_units_say(_type,
+                           _object,
+                           _ring,
+                           D_DESC_LAYERS_ALL,
+                           0u,
+                           d_desc_put_buffer,
+                           &buffer);
 
     return std::string(room);
 }
@@ -156,7 +156,7 @@ main()
     D_TESTS_CHECK(std::strcmp(type_name<dj_mem_source>::text(),
                               "memory source") == 0);
 
-    std::printf("  describe() is d_desc_say\n");
+    std::printf("  describe() is d_desc_units_say\n");
     D_TESTS_CHECK(d_arena_init_buffer(&arena,
                                       storage,
                                       sizeof(storage)) ==

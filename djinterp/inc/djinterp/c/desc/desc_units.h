@@ -9,7 +9,7 @@
 *   A type is authored once. It gives desc a field list - each value's
 * key, label, layer, importance and truth - one reader for those fields, a
 * plan, and units that name the fields. Prose comes from the units
-* (d_desc_say); facts come from the field list (d_desc_facts), through
+* (d_desc_units_say); facts come from the field list (d_desc_facts), through
 * desc.h's sink to any machine. Both read the same reader, so they cannot
 * disagree, and a field nobody asked for is never read.
 *
@@ -30,14 +30,14 @@
 *   A type's author writes its field list (D_DESC_FIELD), its reader and its
 * plan, its unit table (D_DESC_UNIT, with the op macros D_DESC_T, D_DESC_F and
 * the rest), and one struct dj_desc_type naming them, d_desc_type_<name>. A
-* caller writes prose with d_desc_say(D_DESC_OF(name), &object, ring, layers,
-* flags, put, context), or into a buffer with d_desc_put_buffer; facts come from
-* d_desc_facts and d_desc_run_facts.
+* caller writes prose with d_desc_units_say(D_DESC_OF(name), &object, ring,
+* layers, flags, put, context), or into a buffer with d_desc_put_buffer;
+* facts come from d_desc_facts and d_desc_run_facts.
 *
 * OPTIONS
 * -------
 *   desc.ring and desc.layers, globally or for a type declared to desc
-* (desc_options.h), when d_desc_say is given D_DESC_RING_OPTION or
+* (desc_options.h), when d_desc_units_say is given D_DESC_RING_OPTION or
 * D_DESC_LAYERS_OPTION.
 *
 * CONFIGURATION
@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/c/desc/desc_units.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -179,7 +179,7 @@ D_EXTERN_C_BEGIN
 
 // 1.1.1.6
 // D_DESC_RING_OPTION
-//   constant: d_desc_say's ring argument to take what desc.ring says.
+//   constant: d_desc_units_say's ring argument to take what desc.ring says.
 #define D_DESC_RING_OPTION  0xFEu
 
 // 1.1.1.7
@@ -573,17 +573,17 @@ struct dj_desc_type
 //------------------------------------------------------------------------------
 // 3.1.1
 // D_DESC_CAPITAL, D_DESC_LAYERS_OPTION
-//   constants: d_desc_say's flag to begin with a capital letter; and its
+//   constants: d_desc_units_say's flag to begin with a capital letter; and its
 // layers argument to take desc.layers.
 
 // 3.1.1.1
 // D_DESC_CAPITAL
-//   constant: d_desc_say's flag to begin with a capital letter.
+//   constant: d_desc_units_say's flag to begin with a capital letter.
 #define D_DESC_CAPITAL  1u
 
 // 3.1.1.2
 // D_DESC_LAYERS_OPTION
-//   constant: d_desc_say's layers argument to take desc.layers.
+//   constant: d_desc_units_say's layers argument to take desc.layers.
 #define D_DESC_LAYERS_OPTION  0xFFFFFFFFu
 
 /**
@@ -605,7 +605,7 @@ struct dj_desc_type
  *         object or put, or a build without units.
  */
 int
-d_desc_say(
+d_desc_units_say(
     const struct dj_desc_type* _type,
     const void*                _object,
     uint32_t                   _ring,

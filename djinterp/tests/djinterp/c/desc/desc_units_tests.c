@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/desc/desc_units_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "./desc_tests.h"  // corresponding header
 
@@ -439,10 +439,10 @@ d_tests_shelf_fill(
  * @param[in]  _shelf     the shelf.
  * @param[in]  _ring      the ring asked for.
  * @param[in]  _layers    the layers asked for.
- * @param[in]  _flags     d_desc_say's flags.
+ * @param[in]  _flags     d_desc_units_say's flags.
  * @param[out] _text      the buffer.
  * @param[in]  _capacity  the buffer's size.
- * @return what d_desc_say says.
+ * @return what d_desc_units_say says.
  */
 static
 int
@@ -464,13 +464,13 @@ d_tests_shelf_say(
                        _text,
                        _capacity);
 
-    return d_desc_say(D_DESC_OF(dj_tests_shelf),
-                      _shelf,
-                      _ring,
-                      _layers,
-                      _flags,
-                      d_desc_put_buffer,
-                      &buffer);
+    return d_desc_units_say(D_DESC_OF(dj_tests_shelf),
+                            _shelf,
+                            _ring,
+                            _layers,
+                            _flags,
+                            d_desc_put_buffer,
+                            &buffer);
 }
 
 // D_TESTS_DESC_FULL_BUILD
@@ -809,7 +809,7 @@ d_tests_desc_put_refuse(
 d_tests_desc_units_stop
   A put that stops, and what is refused.
   Tests the following:
-  - a put that asks to stop stops the description: d_desc_say says 1,
+  - a put that asks to stop stops the description: d_desc_units_say says 1,
     and the put is not called again, not even after a capital letter
   - a buffer keeps what fit, and a NUL after it
   - a null type, object or put is refused with -1
@@ -845,13 +845,13 @@ d_tests_desc_units_stop(
         unsigned calls = 0u;
 
         D_TEST_CHECK(_suite,
-                     d_desc_say(D_DESC_OF(dj_tests_shelf),
-                                &shelf,
-                                D_DESC_RING_NAME,
-                                D_DESC_LAYERS_ALL,
-                                D_DESC_CAPITAL,
-                                d_tests_desc_put_refuse,
-                                &calls) == 1);
+                     d_desc_units_say(D_DESC_OF(dj_tests_shelf),
+                                      &shelf,
+                                      D_DESC_RING_NAME,
+                                      D_DESC_LAYERS_ALL,
+                                      D_DESC_CAPITAL,
+                                      d_tests_desc_put_refuse,
+                                      &calls) == 1);
         D_TEST_CHECK(_suite,
                      calls == 1u);
     }
@@ -881,29 +881,29 @@ d_tests_desc_units_stop(
                        text,
                        sizeof(text));
     D_TEST_CHECK(_suite,
-                 d_desc_say(NULL,
-                            &shelf,
-                            0u,
-                            0u,
-                            0u,
-                            d_desc_put_buffer,
-                            &buffer) == -1);
+                 d_desc_units_say(NULL,
+                                  &shelf,
+                                  0u,
+                                  0u,
+                                  0u,
+                                  d_desc_put_buffer,
+                                  &buffer) == -1);
     D_TEST_CHECK(_suite,
-                 d_desc_say(D_DESC_OF(dj_tests_shelf),
-                            NULL,
-                            0u,
-                            0u,
-                            0u,
-                            d_desc_put_buffer,
-                            &buffer) == -1);
+                 d_desc_units_say(D_DESC_OF(dj_tests_shelf),
+                                  NULL,
+                                  0u,
+                                  0u,
+                                  0u,
+                                  d_desc_put_buffer,
+                                  &buffer) == -1);
     D_TEST_CHECK(_suite,
-                 d_desc_say(D_DESC_OF(dj_tests_shelf),
-                            &shelf,
-                            0u,
-                            0u,
-                            0u,
-                            NULL,
-                            &buffer) == -1);
+                 d_desc_units_say(D_DESC_OF(dj_tests_shelf),
+                                  &shelf,
+                                  0u,
+                                  0u,
+                                  0u,
+                                  NULL,
+                                  &buffer) == -1);
     D_TEST_CHECK(_suite,
                  ( (buffer.size == 0u) &&
                    (text[0] == '\0') ));
@@ -1099,7 +1099,7 @@ d_tests_desc_units_options
   Tests the following:
   - without settings, the ring and layers are the knobs'
   - a type declares once, by an identifier
-  - desc.ring and desc.layers set through a registry reach d_desc_say, and
+  - desc.ring and desc.layers set through a registry reach d_desc_units_say, and
     desc.<type>.ring sets one declared type's ring alone
   - a value no ring has is refused
 */
@@ -1172,7 +1172,7 @@ d_tests_desc_units_options(
 
 /*
 d_tests_desc_units_say_options
-  d_desc_say taking the options.
+  d_desc_units_say taking the options.
   Tests the following:
   - D_DESC_RING_OPTION and D_DESC_LAYERS_OPTION take what the djin says
 */
