@@ -35,16 +35,16 @@ d_tests_codec_errors_to_net(
     struct dj_test_suite* _suite
 )
 {
-    const struct dj_tests_codec_mapping MAP[] =
+    const struct dj_tests_codec_mapping MAP[]  =
     {
         { D_NET_CODEC_OK,                     D_NET_OK                     },
         { D_NET_CODEC_ERROR_INVALID_ARGUMENT, D_NET_ERROR_INVALID_ARGUMENT },
         { D_NET_CODEC_ERROR_MALFORMED,        D_NET_ERROR_PROTOCOL         },
         { D_NET_CODEC_ERROR_BUFFER_TOO_SMALL, D_NET_ERROR_INVALID_ARGUMENT }
     };
-    const size_t count  = sizeof(MAP) / sizeof(MAP[0]);
-    bool         mapped = true;
-    bool         result = true;
+    const size_t                        count  = sizeof(MAP) / sizeof(MAP[0]);
+    bool                                mapped = true;
+    bool                                result = true;
 
     // each error against the table
     for (size_t i = 0u; i < count; ++i)

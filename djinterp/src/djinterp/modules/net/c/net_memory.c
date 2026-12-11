@@ -519,8 +519,8 @@ d_net_memory_read(
 )
 {
     struct dj_net_memory* const memory    = (struct dj_net_memory*)_connection;
-    const size_t               remaining = memory->input_size -
-                                           memory->input_offset;
+    const size_t                remaining = memory->input_size -
+                                            memory->input_offset;
 
     // a closed stream reads nothing at all
     if (!memory->open)

@@ -126,7 +126,7 @@ tests_http_methods()
 
     result = D_TESTS_NET_CHECK(
                  ( (internal::same(net::http_method_name(
-                                         net::DHttpMethod::delete_),
+                                       net::DHttpMethod::delete_),
                                    "DELETE")) &&
                    (net::http_method_name(net::DHttpMethod::other) ==
                     D_NULLPTR) ),
@@ -144,7 +144,7 @@ tests_http_methods()
                    (!net::http_method_is_safe(net::DHttpMethod::post))     &&
                    (net::http_method_is_idempotent(net::DHttpMethod::put)) &&
                    (!net::http_method_is_idempotent(
-                        net::DHttpMethod::other)) ),
+                         net::DHttpMethod::other)) ),
                  "safety and idempotence") && result;
 
     return result;
@@ -170,7 +170,7 @@ tests_http_versions()
 
     result = D_TESTS_NET_CHECK(
                  ( (internal::same(net::http_version_name(
-                                         net::DHttpVersion::http_1_0),
+                                       net::DHttpVersion::http_1_0),
                                    "HTTP/1.0")) &&
                    (net::http_version_name(net::DHttpVersion::unknown) ==
                     D_NULLPTR) ),
@@ -214,12 +214,12 @@ tests_http_status()
                  ( (internal::same(net::http_status_reason(413),
                                    "Content Too Large")) &&
                    (internal::same(net::http_status_reason(
-                                         net::DHttpStatus::ok),
+                                       net::DHttpStatus::ok),
                                    "OK"))                &&
                    (net::http_status_class_of(net::DHttpStatus::found) ==
                     net::DHttpStatusClass::redirection) &&
                    (!net::http_status_allows_content(
-                        net::DHttpStatus::no_content))   &&
+                         net::DHttpStatus::no_content))   &&
                    (net::http_status_is_redirect(
                         net::DHttpStatus::see_other)) ),
                  "reasons, classes, content, and redirects") && result;

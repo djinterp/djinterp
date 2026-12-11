@@ -94,8 +94,8 @@ d_tests_tls_refused_as(
     const enum dj_tls_error status = d_tls_context_init(&context,
                                                         _engine,
                                                         _config);
-    const bool             empty  = ( (context.engine == NULL) &&
-                                      (context.handle == NULL) );
+    const bool              empty  = ( (context.engine == NULL) &&
+                                       (context.handle == NULL) );
 
     // a refusal that was not one keeps nothing alive past the test
     if (status == D_TLS_OK)
@@ -233,7 +233,7 @@ d_tests_tls_context_engine(
     struct dj_test_suite*            _suite
 )
 {
-    char                 absent[400] = { 0 };
+    char                  absent[400] = { 0 };
     struct dj_tls_config  trust       = { .verify_hostname = true };
     struct dj_tls_config  mismatch    = { .verify_hostname = false };
     struct dj_tls_context context     = { .engine = NULL };
@@ -305,7 +305,7 @@ d_tests_tls_contexts(
 {
     struct dj_tests_tls_world* const world    = d_tests_tls_world();
     const struct dj_tls_engine       counting = d_tests_tls_counting_engine();
-    bool                            result   = true;
+    bool                             result   = true;
 
     // the run's certificates name the files these tests load
     if (world == NULL)

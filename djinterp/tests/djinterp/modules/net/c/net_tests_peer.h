@@ -111,24 +111,24 @@ struct dj_tests_net_peer
 {
     struct dj_net_connection base;        // must stay first
     struct dj_tests_net_turn turns[D_TESTS_NET_PEER_TURNS];
-    size_t                  count;       // turns scripted
-    size_t                  released;    // turns released
-    size_t                  current;     // first turn not fully read
-    size_t                  matched;     // output searched for `after`
-    bool                    hangs_up;    // end of stream after the last
-    unsigned char           output[D_TESTS_NET_PEER_OUTPUT_BYTES];
-    size_t                  sent;        // bytes in output
-    size_t                  recv_chunk;  // most bytes per read; 0: any
-    size_t                  send_chunk;  // most bytes per write; 0: any
-    size_t                  fail_after;  // output size that fails a write
-    bool                    resets;      // that failure is a reset
-    bool                    lies;        // reads claim too many bytes
-    bool                    stalls;      // writes take nothing
-    bool                    uncounted;   // available refuses
-    int                     reads;       // calls to read
-    int                     writes;      // calls to write
-    int                     closes;      // calls to close
-    int                     destroys;    // calls to destroy
+    size_t                   count;       // turns scripted
+    size_t                   released;    // turns released
+    size_t                   current;     // first turn not fully read
+    size_t                   matched;     // output searched for `after`
+    bool                     hangs_up;    // end of stream after the last
+    unsigned char            output[D_TESTS_NET_PEER_OUTPUT_BYTES];
+    size_t                   sent;        // bytes in output
+    size_t                   recv_chunk;  // most bytes per read; 0: any
+    size_t                   send_chunk;  // most bytes per write; 0: any
+    size_t                   fail_after;  // output size that fails a write
+    bool                     resets;      // that failure is a reset
+    bool                     lies;        // reads claim too many bytes
+    bool                     stalls;      // writes take nothing
+    bool                     uncounted;   // available refuses
+    int                      reads;       // calls to read
+    int                      writes;      // calls to write
+    int                      closes;      // calls to close
+    int                      destroys;    // calls to destroy
 };
 
 // 1.3    Functions
@@ -282,17 +282,17 @@ struct dj_tests_net_toy
     enum dj_tls_error create_status;     // what session_create reports
     enum dj_tls_error handshake_status;  // a failure to report instead
     enum dj_tls_error read_status;       // a failure reads report instead
-    const char*      cert_name;         // the peer certificate's name
-    uint32_t         verdict;           // its chain, as the toy saw it
-    bool             alerts;            // whether to report the two below
-    int32_t          alert_sent;        // the alert this end sent
-    int32_t          alert_received;    // the alert the peer sent
-    char             last_host[64];     // the host a session checks
-    char             last_sni[64];      // the name a session sends
-    int              creates;           // calls to session_create
-    int              destroys;          // sessions freed
-    int              shutdowns;         // close_notify queued
-    int              releases;          // contexts freed
+    const char*       cert_name;         // the peer certificate's name
+    uint32_t          verdict;           // its chain, as the toy saw it
+    bool              alerts;            // whether to report the two below
+    int32_t           alert_sent;        // the alert this end sent
+    int32_t           alert_received;    // the alert the peer sent
+    char              last_host[64];     // the host a session checks
+    char              last_sni[64];      // the name a session sends
+    int               creates;           // calls to session_create
+    int               destroys;          // sessions freed
+    int               shutdowns;         // close_notify queued
+    int               releases;          // contexts freed
 };
 
 // 2.3    Functions

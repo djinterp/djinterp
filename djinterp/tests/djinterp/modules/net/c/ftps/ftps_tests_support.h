@@ -62,21 +62,22 @@ struct dj_tests_ftps_server
     struct dj_tests_ftps_server_config cfg;           // its behaviour
     struct dj_tls_context              tls;           // its toy context
     struct dj_tcp_listener             listener;      // on 127.0.0.1
-    uint16_t                          port;          // the listener's port
-    pthread_t                         thread;        // the session's thread
-    int                               saw_user_in_clear;  // USER before TLS
-    int                               logins;        // successful logins
-    int                               epsv_count;    // EPSV commands
-    int                               data_tls;      // secured data
-    int                               data_plain;    // plain data
-    int                               data_resumed;  // resumed data sessions
-    int                               data_fresh;    // full data handshakes
-    int                               ccc_done;      // CCC ended TLS cleanly
-    int                               upload_clean;  // an upload's orderly end
-    int                               upload_waited; // the client waited for it
-    char                              type;          // the last TYPE
-    char                              stored[4096];  // an upload's first octets
-    size_t                            stored_len;    // how many it kept
+    uint16_t                           port;          // the listener's port
+    pthread_t                          thread;        // the session's thread
+    int                                saw_user_in_clear;  // USER before TLS
+    int                                logins;        // successful logins
+    int                                epsv_count;    // EPSV commands
+    int                                data_tls;      // secured data
+    int                                data_plain;    // plain data
+    int                                data_resumed;  // resumed data sessions
+    int                                data_fresh;    // full data handshakes
+    int                                ccc_done;      // CCC ended TLS cleanly
+    int                                upload_clean;  // an upload's orderly end
+
+    int    upload_waited; // the client waited for it
+    char   type;          // the last TYPE
+    char   stored[4096];  // an upload's first octets
+    size_t stored_len;    // how many it kept
 };
 
 // g_big, HELLO

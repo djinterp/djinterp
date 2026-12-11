@@ -860,10 +860,10 @@ d_net_endpoint_format_parts(
     }
 
     const struct dj_pack_text host    = { _host.data, host_length };
-    const bool               local   = (_protocol == D_NET_PROTOCOL_UNIX);
-    const bool               bracket = ( (!local) &&
-                                         (d_net_text_contains(host,
-                                                              ':')) );
+    const bool                local   = (_protocol == D_NET_PROTOCOL_UNIX);
+    const bool                bracket = ( (!local) &&
+                                          (d_net_text_contains(host,
+                                                               ':')) );
 
     // the host, its brackets, and a colon and port unless it is a path
     const size_t length = host_length + ((bracket) ? 2u : 0u) +
@@ -1430,7 +1430,7 @@ d_net_pump(
                                   sizeof(chunk));
 
         // pass on whatever arrived, even alongside an error
-        size_t                 written = 0u;
+        size_t                  written = 0u;
         const enum dj_net_error sent    = d_net_write_all(_sink,
                                                           chunk,
                                                           result.count,
@@ -1607,9 +1607,9 @@ d_net_read_to_sink(
     // deliver the payload a chunk at a time
     while (remaining > 0u)
     {
-        const size_t           want = (remaining < sizeof(chunk))
-                                          ? remaining
-                                          : sizeof(chunk);
+        const size_t            want = (remaining < sizeof(chunk))
+                                           ? remaining
+                                           : sizeof(chunk);
         const enum dj_net_error part = d_net_read_exactly(_connection,
                                                           chunk,
                                                           want,

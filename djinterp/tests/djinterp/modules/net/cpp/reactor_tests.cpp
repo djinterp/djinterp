@@ -313,8 +313,8 @@ tests_reactor_dispatch()
     net::DEventMask::value seen    = net::DEventMask::none;
     bool                   result  = true;
 
-    const bool piped = (::pipe(ends) == 0);
-    const bool added =
+    const bool    piped   = (::pipe(ends) == 0);
+    const bool    added   =
         ( (piped) &&
           (loop.add(ends[0],
                     net::DEventMask::readable,

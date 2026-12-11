@@ -67,7 +67,7 @@ d_ssh_key_type(
         return D_SSH_ERROR_INVALID_ARGUMENT;
     }
 
-    struct dj_ssh_reader  reader = { 0 };
+    struct dj_ssh_reader reader = { 0 };
     const unsigned char* name   = NULL;
     size_t               length = 0;
 
@@ -130,9 +130,9 @@ d_ssh_fingerprint(
         return D_SSH_ERROR_INVALID_ARGUMENT;
     }
 
-    const struct dj_pack_bytes key = { _key,
-                                      _size };
-    uint8_t                   digest[D_NET_DIGEST_SHA256_SIZE] = { 0 };
+    const struct dj_pack_bytes key                              = { _key,
+                                                                   _size };
+    uint8_t                    digest[D_NET_DIGEST_SHA256_SIZE] = { 0 };
 
     // the digest refuses only what the validation above already has
     if (!d_net_digest_compute(D_NET_DIGEST_SHA256,

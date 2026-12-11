@@ -56,7 +56,7 @@ d_tests_net_pipe_refusals(
 )
 {
     struct dj_net_pipe pipe       = { .rings[0].size = 0u };
-    unsigned char     storage[8] = { 0 };
+    unsigned char      storage[8] = { 0 };
 
     const bool refused =
         ( (d_net_pipe_init(NULL,
@@ -172,10 +172,10 @@ d_tests_net_pipe_limits(
 )
 {
     struct dj_net_pipe        pipe      = { .rings[0].size = 0u };
-    unsigned char            to_b[8]   = { 0 };
-    unsigned char            to_a[8]   = { 0 };
-    unsigned char            bytes[10] = { 0 };
-    unsigned char            read[10]  = { 0 };
+    unsigned char             to_b[8]   = { 0 };
+    unsigned char             to_a[8]   = { 0 };
+    unsigned char             bytes[10] = { 0 };
+    unsigned char             read[10]  = { 0 };
     struct dj_net_connection* a         = NULL;
     struct dj_net_connection* b         = NULL;
 
@@ -242,11 +242,11 @@ d_tests_net_pipe_wrap(
 )
 {
     struct dj_net_pipe pipe      = { .rings[0].size = 0u };
-    unsigned char     to_b[13]  = { 0 };
-    unsigned char     to_a[1]   = { 0 };
-    unsigned char     piece[16] = { 0 };
-    unsigned char     back[16]  = { 0 };
-    bool              same      = true;
+    unsigned char      to_b[13]  = { 0 };
+    unsigned char      to_a[1]   = { 0 };
+    unsigned char      piece[16] = { 0 };
+    unsigned char      back[16]  = { 0 };
+    bool               same      = true;
 
     (void)d_net_pipe_init(&pipe,
                           to_b,
@@ -259,7 +259,7 @@ d_tests_net_pipe_wrap(
          round < 200u;
          ++round)
     {
-        const size_t           size = 1u + (round % 11u);
+        const size_t            size = 1u + (round % 11u);
         struct dj_net_io_result in   = { 0u, D_NET_OK };
         struct dj_net_io_result out  = { 0u, D_NET_OK };
 
@@ -365,12 +365,12 @@ d_tests_net_pipes(
 )
 {
     struct dj_net_pipe     pipe     = { .rings[0].size = 0u };
-    unsigned char         to_b[64] = { 0 };
-    unsigned char         to_a[64] = { 0 };
-    unsigned char         read[16] = { 0 };
-    size_t                count    = 0u;
+    unsigned char          to_b[64] = { 0 };
+    unsigned char          to_a[64] = { 0 };
+    unsigned char          read[16] = { 0 };
+    size_t                 count    = 0u;
     struct dj_net_endpoint address  = { .port = 0u };
-    bool                  result   = true;
+    bool                   result   = true;
 
     const bool made =
         (d_net_pipe_init(&pipe,
@@ -451,13 +451,13 @@ d_tests_net_pipe_halves(
 )
 {
     struct dj_net_connection* const a       = d_net_pipe_connection(
-                                                 _pipe,
-                                                 D_NET_PIPE_A);
+                                                  _pipe,
+                                                  D_NET_PIPE_A);
     struct dj_net_connection* const b       = d_net_pipe_connection(
-                                                 _pipe,
-                                                 D_NET_PIPE_B);
-    unsigned char                  read[8] = { 0 };
-    size_t                         count   = 9u;
+                                                  _pipe,
+                                                  D_NET_PIPE_B);
+    unsigned char                   read[8] = { 0 };
+    size_t                          count   = 9u;
 
     const bool written =
         ( (d_net_write_all(a,
@@ -534,13 +534,13 @@ d_tests_net_pipe_closed(
 )
 {
     struct dj_net_connection* const a       = d_net_pipe_connection(
-                                                 _pipe,
-                                                 D_NET_PIPE_A);
+                                                  _pipe,
+                                                  D_NET_PIPE_A);
     struct dj_net_connection* const b       = d_net_pipe_connection(
-                                                 _pipe,
-                                                 D_NET_PIPE_B);
-    unsigned char                  read[8] = { 0 };
-    size_t                         count   = 5u;
+                                                  _pipe,
+                                                  D_NET_PIPE_B);
+    unsigned char                   read[8] = { 0 };
+    size_t                          count   = 5u;
 
     (void)d_net_write_all(a,
                           "left",
@@ -611,9 +611,9 @@ d_tests_net_pipe_ends(
 )
 {
     struct dj_net_pipe pipe     = { .rings[0].size = 0u };
-    unsigned char     to_b[16] = { 0 };
-    unsigned char     to_a[16] = { 0 };
-    bool              result   = true;
+    unsigned char      to_b[16] = { 0 };
+    unsigned char      to_a[16] = { 0 };
+    bool               result   = true;
 
     (void)d_net_pipe_init(&pipe,
                           to_b,
@@ -648,7 +648,7 @@ d_tests_net_memory_writes(
 )
 {
     struct dj_net_memory            memory     = { .open = false };
-    unsigned char                  storage[4] = { 0 };
+    unsigned char                   storage[4] = { 0 };
     struct dj_tests_net_sink_buffer buffer     = { storage,
                                                   sizeof(storage),
                                                   0u };
@@ -711,7 +711,7 @@ d_tests_net_memory_afresh(
 {
     const struct dj_pack_sink discard = { NULL,
                                          NULL };
-    char                     read[8] = { 0 };
+    char                      read[8] = { 0 };
 
     d_net_memory_init(_memory,
                       "uvwxyz",
@@ -751,8 +751,8 @@ d_tests_net_memory_reads(
     const struct dj_pack_sink discard = { NULL,
                                          NULL };
     struct dj_net_memory      memory  = { .open = false };
-    char                     read[8] = { 0 };
-    size_t                   count   = 0u;
+    char                      read[8] = { 0 };
+    size_t                    count   = 0u;
 
     d_net_memory_init(&memory,
                       "abcdefgh",
@@ -822,9 +822,9 @@ d_tests_net_memory(
     const struct dj_pack_sink discard = { NULL,
                                          NULL };
     struct dj_net_memory      memory  = { .open = false };
-    char                     read[8] = { 0 };
-    size_t                   count   = 0u;
-    bool                     result  = true;
+    char                      read[8] = { 0 };
+    size_t                    count   = 0u;
+    bool                      result  = true;
 
     d_net_memory_init(NULL,
                       "x",

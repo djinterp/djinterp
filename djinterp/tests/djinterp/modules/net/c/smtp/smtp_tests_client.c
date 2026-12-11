@@ -79,22 +79,22 @@ d_tests_smtp_pipelined_run(
     struct dj_smtp_send_report* _report
 )
 {
-    static const char* const RECIPIENTS[] = { "bob@example.com",
-                                              "nobody@example.com" };
-    const struct dj_smtp_credentials credentials = { .user      = "alice",
-                                                    .secret    = "s3cret",
-                                                    .mechanism = 0u };
-    const struct dj_smtp_envelope    envelope    =
+    static const char* const         RECIPIENTS[] = { "bob@example.com",
+                                                      "nobody@example.com" };
+    const struct dj_smtp_credentials credentials  = { .user      = "alice",
+                                                     .secret    = "s3cret",
+                                                     .mechanism = 0u };
+    const struct dj_smtp_envelope    envelope     =
     {
         .sender          = "alice@example.org",
         .recipients      = RECIPIENTS,
         .recipient_count = 2u
     };
-    enum dj_smtp_error step = d_tests_smtp_open(
-                                 _client,
-                                 d_tests_net_peer_connection(_peer,
-                                                             true),
-                                 true);
+    enum dj_smtp_error               step         = d_tests_smtp_open(
+        _client,
+        d_tests_net_peer_connection(_peer,
+                                    true),
+        true);
 
     if (step == D_SMTP_OK)
     {
@@ -130,9 +130,9 @@ d_tests_smtp_client_script(
     struct dj_test_suite* _suite
 )
 {
-    static const char              MESSAGE[]      =
+    static const char               MESSAGE[]      =
         "Subject: hi\r\n\r\n.dot\r\nbody";
-    const char* const              TEST           =
+    const char* const               TEST           =
         "dj_smtp_client (pipelined)";
     struct dj_smtp_recipient_status statuses[2]    = { { .code = 0u } };
     struct dj_smtp_send_report      report         = { .recipients =
@@ -147,14 +147,14 @@ d_tests_smtp_client_script(
         "550 5.1.1 No such user\r\n354 Go ahead\r\n"
         "250 2.0.0 Queued\r\n221 2.0.0 Bye\r\n");
     struct dj_smtp_client           client         = { .utf8 = false };
-    char                           expected[1024] = { 0 };
+    char                            expected[1024] = { 0 };
     struct dj_smtp_buffer           text           =
     {
         .data     = expected,
         .capacity = sizeof(expected),
         .length   = 0
     };
-    bool                           result         = true;
+    bool                            result         = true;
 
     if (!D_TESTS_NET_ASSERT( (peer != NULL),
                              TEST,
@@ -211,11 +211,11 @@ d_tests_smtp_client_cram(
     struct dj_test_suite* _suite
 )
 {
-    static const char               EXPECTED[]  =
+    static const char                EXPECTED[]  =
         "EHLO c.example\r\n"
         "AUTH CRAM-MD5\r\n"
         "dGltIGI5MTNhNjAyYzdlZGE3YTQ5NWI0ZTZlNzMzNGQzODkw\r\n";
-    const char* const               TEST        = "dj_smtp_client (CRAM-MD5)";
+    const char* const                TEST        = "dj_smtp_client (CRAM-MD5)";
     const struct dj_smtp_credentials credentials =
     {
         .user      = "tim",
@@ -230,7 +230,7 @@ d_tests_smtp_client_cram(
         "235 2.7.0 Authentication successful\r\n");
     struct dj_smtp_client            client      = { .utf8 = false };
     enum dj_smtp_error               step        = D_SMTP_ERROR_STATE;
-    bool                            result      = true;
+    bool                             result      = true;
 
     d_smtp_client_init(&client);
 
@@ -280,8 +280,8 @@ d_tests_smtp_client_serial(
     struct dj_test_suite* _suite
 )
 {
-    static const char* const     RECIPIENTS[] = { "d@example.net" };
-    const char* const            TEST         = "dj_smtp_client (serial)";
+    static const char* const      RECIPIENTS[] = { "d@example.net" };
+    const char* const             TEST         = "dj_smtp_client (serial)";
     const struct dj_smtp_envelope envelope     =
     {
         .sender          = "a@example.org",
@@ -296,7 +296,7 @@ d_tests_smtp_client_serial(
     struct dj_smtp_client         client       = { .utf8 = false };
     enum dj_smtp_error            opened       = D_SMTP_ERROR_STATE;
     enum dj_smtp_error            sent         = D_SMTP_ERROR_STATE;
-    bool                         result       = true;
+    bool                          result       = true;
 
     d_smtp_client_init(&client);
 
@@ -356,22 +356,22 @@ d_tests_smtp_client_attach_with(
     struct dj_test_suite* _suite
 )
 {
-    const char* const                   TEST        =
+    const char* const                    TEST        =
         "d_smtp_client_attach_with";
     const struct dj_smtp_credentials     credentials = { .user   = "u",
                                                         .secret = "p" };
     struct dj_tests_net_peer*            peer        = d_tests_smtp_peer(
-                                                          "220 x\r\n"
-                                                          "250-x\r\n"
-                                                          "250 AUTH PLAIN\r\n"
-                                                          "235 ok\r\n");
+                                                           "220 x\r\n"
+                                                           "250-x\r\n"
+                                                           "250 AUTH PLAIN\r\n"
+                                                           "235 ok\r\n");
     struct dj_tests_net_peer*            again       = d_tests_smtp_peer(
-                                                          "220 x\r\n"
-                                                          "250-x\r\n"
-                                                          "250 AUTH PLAIN\r\n");
+        "220 x\r\n"
+        "250-x\r\n"
+        "250 AUTH PLAIN\r\n");
     struct dj_smtp_client                client      = { .utf8 = false };
     struct dj_smtp_client_attach_options options     = { .secure = false };
-    bool                                result      = true;
+    bool                                 result      = true;
 
     d_smtp_client_init(&client);
     d_smtp_client_attach_options_init(&options);
@@ -468,20 +468,20 @@ d_tests_smtp_client_guards(
     struct dj_test_suite* _suite
 )
 {
-    static const char* const        EVIL[]      =
+    static const char* const         EVIL[]      =
         { "e@example.com>\r\nRCPT TO:<x@example.com" };
-    const char* const               TEST        = "dj_smtp_client (guards)";
+    const char* const                TEST        = "dj_smtp_client (guards)";
     const struct dj_smtp_credentials credentials = { .user   = "u",
                                                     .secret = "p" };
     const struct dj_smtp_envelope    envelope    = { .sender          = "",
                                                     .recipients      = EVIL,
                                                     .recipient_count = 1u };
     struct dj_tests_net_peer*        peer        = d_tests_smtp_peer(
-                                                      "220 x\r\n250-x\r\n"
-                                                      "250-PIPELINING\r\n"
-                                                      "250 AUTH PLAIN\r\n");
+                                                       "220 x\r\n250-x\r\n"
+                                                       "250-PIPELINING\r\n"
+                                                       "250 AUTH PLAIN\r\n");
     struct dj_smtp_client            client      = { .utf8 = false };
-    bool                            guarded     = false;
+    bool                             guarded     = false;
 
     if ( (peer) &&
          (d_tests_smtp_open(&client,
@@ -596,13 +596,13 @@ d_tests_smtp_client_attach(
     struct dj_test_suite* _suite
 )
 {
-    const char* const              TEST    = "d_smtp_client_attach";
+    const char* const               TEST    = "d_smtp_client_attach";
     struct dj_tests_net_peer*       peer    = d_tests_smtp_peer("220 x\r\n"
-                                                               "250 x\r\n");
+                                                                "250 x\r\n");
     struct dj_net_connection_vtable partial = { .read = NULL };
     struct dj_net_connection        broken  = { &partial };
     struct dj_smtp_client           client  = { .utf8 = false };
-    bool                           result  = true;
+    bool                            result  = true;
 
     d_smtp_client_init(&client);
     d_smtp_client_init(NULL);
@@ -666,10 +666,10 @@ d_tests_smtp_client_attach(
 //   struct: how a peer breaks, and what a client must make of it.
 struct dj_tests_smtp_breakage
 {
-    const char*       after_ehlo;  // what the peer says to EHLO, or NULL
-    bool              fails;       // every write fails
-    bool              resets;      // as a reset connection's would
-    bool              stalls;      // writes take nothing
+    const char*        after_ehlo;  // what the peer says to EHLO, or NULL
+    bool               fails;       // every write fails
+    bool               resets;      // as a reset connection's would
+    bool               stalls;      // writes take nothing
     enum dj_smtp_error status;      // what EHLO must report
     enum dj_net_error  cause;       // the cause the reader must keep
 };
@@ -690,7 +690,7 @@ d_tests_smtp_breaks(
 {
     struct dj_tests_net_peer* peer   = d_tests_net_peer_new();
     struct dj_smtp_client     client = { .utf8 = false };
-    bool                     broken = false;
+    bool                      broken = false;
 
     d_smtp_client_init(&client);
 
@@ -752,12 +752,13 @@ d_tests_smtp_client_failures(
         { "250-x\r\n", false, false, false, D_SMTP_ERROR_TIMED_OUT,
           D_NET_ERROR_TIMED_OUT }
     };
-    const char* const        TEST   = "dj_smtp_client (failures)";
+
+    const char* const         TEST   = "dj_smtp_client (failures)";
     struct dj_tests_net_peer* peer   = d_tests_smtp_peer("554 go away\r\n");
     struct dj_tests_net_peer* gone   = d_tests_smtp_peer("");
     struct dj_smtp_client     client = { .utf8 = false };
-    bool                     broken = true;
-    bool                     result = true;
+    bool                      broken = true;
+    bool                      result = true;
 
     // each breakage, in turn
     for (size_t i = 0; i < sizeof(CASES) / sizeof(CASES[0]); ++i)
@@ -817,7 +818,8 @@ static
 struct dj_tests_net_peer*
 d_tests_smtp_long_greeting(void)
 {
-    static unsigned char           first[D_TESTS_NET_PEER_TURN_BYTES] = { 0 };
+    static unsigned char first[D_TESTS_NET_PEER_TURN_BYTES] = { 0 };
+
     struct dj_tests_net_peer* const peer = d_tests_net_peer_new();
 
     memset(first,
@@ -861,7 +863,7 @@ d_tests_smtp_truncated_greeting(void)
 {
     struct dj_tests_net_peer* const peer   = d_tests_smtp_long_greeting();
     struct dj_smtp_client           client = { .utf8 = false };
-    bool                           kept   = false;
+    bool                            kept   = false;
 
     d_smtp_client_init(&client);
 
@@ -898,16 +900,16 @@ d_tests_smtp_client_replies(
     struct dj_test_suite* _suite
 )
 {
-    const char* const              TEST     = "dj_smtp_client (replies)";
+    const char* const               TEST     = "dj_smtp_client (replies)";
     const struct dj_smtp_envelope   envelope = { .sender = "a@example.org" };
     struct dj_tests_net_peer* const peer     = d_tests_smtp_peer(
-                                                  "220 x\r\n250 x\r\n"
-                                                  "250 OK\r\n250 OK\r\n"
-                                                  "299 odd\r\n400 odd\r\n"
-                                                  "354 go\r\n554 no\r\n");
+                                                   "220 x\r\n250 x\r\n"
+                                                   "250 OK\r\n250 OK\r\n"
+                                                   "299 odd\r\n400 odd\r\n"
+                                                   "354 go\r\n554 no\r\n");
     struct dj_smtp_client           client   = { .utf8 = false };
-    bool                           classes  = false;
-    bool                           result   = true;
+    bool                            classes  = false;
+    bool                            result   = true;
 
     // a transaction whose DATA is refused by class twice, then taken
     if ( (peer) &&
@@ -1053,12 +1055,13 @@ d_tests_smtp_sent_as(
     const char*                    _body
 )
 {
-    static char          script[D_TESTS_NET_PEER_TURN_BYTES] = { 0 };
-    static char          wire[D_TESTS_NET_PEER_OUTPUT_BYTES] = { 0 };
+    static char script[D_TESTS_NET_PEER_TURN_BYTES] = { 0 };
+    static char wire[D_TESTS_NET_PEER_OUTPUT_BYTES] = { 0 };
+
     struct dj_smtp_buffer replies  = { .data = NULL };
     struct dj_smtp_buffer expected = { .data = NULL };
     struct dj_smtp_client client   = { .utf8 = false };
-    bool                 sent     = false;
+    bool                  sent     = false;
 
     d_smtp_buffer_init(&replies,
                        script,
@@ -1110,17 +1113,18 @@ d_tests_smtp_client_messages(
     struct dj_test_suite* _suite
 )
 {
-    static const char* const     RECIPIENTS[] = { "b@example.org" };
-    static char                  large[(130u * 81u) + 1u] = { 0 };
-    static char                  body[(130u * 81u) + 4u]  = { 0 };
-    const char* const            TEST     = "dj_smtp_client (messages)";
+    static const char* const RECIPIENTS[]             = { "b@example.org" };
+    static char              large[(130u * 81u) + 1u] = { 0 };
+    static char              body[(130u * 81u) + 4u]  = { 0 };
+
+    const char* const             TEST     = "dj_smtp_client (messages)";
     const struct dj_smtp_envelope envelope =
     {
         .sender          = "a@example.org",
         .recipients      = RECIPIENTS,
         .recipient_count = 1u
     };
-    bool                         result   = true;
+    bool                          result   = true;
 
     // 130 lines of 79 'm's; then the same with the end of the data
     for (size_t i = 0; i < 130u; ++i)
@@ -1177,9 +1181,9 @@ d_tests_smtp_client_batches(
     struct dj_test_suite* _suite
 )
 {
-    static char                  sender[51u]      = { 0 };
-    static char                  names[130u][53u] = { { 0 } };
-    static const char*           recipients[130u] = { NULL };
+    static char                   sender[51u]      = { 0 };
+    static char                   names[130u][53u] = { { 0 } };
+    static const char*            recipients[130u] = { NULL };
     const struct dj_smtp_envelope envelope         =
     {
         .sender          = sender,

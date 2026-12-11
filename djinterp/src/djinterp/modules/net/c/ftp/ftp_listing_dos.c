@@ -78,16 +78,16 @@ d_ftp_internal_read_dos_clock(
 )
 {
     struct dj_pack_text clock     = _token;
-    bool               afternoon = false;
-    bool               meridiem  = false;
+    bool                afternoon = false;
+    bool                meridiem  = false;
 
     // a trailing AM or PM marks a 12-hour clock
     if (clock.length > 2u)
     {
         const struct dj_pack_text suffix  = { clock.data + clock.length - 2u,
                                              2u };
-        const bool               morning = d_net_ascii_ieq_cstr(suffix,
-                                                                "AM");
+        const bool                morning = d_net_ascii_ieq_cstr(suffix,
+                                                                 "AM");
 
         afternoon = d_net_ascii_ieq_cstr(suffix,
                                          "PM");
@@ -191,8 +191,8 @@ d_ftp_internal_dos_date(
     struct dj_pack_text _date
 )
 {
-    const unsigned    year = d_ftp_internal_digits_value(_date.data + 6u,
-                                                         _date.length - 6u);
+    const unsigned     year = d_ftp_internal_digits_value(_date.data + 6u,
+                                                          _date.length - 6u);
     struct dj_ftp_time time = { 0u, 0u, 0u, 0u, 0u, 0u, 0u };
 
     time.month = (uint8_t)d_ftp_internal_digits_value(_date.data,
@@ -264,8 +264,8 @@ d_ftp_internal_parse_dos(
     struct dj_ftp_entry* _out
 )
 {
-    const size_t             date_end = d_ftp_internal_token_end(_line,
-                                                                 0u);
+    const size_t              date_end = d_ftp_internal_token_end(_line,
+                                                                  0u);
     const struct dj_pack_text date     = { _line.data, date_end };
 
     // the line opens with its date
@@ -275,28 +275,28 @@ d_ftp_internal_parse_dos(
     }
 
     struct dj_ftp_time time        = d_ftp_internal_dos_date(date);
-    const size_t      clock_start = d_ftp_internal_skip_blanks(_line,
-                                                               date_end);
-    const size_t      clock_end   = d_ftp_internal_token_end(_line,
-                                                             clock_start);
-    const size_t      kind_start  = d_ftp_internal_skip_blanks(_line,
-                                                               clock_end);
-    const size_t      kind_end    = d_ftp_internal_token_end(_line,
-                                                             kind_start);
-    const size_t      name_start  = d_ftp_internal_skip_blanks(_line,
-                                                               kind_end);
+    const size_t       clock_start = d_ftp_internal_skip_blanks(_line,
+                                                                date_end);
+    const size_t       clock_end   = d_ftp_internal_token_end(_line,
+                                                              clock_start);
+    const size_t       kind_start  = d_ftp_internal_skip_blanks(_line,
+                                                                clock_end);
+    const size_t       kind_end    = d_ftp_internal_token_end(_line,
+                                                              kind_start);
+    const size_t       name_start  = d_ftp_internal_skip_blanks(_line,
+                                                                kind_end);
 
     // the time of day, the kind, a name, and a date that exists
     if ( (!d_ftp_internal_read_dos_clock(
-              d_ftp_internal_span_at(_line,
-                                     clock_start,
-                                     clock_end),
-              &time))                                      ||
+               d_ftp_internal_span_at(_line,
+                                      clock_start,
+                                      clock_end),
+               &time))                                      ||
          (!d_ftp_internal_dos_kind(
-              d_ftp_internal_span_at(_line,
-                                     kind_start,
-                                     kind_end),
-              _out))                                       ||
+               d_ftp_internal_span_at(_line,
+                                      kind_start,
+                                      kind_end),
+               _out))                                       ||
          (name_start >= _line.length)                      ||
          (!d_ftp_time_is_valid(&time)) )
     {

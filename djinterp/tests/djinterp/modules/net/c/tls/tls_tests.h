@@ -93,8 +93,8 @@ struct dj_tests_tls_world
 struct dj_tests_tls_pair
 {
     struct dj_net_pipe    pipe;
-    unsigned char        to_server[4096];
-    unsigned char        to_client[4096];
+    unsigned char         to_server[4096];
+    unsigned char         to_client[4096];
     struct dj_tls_session client;
     struct dj_tls_session server;
 };

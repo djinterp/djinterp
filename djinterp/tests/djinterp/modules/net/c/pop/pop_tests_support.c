@@ -45,10 +45,10 @@ d_tests_pop_script_read(
     }
 
     const struct dj_tests_pop_step* const step = &script->steps[script->at];
-    const size_t                         size = strlen(step->bytes);
-    const size_t                         left = size - script->offset;
-    const size_t                         take = (_size < left) ? _size
-                                                               : left;
+    const size_t                          size = strlen(step->bytes);
+    const size_t                          left = size - script->offset;
+    const size_t                          take = (_size < left) ? _size
+                                                                : left;
 
     memcpy(_buffer,
            step->bytes + script->offset,
@@ -225,10 +225,10 @@ d_tests_pop_capture_write(
 {
     struct dj_tests_pop_capture* const capture =
         (struct dj_tests_pop_capture*)_context;
-    const size_t                      room    =
+    const size_t                       room    =
         sizeof(capture->data) - capture->length;
-    const size_t                      take    = (_size < room) ? _size
-                                                               : room;
+    const size_t                       take    = (_size < room) ? _size
+                                                                : room;
 
     memcpy(capture->data + capture->length,
            _data,

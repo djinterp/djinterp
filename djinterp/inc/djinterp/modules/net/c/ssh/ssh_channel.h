@@ -105,11 +105,11 @@ struct dj_ssh_channel
 {
     struct dj_net_connection  base;         // the net.h view; must stay first
     struct dj_ssh_session*    session;      // the session it runs in
-    void*                    handle;       // engine channel
+    void*                     handle;       // engine channel
     enum dj_ssh_channel_state state;        // where it is
-    bool                     requested;    // exec, subsystem, or shell sent
-    bool                     eof_sent;     // nothing more will be written
-    int                      exit_status;  // from the server; -1 before close
+    bool                      requested;    // exec, subsystem, or shell sent
+    bool                      eof_sent;     // nothing more will be written
+    int                       exit_status;  // from the server; -1 before close
     enum dj_ssh_error         failure;      // behind its last failure
 };
 

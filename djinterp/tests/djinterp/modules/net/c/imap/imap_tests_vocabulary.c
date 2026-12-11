@@ -29,9 +29,9 @@
 struct dj_tests_imap_error_case
 {
     enum dj_imap_error error;
-    const char*       name;
+    const char*        name;
     enum dj_net_error  net;
-    char              kind;
+    char               kind;
 };
 
 // dj_tests_imap_vocabulary
@@ -58,7 +58,7 @@ struct dj_tests_imap_command_rule
 {
     enum dj_imap_command first;
     enum dj_imap_command last;
-    unsigned            states;
+    unsigned             states;
 };
 
 /*
@@ -723,7 +723,7 @@ d_tests_imap_lookup_refusals(
 )
 {
     enum dj_imap_flag found  = D_IMAP_FLAG_SEEN;
-    bool             result = true;
+    bool              result = true;
 
     const bool refused =
         ( (d_tests_imap_auth_find(d_pack_text_from_cstr("login-command")) ==
@@ -745,8 +745,8 @@ d_tests_imap_lookup_refusals(
           (!d_imap_flag_from_name(d_pack_text_from_cstr("\\Seen"),
                                   NULL))                        &&
           (!d_imap_mailbox_attribute_from_name(
-               d_pack_text_from_cstr("\\Sent"),
-               NULL))                                           &&
+                d_pack_text_from_cstr("\\Sent"),
+                NULL))                                           &&
           (!d_imap_status_item_from_name(d_pack_text_from_cstr("SIZE"),
                                          NULL))                 &&
           (d_imap_flag_from_name(d_pack_text_from_cstr("$junk"),
@@ -872,15 +872,15 @@ d_tests_imap_backends(
 )
 {
     const enum dj_imap_backend fallback = d_imap_backend_default();
-    const bool                never    =
+    const bool                 never    =
         ( (!d_imap_backend_is_available(D_IMAP_BACKEND_NONE))  &&
           (!d_imap_backend_is_available(D_IMAP_BACKEND_VMIME)) &&
           (!d_imap_backend_is_available(
                 (enum dj_imap_backend)D_IMAP_BACKEND_COUNT)) );
-    const bool usable =
+    const bool                 usable   =
         ( (fallback == D_IMAP_BACKEND_NONE) ||
           (d_imap_backend_is_available(fallback)) );
-    bool result = true;
+    bool                       result   = true;
 
     result = D_TESTS_NET_ASSERT(never,
                                 "d_imap_backend_is_available",

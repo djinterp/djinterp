@@ -93,12 +93,12 @@ struct dj_ftp_url
     struct dj_pack_text password;      // password, if has_password
     struct dj_pack_text host;          // host; an IPv6 literal's brackets go
     struct dj_pack_text path;          // path after the authority's '/'
-    uint16_t           port;          // explicit port, if has_port
-    char               type_code;     // ';type=' code: 'a', 'i', 'd', or 0
-    bool               has_user;      // a user name was given, maybe empty
-    bool               has_password;  // a ':' followed the user name
-    bool               has_port;      // an explicit port was given
-    bool               ipv6_literal;  // the host was written in brackets
+    uint16_t            port;          // explicit port, if has_port
+    char                type_code;     // ';type=' code: 'a', 'i', 'd', or 0
+    bool                has_user;      // a user name was given, maybe empty
+    bool                has_password;  // a ':' followed the user name
+    bool                has_port;      // an explicit port was given
+    bool                ipv6_literal;  // the host was written in brackets
 };
 
 

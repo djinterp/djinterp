@@ -792,7 +792,7 @@ struct dj_pop_command_line
     enum dj_pop_command command;
     struct dj_pack_text keyword;
     struct dj_pack_text args[D_POP_ARGS_MAX];
-    size_t             arg_count;
+    size_t              arg_count;
 };
 
 // 5.1.2
@@ -1318,10 +1318,10 @@ d_pop_body_encode_finish(
 struct dj_pop_reader
 {
     struct dj_net_line_buffer lines;
-    int32_t                  strict;
-    int32_t                  discarding;
+    int32_t                   strict;
+    int32_t                   discarding;
     enum dj_net_error         net_error;
-    char                     buffer[D_POP_LINE_CAPACITY];
+    char                      buffer[D_POP_LINE_CAPACITY];
 };
 
 // 8.2    Reader operations

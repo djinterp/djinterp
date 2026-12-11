@@ -837,9 +837,9 @@ tests_lmtp_held()
     dj_thread_t                thread  = dj_thread_t();
     const bool                 looping = ( (bound.has_value()) &&
                                            (::d_thread_create(
-                                                &thread,
-                                                &internal::smtp_main,
-                                                &smtp_server) == 0) );
+                                                  &thread,
+                                                  &internal::smtp_main,
+                                                  &smtp_server) == 0) );
 
     if (looping)
     {
@@ -919,10 +919,10 @@ tests_lmtp_hang_up()
                                                  16u,
                                                  "LHLO c.example\r\n") == 0) &&
                                 (written.find(
-                                     "MAIL FROM:<alice@example.org>\r\n"
-                                     "RCPT TO:<bob@example.com>\r\n"
-                                     "RCPT TO:<carol@example.com>\r\n"
-                                     "DATA\r\n") != std::string::npos),
+                                             "MAIL FROM:<alice@example.org>\r\n"
+                                             "RCPT TO:<bob@example.com>\r\n"
+                                             "RCPT TO:<carol@example.com>\r\n"
+                                             "DATA\r\n") != std::string::npos),
                                 "LHLO, then one pipelined batch") && result;
     result = D_TESTS_NET_CHECK( (!sent.has_value())                        &&
                                 (sent.error().code == lmtp::DError::closed) &&
@@ -970,8 +970,8 @@ tests_lmtp_moves()
     }
 
     lmtp::DResult<lmtp::DClient> made = lmtp::DClient::connect(
-                                          internal::options_for(server,
-                                                                ""));
+                                            internal::options_for(server,
+                                                                  ""));
 
     result = D_TESTS_NET_CHECK(made.has_value(),
                                "connect() returns an open client") && result;

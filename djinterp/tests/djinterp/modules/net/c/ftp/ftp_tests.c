@@ -132,7 +132,7 @@ d_tests_ftp_buffer_reset(
     return;
 }
 
-static char                g_out[512];
+static char                 g_out[512];
 static struct dj_ftp_buffer B;
 
 /**
@@ -179,10 +179,10 @@ static
 void
 t_replies(void)
 {
-    char                      st[256];  // filled before it is read
-    struct dj_ftp_reply_parser p   = { 0 };
-    struct dj_ftp_reply        r   = { 0 };
-    size_t                    used = 0;
+    char                       st[256];  // filled before it is read
+    struct dj_ftp_reply_parser p       = { 0 };
+    struct dj_ftp_reply        r       = { 0 };
+    size_t                     used    = 0;
     d_ftp_reply_parser_init(&p,
                             st,
                             sizeof st);
@@ -211,7 +211,7 @@ t_replies(void)
                        (d_tests_ftp_span_is(r.text,
                                             "Features:\n EPSV\n MDTM\nEnd")) );
     enum dj_ftp_status s     = D_FTP_STATUS_PENDING;
-    size_t            total = 0;
+    size_t             total = 0;
 
     // the reply a byte at a time, as a slow peer would send it
     for (size_t i = 0; i < strlen(m); i++)
@@ -306,8 +306,8 @@ t_replies(void)
                              &r) == D_FTP_STATUS_COMPLETE) &&
                        (d_tests_ftp_span_is(r.text,
                                             "partial")) );
-    char                      sm[8];  // filled before it is read
-    struct dj_ftp_reply_parser q = { 0 };
+    char                       sm[8];  // filled before it is read
+    struct dj_ftp_reply_parser q     = { 0 };
     d_ftp_reply_parser_init(&q,
                             sm,
                             sizeof sm);
@@ -417,8 +417,8 @@ t_replies_2(void)
                                          "x",
                                          &B) ==
                       D_FTP_ERROR_INVALID_ARGUMENT);
-    char                t8[8];  // filled before it is read
-    struct dj_ftp_buffer tb = { 0 };
+    char                 t8[8];  // filled before it is read
+    struct dj_ftp_buffer tb    = { 0 };
     d_ftp_buffer_init(&tb,
                       t8,
                       sizeof t8);
@@ -990,7 +990,7 @@ t_paths_time_3(void)
                                               "20260925123456")) );
     struct dj_ftp_time ep0 = { 1970, 1, 1, 0, 0, 0, 0 },
                       y2k = { 2000, 3, 1, 0, 0, 0, 0 };
-    int64_t sec           = 7;
+    int64_t            sec = 7;
     D_TESTS_FTP_CHECK( (d_ftp_time_to_unix(&ep0,
                                            &sec) == D_FTP_OK) &&
                        (sec == 0) );
@@ -1038,8 +1038,8 @@ t_paths_time_4(void)
     // times either side of 1970, decades apart, there and back
     for (int64_t s = -5000000000LL; s < 5000000000LL; s += 7777777)
     {
-        struct dj_ftp_time a = { 0 };
-        int64_t           b2 = 0;
+        struct dj_ftp_time a  = { 0 };
+        int64_t            b2 = 0;
         d_ftp_time_from_unix(s,
                              &a);
         d_ftp_time_to_unix(&a,
@@ -1137,8 +1137,8 @@ void
 t_listings(void)
 {
     struct dj_ftp_time  now = { 2026, 9, 26, 12, 0, 0, 0 };
-    struct dj_ftp_entry e = { 0 };
-    const char*        L1 =
+    struct dj_ftp_entry e   = { 0 };
+    const char*         L1  =
         "-rw-r--r--    1 owner    group        1234 Sep 25 12:34 my file.txt";
     D_TESTS_FTP_CHECK( (P(L1,
                           D_FTP_LISTING_AUTO,
@@ -1537,7 +1537,7 @@ void
 t_urls_ascii_3(void)
 {
     {
-        char                small[4] = { 0 };
+        char                 small[4] = { 0 };
         struct dj_ftp_buffer sb       = { 0 };
         d_ftp_buffer_init(&sb,
                           small,
@@ -1586,7 +1586,7 @@ void
 t_urls_ascii_4(void)
 {
     {
-        char                room[8] = { 0 };
+        char                 room[8] = { 0 };
         struct dj_ftp_buffer ab      = { 0 };
         d_ftp_buffer_init(&ab,
                           room,
@@ -1697,8 +1697,8 @@ static
 void
 t_urls_ascii_6(void)
 {
-    struct dj_ftp_ascii_state st = { 0 };
-    size_t                   used = 0;
+    struct dj_ftp_ascii_state st   = { 0 };
+    size_t                    used = 0;
 
     d_ftp_ascii_init(&st);
     d_tests_ftp_buffer_reset(&B);
@@ -1772,8 +1772,8 @@ t_urls_ascii_6(void)
                                                  &B) == D_FTP_OK) &&
                        (d_tests_ftp_buffer_is(&B,
                                               "a\rb")) );
-    char                s3[3];  // filled before it is read
-    struct dj_ftp_buffer b3 = { 0 };
+    char                 s3[3];  // filled before it is read
+    struct dj_ftp_buffer b3    = { 0 };
     d_ftp_buffer_init(&b3,
                       s3,
                       sizeof s3);
@@ -1826,8 +1826,8 @@ t_urls_ascii_7(void)
                                              &nb) ==
                         D_FTP_ERROR_INVALID_ARGUMENT) );
     struct dj_pack_text cur    = { "a\r\nb\n\nc\n", 8 }, line;
-    int                n      = 0;
-    const char*        want[] = { "a", "b", "", "c" };
+    int                 n      = 0;
+    const char*         want[] = { "a", "b", "", "c" };
     while (d_net_line_next(&cur,
                            &line))
     {
@@ -1932,12 +1932,12 @@ static
 void
 t_adapter_plain_2(void)
 {
-    static const enum dj_net_error GONE[] = { D_NET_ERROR_CLOSED,
-                                             D_NET_ERROR_CONNECTION_RESET,
-                                             D_NET_ERROR_CONNECTION_ABORTED };
-    struct dj_ftp_connection*      k      = &g_cl.control;
-    char                          buf[64];  // filled before it is read
-    size_t                        n       = 99;
+    static const enum dj_net_error GONE[]  = { D_NET_ERROR_CLOSED,
+                                              D_NET_ERROR_CONNECTION_RESET,
+                                              D_NET_ERROR_CONNECTION_ABORTED };
+    struct dj_ftp_connection*      k       = &g_cl.control;
+    char                           buf[64];  // filled before it is read
+    size_t                         n       = 99;
 
     // reads: the bytes, the end of the stream, a failure with its error kept
     d_tests_ftp_fake_on(k,

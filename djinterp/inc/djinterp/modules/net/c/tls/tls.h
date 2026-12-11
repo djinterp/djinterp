@@ -1321,7 +1321,7 @@ d_tls_ca_dir_candidates(
 // is NUL-terminated and has no newline. Only builds with D_CFG_TLS_KEYLOG
 // honour it.
 typedef void (*dj_tls_keylog_fn)(void*       _context,
-                                const char* _line);
+                                 const char* _line);
 
 // 8.1.2
 // dj_tls_config
@@ -1360,29 +1360,29 @@ struct dj_tls_config
     enum dj_tls_version     max_version;
 
     enum dj_tls_verify_mode verify;
-    bool                   verify_hostname;
+    bool                    verify_hostname;
 
-    bool                   use_system_trust;
-    const char*            ca_file;
-    const char*            ca_path;
-    struct dj_pack_text     ca_pem;
+    bool                use_system_trust;
+    const char*         ca_file;
+    const char*         ca_path;
+    struct dj_pack_text ca_pem;
 
-    const char*            certificate_file;
-    const char*            private_key_file;
-    struct dj_pack_text     certificate_pem;
-    struct dj_pack_text     private_key_pem;
+    const char*         certificate_file;
+    const char*         private_key_file;
+    struct dj_pack_text certificate_pem;
+    struct dj_pack_text private_key_pem;
 
-    const char*            cipher_list;
-    const char*            cipher_suites;
-    struct dj_pack_bytes    alpn;
-    bool                   alpn_required;
+    const char*          cipher_list;
+    const char*          cipher_suites;
+    struct dj_pack_bytes alpn;
+    bool                 alpn_required;
 
     size_t                 pin_count;
     uint8_t                pins[D_TLS_PINS_MAX][D_TLS_FINGERPRINT_LENGTH];
     bool                   pin_only;
 
-    dj_tls_keylog_fn        keylog;
-    void*                  keylog_context;
+    dj_tls_keylog_fn keylog;
+    void*            keylog_context;
 };
 
 // 8.1.3
@@ -1407,13 +1407,13 @@ struct dj_tls_plan
     enum dj_tls_role    role;
     enum dj_tls_version min_version;
     enum dj_tls_version max_version;
-    bool               verify_chain;
-    bool               request_certificate;
-    bool               require_certificate;
-    bool               verify_hostname;
-    bool               check_pins;
-    bool               offer_alpn;
-    bool               require_alpn;
+    bool                verify_chain;
+    bool                request_certificate;
+    bool                require_certificate;
+    bool                verify_hostname;
+    bool                check_pins;
+    bool                offer_alpn;
+    bool                require_alpn;
 };
 
 // 8.2    Configuration operations
@@ -1582,16 +1582,16 @@ enum dj_tls_engine_feature
 struct dj_tls_info
 {
     enum dj_tls_version version;
-    uint16_t           cipher_id;
-    char               cipher[D_TLS_CIPHER_NAME_MAX];
-    size_t             alpn_length;
-    char               alpn[D_TLS_ALPN_PROTOCOL_MAX + 1];
-    uint32_t           verify;
-    int32_t            alert_sent;
-    int32_t            alert_received;
-    bool               resumed;
-    bool               has_peer_certificate;
-    uint8_t            fingerprint[D_TLS_FINGERPRINT_LENGTH];
+    uint16_t            cipher_id;
+    char                cipher[D_TLS_CIPHER_NAME_MAX];
+    size_t              alpn_length;
+    char                alpn[D_TLS_ALPN_PROTOCOL_MAX + 1];
+    uint32_t            verify;
+    int32_t             alert_sent;
+    int32_t             alert_received;
+    bool                resumed;
+    bool                has_peer_certificate;
+    uint8_t             fingerprint[D_TLS_FINGERPRINT_LENGTH];
 };
 
 // 9.2    Engine operations
@@ -1641,8 +1641,8 @@ typedef void (*dj_tls_engine_session_destroy_fn)(void* _session);
 // take all _size bytes (at least 1), buffering what its next step does not
 // consume. Returns OK, OUT_OF_MEMORY, or BACKEND.
 typedef enum dj_tls_error (*dj_tls_engine_feed_fn)(void*       _session,
-                                                 const void* _data,
-                                                 size_t      _size);
+                                                   const void* _data,
+                                                   size_t      _size);
 
 // 9.2.6
 // dj_tls_engine_drain_fn
@@ -1651,9 +1651,9 @@ typedef enum dj_tls_error (*dj_tls_engine_feed_fn)(void*       _session,
 // count in *_out_size - 0 when nothing is pending. Returns OK or
 // BACKEND.
 typedef enum dj_tls_error (*dj_tls_engine_drain_fn)(void*   _session,
-                                                  void*   _buffer,
-                                                  size_t  _capacity,
-                                                  size_t* _out_size);
+                                                    void*   _buffer,
+                                                    size_t  _capacity,
+                                                    size_t* _out_size);
 
 // 9.2.7
 // dj_tls_engine_step_fn
@@ -1671,9 +1671,9 @@ typedef enum dj_tls_error (*dj_tls_engine_step_fn)(void* _session);
 // peer's close_notify arrives, or a failure. Handshake messages that arrive
 // after the handshake (session tickets, key updates) are absorbed here.
 typedef enum dj_tls_error (*dj_tls_engine_read_fn)(void*   _session,
-                                                 void*   _buffer,
-                                                 size_t  _capacity,
-                                                 size_t* _out_read);
+                                                   void*   _buffer,
+                                                   size_t  _capacity,
+                                                   size_t* _out_read);
 
 // 9.2.9
 // dj_tls_engine_write_fn
@@ -1681,9 +1681,9 @@ typedef enum dj_tls_error (*dj_tls_engine_read_fn)(void*   _session,
 // least 1 of _size (at least 1) bytes, storing the count in *_out_written;
 // WANT_READ if the engine must hear from the peer first; or a failure.
 typedef enum dj_tls_error (*dj_tls_engine_write_fn)(void*       _session,
-                                                  const void* _data,
-                                                  size_t      _size,
-                                                  size_t*     _out_written);
+                                                    const void* _data,
+                                                    size_t      _size,
+                                                    size_t*     _out_written);
 
 // 9.2.10
 // dj_tls_engine_describe_fn
@@ -1693,7 +1693,7 @@ typedef enum dj_tls_error (*dj_tls_engine_write_fn)(void*       _session,
 // cannot tell may be left alone. The verify bits are the chain result alone:
 // NONE if the chain validated, NOT_PERFORMED if it was not checked.
 typedef void (*dj_tls_engine_describe_fn)(void*              _session,
-                                         struct dj_tls_info* _out);
+                                          struct dj_tls_info* _out);
 
 // 9.2.11
 // dj_tls_engine_peer_name_fn
@@ -1702,8 +1702,8 @@ typedef void (*dj_tls_engine_describe_fn)(void*              _session,
 // engine, and returns true; returns false past the last entry, or when no
 // certificate was presented. Entries of other kinds are skipped.
 typedef bool (*dj_tls_engine_peer_name_fn)(void*                   _session,
-                                          size_t                  _index,
-                                          struct dj_tls_peer_name* _out);
+                                           size_t                  _index,
+                                           struct dj_tls_peer_name* _out);
 
 // 9.2.12
 // dj_tls_engine_peer_certificate_fn
@@ -1737,9 +1737,9 @@ typedef enum dj_tls_error (*dj_tls_engine_session_resume_fn)(
 // nothing and a session resumes only as the engine itself arranges.
 struct dj_tls_engine
 {
-    const char*                      name;
+    const char*                       name;
     enum dj_tls_backend               backend;
-    uint32_t                         features;
+    uint32_t                          features;
     dj_tls_engine_context_create_fn   context_create;
     dj_tls_engine_context_destroy_fn  context_destroy;
     dj_tls_engine_session_create_fn   session_create;
@@ -1804,10 +1804,10 @@ struct dj_tls_engine
 struct dj_tls_context
 {
     const struct dj_tls_engine* engine;
-    void*                      handle;
+    void*                       handle;
     struct dj_tls_plan          plan;
-    size_t                     pin_count;
-    uint8_t                    pins[D_TLS_PINS_MAX][D_TLS_FINGERPRINT_LENGTH];
+    size_t                      pin_count;
+    uint8_t                     pins[D_TLS_PINS_MAX][D_TLS_FINGERPRINT_LENGTH];
 };
 
 // 10.2   Context operations
@@ -1901,29 +1901,29 @@ struct dj_tls_session
 {
     struct dj_net_connection     base;
     const struct dj_tls_context* context;
-    void*                       handle;
+    void*                        handle;
     struct dj_net_connection*    transport;
     enum dj_net_error            transport_error;
     enum dj_tls_state            state;
     enum dj_tls_error            failure;
     enum dj_tls_want             want;
-    bool                        owns_transport;
-    bool                        view_closed;
-    bool                        engine_done;
-    bool                        checked;
-    bool                        sniffed;
-    bool                        sent_close;
-    bool                        received_close;
-    bool                        host_is_ip;
-    size_t                      sniff_length;
-    uint8_t                     sniff[D_TLS_RECORD_HEADER_SIZE];
-    char                        host[D_TLS_HOSTNAME_MAX + 2];
+    bool                         owns_transport;
+    bool                         view_closed;
+    bool                         engine_done;
+    bool                         checked;
+    bool                         sniffed;
+    bool                         sent_close;
+    bool                         received_close;
+    bool                         host_is_ip;
+    size_t                       sniff_length;
+    uint8_t                      sniff[D_TLS_RECORD_HEADER_SIZE];
+    char                         host[D_TLS_HOSTNAME_MAX + 2];
     struct dj_tls_info           info;
-    uint64_t                    bytes_in;
-    uint64_t                    bytes_out;
-    size_t                      stage_start;
-    size_t                      stage_end;
-    unsigned char               stage[D_TLS_IO_CAPACITY];
+    uint64_t                     bytes_in;
+    uint64_t                     bytes_out;
+    size_t                       stage_start;
+    size_t                       stage_end;
+    unsigned char                stage[D_TLS_IO_CAPACITY];
 };
 
 // 10.4   Session operations

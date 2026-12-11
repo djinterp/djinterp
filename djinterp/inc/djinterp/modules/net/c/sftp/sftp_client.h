@@ -138,8 +138,8 @@ D_EXTERN_C_BEGIN
 // download. Returns D_SFTP_OK to go on, or any error to abandon the transfer,
 // which then returns that error.
 typedef enum dj_sftp_error (*dj_sftp_sink_fn)(void*       _context,
-                                            const void* _data,
-                                            size_t      _size);
+                                              const void* _data,
+                                              size_t      _size);
 
 // 2.1.2
 // dj_sftp_source_fn
@@ -147,9 +147,9 @@ typedef enum dj_sftp_error (*dj_sftp_sink_fn)(void*       _context,
 // `_buffer`, storing the count in `*_out_size`; 0 ends the file. Returns
 // D_SFTP_OK, or any error to abandon the transfer.
 typedef enum dj_sftp_error (*dj_sftp_source_fn)(void*   _context,
-                                              void*   _buffer,
-                                              size_t  _capacity,
-                                              size_t* _out_size);
+                                                void*   _buffer,
+                                                size_t  _capacity,
+                                                size_t* _out_size);
 
 // 2.1.3
 // dj_sftp_entry_fn
@@ -177,21 +177,21 @@ struct dj_sftp_client
 {
     struct dj_net_connection* connection;    // the stream; borrowed
     struct dj_ssh_channel     channel;       // when opened on a session
-    bool                     owns_channel;  // the channel is ours to close
-    bool                     open;          // the version exchange is done
-    uint32_t                 version;       // the version spoken, 3
-    uint32_t                 extensions;    // D_SFTP_EXT_* announced
-    uint32_t                 next_id;       // the next request id
-    uint32_t                 read_size;     // bytes per READ
-    uint32_t                 write_size;    // bytes per WRITE
-    unsigned char*           buffer;        // received bytes; owned
-    size_t                   buffer_start;  // first byte not parsed
-    size_t                   buffer_end;    // end of the bytes received
+    bool                      owns_channel;  // the channel is ours to close
+    bool                      open;          // the version exchange is done
+    uint32_t                  version;       // the version spoken, 3
+    uint32_t                  extensions;    // D_SFTP_EXT_* announced
+    uint32_t                  next_id;       // the next request id
+    uint32_t                  read_size;     // bytes per READ
+    uint32_t                  write_size;    // bytes per WRITE
+    unsigned char*            buffer;        // received bytes; owned
+    size_t                    buffer_start;  // first byte not parsed
+    size_t                    buffer_end;    // end of the bytes received
     struct dj_ssh_writer      writer;        // builds requests
     enum dj_net_error         net_error;     // the connection's, on failure
     enum dj_ssh_error         ssh_status;    // the channel's, beneath it
-    uint32_t                 status_code;   // the last status received
-    char                     status_message[D_SFTP_MESSAGE_SIZE];
+    uint32_t                  status_code;   // the last status received
+    char                      status_message[D_SFTP_MESSAGE_SIZE];
 };
 
 

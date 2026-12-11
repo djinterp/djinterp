@@ -286,9 +286,9 @@ d_http1_next_line(
     size_t*             _pos
 )
 {
-    const size_t             lf   = d_http1_find(_data,
-                                                 *_pos,
-                                                 '\n');
+    const size_t              lf   = d_http1_find(_data,
+                                                  *_pos,
+                                                  '\n');
     const struct dj_pack_text line = d_http1_view(_data,
                                                   *_pos,
                                                   lf - 1u);
@@ -378,7 +378,7 @@ d_http1_parse_fields(
     struct dj_http1_fields* _fields
 )
 {
-    size_t             pos  = _pos;
+    size_t              pos  = _pos;
     struct dj_pack_text line = d_http1_next_line(_data,
                                                  &pos);
 
@@ -562,16 +562,16 @@ d_http1_check_host(
 {
     const struct dj_pack_text name   = { D_HTTP_FIELD_HOST,
                                         sizeof(D_HTTP_FIELD_HOST) - 1u };
-    const size_t             count  = _out->fields.count;
-    const size_t             first  = d_http1_fields_index(&_out->fields,
-                                                           name,
-                                                           0u);
-    const size_t             second = (first < count)
-                                          ? d_http1_fields_index(
-                                                &_out->fields,
-                                                name,
-                                                first + 1u)
-                                          : count;
+    const size_t              count  = _out->fields.count;
+    const size_t              first  = d_http1_fields_index(&_out->fields,
+                                                            name,
+                                                            0u);
+    const size_t              second = (first < count)
+                                           ? d_http1_fields_index(
+                                                 &_out->fields,
+                                                 name,
+                                                 first + 1u)
+                                           : count;
     struct dj_net_url         url    = { .port = 0u };
 
     // two in any version, or none in 1.1
@@ -736,12 +736,12 @@ d_http1_parse_request(
         return D_HTTP_ERROR_INVALID_ARGUMENT;
     }
 
-    size_t            end    = 0u;
+    size_t             end    = 0u;
     enum dj_http_error result = d_http1_scan(_parser,
                                              _data,
                                              true,
                                              &end);
-    size_t            pos    = _parser->start;
+    size_t             pos    = _parser->start;
 
     // not ended yet: the scan keeps its place
     if (result == D_HTTP_ERROR_INCOMPLETE)
@@ -807,12 +807,12 @@ d_http1_parse_response(
         return D_HTTP_ERROR_INVALID_ARGUMENT;
     }
 
-    size_t            end    = 0u;
+    size_t             end    = 0u;
     enum dj_http_error result = d_http1_scan(_parser,
                                              _data,
                                              false,
                                              &end);
-    size_t            pos    = _parser->start;
+    size_t             pos    = _parser->start;
 
     // not ended yet: the scan keeps its place
     if (result == D_HTTP_ERROR_INCOMPLETE)

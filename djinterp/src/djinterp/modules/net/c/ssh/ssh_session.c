@@ -225,8 +225,8 @@ d_ssh_internal_copy_strings(
     const char*                  _known_hosts
 )
 {
-    const struct dj_ssh_algorithms* const lists = &_options->algorithms;
-    const size_t                         total =
+    const struct dj_ssh_algorithms* const lists   = &_options->algorithms;
+    const size_t                          total   =
         d_ssh_internal_pool_size(_options->host)               +
         d_ssh_internal_pool_size(_known_hosts)                 +
         d_ssh_internal_pool_size(_options->system_known_hosts) +
@@ -234,7 +234,7 @@ d_ssh_internal_copy_strings(
         d_ssh_internal_pool_size(lists->host_keys)             +
         d_ssh_internal_pool_size(lists->ciphers)               +
         d_ssh_internal_pool_size(lists->macs);
-    char* const                          strings = malloc(total);
+    char* const                           strings = malloc(total);
 
     if (!strings)
     {
@@ -532,9 +532,9 @@ d_ssh_internal_scan_host(
 )
 {
     // filled before it is read, so left uninitialized (#111)
-    char                       name[D_SSH_INTERNAL_HOST_MAX];
-    struct dj_ssh_internal_scan scan = {0};
-    enum dj_ssh_error           status =
+    char                        name[D_SSH_INTERNAL_HOST_MAX];
+    struct dj_ssh_internal_scan scan                          = {0};
+    enum dj_ssh_error           status                        =
         d_ssh_internal_host_string(_session->host,
                                    _session->port,
                                    name,
@@ -699,9 +699,9 @@ d_ssh_internal_start(
     struct dj_ssh_session* _session
 )
 {
-    char                  types[D_SSH_INTERNAL_TYPES_MAX] = { 0 };
-    enum dj_ssh_host_match match  = D_SSH_HOST_UNKNOWN;
-    enum dj_ssh_error      status = D_SSH_OK;
+    char                   types[D_SSH_INTERNAL_TYPES_MAX] = { 0 };
+    enum dj_ssh_host_match match                           = D_SSH_HOST_UNKNOWN;
+    enum dj_ssh_error      status                          = D_SSH_OK;
 
     // the insecure policy reads no file, so it has no types to prefer
     if (_session->policy != D_SSH_HOST_KEY_INSECURE_ACCEPT_ANY)
@@ -734,7 +734,7 @@ d_ssh_internal_start(
     }
 
     struct dj_ssh_algorithms algorithms = _session->algorithms;
-    void*                   handle     = NULL;
+    void*                    handle     = NULL;
 
     d_ssh_internal_order_host_keys(base,
                                    types,
@@ -792,7 +792,7 @@ d_ssh_internal_take_host_key(
 {
     const unsigned char* key    = NULL;
     size_t               size   = 0;
-    enum dj_ssh_error     status =
+    enum dj_ssh_error    status =
         _session->engine->host_key(_session->handle,
                                    &key,
                                    &size);
@@ -932,8 +932,8 @@ d_ssh_internal_verify(
 )
 {
     // filled before it is read, so left uninitialized (#111)
-    char                  types[D_SSH_INTERNAL_TYPES_MAX];
-    enum dj_ssh_host_match match = D_SSH_HOST_UNKNOWN;
+    char                   types[D_SSH_INTERNAL_TYPES_MAX];
+    enum dj_ssh_host_match match                           = D_SSH_HOST_UNKNOWN;
 
     *_detail = NULL;
 
@@ -1218,8 +1218,8 @@ d_ssh_disconnect(
            (_session->state == D_SSH_STATE_AUTHENTICATED) ) )
     {
         status = _session->engine->disconnect(
-                     _session->handle,
-                     (_reason) ? _reason : "closed by application");
+            _session->handle,
+            (_reason) ? _reason : "closed by application");
 
         if (status != D_SSH_OK)
         {

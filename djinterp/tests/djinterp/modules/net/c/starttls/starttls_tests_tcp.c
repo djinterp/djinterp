@@ -218,14 +218,14 @@ d_tests_starttls_tcp_exchange(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST       = "TCP exchange";
+    const char* const          TEST       = "TCP exchange";
     struct dj_starttls_session session    =
         { .state = D_STARTTLS_STATE_CLOSED };
     struct dj_tcp_connection   connection = { .socket = D_TCP_SOCKET_INVALID };
-    int                       sockets[2] = { -1, -1 };
-    const char*               line       = NULL;
-    size_t                    length     = 0;
-    bool                      result     = true;
+    int                        sockets[2] = { -1, -1 };
+    const char*                line       = NULL;
+    size_t                     length     = 0;
+    bool                       result     = true;
 
     if (!D_TESTS_NET_ASSERT(d_tests_starttls_tcp_pair(&connection,
                                                       sockets),
@@ -296,12 +296,12 @@ d_tests_starttls_tcp_ownership(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST       = "TCP ownership";
+    const char* const          TEST       = "TCP ownership";
     struct dj_starttls_session session    =
         { .state = D_STARTTLS_STATE_CLOSED };
     struct dj_tcp_connection   connection = { .socket = D_TCP_SOCKET_INVALID };
-    int                       sockets[2] = { -1, -1 };
-    bool                      result     = true;
+    int                        sockets[2] = { -1, -1 };
+    bool                       result     = true;
 
     if (!D_TESTS_NET_ASSERT(d_tests_starttls_tcp_pair(&connection,
                                                       sockets),
@@ -358,14 +358,14 @@ d_tests_starttls_tcp_deadline(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST       = "TCP deadline";
+    const char* const          TEST       = "TCP deadline";
     struct dj_starttls_session session    =
         { .state = D_STARTTLS_STATE_CLOSED };
     struct dj_tcp_connection   connection = { .socket = D_TCP_SOCKET_INVALID };
-    int                       sockets[2] = { -1, -1 };
-    const char*               line       = NULL;
-    size_t                    length     = 0;
-    bool                      result     = true;
+    int                        sockets[2] = { -1, -1 };
+    const char*                line       = NULL;
+    size_t                     length     = 0;
+    bool                       result     = true;
 
     if (!D_TESTS_NET_ASSERT(d_tests_starttls_tcp_pair(&connection,
                                                       sockets),
@@ -414,14 +414,14 @@ d_tests_starttls_tcp_vanished(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST       = "TCP vanished";
+    const char* const          TEST       = "TCP vanished";
     struct dj_starttls_session session    =
         { .state = D_STARTTLS_STATE_CLOSED };
     struct dj_tcp_connection   connection = { .socket = D_TCP_SOCKET_INVALID };
-    struct sigaction          catcher    = { .sa_flags = 0 };
-    struct sigaction          previous   = { .sa_flags = 0 };
-    int                       sockets[2] = { -1, -1 };
-    bool                      result     = true;
+    struct sigaction           catcher    = { .sa_flags = 0 };
+    struct sigaction           previous   = { .sa_flags = 0 };
+    int                        sockets[2] = { -1, -1 };
+    bool                       result     = true;
 
     if (!D_TESTS_NET_ASSERT(d_tests_starttls_tcp_pair(&connection,
                                                       sockets),

@@ -58,13 +58,13 @@ struct dj_sftp_internal_download
 {
     const struct dj_sftp_handle* handle;    // the file
     dj_sftp_sink_fn              sink;      // takes the data
-    void*                       context;   // passed to sink
+    void*                        context;   // passed to sink
     struct dj_sftp_internal_slot slots[D_SFTP_CLIENT_PIPELINE];
-    size_t                      head;      // the slot the sink waits on
-    size_t                      count;     // slots in use
-    uint64_t                    next;      // the next range's offset
-    bool                        ending;    // the server reported EOF
-    bool                        finished;  // the head reached it
+    size_t                       head;      // the slot the sink waits on
+    size_t                       count;     // slots in use
+    uint64_t                     next;      // the next range's offset
+    bool                         ending;    // the server reported EOF
+    bool                         finished;  // the head reached it
 };
 
 // dj_sftp_internal_upload
@@ -75,12 +75,12 @@ struct dj_sftp_internal_upload
 {
     const struct dj_sftp_handle* handle;       // the file
     dj_sftp_source_fn            source;       // supplies the data
-    void*                       context;      // passed to source
-    unsigned char*              chunk;        // stages each chunk
-    uint32_t                    ids[D_SFTP_CLIENT_PIPELINE];
-    size_t                      outstanding;  // WRITEs in flight
-    uint64_t                    offset;       // where the next WRITE lands
-    bool                        finished;     // the source has ended
+    void*                        context;      // passed to source
+    unsigned char*               chunk;        // stages each chunk
+    uint32_t                     ids[D_SFTP_CLIENT_PIPELINE];
+    size_t                       outstanding;  // WRITEs in flight
+    uint64_t                     offset;       // where the next WRITE lands
+    bool                         finished;     // the source has ended
     enum dj_sftp_error           failure;      // the first refusal
 };
 
@@ -141,7 +141,7 @@ d_sftp_internal_client_acknowledge(
     struct dj_sftp_packet packet = { 0u, 0u, { NULL, 0u, 0u, false } };
     enum dj_sftp_error    error  = d_sftp_internal_client_receive(_client,
                                                                   &packet);
-    size_t               index  = 0u;
+    size_t                index  = 0u;
 
     // the stream failed
     if (error != D_SFTP_OK)
@@ -351,11 +351,11 @@ d_sftp_internal_memory_source(
 )
 {
     struct dj_sftp_internal_memory* const memory    = _context;
-    const size_t                         remaining = memory->size -
-                                                     memory->position;
-    const size_t                         size      = (remaining < _capacity)
-                                                     ? remaining
-                                                     : _capacity;
+    const size_t                          remaining = memory->size -
+                                                      memory->position;
+    const size_t                          size      = (remaining < _capacity)
+                                                      ? remaining
+                                                      : _capacity;
 
     // memcpy wants a valid source even for zero bytes
     if (size > 0u)
@@ -452,7 +452,7 @@ d_sftp_internal_download_fill(
     while ( (!_download->ending) &&
             (_download->count < D_SFTP_CLIENT_PIPELINE) )
     {
-        struct dj_sftp_internal_slot* const slot =
+        struct dj_sftp_internal_slot* const slot  =
             &_download->slots[(_download->head + _download->count) %
                               D_SFTP_CLIENT_PIPELINE];
         const struct dj_sftp_internal_slot  fresh =
@@ -926,7 +926,7 @@ d_sftp_internal_client_download(
 )
 {
     struct dj_sftp_internal_download download = { 0 };
-    enum dj_sftp_error               error = D_SFTP_OK;
+    enum dj_sftp_error               error    = D_SFTP_OK;
 
     memset(&download,
            0,
@@ -944,7 +944,7 @@ d_sftp_internal_client_download(
                                               &download);
     }
 
-    const bool              broken  = d_sftp_internal_client_broken(error);
+    const bool               broken  = d_sftp_internal_client_broken(error);
     const enum dj_sftp_error drained =
         (broken) ? D_SFTP_OK
                  : d_sftp_internal_download_drain(_client,
@@ -974,9 +974,9 @@ d_sftp_client_get(
 )
 {
     struct dj_sftp_handle handle = { 0 };
-    enum dj_sftp_error    error = d_sftp_internal_client_ready(_client,
-                                                               _path,
-                                                               _path);
+    enum dj_sftp_error    error  = d_sftp_internal_client_ready(_client,
+                                                                _path,
+                                                                _path);
 
     // the callback is checked apart, since ISO C forbids viewing it as
     // data; a missing argument outranks a closed client, as everywhere
@@ -1029,9 +1029,9 @@ d_sftp_client_put(
 )
 {
     struct dj_sftp_handle handle = { 0 };
-    enum dj_sftp_error    error = d_sftp_internal_client_ready(_client,
-                                                               _path,
-                                                               _path);
+    enum dj_sftp_error    error  = d_sftp_internal_client_ready(_client,
+                                                                _path,
+                                                                _path);
 
     // the callback is checked apart, since ISO C forbids viewing it as
     // data; a missing argument outranks a closed client, as everywhere

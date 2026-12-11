@@ -107,13 +107,13 @@ t_codec(void)
     struct dj_ssh_reader      r    = { 0 };
     struct dj_sftp_attributes a    = { 0 };
     struct dj_sftp_attributes b    = { 0 };
-    size_t                   mark = 0;
-    size_t                   size = 0;
+    size_t                    mark = 0;
+    size_t                    size = 0;
     struct dj_sftp_packet     p    = { 0 };
     struct dj_sftp_handle     h    = { 0 };
     struct dj_pack_text       msg  = { 0 };
-    uint32_t                 code = 0;
-    uint32_t                 ext  = 0;
+    uint32_t                  code = 0;
+    uint32_t                  ext  = 0;
     d_ssh_writer_init(&w);
     d_sftp_attributes_init(&a);
     a.flags = D_SFTP_ATTR_SIZE | D_SFTP_ATTR_UIDGID | D_SFTP_ATTR_PERMISSIONS |
@@ -353,14 +353,14 @@ struct dj_tests_sftp_fake
         int      bad_attrs;
     } cfg;
     struct dj_tests_sftp_file files[16];
-    int                      listed;
-    unsigned char*           queue[64];
-    size_t                   queue_size[64];
-    size_t                   queued;
-    int                      reads;
-    int                      writes;
-    int                      reordered;
-    int                      shortened;
+    int                       listed;
+    unsigned char*            queue[64];
+    size_t                    queue_size[64];
+    size_t                    queued;
+    int                       reads;
+    int                       writes;
+    int                       reordered;
+    int                       shortened;
 };
 
 /**
@@ -804,8 +804,8 @@ fs_main(
         }
 
         struct dj_ssh_reader r    = { 0 };
-        uint8_t             type = 0;
-        uint32_t            id   = 0;
+        uint8_t              type = 0;
+        uint32_t             id   = 0;
         d_ssh_reader_init(&r,
                           pkt,
                           n);
@@ -813,9 +813,9 @@ fs_main(
                               &type);
         (void)d_ssh_read_uint32(&r,
                                 &id);
-        const unsigned char *     s1 = NULL, *s2 = NULL;
-        size_t                    l1 = 0;
-        size_t                    l2 = 0;
+        const unsigned char *      s1 = NULL, *s2 = NULL;
+        size_t                     l1 = 0;
+        size_t                     l2 = 0;
         struct dj_tests_sftp_file* x  = NULL;
 
         // INIT gets the version and the extensions this fake offers
@@ -944,7 +944,7 @@ fs_main(
         }
         else if (type == D_SFTP_FXP_OPEN)
         {
-            uint32_t                 pflags = 0;
+            uint32_t                  pflags = 0;
             struct dj_sftp_attributes a      = { 0 };
             (void)d_ssh_read_string(&r,
                                     &s1,
@@ -1391,9 +1391,9 @@ fs_main(
 // the client's end of the pair: tcp.c's connection over it, once fake_open
 // has adopted it; otherwise a toy SSH channel may relay to it
 static struct dj_tests_sftp_fake g_fake;
-static int                      g_client_fd;
+static int                       g_client_fd;
 static struct dj_tcp_connection  g_conn;
-static int                      g_adopted;
+static int                       g_adopted;
 static struct dj_sftp_client     g_client;
 
 /**
@@ -1520,14 +1520,14 @@ fake_stop(void)
 struct dj_tests_sftp_failing
 {
     struct dj_net_connection base;
-    const unsigned char*    data;
-    size_t                  size;
-    size_t                  at;
-    size_t                  budget;
-    size_t                  written;
+    const unsigned char*     data;
+    size_t                   size;
+    size_t                   at;
+    size_t                   budget;
+    size_t                   written;
     enum dj_net_error        read_error;
     enum dj_net_error        write_error;
-    int                     closes;
+    int                      closes;
 };
 
 /**
@@ -2106,7 +2106,7 @@ source_mem(
 )
 {
     struct dj_tests_sftp_source* s = _c;
-    size_t                      n = s->len - s->pos;
+    size_t                       n = s->len - s->pos;
     if (n > _cap)
     {
         n = _cap;
@@ -2173,12 +2173,12 @@ fake_transfer_round(
     uint32_t _short_read
 )
 {
-    struct dj_sftp_attributes   a  = { 0 };
-    struct dj_tests_sftp_source s  = { g_blob, sizeof g_blob, 0, 0 };
-    char                       path[64];  // filled before it is read
-    struct dj_sftp_handle       h  = { 0 };
-    size_t                     got = 0;
-    unsigned char              small[100];  // filled before it is read
+    struct dj_sftp_attributes   a          = { 0 };
+    struct dj_tests_sftp_source s          = { g_blob, sizeof g_blob, 0, 0 };
+    char                        path[64];  // filled before it is read
+    struct dj_sftp_handle       h          = { 0 };
+    size_t                      got        = 0;
+    unsigned char               small[100];  // filled before it is read
     if (!fake_start(3,
                     1,
                     _reorder,
@@ -2530,7 +2530,7 @@ t_fake_3(void)
         static const struct dj_net_connection_vtable no_close = {
             fc_read, fc_write, fc_is_open, NULL, NULL, NULL, NULL, NULL, NULL
         };
-        struct dj_net_connection half = { &no_close };
+        struct dj_net_connection                     half     = { &no_close };
         D_TESTS_SFTP_CHECK(d_sftp_client_open_connection(&g_client,
                                                          NULL) ==
                            D_SFTP_ERROR_INVALID_ARGUMENT);
@@ -3074,8 +3074,8 @@ t_real(void)
                                            NULL) ==
                        D_SFTP_ERROR_FAILURE);
     {
-        static unsigned char       big[1 << 20];  // filled before it is read
-        struct dj_tests_sftp_source src = { big, sizeof big, 0, 0 };
+        static unsigned char        big[1 << 20];  // filled before it is read
+        struct dj_tests_sftp_source src          = { big, sizeof big, 0, 0 };
         for (size_t i = 0; i < sizeof big; i++)
         {
             big[i] = (unsigned char)(i * 7u + (i >> 9));
@@ -3177,9 +3177,9 @@ t_real(void)
                                           &a) ==
                        D_SFTP_ERROR_NO_SUCH_FILE);
     {
-        struct dj_sftp_handle h  = { 0 };
-        size_t               got = 0;
-        unsigned char        b[64];  // filled before it is read
+        struct dj_sftp_handle h     = { 0 };
+        size_t                got   = 0;
+        unsigned char         b[64];  // filled before it is read
         D_TESTS_SFTP_CHECK(
             d_sftp_client_open_file(&g_client,
                                     p2,

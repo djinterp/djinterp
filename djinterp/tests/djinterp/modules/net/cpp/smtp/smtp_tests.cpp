@@ -747,16 +747,16 @@ tests_smtp_lifting()
     const smtp::DCapabilities features(offered);
 
     result = D_TESTS_NET_CHECK( (features.supports(
-                                     smtp::DExtension::pipelining))        &&
+        smtp::DExtension::pipelining))        &&
                                 (!features.supports(
-                                     smtp::DExtension::starttls))          &&
+                                    smtp::DExtension::starttls))          &&
                                 (features.offers(smtp::DMechanism::plain)) &&
                                 (!features.offers(smtp::DMechanism::login)),
                                 "capabilities answer by enumerator") && result;
     result = D_TESTS_NET_CHECK( (static_cast<int>(smtp::DError::rejected) ==
                                  D_SMTP_ERROR_REJECTED) &&
                                 (std::string(smtp::to_string(
-                                     smtp::DError::tls)) ==
+                                                 smtp::DError::tls)) ==
                                  ::d_smtp_error_string(D_SMTP_ERROR_TLS)),
                                 "an error's name is the kernel's") && result;
 
@@ -793,7 +793,7 @@ tests_smtp_delivery()
     result = D_TESTS_NET_CHECK( (started)            &&
                                 (opened.has_value()) &&
                                 (first.features().supports(
-                                     smtp::DExtension::eight_bit_mime)),
+                                    smtp::DExtension::eight_bit_mime)),
                                 "a client opens in place") && result;
     result = D_TESTS_NET_CHECK( (sent.has_value())        &&
                                 (sent->accepted == 2u)    &&
@@ -829,7 +829,7 @@ tests_smtp_delivery()
                                  "alice@client.example")                 &&
                                 (server.handled.recipients.size() == 3u) &&
                                 (server.handled.message.find(
-                                     "A message from the C++ facade.") !=
+                                    "A message from the C++ facade.") !=
                                  std::string::npos),
                                 "the handlers saw the sender, recipients and "
                                 "message") && result;
@@ -864,10 +864,10 @@ tests_smtp_attach()
     const bool started = internal::start(server);
     const bool linked  = ( (started) &&
                            (connector.connect(
-                                net::DEndpoint("127.0.0.1",
-                                               static_cast<net::DPortType>(
-                                                   server.port)),
-                                stream) == net::DIoError::none) );
+                               net::DEndpoint("127.0.0.1",
+                                              static_cast<net::DPortType>(
+                                                  server.port)),
+                               stream) == net::DIoError::none) );
 
     smtp::DClient            bridged;
     const smtp::DVoidResult opened =
@@ -908,10 +908,10 @@ tests_smtp_attach()
 
     const bool relinked = ( (started) &&
                             (connector.connect(
-                                 net::DEndpoint("127.0.0.1",
-                                                static_cast<net::DPortType>(
-                                                    server.port)),
-                                 restream) == net::DIoError::none) );
+                                net::DEndpoint("127.0.0.1",
+                                               static_cast<net::DPortType>(
+                                                   server.port)),
+                                restream) == net::DIoError::none) );
 
     smtp::DClient             allowed;
     const smtp::DVoidResult  reopened =
@@ -943,7 +943,7 @@ tests_smtp_attach()
     mallory.method = smtp::DMechanism::plain;
 
     const smtp::DVoidResult  second = refused.open(
-                                          internal::options_for(server));
+        internal::options_for(server));
     const smtp::DReplyResult denied = refused.authenticate(mallory);
 
     refused.close();
@@ -1010,8 +1010,8 @@ tests_smtp_script()
 
     const smtp::DReplyResult  signed_in = session.authenticate(alice);
     const smtp::DReportResult sent      = session.send(
-                                              envelope,
-                                              "Subject: x\r\n\r\nhello\r\n");
+        envelope,
+        "Subject: x\r\n\r\nhello\r\n");
     const smtp::DReplyResult  bye       = session.quit();
     bool                      result    = true;
 
@@ -1029,17 +1029,17 @@ tests_smtp_script()
                                 "the report lifts per recipient") && result;
     result = D_TESTS_NET_CHECK( (bye.has_value()) &&
                                 (session.features().supports(
-                                     smtp::DExtension::pipelining)),
+                                    smtp::DExtension::pipelining)),
                                 "QUIT, and the features stay visible") &&
              result;
     session.close();
     result = D_TESTS_NET_CHECK( (closed)             &&
                                 (!session.is_open()) &&
                                 (written.find(
-                                     "MAIL FROM:<alice@example.org>\r\n"
-                                     "RCPT TO:<bob@example.com>\r\n"
-                                     "RCPT TO:<nobody@example.com>\r\n"
-                                     "DATA\r\n") != std::string::npos),
+                                             "MAIL FROM:<alice@example.org>\r\n"
+                                             "RCPT TO:<bob@example.com>\r\n"
+                                             "RCPT TO:<nobody@example.com>\r\n"
+                                             "DATA\r\n") != std::string::npos),
                                 "one pipelined batch, then the connection "
                                 "closes") && result;
 
@@ -1264,10 +1264,10 @@ tests_smtp_attached_tls(
     const smtp::DReplyResult upgraded  = session.starttls(tls);
     const bool               secure    = session.is_secure();
     const smtp::DReplyResult signed_in = session.authenticate(
-                                             internal::alice());
+                                                     internal::alice());
     const smtp::DReportResult sent     = session.send(
-                                            internal::letter(false),
-                                            internal::BODY);
+                                                     internal::letter(false),
+                                                     internal::BODY);
 
     (void)session.quit();
 

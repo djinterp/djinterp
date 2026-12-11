@@ -160,10 +160,10 @@ enum dj_net_digest_kind
 struct dj_net_digest
 {
     enum dj_net_digest_kind kind;      // the function; NONE when unusable
-    uint32_t               state[8];  // the chaining value
-    uint64_t               length;    // octets digested so far
-    size_t                 used;      // octets waiting in `block`
-    uint8_t                block[D_NET_DIGEST_BLOCK_SIZE];  // a partial block
+    uint32_t                state[8];  // the chaining value
+    uint64_t                length;    // octets digested so far
+    size_t                  used;      // octets waiting in `block`
+    uint8_t                 block[D_NET_DIGEST_BLOCK_SIZE];  // a partial block
 };
 
 

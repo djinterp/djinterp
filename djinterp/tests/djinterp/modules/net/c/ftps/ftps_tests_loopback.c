@@ -145,7 +145,7 @@ source_mem(
 )
 {
     struct dj_tests_ftps_source* s = _c;
-    size_t                      n = s->len - s->pos;
+    size_t                       n = s->len - s->pos;
 
     // no more than the upload asks for
     if (n > _cap)
@@ -302,8 +302,8 @@ t_explicit_listing(void)
     struct dj_pack_text cur   = { g_sink.data, g_sink.len };
     struct dj_pack_text line  = { 0 };
     struct dj_ftp_entry e     = { 0 };
-    int                files = 0;
-    int                dirs  = 0;
+    int                 files = 0;
+    int                 dirs  = 0;
 
     // each line of the listing
     while (d_net_line_next(&cur,

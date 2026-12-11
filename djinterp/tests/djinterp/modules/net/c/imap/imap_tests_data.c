@@ -28,13 +28,13 @@
 // vocabulary and the APPENDLIMIT.
 struct dj_tests_imap_capabilities_case
 {
-    const char*       list;
+    const char*        list;
     enum dj_imap_error error;
-    uint64_t          set;
-    uint32_t          auth;
-    uint32_t          unknown;
-    uint64_t          limit;
-    const char*       what;
+    uint64_t           set;
+    uint32_t           auth;
+    uint32_t           unknown;
+    uint64_t           limit;
+    const char*        what;
 };
 
 // dj_tests_imap_set_case
@@ -42,57 +42,57 @@ struct dj_tests_imap_capabilities_case
 // success the set of known names and the count of others.
 struct dj_tests_imap_set_case
 {
-    const char*       list;
+    const char*        list;
     enum dj_imap_error error;
-    uint32_t          set;
-    uint32_t          unknown;
-    const char*       what;
+    uint32_t           set;
+    uint32_t           unknown;
+    const char*        what;
 };
 
 // dj_tests_imap_write_case
 //   struct: a set written as a list: the error, and on success the octets.
 struct dj_tests_imap_write_case
 {
-    uint32_t          set;
+    uint32_t           set;
     enum dj_imap_error error;
-    const char*       output;
+    const char*        output;
 };
 
 // dj_tests_imap_status_case
 //   struct: a STATUS item list, and the error and items parsing it gives.
 struct dj_tests_imap_status_case
 {
-    const char*               list;
+    const char*                list;
     enum dj_imap_error         error;
     struct dj_imap_status_data data;
-    const char*               what;
+    const char*                what;
 };
 
 // dj_tests_imap_search_case
 //   struct: SEARCH data, and the error, results and MODSEQ it gives.
 struct dj_tests_imap_search_case
 {
-    const char*       data;
+    const char*        data;
     enum dj_imap_error error;
-    size_t            count;
-    uint32_t          ids[3];
-    uint64_t          modseq;
-    const char*       what;
+    size_t             count;
+    uint32_t           ids[3];
+    uint64_t           modseq;
+    const char*        what;
 };
 
 // dj_tests_imap_list_case
 //   struct: LIST data, and the error and, on success, the entry it gives.
 struct dj_tests_imap_list_case
 {
-    const char*       data;
+    const char*        data;
     enum dj_imap_error error;
-    uint32_t          attributes;
-    uint32_t          unknown;
-    int32_t           delimiter;
-    int               kind;
-    const char*       name;
-    const char*       extended;
-    const char*       what;
+    uint32_t           attributes;
+    uint32_t           unknown;
+    int32_t            delimiter;
+    int                kind;
+    const char*        name;
+    const char*        extended;
+    const char*        what;
 };
 
 /*
@@ -411,9 +411,9 @@ d_tests_imap_capabilities(
 )
 {
     struct dj_imap_capabilities caps   = { 0u, 0u, 0u, 0u };
-    const size_t               count  = sizeof(CAPABILITY_LISTS) /
-                                        sizeof(CAPABILITY_LISTS[0]);
-    bool                       result = true;
+    const size_t                count  = sizeof(CAPABILITY_LISTS) /
+                                         sizeof(CAPABILITY_LISTS[0]);
+    bool                        result = true;
 
     // each list
     for (size_t i = 0u; i < count; ++i)
@@ -480,8 +480,8 @@ d_tests_imap_set_row(
     bool                                 _attributes
 )
 {
-    uint32_t                 set     = 0u;
-    uint32_t                 unknown = 0u;
+    uint32_t                  set     = 0u;
+    uint32_t                  unknown = 0u;
     const struct dj_pack_text list    = d_pack_text_from_cstr(_row->list);
     const enum dj_imap_error  error   =
         (_attributes)
@@ -792,9 +792,9 @@ d_tests_imap_search(
 )
 {
     const struct dj_pack_text data   = d_pack_text_from_cstr("2 84 882");
-    uint32_t                 two[2] = { 0u, 0u };
-    size_t                   count  = 0u;
-    bool                     result = true;
+    uint32_t                  two[2] = { 0u, 0u };
+    size_t                    count  = 0u;
+    bool                      result = true;
 
     // each row
     for (size_t i = 0u; i < (sizeof(SEARCHES) / sizeof(SEARCHES[0])); ++i)
@@ -902,7 +902,7 @@ d_tests_imap_list(
                                                          { NULL, 0u } },
                                             { NULL, 0u } };
     struct dj_tests_imap_capture capture = { .length = 0u };
-    bool                        result  = true;
+    bool                         result  = true;
 
     // each listing
     for (size_t i = 0u; i < (sizeof(LISTINGS) / sizeof(LISTINGS[0])); ++i)

@@ -348,14 +348,15 @@ d_net_url_resolve(
     struct dj_net_url_writer out           = { _buffer,
                                               _capacity,
                                               0u };
-    const bool              own_scheme    = (_reference->scheme.length > 0u);
-    const bool              own_authority = ( (own_scheme) ||
-                                              (_reference->has_authority) );
+    const bool               own_scheme    = (_reference->scheme.length > 0u);
+    const bool               own_authority = ( (own_scheme) ||
+                                               (_reference->has_authority) );
     const struct dj_net_url* authority     = (own_authority) ? _reference
                                                             : _base;
-    const bool              own_query     = ( (own_authority)                 ||
-                                              (_reference->path.length > 0u) ||
-                                              (_reference->has_query) );
+
+    const bool own_query = ( (own_authority)                 ||
+                             (_reference->path.length > 0u) ||
+                             (_reference->has_query) );
 
     d_net_url_put(&out,
                   (own_scheme) ? _reference->scheme

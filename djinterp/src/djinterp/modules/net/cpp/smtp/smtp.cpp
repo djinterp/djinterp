@@ -1647,9 +1647,9 @@ DVoidResult DClient::open(
 
     ::dj_smtp_error code = (state->adapter)
                               ? ::d_smtp_client_attach_with(
-                                    &state->kernel,
-                                    state->adapter->get(),
-                                    &kernel_options)
+                                      &state->kernel,
+                                      state->adapter->get(),
+                                      &kernel_options)
                               : D_SMTP_ERROR_OUT_OF_MEMORY;
 
     // the greeting, once attached
@@ -1733,7 +1733,7 @@ DResult<DClient> DClient::attach(
     const DAttachOptions&             _options
 )
 {
-    DClient            opened;
+    DClient           opened;
     const DVoidResult outcome = opened.open(_connection.release(),
                                             _options);
 
@@ -2090,7 +2090,7 @@ send(
     if (!_credentials.user.empty())
     {
         const DReplyResult authenticated = session.authenticate(
-                                               _credentials);
+                                                       _credentials);
 
         // refused credentials end the delivery
         if (!authenticated.has_value())

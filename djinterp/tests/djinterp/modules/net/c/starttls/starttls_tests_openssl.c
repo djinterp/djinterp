@@ -33,8 +33,8 @@
 //   variable: the run's certificates, and whether they and the engine are
 // there to test with.
 static struct dj_tests_net_pki g_pki;
-static bool                   g_pki_made = false;
-static bool                   g_ready    = false;
+static bool                    g_pki_made = false;
+static bool                    g_ready    = false;
 
 /*
 d_tests_starttls_openssl_setup
@@ -76,10 +76,10 @@ d_tests_starttls_openssl_teardown(void)
 struct dj_tests_starttls_side
 {
     enum dj_starttls_role role;
-    bool                 verify;
-    const char*          ca_file;
-    const char*          cert_file;
-    const char*          key_file;
+    bool                  verify;
+    const char*           ca_file;
+    const char*           cert_file;
+    const char*           key_file;
     enum dj_tls_version   min_version;
 };
 
@@ -100,7 +100,7 @@ d_tests_starttls_context(
     const struct dj_tests_starttls_side* _side
 )
 {
-    const bool          server = (_side->role == D_STARTTLS_ROLE_SERVER);
+    const bool           server = (_side->role == D_STARTTLS_ROLE_SERVER);
     struct dj_tls_config config = { .verify_hostname = false };
 
     d_tls_config_init(&config,
@@ -227,14 +227,14 @@ d_tests_starttls_mentions(
 struct dj_tests_starttls_server
 {
     struct dj_tcp_connection     connection;  // its end; its session's
-    int                         socket;      // that end's socket
+    int                          socket;      // that end's socket
     const struct dj_tls_context* tls;         // its context
-    bool                        implicit;    // TLS from the first byte
-    const char*                 go_ahead;    // sent as is after STARTTLS
-    bool                        truncate;    // end without close_notify
+    bool                         implicit;    // TLS from the first byte
+    const char*                  go_ahead;    // sent as is after STARTTLS
+    bool                         truncate;    // end without close_notify
     enum dj_starttls_error       upgrade;     // what its upgrade reported
     enum dj_starttls_error       read;        // what its secure read reported
-    char                        line[128];   // the line that read returned
+    char                         line[128];   // the line that read returned
 };
 
 // dj_tests_starttls_client
@@ -242,18 +242,18 @@ struct dj_tests_starttls_server
 struct dj_tests_starttls_client
 {
     struct dj_tcp_connection     connection;       // its end; its session's
-    int                         socket;           // that end's socket
+    int                          socket;           // that end's socket
     const struct dj_tls_context* tls;              // its context
-    const char*                 server_name;      // whom it expects
-    bool                        implicit;         // TLS from the first byte
-    bool                        reject_leftover;  // fail, not discard
-    size_t                      exact;            // go-ahead bytes; 0: line
+    const char*                  server_name;      // whom it expects
+    bool                         implicit;         // TLS from the first byte
+    bool                         reject_leftover;  // fail, not discard
+    size_t                       exact;            // go-ahead bytes; 0: line
     enum dj_starttls_error       upgrade;          // negotiation's outcome
     enum dj_starttls_error       reply;            // EHLO's answer, read
     enum dj_starttls_error       end;              // the read after it
-    const char*                 detail;           // the session's detail
-    size_t                      discarded;        // dropped at the switch
-    unsigned int                epoch;            // after the upgrade
+    const char*                  detail;           // the session's detail
+    size_t                       discarded;        // dropped at the switch
+    unsigned int                 epoch;            // after the upgrade
 };
 
 /**
@@ -314,8 +314,8 @@ d_tests_starttls_serve(
     };
     struct dj_starttls_options       options =
         d_starttls_options_default(D_STARTTLS_ROLE_SERVER);
-    const char*                     line   = NULL;
-    size_t                          length = 0;
+    const char*                      line    = NULL;
+    size_t                           length  = 0;
 
     options.tls = server->tls;
 
@@ -721,7 +721,7 @@ d_tests_starttls_openssl_starttls(
     struct dj_test_suite* _suite
 )
 {
-    const char* const              TEST   = "OpenSSL STARTTLS";
+    const char* const               TEST   = "OpenSSL STARTTLS";
     struct dj_tests_starttls_client client = { .socket = -1 };
     struct dj_tests_starttls_server server = { .socket = -1 };
 
@@ -752,12 +752,12 @@ d_tests_starttls_openssl_implicit(
     struct dj_test_suite* _suite
 )
 {
-    const char* const              TEST       = "OpenSSL implicit TLS";
+    const char* const               TEST       = "OpenSSL implicit TLS";
     struct dj_tls_context           client_tls = { .engine = NULL };
     struct dj_tls_context           server_tls = { .engine = NULL };
     struct dj_tests_starttls_client client     = { .socket = -1 };
     struct dj_tests_starttls_server server     = { .socket = -1 };
-    bool                           met        = false;
+    bool                            met        = false;
 
     if (d_tests_starttls_pair_of(&client_tls,
                                  &server_tls,
@@ -888,7 +888,7 @@ d_tests_starttls_openssl_unverified(
     struct dj_test_suite* _suite
 )
 {
-    const char* const                  TEST       = "OpenSSL unverified";
+    const char* const                   TEST       = "OpenSSL unverified";
     const struct dj_tests_starttls_side trusting   =
     {
         .role        = D_STARTTLS_ROLE_CLIENT,
@@ -905,7 +905,7 @@ d_tests_starttls_openssl_unverified(
     struct dj_tls_context               server_tls = { .engine = NULL };
     struct dj_tests_starttls_client     client     = { .socket = -1 };
     struct dj_tests_starttls_server     server     = { .socket = -1 };
-    bool                               accepted   = false;
+    bool                                accepted   = false;
 
     if ( (g_ready)                             &&
          (d_tests_starttls_context(&client_tls,
@@ -945,12 +945,12 @@ d_tests_starttls_openssl_truncation(
     struct dj_test_suite* _suite
 )
 {
-    const char* const              TEST       = "OpenSSL truncation";
+    const char* const               TEST       = "OpenSSL truncation";
     struct dj_tls_context           client_tls = { .engine = NULL };
     struct dj_tls_context           server_tls = { .engine = NULL };
     struct dj_tests_starttls_client client     = { .socket = -1 };
     struct dj_tests_starttls_server server     = { .socket = -1 };
-    bool                           met        = false;
+    bool                            met        = false;
 
     if (d_tests_starttls_pair_of(&client_tls,
                                  &server_tls,
@@ -1003,7 +1003,7 @@ d_tests_starttls_injected(
 {
     struct dj_tls_context client_tls = { .engine = NULL };
     struct dj_tls_context server_tls = { .engine = NULL };
-    bool                 met        = false;
+    bool                  met        = false;
 
     if (d_tests_starttls_pair_of(&client_tls,
                                  &server_tls,
@@ -1043,10 +1043,10 @@ d_tests_starttls_openssl_injection(
     struct dj_test_suite* _suite
 )
 {
-    const char* const              TEST   = "OpenSSL injection";
+    const char* const               TEST   = "OpenSSL injection";
     struct dj_tests_starttls_client client = { .socket = -1 };
     struct dj_tests_starttls_server server = { .socket = -1 };
-    bool                           result = true;
+    bool                            result = true;
 
     const bool buffered = ( (d_tests_starttls_injected(&client,
                                                        &server,
@@ -1199,13 +1199,13 @@ d_tests_starttls_openssl_pipelined(
     struct dj_test_suite* _suite
 )
 {
-    const char* const              TEST       = "OpenSSL pipelined command";
+    const char* const               TEST       = "OpenSSL pipelined command";
     struct dj_tls_context           client_tls = { .engine = NULL };
     struct dj_tls_context           server_tls = { .engine = NULL };
     struct dj_tests_starttls_client client     = { .socket = -1 };
     struct dj_tests_starttls_server server     = { .socket = -1 };
-    char                           heard[256] = { 0 };
-    bool                           refused    = false;
+    char                            heard[256] = { 0 };
+    bool                            refused    = false;
 
     if (d_tests_starttls_pair_of(&client_tls,
                                  &server_tls,
@@ -1306,15 +1306,16 @@ d_tests_starttls_openssl_client_cert(
     struct dj_test_suite* _suite
 )
 {
-    const char* const              TEST         = "OpenSSL client certificates";
-    struct dj_tls_context           strict_tls   = { .engine = NULL };
-    struct dj_tls_context           holder_tls   = { .engine = NULL };
-    struct dj_tls_context           stranger_tls = { .engine = NULL };
-    struct dj_tests_starttls_client client       = { .socket = -1 };
-    struct dj_tests_starttls_server server       = { .socket = -1 };
-    bool                           accepted     = false;
-    bool                           turned_away  = false;
-    bool                           result       = true;
+    const char* const     TEST         = "OpenSSL client certificates";
+    struct dj_tls_context strict_tls   = { .engine = NULL };
+    struct dj_tls_context holder_tls   = { .engine = NULL };
+    struct dj_tls_context stranger_tls = { .engine = NULL };
+
+    struct dj_tests_starttls_client client      = { .socket = -1 };
+    struct dj_tests_starttls_server server      = { .socket = -1 };
+    bool                            accepted    = false;
+    bool                            turned_away = false;
+    bool                            result      = true;
 
     if (d_tests_starttls_demanding(&strict_tls,
                                    &holder_tls,

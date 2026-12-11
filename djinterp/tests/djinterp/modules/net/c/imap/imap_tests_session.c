@@ -35,31 +35,31 @@ struct dj_tests_imap_session
 {
     struct dj_net_memory         stream;
     struct dj_tests_imap_capture sent;
-    char                        held[512];
-    size_t                      held_length;
-    size_t                      reads;
-    size_t                      responses;
+    char                         held[512];
+    size_t                       held_length;
+    size_t                       reads;
+    size_t                       responses;
     struct dj_imap_tagger        tagger;
     struct dj_imap_tag           tag;
     struct dj_imap_capabilities  capabilities;
-    bool                        greeted;
-    uint32_t                    exists;
-    uint64_t                    uidvalidity;
-    uint64_t                    uidnext;
-    uint32_t                    flags;
-    uint32_t                    permanent;
-    bool                        read_write;
-    uint64_t                    uid;
+    bool                         greeted;
+    uint32_t                     exists;
+    uint64_t                     uidvalidity;
+    uint64_t                     uidnext;
+    uint32_t                     flags;
+    uint32_t                     permanent;
+    bool                         read_write;
+    uint64_t                     uid;
     struct dj_tests_imap_capture body;
     struct dj_tests_imap_capture names[2];
-    size_t                      listed;
-    uint32_t                    special;
+    size_t                       listed;
+    uint32_t                     special;
     struct dj_imap_status_data   status;
-    uint32_t                    found[4];
-    size_t                      found_count;
-    bool                        continued;
+    uint32_t                     found[4];
+    size_t                       found_count;
+    bool                         continued;
     struct dj_tests_imap_capture appended;
-    bool                        bye;
+    bool                         bye;
 };
 
 /*
@@ -284,7 +284,7 @@ d_tests_imap_client_work(
     struct dj_imap_tagger* _tagger
 )
 {
-    static const struct dj_imap_seq_range SET[] =
+    static const struct dj_imap_seq_range SET[]   =
     {
         { 1u, 4u }, { 7u, 7u }, { 9u, D_IMAP_SEQ_STAR }
     };
@@ -417,7 +417,7 @@ d_tests_imap_session_client(
                              d_pack_text_from_cstr("A"));
 
     const struct dj_pack_sink sink    = d_tests_imap_capture_sink(&capture);
-    const bool               written =
+    const bool                written =
         ( (d_tests_imap_client_open(sink,
                                     &tagger)) &&
           (d_tests_imap_client_work(sink,
@@ -771,7 +771,7 @@ d_tests_imap_on_fetch(
 {
     struct dj_imap_lexer lexer     = { NULL, 0u, 0u };
     struct dj_imap_token token     = { .kind = 0 };
-    bool                after_uid = false;
+    bool                 after_uid = false;
 
     d_imap_lexer_init(&lexer,
                       _data);
@@ -1004,8 +1004,8 @@ d_tests_imap_await(
     while (true)
     {
         struct dj_imap_response response = { .kind = 0 };
-        const size_t           length   = d_tests_imap_receive(_session,
-                                                               &response);
+        const size_t            length   = d_tests_imap_receive(_session,
+                                                                &response);
 
         // the stream ended, or a response did not parse
         if (length == 0u)
@@ -1049,9 +1049,9 @@ d_tests_imap_greet(
 )
 {
     struct dj_imap_response response = { .kind = 0 };
-    const size_t           length   = d_tests_imap_receive(_session,
-                                                           &response);
-    const bool             handled  =
+    const size_t            length   = d_tests_imap_receive(_session,
+                                                            &response);
+    const bool              handled  =
         ( (length > 0u)                                     &&
           (response.kind == D_IMAP_RESPONSE_UNTAGGED)       &&
           (response.code == D_IMAP_CODE_CAPABILITY)         &&
@@ -1238,7 +1238,7 @@ d_tests_imap_append(
     struct dj_imap_response   prompt = { .kind = 0 };
     enum dj_imap_string_form  form   = D_IMAP_STRING_ATOM;
 
-    const bool announced =
+    const bool   announced =
         ( (d_tests_imap_begin(sink,
                               &_session->tagger,
                               &_session->tag,
@@ -1265,11 +1265,11 @@ d_tests_imap_append(
                                        0u,
                                        &form) == D_IMAP_OK)            &&
           (form == D_IMAP_STRING_LITERAL) );
-    const size_t length   = (announced)
-                                ? d_tests_imap_receive(_session,
-                                                       &prompt)
-                                : 0u;
-    const bool   prompted =
+    const size_t length    = (announced)
+                                 ? d_tests_imap_receive(_session,
+                                                        &prompt)
+                                 : 0u;
+    const bool   prompted  =
         ( (length > 0u)                                    &&
           (prompt.kind == D_IMAP_RESPONSE_CONTINUATION)    &&
           (d_tests_imap_handle(_session,
@@ -1305,7 +1305,7 @@ d_tests_imap_session_learned(
 )
 {
     const struct dj_imap_status_data* status = &_session->status;
-    bool                             result = true;
+    bool                              result = true;
 
     const bool capabilities =
         ( (_session->greeted)                                        &&
@@ -1393,7 +1393,7 @@ d_tests_imap_session_stream(
 )
 {
     struct dj_tests_imap_session session = { .held_length = 0u };
-    bool                        result  = true;
+    bool                         result  = true;
 
     d_tests_imap_capture_init(&session.sent,
                               sizeof(session.sent.data));

@@ -141,16 +141,16 @@ typedef bool (*fn_ssh_host_key_decision)(void*        _context,
 struct dj_ssh_options
 {
     const struct dj_ssh_engine_vtable* engine;              // not owned
-    const char*                       host;                // name to verify
-    unsigned int                      port;                // 1 to 65535
+    const char*                        host;                // name to verify
+    unsigned int                       port;                // 1 to 65535
     enum dj_ssh_host_key_policy        host_key_policy;     // trust rule
-    const char*                       known_hosts;         // user file
-    const char*                       system_known_hosts;  // read-only file
-    bool                              hash_known_hosts;    // record hashed
-    fn_ssh_host_key_decision          decide;              // CALLBACK only
-    void*                             decide_context;      // passed to decide
+    const char*                        known_hosts;         // user file
+    const char*                        system_known_hosts;  // read-only file
+    bool                               hash_known_hosts;    // record hashed
+    fn_ssh_host_key_decision           decide;              // CALLBACK only
+    void*                              decide_context;      // passed to decide
     struct dj_ssh_algorithms           algorithms;          // NULL: defaults
-    unsigned int                      timeout_ms;          // 0: no deadline
+    unsigned int                       timeout_ms;          // 0: no deadline
 };
 
 // 1.3    Sessions
@@ -167,28 +167,28 @@ struct dj_ssh_options
 struct dj_ssh_session
 {
     const struct dj_ssh_engine_vtable* engine;              // not owned
-    void*                             handle;              // engine session
+    void*                              handle;              // engine session
     dj_ssh_socket                      socket;              // the connection
-    bool                              owns_socket;         // closed at end
+    bool                               owns_socket;         // closed at end
     enum dj_ssh_state                  state;               // where it is
     enum dj_ssh_host_key_policy        policy;              // trust rule
-    bool                              hash_known_hosts;    // record hashed
-    unsigned int                      timeout_ms;          // 0: no deadline
-    char*                             strings;             // owned copies
-    const char*                       host;                // lowercase
-    unsigned int                      port;                // server port
-    const char*                       known_hosts;         // or NULL
-    const char*                       system_known_hosts;  // or NULL
+    bool                               hash_known_hosts;    // record hashed
+    unsigned int                       timeout_ms;          // 0: no deadline
+    char*                              strings;             // owned copies
+    const char*                        host;                // lowercase
+    unsigned int                       port;                // server port
+    const char*                        known_hosts;         // or NULL
+    const char*                        system_known_hosts;  // or NULL
     struct dj_ssh_algorithms           algorithms;          // as configured
-    fn_ssh_host_key_decision          decide;              // CALLBACK only
-    void*                             decide_context;      // passed to decide
-    unsigned char*                    host_key;            // blob; owned
-    size_t                            host_key_size;       // its length
-    char                              host_key_type[D_SSH_KEY_TYPE_SIZE];
-    char                              fingerprint[D_SSH_FINGERPRINT_SIZE];
+    fn_ssh_host_key_decision           decide;              // CALLBACK only
+    void*                              decide_context;      // passed to decide
+    unsigned char*                     host_key;            // blob; owned
+    size_t                             host_key_size;       // its length
+    char                               host_key_type[D_SSH_KEY_TYPE_SIZE];
+    char                               fingerprint[D_SSH_FINGERPRINT_SIZE];
     enum dj_ssh_host_match             host_match;          // the verdict
-    const char*                       detail;              // or NULL
-    char                              message[128];        // detail's copy
+    const char*                        detail;              // or NULL
+    char                               message[128];        // detail's copy
 };
 
 

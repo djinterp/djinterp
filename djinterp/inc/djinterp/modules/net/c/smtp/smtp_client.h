@@ -183,17 +183,17 @@ struct dj_smtp_credentials
 // of its own: its sessions over TCP need one, and never 25.
 struct dj_smtp_client_options
 {
-    const char*                 host;                 // or a socket's path
-    unsigned int                port;                 // 0: by security mode
+    const char*                  host;                 // or a socket's path
+    unsigned int                 port;                 // 0: by security mode
     enum dj_smtp_security        security;
     const struct dj_tls_context* tls;                  // NULL: plaintext only
-    const char*                 server_name;          // NULL: host
-    const char*                 helo_domain;          // NULL: this machine
-    long                        connect_timeout_ms;
-    long                        io_timeout_ms;
-    bool                        allow_insecure_auth;  // AUTH without TLS
+    const char*                  server_name;          // NULL: host
+    const char*                  helo_domain;          // NULL: this machine
+    long                         connect_timeout_ms;
+    long                         io_timeout_ms;
+    bool                         allow_insecure_auth;  // AUTH without TLS
     enum dj_smtp_dialect         dialect;              // SMTP, or LMTP
-    bool                        local;                // `host` is a socket
+    bool                         local;                // `host` is a socket
 };
 
 // dj_smtp_client_attach_options
@@ -204,9 +204,9 @@ struct dj_smtp_client_options
 // borrowed for the call.
 struct dj_smtp_client_attach_options
 {
-    bool                secure;               // the stream is encrypted
-    const char*         helo_domain;          // NULL: hello() names one
-    bool                allow_insecure_auth;  // AUTH without TLS
+    bool                 secure;               // the stream is encrypted
+    const char*          helo_domain;          // NULL: hello() names one
+    bool                 allow_insecure_auth;  // AUTH without TLS
     enum dj_smtp_dialect dialect;              // SMTP, or LMTP
 };
 
@@ -239,7 +239,7 @@ struct dj_smtp_envelope
 // recipient.
 struct dj_smtp_recipient_status
 {
-    unsigned int         code;
+    unsigned int          code;
     struct dj_smtp_status status;
 };
 
@@ -255,12 +255,12 @@ struct dj_smtp_recipient_status
 struct dj_smtp_send_report
 {
     struct dj_smtp_recipient_status* recipients;
-    size_t                          accepted;    // recipients accepted
-    unsigned int                    data_code;   // the last final reply's
+    size_t                           accepted;    // recipients accepted
+    unsigned int                     data_code;   // the last final reply's
                                                  // code; 0 if the data was
                                                  // not sent
     struct dj_smtp_recipient_status* deliveries;  // final replies, or NULL
-    size_t                          delivered;   // recipients delivered to
+    size_t                           delivered;   // recipients delivered to
 };
 
 
@@ -308,14 +308,14 @@ struct dj_smtp_client
     struct dj_smtp_reply        reply;
     enum dj_smtp_client_state   state;
     enum dj_tls_error           tls_status;           // why TLS failed
-    bool                       owns_tcp;             // connect() opened `tcp`
-    bool                       has_tls;              // `tls` is live
-    bool                       secure;               // channel encrypted
-    bool                       allow_insecure_auth;
-    bool                       authenticated;
-    bool                       utf8;                 // SMTPUTF8 transaction
+    bool                        owns_tcp;             // connect() opened `tcp`
+    bool                        has_tls;              // `tls` is live
+    bool                        secure;               // channel encrypted
+    bool                        allow_insecure_auth;
+    bool                        authenticated;
+    bool                        utf8;                 // SMTPUTF8 transaction
     enum dj_smtp_dialect        dialect;              // SMTP, or LMTP
-    size_t                     accepted;             // RCPTs accepted in the
+    size_t                      accepted;             // RCPTs accepted in the
                                                      // open transaction
     char                       helo[D_SMTP_DOMAIN_MAX + 1u];
 };

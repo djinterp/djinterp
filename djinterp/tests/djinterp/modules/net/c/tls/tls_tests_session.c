@@ -191,8 +191,8 @@ d_tests_tls_init_hosts(
 )
 {
     struct dj_net_pipe        pipe    = { .rings[0].size = 0u };
-    unsigned char            a[64]   = { 0 };
-    unsigned char            b[64]   = { 0 };
+    unsigned char             a[64]   = { 0 };
+    unsigned char             b[64]   = { 0 };
     struct dj_tls_session     session = { .owns_transport = false };
     const struct dj_pack_text named   = { "localhost", 9u };
     const struct dj_pack_text none    = { "", 0u };
@@ -250,8 +250,8 @@ d_tests_tls_init(
                                                 D_NET_OK };
     struct dj_tls_session            session = { .owns_transport = false };
     const struct dj_pack_text        host    = { "localhost", 9u };
-    unsigned char                   byte    = 0u;
-    bool                            result  = true;
+    unsigned char                    byte    = 0u;
+    bool                             result  = true;
 
     (void)d_net_connection_init(&broken.base,
                                 &BROKEN_OPERATIONS);
@@ -410,15 +410,15 @@ d_tests_tls_resume(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_tests_tls_world* const world   = d_tests_tls_world();
-    struct dj_tests_tls_pair         first   = { .pipe.rings[0].size = 0u };
-    struct dj_tests_tls_pair         second  = { .pipe.rings[0].size = 0u };
-    struct dj_tls_context            other   = { .engine = NULL };
-    struct dj_tls_config             config  = { .role = D_TLS_ROLE_CLIENT };
-    struct dj_tls_info               info    = { .resumed = false };
-    enum dj_tls_error                client  = D_TLS_OK;
-    enum dj_tls_error                server  = D_TLS_OK;
-    bool                            result  = true;
+    struct dj_tests_tls_world* const world  = d_tests_tls_world();
+    struct dj_tests_tls_pair         first  = { .pipe.rings[0].size = 0u };
+    struct dj_tests_tls_pair         second = { .pipe.rings[0].size = 0u };
+    struct dj_tls_context            other  = { .engine = NULL };
+    struct dj_tls_config             config = { .role = D_TLS_ROLE_CLIENT };
+    struct dj_tls_info               info   = { .resumed = false };
+    enum dj_tls_error                client = D_TLS_OK;
+    enum dj_tls_error                server = D_TLS_OK;
+    bool                             result = true;
 
     // the world's contexts, and a second client context
     if (!D_TESTS_NET_ASSERT(world != NULL,
@@ -548,7 +548,7 @@ d_tests_tls_collect(
            (round < 100000u) );
          ++round)
     {
-        size_t                 count = 0u;
+        size_t                  count = 0u;
         enum dj_tls_error       flush = D_TLS_OK;
         const enum dj_tls_error read  = d_tls_session_read(&_pair->server,
                                                            _out + received,
@@ -599,10 +599,10 @@ d_tests_tls_wants(
 {
     struct dj_tests_tls_record record = { { 0 }, { 0 } };
     struct dj_tests_tls_pair   pair   = { .pipe.rings[0].size = 0u };
-    unsigned char             byte   = 0u;
-    size_t                    count  = 0u;
-    size_t                    taken  = 0u;
-    bool                      result = true;
+    unsigned char              byte   = 0u;
+    size_t                     count  = 0u;
+    size_t                     taken  = 0u;
+    bool                       result = true;
 
     d_tests_net_pattern(record.sent,
                         sizeof(record.sent),
@@ -663,8 +663,8 @@ d_tests_tls_close_notify(
 )
 {
     struct dj_tests_tls_pair pair  = { .pipe.rings[0].size = 0u };
-    unsigned char           byte  = 0u;
-    size_t                  count = 0u;
+    unsigned char            byte  = 0u;
+    size_t                   count = 0u;
 
     const bool ready = d_tests_tls_ready_pair(&pair,
                                               "localhost");
@@ -713,8 +713,8 @@ d_tests_tls_truncation(
 )
 {
     struct dj_tests_tls_pair pair  = { .pipe.rings[0].size = 0u };
-    unsigned char           byte  = 0u;
-    size_t                  count = 0u;
+    unsigned char            byte  = 0u;
+    size_t                   count = 0u;
 
     const bool ready = d_tests_tls_ready_pair(&pair,
                                               "localhost");
@@ -854,7 +854,7 @@ d_tests_tls_names(
 {
     struct dj_tests_tls_world* const world  = d_tests_tls_world();
     struct dj_tests_tls_pair         pair   = { .pipe.rings[0].size = 0u };
-    bool                            result = true;
+    bool                             result = true;
 
     const bool mismatch =
         ( (world)                                                    &&
@@ -1024,8 +1024,8 @@ d_tests_tls_alpn(
     struct dj_test_suite* _suite
 )
 {
-    static const char       CLIENT_LIST[] = "\x02h2\x08http/1.1";
-    static const char       SERVER_LIST[] = "\x08http/1.1";
+    static const char        CLIENT_LIST[] = "\x02h2\x08http/1.1";
+    static const char        SERVER_LIST[] = "\x08http/1.1";
     struct dj_tls_context    client        = { .engine = NULL };
     struct dj_tls_context    server        = { .engine = NULL };
     struct dj_tests_tls_pair pair          = { .pipe.rings[0].size = 0u };
@@ -1084,7 +1084,7 @@ d_tests_tls_plaintext_first(
 {
     struct dj_tests_tls_world* const world    = d_tests_tls_world();
     struct dj_tests_tls_pair         pair     = { .pipe.rings[0].size = 0u };
-    char                            read[16] = { 0 };
+    char                             read[16] = { 0 };
     enum dj_tls_error                cs       = D_TLS_OK;
     enum dj_tls_error                ss       = D_TLS_OK;
 

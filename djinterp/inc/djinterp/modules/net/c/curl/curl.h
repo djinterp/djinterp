@@ -349,10 +349,10 @@ struct dj_curl_header
 //     body          the request body, which libcurl copies; empty for none.
 struct dj_curl_request
 {
-    const char*                 method;
-    const char*                 url;
+    const char*                  method;
+    const char*                  url;
     const struct dj_curl_header* headers;
-    size_t                      header_count;
+    size_t                       header_count;
     struct dj_pack_bytes         body;
 };
 
@@ -472,8 +472,8 @@ d_curl_options_init(
 //   function pointer: receives _size (at least 1) bytes of response body.
 // Returns true to continue the transfer, false to end it.
 typedef bool (*dj_curl_body_fn)(void*       _context,
-                               const void* _data,
-                               size_t      _size);
+                                const void* _data,
+                                size_t      _size);
 
 // 5.1.2
 // dj_curl_header_fn
@@ -483,8 +483,8 @@ typedef bool (*dj_curl_body_fn)(void*       _context,
 // header block are not delivered.
 // Returns true to continue the transfer, false to end it.
 typedef bool (*dj_curl_header_fn)(void*              _context,
-                                 struct dj_pack_text _name,
-                                 struct dj_pack_text _value);
+                                  struct dj_pack_text _name,
+                                  struct dj_pack_text _value);
 
 // 5.1.3
 // dj_curl_sink
@@ -494,7 +494,7 @@ struct dj_curl_sink
 {
     dj_curl_body_fn   body;
     dj_curl_header_fn header;
-    void*            context;
+    void*             context;
 };
 
 // 5.1.4

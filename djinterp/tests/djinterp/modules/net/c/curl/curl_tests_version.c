@@ -292,11 +292,11 @@ d_tests_curl_version_refused(
     struct dj_test_suite* _suite
 )
 {
-    const char* const     TEST     = "d_curl_perform";
+    const char* const      TEST    = "d_curl_perform";
     struct dj_curl_request request = {0};
     struct dj_curl_options options = {0};
     struct dj_curl_result  result  = {0};
-    bool                  passed   = true;
+    bool                   passed  = true;
 
     memset(&request,
            0,
@@ -344,7 +344,7 @@ d_tests_curl_without_http2(
     struct dj_test_suite* _suite
 )
 {
-    const char* const        TEST    = "d_curl_perform";
+    const char* const         TEST   = "d_curl_perform";
     struct dj_curl_result     result = {0};
     struct dj_tests_curl_take take   = {0};
 
@@ -833,11 +833,11 @@ d_tests_curl_without_http3(
     struct dj_test_suite* _suite
 )
 {
-    const char* const        TEST    = "d_curl_perform";
-    const char* const        URL     = "https://127.0.0.1:9/hello";
+    const char* const         TEST   = "d_curl_perform";
+    const char* const         URL    = "https://127.0.0.1:9/hello";
     struct dj_curl_result     result = {0};
     struct dj_tests_curl_take take   = {0};
-    bool                     passed  = true;
+    bool                      passed = true;
 
     // a libcurl that speaks HTTP/3: the other test's case
     if (d_curl_supports(D_CURL_FEATURE_HTTP3))
@@ -893,14 +893,14 @@ d_tests_curl_http3_server(
     struct dj_test_suite* _suite
 )
 {
-    const char* const        TEST      = "HTTP_3, to a named server";
-    char                     url[512]  = {0};
-    char                     verify[8] = {0};
-    struct dj_curl_request    request  = {0};
-    struct dj_curl_options    options  = {0};
-    struct dj_curl_result     only     = {0};
-    struct dj_curl_result     either   = {0};
-    bool                     passed    = true;
+    const char* const      TEST      = "HTTP_3, to a named server";
+    char                   url[512]  = {0};
+    char                   verify[8] = {0};
+    struct dj_curl_request request   = {0};
+    struct dj_curl_options options   = {0};
+    struct dj_curl_result  only      = {0};
+    struct dj_curl_result  either    = {0};
+    bool                   passed    = true;
 
     // a libcurl with HTTP/3, and a server to ask
     if (!d_curl_supports(D_CURL_FEATURE_HTTP3))

@@ -191,6 +191,7 @@ d_tests_lmtp_round(
         .recipients      = RECIPIENTS,
         .recipient_count = 4u
     };
+
     enum dj_smtp_error result = d_lmtp_client_connect(_client,
                                                       _options);
 
@@ -399,8 +400,8 @@ d_tests_lmtp_loopback_unix(
     struct dj_smtp_recipient_status delivery[4] = { { .code = 0u } };
     struct dj_smtp_send_report      report      = { .recipients = rcpt,
                                                    .deliveries = delivery };
-    char                            path[128] = { 0 };
-    dj_thread_t                     thread    = {0};
+    char                            path[128]   = { 0 };
+    dj_thread_t                     thread      = {0};
 
     // without sockets, or a path for one, skipped
     if ( (!d_tcp_available()) ||

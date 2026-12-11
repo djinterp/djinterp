@@ -452,9 +452,9 @@ d_tcp_os_set_blocking(
 )
 {
     const dj_tcp_native handle = d_tcp_os_handle(_socket);
-    const int          flags  = fcntl(handle,
-                                      F_GETFL,
-                                      0);
+    const int           flags  = fcntl(handle,
+                                       F_GETFL,
+                                       0);
 
     // changing one flag needs the others
     if (flags < 0)
@@ -725,7 +725,7 @@ d_tcp_os_unix_address(
 )
 {
     const struct dj_pack_text path  = d_net_endpoint_host(_endpoint);
-    struct sockaddr_un*      local = (struct sockaddr_un*)_address;
+    struct sockaddr_un*       local = (struct sockaddr_un*)_address;
 
     // the path and its terminator must fit
     if ( (path.length == 0u) ||
@@ -777,10 +777,10 @@ d_tcp_os_endpoint_other(
     }
 
     // the path ends at its terminator, or where the address ends
-    const size_t   room = (size_t)_length - start;
-    const char*    end  = memchr(local->sun_path,
-                                 '\0',
-                                 room);
+    const size_t              room = (size_t)_length - start;
+    const char*               end  = memchr(local->sun_path,
+                                            '\0',
+                                            room);
     const struct dj_pack_text path = { local->sun_path,
                                       (end) ? (size_t)(end - local->sun_path)
                                             : room };
@@ -864,7 +864,7 @@ d_tcp_os_set_timeout(
     long          _timeout_ms
 )
 {
-    const dj_tcp_native   handle = d_tcp_os_handle(_socket);
+    const dj_tcp_native  handle = d_tcp_os_handle(_socket);
     const struct timeval limit  =
     {
         .tv_sec  = (time_t)(_timeout_ms / 1000),
@@ -1700,7 +1700,7 @@ d_tcp_os_set_timeout(
 )
 {
     const dj_tcp_native handle = d_tcp_os_handle(_socket);
-    const DWORD        limit  = (DWORD)_timeout_ms;
+    const DWORD         limit  = (DWORD)_timeout_ms;
 
     return ( (setsockopt(handle,
                          SOL_SOCKET,
@@ -2026,7 +2026,7 @@ d_tcp_record_endpoints(
     struct dj_tcp_connection* _connection
 )
 {
-    const dj_tcp_native      handle  = d_tcp_os_handle(_connection->socket);
+    const dj_tcp_native     handle  = d_tcp_os_handle(_connection->socket);
     struct sockaddr_storage address = { 0 };
     socklen_t               length  = (socklen_t)sizeof(address);
 
@@ -2289,10 +2289,10 @@ d_tcp_connect_address(
     }
 
     const enum dj_net_error result = d_tcp_connect_socket(
-                                        candidate,
-                                        _entry->ai_addr,
-                                        (socklen_t)_entry->ai_addrlen,
-                                        _options->connect_timeout_ms);
+                                         candidate,
+                                         _entry->ai_addr,
+                                         (socklen_t)_entry->ai_addrlen,
+                                         _options->connect_timeout_ms);
 
     // a failed connect's socket is discarded
     if (result != D_NET_OK)
@@ -2326,7 +2326,7 @@ d_tcp_connect_tcp(
     const struct dj_tcp_options*  _options
 )
 {
-    struct addrinfo*       results = NULL;
+    struct addrinfo*        results = NULL;
     const enum dj_net_error found   = d_tcp_resolve(_endpoint,
                                                     false,
                                                     &results);
@@ -2380,9 +2380,9 @@ d_tcp_connect_unix(
 {
     struct sockaddr_storage address = { 0 };
     socklen_t               length  = 0;
-    const enum dj_net_error  built   = d_tcp_os_unix_address(_endpoint,
-                                                             &address,
-                                                             &length);
+    const enum dj_net_error built   = d_tcp_os_unix_address(_endpoint,
+                                                            &address,
+                                                            &length);
 
     // a path the platform cannot address fails before a socket exists
     if (built != D_NET_OK)
@@ -2399,10 +2399,10 @@ d_tcp_connect_unix(
     }
 
     const enum dj_net_error result = d_tcp_connect_socket(
-                                        candidate,
-                                        (const struct sockaddr*)&address,
-                                        length,
-                                        _options->connect_timeout_ms);
+                                         candidate,
+                                         (const struct sockaddr*)&address,
+                                         length,
+                                         _options->connect_timeout_ms);
 
     // a failed connect's socket is discarded
     if (result != D_NET_OK)
@@ -2503,8 +2503,8 @@ d_tcp_limit(
     }
 
     const enum dj_net_error limited = d_tcp_connection_set_timeout(
-                                         _connection,
-                                         _timeout_ms);
+                                          _connection,
+                                          _timeout_ms);
 
     // a connection that could hang is no connection
     if (limited != D_NET_OK)
@@ -2585,9 +2585,9 @@ d_tcp_connect(
     const struct dj_tcp_options* chosen    = (_options) ? _options
                                                        : &defaults;
     const enum dj_net_error      connected = d_tcp_connect_protocol(
-                                                _connection,
-                                                _endpoint,
-                                                chosen);
+                                                 _connection,
+                                                 _endpoint,
+                                                 chosen);
 
     // a connection that failed to open has nothing to limit
     if (connected != D_NET_OK)
@@ -2945,10 +2945,10 @@ d_tcp_bind_address(
     }
 
     const enum dj_net_error bound = d_tcp_bind_listen(
-                                       candidate,
-                                       _entry->ai_addr,
-                                       (socklen_t)_entry->ai_addrlen,
-                                       _options->listen_backlog);
+                                        candidate,
+                                        _entry->ai_addr,
+                                        (socklen_t)_entry->ai_addrlen,
+                                        _options->listen_backlog);
 
     // a socket that failed to bind is discarded
     if (bound != D_NET_OK)
@@ -2983,7 +2983,7 @@ d_tcp_listen_tcp(
     const struct dj_tcp_options*  _options
 )
 {
-    struct addrinfo*       results = NULL;
+    struct addrinfo*        results = NULL;
     const enum dj_net_error found   = d_tcp_resolve(_endpoint,
                                                     true,
                                                     &results);
@@ -3038,9 +3038,9 @@ d_tcp_listen_unix(
 {
     struct sockaddr_storage address = { 0 };
     socklen_t               length  = 0;
-    const enum dj_net_error  built   = d_tcp_os_unix_address(_endpoint,
-                                                             &address,
-                                                             &length);
+    const enum dj_net_error built   = d_tcp_os_unix_address(_endpoint,
+                                                            &address,
+                                                            &length);
 
     // a path the platform cannot address fails before a socket exists
     if (built != D_NET_OK)
@@ -3059,10 +3059,10 @@ d_tcp_listen_unix(
     d_tcp_os_remove_path(_endpoint);
 
     const enum dj_net_error bound = d_tcp_bind_listen(
-                                       candidate,
-                                       (const struct sockaddr*)&address,
-                                       length,
-                                       _options->listen_backlog);
+                                        candidate,
+                                        (const struct sockaddr*)&address,
+                                        length,
+                                        _options->listen_backlog);
 
     // a socket that failed to bind is discarded
     if (bound != D_NET_OK)
@@ -3174,10 +3174,10 @@ d_tcp_listen(
     const struct dj_tcp_options* chosen = (_options) ? _options
                                                     : &defaults;
     const enum dj_net_error      bound  = (d_tcp_os_startup())
-                                  ? d_tcp_listen_protocol(_listener,
-                                                          _endpoint,
-                                                          chosen)
-                                  : D_NET_ERROR_NETWORK_DOWN;
+                                        ? d_tcp_listen_protocol(_listener,
+                                                                _endpoint,
+                                                                chosen)
+                                        : D_NET_ERROR_NETWORK_DOWN;
 
     // without an open socket there is nothing more to do
     if (bound != D_NET_OK)

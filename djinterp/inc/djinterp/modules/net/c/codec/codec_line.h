@@ -88,8 +88,8 @@ D_EXTERN_C_BEGIN
 struct dj_net_line
 {
     struct dj_pack_text text;  // the line; a CR before its LF is not in it
-    size_t             size;  // bytes from its start through its LF
-    bool               crlf;  // CR LF ended it, not a bare LF
+    size_t              size;  // bytes from its start through its LF
+    bool                crlf;  // CR LF ended it, not a bare LF
 };
 
 // 1.2    Finding and splitting

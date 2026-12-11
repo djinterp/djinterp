@@ -79,11 +79,11 @@ struct dj_tests_imap_partial_case
 // and octets decoding it gives.
 struct dj_tests_imap_decode_case
 {
-    const char*       input;
-    uint32_t          flags;
+    const char*        input;
+    uint32_t           flags;
     enum dj_imap_error error;
-    const char*       output;
-    const char*       what;
+    const char*        output;
+    const char*        what;
 };
 
 // dj_tests_imap_rendering
@@ -440,7 +440,7 @@ d_tests_imap_response_refusals(
 {
     struct dj_imap_response   response = { .kind = 7, .number = 7u };
     const struct dj_pack_text dataless = { NULL, 3u };
-    bool                     result   = true;
+    bool                      result   = true;
 
     // each line, over a response that must survive
     for (size_t i = 0u; i < (sizeof(REFUSED) / sizeof(REFUSED[0])); ++i)
@@ -567,11 +567,12 @@ d_tests_imap_render_token(
         "end", "nl", "a<", "n<", "nil", "q<", "l", "f<", "(", ")", "[", "]",
         "*"
     };
-    const bool texted  = ( (_token->kind == D_IMAP_TOKEN_ATOM)    ||
-                           (_token->kind == D_IMAP_TOKEN_NUMBER)  ||
-                           (_token->kind == D_IMAP_TOKEN_QUOTED)  ||
-                           (_token->kind == D_IMAP_TOKEN_LITERAL) ||
-                           (_token->kind == D_IMAP_TOKEN_FLAG) );
+
+    const bool texted   = ( (_token->kind == D_IMAP_TOKEN_ATOM)    ||
+                            (_token->kind == D_IMAP_TOKEN_NUMBER)  ||
+                            (_token->kind == D_IMAP_TOKEN_QUOTED)  ||
+                            (_token->kind == D_IMAP_TOKEN_LITERAL) ||
+                            (_token->kind == D_IMAP_TOKEN_FLAG) );
     char       head[48] = { 0 };
 
     // a literal's count and flags; an escaped string's mark; the others
@@ -659,11 +660,11 @@ d_tests_imap_render(
     // token by token, sixty-four at most
     for (size_t n = 0u; n < 64u; ++n)
     {
-        struct dj_imap_token     token = { .kind = 0 };
-        const enum dj_imap_error error = d_imap_lexer_next(&lexer,
-                                                           _flags,
-                                                           &token);
-        char                    fault[32] = { 0 };
+        struct dj_imap_token     token     = { .kind = 0 };
+        const enum dj_imap_error error     = d_imap_lexer_next(&lexer,
+                                                               _flags,
+                                                               &token);
+        char                     fault[32] = { 0 };
 
         // an error ends the stream where the lexer stopped
         if (error != D_IMAP_OK)
@@ -709,7 +710,7 @@ d_tests_imap_lexer(
     struct dj_tests_imap_rendering rendering = { .length = 0u };
     struct dj_imap_lexer           lexer     = { NULL, 0u, 0u };
     struct dj_imap_token           token     = { .kind = 0 };
-    bool                          result    = true;
+    bool                           result    = true;
 
     // each input, its stream compared whole
     for (size_t i = 0u; i < (sizeof(LEXES) / sizeof(LEXES[0])); ++i)
@@ -803,11 +804,11 @@ static
 bool
 d_tests_imap_literal_arrives(void)
 {
-    static const char   DATA[] = "(UID 7 BODY[] {11}\r\nHello world)\r\n";
-    const size_t        head   = 20u;
+    static const char    DATA[] = "(UID 7 BODY[] {11}\r\nHello world)\r\n";
+    const size_t         head   = 20u;
     struct dj_imap_lexer lexer  = { NULL, 0u, 0u };
     struct dj_imap_token token  = { .kind = 0 };
-    bool                held   = true;
+    bool                 held   = true;
 
     d_imap_lexer_init(&lexer,
                       d_pack_text_from_span(DATA,
@@ -940,7 +941,7 @@ d_tests_imap_decode(
     const struct dj_imap_token token  = { 0u, D_IMAP_TOKEN_ATOM, 0u,
                                          { "a", 1u } };
     const struct dj_pack_sink  deaf   = { NULL, NULL };
-    bool                      result = true;
+    bool                       result = true;
 
     const size_t strings = sizeof(STRING_VALUES) / sizeof(STRING_VALUES[0]);
 

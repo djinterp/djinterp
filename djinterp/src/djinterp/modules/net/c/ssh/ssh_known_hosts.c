@@ -279,10 +279,10 @@ d_ssh_internal_hashed_match(
                                                 (size_t)(bar - salt) };
     const struct dj_pack_text hash_text      = { bar + 1,
                                                 strlen(bar + 1) };
-    uint8_t                  salt_bytes[32] = { 0 };
-    uint8_t                  hash_bytes[32] = { 0 };
-    size_t                   salt_size      = 0;
-    size_t                   hash_size      = 0;
+    uint8_t                   salt_bytes[32] = { 0 };
+    uint8_t                   hash_bytes[32] = { 0 };
+    size_t                    salt_size      = 0;
+    size_t                    hash_size      = 0;
 
     const enum dj_net_codec_error salt_status =
         d_net_base64_decode(salt_text,
@@ -306,11 +306,11 @@ d_ssh_internal_hashed_match(
         return false;
     }
 
-    const struct dj_pack_bytes key  = { salt_bytes,
-                                       salt_size };
-    const struct dj_pack_bytes name = { _name,
-                                       strlen(_name) };
-    uint8_t                   mac[D_NET_DIGEST_SHA1_SIZE] = { 0 };
+    const struct dj_pack_bytes key                         = { salt_bytes,
+                                                              salt_size };
+    const struct dj_pack_bytes name                        = { _name,
+                                                              strlen(_name) };
+    uint8_t                    mac[D_NET_DIGEST_SHA1_SIZE] = { 0 };
 
     return ( (d_net_hmac(D_NET_DIGEST_SHA1,
                          key,
@@ -501,7 +501,8 @@ d_ssh_internal_scan_key(
 {
     const struct dj_pack_text encoded = { _encoded,
                                          strlen(_encoded) };
-    char                     blob_type[D_SSH_KEY_TYPE_SIZE] = { 0 };
+
+    char blob_type[D_SSH_KEY_TYPE_SIZE] = { 0 };
 
     return ( (d_net_base64_decode(encoded,
                                   D_SSH_INTERNAL_BASE64,
@@ -708,9 +709,9 @@ d_ssh_known_hosts_check(
     }
 
     // filled before it is read, so left uninitialized (#111)
-    char                       name[D_SSH_INTERNAL_HOST_MAX];
-    struct dj_ssh_internal_scan scan = {0};
-    enum dj_ssh_error           status =
+    char                        name[D_SSH_INTERNAL_HOST_MAX];
+    struct dj_ssh_internal_scan scan                          = {0};
+    enum dj_ssh_error           status                        =
         d_ssh_internal_host_string(_host,
                                    _port,
                                    name,
@@ -768,7 +769,7 @@ d_ssh_internal_hashed_field(
                                               D_NET_DIGEST_SHA1_SIZE };
     const struct dj_pack_bytes mac         = { _mac,
                                               D_NET_DIGEST_SHA1_SIZE };
-    size_t                    salt_length = 0;
+    size_t                     salt_length = 0;
 
     memcpy(_field,
            "|1|",
@@ -1105,8 +1106,8 @@ d_ssh_known_hosts_add(
     char             name[D_SSH_INTERNAL_HOST_MAX];  // filled before it is read
     char             type[D_SSH_KEY_TYPE_SIZE];      // filled before it is read
     // filled before it is read, so left uninitialized (#111)
-    char             prefix[D_SSH_INTERNAL_FIELD_MAX + D_SSH_KEY_TYPE_SIZE];
-    enum dj_ssh_error status =
+    char              prefix[D_SSH_INTERNAL_FIELD_MAX + D_SSH_KEY_TYPE_SIZE];
+    enum dj_ssh_error status                                                 =
         d_ssh_internal_host_string(_host,
                                    _port,
                                    name,

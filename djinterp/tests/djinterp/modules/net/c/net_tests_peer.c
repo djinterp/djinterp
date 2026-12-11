@@ -172,7 +172,7 @@ d_tests_net_peer_read(
     }
 
     struct dj_tests_net_turn* turn  = &peer->turns[peer->current];
-    size_t                   count = turn->length - turn->taken;
+    size_t                    count = turn->length - turn->taken;
 
     // no more than the read has room for
     if (count > _size)
@@ -216,7 +216,7 @@ d_tests_net_peer_write(
 {
     struct dj_tests_net_peer* const peer  =
         (struct dj_tests_net_peer*)_connection;
-    size_t                         count = _size;
+    size_t                          count = _size;
 
     peer->writes += 1;
 
@@ -530,12 +530,12 @@ d_tests_net_peer_sent(
 struct dj_tests_net_toy_session
 {
     struct dj_tests_net_toy* toy;      // the record
-    int                     state;    // 0, 1 (hello sent), 2 (done)
-    bool                    closed;   // close_notify received
-    size_t                  in_size;  // bytes in `in`
-    size_t                  out_size; // bytes in `out`
-    unsigned char           in[D_TESTS_NET_TOY_BYTES];
-    unsigned char           out[D_TESTS_NET_TOY_BYTES];
+    int                      state;    // 0, 1 (hello sent), 2 (done)
+    bool                     closed;   // close_notify received
+    size_t                   in_size;  // bytes in `in`
+    size_t                   out_size; // bytes in `out`
+    unsigned char            in[D_TESTS_NET_TOY_BYTES];
+    unsigned char            out[D_TESTS_NET_TOY_BYTES];
 };
 
 // d_tests_net_toy_making
@@ -821,7 +821,7 @@ d_tests_net_toy_drain(
 )
 {
     struct dj_tests_net_toy_session* const session = _session;
-    const size_t                          count   =
+    const size_t                           count   =
         (session->out_size < _capacity) ? session->out_size
                                         : _capacity;
 
@@ -926,9 +926,9 @@ d_tests_net_toy_read(
 )
 {
     struct dj_tests_net_toy_session* const session = _session;
-    unsigned char* const                  out     = _buffer;
-    size_t                                used    = 0;
-    size_t                                count   = 0;
+    unsigned char* const                   out     = _buffer;
+    size_t                                 used    = 0;
+    size_t                                 count   = 0;
 
     *_out_read = 0;
 
@@ -989,12 +989,12 @@ d_tests_net_toy_write(
 )
 {
     struct dj_tests_net_toy_session* const session = _session;
-    const unsigned char* const            data    = _data;
-    const size_t                          room    =
+    const unsigned char* const             data    = _data;
+    const size_t                           room    =
         sizeof(session->out) - session->out_size;
-    const size_t                          count   = (_size < room)
-                                                             ? _size
-                                                             : room;
+    const size_t                           count   = (_size < room)
+                                                              ? _size
+                                                              : room;
 
     // the queue has room, as the kernel drains before every step
     if (count == 0)
@@ -1185,14 +1185,14 @@ d_tests_net_toy_context(
     bool                     _verify
 )
 {
-    static const char CERT_PEM[] = "-----BEGIN CERTIFICATE-----\n"
-                                   "MAMCAQE=\n"
-                                   "-----END CERTIFICATE-----\n";
-    static const char KEY_PEM[]  = "-----BEGIN PRIVATE KEY-----\n"
-                                   "MAMCAQE=\n"
-                                   "-----END PRIVATE KEY-----\n";
-    struct dj_tls_config config   = { .verify_hostname = false };
-    const bool          server   = (_role == D_TLS_ROLE_SERVER);
+    static const char    CERT_PEM[] = "-----BEGIN CERTIFICATE-----\n"
+                                      "MAMCAQE=\n"
+                                      "-----END CERTIFICATE-----\n";
+    static const char    KEY_PEM[]  = "-----BEGIN PRIVATE KEY-----\n"
+                                      "MAMCAQE=\n"
+                                      "-----END PRIVATE KEY-----\n";
+    struct dj_tls_config config     = { .verify_hostname = false };
+    const bool           server     = (_role == D_TLS_ROLE_SERVER);
 
     d_tls_config_init(&config,
                       _role);

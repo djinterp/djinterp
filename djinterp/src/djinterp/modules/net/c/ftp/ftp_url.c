@@ -236,7 +236,7 @@ d_ftp_internal_url_path(
     {
         const struct dj_pack_text tail = { _text + length - 7u,
                                           7u };
-        const char               code = d_net_ascii_lower(tail.data[6]);
+        const char                code = d_net_ascii_lower(tail.data[6]);
 
         // the suffix, where there is one, names one of three types
         if (d_net_ascii_istarts(tail,
@@ -362,7 +362,7 @@ d_ftp_internal_url_rest(
                                              _length - _authority);
     const size_t      authority_end = (slash) ? (size_t)(slash - _text)
                                               : _length;
-    enum dj_ftp_error  error         =
+    enum dj_ftp_error error         =
         d_ftp_internal_url_authority(_text,
                                      _authority,
                                      authority_end,
@@ -483,8 +483,8 @@ d_ftp_percent_decode(
 
     const struct dj_pack_text   text    = { _text,
                                            _length };
-    const size_t               mark    = _out->length;
-    size_t                     decoded = 0u;
+    const size_t                mark    = _out->length;
+    size_t                      decoded = 0u;
     const enum dj_net_url_error error   = d_net_url_decode(text,
                                                            _out->data + mark,
                                                            _out->capacity -
@@ -566,13 +566,13 @@ d_ftp_percent_encode(
     // one segment per pass, and the slash after it
     for (;;)
     {
-        const char* const        slash   =
+        const char* const         slash   =
             (_keep_slashes) ? memchr(_text + start,
                                      '/',
                                      _length - start)
                             : NULL;
-        const size_t             end     = (slash) ? (size_t)(slash - _text)
-                                                   : _length;
+        const size_t              end     = (slash) ? (size_t)(slash - _text)
+                                                    : _length;
         const struct dj_pack_text segment = { _text + start,
                                              end - start };
 

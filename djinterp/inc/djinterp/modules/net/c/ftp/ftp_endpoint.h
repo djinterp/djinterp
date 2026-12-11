@@ -134,8 +134,8 @@ enum dj_ftp_address_family
 struct dj_ftp_endpoint
 {
     enum dj_ftp_address_family family;                       // see above
-    uint16_t                  port;                         // host order
-    char                      address[D_FTP_ADDRESS_SIZE];  // text or ""
+    uint16_t                   port;                         // host order
+    char                       address[D_FTP_ADDRESS_SIZE];  // text or ""
 };
 
 

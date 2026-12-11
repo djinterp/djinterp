@@ -92,8 +92,8 @@ struct dj_smtp_reader
     struct dj_net_connection* connection;                    // borrowed
     enum dj_net_error         net_error;                     // its cause
     struct dj_net_line_buffer lines;                         // buffer's lines
-    bool                     crlf;                          // last line: CRLF
-    char                     buffer[D_SMTP_READER_BUFFER];
+    bool                      crlf;                          // last line: CRLF
+    char                      buffer[D_SMTP_READER_BUFFER];
 };
 
 // 1.2    Reader operations

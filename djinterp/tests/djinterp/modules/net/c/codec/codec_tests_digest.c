@@ -456,9 +456,9 @@ d_tests_codec_digest_million(
         "34aa973cd4c4daa4f61eeb2bdbad27316534016f",
         "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0"
     };
-    const char* const TEST    = "a million octets";
-    uint8_t           a[1000] = { 0 };
-    bool              result  = true;
+    const char* const        TEST       = "a million octets";
+    uint8_t                  a[1000]    = { 0 };
+    bool                     result     = true;
 
     memset(a,
            'a',
@@ -468,8 +468,8 @@ d_tests_codec_digest_million(
     for (size_t k = 0; k < 3; ++k)
     {
         struct dj_net_digest digest                     = { 0 };
-        uint8_t             out[D_NET_DIGEST_MAX_SIZE] = { 0 };
-        char                hex[D_TESTS_CODEC_HEX_MAX] = { 0 };
+        uint8_t              out[D_NET_DIGEST_MAX_SIZE] = { 0 };
+        char                 hex[D_TESTS_CODEC_HEX_MAX] = { 0 };
 
         d_net_digest_init(&digest,
                           D_TESTS_CODEC_KINDS[k]);
@@ -516,13 +516,14 @@ d_tests_codec_pieces_match(
     size_t                  _length
 )
 {
-    static const size_t       SIZES[] = { 1, 0, 7, 64, 13, 63, 65, 3, 128, 56 };
-    const struct dj_pack_bytes whole   = { _data,
-                                          _length };
+    static const size_t SIZES[] = { 1, 0, 7, 64, 13, 63, 65, 3, 128, 56 };
+
+    const struct dj_pack_bytes whole                         = { _data,
+                                                                _length };
     struct dj_net_digest       digest                        = { 0 };
-    uint8_t                   once[D_NET_DIGEST_MAX_SIZE]   = { 0 };
-    uint8_t                   pieces[D_NET_DIGEST_MAX_SIZE] = { 0 };
-    size_t                    at                            = 0;
+    uint8_t                    once[D_NET_DIGEST_MAX_SIZE]   = { 0 };
+    uint8_t                    pieces[D_NET_DIGEST_MAX_SIZE] = { 0 };
+    size_t                     at                            = 0;
 
     d_net_digest_init(&digest,
                       _kind);
@@ -642,10 +643,10 @@ d_tests_codec_digest_refusals(
     struct dj_test_suite* _suite
 )
 {
-    const char* const   TEST                       = "digest refusals";
+    const char* const    TEST                       = "digest refusals";
     struct dj_net_digest digest                     = { 0 };
-    uint8_t             out[D_NET_DIGEST_MAX_SIZE] = { 0 };
-    bool                result                     = true;
+    uint8_t              out[D_NET_DIGEST_MAX_SIZE] = { 0 };
+    bool                 result                     = true;
 
     d_net_digest_init(&digest,
                       D_NET_DIGEST_NONE);
@@ -732,26 +733,27 @@ d_tests_codec_macs(
     // each case: key and message built, MAC rendered and compared
     for (size_t i = 0; i < _count; ++i)
     {
-        uint8_t                   key[D_TESTS_CODEC_SPAN_MAX]  = { 0 };
-        uint8_t                   data[D_TESTS_CODEC_SPAN_MAX] = { 0 };
-        uint8_t                   mac[D_NET_DIGEST_MAX_SIZE]   = { 0 };
-        char                      hex[D_TESTS_CODEC_HEX_MAX]   = { 0 };
-        const struct dj_pack_bytes key_bytes  =
+        uint8_t                    key[D_TESTS_CODEC_SPAN_MAX]  = { 0 };
+        uint8_t                    data[D_TESTS_CODEC_SPAN_MAX] = { 0 };
+        uint8_t                    mac[D_NET_DIGEST_MAX_SIZE]   = { 0 };
+        char                       hex[D_TESTS_CODEC_HEX_MAX]   = { 0 };
+        const struct dj_pack_bytes key_bytes                    =
         {
             key,
             d_tests_codec_span_fill(&_cases[i].key,
                                     key)
         };
-        const struct dj_pack_bytes data_bytes =
+        const struct dj_pack_bytes data_bytes                   =
         {
             data,
             d_tests_codec_span_fill(&_cases[i].data,
                                     data)
         };
-        const bool                done       = d_net_hmac(_kind,
-                                                          key_bytes,
-                                                          data_bytes,
-                                                          mac);
+
+        const bool done = d_net_hmac(_kind,
+                                     key_bytes,
+                                     data_bytes,
+                                     mac);
 
         d_tests_codec_hex(mac,
                           d_net_digest_size(_kind),
@@ -874,13 +876,13 @@ d_tests_codec_key_digested(
     size_t                  _length
 )
 {
-    const size_t              size                          =
+    const size_t               size                          =
         d_net_digest_size(_kind);
     const struct dj_pack_bytes key                           = { _key,
                                                                 _length };
-    uint8_t                   digest[D_NET_DIGEST_MAX_SIZE] = { 0 };
-    uint8_t                   a[D_NET_DIGEST_MAX_SIZE]      = { 0 };
-    uint8_t                   b[D_NET_DIGEST_MAX_SIZE]      = { 0 };
+    uint8_t                    digest[D_NET_DIGEST_MAX_SIZE] = { 0 };
+    uint8_t                    a[D_NET_DIGEST_MAX_SIZE]      = { 0 };
+    uint8_t                    b[D_NET_DIGEST_MAX_SIZE]      = { 0 };
 
     return ( (d_net_digest_compute(_kind,
                                    key,
@@ -966,8 +968,8 @@ d_tests_codec_hmac_keys(
     {
         const enum dj_net_digest_kind kind                     =
             D_TESTS_CODEC_KINDS[k];
-        uint8_t                      a[D_NET_DIGEST_MAX_SIZE] = { 0 };
-        uint8_t                      b[D_NET_DIGEST_MAX_SIZE] = { 0 };
+        uint8_t                       a[D_NET_DIGEST_MAX_SIZE] = { 0 };
+        uint8_t                       b[D_NET_DIGEST_MAX_SIZE] = { 0 };
 
         result = D_TESTS_NET_ASSERT(
                      ( (d_tests_codec_key_digested(kind,
@@ -1019,16 +1021,16 @@ d_tests_codec_hmac_refusals(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST                         = "HMAC refusals";
-    const struct dj_pack_bytes none                         = { NULL,
-                                                               0 };
-    const struct dj_pack_bytes missing                      = { NULL,
-                                                               2 };
-    const struct dj_pack_bytes text                         = { "text",
-                                                               4 };
-    uint8_t                   out[D_NET_DIGEST_MAX_SIZE]   = { 0 };
-    uint8_t                   zero[D_NET_DIGEST_MAX_SIZE]  = { 0 };
-    bool                      result                       = true;
+    const char* const          TEST                        = "HMAC refusals";
+    const struct dj_pack_bytes none                        = { NULL,
+                                                              0 };
+    const struct dj_pack_bytes missing                     = { NULL,
+                                                              2 };
+    const struct dj_pack_bytes text                        = { "text",
+                                                              4 };
+    uint8_t                    out[D_NET_DIGEST_MAX_SIZE]  = { 0 };
+    uint8_t                    zero[D_NET_DIGEST_MAX_SIZE] = { 0 };
+    bool                       result                      = true;
 
     const bool hmac = ( (!d_net_hmac(D_NET_DIGEST_NONE,
                                      text,
@@ -1095,16 +1097,17 @@ d_tests_codec_digest_overlap(
     uint8_t           buffer[sizeof(TEXT)]         = { 0 };
     uint8_t           apart[D_NET_DIGEST_MAX_SIZE] = { 0 };
     bool              result                       = true;
-    const struct dj_pack_bytes text                 = { TEXT,
-                                                       sizeof(TEXT) - 1 };
-    const struct dj_pack_bytes in_buffer            = { buffer,
-                                                       sizeof(TEXT) - 1 };
+
+    const struct dj_pack_bytes text      = { TEXT,
+                                            sizeof(TEXT) - 1 };
+    const struct dj_pack_bytes in_buffer = { buffer,
+                                            sizeof(TEXT) - 1 };
 
     // each function, each overlap
     for (size_t k = 0; k < 3; ++k)
     {
         const enum dj_net_digest_kind kind = D_TESTS_CODEC_KINDS[k];
-        const size_t                 size = d_net_digest_size(kind);
+        const size_t                  size = d_net_digest_size(kind);
 
         memcpy(buffer,
                TEXT,

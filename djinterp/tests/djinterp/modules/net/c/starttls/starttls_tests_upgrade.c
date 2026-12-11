@@ -27,9 +27,9 @@ struct dj_tests_starttls_outcome
 {
     enum dj_starttls_error status;     // what negotiate reported
     enum dj_starttls_state state;      // the state after it
-    bool                  satisfied;  // whether the policy was then met
-    int                   requests;   // upgrade requests sent
-    char                  sent[64];   // everything the session sent
+    bool                   satisfied;  // whether the policy was then met
+    int                    requests;   // upgrade requests sent
+    char                   sent[64];   // everything the session sent
 };
 
 /**
@@ -384,7 +384,7 @@ d_tests_starttls_negotiate_refusals(
     struct dj_test_suite* _suite
 )
 {
-    const char* const                   TEST       = "negotiate refusals";
+    const char* const                    TEST       = "negotiate refusals";
     const struct dj_starttls_negotiator* negotiator =
         &d_tests_starttls_smtp_negotiator;
     struct dj_starttls_negotiator        partial    = *negotiator;
@@ -397,8 +397,8 @@ d_tests_starttls_negotiate_refusals(
         .state = D_STARTTLS_STATE_CLOSED
     };
     struct dj_tests_starttls_fixture     fixture    = { .peer = NULL };
-    bool                                refuses    = false;
-    bool                                result     = true;
+    bool                                 refuses    = false;
+    bool                                 result     = true;
 
     partial.request = NULL;
 
@@ -540,7 +540,7 @@ d_tests_starttls_upgrade_client(
     struct dj_test_suite* _suite
 )
 {
-    const char* const               TEST    = "client upgrade";
+    const char* const                TEST    = "client upgrade";
     struct dj_tests_starttls_smtp    smtp    =
     {
         .request_status = D_STARTTLS_OK
@@ -551,9 +551,9 @@ d_tests_starttls_upgrade_client(
         .state = D_STARTTLS_STATE_CLOSED
     };
     struct dj_tests_starttls_fixture fixture = { .peer = NULL };
-    bool                            result  = true;
+    bool                             result  = true;
 
-    const bool upgraded =
+    const bool upgraded  =
         ( (d_tests_starttls_fixture_open(&fixture,
                                          D_STARTTLS_ROLE_CLIENT,
                                          D_STARTTLS_POLICY_REQUIRED)) &&
@@ -561,7 +561,7 @@ d_tests_starttls_upgrade_client(
                                             &fixture,
                                             &smtp,
                                             &forget)) );
-    const bool secure =
+    const bool secure    =
         ( (upgraded)                                                  &&
           (d_starttls_get_state(&session) == D_STARTTLS_STATE_SECURE) &&
           (d_starttls_is_satisfied(&session))                         &&
@@ -650,7 +650,7 @@ d_tests_starttls_secure_traffic(
     struct dj_test_suite* _suite
 )
 {
-    const char* const               TEST         = "secure traffic";
+    const char* const                TEST         = "secure traffic";
     struct dj_tests_starttls_smtp    smtp         =
     {
         .request_status = D_STARTTLS_OK
@@ -661,11 +661,11 @@ d_tests_starttls_secure_traffic(
         .state = D_STARTTLS_STATE_CLOSED
     };
     struct dj_tests_starttls_fixture fixture      = { .peer = NULL };
-    const char*                     line         = NULL;
-    size_t                          length       = 0;
-    char                            quit[16]     = { 0 };
-    char                            expected[64] = { 0 };
-    bool                            result       = true;
+    const char*                      line         = NULL;
+    size_t                           length       = 0;
+    char                             quit[16]     = { 0 };
+    char                             expected[64] = { 0 };
+    bool                             result       = true;
 
     d_tests_net_toy_seal(quit,
                          sizeof(quit),
@@ -733,14 +733,14 @@ d_tests_starttls_upgrade_server(
     struct dj_test_suite* _suite
 )
 {
-    const char* const               TEST    = "server upgrade";
-    struct dj_starttls_session       session =
+    const char* const                TEST       = "server upgrade";
+    struct dj_starttls_session       session    =
     {
         .state = D_STARTTLS_STATE_CLOSED
     };
-    struct dj_tests_starttls_fixture fixture = { .peer = NULL };
-    char                            sealed[32] = { 0 };
-    bool                            result     = true;
+    struct dj_tests_starttls_fixture fixture    = { .peer = NULL };
+    char                             sealed[32] = { 0 };
+    bool                             result     = true;
 
     d_tests_net_toy_seal(sealed,
                          sizeof(sealed),
@@ -809,13 +809,13 @@ d_tests_starttls_upgrade_implicit(
     struct dj_test_suite* _suite
 )
 {
-    const char* const               TEST    = "implicit upgrade";
+    const char* const                TEST    = "implicit upgrade";
     struct dj_starttls_session       session =
     {
         .state = D_STARTTLS_STATE_CLOSED
     };
     struct dj_tests_starttls_fixture fixture = { .peer = NULL };
-    bool                            result  = true;
+    bool                             result  = true;
 
     const bool implicit =
         ( (d_tests_starttls_fixture_open(&fixture,
@@ -873,19 +873,19 @@ d_tests_starttls_leftover_case(
     size_t*                                  _discarded
 )
 {
-    struct dj_tests_starttls_smtp    smtp    =
+    struct dj_tests_starttls_smtp    smtp        =
     {
         .request_status = D_STARTTLS_OK
     };
-    struct dj_starttls_session       session =
+    struct dj_starttls_session       session     =
     {
         .state = D_STARTTLS_STATE_CLOSED
     };
-    struct dj_tests_starttls_fixture fixture = { .peer = NULL };
-    enum dj_starttls_error           status  = D_TESTS_STARTTLS_UNREACHED;
-    const bool                      apart   = ( (_case->extra) &&
-                                                (!_case->together) );
-    static char                     first[1100] = { 0 };
+    struct dj_tests_starttls_fixture fixture     = { .peer = NULL };
+    enum dj_starttls_error           status      = D_TESTS_STARTTLS_UNREACHED;
+    const bool                       apart       = ( (_case->extra) &&
+                                                     (!_case->together) );
+    static char                      first[1100] = { 0 };
 
     (void)snprintf(first,
                    sizeof(first),
@@ -952,9 +952,9 @@ d_tests_starttls_injection_client(
     struct dj_test_suite* _suite
 )
 {
-    const char* const                      TEST     = "client injection";
-    const char* const                      INJECTED = "250 injected\r\n";
-    const struct dj_tests_starttls_leftover cases[5] =
+    const char* const                       TEST       = "client injection";
+    const char* const                       INJECTED   = "250 injected\r\n";
+    const struct dj_tests_starttls_leftover cases[5]   =
     {
         { INJECTED, true,  true, true,  false },
         { INJECTED, false, true, true,  false },
@@ -963,9 +963,9 @@ d_tests_starttls_injection_client(
         { "X",      true,  true, true,  false }
     };
     enum dj_starttls_error                  status[5]  = { D_STARTTLS_OK };
-    int                                    creates[5] = { 0 };
-    size_t                                 discarded  = 0;
-    bool                                   result     = true;
+    int                                     creates[5] = { 0 };
+    size_t                                  discarded  = 0;
+    bool                                    result     = true;
 
     // each way of leaving bytes behind the go-ahead
     for (size_t i = 0; i < 5; ++i)
@@ -1027,7 +1027,7 @@ d_tests_starttls_leftover_dropped(
            sizeof(flood) - 1);
     flood[sizeof(flood) - 1] = '\0';
 
-    const struct dj_tests_starttls_leftover cases[4] =
+    const struct dj_tests_starttls_leftover cases[4]  =
     {
         { INJECTED, true,  false, true, false },
         { INJECTED, false, false, true, false },
@@ -1255,15 +1255,15 @@ d_tests_starttls_engine_failures(
     struct dj_test_suite* _suite
 )
 {
-    const char* const              TEST       = "engine failures";
+    const char* const               TEST       = "engine failures";
     struct dj_tests_net_toy         toys[7]    =
     {
         { .create_status = D_TLS_OK }
     };
     struct dj_tests_starttls_forget forget     = { .calls = 0 };
-    const char*                    details[7] = { NULL };
+    const char*                     details[7] = { NULL };
     enum dj_starttls_error          status[7]  = { D_STARTTLS_OK };
-    bool                           result     = true;
+    bool                            result     = true;
 
     toys[0].create_status    = D_TLS_ERROR_CONFIG;
     toys[1].create_status    = D_TLS_ERROR_OUT_OF_MEMORY;
@@ -1424,15 +1424,15 @@ d_tests_starttls_failure_details(
     struct dj_test_suite* _suite
 )
 {
-    const char* const              TEST       = "failure details";
+    const char* const               TEST       = "failure details";
     struct dj_tests_net_toy         toys[6]    =
     {
         { .create_status = D_TLS_OK }
     };
     struct dj_tests_starttls_forget forget     = { .calls = 0 };
-    const char*                    details[6] = { NULL };
+    const char*                     details[6] = { NULL };
     enum dj_starttls_error          status[6]  = { D_STARTTLS_OK };
-    bool                           result     = true;
+    bool                            result     = true;
 
     d_tests_starttls_detail_cases(toys);
 
@@ -1499,14 +1499,14 @@ d_tests_starttls_upgrade_disabled(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST    = "upgrade disabled";
+    const char* const          TEST    = "upgrade disabled";
     struct dj_tests_net_peer*  peer    = d_tests_net_peer_new();
     struct dj_starttls_session session =
     {
         .state = D_STARTTLS_STATE_CLOSED
     };
-    bool                      refused = false;
-    bool                      result  = true;
+    bool                       refused = false;
+    bool                       result  = true;
 
     // a plaintext session, which an upgrade's misuse must not disturb
     if ( (peer) &&
@@ -1595,23 +1595,23 @@ d_tests_starttls_secure_end(
     struct dj_test_suite* _suite
 )
 {
-    const char* const               TEST    = "secure end";
+    const char* const                TEST    = "secure end";
     struct dj_starttls_session       session =
     {
         .state = D_STARTTLS_STATE_CLOSED
     };
     struct dj_tests_starttls_fixture fixture = { .peer = NULL };
-    const char*                     line    = NULL;
-    size_t                          length  = 0;
-    bool                            result  = true;
+    const char*                      line    = NULL;
+    size_t                           length  = 0;
+    bool                             result  = true;
 
-    const bool upgraded =
+    const bool   upgraded  =
         ( (d_tests_starttls_fixture_open(&fixture,
                                          D_STARTTLS_ROLE_CLIENT,
                                          D_STARTTLS_POLICY_REQUIRED)) &&
           (d_tests_starttls_sealed_session(&session,
                                            &fixture)) );
-    const bool truncated =
+    const bool   truncated =
         ( (upgraded)                                                    &&
           (d_starttls_recv_line(&session,
                                 &line,
@@ -1620,11 +1620,11 @@ d_tests_starttls_secure_end(
           (d_starttls_detail(&session) != NULL)                         &&
           (strcmp(d_starttls_detail(&session),
                   "TRUNCATED") == 0) );
-    const size_t sent   = (upgraded) ? fixture.peer->sent : 0;
-    const bool   silent = ( (truncated)                                   &&
-                            (d_starttls_close(&session) == D_STARTTLS_OK) &&
-                            (fixture.toy.shutdowns == 0)                  &&
-                            (fixture.peer->sent == sent) );
+    const size_t sent      = (upgraded) ? fixture.peer->sent : 0;
+    const bool   silent    = ( (truncated)                                   &&
+                               (d_starttls_close(&session) == D_STARTTLS_OK) &&
+                               (fixture.toy.shutdowns == 0)                  &&
+                               (fixture.peer->sent == sent) );
 
     d_starttls_destroy(&session);
     d_tests_starttls_fixture_close(&fixture);

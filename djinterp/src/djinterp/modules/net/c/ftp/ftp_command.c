@@ -33,9 +33,9 @@
 //   struct: one row of the command table.
 struct dj_ftp_internal_command_info
 {
-    const char*                name;       // the verb; NULL for UNKNOWN
+    const char*                 name;       // the verb; NULL for UNKNOWN
     enum dj_ftp_argument_policy policy;     // whether it takes an argument
-    bool                       uses_data;  // whether it transfers data
+    bool                        uses_data;  // whether it transfers data
 };
 
 // COMMANDS
@@ -281,15 +281,15 @@ d_ftp_command_format_raw(
         return D_FTP_ERROR_INVALID_ARGUMENT;
     }
 
-    const size_t             verb_length     = strlen(_verb);
-    const size_t             argument_length = (_argument) ? strlen(_argument)
-                                                           : 0u;
+    const size_t              verb_length     = strlen(_verb);
+    const size_t              argument_length = (_argument) ? strlen(_argument)
+                                                            : 0u;
     const struct dj_pack_text argument        = { _argument,
                                                  argument_length };
-    const bool               verb_ok         = d_ftp_internal_is_verb(
-                                                   _verb,
-                                                   verb_length);
-    const bool               breaks          = d_net_line_has_break(argument);
+    const bool                verb_ok         = d_ftp_internal_is_verb(
+                                                    _verb,
+                                                    verb_length);
+    const bool                breaks          = d_net_line_has_break(argument);
 
     // a well-formed verb, and no line break to smuggle in a second command
     if ( (!verb_ok) ||
@@ -350,7 +350,7 @@ d_ftp_command_parse(
     const struct dj_pack_text whole = { _line,
                                        _length };
     const struct dj_pack_text line  = d_net_line_chomp(whole);
-    size_t                   start = 0;
+    size_t                    start = 0;
 
     // stray leading spaces are tolerated
     while ( (start < line.length) &&

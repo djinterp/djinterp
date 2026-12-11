@@ -495,7 +495,7 @@ d_internal_curl_on_body(
 )
 {
     const struct dj_curl_sink* const sink  = _sink;
-    const size_t                    total = _size * _count;
+    const size_t                     total = _size * _count;
 
     // nothing to deliver, or no one to deliver it to
     if ( (total == 0)        ||
@@ -536,9 +536,9 @@ d_internal_curl_split(
     const struct dj_pack_text whole = { _line,
                                        _length };
     const struct dj_pack_text line  = d_net_line_chomp(whole);
-    const char* const        colon = memchr(line.data,
-                                            ':',
-                                            line.length);
+    const char* const         colon = memchr(line.data,
+                                             ':',
+                                             line.length);
 
     // a status line, or no field at all
     if ( (colon == NULL) ||
@@ -550,7 +550,7 @@ d_internal_curl_split(
         return false;
     }
 
-    const size_t             name  = (size_t)(colon - _line);
+    const size_t              name  = (size_t)(colon - _line);
     const struct dj_pack_text value = { colon + 1,
                                        line.length - name - 1 };
 
@@ -585,7 +585,7 @@ d_internal_curl_on_header(
 )
 {
     const struct dj_curl_sink* const sink  = _sink;
-    const size_t                    total = _size * _count;
+    const size_t                     total = _size * _count;
     struct dj_pack_text              name  = { NULL, 0 };
     struct dj_pack_text              value = { NULL, 0 };
 
@@ -1087,7 +1087,7 @@ d_internal_curl_transfer(
         return;
     }
 
-    enum dj_curl_error        status = D_CURL_OK;
+    enum dj_curl_error       status = D_CURL_OK;
     struct curl_slist* const fields = d_internal_curl_fields(_request,
                                                              &status);
     CURLcode                 code   =

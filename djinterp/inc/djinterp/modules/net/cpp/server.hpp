@@ -234,7 +234,7 @@ NS_INTERNAL
     )
     {
         const std::string digits = ::djinterp::net::http_trim_whitespace(
-                                       _text);
+                                         _text);
         std::size_t       value  = 0;
 
         // no digits is no size
@@ -718,8 +718,8 @@ NS_INTERNAL
         for (;;)
         {
             const net::DIoError::value got = _reader.read_line(
-                                                 line,
-                                                 _options.max_header_bytes);
+                line,
+                _options.max_header_bytes);
 
             // a header past the cap
             if (got == net::DIoError::message_too_large)
@@ -784,8 +784,8 @@ NS_INTERNAL
         std::string                line;
         bool                       http_1_1 = false;
         const net::DIoError::value first    = _reader.read_line(
-                                                  line,
-                                                  _options.max_header_bytes);
+            line,
+            _options.max_header_bytes);
 
         // the end of the stream, cleanly or mid-line
         if (first == net::DIoError::closed)
@@ -1207,7 +1207,7 @@ internal::serve_requests(
 
         const DResponse answer = internal::handle(_handler,
                                                   incoming);
-        const bool     keep    = internal::keeps_alive(_options,
+        const bool      keep   = internal::keeps_alive(_options,
                                                        wants_keep,
                                                        served);
 

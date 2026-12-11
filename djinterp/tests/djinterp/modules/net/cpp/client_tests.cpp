@@ -119,10 +119,10 @@ tests_client_retryable()
                                 (net::is_retryable(net::DIoError::interrupted)),
                                 "transient failures retry") && result;
     result = D_TESTS_NET_CHECK( (!net::is_retryable(
-                                     net::DIoError::invalid_argument))    &&
+                                      net::DIoError::invalid_argument))    &&
                                 (!net::is_retryable(net::DIoError::none)) &&
                                 (!net::is_retryable(
-                                     net::DIoError::access_denied)),
+                                      net::DIoError::access_denied)),
                                 "permanent failures do not") && result;
 
     return result;

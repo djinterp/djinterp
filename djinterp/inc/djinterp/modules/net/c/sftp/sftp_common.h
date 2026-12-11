@@ -387,8 +387,8 @@ enum dj_sftp_frame
 // body, over the bytes it was parsed from.
 struct dj_sftp_packet
 {
-    uint8_t             type;  // D_SFTP_FXP_*
-    uint32_t            id;    // request id, or the version
+    uint8_t              type;  // D_SFTP_FXP_*
+    uint32_t             id;    // request id, or the version
     struct dj_ssh_reader body;  // what follows the id
 };
 

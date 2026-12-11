@@ -79,30 +79,30 @@ D_EXTERN_C_BEGIN
 // with `claims` bytes and read none, once.
 struct dj_tests_ssh_toy_channel
 {
-    int              relay;          // a descriptor both ways; -1: scripted
-    unsigned char    input[D_TESTS_SSH_TOY_BYTES];
-    size_t           input_size;     // bytes scripted
-    size_t           input_taken;    // bytes already read
-    size_t           read_chunk;     // most bytes per read; 0: any
-    unsigned char    output[D_TESTS_SSH_TOY_BYTES];
-    size_t           output_size;    // bytes written
-    size_t           write_chunk;    // most bytes per write; 0: any
-    bool             echo;           // what is written becomes readable
+    int               relay;          // a descriptor both ways; -1: scripted
+    unsigned char     input[D_TESTS_SSH_TOY_BYTES];
+    size_t            input_size;     // bytes scripted
+    size_t            input_taken;    // bytes already read
+    size_t            read_chunk;     // most bytes per read; 0: any
+    unsigned char     output[D_TESTS_SSH_TOY_BYTES];
+    size_t            output_size;    // bytes written
+    size_t            write_chunk;    // most bytes per write; 0: any
+    bool              echo;           // what is written becomes readable
     enum dj_ssh_error request_fails;  // the next request's failure
     enum dj_ssh_error read_fails;     // the next read's failure
     enum dj_ssh_error write_fails;    // the next write's failure
     enum dj_ssh_error eof_fails;      // the next EOF's failure
-    bool             lies;           // the next read claims success
-    size_t           claims;         // with this many bytes
-    int              exit_status;    // reported when it closes
-    char             request[16];    // the last request's type
-    char             value[16];      // and its value; "" for none
-    bool             freed;          // channel_free released it
-    int              requests;       // calls to channel_request
-    int              reads;          // calls to channel_read
-    int              writes;         // calls to channel_write
-    int              eofs;           // calls to channel_send_eof
-    int              closes;         // calls to channel_close
+    bool              lies;           // the next read claims success
+    size_t            claims;         // with this many bytes
+    int               exit_status;    // reported when it closes
+    char              request[16];    // the last request's type
+    char              value[16];      // and its value; "" for none
+    bool              freed;          // channel_free released it
+    int               requests;       // calls to channel_request
+    int               reads;          // calls to channel_read
+    int               writes;         // calls to channel_write
+    int               eofs;           // calls to channel_send_eof
+    int               closes;         // calls to channel_close
 };
 
 // 1.2.2
@@ -115,10 +115,10 @@ struct dj_tests_ssh_toy_channel
 struct dj_tests_ssh_toy
 {
     struct dj_tests_ssh_toy_channel channels[D_TESTS_SSH_TOY_CHANNELS];
-    size_t                         opened;       // channels opened
+    size_t                          opened;       // channels opened
     enum dj_ssh_error               open_fails;   // the next open's failure
-    int                            disconnects;  // calls to disconnect
-    int                            destroys;     // calls to destroy
+    int                             disconnects;  // calls to disconnect
+    int                             destroys;     // calls to destroy
 };
 
 // 1.3    Functions

@@ -147,9 +147,9 @@ struct dj_net_pipe_end
     struct dj_net_connection base;      // the net.h view; must stay first
     struct dj_net_ring*      inbound;   // the ring this end reads
     struct dj_net_ring*      outbound;  // the ring this end writes
-    size_t                  chunk;     // most bytes per read or write; 0: any
-    bool                    open;      // until closed
-    bool                    reading;   // until its reading is shut down
+    size_t                   chunk;     // most bytes per read or write; 0: any
+    bool                     open;      // until closed
+    bool                     reading;   // until its reading is shut down
 };
 
 // 2.1.3
@@ -245,12 +245,12 @@ d_net_pipe_set_chunk(
 struct dj_net_memory
 {
     struct dj_net_connection base;          // the net.h view; must stay first
-    const unsigned char*    input;         // what reads return, in order
-    size_t                  input_size;    // its length
-    size_t                  input_offset;  // how much has been read
-    size_t                  chunk;         // most bytes per read; 0: any
-    bool                    block_at_end;  // the input's end would block
-    bool                    open;          // until closed
+    const unsigned char*     input;         // what reads return, in order
+    size_t                   input_size;    // its length
+    size_t                   input_offset;  // how much has been read
+    size_t                   chunk;         // most bytes per read; 0: any
+    bool                     block_at_end;  // the input's end would block
+    bool                     open;          // until closed
     struct dj_pack_sink      output;        // where writes go
 };
 

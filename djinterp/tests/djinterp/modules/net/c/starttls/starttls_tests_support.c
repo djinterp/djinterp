@@ -253,7 +253,7 @@ d_tests_starttls_fixture_open(
 )
 {
     const struct dj_tests_net_toy toy    = { .create_status = D_TLS_OK };
-    const bool                   client = (_role == D_STARTTLS_ROLE_CLIENT);
+    const bool                    client = (_role == D_STARTTLS_ROLE_CLIENT);
 
     _fixture->peer       = d_tests_net_peer_new();
     _fixture->toy        = toy;

@@ -1073,14 +1073,14 @@ d_imap_capabilities_parse(
 // authzid, usually empty, asks to act as another identity.
 struct dj_imap_options
 {
-    uint64_t           literal_limit;       // 0: D_IMAP_LITERAL_LIMIT_DEFAULT
-    uint32_t           port;                // 0: the security mode's default
-    int32_t            security;            // enum dj_imap_security
-    uint32_t           auth_mechanisms;     // 0: D_IMAP_AUTH_DEFAULT_SET
-    uint32_t           flags;               // D_IMAP_OPTION_* bits
-    uint32_t           connect_timeout_ms;  // 0: the backend's default
-    uint32_t           io_timeout_ms;       // 0: the backend's default
-    uint32_t           line_limit;          // 0: the default line bound
+    uint64_t            literal_limit;       // 0: D_IMAP_LITERAL_LIMIT_DEFAULT
+    uint32_t            port;                // 0: the security mode's default
+    int32_t             security;            // enum dj_imap_security
+    uint32_t            auth_mechanisms;     // 0: D_IMAP_AUTH_DEFAULT_SET
+    uint32_t            flags;               // D_IMAP_OPTION_* bits
+    uint32_t            connect_timeout_ms;  // 0: the backend's default
+    uint32_t            io_timeout_ms;       // 0: the backend's default
+    uint32_t            line_limit;          // 0: the default line bound
     struct dj_pack_text host;                // server name or address
     struct dj_pack_text username;            // authentication identity
     struct dj_pack_text password;            // password mechanisms' secret
@@ -2108,11 +2108,11 @@ enum dj_imap_response_kind
 // the lexer; for a continuation, `text` holds the prompt or base64 challenge.
 struct dj_imap_response
 {
-    int32_t            kind;           // enum dj_imap_response_kind
-    int32_t            condition;      // enum dj_imap_condition
-    int32_t            code;           // enum dj_imap_code
-    int32_t            has_number;     // 1 if "* n KEYWORD", else 0
-    uint32_t           number;         // that n
+    int32_t             kind;           // enum dj_imap_response_kind
+    int32_t             condition;      // enum dj_imap_condition
+    int32_t             code;           // enum dj_imap_code
+    int32_t             has_number;     // 1 if "* n KEYWORD", else 0
+    uint32_t            number;         // that n
     struct dj_pack_text tag;            // the tag of a tagged response
     struct dj_pack_text keyword;        // the condition or data keyword
     struct dj_pack_text code_name;      // the code's atom, as sent
@@ -2206,9 +2206,9 @@ enum dj_imap_token_kind
 //   struct: one token. Its text is a view into the lexer's input.
 struct dj_imap_token
 {
-    uint64_t           number;  // NUMBER: value; LITERAL: declared count
-    int32_t            kind;    // enum dj_imap_token_kind
-    uint32_t           flags;   // D_IMAP_TOKEN_* bits
+    uint64_t            number;  // NUMBER: value; LITERAL: declared count
+    int32_t             kind;    // enum dj_imap_token_kind
+    uint32_t            flags;   // D_IMAP_TOKEN_* bits
     struct dj_pack_text text;    // see dj_imap_token_kind
 };
 
@@ -2334,9 +2334,9 @@ d_imap_mailbox_decode(
 // converts it.
 struct dj_imap_list_entry
 {
-    uint32_t            attributes;  // D_IMAP_MAILBOX_BIT of each attribute
-    uint32_t            unknown;     // attributes outside the vocabulary
-    int32_t             delimiter;   // hierarchy delimiter octet; -1 for NIL
+    uint32_t             attributes;  // D_IMAP_MAILBOX_BIT of each attribute
+    uint32_t             unknown;     // attributes outside the vocabulary
+    int32_t              delimiter;   // hierarchy delimiter octet; -1 for NIL
     struct dj_imap_token name;        // ATOM, NUMBER, QUOTED, or LITERAL
     struct dj_pack_text  extended;    // LIST-EXTENDED data after the name
 };

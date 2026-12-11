@@ -347,8 +347,8 @@ d_ftp_internal_client_dial(
     enum dj_ftp_error         _lost
 )
 {
-    const struct dj_pack_text name = { _host, strlen(_host) };
-    struct dj_net_endpoint    where = { 0 };
+    const struct dj_pack_text name    = { _host, strlen(_host) };
+    struct dj_net_endpoint    where   = { 0 };
     struct dj_tcp_options     options = { 0 };
 
     d_net_endpoint_init(&where);
@@ -408,8 +408,8 @@ d_ftp_internal_client_secure(
         ( (_connection != &_client->control) &&
           (_client->control.secured) ) ? &_client->control
                                        : NULL;
-    int32_t                              status = 0;
-    const enum dj_ftp_io                 io     =
+    int32_t                               status = 0;
+    const enum dj_ftp_io                  io     =
         (_client->security)
         ? _client->security->secure(_client->security_layer,
                                     _connection,
@@ -520,7 +520,7 @@ d_ftp_internal_client_reply(
     // parse what is buffered, reading more whenever it runs out
     for (;;)
     {
-        size_t                  used   = 0u;
+        size_t                   used   = 0u;
         const enum dj_ftp_status parsed =
             d_ftp_reply_parser_feed(&_client->parser,
                                     _client->input + _client->input_start,
@@ -572,8 +572,8 @@ d_ftp_internal_client_send(
     const char*           _argument
 )
 {
-    char                line[D_FTP_CLIENT_LINE_SIZE] = { 0 };
-    struct dj_ftp_buffer buffer = { NULL, 0u, 0u };
+    char                 line[D_FTP_CLIENT_LINE_SIZE] = { 0 };
+    struct dj_ftp_buffer buffer                       = { NULL, 0u, 0u };
 
     d_ftp_buffer_init(&buffer,
                       line,
@@ -951,7 +951,7 @@ d_ftp_client_connect(
     }
 
     const enum dj_ftp_security security = _client->options.security;
-    const size_t              length   = strlen(_host);
+    const size_t               length   = strlen(_host);
 
     // a host that fits, and a layer that checks what the options require
     if ( (length >= sizeof(_client->host)) ||
@@ -1012,9 +1012,9 @@ d_ftp_internal_client_credentials(
 )
 {
     const struct dj_ftp_options* const options  = &_client->options;
-    const char* const                 user     =
+    const char* const                  user     =
         (options->user) ? options->user : "anonymous";
-    const char* const                 password =
+    const char* const                  password =
         (options->password) ? options->password : "anonymous@";
     enum dj_ftp_error                  error    =
         d_ftp_internal_client_exchange(_client,
@@ -1075,8 +1075,8 @@ d_ftp_internal_client_protect(
 )
 {
     const enum dj_ftp_protection level     = _client->options.data_protection;
-    const bool                  required  = _client->options.require_security;
-    const char                  letter[2] = { (char)level, '\0' };
+    const bool                   required  = _client->options.require_security;
+    const char                   letter[2] = { (char)level, '\0' };
 
     // no integrity-only or confidentiality-only level exists in TLS
     if ( (level != D_FTP_PROTECTION_CLEAR) &&

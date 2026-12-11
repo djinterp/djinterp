@@ -36,12 +36,12 @@ d_tests_tcp_read_expires(
     long                      _after_ms
 )
 {
-    char                         byte    = 0;
-    const long                   started = d_tests_tcp_now_ms();
+    char                          byte    = 0;
+    const long                    started = d_tests_tcp_now_ms();
     const struct dj_net_io_result result  = d_tcp_connection_read(_connection,
                                                                   &byte,
                                                                   1u);
-    const long                   took    = d_tests_tcp_now_ms() - started;
+    const long                    took    = d_tests_tcp_now_ms() - started;
 
     return ( (result.count == 0u)                    &&
              (result.error == D_NET_ERROR_TIMED_OUT) &&
@@ -64,10 +64,10 @@ d_tests_tcp_read_timeout(
     struct dj_test_suite* _suite
 )
 {
-    const char* const       TEST    = "I/O timeouts";
+    const char* const        TEST    = "I/O timeouts";
     struct dj_tests_tcp_pair pair    = { .listener.socket = 0 };
     struct dj_tcp_options    options = { .connect_timeout_ms = 0 };
-    bool                    result  = true;
+    bool                     result  = true;
 
     d_tcp_options_init(&options);
     options.io_timeout_ms = 100;
@@ -167,10 +167,10 @@ d_tests_tcp_limit_values(
     struct dj_test_suite* _suite
 )
 {
-    const char* const       TEST    = "limit values";
+    const char* const        TEST    = "limit values";
     struct dj_tests_tcp_pair pair    = { .listener.socket = 0 };
     struct dj_tcp_options    options = { .connect_timeout_ms = 0 };
-    bool                    result  = true;
+    bool                     result  = true;
 
     const bool held = ( (d_tests_tcp_pair_open(&pair,
                                                NULL))   &&
@@ -219,10 +219,10 @@ d_tests_tcp_write_timeout(
     struct dj_test_suite* _suite
 )
 {
-    static char             block[65536] = { 0 };
+    static char              block[65536] = { 0 };
     struct dj_tests_tcp_pair pair         = { .listener.socket = 0 };
     struct dj_net_io_result  last         = { 0u, D_NET_OK };
-    size_t                  sent         = 0u;
+    size_t                   sent         = 0u;
 
     memset(block,
            'w',
@@ -267,12 +267,12 @@ d_tests_tcp_accept_wait(
     struct dj_test_suite* _suite
 )
 {
-    const char* const       TEST       = "d_tcp_accept_wait";
-    struct dj_tcp_listener   listener   = { .socket = D_TCP_SOCKET_INVALID };
-    struct dj_tcp_connection client     = { .socket = D_TCP_SOCKET_INVALID };
-    struct dj_tcp_connection server     = { .socket = D_TCP_SOCKET_INVALID };
-    struct dj_net_endpoint   where      = { .port = 0u };
-    bool                    result     = true;
+    const char* const        TEST     = "d_tcp_accept_wait";
+    struct dj_tcp_listener   listener = { .socket = D_TCP_SOCKET_INVALID };
+    struct dj_tcp_connection client   = { .socket = D_TCP_SOCKET_INVALID };
+    struct dj_tcp_connection server   = { .socket = D_TCP_SOCKET_INVALID };
+    struct dj_net_endpoint   where    = { .port = 0u };
+    bool                     result   = true;
 
     d_tcp_listener_init(&listener);
 
@@ -393,11 +393,11 @@ d_tests_tcp_available(
     struct dj_test_suite* _suite
 )
 {
-    const char* const       TEST     = "d_tcp_connection_available";
-    struct dj_tests_tcp_pair pair     = { .listener.socket = 0 };
-    char                    read[8]  = { 0 };
-    size_t                  count    = 3u;
-    bool                    result   = true;
+    const char* const        TEST    = "d_tcp_connection_available";
+    struct dj_tests_tcp_pair pair    = { .listener.socket = 0 };
+    char                     read[8] = { 0 };
+    size_t                   count   = 3u;
+    bool                     result  = true;
 
     const bool opened = d_tests_tcp_pair_open(&pair,
                                               NULL);

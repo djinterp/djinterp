@@ -225,7 +225,8 @@ d_tests_pop_read_body(
     struct dj_test_suite* _suite
 )
 {
-    static char                long_line[D_POP_LINE_CAPACITY + 64] = { 0 };
+    static char long_line[D_POP_LINE_CAPACITY + 64] = { 0 };
+
     struct dj_net_memory        cut     = { .input_size = 0u };
     struct dj_net_memory        longer  = { .input_size = 0u };
     struct dj_pop_reader        reader  = { .strict = 1 };
@@ -233,7 +234,7 @@ d_tests_pop_read_body(
     struct dj_tests_pop_capture body    = { .length = 0u };
     const struct dj_pack_sink   none    = { NULL,
                                            NULL };
-    bool                       result  = true;
+    bool                        result  = true;
 
     d_net_memory_init(&cut,
                       "+OK\r\nab\r\nc",
@@ -306,13 +307,13 @@ d_tests_pop_read_strict(
     struct dj_test_suite* _suite
 )
 {
-    static const char        LINES[]  = "+OK one\n+OK two\r\n";
-    struct dj_net_memory      lenient  = { .input_size = 0u };
-    struct dj_net_memory      strict   = { .input_size = 0u };
-    struct dj_pop_reader      reader   = { .strict = 0 };
-    const struct dj_pack_sink none     = { NULL,
-                                          NULL };
-    bool                     result   = true;
+    static const char         LINES[] = "+OK one\n+OK two\r\n";
+    struct dj_net_memory      lenient = { .input_size = 0u };
+    struct dj_net_memory      strict  = { .input_size = 0u };
+    struct dj_pop_reader      reader  = { .strict = 0 };
+    const struct dj_pack_sink none    = { NULL,
+                                         NULL };
+    bool                      result  = true;
 
     d_net_memory_init(&lenient,
                       LINES,
@@ -420,11 +421,11 @@ d_tests_pop_read_stalls(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_net_pipe   pipe      = { .rings[0].size = 0u };
-    unsigned char       to_b[64]  = { 0 };
-    unsigned char       to_a[64]  = { 0 };
-    struct dj_pop_reader reader    = { .strict = 1 };
-    bool                result    = true;
+    struct dj_net_pipe   pipe     = { .rings[0].size = 0u };
+    unsigned char        to_b[64] = { 0 };
+    unsigned char        to_a[64] = { 0 };
+    struct dj_pop_reader reader   = { .strict = 1 };
+    bool                 result   = true;
 
     (void)d_net_pipe_init(&pipe,
                           to_b,
@@ -524,7 +525,7 @@ d_tests_pop_read_failures(
 {
     struct dj_tests_pop_script script = { .count = 0u };
     struct dj_pop_reader       reader = { .strict = 1 };
-    bool                      result = true;
+    bool                       result = true;
 
     d_tests_pop_script_init(&script,
                             FAILURES,
@@ -655,7 +656,7 @@ d_tests_pop_read_refusals(
     struct dj_pop_reader      reader = { .strict = 1 };
     const struct dj_pack_sink none   = { NULL,
                                         NULL };
-    bool                     result = true;
+    bool                      result = true;
 
     d_net_memory_init(&memory,
                       "+OK\r\n-ERR\r\n",

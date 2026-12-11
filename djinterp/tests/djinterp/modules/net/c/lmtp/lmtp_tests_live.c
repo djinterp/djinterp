@@ -120,7 +120,7 @@ d_tests_lmtp_live_round(
         .recipients      = _live->recipients,
         .recipient_count = _live->count
     };
-    struct dj_lmtp_client           client = {0};
+    struct dj_lmtp_client           client      = {0};
     static const char               MESSAGE[]   =
         "From: djinterp-tests@example.org\r\n"
         "Subject: djinterp's LMTP test\r\n\r\n"

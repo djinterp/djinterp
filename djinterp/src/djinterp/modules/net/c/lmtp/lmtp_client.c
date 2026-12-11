@@ -143,9 +143,9 @@ d_lmtp_client_attach(
     options.dialect = D_SMTP_DIALECT_LMTP;
 
     const enum dj_smtp_error result = d_smtp_client_attach_with(
-                                         &_client->smtp,
-                                         _connection,
-                                         &options);
+                                          &_client->smtp,
+                                          _connection,
+                                          &options);
 
     // a client left closed is still an LMTP one
     if (_client->smtp.state == D_SMTP_CLIENT_CLOSED)

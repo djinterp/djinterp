@@ -485,9 +485,9 @@ private:
     // text_fn
     //   type: the C form of realpath and readlink.
     typedef ::dj_sftp_error (*text_fn)(::dj_sftp_client*,
-                                      const char*,
-                                      char*,
-                                      size_t);
+                                       const char*,
+                                       char*,
+                                       size_t);
 
 public:
     /**
@@ -749,10 +749,10 @@ public:
     ) D_NOEXCEPT
     {
         return from_c(::d_sftp_client_list(
-                          &m_client,
-                          _path,
-                          &internal::entry_call<const Walker>,
-                          internal::context_of(_walker)));
+                            &m_client,
+                            _path,
+                            &internal::entry_call<const Walker>,
+                            internal::context_of(_walker)));
     }
 
     /**
@@ -972,11 +972,11 @@ public:
     ) D_NOEXCEPT
     {
         return from_c(::d_sftp_client_put(
-                          &m_client,
-                          _path,
-                          _attributes,
-                          &internal::source_call<const Source>,
-                          internal::context_of(_source)));
+                            &m_client,
+                            _path,
+                            _attributes,
+                            &internal::source_call<const Source>,
+                            internal::context_of(_source)));
     }
 
     /**

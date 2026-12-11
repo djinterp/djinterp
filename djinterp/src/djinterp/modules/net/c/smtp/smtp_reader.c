@@ -132,11 +132,11 @@ d_internal_smtp_pull(
     struct dj_smtp_reader* _reader
 )
 {
-    size_t                       room   = 0;
-    char* const                  into   = d_net_line_buffer_room(
-                                              &_reader->lines,
-                                              _reader->buffer,
-                                              &room);
+    size_t                        room   = 0;
+    char* const                   into   = d_net_line_buffer_room(
+                                               &_reader->lines,
+                                               _reader->buffer,
+                                               &room);
     const struct dj_net_io_result result =
         d_net_connection_read(_reader->connection,
                               into,

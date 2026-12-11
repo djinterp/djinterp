@@ -204,7 +204,7 @@ d_ftp_internal_mlsx_text_fact(
 )
 {
     struct dj_pack_text* field = NULL;
-    unsigned            known = 0u;
+    unsigned             known = 0u;
 
     // which field the fact fills
     if (d_net_ascii_ieq_cstr(_name,
@@ -258,8 +258,8 @@ d_ftp_internal_mlsx_value_fact(
     struct dj_ftp_entry* _out
 )
 {
-    uint64_t          number = 0u;
-    uint32_t          mode   = 0u;
+    uint64_t           number = 0u;
+    uint32_t           mode   = 0u;
     struct dj_ftp_time time   = { 0u, 0u, 0u, 0u, 0u, 0u, 0u };
 
     // a size
@@ -351,18 +351,18 @@ d_ftp_internal_mlsx_facts(
     // fact by fact
     for (size_t position = 0u; position < _facts.length; )
     {
-        const char* const        semicolon = memchr(_facts.data + position,
-                                                    ';',
-                                                    _facts.length - position);
-        const size_t             end       =
+        const char* const         semicolon = memchr(_facts.data + position,
+                                                     ';',
+                                                     _facts.length - position);
+        const size_t              end       =
             (semicolon) ? (size_t)(semicolon - _facts.data)
                         : _facts.length;
         const struct dj_pack_text fact      = d_ftp_internal_span_at(_facts,
                                                                      position,
                                                                      end);
-        const char* const        equals    = memchr(fact.data,
-                                                    '=',
-                                                    fact.length);
+        const char* const         equals    = memchr(fact.data,
+                                                     '=',
+                                                     fact.length);
 
         position = end + 1u;
 

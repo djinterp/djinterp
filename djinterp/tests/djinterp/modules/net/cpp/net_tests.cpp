@@ -417,9 +417,9 @@ tests_net_endpoints()
     const bool refused = ( (!net::DEndpoint::parse("::1:80",
                                                    parsed))   &&
                            (!net::DEndpoint::parse(
-                                "h:1",
-                                parsed,
-                                net::DProtocol::unix_socket)) &&
+                                 "h:1",
+                                 parsed,
+                                 net::DProtocol::unix_socket)) &&
                            (!net::DEndpoint::parse("h:0",
                                                    parsed))   &&
                            (parsed.host == "example.com") );
@@ -595,8 +595,8 @@ bool
 tests_net_wire()
 {
     const std::vector<net::DByte> payload = internal::pattern(
-                                               D_NET_IO_CHUNK + 300u,
-                                               9u);
+                                                D_NET_IO_CHUNK + 300u,
+                                                9u);
     const std::vector<net::DByte> c_wire  = internal::c_frames(payload);
     internal::DMemoryConnection  wire(0u);
     net::DCConnectionAdapter    adapter(wire);

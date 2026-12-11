@@ -179,10 +179,10 @@ enum dj_ftp_reply_code
 // text of "211-Features:\r\n EPSV\r\n211 End\r\n" is "Features:\n EPSV\nEnd".
 struct dj_ftp_reply
 {
-    unsigned           code;        // the three-digit reply code
-    size_t             line_count;  // 1 for a single-line reply
+    unsigned            code;        // the three-digit reply code
+    size_t              line_count;  // 1 for a single-line reply
     struct dj_pack_text text;        // the lines, codes removed, '\n'-joined
-    bool               truncated;   // text was cut short to fit the storage
+    bool                truncated;   // text was cut short to fit the storage
 };
 
 // 1.2.2

@@ -164,11 +164,11 @@ struct dj_net_url
     struct dj_pack_text  fragment;       // after the '#'
     dj_net_port          port;           // the explicit port, or 0
     enum dj_net_url_host host_kind;      // D_NET_URL_HOST_NONE without "//"
-    bool                has_authority;  // "//" present
-    bool                has_userinfo;   // '@' present
-    bool                has_port;       // ':' after the host present
-    bool                has_query;      // '?' present
-    bool                has_fragment;   // '#' present
+    bool                 has_authority;  // "//" present
+    bool                 has_userinfo;   // '@' present
+    bool                 has_port;       // ':' after the host present
+    bool                 has_query;      // '?' present
+    bool                 has_fragment;   // '#' present
 };
 
 

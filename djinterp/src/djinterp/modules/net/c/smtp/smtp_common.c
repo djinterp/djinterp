@@ -862,10 +862,10 @@ d_internal_smtp_reply_append(
 )
 {
     enum dj_smtp_error result = (_head_size > 0)
-                               ? d_smtp_buffer_append(_buffer,
-                                                      _head,
-                                                      _head_size)
-                               : D_SMTP_ERROR_INVALID_ARGUMENT;
+                              ? d_smtp_buffer_append(_buffer,
+                                                     _head,
+                                                     _head_size)
+                              : D_SMTP_ERROR_INVALID_ARGUMENT;
 
     if (result == D_SMTP_OK)
     {
@@ -908,8 +908,8 @@ d_smtp_reply_format(
         return D_SMTP_ERROR_INVALID_ARGUMENT;
     }
 
-    const size_t      saved  = _buffer->length;
-    const char*       cursor = _text;
+    const size_t       saved  = _buffer->length;
+    const char*        cursor = _text;
     enum dj_smtp_error result = D_SMTP_OK;
 
     // one reply line per text line; all but the last carry a hyphen
@@ -1091,6 +1091,7 @@ d_internal_smtp_capability(
     const char*  rest   = _line + keyword + skip;
     const size_t length = _length - keyword - skip;
     const size_t count  = sizeof(EXTENSION_NAMES) / sizeof(EXTENSION_NAMES[0]);
+
     const unsigned int bit = d_internal_smtp_lookup(EXTENSION_NAMES,
                                                     count,
                                                     _line,
@@ -1199,11 +1200,11 @@ d_smtp_auth_from_name(
     }
 
     return (enum dj_smtp_auth)d_internal_smtp_lookup(
-               AUTH_NAMES,
-               sizeof(AUTH_NAMES) / sizeof(AUTH_NAMES[0]),
-               _name,
-               _length,
-               D_SMTP_AUTH_NONE);
+                                  AUTH_NAMES,
+                                  sizeof(AUTH_NAMES) / sizeof(AUTH_NAMES[0]),
+                                  _name,
+                                  _length,
+                                  D_SMTP_AUTH_NONE);
 }
 
 /**
@@ -1530,8 +1531,8 @@ d_internal_smtp_address_literal(
         return false;
     }
 
-    const char*              inner   = _text + 1;
-    const size_t             length  = _length - 2;
+    const char*               inner   = _text + 1;
+    const size_t              length  = _length - 2;
     const struct dj_pack_text literal = { inner,
                                          length };
 
@@ -1721,11 +1722,11 @@ d_smtp_command_parse(
     }
 
     _command->verb = (enum dj_smtp_verb)d_internal_smtp_lookup(
-                         VERB_NAMES,
-                         sizeof(VERB_NAMES) / sizeof(VERB_NAMES[0]),
-                         _line,
-                         verb,
-                         D_SMTP_VERB_UNKNOWN);
+        VERB_NAMES,
+        sizeof(VERB_NAMES) / sizeof(VERB_NAMES[0]),
+        _line,
+        verb,
+        D_SMTP_VERB_UNKNOWN);
     _command->argument        = _line + start;
     _command->argument_length = end - start;
 
@@ -1891,7 +1892,7 @@ d_smtp_path_parse(
 
     const struct dj_pack_text argument = { _argument,
                                           _length };
-    const size_t             keyword  = strlen(_keyword);
+    const size_t              keyword  = strlen(_keyword);
 
     // "FROM:" or "TO:", in any case, opens the argument
     if (!d_net_ascii_istarts(argument,
@@ -2023,7 +2024,7 @@ d_smtp_buffer_append_base64(
 
     const struct dj_pack_bytes    data    = { _data,
                                              _length };
-    size_t                       written = 0;
+    size_t                        written = 0;
     const enum dj_net_codec_error status  =
         d_net_base64_encode(data,
                             D_NET_BASE64_STANDARD,
@@ -2071,7 +2072,7 @@ d_smtp_buffer_append_from_base64(
 
     const struct dj_pack_text     text    = { _text,
                                              _length };
-    size_t                       decoded = 0;
+    size_t                        decoded = 0;
     const enum dj_net_codec_error status  =
         d_net_base64_decode(text,
                             D_NET_BASE64_STANDARD,

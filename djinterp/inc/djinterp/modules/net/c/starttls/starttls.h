@@ -305,13 +305,13 @@ struct dj_starttls_options
     enum dj_starttls_role        role;                // the side to play
     enum dj_starttls_policy      policy;              // when TLS is mandatory
     const struct dj_tls_context* tls;                 // TLS context; not owned
-    const char*                 server_name;         // client: expected peer
-    size_t                      buffer_bytes;        // receive buffer size
-    bool                        owns_connection;     // closed with the session
-    bool                        reject_leftover;     // fail, not discard
-    bool                        strict_crlf;         // bare LF is an error
-    fn_starttls_on_upgrade      on_upgrade;          // forget pre-TLS state
-    void*                       on_upgrade_context;  // passed to on_upgrade
+    const char*                  server_name;         // client: expected peer
+    size_t                       buffer_bytes;        // receive buffer size
+    bool                         owns_connection;     // closed with the session
+    bool                         reject_leftover;     // fail, not discard
+    bool                         strict_crlf;         // bare LF is an error
+    fn_starttls_on_upgrade       on_upgrade;          // forget pre-TLS state
+    void*                        on_upgrade_context;  // passed to on_upgrade
 };
 
 // 1.2.3
@@ -338,17 +338,17 @@ struct dj_starttls_session
     enum dj_starttls_role        role;                // the side it plays
     enum dj_starttls_policy      policy;              // when TLS is mandatory
     enum dj_starttls_state       state;               // where it is
-    bool                        owns_connection;     // closed with the session
-    bool                        reject_leftover;     // fail, not discard
-    bool                        strict_crlf;         // bare LF is an error
-    char*                       server_name;         // owned copy, or NULL
-    char*                       buffer;              // received bytes
+    bool                         owns_connection;     // closed with the session
+    bool                         reject_leftover;     // fail, not discard
+    bool                         strict_crlf;         // bare LF is an error
+    char*                        server_name;         // owned copy, or NULL
+    char*                        buffer;              // received bytes
     struct dj_net_line_buffer    lines;               // their offsets
-    size_t                      discarded;           // dropped at upgrade
-    unsigned int                epoch;               // upgrades completed
-    const char*                 detail;              // TLS failure, or NULL
-    fn_starttls_on_upgrade      on_upgrade;          // forget pre-TLS state
-    void*                       on_upgrade_context;  // passed to on_upgrade
+    size_t                       discarded;           // dropped at upgrade
+    unsigned int                 epoch;               // upgrades completed
+    const char*                  detail;              // TLS failure, or NULL
+    fn_starttls_on_upgrade       on_upgrade;          // forget pre-TLS state
+    void*                        on_upgrade_context;  // passed to on_upgrade
 };
 
 // 1.3    Negotiation

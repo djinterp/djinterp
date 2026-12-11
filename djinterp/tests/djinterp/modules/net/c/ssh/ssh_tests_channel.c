@@ -34,9 +34,9 @@ d_tests_ssh_lied_to(
 )
 {
     struct dj_tests_ssh_fixture fixture  = { .channel.exit_status = 0 };
-    unsigned char              read[8]  = { 0 };
-    size_t                     received = 1u;
-    const bool                 open     = d_tests_ssh_fixture_open(&fixture);
+    unsigned char               read[8]  = { 0 };
+    size_t                      received = 1u;
+    const bool                  open     = d_tests_ssh_fixture_open(&fixture);
 
     d_tests_ssh_fixture_toy(&fixture)->lies   = true;
     d_tests_ssh_fixture_toy(&fixture)->claims = _claims;
@@ -74,8 +74,8 @@ d_tests_ssh_read_promise(
 )
 {
     struct dj_tests_ssh_fixture fixture = { .channel.exit_status = 0 };
-    unsigned char              read[8] = { 0 };
-    bool                       result  = true;
+    unsigned char               read[8] = { 0 };
+    bool                        result  = true;
 
     result = D_TESTS_NET_ASSERT(d_tests_ssh_lied_to(0u),
                                 "read promise",
@@ -124,7 +124,7 @@ d_tests_ssh_failure_kept(
 {
     struct dj_tests_ssh_fixture fixture = { .channel.exit_status = 0 };
     struct dj_ssh_channel       second  = { .exit_status = 0 };
-    bool                       result  = true;
+    bool                        result  = true;
 
     // a request refused on a second channel, then an EOF on the first
     const bool open = d_tests_ssh_fixture_open(&fixture);
@@ -192,9 +192,9 @@ d_tests_ssh_failure_mild(
 {
     struct dj_tests_ssh_fixture fixture  = { .channel.exit_status = 0 };
     struct dj_ssh_channel       second   = { .exit_status = 0 };
-    unsigned char              read[8]  = { 0 };
-    size_t                     received = 0u;
-    const bool                 again    = d_tests_ssh_fixture_open(&fixture);
+    unsigned char               read[8]  = { 0 };
+    size_t                      received = 0u;
+    const bool                  again    = d_tests_ssh_fixture_open(&fixture);
 
     d_tests_ssh_fixture_toy(&fixture)->read_fails = D_SSH_ERROR_CHANNEL;
     fixture.toy.channels[1].request_fails         = D_SSH_ERROR_CHANNEL;
@@ -274,8 +274,8 @@ d_tests_ssh_read_arguments(
 )
 {
     struct dj_tests_ssh_fixture  fixture = { .channel.exit_status = 0 };
-    unsigned char               read[8] = { 0 };
-    const bool                  open    = d_tests_ssh_fixture_open(&fixture);
+    unsigned char                read[8] = { 0 };
+    const bool                   open    = d_tests_ssh_fixture_open(&fixture);
     struct dj_ssh_channel* const channel = &fixture.channel;
 
     const bool refused =

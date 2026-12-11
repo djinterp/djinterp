@@ -75,7 +75,7 @@ d_tests_pop_serve_retr(
     struct dj_tests_pop_ends* _ends
 )
 {
-    static const char           BODY[]  = "a\nb\r\n.c\r\n";
+    static const char            BODY[]  = "a\nb\r\n.c\r\n";
     struct dj_pack_text          line    = { NULL, 0u };
     struct dj_pop_command_line   command =
         { .command = D_POP_COMMAND_UNKNOWN };
@@ -210,8 +210,8 @@ d_tests_pop_session(
 )
 {
     struct dj_net_pipe          pipe           = { .rings[0].size = 0u };
-    unsigned char              to_client[128] = { 0 };
-    unsigned char              to_server[128] = { 0 };
+    unsigned char               to_client[128] = { 0 };
+    unsigned char               to_server[128] = { 0 };
     struct dj_tests_pop_ends    ends           = { .server = NULL };
     struct dj_tests_pop_capture body           = { .length = 0u };
 

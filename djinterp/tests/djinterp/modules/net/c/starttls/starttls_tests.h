@@ -96,10 +96,10 @@ struct dj_tests_starttls_smtp
 {
     enum dj_starttls_error request_status;  // a failure to report instead
     enum dj_starttls_error reply_status;    // a failure to report instead
-    size_t                exact;           // bytes to read; 0 for a line
-    int                   requests;        // calls to request
-    int                   replies;         // calls to reply
-    char                  reply[128];      // the reply read
+    size_t                 exact;           // bytes to read; 0 for a line
+    int                    requests;        // calls to request
+    int                    replies;         // calls to reply
+    char                   reply[128];      // the reply read
 };
 
 // 1.2.3
@@ -107,10 +107,10 @@ struct dj_tests_starttls_smtp
 //   struct: what an on_upgrade callback saw.
 struct dj_tests_starttls_forget
 {
-    int                        calls;    // times it ran
+    int                         calls;    // times it ran
     struct dj_starttls_session* session;  // the session it was given
-    bool                       secure;   // whether it was already secure
-    unsigned int               epoch;    // its epoch then
+    bool                        secure;   // whether it was already secure
+    unsigned int                epoch;    // its epoch then
 };
 
 // 1.2.4

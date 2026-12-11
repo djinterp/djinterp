@@ -28,12 +28,12 @@
 // none) and the octets the sink then holds.
 struct dj_tests_imap_string_case
 {
-    const char*       input;
-    uint32_t          flags;
+    const char*        input;
+    uint32_t           flags;
     enum dj_imap_error error;
-    int               form;
-    const char*       output;
-    const char*       what;
+    int                form;
+    const char*        output;
+    const char*        what;
 };
 
 // dj_tests_imap_literal_case
@@ -41,12 +41,12 @@ struct dj_tests_imap_string_case
 // on success, the form and octets written.
 struct dj_tests_imap_literal_case
 {
-    uint64_t          size;
-    uint32_t          flags;
+    uint64_t           size;
+    uint32_t           flags;
     enum dj_imap_error error;
-    int               form;
-    const char*       output;
-    const char*       what;
+    int                form;
+    const char*        output;
+    const char*        what;
 };
 
 // dj_tests_imap_mutf7_case
@@ -335,15 +335,15 @@ d_tests_imap_astring_refusals(
     struct dj_test_suite* _suite
 )
 {
-    static char                 tabs[4097];
-    struct dj_tests_imap_capture capture  = { .length = 0u };
-    enum dj_imap_string_form     form     = D_IMAP_STRING_ATOM;
-    enum dj_imap_string_form     longer   = D_IMAP_STRING_ATOM;
-    const struct dj_pack_text    nul      = d_pack_text_from_span("a\0b",
-                                                                  3u);
-    const struct dj_pack_text    dataless = { NULL, 3u };
-    const struct dj_pack_sink    deaf     = { NULL, NULL };
-    bool                        result   = true;
+    static char                  tabs[4097];
+    struct dj_tests_imap_capture capture    = { .length = 0u };
+    enum dj_imap_string_form     form       = D_IMAP_STRING_ATOM;
+    enum dj_imap_string_form     longer     = D_IMAP_STRING_ATOM;
+    const struct dj_pack_text    nul        = d_pack_text_from_span("a\0b",
+                                                                    3u);
+    const struct dj_pack_text    dataless   = { NULL, 3u };
+    const struct dj_pack_sink    deaf       = { NULL, NULL };
+    bool                         result     = true;
 
     memset(tabs,
            '\t',
@@ -351,8 +351,8 @@ d_tests_imap_astring_refusals(
     d_tests_imap_capture_init(&capture,
                               sizeof(capture.data));
 
-    const struct dj_pack_sink sink = d_tests_imap_capture_sink(&capture);
-    const bool               nuls =
+    const struct dj_pack_sink sink    = d_tests_imap_capture_sink(&capture);
+    const bool                nuls    =
         ( (d_imap_astring_form(nul,
                                0u,
                                &form) == D_IMAP_ERROR_ENCODING)  &&
@@ -360,7 +360,7 @@ d_tests_imap_astring_refusals(
                                 nul,
                                 0u,
                                 &form) == D_IMAP_ERROR_ENCODING) );
-    const bool invalid =
+    const bool                invalid =
         ( (d_imap_astring_form(dataless,
                                0u,
                                &form) == D_IMAP_ERROR_INVALID_ARGUMENT)  &&
@@ -379,7 +379,7 @@ d_tests_imap_astring_refusals(
                                 d_pack_text_from_cstr("tab\t"),
                                 0u,
                                 NULL) == D_IMAP_ERROR_INVALID_ARGUMENT) );
-    const bool minus =
+    const bool                minus   =
         ( (d_imap_astring_form(d_pack_text_from_span(tabs,
                                                      4096u),
                                D_IMAP_STRING_LITERAL_MINUS,
@@ -494,7 +494,7 @@ d_tests_imap_quoted(
     struct dj_tests_imap_capture capture  = { .length = 0u };
     const struct dj_pack_text    dataless = { NULL, 3u };
     const struct dj_pack_sink    deaf     = { NULL, NULL };
-    bool                        result   = true;
+    bool                         result   = true;
 
     // each string quoted, then each content unescaped
     for (size_t i = 0u; i < (sizeof(QUOTEDS) / sizeof(QUOTEDS[0])); ++i)
@@ -519,7 +519,7 @@ d_tests_imap_quoted(
                               sizeof(capture.data));
 
     const struct dj_pack_sink sink    = d_tests_imap_capture_sink(&capture);
-    const bool               refused =
+    const bool                refused =
         ( (d_imap_quoted_write(sink,
                                d_pack_text_from_span("a\0b",
                                                      3u),
@@ -593,9 +593,9 @@ d_tests_imap_literal(
 {
     struct dj_tests_imap_capture capture = { .length = 0u };
     const struct dj_pack_sink    deaf    = { NULL, NULL };
-    const size_t                count   = sizeof(LITERALS) /
-                                          sizeof(LITERALS[0]);
-    bool                        result  = true;
+    const size_t                 count   = sizeof(LITERALS) /
+                                           sizeof(LITERALS[0]);
+    bool                         result  = true;
 
     // each prefix
     for (size_t i = 0u; i < count; ++i)
@@ -609,14 +609,14 @@ d_tests_imap_literal(
     d_tests_imap_capture_init(&capture,
                               sizeof(capture.data));
 
-    const struct dj_pack_sink sink   = d_tests_imap_capture_sink(&capture);
-    const bool               ranged =
+    const struct dj_pack_sink sink       = d_tests_imap_capture_sink(&capture);
+    const bool                ranged     =
         ( (d_imap_literal_prefix_write(sink,
                                        D_IMAP_NUMBER64_MAX + 1u,
                                        0u,
                                        NULL) == D_IMAP_ERROR_RANGE) &&
           (capture.length == 0u) );
-    const bool unreported =
+    const bool                unreported =
         ( (d_imap_literal_prefix_write(sink,
                                        5u,
                                        0u,
@@ -692,8 +692,8 @@ d_tests_imap_mutf7(
     struct dj_tests_imap_capture capture   = { .length = 0u };
     const struct dj_pack_text    dataless  = { NULL, 3u };
     const struct dj_pack_sink    deaf      = { NULL, NULL };
-    bool                        encodings = true;
-    bool                        result    = true;
+    bool                         encodings = true;
+    bool                         result    = true;
 
     // each pair, both ways
     for (size_t i = 0u; i < (sizeof(MUTF7) / sizeof(MUTF7[0])); ++i)
@@ -806,9 +806,9 @@ d_tests_imap_mailbox(
 )
 {
     struct dj_tests_imap_capture capture = { .length = 0u };
-    const size_t                count   = sizeof(MAILBOXES) /
-                                          sizeof(MAILBOXES[0]);
-    bool                        result  = true;
+    const size_t                 count   = sizeof(MAILBOXES) /
+                                           sizeof(MAILBOXES[0]);
+    bool                         result  = true;
 
     // each name
     for (size_t i = 0u; i < count; ++i)

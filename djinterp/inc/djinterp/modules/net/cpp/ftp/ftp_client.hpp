@@ -1007,10 +1007,10 @@ public:
     ) D_NOEXCEPT
     {
         return from_c(::d_ftp_client_retrieve(
-                          &this->c(),
-                          _path,
-                          &internal::sink_call<const Sink>,
-                          internal::context_of(_sink)));
+                            &this->c(),
+                            _path,
+                            &internal::sink_call<const Sink>,
+                            internal::context_of(_sink)));
     }
 
     /**
@@ -1064,10 +1064,10 @@ public:
     ) D_NOEXCEPT
     {
         return from_c(::d_ftp_client_store(
-                          &this->c(),
-                          _path,
-                          &internal::source_call<const Source>,
-                          internal::context_of(_source)));
+                            &this->c(),
+                            _path,
+                            &internal::source_call<const Source>,
+                            internal::context_of(_source)));
     }
 
     /**

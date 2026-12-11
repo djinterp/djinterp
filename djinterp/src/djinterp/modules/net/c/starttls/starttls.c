@@ -239,7 +239,7 @@ d_starttls_internal_tls_detail(
 )
 {
     struct dj_tls_info info   = { .version = D_TLS_VERSION_NONE };
-    const uint32_t    benign = (uint32_t)D_TLS_VERIFY_FLAG_NOT_PERFORMED;
+    const uint32_t     benign = (uint32_t)D_TLS_VERIFY_FLAG_NOT_PERFORMED;
 
     // without the kernel's record, its name for the failure is all there is
     if (!d_tls_session_info(_ssl,
@@ -512,7 +512,7 @@ d_starttls_internal_fill(
         return D_STARTTLS_ERROR_LINE_TOO_LONG;
     }
 
-    size_t                      received = 0;
+    size_t                       received = 0;
     const enum dj_starttls_error status   =
         d_starttls_internal_read(_session,
                                  into,
@@ -949,7 +949,7 @@ d_starttls_internal_tls_start(
 )
 {
     struct dj_tls_session* const ssl  = malloc(sizeof(*ssl));
-    const char* const           name =
+    const char* const            name =
         ( (_session->role == D_STARTTLS_ROLE_CLIENT) &&
           (_session->server_name) ) ? _session->server_name
                                     : "";
@@ -1277,8 +1277,8 @@ d_starttls_recv_exact(
         return D_STARTTLS_ERROR_INVALID_ARGUMENT;
     }
 
-    unsigned char*        cursor    = _buffer;
-    size_t                remaining = _size;
+    unsigned char*         cursor    = _buffer;
+    size_t                 remaining = _size;
     enum dj_starttls_error status    =
         d_starttls_internal_require_open(_session);
 
@@ -1448,7 +1448,7 @@ d_starttls_recv_line(
     while (status == D_STARTTLS_OK)
     {
         struct dj_net_line line   = { { NULL, 0 }, 0, false };
-        const size_t      unread = d_net_line_buffer_pending(&_session->lines);
+        const size_t       unread = d_net_line_buffer_pending(&_session->lines);
 
         if (d_net_line_buffer_find(&_session->lines,
                                    _session->buffer,

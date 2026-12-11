@@ -141,91 +141,91 @@ struct dj_ssh_engine_vtable
     // makes a session that applies `_algorithms` - a NULL member keeps the
     // library's default - and the deadline (0 for none) to every operation
     enum dj_ssh_error (*create)(const struct dj_ssh_algorithms* _algorithms,
-                               unsigned int                   _timeout_ms,
-                               void**                         _handle);
+                                unsigned int                   _timeout_ms,
+                                void**                         _handle);
 
     // exchanges identification strings and keys over the socket
     enum dj_ssh_error (*handshake)(void*        _handle,
-                                  dj_ssh_socket _socket);
+                                   dj_ssh_socket _socket);
 
     // exposes the server's host-key blob, valid until destroy
     enum dj_ssh_error (*host_key)(void*                 _handle,
-                                 const unsigned char** _key,
-                                 size_t*               _size);
+                                  const unsigned char** _key,
+                                  size_t*               _size);
 
     // the methods the server accepts for `_user`, as a name-list valid until
     // the next call, or NULL when "none" authentication has already succeeded
     enum dj_ssh_error (*auth_methods)(void*        _handle,
-                                     const char*  _user,
-                                     const char** _methods);
+                                      const char*  _user,
+                                      const char** _methods);
 
     // password authentication
     enum dj_ssh_error (*auth_password)(void*       _handle,
-                                      const char* _user,
-                                      const char* _password);
+                                       const char* _user,
+                                       const char* _password);
 
     // public-key authentication from files; `_public_key` and `_passphrase`
     // may be NULL
     enum dj_ssh_error (*auth_key_file)(void*       _handle,
-                                      const char* _user,
-                                      const char* _public_key,
-                                      const char* _private_key,
-                                      const char* _passphrase);
+                                       const char* _user,
+                                       const char* _public_key,
+                                       const char* _private_key,
+                                       const char* _passphrase);
 
     // public-key authentication with each key the agent holds
     enum dj_ssh_error (*auth_agent)(void*       _handle,
-                                   const char* _user);
+                                    const char* _user);
 
     // keyboard-interactive authentication, answering through `_prompt`
     enum dj_ssh_error (*auth_interactive)(void*         _handle,
-                                         const char*   _user,
-                                         fn_ssh_prompt _prompt,
-                                         void*         _context);
+                                          const char*   _user,
+                                          fn_ssh_prompt _prompt,
+                                          void*         _context);
 
     // a session channel when `_host` is NULL; otherwise a direct-tcpip
     // channel to `_host` and `_port`
     enum dj_ssh_error (*channel_open)(void*        _handle,
-                                     const char*  _host,
-                                     unsigned int _port,
-                                     void**       _channel);
+                                      const char*  _host,
+                                      unsigned int _port,
+                                      void**       _channel);
 
     // "exec" with a command, "subsystem" with a name, or "shell" with NULL
     enum dj_ssh_error (*channel_request)(void*       _channel,
-                                        const char* _type,
-                                        const char* _value);
+                                         const char* _type,
+                                         const char* _value);
 
     // a pseudo-terminal of `_columns` by `_rows` characters
     enum dj_ssh_error (*channel_pty)(void*        _channel,
-                                    const char*  _term,
-                                    unsigned int _columns,
-                                    unsigned int _rows);
+                                     const char*  _term,
+                                     unsigned int _columns,
+                                     unsigned int _rows);
 
     // at least one byte of `_stream`, or D_SSH_ERROR_CLOSED at its end
     enum dj_ssh_error (*channel_read)(void*             _channel,
-                                     enum dj_ssh_stream _stream,
-                                     void*             _buffer,
-                                     size_t            _capacity,
-                                     size_t*           _received);
+                                      enum dj_ssh_stream _stream,
+                                      void*             _buffer,
+                                      size_t            _capacity,
+                                      size_t*           _received);
 
     // at least one byte of `_data`
     enum dj_ssh_error (*channel_write)(void*       _channel,
-                                      const void* _data,
-                                      size_t      _size,
-                                      size_t*     _sent);
+                                       const void* _data,
+                                       size_t      _size,
+                                       size_t*     _sent);
 
     // tells the server no more data follows
     enum dj_ssh_error (*channel_send_eof)(void* _channel);
 
     // closes, waits for the server's close, and reports the exit status
     enum dj_ssh_error (*channel_close)(void* _channel,
-                                      int*  _exit_status);
+                                       int*  _exit_status);
 
     // releases a channel, closed or not
     void (*channel_free)(void* _channel);
 
     // sends SSH_MSG_DISCONNECT with `_reason`
     enum dj_ssh_error (*disconnect)(void*       _handle,
-                                   const char* _reason);
+                                    const char* _reason);
 
     // a description of the last failure, valid until destroy, or NULL
     const char* (*detail)(void* _handle);

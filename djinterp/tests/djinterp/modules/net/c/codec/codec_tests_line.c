@@ -132,11 +132,11 @@ d_tests_codec_line_find(
     struct dj_test_suite* _suite
 )
 {
-    const char* const        TEST   = "line finding";
+    const char* const         TEST   = "line finding";
     const struct dj_pack_text broken = { NULL,
                                         3u };
     struct dj_net_line        line   = { { "x", 1u }, 9u, true };
-    bool                     result = true;
+    bool                      result = true;
 
     result = D_TESTS_NET_ASSERT(
                  ( (d_tests_codec_found("abc\r\ndef",
@@ -268,16 +268,16 @@ d_tests_codec_line_next(
     struct dj_test_suite* _suite
 )
 {
-    const char* const        TEST     = "line splitting";
-    static const char* const MIXED[]  = { "a", "b", "c" };
-    static const char* const ONE[]    = { "a" };
-    static const char* const EMPTY[]  = { "", "" };
-    static const char* const KEPT[]   = { "a\r", "" };
-    struct dj_pack_text       none     = { NULL,
-                                          4u };
-    struct dj_pack_text       line     = { NULL,
-                                          0u };
-    bool                     result   = true;
+    const char* const        TEST    = "line splitting";
+    static const char* const MIXED[] = { "a", "b", "c" };
+    static const char* const ONE[]   = { "a" };
+    static const char* const EMPTY[] = { "", "" };
+    static const char* const KEPT[]  = { "a\r", "" };
+    struct dj_pack_text      none    = { NULL,
+                                        4u };
+    struct dj_pack_text      line    = { NULL,
+                                        0u };
+    bool                     result  = true;
 
     result = D_TESTS_NET_ASSERT(
                  ( (d_tests_codec_splits_to("a\r\nb\nc",
@@ -363,14 +363,14 @@ d_tests_codec_line_checks(
     struct dj_test_suite* _suite
 )
 {
-    const char* const        TEST   = "line safety";
+    const char* const         TEST   = "line safety";
     const struct dj_pack_text nul    = { "a\0b",
                                         3u };
     const struct dj_pack_text none   = { NULL,
                                         0u };
     const struct dj_pack_text broken = { NULL,
                                         2u };
-    bool                     result = true;
+    bool                      result = true;
 
     result = D_TESTS_NET_ASSERT(
                  ( (d_tests_codec_chomps_to("abc\r\n\r\n",
@@ -460,13 +460,13 @@ d_tests_codec_line_buffer(
     struct dj_test_suite* _suite
 )
 {
-    const char* const        TEST    = "line buffer";
-    char                     storage[8] = { 0 };
-    struct dj_net_line_buffer buffer  = { 0u, 0u, 0u, 0u };
-    struct dj_net_line        line    = { { NULL, 0u }, 0u, false };
-    struct dj_pack_text       spilled = { NULL,
-                                         0u };
-    bool                     result  = true;
+    const char* const         TEST       = "line buffer";
+    char                      storage[8] = { 0 };
+    struct dj_net_line_buffer buffer     = { 0u, 0u, 0u, 0u };
+    struct dj_net_line        line       = { { NULL, 0u }, 0u, false };
+    struct dj_pack_text       spilled    = { NULL,
+                                            0u };
+    bool                      result     = true;
 
     d_net_line_buffer_init(&buffer,
                            sizeof(storage));
@@ -563,12 +563,12 @@ d_tests_codec_line_room(
     struct dj_test_suite* _suite
 )
 {
-    const char* const        TEST   = "line buffer room";
-    char                     storage[8] = { 0 };
-    struct dj_net_line_buffer buffer = { 0u, 0u, 0u, 0u };
-    struct dj_net_line        line   = { { NULL, 0u }, 0u, false };
-    size_t                   room   = 9u;
-    bool                     result = true;
+    const char* const         TEST       = "line buffer room";
+    char                      storage[8] = { 0 };
+    struct dj_net_line_buffer buffer     = { 0u, 0u, 0u, 0u };
+    struct dj_net_line        line       = { { NULL, 0u }, 0u, false };
+    size_t                    room       = 9u;
+    bool                      result     = true;
 
     d_net_line_buffer_init(&buffer,
                            sizeof(storage));
@@ -652,7 +652,7 @@ d_tests_codec_line_edges(
     struct dj_test_suite* _suite
 )
 {
-    const char* const        TEST       = "line edges";
+    const char* const         TEST       = "line edges";
     const struct dj_pack_text lead_cr    = { "\rab",
                                             3u };
     const struct dj_pack_text lead_lf    = { "\nab",
@@ -661,10 +661,10 @@ d_tests_codec_line_edges(
                                             3u };
     const struct dj_pack_text none       = { NULL,
                                             0u };
-    char                     storage[8] = { 0 };
+    char                      storage[8] = { 0 };
     struct dj_net_line_buffer buffer     = { 0u, 0u, 0u, 0u };
     struct dj_net_line        line       = { { NULL, 0u }, 0u, false };
-    bool                     result     = true;
+    bool                      result     = true;
 
     result = D_TESTS_NET_ASSERT(
                  ( ((int)D_NET_LINE_FOUND == 0)     &&
@@ -744,14 +744,14 @@ d_tests_codec_line_held(
     struct dj_test_suite* _suite
 )
 {
-    const char* const        TEST       = "line buffer held";
-    char                     storage[8] = { 0 };
+    const char* const         TEST       = "line buffer held";
+    char                      storage[8] = { 0 };
     struct dj_net_line_buffer buffer     = { 0u, 0u, 0u, 0u };
     struct dj_net_line        line       = { { NULL, 0u }, 0u, false };
     struct dj_pack_text       held       = { NULL,
                                             0u };
-    size_t                   room       = 99u;
-    bool                     result     = true;
+    size_t                    room       = 99u;
+    bool                      result     = true;
 
     d_net_line_buffer_init(&buffer,
                            sizeof(storage));
@@ -810,13 +810,13 @@ d_tests_codec_line_spill(
     struct dj_test_suite* _suite
 )
 {
-    const char* const        TEST       = "line spills";
-    char                     storage[8] = { 0 };
+    const char* const         TEST       = "line spills";
+    char                      storage[8] = { 0 };
     struct dj_net_line_buffer buffer     = { 0u, 0u, 0u, 0u };
     struct dj_net_line        line       = { { NULL, 0u }, 0u, false };
     struct dj_pack_text       taken      = { NULL,
                                             0u };
-    bool                     result     = true;
+    bool                      result     = true;
 
     d_net_line_buffer_init(&buffer,
                            sizeof(storage));
@@ -965,13 +965,13 @@ d_tests_codec_line_generate(
 struct dj_tests_codec_line_reader
 {
     struct dj_net_line_buffer                buffer;
-    char                                    storage[64];
-    char                                    line[64];
-    size_t                                  length;
-    size_t                                  index;
-    size_t                                  fed;
+    char                                     storage[64];
+    char                                     line[64];
+    size_t                                   length;
+    size_t                                   index;
+    size_t                                   fed;
     const struct dj_tests_codec_line_stream* stream;
-    unsigned long*                          state;
+    unsigned long*                           state;
 };
 
 /**
@@ -1011,7 +1011,7 @@ d_tests_codec_line_take(
 )
 {
     const struct dj_tests_codec_line_stream* stream = _reader->stream;
-    const size_t                            index  = _reader->index;
+    const size_t                             index  = _reader->index;
 
     d_tests_codec_line_append(_reader,
                               _found->text);
@@ -1083,7 +1083,7 @@ d_tests_codec_line_read(
 {
     static struct dj_tests_codec_line_reader reader = { .length = 0u };
     struct dj_net_line                       found  = { .size = 0u };
-    bool                                    all    = true;
+    bool                                     all    = true;
 
     reader.length = 0u;
     reader.index  = 0u;
@@ -1137,14 +1137,14 @@ d_tests_codec_line_stream(
     struct dj_test_suite* _suite
 )
 {
-    static const size_t                     CAPACITIES[] = { 2u, 3u, 5u,
-                                                             8u, 21u, 64u };
+    static const size_t                      CAPACITIES[] = { 2u, 3u, 5u,
+                                                              8u, 21u, 64u };
     static struct dj_tests_codec_line_stream stream       = { .size = 0u };
-    const char* const                       TEST         = "lines in pieces";
-    const size_t                            count        =
+    const char* const                        TEST         = "lines in pieces";
+    const size_t                             count        =
         sizeof(CAPACITIES) / sizeof(CAPACITIES[0]);
-    unsigned long                           state        = 20261012ul;
-    bool                                    all          = true;
+    unsigned long                            state        = 20261012ul;
+    bool                                     all          = true;
 
     // forty streams, each through every capacity
     for (size_t round = 0u; round < 40u; round++)

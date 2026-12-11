@@ -201,9 +201,9 @@ d_tests_smtp_on_message(
 )
 {
     struct dj_tests_smtp_inbox* inbox = _context;
-    const size_t               kept  = (_length < sizeof(inbox->data) - 1u)
-                                           ? _length
-                                           : sizeof(inbox->data) - 1u;
+    const size_t                kept  = (_length < sizeof(inbox->data) - 1u)
+                                            ? _length
+                                            : sizeof(inbox->data) - 1u;
 
     inbox->messages   += 1;
     inbox->recipients  = _session->recipient_count;

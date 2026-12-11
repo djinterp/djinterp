@@ -164,7 +164,7 @@ source_mem(
 )
 {
     struct dj_tests_ftp_interop_source* s = _context;
-    size_t      n = s->length - s->position;
+    size_t                              n = s->length - s->position;
 
     // no more than the upload asks for
     if (n > _capacity)
@@ -613,9 +613,9 @@ run_untrusted(
     uint16_t    _port
 )
 {
-    struct dj_ftp_options o   = { 0 };
-    struct dj_tls_context ctx = { 0 };
-    static struct dj_ftps_client c = { 0 };
+    struct dj_ftp_options        o   = { 0 };
+    struct dj_tls_context        ctx = { 0 };
+    static struct dj_ftps_client c   = { 0 };
     (void)d_test_suite_test(g_suite,
                             "untrusted certificate");
     options(&o,
@@ -661,9 +661,9 @@ run_reuse(
     uint16_t    _reuse
 )
 {
-    struct dj_ftp_options o   = { 0 };
-    struct dj_tls_context ctx = { 0 };
-    static struct dj_ftps_client c = { 0 };
+    struct dj_ftp_options              o    = { 0 };
+    struct dj_tls_context              ctx  = { 0 };
+    static struct dj_ftps_client       c    = { 0 };
     struct dj_tests_ftp_interop_buffer back = { g_back, 0, sizeof g_back };
     (void)d_test_suite_test(g_suite,
                             "session reuse");
@@ -768,12 +768,13 @@ d_tests_ftps_interop(
     char           address_buffer[64];  // filled before it is read
     char           tls_host_buffer[256];  // filled before it is read
     char           ca_buffer[512];  // filled before it is read
-    const uint16_t port = (uint16_t)atoi(port_text);
-    const uint16_t implicit =
+    const uint16_t port                 = (uint16_t)atoi(port_text);
+    const uint16_t implicit             =
         (uint16_t)atoi(env("FTP_TEST_IMPLICIT_PORT",
                            implicit_buffer,
                            sizeof implicit_buffer,
                            "0"));
+
     const uint16_t reuse    = (uint16_t)atoi(env("FTP_TEST_REUSE_PORT",
                                                  reuse_buffer,
                                                  sizeof reuse_buffer,

@@ -53,10 +53,10 @@ struct dj_tests_ftp_fake
     const char*      in;
     size_t           in_len, in_at;
     enum dj_net_error read_error;
-    char             out[4096];
+    char              out[4096];
     size_t           out_len, limit;
     enum dj_net_error write_error;
-    bool             stalls;
+    bool              stalls;
 };
 
 // 1.1.2

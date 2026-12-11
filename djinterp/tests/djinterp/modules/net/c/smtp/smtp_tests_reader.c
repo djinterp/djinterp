@@ -40,8 +40,8 @@ d_tests_smtp_line_is(
     const char*            _expected
 )
 {
-    char                    line[16] = { 0 };
-    size_t                  length   = 99u;
+    char                     line[16] = { 0 };
+    size_t                   length   = 99u;
     const enum dj_smtp_error read     = d_smtp_reader_line(_reader,
                                                            line,
                                                            sizeof(line),
@@ -104,12 +104,12 @@ d_tests_smtp_reader_lines(
     struct dj_test_suite* _suite
 )
 {
-    const char* const        TEST   = "dj_smtp_reader (lines)";
+    const char* const         TEST   = "dj_smtp_reader (lines)";
     struct dj_tests_net_peer* peer   = d_tests_smtp_peer("220 a\r\n250-b\n"
-                                                        "250 c\r\n\r\n"
-                                                        "partial");
+                                                         "250 c\r\n\r\n"
+                                                         "partial");
     struct dj_smtp_reader     reader = { .connection = NULL };
-    bool                     result = true;
+    bool                      result = true;
 
     if (!D_TESTS_NET_ASSERT( (peer != NULL),
                              TEST,
@@ -178,7 +178,8 @@ d_tests_smtp_edge(
     size_t _count
 )
 {
-    static unsigned char     bytes[D_SMTP_READER_BUFFER] = { 0 };
+    static unsigned char bytes[D_SMTP_READER_BUFFER] = { 0 };
+
     struct dj_tests_net_peer* peer = d_tests_net_peer_new();
 
     memset(bytes,
@@ -220,12 +221,13 @@ d_tests_smtp_edge_line(
     size_t             _length
 )
 {
-    static char              line[D_SMTP_READER_BUFFER + 8u] = { 0 };
+    static char line[D_SMTP_READER_BUFFER + 8u] = { 0 };
+
     struct dj_tests_net_peer* peer   = d_tests_smtp_edge(
-                                          D_SMTP_READER_BUFFER - 1u);
+                                           D_SMTP_READER_BUFFER - 1u);
     struct dj_smtp_reader     reader = { .connection = NULL };
-    size_t                   length = 0;
-    bool                     held   = false;
+    size_t                    length = 0;
+    bool                      held   = false;
 
     // the reader runs only over a peer made
     if (peer)
@@ -268,13 +270,14 @@ d_tests_smtp_spilled_line(
     size_t             _length
 )
 {
-    static char              bytes[D_SMTP_READER_BUFFER] = { 0 };
-    static char              rest[1909u]                 = { 0 };
+    static char bytes[D_SMTP_READER_BUFFER] = { 0 };
+    static char rest[1909u]                 = { 0 };
+
     struct dj_tests_net_peer* peer   = d_tests_net_peer_new();
-    char* const              line   = malloc(_capacity);
+    char* const               line   = malloc(_capacity);
     struct dj_smtp_reader     reader = { .connection = NULL };
-    size_t                   length = 0;
-    bool                     whole  = false;
+    size_t                    length = 0;
+    bool                      whole  = false;
 
     memset(bytes,
            'b',
@@ -340,15 +343,15 @@ d_tests_smtp_reader_limits(
     struct dj_test_suite* _suite
 )
 {
-    const char* const        TEST       = "dj_smtp_reader (limits)";
+    const char* const         TEST       = "dj_smtp_reader (limits)";
     struct dj_tests_net_peer* peer       = d_tests_smtp_peer(
-                                              "0123456789\r\nok\r\n"
-                                              "a\rb\r\n");
+                                               "0123456789\r\nok\r\n"
+                                               "a\rb\r\n");
     struct dj_smtp_reader     reader     = { .connection = NULL };
-    char                     line[8]    = { 0 };
-    size_t                   length     = 0;
-    bool                     long_lines = false;
-    bool                     result     = true;
+    char                      line[8]    = { 0 };
+    size_t                    length     = 0;
+    bool                      long_lines = false;
+    bool                      result     = true;
 
     // the reader runs only over a peer made
     if (peer)
@@ -421,8 +424,8 @@ d_tests_smtp_reader_refusals(
 )
 {
     struct dj_smtp_reader unbound = { .connection = NULL };
-    char                 line[8] = { 0 };
-    size_t               length  = 0;
+    char                  line[8] = { 0 };
+    size_t                length  = 0;
 
     d_smtp_reader_init(&unbound,
                        NULL);
@@ -477,7 +480,7 @@ d_tests_smtp_reader_cause(
 {
     struct dj_tests_net_peer* peer   = d_tests_net_peer_new();
     struct dj_smtp_reader     reader = { .connection = NULL };
-    bool                     failed = false;
+    bool                      failed = false;
 
     if ( (peer) &&
          (d_tests_net_peer_say(peer,
@@ -521,11 +524,11 @@ d_tests_smtp_reader_failures(
     struct dj_test_suite* _suite
 )
 {
-    const char* const        TEST   = "dj_smtp_reader (failures)";
+    const char* const         TEST   = "dj_smtp_reader (failures)";
     struct dj_tests_net_peer* peer   = d_tests_smtp_peer("a\r\nb\r\n");
     struct dj_smtp_reader     reader = { .connection = NULL };
-    bool                     kept   = false;
-    bool                     result = true;
+    bool                      kept   = false;
+    bool                      result = true;
 
     if (peer)
     {

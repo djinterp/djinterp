@@ -80,12 +80,12 @@ D_STATIC_ASSERT((TLS1_3_VERSION == D_TLS_VERSION_TLS1_3),
 // and the key-log sink.
 struct dj_internal_tls_openssl_context
 {
-    SSL_CTX*          library;
+    SSL_CTX*           library;
     struct dj_tls_plan plan;
-    unsigned char*    alpn;
-    size_t            alpn_size;
+    unsigned char*     alpn;
+    size_t             alpn_size;
     dj_tls_keylog_fn   keylog;
-    void*             keylog_context;
+    void*              keylog_context;
 };
 
 // dj_internal_tls_openssl_session
@@ -95,14 +95,14 @@ struct dj_internal_tls_openssl_context
 struct dj_internal_tls_openssl_session
 {
     const struct dj_internal_tls_openssl_context* context;
-    SSL*                                         library;
-    BIO*                                         inbound;
-    BIO*                                         outbound;
-    int32_t                                      alert_sent;
-    int32_t                                      alert_received;
-    GENERAL_NAMES*                               names;
-    unsigned char*                               der;
-    size_t                                       der_size;
+    SSL*                                          library;
+    BIO*                                          inbound;
+    BIO*                                          outbound;
+    int32_t                                       alert_sent;
+    int32_t                                       alert_received;
+    GENERAL_NAMES*                                names;
+    unsigned char*                                der;
+    size_t                                        der_size;
 };
 
 #if (D_ENV_SSL_OPENSSL_HAS_GET1_PEER == 1)
@@ -927,10 +927,10 @@ d_internal_tls_openssl_use_pem_chain(
         return D_TLS_ERROR_CONFIG;
     }
 
-    X509* const      leaf   = PEM_read_bio_X509(source,
-                                                NULL,
-                                                NULL,
-                                                NULL);
+    X509* const       leaf   = PEM_read_bio_X509(source,
+                                                 NULL,
+                                                 NULL,
+                                                 NULL);
     enum dj_tls_error status = D_TLS_ERROR_CONFIG;
 
     // the first certificate is the context's own
@@ -996,10 +996,10 @@ d_internal_tls_openssl_use_pem_key(
         return D_TLS_ERROR_CONFIG;
     }
 
-    EVP_PKEY* const  key    = PEM_read_bio_PrivateKey(source,
-                                                      NULL,
-                                                      NULL,
-                                                      NULL);
+    EVP_PKEY* const   key    = PEM_read_bio_PrivateKey(source,
+                                                       NULL,
+                                                       NULL,
+                                                       NULL);
     enum dj_tls_error status = D_TLS_ERROR_CONFIG;
 
     // a key that parses and that the library accepts
@@ -1321,10 +1321,10 @@ d_internal_tls_openssl_configure(
     const struct dj_tls_config*             _config
 )
 {
-    SSL_CTX* const   library = _context->library;
+    SSL_CTX* const    library = _context->library;
     enum dj_tls_error status  = d_internal_tls_openssl_set_versions(
-                                   library,
-                                   &_context->plan);
+                                    library,
+                                    &_context->plan);
 
     d_internal_tls_openssl_set_verification(library,
                                             &_context->plan);
@@ -1661,6 +1661,7 @@ d_internal_tls_openssl_session_resume(
 {
     struct dj_internal_tls_openssl_session* const session = _session;
     struct dj_internal_tls_openssl_session* const from    = _from;
+
     SSL_SESSION* const offered = SSL_get1_session(from->library);
 
     // nothing yet to offer
@@ -1709,8 +1710,8 @@ d_internal_tls_openssl_feed(
     }
 
     const struct dj_internal_tls_openssl_session* const session = _session;
-    const unsigned char* const                         bytes   = _data;
-    size_t                                             taken   = 0;
+    const unsigned char* const                          bytes   = _data;
+    size_t                                              taken   = 0;
 
     // everything, however many pieces it takes
     while (taken < _size)
@@ -1765,6 +1766,7 @@ d_internal_tls_openssl_drain(
     }
 
     const struct dj_internal_tls_openssl_session* const session = _session;
+
     const size_t pending = BIO_ctrl_pending(session->outbound);
     const size_t wanted  = (pending < _capacity) ? pending : _capacity;
     const size_t count   = (wanted > (size_t)INT_MAX) ? (size_t)INT_MAX

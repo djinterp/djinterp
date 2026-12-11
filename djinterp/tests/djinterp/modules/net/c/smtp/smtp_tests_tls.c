@@ -39,7 +39,7 @@ struct dj_tests_smtp_world
     struct dj_smtp_client        client;
     struct dj_smtp_server_config config;
     struct dj_tests_smtp_inbox   inbox;
-    bool                        made;
+    bool                         made;
 };
 
 /**
@@ -258,19 +258,19 @@ d_tests_smtp_starttls_client(
     struct dj_test_suite* _suite
 )
 {
-    const char* const               TEST          = "d_smtp_client_starttls";
+    const char* const                TEST          = "d_smtp_client_starttls";
     const struct dj_smtp_credentials credentials   = { .user      = "alice",
                                                       .secret    = "s3cret",
                                                       .mechanism = 0u };
     struct dj_tests_smtp_world       world         = { .peer = NULL };
-    char                            expected[512] = { 0 };
+    char                             expected[512] = { 0 };
     struct dj_smtp_buffer            wire          =
     {
         .data     = expected,
         .capacity = sizeof(expected),
         .length   = 0
     };
-    bool                            result        = true;
+    bool                             result        = true;
 
     if (!D_TESTS_NET_ASSERT(d_tests_smtp_full_script(&world),
                             TEST,
@@ -283,11 +283,11 @@ d_tests_smtp_starttls_client(
     }
 
     const enum dj_smtp_error upgraded = d_tests_smtp_upgrade(
-                                           &world,
-                                           D_TESTS_NET_TOY_SERVER_NAME);
-    const bool              secured  = d_tests_smtp_upgraded(&world,
-                                                             upgraded);
-    const bool              spoke    =
+                                            &world,
+                                            D_TESTS_NET_TOY_SERVER_NAME);
+    const bool               secured  = d_tests_smtp_upgraded(&world,
+                                                              upgraded);
+    const bool               spoke    =
         ( (d_smtp_client_authenticate(&world.client,
                                       &credentials) == D_SMTP_OK) &&
           (d_smtp_client_quit(&world.client) == D_SMTP_OK) );
@@ -341,14 +341,14 @@ d_tests_smtp_starttls_unnamed(
 )
 {
     struct dj_tests_smtp_world world    = { .peer = NULL };
-    const bool                scripted =
+    const bool                 scripted =
         ( (d_tests_smtp_world_open(&world,
                                    D_TLS_ROLE_CLIENT,
                                    false))              &&
           (d_tests_smtp_preface(world.peer,
                                 "220 2.0.0 Ready\r\n")) &&
           (d_tests_smtp_handshake(world.peer)) );
-    const bool                upgraded =
+    const bool                 upgraded =
         ( (scripted)                                &&
           (d_tests_smtp_upgrade(&world,
                                 NULL) == D_SMTP_OK) &&
@@ -382,10 +382,10 @@ d_tests_smtp_refusals_before(
     const struct dj_tls_context* _server
 )
 {
-    const char* const           NAME   = D_TESTS_NET_TOY_SERVER_NAME;
+    const char* const            NAME   = D_TESTS_NET_TOY_SERVER_NAME;
     const struct dj_tls_context  empty  = { .engine = NULL };
     struct dj_smtp_client* const client = &_world->client;
-    const size_t                sent   = _world->peer->sent;
+    const size_t                 sent   = _world->peer->sent;
 
     return ( (d_smtp_client_starttls(NULL,
                                      &_world->tls,
@@ -435,8 +435,8 @@ d_tests_smtp_refused_states(
         d_tests_net_peer_connection(_world->peer,
                                     true);
     struct dj_smtp_client* const    client     = &_world->client;
-    const char* const              NAME       = D_TESTS_NET_TOY_SERVER_NAME;
-    const bool                     secure     =
+    const char* const               NAME       = D_TESTS_NET_TOY_SERVER_NAME;
+    const bool                      secure     =
         ( (d_tests_net_peer_say(_world->peer,
                                 "",
                                 "220 x\r\n"))    &&
@@ -493,12 +493,12 @@ d_tests_smtp_starttls_refusals(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST   = "d_smtp_client_starttls (refusals)";
+    const char* const          TEST   = "d_smtp_client_starttls (refusals)";
     struct dj_tests_net_toy    toy    = { .create_status = D_TLS_OK };
     struct dj_tls_context      server = { .engine = NULL };
     struct dj_tests_smtp_world world  = { .peer = NULL };
-    bool                      result = true;
-    const bool                ready  =
+    bool                       result = true;
+    const bool                 ready  =
         ( (d_tests_smtp_world_open(&world,
                                    D_TLS_ROLE_CLIENT,
                                    true))                 &&
@@ -512,6 +512,7 @@ d_tests_smtp_starttls_refusals(
                              d_tests_net_peer_connection(world.peer,
                                                          true),
                              false) == D_SMTP_OK) );
+
     const bool before = ( (ready) &&
                           (d_tests_smtp_refusals_before(&world,
                                                         &server)) );
@@ -552,12 +553,12 @@ d_tests_smtp_starttls_refusals(
 //   struct: plaintext behind a go-ahead, and what STARTTLS must make of it.
 struct dj_tests_smtp_injection
 {
-    const char*       go_ahead;    // the 220, and what comes with it
-    const char*       behind;      // a turn of its own after it, or NULL
-    bool              uncounted;   // the connection cannot count what waits
+    const char*        go_ahead;    // the 220, and what comes with it
+    const char*        behind;      // a turn of its own after it, or NULL
+    bool               uncounted;   // the connection cannot count what waits
     enum dj_smtp_error status;      // what STARTTLS reports
     enum dj_tls_error  tls_status;  // what the client keeps
-    int               creates;     // TLS sessions asked of the engine
+    int                creates;     // TLS sessions asked of the engine
 };
 
 /**
@@ -576,7 +577,7 @@ d_tests_smtp_injected(
 )
 {
     struct dj_tests_smtp_world world   = { .peer = NULL };
-    bool                      refused = false;
+    bool                       refused = false;
 
     if ( (d_tests_smtp_world_open(&world,
                                   D_TLS_ROLE_CLIENT,
@@ -661,11 +662,11 @@ struct dj_tests_smtp_breach
 {
     enum dj_tls_error  create_status;     // what session_create reports
     enum dj_tls_error  handshake_status;  // a failure the toy reports
-    uint32_t          verdict;           // the chain, as the toy saw it
-    const char*       cert_name;         // the certificate's name, or NULL
-    bool              replies;           // the peer answers the hello
-    bool              hangs_up;          // it hangs up, when it does not
-    bool              resets;            // the hello's write is reset
+    uint32_t           verdict;           // the chain, as the toy saw it
+    const char*        cert_name;         // the certificate's name, or NULL
+    bool               replies;           // the peer answers the hello
+    bool               hangs_up;          // it hangs up, when it does not
+    bool               resets;            // the hello's write is reset
     enum dj_smtp_error status;            // what STARTTLS reports
     enum dj_tls_error  tls_status;        // what the client keeps
     enum dj_net_error  cause;             // what the reader keeps
@@ -687,7 +688,7 @@ d_tests_smtp_breached(
 )
 {
     struct dj_tests_smtp_world world  = { .peer = NULL };
-    bool                      failed = false;
+    bool                       failed = false;
 
     if ( (d_tests_smtp_world_open(&world,
                                   D_TLS_ROLE_CLIENT,
@@ -804,11 +805,11 @@ d_tests_smtp_starttls_failures(
 // it.
 struct dj_tests_smtp_aftermath
 {
-    bool              corrupt;     // the engine fails every read
-    bool              answers;     // the peer answers NOOP...
-    bool              closes;      // ...with its close_notify alone
-    bool              hangs_up;    // it hangs up, when it does not answer
-    bool              resets;      // writes are reset from here on
+    bool               corrupt;     // the engine fails every read
+    bool               answers;     // the peer answers NOOP...
+    bool               closes;      // ...with its close_notify alone
+    bool               hangs_up;    // it hangs up, when it does not answer
+    bool               resets;      // writes are reset from here on
     enum dj_smtp_error status;      // what NOOP reports
     enum dj_tls_error  tls_status;  // what the client keeps
     enum dj_net_error  cause;       // what the reader keeps
@@ -828,7 +829,7 @@ d_tests_smtp_after_upgrade(
 )
 {
     struct dj_tests_smtp_world world  = { .peer = NULL };
-    bool                      failed = false;
+    bool                       failed = false;
 
     if ( (d_tests_smtp_world_open(&world,
                                   D_TLS_ROLE_CLIENT,
@@ -874,7 +875,7 @@ bool
 d_tests_smtp_corrupt_hello(void)
 {
     struct dj_tests_smtp_world world  = { .peer = NULL };
-    bool                      failed = false;
+    bool                       failed = false;
 
     if ( (d_tests_smtp_world_open(&world,
                                   D_TLS_ROLE_CLIENT,
@@ -932,7 +933,7 @@ d_tests_smtp_starttls_after(
         { false, true,  true,  false, false, D_SMTP_ERROR_CLOSED,
           D_TLS_OK,              D_NET_OK }
     };
-    static const char* const WHAT[] =
+    static const char* const                    WHAT[]  =
     {
         "a record the engine refuses: TLS, PROTOCOL kept",
         "a peer gone without close_notify: CLOSED, TRUNCATED kept",
@@ -940,6 +941,7 @@ d_tests_smtp_starttls_after(
         "a write the connection resets: CLOSED, the reset kept",
         "the peer's close_notify: CLOSED, and nothing failed"
     };
+
     const char* const TEST   = "dj_smtp_client (after STARTTLS)";
     bool              result = D_TESTS_NET_ASSERT(
                                    d_tests_smtp_corrupt_hello(),
@@ -1038,7 +1040,7 @@ d_tests_smtp_judged(
     struct dj_tls_session      session = { .base = { .vtable = NULL } };
     enum dj_tls_error          status  = D_TLS_OK;
     enum dj_net_error          cause   = D_NET_ERROR_ADDRESS_IN_USE;
-    bool                      judged  = false;
+    bool                       judged  = false;
 
     if (d_tests_smtp_failed_session(&world,
                                     &session,
@@ -1083,7 +1085,7 @@ d_tests_smtp_unjudged(void)
     struct dj_tls_session      session = { .base = { .vtable = NULL } };
     enum dj_tls_error          status  = D_TLS_ERROR_STATE;
     enum dj_net_error          cause   = D_NET_ERROR_ADDRESS_IN_USE;
-    bool                      left    = false;
+    bool                       left    = false;
 
     if ( (d_tests_smtp_world_open(&world,
                                   D_TLS_ROLE_CLIENT,
@@ -1277,8 +1279,8 @@ static
 bool
 d_tests_smtp_dropped_sealed(void)
 {
-    char                      script[256] = { 0 };
-    char                      sealed[96]  = { 0 };
+    char                       script[256] = { 0 };
+    char                       sealed[96]  = { 0 };
     struct dj_smtp_buffer      text        =
     {
         .data     = script,
@@ -1286,7 +1288,7 @@ d_tests_smtp_dropped_sealed(void)
         .length   = 0
     };
     struct dj_tests_smtp_world world       = { .peer = NULL };
-    bool                      dropped     = false;
+    bool                       dropped     = false;
 
     (void)d_smtp_buffer_append_text(&text,
                                     "EHLO c.example\r\n");
@@ -1339,17 +1341,17 @@ d_tests_smtp_starttls_server(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST           =
+    const char* const          TEST           =
         "d_smtp_server_session (STARTTLS)";
     struct dj_tests_smtp_world world          = { .peer = NULL };
-    char                      expected[1024] = { 0 };
+    char                       expected[1024] = { 0 };
     struct dj_smtp_buffer      wire           =
     {
         .data     = expected,
         .capacity = sizeof(expected),
         .length   = 0
     };
-    bool                      result         = true;
+    bool                       result         = true;
 
     if (!D_TESTS_NET_ASSERT(
              d_tests_smtp_server_world(
@@ -1421,7 +1423,7 @@ d_tests_smtp_refused_upgrade(
 )
 {
     struct dj_tests_smtp_world world   = { .peer = NULL };
-    bool                      refused = false;
+    bool                       refused = false;
 
     if (d_tests_smtp_server_world(&world,
                                   _script,
@@ -1459,10 +1461,10 @@ d_tests_smtp_sealed_refusal(
     const char* _sealed
 )
 {
-    char                      script[256] = { 0 };
-    char                      sealed[64]  = { 0 };
+    char                       script[256] = { 0 };
+    char                       sealed[64]  = { 0 };
     struct dj_tests_smtp_world world       = { .peer = NULL };
-    bool                      refused     = false;
+    bool                       refused     = false;
 
     d_tests_net_toy_seal(sealed,
                          sizeof(sealed),
@@ -1550,11 +1552,11 @@ struct dj_tests_smtp_server_breach
     enum dj_tls_error  create_status;     // what session_create reports
     enum dj_tls_error  handshake_status;  // a failure the toy reports
     enum dj_tls_error  read_status;       // a failure reads report
-    bool              hello;             // the client says its hello
-    bool              hangs_up;          // it hangs up after its script
-    bool              replies;           // the toy's reply goes out
+    bool               hello;             // the client says its hello
+    bool               hangs_up;          // it hangs up after its script
+    bool               replies;           // the toy's reply goes out
     enum dj_smtp_error status;            // how the session ends
-    int               sessions;          // TLS sessions made, and released
+    int                sessions;          // TLS sessions made, and released
 };
 
 /**
@@ -1573,15 +1575,15 @@ d_tests_smtp_server_breached(
 )
 {
     struct dj_tests_smtp_world world         = { .peer = NULL };
-    char                      expected[512] = { 0 };
+    char                       expected[512] = { 0 };
     struct dj_smtp_buffer      wire          =
     {
         .data     = expected,
         .capacity = sizeof(expected),
         .length   = 0
     };
-    bool                      failed        = false;
-    const bool                scripted      =
+    bool                       failed        = false;
+    const bool                 scripted      =
         ( (d_tests_smtp_world_open(&world,
                                    D_TLS_ROLE_SERVER,
                                    false))                         &&

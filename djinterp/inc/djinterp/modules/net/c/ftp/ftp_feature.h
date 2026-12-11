@@ -96,7 +96,7 @@ enum dj_ftp_feature
 //   struct: a parsed FEAT reply. The spans point into the parsed text.
 struct dj_ftp_features
 {
-    uint32_t           flags;       // D_FTP_FEATURE_* bits
+    uint32_t            flags;       // D_FTP_FEATURE_* bits
     struct dj_pack_text mlst_facts;  // the MLST argument, e.g. "type*;size*;"
     struct dj_pack_text languages;   // the LANG argument, e.g. "EN*;FR"
 };

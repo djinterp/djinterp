@@ -76,23 +76,23 @@ D_EXTERN_C_BEGIN
 // refuse to connect rather than silently weaken it.
 struct dj_ftp_options
 {
-    const char*           user;                 // NULL: "anonymous"
-    const char*           password;             // NULL: backend default
-    const char*           account;              // ACCT, if 332 asks for it
+    const char*            user;                 // NULL: "anonymous"
+    const char*            password;             // NULL: backend default
+    const char*            account;              // ACCT, if 332 asks for it
     enum dj_ftp_security   security;             // TLS on the control link
-    bool                  require_security;     // no fallback to plain FTP
+    bool                   require_security;     // no fallback to plain FTP
     enum dj_ftp_protection data_protection;      // PROT level under TLS
-    bool                  clear_control;        // CCC after logging in
+    bool                   clear_control;        // CCC after logging in
     enum dj_ftp_data_mode  data_mode;            // passive or active
     struct dj_ftp_type     type;                 // representation type
-    bool                  ignore_pasv_address;  // use the control peer
-    bool                  verify_peer;          // check the certificate
-    bool                  verify_host;          // check the host name
-    bool                  use_utf8;             // OPTS UTF8 ON if offered
-    bool                  create_directories;   // MKD missing parents
-    uint32_t              connect_timeout_ms;   // 0: no limit
-    uint32_t              response_timeout_ms;  // 0: no limit
-    uint32_t              idle_timeout_ms;      // 0: no limit
+    bool                   ignore_pasv_address;  // use the control peer
+    bool                   verify_peer;          // check the certificate
+    bool                   verify_host;          // check the host name
+    bool                   use_utf8;             // OPTS UTF8 ON if offered
+    bool                   create_directories;   // MKD missing parents
+    uint32_t               connect_timeout_ms;   // 0: no limit
+    uint32_t               response_timeout_ms;  // 0: no limit
+    uint32_t               idle_timeout_ms;      // 0: no limit
 };
 
 

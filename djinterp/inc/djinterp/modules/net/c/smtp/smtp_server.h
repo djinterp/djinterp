@@ -122,15 +122,15 @@ D_EXTERN_C_BEGIN
 // and STARTTLS is offered only with one. `dialect` is the protocol served.
 struct dj_smtp_server_config
 {
-    const char*                 domain;               // name in replies
-    size_t                      max_message_size;     // bytes; SIZE
-    size_t                      max_recipients;       // per message
+    const char*                  domain;               // name in replies
+    size_t                       max_message_size;     // bytes; SIZE
+    size_t                       max_recipients;       // per message
     const struct dj_tls_context* tls;                  // NULL: no STARTTLS
-    unsigned int                auth_mechanisms;      // PLAIN and/or LOGIN
-    bool                        require_tls;          // MAIL needs TLS first
-    bool                        require_auth;         // MAIL needs AUTH first
-    bool                        allow_insecure_auth;  // AUTH without TLS
-    bool                        secure;               // already encrypted
+    unsigned int                 auth_mechanisms;      // PLAIN and/or LOGIN
+    bool                         require_tls;          // MAIL needs TLS first
+    bool                         require_auth;         // MAIL needs AUTH first
+    bool                         allow_insecure_auth;  // AUTH without TLS
+    bool                         secure;               // already encrypted
     enum dj_smtp_dialect         dialect;              // SMTP, or LMTP
 };
 
@@ -203,8 +203,8 @@ typedef unsigned int (*dj_smtp_server_deliver_fn)(
 // dj_smtp_server_auth_fn
 //   function type: checks a user and password; true accepts.
 typedef bool         (*dj_smtp_server_auth_fn)(void*       _context,
-                                              const char* _user,
-                                              const char* _secret);
+                                               const char* _user,
+                                               const char* _secret);
 
 // 2.3    Handler table
 //------------------------------------------------------------------------------
@@ -213,7 +213,7 @@ typedef bool         (*dj_smtp_server_auth_fn)(void*       _context,
 //   struct: the callbacks and the context passed to each.
 struct dj_smtp_server_handler
 {
-    void*                    context;
+    void*                     context;
     dj_smtp_server_mail_fn    mail;      // NULL: every sender accepted
     dj_smtp_server_rcpt_fn    rcpt;      // NULL: every recipient accepted
     dj_smtp_server_message_fn message;   // NULL: accepted and discarded

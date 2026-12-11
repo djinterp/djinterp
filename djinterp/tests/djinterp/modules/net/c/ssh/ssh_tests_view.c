@@ -36,9 +36,9 @@ d_tests_ssh_view_transfers(
 )
 {
     struct dj_tests_ssh_fixture fixture    = { .channel.exit_status = 0 };
-    char                       read[256]  = { 0 };
-    char                       frame[200] = { 0 };
-    size_t                     length     = 0u;
+    char                        read[256]  = { 0 };
+    char                        frame[200] = { 0 };
+    size_t                      length     = 0u;
 
     // a frame no read or write boundary lines up with
     for (size_t i = 0u; i < sizeof(frame); ++i)
@@ -46,7 +46,7 @@ d_tests_ssh_view_transfers(
         frame[i] = (char)('a' + (i % 26u));
     }
 
-    const bool                            open =
+    const bool                             open =
         d_tests_ssh_fixture_open(&fixture);
     struct dj_tests_ssh_toy_channel* const toy  =
         d_tests_ssh_fixture_toy(&fixture);
@@ -120,9 +120,9 @@ d_tests_ssh_view_ends(
 {
     struct dj_tests_ssh_fixture fixture  = { .channel.exit_status = 0 };
     struct dj_net_endpoint      endpoint = { .port = 0u };
-    char                       read[64] = { 0 };
-    size_t                     count    = 1u;
-    const bool                 open     = d_tests_ssh_fixture_open(&fixture);
+    char                        read[64] = { 0 };
+    size_t                      count    = 1u;
+    const bool                  open     = d_tests_ssh_fixture_open(&fixture);
 
     (void)d_tests_ssh_toy_say(d_tests_ssh_fixture_toy(&fixture),
                               "last words",
@@ -188,7 +188,7 @@ d_tests_ssh_view_half_close(
     struct dj_tests_ssh_toy_channel* const toy     =
         d_tests_ssh_fixture_toy(_fixture);
     struct dj_net_connection* const        base    = &_fixture->channel.base;
-    char                                  read[8] = { 0 };
+    char                                   read[8] = { 0 };
 
     return ( (d_net_connection_shutdown(base,
                                         D_NET_SHUTDOWN_READ) == D_NET_OK)  &&
@@ -271,7 +271,7 @@ d_tests_ssh_view_closing(
 )
 {
     struct dj_tests_ssh_fixture fixture = { .channel.exit_status = 0 };
-    const bool                 open    = d_tests_ssh_fixture_open(&fixture);
+    const bool                  open    = d_tests_ssh_fixture_open(&fixture);
 
     d_tests_ssh_fixture_toy(&fixture)->exit_status = 7;
     (void)d_tests_ssh_toy_say(d_tests_ssh_fixture_toy(&fixture),
@@ -336,7 +336,7 @@ struct dj_tests_ssh_failure
 {
     enum dj_ssh_error status;
     enum dj_net_error reported;
-    bool             fatal;
+    bool              fatal;
 };
 
 // READ_FAILURES
@@ -372,10 +372,10 @@ d_tests_ssh_view_failed(
     struct dj_net_connection* const        base    = &_fixture->channel.base;
     struct dj_tests_ssh_toy_channel* const toy     =
         d_tests_ssh_fixture_toy(_fixture);
-    const int                             asked   = toy->reads  +
-                                                    toy->writes +
-                                                    toy->eofs;
-    char                                  read[8] = { 0 };
+    const int                              asked   = toy->reads  +
+                                                     toy->writes +
+                                                     toy->eofs;
+    char                                   read[8] = { 0 };
 
     return ( (d_tests_ssh_is(d_net_connection_read(base,
                                                    read,
@@ -442,8 +442,8 @@ d_tests_ssh_view_read_fails(
 )
 {
     struct dj_tests_ssh_fixture fixture = { .channel.exit_status = 0 };
-    char                       read[8] = { 0 };
-    const bool                 open    = d_tests_ssh_fixture_open(&fixture);
+    char                        read[8] = { 0 };
+    const bool                  open    = d_tests_ssh_fixture_open(&fixture);
 
     d_tests_ssh_fixture_toy(&fixture)->read_fails = _failure->status;
     (void)d_tests_ssh_toy_say(d_tests_ssh_fixture_toy(&fixture),
@@ -493,7 +493,7 @@ d_tests_ssh_view_write_fails(
 {
     struct dj_tests_ssh_fixture fixture = { .channel.exit_status = 0 };
     struct dj_net_connection*   base    = &fixture.channel.base;
-    const bool                 open    = d_tests_ssh_fixture_open(&fixture);
+    const bool                  open    = d_tests_ssh_fixture_open(&fixture);
 
     d_tests_ssh_fixture_toy(&fixture)->write_fails = (_eof) ? D_SSH_OK
                                                             : _status;
@@ -506,13 +506,13 @@ d_tests_ssh_view_write_fails(
                : d_net_connection_write(base,
                                         "x",
                                         1u).error;
-    const bool             kept  =
+    const bool              kept  =
         ( (open)                               &&
           (first == _reported)                 &&
           (fixture.channel.failure == _status) &&
           ( (fixture.channel.state == D_SSH_CHANNEL_FAILED) ==
             _fatal ) );
-    const bool             then  =
+    const bool              then  =
         ( (kept) &&
           ( (_fatal) ? d_tests_ssh_view_failed(&fixture,
                                                _status,
@@ -592,9 +592,9 @@ d_tests_ssh_view_gone(void)
 {
     struct dj_tests_ssh_fixture fixture  = { .channel.exit_status = 0 };
     struct dj_ssh_channel       other    = { .exit_status = 0 };
-    char                       read[8]  = { 0 };
-    size_t                     received = 0u;
-    const bool                 open     = d_tests_ssh_fixture_open(&fixture);
+    char                        read[8]  = { 0 };
+    size_t                      received = 0u;
+    const bool                  open     = d_tests_ssh_fixture_open(&fixture);
 
     fixture.toy.channels[1].read_fails = D_SSH_ERROR_TRANSPORT;
 
@@ -640,9 +640,9 @@ d_tests_ssh_view_elsewhere(
 )
 {
     struct dj_tests_ssh_fixture fixture  = { .channel.exit_status = 0 };
-    char                       read[8]  = { 0 };
-    size_t                     received = 0u;
-    const bool                 open     = d_tests_ssh_fixture_open(&fixture);
+    char                        read[8]  = { 0 };
+    size_t                      received = 0u;
+    const bool                  open     = d_tests_ssh_fixture_open(&fixture);
 
     d_tests_ssh_fixture_toy(&fixture)->read_fails = D_SSH_ERROR_TIMED_OUT;
 

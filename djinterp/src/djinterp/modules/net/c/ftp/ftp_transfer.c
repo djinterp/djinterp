@@ -86,7 +86,8 @@ d_ftp_type_format(
         return D_FTP_ERROR_INVALID_ARGUMENT;
     }
 
-    char                text[D_FTP_TYPE_ARGUMENT_SIZE] = { 0 };
+    char text[D_FTP_TYPE_ARGUMENT_SIZE] = { 0 };
+
     struct dj_ftp_buffer local = { text, sizeof(text), 0u };
     enum dj_ftp_error    error = D_FTP_OK;
 
@@ -245,7 +246,7 @@ d_ftp_type_parse(
         return D_FTP_ERROR_MALFORMED;
     }
 
-    const char        code  = d_net_ascii_lower(text.data[0]);
+    const char         code  = d_net_ascii_lower(text.data[0]);
     struct dj_ftp_type type  = { D_FTP_TYPE_IMAGE, D_FTP_FORMAT_NONE, 8u };
     enum dj_ftp_error  error = D_FTP_ERROR_UNSUPPORTED;
 

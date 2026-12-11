@@ -161,7 +161,7 @@ struct dj_tcp_connection
     struct dj_net_endpoint   local;       // this end; an empty host is unknown
     dj_tcp_socket            socket;      // D_TCP_SOCKET_INVALID once closed
     enum dj_net_protocol     protocol;    // TCP, UNIX, or an adopted UDP
-    long                    timeout_ms;  // each read's and write's limit; 0:
+    long                     timeout_ms;  // each read's and write's limit; 0:
                                          // none
 };
 
@@ -179,9 +179,9 @@ struct dj_tcp_listener
     dj_tcp_socket          wake_read;      // the wake pipe's read end
     dj_tcp_socket          wake_write;     // the wake pipe's write end
     enum dj_net_protocol   protocol;       // TCP or UNIX
-    long                  io_timeout_ms;  // given to accepted connections
-    bool                  no_delay;       // applied to accepted connections
-    bool                  owns_path;      // a unix-domain path to remove
+    long                   io_timeout_ms;  // given to accepted connections
+    bool                   no_delay;       // applied to accepted connections
+    bool                   owns_path;      // a unix-domain path to remove
 };
 
 

@@ -304,13 +304,13 @@ d_tests_curl_serve_h2(
     while (d_tests_curl_fill(_conn,
                              9u))
     {
-        const unsigned char* const head   = _conn->data + _conn->start;
-        const size_t               size   = ((size_t)head[0] << 16) |
-                                            ((size_t)head[1] << 8)  |
-                                            (size_t)head[2];
-        const unsigned int         type   = head[3];
-        const unsigned int         flags  = head[4];
-        const unsigned long        stream =
+        const unsigned char* const head    = _conn->data + _conn->start;
+        const size_t               size    = ((size_t)head[0] << 16) |
+                                             ((size_t)head[1] << 8)  |
+                                             (size_t)head[2];
+        const unsigned int         type    = head[3];
+        const unsigned int         flags   = head[4];
+        const unsigned long        stream  =
             ((unsigned long)(head[5] & 0x7Fu) << 24) |
             ((unsigned long)head[6] << 16)          |
             ((unsigned long)head[7] << 8)           |
@@ -475,22 +475,24 @@ d_tests_curl_serve_h1(
     size_t                     _head
 )
 {
-    static const char switching[] =
+    static const char          switching[] =
         "HTTP/1.1 101 Switching Protocols\r\n"
         "Connection: Upgrade\r\n"
         "Upgrade: h2c\r\n\r\n";
-    static const char refusal[] =
+    static const char          refusal[]   =
         "HTTP/1.1 400 Bad Request\r\n"
         "Content-Length: 0\r\n"
         "Connection: close\r\n\r\n";
-    const unsigned char* const at    = _conn->data + _conn->start;
+    const unsigned char* const at          = _conn->data + _conn->start;
+
     const unsigned char* const space = (const unsigned char*)memchr(at,
                                                                     ' ',
                                                                     _head);
     const unsigned char* const line  = (const unsigned char*)memchr(at,
                                                                     '\r',
                                                                     _head);
-    char                       answer[160] = {0};
+
+    char answer[160] = {0};
 
     // the request line's version: its last eight bytes
     if ( (space != NULL) &&
@@ -630,7 +632,7 @@ d_tests_curl_peer_main(
     void* _argument
 )
 {
-    struct dj_tests_curl_peer* const peer =
+    struct dj_tests_curl_peer* const peer      =
         (struct dj_tests_curl_peer*)_argument;
     static struct dj_tests_curl_conn conn;
     unsigned char                    rest[256] = {0};
@@ -688,12 +690,12 @@ d_tests_curl_peer_start(
     bool                       _speaks_h2
 )
 {
-    static const char          loopback[] = "127.0.0.1";
-    const struct dj_pack_text  host       = { loopback,
-                                              sizeof(loopback) - 1u };
-    struct dj_net_endpoint     where   = {0};
-    struct dj_net_endpoint     bound   = {0};
-    struct dj_tcp_options      options = {0};
+    static const char         loopback[] = "127.0.0.1";
+    const struct dj_pack_text host       = { loopback,
+                                             sizeof(loopback) - 1u };
+    struct dj_net_endpoint    where      = {0};
+    struct dj_net_endpoint    bound      = {0};
+    struct dj_tcp_options     options    = {0};
 
     memset(_peer,
            0,

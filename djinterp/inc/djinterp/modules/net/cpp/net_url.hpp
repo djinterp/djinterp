@@ -1166,9 +1166,9 @@ DUrlResult DUrl::parse(
     result.value.m_text.swap(_text);
 
     const dj_net_url_error found = ::d_net_url_parse(
-                                      internal::url_pack(result.value.m_text),
-                                      &result.value.m_parts,
-                                      &at);
+        internal::url_pack(result.value.m_text),
+        &result.value.m_parts,
+        &at);
 
     // a refused text leaves the empty reference, and says why and where
     if (found != D_NET_URL_OK)

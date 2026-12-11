@@ -410,13 +410,13 @@ struct dj_smtp_status
 // NUL-terminated.
 struct dj_smtp_reply
 {
-    unsigned int         code;                        // 0 before any line
+    unsigned int          code;                        // 0 before any line
     struct dj_smtp_status status;                      // from the first line
-    size_t               line_count;                  // lines parsed
-    size_t               length;                      // bytes held in text
-    bool                 complete;                    // final line parsed
-    bool                 truncated;                   // text overflowed
-    char                 text[D_SMTP_REPLY_TEXT_MAX];
+    size_t                line_count;                  // lines parsed
+    size_t                length;                      // bytes held in text
+    bool                  complete;                    // final line parsed
+    bool                  truncated;                   // text overflowed
+    char                  text[D_SMTP_REPLY_TEXT_MAX];
 };
 
 // 3.2    Reply parsing
@@ -719,8 +719,8 @@ enum dj_smtp_verb
 struct dj_smtp_command
 {
     enum dj_smtp_verb verb;
-    const char*      argument;
-    size_t           argument_length;
+    const char*       argument;
+    size_t            argument_length;
 };
 
 // 5.2.3

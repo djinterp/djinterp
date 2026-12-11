@@ -123,8 +123,8 @@ struct dj_http1_field
 struct dj_http1_fields
 {
     struct dj_http1_field* items;
-    size_t                capacity;
-    size_t                count;
+    size_t                 capacity;
+    size_t                 count;
 };
 
 // 1.2.3
@@ -159,7 +159,7 @@ struct dj_http1_request
 struct dj_http1_response
 {
     enum dj_http_version   version;
-    unsigned int          status;
+    unsigned int           status;
     struct dj_pack_text    reason;  // perhaps empty; it carries no meaning
     struct dj_http1_fields fields;  // items and capacity the caller's
 };

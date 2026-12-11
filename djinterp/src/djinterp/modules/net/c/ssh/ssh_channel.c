@@ -462,7 +462,7 @@ d_ssh_channel_write(
     // as much as the window allows each time
     while (done < _size)
     {
-        size_t           sent   = 0;
+        size_t            sent   = 0;
         enum dj_ssh_error status =
             _channel->session->engine->channel_write(_channel->handle,
                                                      bytes + done,
@@ -562,7 +562,7 @@ d_ssh_channel_close(
         return D_SSH_OK;
     }
 
-    int                    exit_status = -1;
+    int                     exit_status = -1;
     const enum dj_ssh_error status      =
         session->engine->channel_close(_channel->handle,
                                        &exit_status);
@@ -686,7 +686,7 @@ d_ssh_internal_view_read(
 )
 {
     struct dj_ssh_channel* const channel  = (struct dj_ssh_channel*)_connection;
-    size_t                      received = 0u;
+    size_t                       received = 0u;
     const enum dj_ssh_error      status   =
         d_ssh_channel_read(channel,
                            D_SSH_STREAM_STDOUT,

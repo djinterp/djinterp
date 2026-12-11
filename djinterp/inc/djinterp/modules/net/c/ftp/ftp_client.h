@@ -187,8 +187,8 @@ D_EXTERN_C_BEGIN
 // D_FTP_OK to go on, or any error to abandon the transfer, which then
 // returns that error.
 typedef enum dj_ftp_error (*dj_ftp_sink_fn)(void*       _context,
-                                          const void* _data,
-                                          size_t      _size);
+                                            const void* _data,
+                                            size_t      _size);
 
 // 2.1.2
 // dj_ftp_source_fn
@@ -196,9 +196,9 @@ typedef enum dj_ftp_error (*dj_ftp_sink_fn)(void*       _context,
 // `_buffer`, storing the count in `*_out_size`; a count of 0 ends the file.
 // Returns D_FTP_OK, or any error to abandon the transfer.
 typedef enum dj_ftp_error (*dj_ftp_source_fn)(void*   _context,
-                                            void*   _buffer,
-                                            size_t  _capacity,
-                                            size_t* _out_size);
+                                              void*   _buffer,
+                                              size_t  _capacity,
+                                              size_t* _out_size);
 
 // 2.2    Security layers
 //------------------------------------------------------------------------------
@@ -285,7 +285,7 @@ struct dj_ftp_security_ops
 struct dj_ftp_connection
 {
     struct dj_tcp_connection tcp;      // the transport
-    bool                    secured;  // the layer in force
+    bool                     secured;  // the layer in force
     enum dj_net_error        failure;  // the transport's last error
 };
 
@@ -296,25 +296,26 @@ struct dj_ftp_connection
 // may be read freely; the other fields are the client's own.
 struct dj_ftp_client
 {
-    struct dj_ftp_options              options;          // copied at init
-    const struct dj_ftp_security_ops*  security;         // NULL: plain only
-    void*                              security_layer;   // the layer's state
+    struct dj_ftp_options             options;          // copied at init
+    const struct dj_ftp_security_ops* security;         // NULL: plain only
+    void*                             security_layer;   // the layer's state
     char                              host[D_FTP_CLIENT_HOST_SIZE];
-    struct dj_ftp_connection     control;          // the control connection
-    struct dj_ftp_connection     data;             // the transfer's connection
-    struct dj_ftp_reply_parser   parser;           // reads control replies
-    char                        reply_text[D_FTP_CLIENT_REPLY_SIZE];
-    struct dj_ftp_reply          reply;            // the last reply read
-    char                        input[D_FTP_CLIENT_INPUT_SIZE];
-    size_t                      input_start;      // first byte not parsed
-    size_t                      input_end;        // end of the bytes read
-    uint32_t                    features;         // D_FTP_FEATURE_* bits
-    enum dj_ftp_protection       protection;       // PROT level in force
-    bool                        connected;        // control connection up
-    bool                        logged_in;        // login accepted
-    bool                        type_sent;        // TYPE set this session
-    bool                        extended_refused; // EPSV or EPRT refused
-    int32_t                     security_status;  // the layer's, for
+
+    struct dj_ftp_connection   control;          // the control connection
+    struct dj_ftp_connection   data;             // the transfer's connection
+    struct dj_ftp_reply_parser parser;           // reads control replies
+    char                       reply_text[D_FTP_CLIENT_REPLY_SIZE];
+    struct dj_ftp_reply        reply;            // the last reply read
+    char                       input[D_FTP_CLIENT_INPUT_SIZE];
+    size_t                     input_start;      // first byte not parsed
+    size_t                     input_end;        // end of the bytes read
+    uint32_t                   features;         // D_FTP_FEATURE_* bits
+    enum dj_ftp_protection     protection;       // PROT level in force
+    bool                       connected;        // control connection up
+    bool                       logged_in;        // login accepted
+    bool                       type_sent;        // TYPE set this session
+    bool                       extended_refused; // EPSV or EPRT refused
+    int32_t                    security_status;  // the layer's, for
                                                   // ERROR_TLS; 0 for none
     int32_t                     security_last;    // the layer's last
                                                   // failure

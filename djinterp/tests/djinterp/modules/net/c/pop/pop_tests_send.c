@@ -155,10 +155,10 @@ d_tests_pop_send_pipe(
 )
 {
     struct dj_net_pipe               pipe     = { .rings[0].size = 0u };
-    unsigned char                   to_b[64] = { 0 };
-    unsigned char                   to_a[64] = { 0 };
-    char                            got[64]  = { 0 };
-    size_t                          count    = 0u;
+    unsigned char                    to_b[64] = { 0 };
+    unsigned char                    to_a[64] = { 0 };
+    char                             got[64]  = { 0 };
+    size_t                           count    = 0u;
     const struct dj_pop_command_line command  =
         d_tests_pop_command(D_POP_COMMAND_RETR,
                             "17");
@@ -220,7 +220,7 @@ d_tests_pop_send(
     const struct dj_pop_response     bare    =
         d_tests_pop_response(D_POP_INDICATOR_ERR,
                              "");
-    bool                            result  = true;
+    bool                             result  = true;
 
     d_net_memory_init(&memory,
                       NULL,
@@ -266,9 +266,9 @@ d_tests_pop_send_full(
 )
 {
     struct dj_net_pipe               pipe    = { .rings[0].size = 0u };
-    unsigned char                   to_b[4] = { 0 };
-    unsigned char                   to_a[4] = { 0 };
-    char                            got[4]  = { 0 };
+    unsigned char                    to_b[4] = { 0 };
+    unsigned char                    to_a[4] = { 0 };
+    char                             got[4]  = { 0 };
     const struct dj_pop_command_line user    =
         d_tests_pop_command(D_POP_COMMAND_USER,
                             "alice");
@@ -328,7 +328,7 @@ d_tests_pop_send_failures(
     const struct dj_pop_response     ready     =
         d_tests_pop_response(D_POP_INDICATOR_OK,
                              "ready");
-    bool                            result    = true;
+    bool                             result    = true;
 
     d_net_memory_init(&deaf,
                       NULL,

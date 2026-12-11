@@ -49,11 +49,11 @@
 struct dj_ftp_internal_transfer
 {
     enum dj_ftp_command command;   // RETR, STOR, LIST, or MLSD
-    const char*        argument;  // the path, or NULL
+    const char*         argument;  // the path, or NULL
     dj_ftp_sink_fn      sink;      // downloads: takes the data
     dj_ftp_source_fn    source;    // uploads: supplies the data
-    void*              context;   // passed to the callback
-    bool               convert;   // ASCII type: convert line ends
+    void*               context;   // passed to the callback
+    bool                convert;   // ASCII type: convert line ends
 };
 
 
@@ -82,8 +82,8 @@ d_ftp_internal_client_type(
         return D_FTP_OK;
     }
 
-    char                text[D_FTP_TYPE_ARGUMENT_SIZE] = { 0 };
-    struct dj_ftp_buffer argument = { NULL, 0u, 0u };
+    char                 text[D_FTP_TYPE_ARGUMENT_SIZE] = { 0 };
+    struct dj_ftp_buffer argument                       = { NULL, 0u, 0u };
 
     d_ftp_buffer_init(&argument,
                       text,
@@ -246,7 +246,7 @@ d_ftp_internal_client_passive(
 {
     const enum dj_ftp_data_mode mode   = _client->options.data_mode;
     struct dj_ftp_endpoint      target = { .family = D_FTP_FAMILY_NONE };
-    struct dj_net_endpoint      peer = { 0 };
+    struct dj_net_endpoint      peer   = { 0 };
     enum dj_ftp_error           error  = D_FTP_OK;
 
     d_net_endpoint_init(&peer);
@@ -426,8 +426,8 @@ d_ftp_internal_client_announce(
     const struct dj_ftp_endpoint* _local
 )
 {
-    char                text[D_FTP_EPRT_ARGUMENT_SIZE] = { 0 };
-    struct dj_ftp_buffer argument = { NULL, 0u, 0u };
+    char                 text[D_FTP_EPRT_ARGUMENT_SIZE] = { 0 };
+    struct dj_ftp_buffer argument                       = { NULL, 0u, 0u };
 
     d_ftp_buffer_init(&argument,
                       text,
@@ -542,9 +542,9 @@ d_ftp_internal_client_accept(
 )
 {
     struct dj_net_endpoint expected = { 0 };
-    struct dj_net_endpoint actual = { 0 };
-    enum dj_net_error      error = d_tcp_accept(_listener,
-                                                &_client->data.tcp);
+    struct dj_net_endpoint actual   = { 0 };
+    enum dj_net_error      error    = d_tcp_accept(_listener,
+                                                   &_client->data.tcp);
 
     d_net_endpoint_init(&expected);
     d_net_endpoint_init(&actual);
@@ -648,8 +648,8 @@ d_ftp_internal_client_begin(
     bool*                                  _out_started
 )
 {
-    const enum dj_ftp_data_mode mode   = _client->options.data_mode;
-    const bool                 active =
+    const enum dj_ftp_data_mode mode     = _client->options.data_mode;
+    const bool                  active   =
         ( (mode == D_FTP_DATA_ACTIVE_AUTO) ||
           (mode == D_FTP_DATA_ACTIVE)      ||
           (mode == D_FTP_DATA_EXTENDED_ACTIVE) );
@@ -768,13 +768,13 @@ d_ftp_internal_client_deliver(
     }
 
     char   text[D_FTP_CLIENT_CHUNK_SIZE] = { 0 };
-    size_t offset = 0u;
+    size_t offset                        = 0u;
 
     // convert, then deliver, until every byte is taken
     while (offset < _size)
     {
         struct dj_ftp_buffer out  = { NULL, 0u, 0u };
-        size_t              used = 0u;
+        size_t               used = 0u;
 
         d_ftp_buffer_init(&out,
                           text,
@@ -823,7 +823,7 @@ d_ftp_internal_client_flush(
     struct dj_ftp_ascii_state*             _ascii
 )
 {
-    char                text[4] = { 0 };
+    char                 text[4] = { 0 };
     struct dj_ftp_buffer out     = { NULL, 0u, 0u };
 
     d_ftp_buffer_init(&out,
@@ -866,8 +866,9 @@ d_ftp_internal_client_receive(
     const struct dj_ftp_internal_transfer* _transfer
 )
 {
-    char                            chunk[D_FTP_CLIENT_CHUNK_SIZE] = { 0 };
-    struct dj_ftp_ascii_state        ascii = { false };
+    char                      chunk[D_FTP_CLIENT_CHUNK_SIZE] = { 0 };
+    struct dj_ftp_ascii_state ascii                          = { false };
+
     struct dj_ftp_ascii_state* const state = (_transfer->convert) ? &ascii
                                                                  : NULL;
 
@@ -986,13 +987,13 @@ d_ftp_internal_client_transmit(
     }
 
     char   text[D_FTP_CLIENT_CHUNK_SIZE] = { 0 };
-    size_t offset = 0u;
+    size_t offset                        = 0u;
 
     // convert, then send, until every byte is taken
     while (offset < _size)
     {
         struct dj_ftp_buffer out  = { NULL, 0u, 0u };
-        size_t              used = 0u;
+        size_t               used = 0u;
 
         d_ftp_buffer_init(&out,
                           text,
@@ -1043,15 +1044,16 @@ d_ftp_internal_client_pump(
     const struct dj_ftp_internal_transfer* _transfer
 )
 {
-    char                            chunk[D_FTP_CLIENT_CHUNK_SIZE] = { 0 };
-    struct dj_ftp_ascii_state        ascii = { false };
+    char                      chunk[D_FTP_CLIENT_CHUNK_SIZE] = { 0 };
+    struct dj_ftp_ascii_state ascii                          = { false };
+
     struct dj_ftp_ascii_state* const state = (_transfer->convert) ? &ascii
                                                                  : NULL;
 
     // until the source runs dry
     for (;;)
     {
-        size_t           size  = 0u;
+        size_t            size  = 0u;
         enum dj_ftp_error error = _transfer->source(_transfer->context,
                                                     chunk,
                                                     sizeof(chunk),
@@ -1102,7 +1104,7 @@ d_ftp_internal_client_download(
     const struct dj_ftp_internal_transfer* _transfer
 )
 {
-    bool             started = false;
+    bool              started = false;
     enum dj_ftp_error error   = d_ftp_internal_client_begin(_client,
                                                             _transfer,
                                                             &started);
@@ -1203,7 +1205,7 @@ d_ftp_internal_client_upload(
     const struct dj_ftp_internal_transfer* _transfer
 )
 {
-    bool             started = false;
+    bool              started = false;
     enum dj_ftp_error error   = d_ftp_internal_client_begin(_client,
                                                             _transfer,
                                                             &started);
@@ -1347,7 +1349,7 @@ d_ftp_client_list(
         return D_FTP_ERROR_BAD_SEQUENCE;
     }
 
-    const bool                           machine  =
+    const bool                            machine  =
         ( (_client->features & D_FTP_FEATURE_MLST) != 0u );
     const struct dj_ftp_internal_transfer transfer =
     {

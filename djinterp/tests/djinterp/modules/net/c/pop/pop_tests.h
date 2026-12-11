@@ -88,10 +88,10 @@ struct dj_tests_pop_script
 {
     struct dj_net_connection        base;    // must stay first
     const struct dj_tests_pop_step* steps;   // the reads, in order
-    size_t                         count;   // how many
-    size_t                         at;      // the step being read
-    size_t                         offset;  // bytes of it already read
-    size_t                         reads;   // reads made
+    size_t                          count;   // how many
+    size_t                          at;      // the step being read
+    size_t                          offset;  // bytes of it already read
+    size_t                          reads;   // reads made
 };
 
 // 1.1.4

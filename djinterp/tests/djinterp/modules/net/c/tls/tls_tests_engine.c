@@ -43,8 +43,8 @@ struct dj_tests_tls_switch
 {
     enum dj_tests_tls_switched thrown;
     enum dj_tls_error          answer;
-    char                      host[D_TLS_HOSTNAME_MAX + 2];
-    char                      sni[D_TLS_HOSTNAME_MAX + 2];
+    char                       host[D_TLS_HOSTNAME_MAX + 2];
+    char                       sni[D_TLS_HOSTNAME_MAX + 2];
 };
 
 // dj_tests_tls_switched_set
@@ -250,7 +250,7 @@ d_tests_tls_switched_open(
 )
 {
     struct dj_tls_config config = { .verify_hostname = true };
-    bool                made   = true;
+    bool                 made   = true;
 
     memset(_set,
            0,
@@ -305,8 +305,8 @@ d_tests_tls_names_handed(
 )
 {
     struct dj_net_pipe        pipe    = { .rings[0].size = 0u };
-    unsigned char            a[64]   = { 0 };
-    unsigned char            b[64]   = { 0 };
+    unsigned char             a[64]   = { 0 };
+    unsigned char             b[64]   = { 0 };
     struct dj_tls_session     session = { .owns_transport = false };
     const struct dj_pack_text host    = { _host,
                                          strlen(_host) };
@@ -410,8 +410,8 @@ d_tests_tls_create_refused(
 )
 {
     struct dj_net_pipe        pipe    = { .rings[0].size = 0u };
-    unsigned char            a[64]   = { 0 };
-    unsigned char            b[64]   = { 0 };
+    unsigned char             a[64]   = { 0 };
+    unsigned char             b[64]   = { 0 };
     struct dj_tls_session     session = { .owns_transport = false };
     const struct dj_pack_text host    = { "localhost", 9u };
 
@@ -587,7 +587,7 @@ d_tests_tls_engine_steps(
 {
     struct dj_tests_tls_world* const world  = d_tests_tls_world();
     struct dj_tests_tls_switched_set set    = { .engine.name = NULL };
-    bool                            result = true;
+    bool                             result = true;
 
     const bool opened  = ( (world) &&
                            (d_tests_tls_switched_open(&set,

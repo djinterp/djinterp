@@ -1100,10 +1100,10 @@ d_pop_capabilities_parse_line(
         return D_POP_ERROR_INVALID_ARGUMENT;
     }
 
-    struct dj_pack_text rest       = _line;
-    const uint32_t     capability =
+    struct dj_pack_text       rest       = _line;
+    const uint32_t            capability =
         d_internal_pop_capability_lookup(d_internal_pop_next_token(&rest));
-    const struct dj_pack_text params = d_internal_pop_skip_space(rest);
+    const struct dj_pack_text params     = d_internal_pop_skip_space(rest);
 
     _caps->flags |= capability;
 
@@ -1291,7 +1291,7 @@ d_pop_command_parse(
     _out->command = d_pop_command_from_keyword(keyword);
 
     const struct dj_pop_command_info* info = d_pop_command_info_of(
-                                                _out->command);
+                                                 _out->command);
 
     // an extension command: split generically, tolerate extra tokens
     if (info == NULL)
@@ -1339,7 +1339,7 @@ d_internal_pop_command_measure(
 )
 {
     const struct dj_pop_command_info* info = d_pop_command_info_of(
-                                                _command->command);
+                                                 _command->command);
     const bool rest_of_line = ( (info != NULL) &&
                                 (info->rest_of_line != 0) );
 
@@ -1450,7 +1450,7 @@ d_pop_command_format(
     }
 
     struct dj_pack_text keyword = { NULL, 0 };
-    size_t             size     = 0;
+    size_t              size    = 0;
     enum dj_pop_error   status  = d_internal_pop_command_measure(_command,
                                                                  &keyword,
                                                                  &size);
@@ -1759,7 +1759,7 @@ d_pop_response_format(
         return D_POP_ERROR_INVALID_ARGUMENT;
     }
 
-    const char*        token   = NULL;
+    const char*         token  = NULL;
     struct dj_pack_text code   = { NULL, 0 };
     enum dj_pop_error   status = d_internal_pop_response_parts(_response,
                                                                &token,
@@ -1889,8 +1889,8 @@ d_internal_pop_parse_pair(
     struct dj_pack_text       rest   = _text;
     const struct dj_pack_text first  = d_internal_pop_next_token(&rest);
     const struct dj_pack_text second = d_internal_pop_next_token(&rest);
-    uint64_t                 a      = 0;
-    uint64_t                 b      = 0;
+    uint64_t                  a      = 0;
+    uint64_t                  b      = 0;
 
     // both fields must be in range
     if ( (d_pop_parse_decimal(first,
@@ -2009,7 +2009,7 @@ d_pop_uid_listing_parse(
     struct dj_pack_text       rest   = _text;
     const struct dj_pack_text number = d_internal_pop_next_token(&rest);
     const struct dj_pack_text uid    = d_internal_pop_next_token(&rest);
-    uint64_t                 value  = 0;
+    uint64_t                  value  = 0;
 
     // a positive message number and a well-formed uid
     if ( (d_pop_parse_decimal(number,
@@ -2134,8 +2134,8 @@ d_pop_uid_listing_format(
     if ( (_listing->number == 0)                                      ||
          (terminator == NULL)                                         ||
          (!d_pop_uid_is_valid(
-              d_internal_pop_text(_listing->uid,
-                                  (size_t)(terminator - _listing->uid)))) )
+               d_internal_pop_text(_listing->uid,
+                                   (size_t)(terminator - _listing->uid)))) )
     {
         return D_POP_ERROR_MALFORMED;
     }
@@ -2171,8 +2171,8 @@ d_pop_send_command(
     const struct dj_pop_command_line* _command
 )
 {
-    char                   line[D_POP_COMMAND_MAX] = { 0 };
-    size_t                 size                    = 0;
+    char                    line[D_POP_COMMAND_MAX] = { 0 };
+    size_t                  size                    = 0;
     const enum dj_pop_error status                  =
         d_pop_command_format(_command,
                              line,
@@ -2202,8 +2202,8 @@ d_pop_send_response(
     const struct dj_pop_response* _response
 )
 {
-    char                   line[D_POP_RESPONSE_MAX] = { 0 };
-    size_t                 size                     = 0;
+    char                    line[D_POP_RESPONSE_MAX] = { 0 };
+    size_t                  size                     = 0;
     const enum dj_pop_error status                   =
         d_pop_response_format(_response,
                               line,
@@ -2415,9 +2415,9 @@ d_pop_body_decode(
         return D_POP_ERROR_INVALID_ARGUMENT;
     }
 
-    const char*      bytes  = _data;
-    size_t           run    = 0;
-    size_t           i      = 0;
+    const char*       bytes  = _data;
+    size_t            run    = 0;
+    size_t            i      = 0;
     enum dj_pop_error status = D_POP_OK;
 
     // walk the chunk until it ends or the body does
@@ -2546,8 +2546,8 @@ d_pop_body_encode(
         return D_POP_ERROR_INVALID_ARGUMENT;
     }
 
-    const char*      bytes  = _data;
-    size_t           run    = 0;
+    const char*       bytes  = _data;
+    size_t            run    = 0;
     enum dj_pop_error status = D_POP_OK;
 
     // walk the chunk, ending the run wherever an edit is due
@@ -2708,8 +2708,8 @@ d_internal_pop_reader_fill(
     struct dj_net_connection* _connection
 )
 {
-    size_t                       room   = 0;
-    char* const                  into   =
+    size_t                        room   = 0;
+    char* const                   into   =
         d_net_line_buffer_room(&_reader->lines,
                                _reader->buffer,
                                &room);
@@ -2855,7 +2855,7 @@ d_pop_reader_read_body(
 
         if (held.length > 0)
         {
-            size_t                 consumed = 0;
+            size_t                  consumed = 0;
             const enum dj_pop_error status   =
                 d_pop_body_decode(_decoder,
                                   held.data,
@@ -3034,7 +3034,8 @@ d_pop_apop_digest(
         return D_POP_ERROR_INVALID_ARGUMENT;
     }
 
-    uint8_t                   digest[D_NET_DIGEST_MD5_SIZE] = { 0 };
+    uint8_t digest[D_NET_DIGEST_MD5_SIZE] = { 0 };
+
     const struct dj_pack_bytes octets = { digest,
                                          sizeof(digest) };
 

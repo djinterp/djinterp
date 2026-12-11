@@ -27,7 +27,7 @@
 struct dj_net_url_scheme_entry
 {
     const char* name;
-    dj_net_port  port;
+    dj_net_port port;
     bool        tls;
     bool        web;
 };
@@ -237,11 +237,11 @@ d_net_url_endpoint(
         return D_NET_ERROR_INVALID_ARGUMENT;
     }
 
-    const dj_net_port port = ( (_url->has_port) &&
-                              (_url->port_text.length > 0u) )
-                                ? _url->port
-                                : d_net_url_default_port(_url->scheme);
-    size_t           length = 0u;
+    const dj_net_port port   = ( (_url->has_port) &&
+                                 (_url->port_text.length > 0u) )
+                                  ? _url->port
+                                  : d_net_url_default_port(_url->scheme);
+    size_t            length = 0u;
 
     // the host, decoded; room for the longest a record holds
     char host[D_NET_HOST_MAX + 1] = { 0 };

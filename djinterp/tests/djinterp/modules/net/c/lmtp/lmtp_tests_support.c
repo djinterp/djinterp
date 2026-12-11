@@ -157,7 +157,7 @@ d_tests_lmtp_on_deliver(
 )
 {
     struct dj_tests_lmtp_mailboxes* boxes = _context;
-    const size_t                   at    = boxes->deliveries;
+    const size_t                    at    = boxes->deliveries;
 
     (void)_session;
 

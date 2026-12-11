@@ -593,8 +593,8 @@ public:
         bool _on
     )
     {
-        const bool                  client = (m_config.role ==
-                                              D_TLS_ROLE_CLIENT);
+        const bool                    client = (m_config.role ==
+                                                D_TLS_ROLE_CLIENT);
         const enum dj_tls_verify_mode on     = (client)
                                                   ? D_TLS_VERIFY_REQUIRED
                                                   : D_TLS_VERIFY_OPTIONAL;
@@ -1156,9 +1156,9 @@ public:
     ) D_OVERRIDE
     {
         return (m_state) ? from_c(::d_net_connection_read(
-                                      &m_state->session.base,
-                                      _buffer,
-                                      _size))
+                                        &m_state->session.base,
+                                        _buffer,
+                                        _size))
                          : DIoResult(0u,
                                      DIoError::closed);
     }
@@ -1178,9 +1178,9 @@ public:
     ) D_OVERRIDE
     {
         return (m_state) ? from_c(::d_net_connection_write(
-                                      &m_state->session.base,
-                                      _data,
-                                      _size))
+                                        &m_state->session.base,
+                                        _data,
+                                        _size))
                          : DIoResult(0u,
                                      DIoError::closed);
     }
@@ -1226,8 +1226,8 @@ public:
     ) D_OVERRIDE
     {
         return (m_state) ? from_c(::d_net_connection_shutdown(
-                                      &m_state->session.base,
-                                      to_c(_mode)))
+                                        &m_state->session.base,
+                                        to_c(_mode)))
                          : DIoError::closed;
     }
 
@@ -1341,9 +1341,9 @@ private:
                    : D_TLS_ERROR_OUT_OF_MEMORY;
         DTlsConnection* const tls    =
             (status == D_TLS_OK) ? new (std::nothrow) DTlsConnection(
-                                       _transport,
-                                       made,
-                                       _share)
+                                                          _transport,
+                                                          made,
+                                                          _share)
                                  : D_NULLPTR;
 
         // the session, the share and the transport go with a failure

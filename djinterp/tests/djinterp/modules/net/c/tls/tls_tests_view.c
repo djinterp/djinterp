@@ -82,9 +82,9 @@ d_tests_tls_view_transfers(
 )
 {
     struct dj_tests_tls_pair pair       = { .pipe.rings[0].size = 0u };
-    char                    read[400]  = { 0 };
-    char                    frame[300] = { 0 };
-    size_t                  length     = 0u;
+    char                     read[400]  = { 0 };
+    char                     frame[300] = { 0 };
+    size_t                   length     = 0u;
 
     // a frame no record boundary lines up with
     for (size_t i = 0u;
@@ -152,8 +152,8 @@ d_tests_tls_view_ends(
 )
 {
     struct dj_tests_tls_pair pair   = { .pipe.rings[0].size = 0u };
-    unsigned char           byte   = 0u;
-    bool                    result = true;
+    unsigned char            byte   = 0u;
+    bool                     result = true;
 
     const bool ended =
         ( (d_tests_tls_view_pair(&pair))                     &&
@@ -272,9 +272,9 @@ d_tests_tls_view_failures(
 {
     struct dj_tests_net_mock mock         = { .open = false };
     struct dj_tls_session    session      = { .owns_transport = false };
-    unsigned char           output[4096] = { 0 };
-    unsigned char           byte         = 0u;
-    bool                    result       = true;
+    unsigned char            output[4096] = { 0 };
+    unsigned char            byte         = 0u;
+    bool                     result       = true;
 
     const bool made  = d_tests_tls_view_mock(&session,
                                              &mock,
@@ -333,7 +333,7 @@ d_tests_tls_view_closed_once(void)
 {
     struct dj_tests_net_mock mock       = { .open = false };
     struct dj_tls_session    session    = { .owns_transport = false };
-    unsigned char           output[64] = { 0 };
+    unsigned char            output[64] = { 0 };
 
     const bool made = d_tests_tls_view_mock(&session,
                                             &mock,
@@ -368,8 +368,8 @@ d_tests_tls_view_ownership(
 )
 {
     struct dj_tests_tls_pair pair  = { .pipe.rings[0].size = 0u };
-    unsigned char           byte  = 0u;
-    size_t                  count = 0u;
+    unsigned char            byte  = 0u;
+    size_t                   count = 0u;
 
     const bool borrowed_ready = d_tests_tls_view_pair(&pair);
 
@@ -431,7 +431,7 @@ d_tests_tls_view_failed_shutdown(void)
 {
     struct dj_tests_net_mock mock         = { .open = false };
     struct dj_tls_session    session      = { .owns_transport = false };
-    unsigned char           output[4096] = { 0 };
+    unsigned char            output[4096] = { 0 };
 
     const bool made = d_tests_tls_view_mock(&session,
                                             &mock,
@@ -470,8 +470,8 @@ d_tests_tls_view_shutdown(
 )
 {
     struct dj_tests_tls_pair pair  = { .pipe.rings[0].size = 0u };
-    unsigned char           byte  = 0u;
-    size_t                  count = 0u;
+    unsigned char            byte  = 0u;
+    size_t                   count = 0u;
 
     const bool written =
         ( (d_tests_tls_view_pair(&pair))                                &&
@@ -537,7 +537,7 @@ d_tests_tls_view_destroyed(
 {
     struct dj_tests_tls_pair pair    = { .pipe.rings[0].size = 0u };
     struct dj_net_endpoint   address = { .port = 0u };
-    unsigned char           byte    = 0u;
+    unsigned char            byte    = 0u;
 
     const bool ready = d_tests_tls_view_pair(&pair);
 

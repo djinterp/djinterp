@@ -1466,19 +1466,19 @@ NS_INTERNAL
         std::integral_constant<
             bool,
             ( std::is_same<decltype(std::declval<Candidate&>().read(
-                               std::declval<void*>(),
-                               std::declval<std::size_t>())),
+                std::declval<void*>(),
+                std::declval<std::size_t>())),
                            DIoResult>::value &&
               std::is_same<decltype(std::declval<Candidate&>().write(
-                               std::declval<const void*>(),
-                               std::declval<std::size_t>())),
+                  std::declval<const void*>(),
+                  std::declval<std::size_t>())),
                            DIoResult>::value &&
               std::is_convertible<decltype(
                                       std::declval<Candidate&>().is_open()),
                                   bool>::value &&
               std::is_void<decltype(static_cast<void>(
                                std::declval<Candidate&>().close()))>::value )> m_check(
-            int _overload
+                                   int _overload
         );
 
         /**

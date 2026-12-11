@@ -133,10 +133,10 @@ struct dj_ftp_entry
     struct dj_pack_text    unique;       // MLSx "unique" fact
     struct dj_pack_text    permissions;  // MLSx "perm" fact, e.g. "adfrw"
     enum dj_ftp_entry_type type;         // what the entry names
-    uint64_t              size;         // size in bytes
+    uint64_t               size;         // size in bytes
     struct dj_ftp_time     modified;     // last modification time
-    uint32_t              mode;         // Unix mode bits, e.g. 0755
-    unsigned              known;        // D_FTP_ENTRY_KNOWN_* bits
+    uint32_t               mode;         // Unix mode bits, e.g. 0755
+    unsigned               known;        // D_FTP_ENTRY_KNOWN_* bits
 };
 
 // 1.2    Dialects and results

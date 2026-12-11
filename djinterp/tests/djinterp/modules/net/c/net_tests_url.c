@@ -48,16 +48,16 @@ struct dj_tests_url_endpoint_case
 {
     const char* url;
     const char* host;
-    dj_net_port  port;
+    dj_net_port port;
 };
 
 // dj_tests_url_refusal
 //   struct: a reference that must be refused, why, and where.
 struct dj_tests_url_refusal
 {
-    const char*          text;
+    const char*           text;
     enum dj_net_url_error error;
-    size_t               at;
+    size_t                at;
 };
 
 // RESOLUTIONS
@@ -356,7 +356,7 @@ d_tests_net_url_components(
     struct dj_test_suite* _suite
 )
 {
-    const char* const               TEST   = "d_net_url_parse";
+    const char* const                TEST   = "d_net_url_parse";
     const struct dj_tests_url_expect FULL   = { "https",
                                                "user:pw",
                                                "Example.COM",
@@ -364,7 +364,7 @@ d_tests_net_url_components(
                                                "q=1",
                                                "f" };
     struct dj_net_url                url    = { .port = 0u };
-    bool                            result = true;
+    bool                             result = true;
 
     const bool full = ( (d_tests_url_parse_cstr(
                              "https://user:pw@Example.COM:8443/a/b;p?q=1#f",
@@ -440,7 +440,7 @@ d_tests_url_authority_refused(
 )
 {
     struct dj_net_url url   = { .port = 0u };
-    size_t           where = 99u;
+    size_t            where = 99u;
 
     return ( (d_net_url_parse_authority(d_tests_url_cstr(_text),
                                         &url,
@@ -464,43 +464,43 @@ d_tests_net_url_authority(
 )
 {
     struct dj_net_url user   = { .port = 0u };
-    bool             result = true;
+    bool              result = true;
 
     result = D_TESTS_NET_ASSERT(
-                (d_tests_url_authority_ok("example.com:8080",
-                                          "example.com",
-                                          8080u,
-                                          D_NET_URL_HOST_NAME))   &&
-                (d_tests_url_authority_ok("[::1]:443",
-                                          "::1",
-                                          443u,
-                                          D_NET_URL_HOST_IPV6))   &&
-                (d_tests_url_authority_ok("",
-                                          "",
-                                          0u,
-                                          D_NET_URL_HOST_NAME))   &&
-                (d_net_url_parse_authority(d_tests_url_cstr("user@h"),
-                                           &user,
-                                           NULL) == D_NET_URL_OK) &&
-                (user.has_userinfo)                               &&
-                (d_tests_url_text_is(user.userinfo,
-                                     "user")),
-                "d_net_url_parse_authority",
-                "names, IPv6, userinfo, and the empty authority",
-                _suite) && result;
+                 (d_tests_url_authority_ok("example.com:8080",
+                                           "example.com",
+                                           8080u,
+                                           D_NET_URL_HOST_NAME))   &&
+                 (d_tests_url_authority_ok("[::1]:443",
+                                           "::1",
+                                           443u,
+                                           D_NET_URL_HOST_IPV6))   &&
+                 (d_tests_url_authority_ok("",
+                                           "",
+                                           0u,
+                                           D_NET_URL_HOST_NAME))   &&
+                 (d_net_url_parse_authority(d_tests_url_cstr("user@h"),
+                                            &user,
+                                            NULL) == D_NET_URL_OK) &&
+                 (user.has_userinfo)                               &&
+                 (d_tests_url_text_is(user.userinfo,
+                                      "user")),
+                 "d_net_url_parse_authority",
+                 "names, IPv6, userinfo, and the empty authority",
+                 _suite) && result;
     result = D_TESTS_NET_ASSERT(
-                (d_tests_url_authority_refused("h/x",
-                                               D_NET_URL_ERROR_HOST,
-                                               1u)) &&
-                (d_tests_url_authority_refused("h:99999",
-                                               D_NET_URL_ERROR_PORT,
-                                               2u)) &&
-                (d_tests_url_authority_refused("[::1",
-                                               D_NET_URL_ERROR_IP_LITERAL,
-                                               0u)),
-                "d_net_url_parse_authority",
-                "refusals name their error and offset",
-                _suite) && result;
+                 (d_tests_url_authority_refused("h/x",
+                                                D_NET_URL_ERROR_HOST,
+                                                1u)) &&
+                 (d_tests_url_authority_refused("h:99999",
+                                                D_NET_URL_ERROR_PORT,
+                                                2u)) &&
+                 (d_tests_url_authority_refused("[::1",
+                                                D_NET_URL_ERROR_IP_LITERAL,
+                                                0u)),
+                 "d_net_url_parse_authority",
+                 "refusals name their error and offset",
+                 _suite) && result;
 
     return result;
 }
@@ -518,13 +518,13 @@ d_tests_net_url_refusals(
     struct dj_test_suite* _suite
 )
 {
-    const char* const        TEST    = "d_net_url_parse refusals";
+    const char* const         TEST    = "d_net_url_parse refusals";
     const struct dj_pack_text NO_TEXT = { NULL,
                                          3u };
-    const size_t      count   = sizeof(REFUSALS) / sizeof(REFUSALS[0]);
-    struct dj_net_url  url     = { .port = 0u };
-    size_t            matched = 0u;
-    bool              result  = true;
+    const size_t              count   = sizeof(REFUSALS) / sizeof(REFUSALS[0]);
+    struct dj_net_url         url     = { .port = 0u };
+    size_t                    matched = 0u;
+    bool                      result  = true;
 
     // the first mismatch, named in the message
     char message[160] = "every refusal names its error and offset";
@@ -532,11 +532,11 @@ d_tests_net_url_refusals(
     // each refusal, error and offset both
     for (size_t i = 0u; i < count; ++i)
     {
-        size_t                     at    = 99u;
+        size_t                      at    = 99u;
         const enum dj_net_url_error found = d_tests_url_parse_cstr(
-                                               REFUSALS[i].text,
-                                               &url,
-                                               &at);
+                                                REFUSALS[i].text,
+                                                &url,
+                                                &at);
 
         // a match, or the first mismatch recorded
         if ( (found == REFUSALS[i].error) &&
@@ -561,15 +561,15 @@ d_tests_net_url_refusals(
                                 message,
                                 _suite) && result;
     result = D_TESTS_NET_ASSERT(
-                (d_net_url_parse(d_tests_url_cstr("x"),
-                                 NULL,
-                                 NULL) == D_NET_URL_ERROR_INVALID_ARGUMENT) &&
-                (d_net_url_parse(NO_TEXT,
-                                 &url,
-                                 NULL) == D_NET_URL_ERROR_INVALID_ARGUMENT),
-                TEST,
-                "NULL arguments are refused",
-                _suite) && result;
+                 (d_net_url_parse(d_tests_url_cstr("x"),
+                                  NULL,
+                                  NULL) == D_NET_URL_ERROR_INVALID_ARGUMENT) &&
+                 (d_net_url_parse(NO_TEXT,
+                                  &url,
+                                  NULL) == D_NET_URL_ERROR_INVALID_ARGUMENT),
+                 TEST,
+                 "NULL arguments are refused",
+                 _suite) && result;
 
     return result;
 }
@@ -642,29 +642,29 @@ d_tests_net_url_hosts(
     bool              result   = true;
 
     result = D_TESTS_NET_ASSERT(
-                d_tests_url_count_valid(IPV6_VALID,
-                                        valid,
-                                        D_NET_URL_HOST_IPV6) == valid,
-                TEST,
-                "every valid IPv6 literal parses as IPv6",
-                _suite) && result;
+                 d_tests_url_count_valid(IPV6_VALID,
+                                         valid,
+                                         D_NET_URL_HOST_IPV6) == valid,
+                 TEST,
+                 "every valid IPv6 literal parses as IPv6",
+                 _suite) && result;
     result = D_TESTS_NET_ASSERT(
-                d_tests_url_count_valid(IPV6_INVALID,
-                                        invalid,
-                                        D_NET_URL_HOST_IPV6) == 0u,
-                TEST,
-                "no malformed IPv6 literal parses",
-                _suite) && result;
+                 d_tests_url_count_valid(IPV6_INVALID,
+                                         invalid,
+                                         D_NET_URL_HOST_IPV6) == 0u,
+                 TEST,
+                 "no malformed IPv6 literal parses",
+                 _suite) && result;
     result = D_TESTS_NET_ASSERT(
-                (d_tests_url_count_valid(ipv4,
-                                         3u,
-                                         D_NET_URL_HOST_IPV4) == 3u) &&
-                (d_tests_url_count_valid(names,
-                                         5u,
-                                         D_NET_URL_HOST_NAME) == 5u),
-                TEST,
-                "strict dotted-decimal is IPv4; the rest are names",
-                _suite) && result;
+                 (d_tests_url_count_valid(ipv4,
+                                          3u,
+                                          D_NET_URL_HOST_IPV4) == 3u) &&
+                 (d_tests_url_count_valid(names,
+                                          5u,
+                                          D_NET_URL_HOST_NAME) == 5u),
+                 TEST,
+                 "strict dotted-decimal is IPv4; the rest are names",
+                 _suite) && result;
 
     return result;
 }
@@ -685,7 +685,7 @@ d_tests_net_url_format(
     const size_t      count  = sizeof(ROUND_TRIPS) / sizeof(ROUND_TRIPS[0]);
     size_t            same   = 0u;
     size_t            length = 0u;
-    struct dj_net_url  url    = { .port = 0u };
+    struct dj_net_url url    = { .port = 0u };
     bool              result = true;
 
     // the recomposed text
@@ -745,7 +745,7 @@ d_tests_url_resolve_edges(
 )
 {
     struct dj_net_url ref    = { .port = 0u };
-    size_t           length = 0u;
+    size_t            length = 0u;
 
     // the target
     char target[128] = { 0 };
@@ -787,13 +787,13 @@ d_tests_net_url_resolve(
     struct dj_test_suite* _suite
 )
 {
-    const char* const TEST    = "d_net_url_resolve";
-    const size_t      count   = sizeof(RESOLUTIONS) / sizeof(RESOLUTIONS[0]);
-    struct dj_net_url  base    = { .port = 0u };
-    struct dj_net_url  ref     = { .port = 0u };
-    size_t            right   = 0u;
-    size_t            length  = 0u;
-    bool              result  = true;
+    const char* const TEST   = "d_net_url_resolve";
+    const size_t      count  = sizeof(RESOLUTIONS) / sizeof(RESOLUTIONS[0]);
+    struct dj_net_url base   = { .port = 0u };
+    struct dj_net_url ref    = { .port = 0u };
+    size_t            right  = 0u;
+    size_t            length = 0u;
+    bool              result = true;
 
     // the target, and the first wrong one, named
     char target[128] = { 0 };
@@ -862,7 +862,7 @@ d_tests_url_matches(
     for (size_t i = 0u; i < _count; ++i)
     {
         struct dj_net_url url    = { .port = 0u };
-        size_t           length = 0u;
+        size_t            length = 0u;
 
         // the normal form
         char text[128] = { 0 };
@@ -959,10 +959,10 @@ d_tests_url_decodes_to(
     char text[64] = { 0 };
 
     const enum dj_net_url_error found = d_net_url_decode(
-                                           d_tests_url_cstr(_encoded),
-                                           text,
-                                           sizeof(text),
-                                           &length);
+                                            d_tests_url_cstr(_encoded),
+                                            text,
+                                            sizeof(text),
+                                            &length);
 
     return (_expected) ? ( (found == D_NET_URL_OK) &&
                            (strcmp(text,
@@ -1142,20 +1142,20 @@ d_tests_net_url_endpoints(
                            (d_net_url_scheme_is_tls(
                                 d_tests_url_cstr("Wss")))           &&
                            (!d_net_url_scheme_is_tls(
-                                d_tests_url_cstr("http"))) );
+                                 d_tests_url_cstr("http"))) );
 
     result = D_TESTS_NET_ASSERT(
-                d_tests_url_reaches() ==
-                sizeof(ENDPOINTS) / sizeof(ENDPOINTS[0]),
-                TEST,
-                "hosts and ports reach their endpoints",
-                _suite) && result;
+                 d_tests_url_reaches() ==
+                 sizeof(ENDPOINTS) / sizeof(ENDPOINTS[0]),
+                 TEST,
+                 "hosts and ports reach their endpoints",
+                 _suite) && result;
     result = D_TESTS_NET_ASSERT(
-                d_tests_url_unreachable() ==
-                sizeof(UNREACHABLE) / sizeof(UNREACHABLE[0]),
-                TEST,
-                "URLs naming no reachable host are refused",
-                _suite) && result;
+                 d_tests_url_unreachable() ==
+                 sizeof(UNREACHABLE) / sizeof(UNREACHABLE[0]),
+                 TEST,
+                 "URLs naming no reachable host are refused",
+                 _suite) && result;
     result = D_TESTS_NET_ASSERT(schemes,
                                 TEST,
                                 "default ports and TLS, without case",
@@ -1184,7 +1184,7 @@ d_tests_net_url_errors_to_net(
     struct dj_test_suite* _suite
 )
 {
-    const struct dj_tests_net_url_mapping MAP[] =
+    const struct dj_tests_net_url_mapping MAP[]  =
     {
         { D_NET_URL_OK,                     D_NET_OK                     },
         { D_NET_URL_ERROR_INVALID_ARGUMENT, D_NET_ERROR_INVALID_ARGUMENT },
@@ -1200,9 +1200,9 @@ d_tests_net_url_errors_to_net(
         { D_NET_URL_ERROR_BASE,             D_NET_ERROR_ADDRESS_INVALID  },
         { D_NET_URL_ERROR_BUFFER_TOO_SMALL, D_NET_ERROR_INVALID_ARGUMENT }
     };
-    const size_t count  = sizeof(MAP) / sizeof(MAP[0]);
-    bool         mapped = true;
-    bool         result = true;
+    const size_t                          count  = sizeof(MAP) / sizeof(MAP[0]);
+    bool                                  mapped = true;
+    bool                                  result = true;
 
     // each error against the table
     for (size_t i = 0u; i < count; ++i)

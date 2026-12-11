@@ -129,7 +129,7 @@ d_tests_codec_ascii_compare(
     struct dj_test_suite* _suite
 )
 {
-    const char* const        TEST     = "ASCII comparison";
+    const char* const         TEST     = "ASCII comparison";
     const struct dj_pack_text mixed    = d_tests_codec_text("Content-Type");
     const struct dj_pack_text broken   = { NULL,
                                           3 };
@@ -137,7 +137,7 @@ d_tests_codec_ascii_compare(
                                           0 };
     const struct dj_pack_text with_nul = { "AB\0",
                                           3 };
-    bool                     result   = true;
+    bool                      result   = true;
 
     result = D_TESTS_NET_ASSERT(
                  ( (d_net_ascii_ieq(mixed,
@@ -237,10 +237,10 @@ d_tests_codec_ascii_trim(
     struct dj_test_suite* _suite
 )
 {
-    const char* const        TEST   = "ASCII trimming";
+    const char* const         TEST   = "ASCII trimming";
     const struct dj_pack_text none   = { NULL,
                                         0 };
-    bool                     result = true;
+    bool                      result = true;
 
     result = D_TESTS_NET_ASSERT(
                  ( (d_tests_codec_trims_to(d_net_ascii_trim,
@@ -311,14 +311,14 @@ d_tests_codec_ascii_edges(
     struct dj_test_suite* _suite
 )
 {
-    const char* const        TEST       = "ASCII edges";
+    const char* const         TEST       = "ASCII edges";
     const struct dj_pack_text abc        = d_tests_codec_text("abc");
     const struct dj_pack_text xbc        = d_tests_codec_text("xbc");
     const struct dj_pack_text broken     = { NULL,
                                             3 };
     const struct dj_pack_text short_span = { "abcd",
                                             3 };
-    bool                     result     = true;
+    bool                      result     = true;
 
     result = D_TESTS_NET_ASSERT(
                  ( (!d_net_ascii_ieq(broken,

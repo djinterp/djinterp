@@ -55,7 +55,7 @@ namespace net = ::djinterp::net;
 #if (D_MOVE_ENABLED == 1)
 static_assert(std::is_same<decltype(std::declval<net::DTcpConnector&>()
                                         .connect(std::declval<
-                                            const net::DEndpoint&>())),
+                                                 const net::DEndpoint&>())),
                            net::DOpenResult>::value,
               "DTcpConnector::connect must return DOpenResult, as "
               "client.hpp's connector concept requires");
@@ -498,19 +498,19 @@ tests_tcp_streams()
 
     internal::DWriter work   = { pair.client.get(),
                                 &sent };
-    dj_thread_t       thread = dj_thread_t();
-    const bool       began   = (::d_thread_create(&thread,
-                                                  &internal::writer_main,
-                                                  &work) == 0);
-    const bool       bulk    = ( (began)               &&
-                                 (net::read_exactly(*pair.server.get(),
-                                                    internal::bytes_of(arrived),
-                                                    arrived.size()) ==
-                                  net::DIoError::none) &&
-                                 (arrived == sent) );
-    const bool       framed  = ( (began) &&
-                                 (internal::read_frames(*pair.server.get(),
-                                                        sent)) );
+    dj_thread_t thread = dj_thread_t();
+    const bool  began  = (::d_thread_create(&thread,
+                                            &internal::writer_main,
+                                            &work) == 0);
+    const bool  bulk   = ( (began)               &&
+                           (net::read_exactly(*pair.server.get(),
+                                              internal::bytes_of(arrived),
+                                              arrived.size()) ==
+                            net::DIoError::none) &&
+                           (arrived == sent) );
+    const bool  framed = ( (began) &&
+                           (internal::read_frames(*pair.server.get(),
+                                                  sent)) );
 
     // the writer is waited for, if it ran
     if (began)
@@ -812,10 +812,10 @@ tests_tcp_errors()
     bool               result = true;
 
     const bool          bound  = (held.bind(internal::loopback()) ==
-                                 net::DIoError::none);
+                                  net::DIoError::none);
     const net::DEndpoint where = held.local_endpoint();
     const bool          taken  = (second.bind(where) ==
-                                 net::DIoError::address_in_use);
+                                  net::DIoError::address_in_use);
 
     held.close();
 

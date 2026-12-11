@@ -768,10 +768,10 @@ tests_server_https()
     }
 
     internal::DSecure live;
-    char              pid[32] = {};
-    const int        length   = std::sprintf(pid,
-                                             "%ld",
-                                             static_cast<long>(::getpid()));
+    char      pid[32] = {};
+    const int length  = std::sprintf(pid,
+                                     "%ld",
+                                     static_cast<long>(::getpid()));
     const std::string stem    = "/tmp/djinterp_server_https_" +
                               std::string(pid,
                                           static_cast<std::size_t>(length));

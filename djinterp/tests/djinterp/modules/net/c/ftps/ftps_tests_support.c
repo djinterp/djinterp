@@ -55,19 +55,19 @@ struct dj_tests_ftps_toy_context
 struct dj_tests_ftps_toy_session
 {
     struct dj_tests_ftps_toy_context* ctx;
-    int                              server;
-    int                              state;
-    int                              resumed;
-    int                              peer_closed;
-    int                              sent_close;
-    char                             host[256];
-    uint32_t                         offered;
-    uint32_t                         id;
-    size_t                           in_len;
-    size_t                           out_len;
-    size_t                           app_off;
-    unsigned char                    in[1 << 17];
-    unsigned char                    out[1 << 17];
+    int                               server;
+    int                               state;
+    int                               resumed;
+    int                               peer_closed;
+    int                               sent_close;
+    char                              host[256];
+    uint32_t                          offered;
+    uint32_t                          id;
+    size_t                            in_len;
+    size_t                            out_len;
+    size_t                            app_off;
+    unsigned char                     in[1 << 17];
+    unsigned char                     out[1 << 17];
 };
 
 /**
@@ -378,9 +378,9 @@ toy_handshake(
 )
 {
     struct dj_tests_ftps_toy_session* s = _v;
-    unsigned char                    t  = 0;
-    const unsigned char*             p  = NULL;
-    size_t                           n  = 0;
+    unsigned char                     t = 0;
+    const unsigned char*              p = NULL;
+    size_t                            n = 0;
 
     // a finished handshake is done again as nothing
     if (s->state == 2)
@@ -531,9 +531,9 @@ toy_read(
 )
 {
     struct dj_tests_ftps_toy_session* s = _v;
-    unsigned char                    t  = 0;
-    const unsigned char*             p  = NULL;
-    size_t                           n  = 0;
+    unsigned char                     t = 0;
+    const unsigned char*              p = NULL;
+    size_t                            n = 0;
     *_out = 0;
 
     // record by record, until data or the end
@@ -654,7 +654,7 @@ toy_close(
 )
 {
     struct dj_tests_ftps_toy_session* s    = _v;
-    unsigned char                    a[2] = { 1, 0 };
+    unsigned char                     a[2] = { 1, 0 };
 
     // close_notify goes once
     if (!s->sent_close)
@@ -750,7 +750,7 @@ toy_peer_certificate(
     struct dj_pack_bytes* _der
 )
 {
-    static const unsigned char       cert[] = { 0x30, 0x03, 0x02, 0x01, 0x01 };
+    static const unsigned char        cert[] = { 0x30, 0x03, 0x02, 0x01, 0x01 };
     struct dj_tests_ftps_toy_session* s      = _v;
     if ( (s->server)     ||
          (s->state != 2) )
@@ -763,28 +763,28 @@ toy_peer_certificate(
 
     return true;
 }
-const struct dj_tls_engine TOY = { "toy",
-                                  D_TLS_BACKEND_OTHER,
-                                  D_TLS_ENGINE_TLS1_3       |
-                                  D_TLS_ENGINE_SYSTEM_TRUST |
-                                  D_TLS_ENGINE_MEMORY_PEM,
-                                  toy_context_create,
-                                  toy_context_destroy,
-                                  toy_session_create,
-                                  toy_session_destroy,
-                                  toy_feed,
-                                  toy_drain,
-                                  toy_handshake,
-                                  toy_read,
-                                  toy_write,
-                                  toy_close,
-                                  toy_describe,
-                                  toy_peer_name,
-                                  toy_peer_certificate,
-                                  NULL };
-static const char         CERT_PEM[] =
+const struct dj_tls_engine TOY        = { "toy",
+                                         D_TLS_BACKEND_OTHER,
+                                         D_TLS_ENGINE_TLS1_3       |
+                                         D_TLS_ENGINE_SYSTEM_TRUST |
+                                         D_TLS_ENGINE_MEMORY_PEM,
+                                         toy_context_create,
+                                         toy_context_destroy,
+                                         toy_session_create,
+                                         toy_session_destroy,
+                                         toy_feed,
+                                         toy_drain,
+                                         toy_handshake,
+                                         toy_read,
+                                         toy_write,
+                                         toy_close,
+                                         toy_describe,
+                                         toy_peer_name,
+                                         toy_peer_certificate,
+                                         NULL };
+static const char          CERT_PEM[] =
     "-----BEGIN CERTIFICATE-----\nMAMCAQE=\n-----END CERTIFICATE-----\n";
-static const char KEY_PEM[] =
+static const char          KEY_PEM[]  =
     "-----BEGIN PRIVATE KEY-----\nMAMCAQE=\n-----END PRIVATE KEY-----\n";
 
 // dj_tests_ftps_connection
@@ -794,10 +794,10 @@ struct dj_tests_ftps_connection
 {
     struct dj_tcp_connection tcp;
     struct dj_tls_session    tls;
-    int                     secured;
-    char                    buf[4096];
-    size_t                  start;
-    size_t                  end;
+    int                      secured;
+    char                     buf[4096];
+    size_t                   start;
+    size_t                   end;
 };
 
 char       g_big[200000];
@@ -1249,9 +1249,9 @@ srv_receive_file(
     struct dj_tests_ftps_connection* _d
 )
 {
-    char             b[1024];  // filled before it is read
-    size_t           n   = 0;
-    enum dj_tls_error st = D_TLS_OK;
+    char              b[1024];  // filled before it is read
+    size_t            n       = 0;
+    enum dj_tls_error st      = D_TLS_OK;
     _s->stored_len = 0;
 
     // the upload, until its end
@@ -1312,10 +1312,11 @@ srv_main(
     struct dj_tests_ftps_connection d      = { 0 };
     struct dj_tcp_listener          pl     = { 0 };
     struct dj_ftp_endpoint          target = { .family = D_FTP_FAMILY_NONE };
-    char                           line[1024];  // filled before it is read
-    char                           out[256];  // filled before it is read
-    char                           prot    = 'C';
-    uint16_t                       port    = 0;
+
+    char     line[1024];  // filled before it is read
+    char     out[256];  // filled before it is read
+    char     prot       = 'C';
+    uint16_t port       = 0;
     memset(&ctl,
            0,
            sizeof ctl);

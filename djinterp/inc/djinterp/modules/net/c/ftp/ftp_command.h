@@ -201,7 +201,7 @@ struct dj_ftp_command_line
     enum dj_ftp_command command;       // D_FTP_COMMAND_UNKNOWN if not known
     struct dj_pack_text verb;          // the verb as it was sent
     struct dj_pack_text argument;      // everything after the first space
-    bool               has_argument;  // a space followed the verb
+    bool                has_argument;  // a space followed the verb
 };
 
 

@@ -640,10 +640,10 @@ d_net_url_take_host(
                                       _error_at);
     }
 
-    const size_t               colon = d_net_url_find_char(_text,
-                                                           _start,
-                                                           _end,
-                                                           ':');
+    const size_t                colon = d_net_url_find_char(_text,
+                                                            _start,
+                                                            _end,
+                                                            ':');
     const struct dj_pack_text   name  = d_net_url_view(_text,
                                                        _start,
                                                        colon);
@@ -709,13 +709,13 @@ d_net_url_take_authority_body(
     if (at < end)
     {
         const enum dj_net_url_error user = d_net_url_scan(
-                                              d_net_url_view(_text,
-                                                             first,
-                                                             at),
-                                              first,
-                                              d_net_url_allows_userinfo,
-                                              D_NET_URL_ERROR_USERINFO,
-                                              _error_at);
+                                               d_net_url_view(_text,
+                                                              first,
+                                                              at),
+                                               first,
+                                               d_net_url_allows_userinfo,
+                                               D_NET_URL_ERROR_USERINFO,
+                                               _error_at);
 
         // a character userinfo may not hold
         if (user != D_NET_URL_OK)
@@ -804,18 +804,18 @@ d_net_url_take_rest(
     size_t*             _error_at
 )
 {
-    const size_t         path_end = d_net_url_find(_text,
-                                                   _pos,
-                                                   "?#");
+    const size_t          path_end = d_net_url_find(_text,
+                                                    _pos,
+                                                    "?#");
     enum dj_net_url_error result   = d_net_url_scan(
-                                        d_net_url_view(_text,
-                                                       _pos,
-                                                       path_end),
-                                        _pos,
-                                        d_net_url_allows_path,
-                                        D_NET_URL_ERROR_PATH,
-                                        _error_at);
-    size_t               next     = path_end;
+                                         d_net_url_view(_text,
+                                                        _pos,
+                                                        path_end),
+                                         _pos,
+                                         d_net_url_allows_path,
+                                         D_NET_URL_ERROR_PATH,
+                                         _error_at);
+    size_t                next     = path_end;
 
     _out->path = d_net_url_view(_text,
                                 _pos,
@@ -878,13 +878,13 @@ d_net_url_parse(
         return D_NET_URL_ERROR_INVALID_ARGUMENT;
     }
 
-    size_t                   ignored = 0u;
-    size_t*                  at      = (_error_at) ? _error_at
-                                                   : &ignored;
+    size_t                    ignored = 0u;
+    size_t*                   at      = (_error_at) ? _error_at
+                                                    : &ignored;
     const struct dj_pack_text text    = { (_text.data) ? _text.data
                                                       : "",
                                          _text.length };
-    size_t                   pos     = 0u;
+    size_t                    pos     = 0u;
 
     memset(_out,
            0,
@@ -946,9 +946,9 @@ d_net_url_parse_authority(
         return D_NET_URL_ERROR_INVALID_ARGUMENT;
     }
 
-    size_t                   ignored = 0u;
-    size_t*                  at      = (_error_at) ? _error_at
-                                                   : &ignored;
+    size_t                    ignored = 0u;
+    size_t*                   at      = (_error_at) ? _error_at
+                                                    : &ignored;
     const struct dj_pack_text text    = { (_text.data) ? _text.data
                                                       : "",
                                          _text.length };
@@ -960,11 +960,11 @@ d_net_url_parse_authority(
     *at        = 0u;
 
     const enum dj_net_url_error result = d_net_url_take_authority_body(
-                                            text,
-                                            _out,
-                                            0u,
-                                            text.length,
-                                            at);
+                                             text,
+                                             _out,
+                                             0u,
+                                             text.length,
+                                             at);
 
     // a refused authority leaves nothing half-parsed
     if (result != D_NET_URL_OK)

@@ -40,9 +40,9 @@
 struct dj_ftp_internal_date
 {
     struct dj_ftp_time time;       // what was read
-    bool              has_year;   // a year was given
-    bool              has_clock;  // a time of day was given
-    size_t            end;        // just past the date's last token
+    bool               has_year;   // a year was given
+    bool               has_clock;  // a time of day was given
+    size_t             end;        // just past the date's last token
 };
 
 // dj_ftp_internal_columns
@@ -52,8 +52,8 @@ struct dj_ftp_internal_date
 struct dj_ftp_internal_columns
 {
     struct dj_pack_text fields[6];  // the fields, in order
-    size_t             count;      // fields used
-    size_t             date_end;   // just past the date
+    size_t              count;      // fields used
+    size_t              date_end;   // just past the date
 };
 
 
@@ -150,20 +150,20 @@ d_ftp_internal_unix_bits(
     uint32_t*   _out_mode
 )
 {
-    static const char* const ALLOWED[9] =
+    static const char* const ALLOWED[9]    =
     {
         "r-", "w-", "xsS-",
         "r-", "w-", "xsSl-",
         "r-", "w-", "xtT-"
     };
-    static const uint32_t PERMISSION[9] =
+    static const uint32_t    PERMISSION[9] =
     {
         0400u, 0200u, 0100u,
         0040u, 0020u, 0010u,
         0004u, 0002u, 0001u
     };
-    static const uint32_t SPECIAL[3] = { 04000u, 02000u, 01000u };
-    uint32_t              mode       = 0u;
+    static const uint32_t    SPECIAL[3]    = { 04000u, 02000u, 01000u };
+    uint32_t                 mode          = 0u;
 
     // nine permission characters, three per class
     for (size_t index = 0u; index < 9u; index++)
@@ -212,7 +212,7 @@ d_ftp_internal_unix_mode(
 )
 {
     enum dj_ftp_entry_type type = D_FTP_ENTRY_OTHER;
-    uint32_t              mode = 0u;
+    uint32_t               mode = 0u;
 
     // ten characters, or eleven with a marker
     if ( (_field.length < 10u) ||
@@ -303,16 +303,16 @@ d_ftp_internal_unix_calendar(
 )
 {
     const struct dj_ftp_time  empty     = { 0u, 0u, 0u, 0u, 0u, 0u, 0u };
-    const unsigned           month     = d_ftp_internal_month(_first);
-    const size_t             third     = d_ftp_internal_skip_blanks(
-                                             _line,
-                                             _second_end);
-    const size_t             third_end = d_ftp_internal_token_end(_line,
-                                                                  third);
+    const unsigned            month     = d_ftp_internal_month(_first);
+    const size_t              third     = d_ftp_internal_skip_blanks(
+                                              _line,
+                                              _second_end);
+    const size_t              third_end = d_ftp_internal_token_end(_line,
+                                                                   third);
     const struct dj_pack_text last      = d_ftp_internal_span_at(_line,
                                                                  third,
                                                                  third_end);
-    uint64_t                 day       = 0u;
+    uint64_t                  day       = 0u;
 
     // a month name, then a day of the month
     if ( (month == 0u)                              ||
@@ -393,13 +393,13 @@ d_ftp_internal_unix_date(
     size_t*                   _out_end
 )
 {
-    const size_t               first_end  =
+    const size_t                first_end  =
         d_ftp_internal_token_end(_line,
                                  _position);
-    const size_t               second     =
+    const size_t                second     =
         d_ftp_internal_skip_blanks(_line,
                                    first_end);
-    const size_t               second_end =
+    const size_t                second_end =
         d_ftp_internal_token_end(_line,
                                  second);
     const struct dj_pack_text   first      =
@@ -623,12 +623,12 @@ d_ftp_internal_parse_unix(
         return D_FTP_LINE_SKIP;
     }
 
-    const size_t                  mode_end   =
+    const size_t                   mode_end   =
         d_ftp_internal_token_end(_line,
                                  0u);
     const struct dj_pack_text      mode_field = { _line.data, mode_end };
     enum dj_ftp_entry_type         type       = D_FTP_ENTRY_UNKNOWN;
-    uint32_t                      mode       = 0u;
+    uint32_t                       mode       = 0u;
     struct dj_ftp_internal_columns columns    = { { { NULL, 0u } }, 0u, 0u };
 
     // the permission field, then the columns through the date

@@ -815,7 +815,7 @@ d_internal_net_hmac_pass(
     uint8_t*                _out
 )
 {
-    uint8_t             padded[D_NET_DIGEST_BLOCK_SIZE] = { 0 };
+    uint8_t              padded[D_NET_DIGEST_BLOCK_SIZE] = { 0 };
     struct dj_net_digest digest                          = { 0 };
 
     // the key block, XORed with the pad

@@ -215,7 +215,7 @@ d_tests_http1_right(
         struct dj_http1_field     items[8];  // filled before it is read
         struct dj_http1_request   request  = { 0 };
         struct dj_http1_response  response = { 0 };
-        size_t                   used      = 0u;
+        size_t                    used     = 0u;
         const struct dj_pack_text text     = d_tests_http1_text(_cases[i].text);
 
         const enum dj_http_error found = (_requests)
@@ -251,19 +251,19 @@ d_tests_http1_heads(
     bool         result    = true;
 
     result = D_TESTS_NET_ASSERT(
-                d_tests_http1_right(REQUESTS,
-                                    requests,
-                                    true) == requests,
-                "d_http1_parse_request",
-                "every request case gives its error",
-                _suite) && result;
+                 d_tests_http1_right(REQUESTS,
+                                     requests,
+                                     true) == requests,
+                 "d_http1_parse_request",
+                 "every request case gives its error",
+                 _suite) && result;
     result = D_TESTS_NET_ASSERT(
-                d_tests_http1_right(RESPONSES,
-                                    responses,
-                                    false) == responses,
-                "d_http1_parse_response",
-                "every response case gives its error",
-                _suite) && result;
+                 d_tests_http1_right(RESPONSES,
+                                     responses,
+                                     false) == responses,
+                 "d_http1_parse_response",
+                 "every response case gives its error",
+                 _suite) && result;
 
     return result;
 }
@@ -302,8 +302,8 @@ bool
 d_tests_http1_forms_hold(void)
 {
     struct dj_http1_field   items[8];  // filled before it is read
-    struct dj_http1_request request = { 0 };
-    size_t                 used     = 0u;
+    struct dj_http1_request request  = { 0 };
+    size_t                  used     = 0u;
 
     const bool connect   = ( (d_tests_http1_request(
                                   d_tests_http1_text(REQUESTS[4].text),
@@ -339,13 +339,13 @@ d_tests_http1_parts(
     struct dj_test_suite* _suite
 )
 {
-    const char* const       text      = "GET /a?b HTTP/1.1\r\nHost: h\r\n"
+    const char* const        text     = "GET /a?b HTTP/1.1\r\nHost: h\r\n"
                                        "X-Y:  z  \r\n\r\nGET /next";
     struct dj_http1_field    items[8];  // filled before it is read
     struct dj_http1_request  request  = { 0 };
     struct dj_http1_response response = { 0 };
-    size_t                  used      = 0u;
-    bool                    result    = true;
+    size_t                   used     = 0u;
+    bool                     result   = true;
 
     const bool request_ok = ( (d_tests_http1_request(
                                    d_tests_http1_text(text),
@@ -410,8 +410,8 @@ d_tests_http1_fed(
     struct dj_http1_field     items[8];  // filled before it is read
     struct dj_http1_request   request  = { 0 };
     struct dj_http1_response  response = { 0 };
-    size_t                   whole     = 0u;
-    size_t                   used      = 0u;
+    size_t                    whole    = 0u;
+    size_t                    used     = 0u;
     enum dj_http_error        found    = D_HTTP_ERROR_INCOMPLETE;
 
     const enum dj_http_error expected = (_requests)
@@ -493,10 +493,10 @@ d_tests_http1_incremental(
 // error that must give. "GET /abc HTTP/1.0" is 17 bytes, and its head 27.
 struct dj_tests_http1_limit_case
 {
-    const char*       text;
-    size_t            start_line_max;
-    size_t            head_max;
-    size_t            capacity;
+    const char*        text;
+    size_t             start_line_max;
+    size_t             head_max;
+    size_t             capacity;
     enum dj_http_error error;
 };
 
@@ -535,12 +535,12 @@ d_tests_http1_limited(
     const struct dj_tests_http1_limit_case* _case
 )
 {
-    struct dj_http1_parser  parser  = { .line = 0u };
+    struct dj_http1_parser  parser   = { .line = 0u };
     struct dj_http1_field   items[8];  // filled before it is read
-    struct dj_http1_request request = { .fields = { items,
-                                                   _case->capacity,
-                                                   0u } };
-    size_t                 used     = 0u;
+    struct dj_http1_request request  = { .fields = { items,
+                                                    _case->capacity,
+                                                    0u } };
+    size_t                  used     = 0u;
 
     d_http1_parser_init(&parser);
     parser.start_line_max = _case->start_line_max;
@@ -565,14 +565,14 @@ d_tests_http1_limited_fed(
     const struct dj_tests_http1_limit_case* _case
 )
 {
-    const struct dj_pack_text all     = d_tests_http1_text(_case->text);
-    struct dj_http1_parser    parser  = { .line = 0u };
+    const struct dj_pack_text all      = d_tests_http1_text(_case->text);
+    struct dj_http1_parser    parser   = { .line = 0u };
     struct dj_http1_field     items[8];  // filled before it is read
-    struct dj_http1_request   request = { .fields = { items,
-                                                     _case->capacity,
-                                                     0u } };
-    size_t            used            = 0u;
-    enum dj_http_error found          = D_HTTP_ERROR_INCOMPLETE;
+    struct dj_http1_request   request  = { .fields = { items,
+                                                      _case->capacity,
+                                                      0u } };
+    size_t                    used     = 0u;
+    enum dj_http_error        found    = D_HTTP_ERROR_INCOMPLETE;
 
     d_http1_parser_init(&parser);
     parser.start_line_max = _case->start_line_max;
@@ -641,10 +641,10 @@ d_tests_http1_lookup(
 )
 {
     struct dj_http1_field   items[8];  // filled before it is read
-    struct dj_http1_request request = { 0 };
-    struct dj_http1_parser  parser  = { .line = 0u };
-    size_t                 used     = 0u;
-    bool                   result   = true;
+    struct dj_http1_request request  = { 0 };
+    struct dj_http1_parser  parser   = { .line = 0u };
+    size_t                  used     = 0u;
+    bool                    result   = true;
 
     (void)d_tests_http1_request(
         d_tests_http1_text("GET / HTTP/1.1\r\nHost: h\r\nAccept: a\r\n"
@@ -655,32 +655,32 @@ d_tests_http1_lookup(
     d_http1_parser_init(&parser);
 
     result = D_TESTS_NET_ASSERT(
-                (d_http1_fields_index(&request.fields,
-                                      d_tests_http1_text("ACCEPT"),
-                                      0u) == 1u) &&
-                (d_http1_fields_index(&request.fields,
-                                      d_tests_http1_text("Accept"),
-                                      2u) == 2u) &&
-                (d_http1_fields_index(&request.fields,
-                                      d_tests_http1_text("Cookie"),
-                                      0u) == request.fields.count),
-                "d_http1_fields_index",
-                "found without case, repeated, and missing",
-                _suite) && result;
+                 (d_http1_fields_index(&request.fields,
+                                       d_tests_http1_text("ACCEPT"),
+                                       0u) == 1u) &&
+                 (d_http1_fields_index(&request.fields,
+                                       d_tests_http1_text("Accept"),
+                                       2u) == 2u) &&
+                 (d_http1_fields_index(&request.fields,
+                                       d_tests_http1_text("Cookie"),
+                                       0u) == request.fields.count),
+                 "d_http1_fields_index",
+                 "found without case, repeated, and missing",
+                 _suite) && result;
     result = D_TESTS_NET_ASSERT(
-                (d_http1_parse_request(NULL,
-                                       d_tests_http1_text("x"),
-                                       &request,
-                                       &used) ==
-                 D_HTTP_ERROR_INVALID_ARGUMENT) &&
-                (d_http1_parse_response(&parser,
+                 (d_http1_parse_request(NULL,
                                         d_tests_http1_text("x"),
-                                        NULL,
+                                        &request,
                                         &used) ==
-                 D_HTTP_ERROR_INVALID_ARGUMENT),
-                "d_http1_parse_request",
-                "NULL arguments are refused",
-                _suite) && result;
+                  D_HTTP_ERROR_INVALID_ARGUMENT) &&
+                 (d_http1_parse_response(&parser,
+                                         d_tests_http1_text("x"),
+                                         NULL,
+                                         &used) ==
+                  D_HTTP_ERROR_INVALID_ARGUMENT),
+                 "d_http1_parse_request",
+                 "NULL arguments are refused",
+                 _suite) && result;
 
     return result;
 }

@@ -60,7 +60,7 @@ d_tests_starttls_defaults(
     struct dj_test_suite* _suite
 )
 {
-    const char* const               TEST   = "defaults";
+    const char* const                TEST   = "defaults";
     const struct dj_starttls_options client =
         d_starttls_options_default(D_STARTTLS_ROLE_CLIENT);
     const struct dj_starttls_options server =
@@ -107,7 +107,8 @@ d_tests_starttls_refused_with(
 )
 {
     struct dj_starttls_session session = { .state = D_STARTTLS_STATE_CLOSED };
-    unsigned char             before[sizeof(session)] = { 0 };
+
+    unsigned char before[sizeof(session)] = { 0 };
 
     memset(&session,
            0xA5,
@@ -210,13 +211,13 @@ d_tests_starttls_init_arguments(
     struct dj_test_suite* _suite
 )
 {
-    const char* const               TEST    = "init arguments";
+    const char* const                TEST    = "init arguments";
     struct dj_tests_starttls_fixture fixture = { .peer = NULL };
     struct dj_starttls_session       session =
     {
         .state = D_STARTTLS_STATE_CLOSED
     };
-    bool                            result  = true;
+    bool                             result  = true;
 
     // without its fixture the test ends here
     if (!D_TESTS_NET_ASSERT(d_tests_starttls_fixture_open(
@@ -288,7 +289,7 @@ d_tests_starttls_init_values(
     struct dj_test_suite* _suite
 )
 {
-    const char* const               TEST      = "init values";
+    const char* const                TEST      = "init values";
     const enum dj_starttls_error     RANGES[5] =
     {
         D_STARTTLS_ERROR_INVALID_ARGUMENT,
@@ -308,7 +309,7 @@ d_tests_starttls_init_values(
         { .role = D_STARTTLS_ROLE_CLIENT }
     };
     struct dj_tests_starttls_fixture fixture   = { .peer = NULL };
-    bool                            result    = true;
+    bool                             result    = true;
 
     if (!D_TESTS_NET_ASSERT(d_tests_starttls_fixture_open(
                                 &fixture,
@@ -412,7 +413,7 @@ d_tests_starttls_init_contexts(
     struct dj_test_suite* _suite
 )
 {
-    const char* const               TEST     = "init contexts";
+    const char* const                TEST     = "init contexts";
     const enum dj_starttls_error     WANTS[5] =
     {
         D_STARTTLS_ERROR_NO_BACKEND,
@@ -431,7 +432,7 @@ d_tests_starttls_init_contexts(
         { .role = D_STARTTLS_ROLE_CLIENT }
     };
     struct dj_tests_starttls_fixture fixture  = { .peer = NULL };
-    bool                            answered = false;
+    bool                             answered = false;
 
     if (!D_TESTS_NET_ASSERT( (d_tests_starttls_fixture_open(
                                   &fixture,
@@ -491,14 +492,14 @@ d_tests_starttls_new_session(
     struct dj_test_suite* _suite
 )
 {
-    const char* const               TEST    = "new session";
-    char                            name[]  = D_TESTS_NET_TOY_SERVER_NAME;
+    const char* const                TEST    = "new session";
+    char                             name[]  = D_TESTS_NET_TOY_SERVER_NAME;
     struct dj_starttls_session       session =
     {
         .state = D_STARTTLS_STATE_CLOSED
     };
     struct dj_tests_starttls_fixture fixture = { .peer = NULL };
-    bool                            result  = true;
+    bool                             result  = true;
 
     if (!D_TESTS_NET_ASSERT(d_tests_starttls_fixture_open(
                                 &fixture,
@@ -563,10 +564,10 @@ d_tests_starttls_all_refused(
     struct dj_starttls_session* _session
 )
 {
-    struct dj_tests_starttls_smtp smtp   = { .request_status = D_STARTTLS_OK };
-    char                         byte   = 'x';
-    size_t                       count  = 0;
-    const char*                  line   = NULL;
+    struct dj_tests_starttls_smtp smtp  = { .request_status = D_STARTTLS_OK };
+    char                          byte  = 'x';
+    size_t                        count = 0;
+    const char*                   line  = NULL;
 
     return ( (d_starttls_send(_session,
                               &byte,
@@ -601,13 +602,13 @@ d_tests_starttls_close(
     struct dj_test_suite* _suite
 )
 {
-    const char* const               TEST    = "close";
+    const char* const                TEST    = "close";
     struct dj_starttls_session       session =
     {
         .state = D_STARTTLS_STATE_CLOSED
     };
     struct dj_tests_starttls_fixture fixture = { .peer = NULL };
-    bool                            result  = true;
+    bool                             result  = true;
 
     if (!D_TESTS_NET_ASSERT( (d_tests_starttls_fixture_open(
                                   &fixture,
@@ -628,7 +629,7 @@ d_tests_starttls_close(
 
     const enum dj_starttls_error closed = d_starttls_close(&session);
     const enum dj_starttls_error again  = d_starttls_close(&session);
-    const bool                  final  =
+    const bool                   final  =
         ( (closed == D_STARTTLS_OK)                                   &&
           (again == D_STARTTLS_OK)                                    &&
           (fixture.peer->closes == 1)                                 &&
@@ -705,13 +706,13 @@ d_tests_starttls_ownership(
     struct dj_test_suite* _suite
 )
 {
-    const char* const               TEST    = "ownership";
+    const char* const                TEST    = "ownership";
     struct dj_starttls_session       session =
     {
         .state = D_STARTTLS_STATE_CLOSED
     };
     struct dj_tests_starttls_fixture fixture = { .peer = NULL };
-    bool                            result  = true;
+    bool                             result  = true;
 
     if (!D_TESTS_NET_ASSERT(d_tests_starttls_fixture_open(
                                 &fixture,
@@ -939,9 +940,10 @@ d_tests_starttls_errors_to_net(
         { D_STARTTLS_ERROR_HANDSHAKE,        D_NET_ERROR_PROTOCOL          },
         { D_STARTTLS_ERROR_VERIFY,           D_NET_ERROR_ACCESS_DENIED     }
     };
-    const size_t count  = sizeof(MAP) / sizeof(MAP[0]);
-    bool         mapped = true;
-    bool         result = true;
+    const size_t                           count = sizeof(MAP) / sizeof(MAP[0]);
+
+    bool mapped = true;
+    bool result = true;
 
     // each error against the table
     for (size_t i = 0u; i < count; ++i)
@@ -1079,15 +1081,15 @@ d_tests_starttls_lines(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST    = "lines";
+    const char* const          TEST    = "lines";
     struct dj_tests_net_peer*  peer    = d_tests_net_peer_new();
     struct dj_starttls_session session =
     {
         .state = D_STARTTLS_STATE_CLOSED
     };
-    const char*               line    = NULL;
-    size_t                    length  = 0;
-    bool                      result  = true;
+    const char*                line    = NULL;
+    size_t                     length  = 0;
+    bool                       result  = true;
 
     // without its peer the test ends here
     if (!D_TESTS_NET_ASSERT(peer != NULL,
@@ -1159,13 +1161,13 @@ d_tests_starttls_lines_trickled(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST    = "lines trickled";
+    const char* const          TEST    = "lines trickled";
     struct dj_tests_net_peer*  peer    = d_tests_net_peer_new();
     struct dj_starttls_session session =
     {
         .state = D_STARTTLS_STATE_CLOSED
     };
-    bool                      result  = true;
+    bool                       result  = true;
 
     if (!D_TESTS_NET_ASSERT(peer != NULL,
                             TEST,
@@ -1206,7 +1208,7 @@ struct dj_tests_starttls_first
 {
     enum dj_starttls_error status;    // what the receive reported
     enum dj_starttls_state state;     // the session's state after it
-    char                  line[64];  // the line, when there was one
+    char                   line[64];  // the line, when there was one
 };
 
 /**
@@ -1237,8 +1239,8 @@ d_tests_starttls_first_line(
     {
         .state = D_STARTTLS_STATE_CLOSED
     };
-    const char*                   line    = NULL;
-    size_t                        length  = 0;
+    const char*                    line    = NULL;
+    size_t                         length  = 0;
 
     if ( (peer)                                &&
          (d_tests_net_peer_say_bytes(peer,
@@ -1385,18 +1387,18 @@ d_tests_starttls_failed_session(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST    = "failed session";
+    const char* const          TEST    = "failed session";
     struct dj_tests_net_peer*  peer    = d_tests_net_peer_new();
     struct dj_starttls_session session =
     {
         .state = D_STARTTLS_STATE_CLOSED
     };
-    const char*               text    = NULL;
-    size_t                    length  = 0;
-    size_t                    count   = 9;
-    char                      byte    = 'x';
-    bool                      stopped = false;
-    bool                      result  = true;
+    const char*                text    = NULL;
+    size_t                     length  = 0;
+    size_t                     count   = 9;
+    char                       byte    = 'x';
+    bool                       stopped = false;
+    bool                       result  = true;
 
     if ( (peer)                                   &&
          (d_tests_net_peer_say(peer,
@@ -1463,14 +1465,15 @@ d_tests_starttls_long_line(
     enum dj_starttls_error* _status
 )
 {
-    static char               text[D_TESTS_NET_PEER_TURN_BYTES] = { 0 };
+    static char text[D_TESTS_NET_PEER_TURN_BYTES] = { 0 };
+
     struct dj_tests_net_peer*  peer    = d_tests_net_peer_new();
     struct dj_starttls_session session =
     {
         .state = D_STARTTLS_STATE_CLOSED
     };
-    const char*               line    = NULL;
-    size_t                    length  = 0;
+    const char*                line    = NULL;
+    size_t                     length  = 0;
 
     *_status = D_STARTTLS_ERROR_OUT_OF_MEMORY;
 
@@ -1532,12 +1535,12 @@ d_tests_starttls_line_limit(
     struct dj_test_suite* _suite
 )
 {
-    const char* const     TEST     = "line limit";
+    const char* const      TEST     = "line limit";
     enum dj_starttls_error at_limit = D_STARTTLS_OK;
     enum dj_starttls_error over     = D_STARTTLS_OK;
     enum dj_starttls_error pieces   = D_STARTTLS_OK;
     enum dj_starttls_error larger   = D_STARTTLS_OK;
-    bool                  result   = true;
+    bool                   result   = true;
 
     const bool fits  = d_tests_starttls_long_line(510,
                                                   0,
@@ -1692,14 +1695,14 @@ d_tests_starttls_literal(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST     = "literal";
+    const char* const          TEST     = "literal";
     struct dj_tests_net_peer*  peer     = d_tests_starttls_literal_peer();
     struct dj_starttls_session session  =
     {
         .state = D_STARTTLS_STATE_CLOSED
     };
-    char                      bytes[8] = { 0 };
-    bool                      result   = true;
+    char                       bytes[8] = { 0 };
+    bool                       result   = true;
 
     // without its peer the test ends here
     if (!D_TESTS_NET_ASSERT(peer != NULL,
@@ -1829,16 +1832,16 @@ d_tests_starttls_byte_refusals(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST      = "byte refusals";
-    const unsigned char       binary[4] = { 0x00, 0x0D, 0x0A, 0xFF };
+    const char* const          TEST      = "byte refusals";
+    const unsigned char        binary[4] = { 0x00, 0x0D, 0x0A, 0xFF };
     struct dj_tests_net_peer*  peer      = d_tests_net_peer_new();
     struct dj_starttls_session session   =
     {
         .state = D_STARTTLS_STATE_CLOSED
     };
-    bool                      refused   = false;
-    bool                      raw       = false;
-    bool                      result    = true;
+    bool                       refused   = false;
+    bool                       raw       = false;
+    bool                       result    = true;
 
     if ( (peer) &&
          (d_tests_starttls_plain(&session,
@@ -1892,13 +1895,13 @@ d_tests_starttls_ends(
     enum dj_starttls_state _state
 )
 {
-    struct dj_tests_net_peer*  peer    = d_tests_net_peer_new();
-    struct dj_starttls_session session =
+    struct dj_tests_net_peer*  peer     = d_tests_net_peer_new();
+    struct dj_starttls_session session  =
     {
         .state = D_STARTTLS_STATE_CLOSED
     };
-    char                      bytes[5] = { 0 };
-    bool                      ended    = false;
+    char                       bytes[5] = { 0 };
+    bool                       ended    = false;
 
     // no peer, no session to end
     if (!peer)
@@ -2044,15 +2047,15 @@ d_tests_starttls_send_line(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST    = "send line";
+    const char* const          TEST    = "send line";
     struct dj_tests_net_peer*  peer    = d_tests_net_peer_new();
     struct dj_starttls_session session =
     {
         .state = D_STARTTLS_STATE_CLOSED
     };
-    bool                      plain   = false;
-    bool                      refused = false;
-    bool                      result  = true;
+    bool                       plain   = false;
+    bool                       refused = false;
+    bool                       result  = true;
 
     if ( (peer) &&
          (d_tests_starttls_plain(&session,
@@ -2107,17 +2110,17 @@ d_tests_starttls_send_limit(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST     = "send limit";
-    struct dj_tests_net_peer*  peer     = d_tests_net_peer_new();
-    struct dj_starttls_session session  =
+    const char* const          TEST      = "send limit";
+    struct dj_tests_net_peer*  peer      = d_tests_net_peer_new();
+    struct dj_starttls_session session   =
     {
         .state = D_STARTTLS_STATE_CLOSED
     };
-    static char               text[600] = { 0 };
-    enum dj_starttls_error     too_long = D_TESTS_STARTTLS_UNREACHED;
-    enum dj_starttls_error     at_limit = D_TESTS_STARTTLS_UNREACHED;
-    size_t                    unsent   = 1;
-    bool                      result   = true;
+    static char                text[600] = { 0 };
+    enum dj_starttls_error     too_long  = D_TESTS_STARTTLS_UNREACHED;
+    enum dj_starttls_error     at_limit  = D_TESTS_STARTTLS_UNREACHED;
+    size_t                     unsent    = 1;
+    bool                       result    = true;
 
     if ( (peer) &&
          (d_tests_starttls_plain(&session,
@@ -2224,18 +2227,18 @@ d_tests_starttls_send_long(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST     = "send long";
-    struct dj_tests_net_peer*  peer     = d_tests_net_peer_new();
-    struct dj_starttls_session session  =
+    const char* const          TEST           = "send long";
+    struct dj_tests_net_peer*  peer           = d_tests_net_peer_new();
+    struct dj_starttls_session session        =
     {
         .state = D_STARTTLS_STATE_CLOSED
     };
-    static char               text[1100]     = { 0 };
-    static char               expected[1300] = { 0 };
-    bool                      heap     = false;
-    bool                      edges    = false;
-    bool                      limited  = false;
-    bool                      result   = true;
+    static char                text[1100]     = { 0 };
+    static char                expected[1300] = { 0 };
+    bool                       heap           = false;
+    bool                       edges          = false;
+    bool                       limited        = false;
+    bool                       result         = true;
 
     d_tests_starttls_repeat(text,
                             'b',
@@ -2314,7 +2317,7 @@ d_tests_starttls_write_fails(
 )
 {
     struct dj_starttls_session session = { .state = D_STARTTLS_STATE_CLOSED };
-    bool                      failed  = false;
+    bool                       failed  = false;
 
     if (d_tests_starttls_plain(&session,
                                _peer,
@@ -2350,12 +2353,12 @@ d_tests_starttls_broken_writes(
     struct dj_test_suite* _suite
 )
 {
-    const char* const        TEST    = "broken writes";
+    const char* const         TEST    = "broken writes";
     struct dj_tests_net_peer* peer    = d_tests_net_peer_new();
-    bool                     trickle = false;
-    bool                     failed  = false;
-    bool                     stalled = false;
-    bool                     result  = true;
+    bool                      trickle = false;
+    bool                      failed  = false;
+    bool                      stalled = false;
+    bool                      result  = true;
 
     // a peer that takes one byte at a time
     if (peer)
@@ -2415,9 +2418,9 @@ d_tests_starttls_read_fails(
 )
 {
     struct dj_starttls_session session = { .state = D_STARTTLS_STATE_CLOSED };
-    const char*               line    = NULL;
-    size_t                    length  = 0;
-    bool                      failed  = false;
+    const char*                line    = NULL;
+    size_t                     length  = 0;
+    bool                       failed  = false;
 
     if (d_tests_starttls_plain(&session,
                                _peer,
@@ -2450,11 +2453,11 @@ d_tests_starttls_broken_reads(
     struct dj_test_suite* _suite
 )
 {
-    const char* const        TEST      = "broken reads";
+    const char* const         TEST      = "broken reads";
     struct dj_tests_net_peer* peer      = d_tests_net_peer_new();
-    bool                     empty     = false;
-    bool                     timed_out = false;
-    bool                     result    = true;
+    bool                      empty     = false;
+    bool                      timed_out = false;
+    bool                      result    = true;
 
     // a peer that claims more than it read
     if (peer)

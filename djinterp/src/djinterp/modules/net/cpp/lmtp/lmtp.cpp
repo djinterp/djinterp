@@ -136,7 +136,7 @@ DResult<DClient> DClient::attach(
     const DAttachOptions&             _options
 )
 {
-    DClient            opened;
+    DClient           opened;
     const DVoidResult outcome = opened.open(_connection.release(),
                                             _options);
 
@@ -177,7 +177,7 @@ DServer::DServer(
     const DServerHandler& _handler
 )
     : smtp::DServer(internal::held<smtp::DServerOptions>(_options),
-                   _handler)
+                    _handler)
 {}
 
 NS_END  // lmtp

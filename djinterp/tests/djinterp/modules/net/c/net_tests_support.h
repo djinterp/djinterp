@@ -34,23 +34,23 @@ D_EXTERN_C_BEGIN
 struct dj_tests_net_mock
 {
     struct dj_net_connection base;             // must stay first
-    const unsigned char*    input;            // the bytes reads deliver
-    size_t                  input_size;       // how many there are
-    size_t                  input_at;         // how many were delivered
-    size_t                  read_limit;       // most bytes per read
+    const unsigned char*     input;            // the bytes reads deliver
+    size_t                   input_size;       // how many there are
+    size_t                   input_at;         // how many were delivered
+    size_t                   read_limit;       // most bytes per read
     enum dj_net_error        read_error;       // reported after the input
-    unsigned char*          output;           // where writes land
-    size_t                  output_capacity;  // its size
-    size_t                  output_length;    // how much was written
-    size_t                  write_limit;      // most bytes per write
+    unsigned char*           output;           // where writes land
+    size_t                   output_capacity;  // its size
+    size_t                   output_length;    // how much was written
+    size_t                   write_limit;      // most bytes per write
     enum dj_net_error        write_error;      // reported once it is full
-    size_t                  writes;           // writes that moved bytes
-    bool                    open;             // cleared by close
-    size_t                  closes;           // close calls
-    size_t                  shutdowns;        // shutdown calls
+    size_t                   writes;           // writes that moved bytes
+    bool                     open;             // cleared by close
+    size_t                   closes;           // close calls
+    size_t                   shutdowns;        // shutdown calls
     enum dj_net_shutdown     last_shutdown;    // the latest mode
-    size_t                  destroys;         // destroy calls
-    bool                    knows_local;      // answers its local endpoint
+    size_t                   destroys;         // destroy calls
+    bool                     knows_local;      // answers its local endpoint
 };
 
 // dj_tests_net_sink_buffer

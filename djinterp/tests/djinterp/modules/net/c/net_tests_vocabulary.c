@@ -183,17 +183,17 @@ d_tests_net_results(
     struct dj_test_suite* _suite
 )
 {
-    const char* const            TEST  = "dj_net_io_result";
-    const struct dj_net_io_result moved =
+    const char* const             TEST   = "dj_net_io_result";
+    const struct dj_net_io_result moved  =
         d_net_io_result_make(5u,
                              D_NET_OK);
-    const struct dj_net_io_result ended =
+    const struct dj_net_io_result ended  =
         d_net_io_result_make(0u,
                              D_NET_OK);
-    const struct dj_net_io_result torn  =
+    const struct dj_net_io_result torn   =
         d_net_io_result_make(3u,
                              D_NET_ERROR_CONNECTION_RESET);
-    bool                         result = true;
+    bool                          result = true;
 
     const bool ok  = ( (moved.count == 5u)         &&
                        (d_net_io_result_ok(moved)) &&
@@ -270,15 +270,15 @@ d_tests_net_ports(
     struct dj_test_suite* _suite
 )
 {
-    static const char* const BAD[] =
+    static const char* const  BAD[]     =
     {
         "", "65536", "8a", "-1", " 80", "+80", "99999999999999999999"
     };
-    const char* const        TEST      = "dj_net_port";
+    const char* const         TEST      = "dj_net_port";
     const struct dj_pack_text null_text = { NULL, 3u };
     dj_net_port               port      = 7u;
-    bool                     refused   = true;
-    bool                     result    = true;
+    bool                      refused   = true;
+    bool                      result    = true;
 
     const bool parsed = ( (d_net_port_parse(d_tests_net_text("00080"),
                                             &port) == D_NET_OK) &&
@@ -341,7 +341,7 @@ d_tests_net_endpoint_equality(
     const struct dj_net_endpoint* _endpoint
 )
 {
-    const char* const     TEST  = "d_net_endpoint_equal";
+    const char* const      TEST  = "d_net_endpoint_equal";
     struct dj_net_endpoint other = *_endpoint;
 
     const bool equal = ( (d_net_endpoint_equal(_endpoint,
@@ -383,10 +383,10 @@ d_tests_net_endpoint_records(
     struct dj_test_suite* _suite
 )
 {
-    const char* const        TEST     = "d_net_endpoint_set";
+    const char* const         TEST     = "d_net_endpoint_set";
     const struct dj_pack_text with_nul = { "a\0b", 3u };
     struct dj_net_endpoint    endpoint = { .port = 0u };
-    bool                     result   = true;
+    bool                      result   = true;
 
     // one byte more than an endpoint holds
     char too_long[D_NET_HOST_MAX + 2u] = { 0 };
@@ -458,9 +458,9 @@ d_tests_net_parse_records(
     struct dj_test_suite* _suite
 )
 {
-    const char* const     TEST     = "d_net_endpoint_parse";
+    const char* const      TEST     = "d_net_endpoint_parse";
     struct dj_net_endpoint endpoint = { .port = 0u };
-    bool                  result   = true;
+    bool                   result   = true;
 
     // an overlong host, a colon, a port digit
     char too_long[D_NET_HOST_MAX + 4u] = { 0 };
@@ -517,18 +517,18 @@ d_tests_net_endpoint_parse(
     struct dj_test_suite* _suite
 )
 {
-    static const char* const BAD[] =
+    static const char* const  BAD[]    =
     {
         "", "example.com", "example.com:", ":80", "[::1]", "[::1]80",
         "[::1]:", "[]:80", "::1:80", "[::1", "h:0", "h:65536", "h:8x"
     };
-    const char* const        TEST     = "d_net_endpoint_parse_parts";
+    const char* const         TEST     = "d_net_endpoint_parse_parts";
     const struct dj_pack_text with_nul = { "a\0b:80", 6u };
     const struct dj_pack_text zoned    = d_tests_net_text("[fe80::1%e0]:443");
     struct dj_pack_text       host     = { NULL, 0u };
     dj_net_port               port     = 0u;
-    bool                     refused  = true;
-    bool                     result   = true;
+    bool                      refused  = true;
+    bool                      result   = true;
 
     const bool split = ( (d_net_endpoint_parse_parts(
                               d_tests_net_text("example.com:80"),
@@ -594,9 +594,9 @@ d_tests_net_format_edges(
     struct dj_test_suite* _suite
 )
 {
-    const char* const     TEST     = "d_net_endpoint_format";
+    const char* const      TEST     = "d_net_endpoint_format";
     struct dj_net_endpoint endpoint = { .port = 0u };
-    bool                  result   = true;
+    bool                   result   = true;
 
     // room for the longest text an endpoint formats to
     char text[D_NET_ENDPOINT_TEXT_MAX + 1u] = { 0 };
@@ -652,11 +652,11 @@ d_tests_net_endpoint_format(
     struct dj_test_suite* _suite
 )
 {
-    const char* const     TEST     = "d_net_endpoint_format";
+    const char* const      TEST     = "d_net_endpoint_format";
     struct dj_net_endpoint endpoint = { .port = 0u };
     struct dj_pack_text    back     = { NULL, 0u };
     dj_net_port            port     = 0u;
-    bool                  result   = true;
+    bool                   result   = true;
 
     // room for the longest text an endpoint formats to
     char text[D_NET_ENDPOINT_TEXT_MAX + 1u] = { 0 };

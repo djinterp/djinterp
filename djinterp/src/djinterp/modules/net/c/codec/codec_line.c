@@ -253,7 +253,7 @@ d_net_line_buffer_find(
         return D_NET_LINE_FULL;
     }
 
-    const size_t             held = _buffer->end - _buffer->start;
+    const size_t              held = _buffer->end - _buffer->start;
     const struct dj_pack_text text = { _storage + _buffer->start,
                                       held };
 

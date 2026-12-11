@@ -888,7 +888,7 @@ NS_INTERNAL
         _server.running =
             ( (pem().written)                                 &&
               (_server.context.use_certificate_file(
-                   pem().certificate) == net::DIoError::none) &&
+                                   pem().certificate) == net::DIoError::none) &&
               (_server.context.use_private_key_file(pem().key) ==
                net::DIoError::none)                           &&
               (_server.acceptor.bind(net::DEndpoint("127.0.0.1",
@@ -956,14 +956,14 @@ tests_tls_context()
                                 "a context is valid in either role") && result;
     result = D_TESTS_NET_CHECK( (internal::pem().written) &&
                                 (server.use_certificate_file(
-                                     internal::pem().certificate) ==
+                                            internal::pem().certificate) ==
                                  net::DIoError::none)     &&
                                 (server.use_private_key_file(
-                                     internal::pem().key) ==
+                                            internal::pem().key) ==
                                  net::DIoError::none),
                                 "the certificate and key load") && result;
     result = D_TESTS_NET_CHECK(server.use_certificate_file(
-                                   "/nonexistent/djinterp.pem") ==
+                                          "/nonexistent/djinterp.pem") ==
                                net::DIoError::invalid_argument,
                                "a missing file is refused") && result;
 
@@ -1002,10 +1002,10 @@ tests_tls_prepare()
              result;
     result = D_TESTS_NET_CHECK( (internal::pem().written)         &&
                                 (wrong.use_certificate_file(
-                                     internal::pem().certificate) ==
+                                           internal::pem().certificate) ==
                                  net::DIoError::none)             &&
                                 (wrong.use_private_key_file(
-                                     internal::pem().certificate) ==
+                                           internal::pem().certificate) ==
                                  net::DIoError::invalid_argument) &&
                                 (wrong.failure() == D_TLS_ERROR_CONFIG),
                                 "a key that is no key is refused") && result;
@@ -1077,7 +1077,7 @@ tests_tls_settings()
     const int  before = internal::free_descriptor();
     const bool named  = ( (internal::pem().written) &&
                           (server.use_certificate_file(
-                               internal::pem().certificate) ==
+                                      internal::pem().certificate) ==
                            net::DIoError::none) );
 
     result = D_TESTS_NET_CHECK( (named)       &&
@@ -1192,11 +1192,11 @@ tests_tls_remaking()
     const int before = made;
 
     result = D_TESTS_NET_CHECK( (server.use_certificate_file(
-                                     internal::pem().certificate) ==
+                                            internal::pem().certificate) ==
                                  net::DIoError::none) &&
                                 (made == before)      &&
                                 (server.use_private_key_file(
-                                     internal::pem().key) ==
+                                            internal::pem().key) ==
                                  net::DIoError::none) &&
                                 (made == before + 1),
                                 "a server is made live by its key") && result;
@@ -1797,7 +1797,7 @@ tests_tls_upgrade()
 
     const bool started = ( (internal::start_upgrader(server)) &&
                            (context.use_verify_file(
-                                internal::pem().certificate) ==
+                                        internal::pem().certificate) ==
                             net::DIoError::none) );
     const bool asked   =
         ( (started)                                              &&
@@ -1956,7 +1956,7 @@ tests_tls_moving()
     net::DTlsConnection& from  = *static_cast<net::DTlsConnection*>(one.get());
     net::DTlsConnection& over  = *static_cast<net::DTlsConnection*>(two.get());
     net::DTlsConnection  moved(std::move(from));
-    const bool           empty =
+    const bool empty   =
         ( (!from.is_open())                           &&
           (internal::shut(from.read(&byte,
                                     1u)))             &&
@@ -1969,7 +1969,7 @@ tests_tls_moving()
           (from.info().version == D_TLS_VERSION_NONE) &&
           (from.remote_endpoint().port == 0u)         &&
           (from.local_endpoint().port == 0u) );
-    const bool           carried = internal::exchange(moved);
+    const bool carried = internal::exchange(moved);
 
     over = std::move(moved);
     over.close();

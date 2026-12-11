@@ -116,19 +116,19 @@ d_tests_codec_hex_strings(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST      = "hex strings";
-    uint8_t                   all[256]  = { 0 };
-    char                      text[513] = { 0 };
-    uint8_t                   back[256] = { 0 };
-    size_t                    length    = 0;
-    size_t                    size      = 0;
+    const char* const          TEST      = "hex strings";
+    uint8_t                    all[256]  = { 0 };
+    char                       text[513] = { 0 };
+    uint8_t                    back[256] = { 0 };
+    size_t                     length    = 0;
+    size_t                     size      = 0;
     const struct dj_pack_bytes octets    = { all,
                                             sizeof(all) };
     const struct dj_pack_text  odd       = { "abc",
                                             3 };
     const struct dj_pack_text  stray     = { "0g",
                                             2 };
-    bool                      result    = true;
+    bool                       result    = true;
 
     // every octet, in order
     for (size_t i = 0; i < sizeof(all); ++i)
@@ -201,17 +201,17 @@ d_tests_codec_hex_buffers(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST     = "hex buffers";
-    const struct dj_pack_bytes octets   = { "\x01\xab",
-                                           2 };
-    const struct dj_pack_text  digits   = { "01ab",
-                                           4 };
-    const struct dj_pack_text  missing  = { NULL,
-                                           2 };
-    char                      out[8]   = "kept";
-    size_t                    length   = 0;
-    size_t                    size     = 0;
-    bool                      result   = true;
+    const char* const          TEST    = "hex buffers";
+    const struct dj_pack_bytes octets  = { "\x01\xab",
+                                          2 };
+    const struct dj_pack_text  digits  = { "01ab",
+                                          4 };
+    const struct dj_pack_text  missing = { NULL,
+                                          2 };
+    char                       out[8]  = "kept";
+    size_t                     length  = 0;
+    size_t                     size    = 0;
+    bool                       result  = true;
 
     result = D_TESTS_NET_ASSERT(
                  ( (d_net_hex_encode(octets,
@@ -279,13 +279,13 @@ static
 bool
 d_tests_codec_hex_limits(void)
 {
-    static const uint8_t      one     = 0x5au;
-    const size_t              most    = (SIZE_MAX - 1u) / 2u;
+    static const uint8_t       one     = 0x5au;
+    const size_t               most    = (SIZE_MAX - 1u) / 2u;
     const struct dj_pack_bytes longest = { &one,
                                           most };
     const struct dj_pack_bytes beyond  = { &one,
                                           most + 1u };
-    size_t                    length  = 0;
+    size_t                     length  = 0;
 
     return ( (d_net_hex_encode(longest,
                                0u,
@@ -319,9 +319,9 @@ d_tests_codec_hex_edges_encode(void)
                                           1 };
     const struct dj_pack_bytes octets  = { "\x01\xab",
                                           2 };
-    char                      out[8]  = "XXXXXXX";
-    char                      tiny[1] = { 'X' };
-    size_t                    length  = 7;
+    char                       out[8]  = "XXXXXXX";
+    char                       tiny[1] = { 'X' };
+    size_t                     length  = 7;
 
     return ( (d_net_hex_encode(none,
                                0u,
@@ -370,18 +370,18 @@ static
 bool
 d_tests_codec_hex_edges_decode(void)
 {
-    const struct dj_pack_text none     = { NULL,
-                                          0 };
-    const struct dj_pack_text missing  = { NULL,
-                                          1 };
-    const struct dj_pack_text first    = { "zf",
-                                          2 };
-    const struct dj_pack_text digits   = { "ff00",
-                                          4 };
-    uint8_t                  back[3]  = { 0x11u,
+    const struct dj_pack_text none    = { NULL,
+                                         0 };
+    const struct dj_pack_text missing = { NULL,
+                                         1 };
+    const struct dj_pack_text first   = { "zf",
+                                         2 };
+    const struct dj_pack_text digits  = { "ff00",
+                                         4 };
+    uint8_t                   back[3] = { 0x11u,
                                           0x22u,
                                           0x33u };
-    size_t                   size     = 9;
+    size_t                    size    = 9;
 
     return ( (d_net_hex_decode(none,
                                back,

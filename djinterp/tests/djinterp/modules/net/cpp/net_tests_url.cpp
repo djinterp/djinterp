@@ -187,7 +187,7 @@ bool
 tests_net_url_parse()
 {
     const net::DUrlResult full = net::DUrl::parse(
-                                       "https://user@Example.COM/a/b?q#f");
+                                     "https://user@Example.COM/a/b?q#f");
     const net::DUrlResult bad  = net::DUrl::parse("http://h:99999/");
     const net::DUrl&      parsed = full.value;
     bool                  result = true;
@@ -328,10 +328,10 @@ tests_net_url_resolution()
     const net::DUrl        base   = net::DUrl::parse(
                                         "http://a/b/c/d;p?q").value;
     const net::DUrlResult near    = base.resolve(
-                                        net::DUrl::parse("../g").value);
+                                             net::DUrl::parse("../g").value);
     const net::DUrlResult far     = base.resolve(
-                                        net::DUrl::parse("g/../../" +
-                                                        tail).value);
+                                             net::DUrl::parse("g/../../" +
+                                                              tail).value);
     const net::DUrlResult refused = net::DUrl::parse("g").value.resolve(base);
     const net::DUrlResult normal  = net::DUrl::parse(
                                         "HTTP://Example.COM:80/%7Ea/./b")

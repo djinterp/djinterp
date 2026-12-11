@@ -123,7 +123,7 @@ struct dj_ftp_type
 {
     enum dj_ftp_data_type      data_type;  // A, E, I, or L
     enum dj_ftp_format_control format;     // A and E only; NONE omits it
-    unsigned                  byte_size;  // L only: bits per byte, 1-255
+    unsigned                   byte_size;  // L only: bits per byte, 1-255
 };
 
 // 2.1.4

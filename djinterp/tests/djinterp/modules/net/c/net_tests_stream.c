@@ -165,11 +165,11 @@ d_tests_net_dispatch_edges(
     struct dj_test_suite* _suite
 )
 {
-    const char* const       TEST   = "dj_net_connection";
+    const char* const        TEST   = "dj_net_connection";
     struct dj_net_connection liar   = { NULL };
     struct dj_net_connection empty  = { NULL };
-    unsigned char           octet  = 0u;
-    bool                    result = true;
+    unsigned char            octet  = 0u;
+    bool                     result = true;
 
     (void)d_net_connection_init(&liar,
                                 &LIAR_OPERATIONS);
@@ -231,11 +231,11 @@ d_tests_net_dispatch(
     struct dj_test_suite* _suite
 )
 {
-    const char* const       TEST   = "dj_net_connection";
+    const char* const        TEST   = "dj_net_connection";
     struct dj_net_connection liar   = { NULL };
     struct dj_net_connection empty  = { NULL };
-    unsigned char           octet  = 0u;
-    bool                    result = true;
+    unsigned char            octet  = 0u;
+    bool                     result = true;
 
     const bool init = ( (d_net_connection_init(&liar,
                                                &LIAR_OPERATIONS))     &&
@@ -294,7 +294,7 @@ d_tests_net_complete(
     struct dj_net_connection        adopted   = { NULL };
     struct dj_net_connection        refused   = { NULL };
     struct dj_net_connection        handed    = { NULL };
-    bool                           missing   = true;
+    bool                            missing   = true;
 
     (void)d_net_connection_init(&adopted,
                                 &LIAR_OPERATIONS);
@@ -444,11 +444,11 @@ d_tests_net_lifetime(
     struct dj_test_suite* _suite
 )
 {
-    const char* const       TEST    = "dj_net_connection lifetime";
+    const char* const        TEST    = "dj_net_connection lifetime";
     struct dj_tests_net_mock full    = { .open = false };
     struct dj_tests_net_mock minimal = { .open = false };
     struct dj_net_endpoint   address = { .port = 0u };
-    bool                    result  = true;
+    bool                     result  = true;
 
     d_tests_net_mock_init(&full,
                           true);
@@ -466,6 +466,7 @@ d_tests_net_lifetime(
                                                      (enum dj_net_shutdown)9) ==
                            D_NET_ERROR_INVALID_ARGUMENT)               &&
                           (full.shutdowns == 1u) );
+
     const bool unknown = d_tests_net_endpoints_unknown(&full,
                                                        &minimal);
     const bool remote  = ( (d_net_connection_remote_endpoint(&full.base,
@@ -512,13 +513,13 @@ d_tests_net_available(
     struct dj_test_suite* _suite
 )
 {
-    const char* const       TEST      = "d_net_connection_available";
+    const char* const        TEST      = "d_net_connection_available";
     struct dj_tests_net_mock full      = { .open = false };
     struct dj_tests_net_mock minimal   = { .open = false };
     struct dj_net_connection empty     = { NULL };
-    unsigned char           octets[3] = { 1u, 2u, 3u };
-    size_t                  count     = 7u;
-    bool                    result    = true;
+    unsigned char            octets[3] = { 1u, 2u, 3u };
+    size_t                   count     = 7u;
+    bool                     result    = true;
 
     d_tests_net_mock_init(&full,
                           true);
@@ -590,7 +591,7 @@ d_tests_net_write_stops(
 )
 {
     struct dj_tests_net_mock mock = { .open = false };
-    size_t                  done = 0u;
+    size_t                   done = 0u;
 
     // the bytes to write, and room for the six a full connection takes
     unsigned char source[10] = { 0 };
@@ -643,10 +644,10 @@ d_tests_net_exact_writes(
     struct dj_test_suite* _suite
 )
 {
-    const char* const       TEST   = "d_net_write_all";
+    const char* const        TEST   = "d_net_write_all";
     struct dj_tests_net_mock mock   = { .open = false };
-    size_t                  done   = 0u;
-    bool                    result = true;
+    size_t                   done   = 0u;
+    bool                     result = true;
 
     // the bytes to write, and room for them
     unsigned char source[10] = { 0 };
@@ -695,7 +696,7 @@ d_tests_net_read_stops(
 )
 {
     struct dj_tests_net_mock mock = { .open = false };
-    size_t                  done = 9u;
+    size_t                   done = 9u;
 
     // the stream, and room for more than it holds
     unsigned char source[10] = { 0 };
@@ -750,10 +751,10 @@ d_tests_net_exact(
     struct dj_test_suite* _suite
 )
 {
-    const char* const       TEST   = "d_net_read_exactly";
+    const char* const        TEST   = "d_net_read_exactly";
     struct dj_tests_net_mock mock   = { .open = false };
-    size_t                  done   = 9u;
-    bool                    result = true;
+    size_t                   done   = 9u;
+    bool                     result = true;
 
     // the stream, and room for it
     unsigned char source[10] = { 0 };
@@ -817,11 +818,11 @@ d_tests_net_pumps(
     struct dj_test_suite* _suite
 )
 {
-    const char* const       TEST   = "d_net_pump";
+    const char* const        TEST   = "d_net_pump";
     struct dj_tests_net_mock source = { .open = false };
     struct dj_tests_net_mock sink   = { .open = false };
-    size_t                  total  = 0u;
-    bool                    result = true;
+    size_t                   total  = 0u;
+    bool                     result = true;
 
     // more than two chunks, and a target that holds it all
     unsigned char data[10000]   = { 0 };
@@ -896,7 +897,7 @@ d_tests_net_read_all_stops(
     const struct dj_pack_sink       none   = { NULL, NULL };
     struct dj_tests_net_mock        mock   = { .open = false };
     struct dj_tests_net_sink_buffer buffer = { .length = 0u };
-    size_t                         total  = 0u;
+    size_t                          total  = 0u;
 
     // the stream, and a sink too small for it
     unsigned char data[10000]  = { 0 };
@@ -956,11 +957,11 @@ d_tests_net_bulk(
     struct dj_test_suite* _suite
 )
 {
-    const char* const              TEST   = "d_net_read_all";
+    const char* const               TEST   = "d_net_read_all";
     struct dj_tests_net_mock        mock   = { .open = false };
     struct dj_tests_net_sink_buffer buffer = { .length = 0u };
-    size_t                         total  = 0u;
-    bool                           result = true;
+    size_t                          total  = 0u;
+    bool                            result = true;
 
     // the stream, and room for all of it
     unsigned char data[10000]   = { 0 };
@@ -1054,8 +1055,8 @@ d_tests_net_frame_refusals(
 )
 {
     struct dj_tests_net_mock reader = { .open = false };
-    size_t                  length = 0u;
-    size_t                  sent   = 0u;
+    size_t                   length = 0u;
+    size_t                   sent   = 0u;
 
     // a frame larger than one chunk, its wire form, and room to read it
     unsigned char payload[D_NET_IO_CHUNK + 100u]                        = { 0 };
@@ -1114,12 +1115,12 @@ d_tests_net_frame_reads(
     struct dj_test_suite* _suite
 )
 {
-    const char* const       TEST   = "d_net_read_frame";
+    const char* const        TEST   = "d_net_read_frame";
     struct dj_tests_net_mock reader = { .open = false };
-    size_t                  length = 0u;
-    size_t                  writes = 0u;
-    size_t                  sent   = 0u;
-    bool                    result = true;
+    size_t                   length = 0u;
+    size_t                   writes = 0u;
+    size_t                   sent   = 0u;
+    bool                     result = true;
 
     // a frame larger than one chunk, its wire form, and room to read it
     unsigned char payload[D_NET_IO_CHUNK + 100u]                        = { 0 };
@@ -1229,9 +1230,9 @@ d_tests_net_frames(
     {
         0x00u, 0x00u, 0x00u, 0x05u, 'h', 'e', 'l', 'l', 'o'
     };
-    const char* const       TEST   = "d_net_write_frame";
-    struct dj_tests_net_mock mock   = { .open = false };
-    bool                    result = true;
+    const char* const          TEST        = "d_net_write_frame";
+    struct dj_tests_net_mock   mock        = { .open = false };
+    bool                       result      = true;
 
     // room for the small frame
     unsigned char wire[16] = { 0 };
@@ -1299,8 +1300,8 @@ d_tests_net_frame_sink_stops(
     const struct dj_pack_sink       none   = { NULL, NULL };
     struct dj_tests_net_mock        reader = { .open = false };
     struct dj_tests_net_sink_buffer buffer = { .length = 0u };
-    size_t                         length = 0u;
-    size_t                         sent   = 0u;
+    size_t                          length = 0u;
+    size_t                          sent   = 0u;
 
     // a frame of several chunks, its wire form, and a sink's storage
     unsigned char payload[(3u * D_NET_IO_CHUNK) + 17u] = { 0 };
@@ -1367,12 +1368,12 @@ d_tests_net_frames_sink(
     struct dj_test_suite* _suite
 )
 {
-    const char* const              TEST   = "d_net_read_frame_sink";
+    const char* const               TEST   = "d_net_read_frame_sink";
     struct dj_tests_net_mock        reader = { .open = false };
     struct dj_tests_net_sink_buffer buffer = { .length = 0u };
-    size_t                         length = 0u;
-    size_t                         sent   = 0u;
-    bool                           result = true;
+    size_t                          length = 0u;
+    size_t                          sent   = 0u;
+    bool                            result = true;
 
     // a frame of several chunks, its wire form, and a sink's storage
     unsigned char payload[(3u * D_NET_IO_CHUNK) + 17u] = { 0 };

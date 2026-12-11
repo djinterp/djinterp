@@ -244,7 +244,7 @@ d_ssh_internal_try_methods(
 )
 {
     const struct dj_ssh_engine_vtable* const engine = _session->engine;
-    const size_t                            length = strlen(_methods);
+    const size_t                             length = strlen(_methods);
 
     enum dj_ssh_error outcome = D_SSH_ERROR_NO_AUTH_METHOD;
     enum dj_ssh_error status  = D_SSH_OK;
@@ -350,7 +350,7 @@ d_ssh_authenticate(
         return D_SSH_ERROR_STATE;
     }
 
-    const char*      offered = NULL;
+    const char*       offered = NULL;
     enum dj_ssh_error status  =
         _session->engine->auth_methods(_session->handle,
                                        _credentials->user,

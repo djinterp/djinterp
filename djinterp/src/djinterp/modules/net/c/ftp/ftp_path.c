@@ -45,7 +45,7 @@ d_ftp_pathname_quote(
         return D_FTP_ERROR_INVALID_ARGUMENT;
     }
 
-    const size_t             length = strlen(_path);
+    const size_t              length = strlen(_path);
     const struct dj_pack_text path   = { _path,
                                         length };
 

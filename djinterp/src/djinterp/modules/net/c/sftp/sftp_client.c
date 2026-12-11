@@ -111,9 +111,9 @@ d_sftp_internal_client_receive(
         const size_t               size    = _client->buffer_end -
                                              _client->buffer_start;
         size_t                     total   = 0u;
-        const enum dj_sftp_frame    frame   = d_sftp_packet_frame(pending,
-                                                                  size,
-                                                                  &total);
+        const enum dj_sftp_frame   frame   = d_sftp_packet_frame(pending,
+                                                                 size,
+                                                                 &total);
 
         // a length no packet may have
         if (frame == D_SFTP_FRAME_MALFORMED)
@@ -274,7 +274,7 @@ d_sftp_internal_client_status(
     struct dj_sftp_packet* _packet
 )
 {
-    uint32_t           code    = 0u;
+    uint32_t            code    = 0u;
     struct dj_pack_text message = { NULL, 0u };
 
     // a status of the right shape
@@ -607,10 +607,10 @@ d_sftp_internal_client_attributes(
 {
     struct dj_sftp_packet packet = { 0u, 0u, { NULL, 0u, 0u, false } };
     enum dj_sftp_error    error  = d_sftp_internal_client_answer(
-                                      _client,
-                                      _id,
-                                      D_SFTP_FXP_ATTRS,
-                                      &packet);
+                                       _client,
+                                       _id,
+                                       D_SFTP_FXP_ATTRS,
+                                       &packet);
 
     // one record, and nothing after it
     if ( (error == D_SFTP_OK) &&
@@ -649,13 +649,13 @@ d_sftp_internal_client_single_name(
 )
 {
     struct dj_sftp_packet packet = { 0u, 0u, { NULL, 0u, 0u, false } };
-    struct dj_sftp_name   name = { 0 };
-    uint32_t             count  = 0u;
+    struct dj_sftp_name   name   = { 0 };
+    uint32_t              count  = 0u;
     enum dj_sftp_error    error  = d_sftp_internal_client_answer(
-                                      _client,
-                                      _id,
-                                      D_SFTP_FXP_NAME,
-                                      &packet);
+                                       _client,
+                                       _id,
+                                       D_SFTP_FXP_NAME,
+                                       &packet);
 
     memset(&name,
            0,
@@ -803,9 +803,9 @@ d_sftp_internal_client_limits(
 {
     struct dj_sftp_packet packet = { 0u, 0u, { NULL, 0u, 0u, false } };
     struct dj_sftp_limits limits = { 0u, 0u, 0u, 0u };
-    uint32_t             id     = 0u;
-    size_t               mark   = 0u;
-    const bool           built  =
+    uint32_t              id     = 0u;
+    size_t                mark   = 0u;
+    const bool            built  =
         ( (d_sftp_internal_client_begin(_client,
                                         D_SFTP_FXP_EXTENDED,
                                         &id,
@@ -876,15 +876,15 @@ d_sftp_internal_client_handshake(
 )
 {
     struct dj_sftp_packet packet = { 0u, 0u, { NULL, 0u, 0u, false } };
-    size_t               mark   = 0u;
+    size_t                mark   = 0u;
 
     _client->writer.size   = 0u;
     _client->writer.failed = false;
 
-    const bool        built = d_sftp_packet_begin(&_client->writer,
-                                                  D_SFTP_FXP_INIT,
-                                                  D_SFTP_VERSION,
-                                                  &mark);
+    const bool         built = d_sftp_packet_begin(&_client->writer,
+                                                   D_SFTP_FXP_INIT,
+                                                   D_SFTP_VERSION,
+                                                   &mark);
     enum dj_sftp_error error = d_sftp_internal_client_send(_client,
                                                            built,
                                                            mark);
@@ -1138,7 +1138,7 @@ d_sftp_client_realpath(
     size_t                 _capacity
 )
 {
-    uint32_t          id    = 0u;
+    uint32_t           id    = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
                                                             _path,
                                                             _out);
@@ -1177,7 +1177,7 @@ d_sftp_client_stat(
     struct dj_sftp_attributes* _out
 )
 {
-    uint32_t          id    = 0u;
+    uint32_t           id    = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
                                                             _path,
                                                             _out);
@@ -1207,7 +1207,7 @@ d_sftp_client_lstat(
     struct dj_sftp_attributes* _out
 )
 {
-    uint32_t          id    = 0u;
+    uint32_t           id    = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
                                                             _path,
                                                             _out);
@@ -1238,7 +1238,7 @@ d_sftp_client_setstat(
     const struct dj_sftp_attributes* _attributes
 )
 {
-    uint32_t          id    = 0u;
+    uint32_t           id    = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
                                                             _path,
                                                             _attributes);
@@ -1274,7 +1274,7 @@ d_sftp_client_remove(
     const char*            _path
 )
 {
-    uint32_t          id    = 0u;
+    uint32_t           id    = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
                                                             _path,
                                                             _path);
@@ -1305,8 +1305,8 @@ d_sftp_client_rename(
     bool                   _replace
 )
 {
-    uint32_t          id    = 0u;
-    size_t            mark  = 0u;
+    uint32_t           id    = 0u;
+    size_t             mark  = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
                                                             _from,
                                                             _to);
@@ -1358,7 +1358,7 @@ d_sftp_client_readlink(
     size_t                 _capacity
 )
 {
-    uint32_t          id    = 0u;
+    uint32_t           id    = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
                                                             _path,
                                                             _out);
@@ -1398,8 +1398,8 @@ d_sftp_client_symlink(
     const char*            _link
 )
 {
-    uint32_t          id    = 0u;
-    size_t            mark  = 0u;
+    uint32_t           id    = 0u;
+    size_t             mark  = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
                                                             _target,
                                                             _link);
@@ -1436,7 +1436,7 @@ d_sftp_client_mkdir(
     const struct dj_sftp_attributes* _attributes
 )
 {
-    uint32_t          id    = 0u;
+    uint32_t           id    = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
                                                             _path,
                                                             _path);
@@ -1472,7 +1472,7 @@ d_sftp_client_rmdir(
     const char*            _path
 )
 {
-    uint32_t          id    = 0u;
+    uint32_t           id    = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
                                                             _path,
                                                             _path);
@@ -1513,14 +1513,14 @@ d_sftp_internal_client_entries(
 )
 {
     struct dj_sftp_packet packet = { 0u, 0u, { NULL, 0u, 0u, false } };
-    uint32_t             id     = 0u;
-    uint32_t             count  = 0u;
+    uint32_t              id     = 0u;
+    uint32_t              count  = 0u;
     enum dj_sftp_error    error  = d_sftp_internal_client_handle_request(
-                                      _client,
-                                      D_SFTP_FXP_READDIR,
-                                      NULL,
-                                      _handle,
-                                      &id);
+                                       _client,
+                                       D_SFTP_FXP_READDIR,
+                                       NULL,
+                                       _handle,
+                                       &id);
 
     // a NAME, or the directory's end
     if (error == D_SFTP_OK)
@@ -1582,10 +1582,10 @@ d_sftp_client_list(
 )
 {
     struct dj_sftp_handle handle = { 0 };
-    uint32_t             id    = 0u;
-    enum dj_sftp_error    error = d_sftp_internal_client_ready(_client,
-                                                               _path,
-                                                               _path);
+    uint32_t              id     = 0u;
+    enum dj_sftp_error    error  = d_sftp_internal_client_ready(_client,
+                                                                _path,
+                                                                _path);
 
     // the callback is checked apart, since ISO C forbids viewing it as
     // data; a missing argument outranks a closed client, as everywhere
@@ -1651,14 +1651,14 @@ d_sftp_client_open_file(
     struct dj_sftp_handle*           _out
 )
 {
-    const uint32_t    known = D_SFTP_OPEN_READ     |
-                              D_SFTP_OPEN_WRITE    |
-                              D_SFTP_OPEN_APPEND   |
-                              D_SFTP_OPEN_CREATE   |
-                              D_SFTP_OPEN_TRUNCATE |
-                              D_SFTP_OPEN_EXCLUSIVE;
-    uint32_t          id    = 0u;
-    size_t            mark  = 0u;
+    const uint32_t     known = D_SFTP_OPEN_READ     |
+                               D_SFTP_OPEN_WRITE    |
+                               D_SFTP_OPEN_APPEND   |
+                               D_SFTP_OPEN_CREATE   |
+                               D_SFTP_OPEN_TRUNCATE |
+                               D_SFTP_OPEN_EXCLUSIVE;
+    uint32_t           id    = 0u;
+    size_t             mark  = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
                                                             _path,
                                                             _out);
@@ -1705,7 +1705,7 @@ d_sftp_client_close_file(
     const struct dj_sftp_handle* _handle
 )
 {
-    uint32_t          id    = 0u;
+    uint32_t           id    = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
                                                             _handle,
                                                             _handle);
@@ -1741,7 +1741,7 @@ d_sftp_client_read(
 {
     struct dj_sftp_packet packet = { 0u, 0u, { NULL, 0u, 0u, false } };
     struct dj_pack_bytes  data   = { NULL, 0u };
-    uint32_t             id     = 0u;
+    uint32_t              id     = 0u;
     enum dj_sftp_error    error  = d_sftp_internal_client_ready(_client,
                                                                 _handle,
                                                                 _buffer);
@@ -1812,7 +1812,7 @@ d_sftp_client_fstat(
     struct dj_sftp_attributes*   _out
 )
 {
-    uint32_t          id    = 0u;
+    uint32_t           id    = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
                                                             _handle,
                                                             _out);
@@ -1842,7 +1842,7 @@ d_sftp_client_fsync(
     const struct dj_sftp_handle* _handle
 )
 {
-    uint32_t          id    = 0u;
+    uint32_t           id    = 0u;
     enum dj_sftp_error error = d_sftp_internal_client_ready(_client,
                                                             _handle,
                                                             _handle);

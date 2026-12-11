@@ -26,7 +26,7 @@
 // d_tests_tls_the_world
 //   the run's world, and whether it is open.
 static struct dj_tests_tls_world d_tests_tls_the_world;
-static bool                     d_tests_tls_world_ready = false;
+static bool                      d_tests_tls_world_ready = false;
 
 /*
 d_tests_tls_client_config
@@ -334,8 +334,8 @@ d_tests_tls_pair_receive(
     size_t*                _received
 )
 {
-    unsigned char          chunk[1500] = { 0 };
-    size_t                 count       = 0u;
+    unsigned char           chunk[1500] = { 0 };
+    size_t                  count       = 0u;
     const enum dj_tls_error status      = d_tls_session_read(_to,
                                                              chunk,
                                                              sizeof(chunk),

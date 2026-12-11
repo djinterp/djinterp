@@ -174,7 +174,7 @@ d_tests_lmtp_server_each(
     struct dj_test_suite* _suite
 )
 {
-    static const char* const FINALS[] =
+    static const char* const       FINALS[] =
     {
         "220 localhost LMTP ready\r\n",
         "250-localhost Hello c.example\r\n",
@@ -188,10 +188,10 @@ d_tests_lmtp_server_each(
         "221 2.0.0 Closing connection\r\n",
         NULL
     };
-    const char* const              TEST  = "LMTP server (each recipient)";
-    struct dj_tests_lmtp_mailboxes boxes = {0};
-    enum dj_smtp_error             ended = D_SMTP_ERROR_STATE;
-    struct dj_tests_net_peer*      peer  = d_tests_lmtp_serve(
+    const char* const              TEST     = "LMTP server (each recipient)";
+    struct dj_tests_lmtp_mailboxes boxes    = {0};
+    enum dj_smtp_error             ended    = D_SMTP_ERROR_STATE;
+    struct dj_tests_net_peer*      peer     = d_tests_lmtp_serve(
         "LHLO c.example\r\nMAIL FROM:<alice@example.org>\r\n"
         "RCPT TO:<bob@example.com>\r\nRCPT TO:<reject@example.com>\r\n"
         "RCPT TO:<full@example.com>\r\nRCPT TO:<carol@example.com>\r\n"
@@ -201,7 +201,7 @@ d_tests_lmtp_server_each(
         0u,
         &boxes,
         &ended);
-    bool                           result = true;
+    bool                           result   = true;
 
     // without its peer the test ends here
     if (!D_TESTS_NET_ASSERT( (peer != NULL),
@@ -255,7 +255,7 @@ d_tests_lmtp_server_hellos(
     struct dj_test_suite* _suite
 )
 {
-    static const char* const ORDER[] =
+    static const char* const       ORDER[] =
     {
         "220 localhost LMTP ready\r\n",
         "500 5.5.1 This is LMTP: say LHLO\r\n",
@@ -264,10 +264,10 @@ d_tests_lmtp_server_hellos(
         "250-localhost Hello c.example\r\n",
         NULL
     };
-    const char* const              TEST  = "LMTP server (hellos)";
-    struct dj_tests_lmtp_mailboxes boxes = {0};
-    enum dj_smtp_error             ended = D_SMTP_ERROR_STATE;
-    struct dj_tests_net_peer*      peer  = d_tests_lmtp_serve(
+    const char* const              TEST    = "LMTP server (hellos)";
+    struct dj_tests_lmtp_mailboxes boxes   = {0};
+    enum dj_smtp_error             ended   = D_SMTP_ERROR_STATE;
+    struct dj_tests_net_peer*      peer    = d_tests_lmtp_serve(
         "EHLO c.example\r\nHELO c.example\r\nMAIL FROM:<a@example.org>\r\n"
         "LHLO c.example\r\nQUIT\r\n",
         true,
@@ -313,17 +313,17 @@ d_tests_lmtp_server_no_recipient(
     struct dj_test_suite* _suite
 )
 {
-    static const char* const ORDER[] =
+    static const char* const       ORDER[] =
     {
         "550 ",
         "503 5.5.1 No valid recipients\r\n",
         "221 ",
         NULL
     };
-    const char* const              TEST  = "LMTP server (no recipient)";
-    struct dj_tests_lmtp_mailboxes boxes = {0};
-    enum dj_smtp_error             ended = D_SMTP_ERROR_STATE;
-    struct dj_tests_net_peer*      peer  = d_tests_lmtp_serve(
+    const char* const              TEST    = "LMTP server (no recipient)";
+    struct dj_tests_lmtp_mailboxes boxes   = {0};
+    enum dj_smtp_error             ended   = D_SMTP_ERROR_STATE;
+    struct dj_tests_net_peer*      peer    = d_tests_lmtp_serve(
         "LHLO c.example\r\nMAIL FROM:<a@example.org>\r\n"
         "RCPT TO:<reject@example.com>\r\nDATA\r\nQUIT\r\n",
         true,
@@ -369,7 +369,7 @@ d_tests_lmtp_server_one_verdict(
     struct dj_test_suite* _suite
 )
 {
-    static const char* const ORDER[] =
+    static const char* const       ORDER[] =
     {
         "354 ",
         "554 5.6.0 Message rejected\r\n554 5.6.0 Message rejected\r\n",
@@ -378,10 +378,10 @@ d_tests_lmtp_server_one_verdict(
         "221 ",
         NULL
     };
-    const char* const              TEST  = "LMTP server (one verdict)";
-    struct dj_tests_lmtp_mailboxes boxes = {0};
-    enum dj_smtp_error             ended = D_SMTP_ERROR_STATE;
-    struct dj_tests_net_peer*      peer  = d_tests_lmtp_serve(
+    const char* const              TEST    = "LMTP server (one verdict)";
+    struct dj_tests_lmtp_mailboxes boxes   = {0};
+    enum dj_smtp_error             ended   = D_SMTP_ERROR_STATE;
+    struct dj_tests_net_peer*      peer    = d_tests_lmtp_serve(
         "LHLO c.example\r\nMAIL FROM:<a@example.org>\r\n"
         "RCPT TO:<b@example.com>\r\nRCPT TO:<c@example.com>\r\n"
         "DATA\r\nplease refuse this\r\n.\r\n"
@@ -429,17 +429,17 @@ d_tests_lmtp_server_oversize(
     struct dj_test_suite* _suite
 )
 {
-    static const char* const ORDER[] =
+    static const char* const       ORDER[] =
     {
         "354 ",
         "552 5.3.4 Message size exceeds fixed maximum message size\r\n"
         "552 5.3.4 Message size exceeds fixed maximum message size\r\n",
         NULL
     };
-    const char* const              TEST  = "LMTP server (oversize)";
-    struct dj_tests_lmtp_mailboxes boxes = {0};
-    enum dj_smtp_error             ended = D_SMTP_ERROR_STATE;
-    struct dj_tests_net_peer*      peer  = d_tests_lmtp_serve(
+    const char* const              TEST    = "LMTP server (oversize)";
+    struct dj_tests_lmtp_mailboxes boxes   = {0};
+    enum dj_smtp_error             ended   = D_SMTP_ERROR_STATE;
+    struct dj_tests_net_peer*      peer    = d_tests_lmtp_serve(
         "LHLO c.example\r\nMAIL FROM:<a@example.org>\r\n"
         "RCPT TO:<b@example.com>\r\nRCPT TO:<c@example.com>\r\n"
         "DATA\r\nthis line is longer than sixteen bytes\r\n.\r\nQUIT\r\n",
@@ -484,7 +484,7 @@ d_tests_lmtp_server_smtp(
     struct dj_test_suite* _suite
 )
 {
-    static const char* const ORDER[] =
+    static const char* const       ORDER[] =
     {
         "220 localhost ESMTP ready\r\n",
         "500 5.5.2 Command not recognized\r\n",
@@ -492,10 +492,10 @@ d_tests_lmtp_server_smtp(
         "554 5.5.1 No valid recipients\r\n",
         NULL
     };
-    const char* const              TEST  = "SMTP server (no LHLO)";
-    struct dj_tests_lmtp_mailboxes boxes = {0};
-    enum dj_smtp_error             ended = D_SMTP_ERROR_STATE;
-    struct dj_tests_net_peer*      peer  = d_tests_lmtp_serve(
+    const char* const              TEST    = "SMTP server (no LHLO)";
+    struct dj_tests_lmtp_mailboxes boxes   = {0};
+    enum dj_smtp_error             ended   = D_SMTP_ERROR_STATE;
+    struct dj_tests_net_peer*      peer    = d_tests_lmtp_serve(
         "LHLO c.example\r\nEHLO c.example\r\nMAIL FROM:<a@example.org>\r\n"
         "DATA\r\nQUIT\r\n",
         false,

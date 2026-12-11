@@ -434,7 +434,7 @@ enum dj_net_protocol
 // nonzero count may accompany an error, when bytes moved before it struck.
 struct dj_net_io_result
 {
-    size_t           count;  // bytes transferred
+    size_t            count;  // bytes transferred
     enum dj_net_error error;  // D_NET_OK on success
 };
 
@@ -449,7 +449,7 @@ struct dj_net_io_result
 // `host` NUL-terminated.
 struct dj_net_endpoint
 {
-    char                host[D_NET_HOST_MAX + 1];  // NUL-terminated
+    char                 host[D_NET_HOST_MAX + 1];  // NUL-terminated
     dj_net_port          port;                      // host byte order
     enum dj_net_protocol protocol;                  // the transport
 };

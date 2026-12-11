@@ -27,15 +27,15 @@
 // cause, and the session's detail.
 struct dj_tests_starttls_breakage
 {
-    const char*           name;     // the assertion's message
-    bool                  lies;     // the peer's reads claim too much
-    bool                  refuses;  // its writes fail from now on
-    bool                  resets;   // as a reset connection's would
+    const char*            name;     // the assertion's message
+    bool                   lies;     // the peer's reads claim too much
+    bool                   refuses;  // its writes fail from now on
+    bool                   resets;   // as a reset connection's would
     enum dj_tls_error      record;   // what the toy says of records
-    char                  call;     // the call that meets it
+    char                   call;     // the call that meets it
     enum dj_starttls_error status;   // what the call reports
     enum dj_net_error      cause;    // the connection's error kept
-    const char*           detail;   // the session's detail
+    const char*            detail;   // the session's detail
 };
 
 /**
@@ -267,8 +267,8 @@ d_tests_starttls_optional_client(
     struct dj_test_suite* _suite
 )
 {
-    const char* const               TEST    = "optional client certificate";
-    const uint32_t                  NONE    =
+    const char* const                TEST    = "optional client certificate";
+    const uint32_t                   NONE    =
         (uint32_t)(D_TLS_VERIFY_FLAG_NO_CERTIFICATE |
                    D_TLS_VERIFY_FLAG_NOT_PERFORMED);
     struct dj_starttls_session       session =
@@ -277,9 +277,9 @@ d_tests_starttls_optional_client(
     };
     struct dj_tests_starttls_fixture fixture = { .peer = NULL };
     struct dj_tls_info               info    = { .verify = 0u };
-    const char*                     line    = NULL;
-    size_t                          length  = 0;
-    bool                            result  = true;
+    const char*                      line    = NULL;
+    size_t                           length  = 0;
+    bool                             result  = true;
 
     const bool upgraded =
         ( (d_tests_starttls_optional_server(&session,

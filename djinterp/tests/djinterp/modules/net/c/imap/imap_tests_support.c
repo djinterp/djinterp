@@ -34,8 +34,8 @@ d_tests_imap_capture_write(
 )
 {
     struct dj_tests_imap_capture* capture = _context;
-    const size_t                 room    = capture->limit - capture->length;
-    const size_t                 taken   = (_size < room) ? _size : room;
+    const size_t                  room    = capture->limit - capture->length;
+    const size_t                  taken   = (_size < room) ? _size : room;
 
     // nothing to copy from an empty write
     if (taken > 0u)

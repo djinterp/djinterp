@@ -604,8 +604,8 @@ parse_http_method(
 {
     ::dj_http_method         method = D_HTTP_METHOD_OTHER;
     const DHttpError::value found = from_c(::d_http_method_parse(
-                                                internal::http_pack(_text),
-                                                &method));
+                                                 internal::http_pack(_text),
+                                                 &method));
 
     // only a recognized method is written out
     if (found == DHttpError::none)
@@ -832,8 +832,8 @@ parse_http_status(
 {
     unsigned int            status = 0u;
     const DHttpError::value found  = from_c(::d_http_status_parse(
-                                                internal::http_pack(_text),
-                                                &status));
+                                                  internal::http_pack(_text),
+                                                  &status));
 
     // only a recognized code is written out
     if (found == DHttpError::none)
@@ -895,7 +895,7 @@ http_trim_whitespace(
 )
 {
     const ::dj_pack_text trimmed = ::d_http_trim_whitespace(
-                                      internal::http_pack(_text));
+                                         internal::http_pack(_text));
 
     return std::string(trimmed.data,
                        trimmed.length);

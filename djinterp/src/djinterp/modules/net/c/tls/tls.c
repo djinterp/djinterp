@@ -400,14 +400,14 @@ D_STATIC_ASSERT((int)D_TLS_BACKEND_SCHANNEL == D_ENV_TLS_BACKEND_SCHANNEL,
                 "dj_tls_backend: SCHANNEL drifted from env_tls.h");
 D_STATIC_ASSERT( (int)D_TLS_BACKEND_SECURETRANSPORT ==
                  D_ENV_TLS_BACKEND_SECURETRANSPORT,
-                "dj_tls_backend: SECURETRANSPORT drifted from env_tls.h");
+                 "dj_tls_backend: SECURETRANSPORT drifted from env_tls.h");
 
 // dj_internal_tls_alert_entry
 //   struct: one alert's RFC name and what it means for a session.
 struct dj_internal_tls_alert_entry
 {
-    int32_t          alert;
-    const char*      name;
+    int32_t           alert;
+    const char*       name;
     enum dj_tls_error status;
 };
 
@@ -622,10 +622,10 @@ d_tls_version_from_name(
 )
 {
     struct dj_pack_text name  = { NULL, 0 };
-    bool               ssl   = false;
-    size_t             pos   = 0;
-    int                major = 0;
-    int                minor = 0;
+    bool                ssl   = false;
+    size_t              pos   = 0;
+    int                 major = 0;
+    int                 minor = 0;
 
     // parameter validation
     if (!d_internal_tls_text_ok(_name))
@@ -954,8 +954,8 @@ d_tls_verify_describe(
     size_t*  _out_size
 )
 {
-    uint32_t         known  = d_internal_tls_flags_known();
-    uint32_t         flags  = _flags & known;
+    uint32_t          known  = d_internal_tls_flags_known();
+    uint32_t          flags  = _flags & known;
     enum dj_tls_error status = D_TLS_OK;
 
     // parameter validation
@@ -1413,7 +1413,7 @@ d_tls_hostname_is_valid(
 )
 {
     struct dj_pack_text host  = { NULL, 0 };
-    size_t             start = 0;
+    size_t              start = 0;
 
     // parameter validation
     if (!d_internal_tls_text_ok(_host))
@@ -1610,10 +1610,10 @@ d_tls_hostname_match(
     {
         struct dj_pack_text suffix = d_internal_tls_text(pattern.data + 2,
                                                          pattern.length - 2);
-        const char*        dot    = (const char*)memchr(host.data,
-                                                        '.',
-                                                        host.length);
-        size_t             skip   = 0;
+        const char*         dot    = (const char*)memchr(host.data,
+                                                         '.',
+                                                         host.length);
+        size_t              skip   = 0;
 
         // a wildcard needs a dotted host, under a suffix of two labels
         if ( (dot == NULL)                            ||
@@ -1753,7 +1753,7 @@ d_tls_alpn_contains(
     struct dj_pack_text  _protocol
 )
 {
-    size_t             offset   = 0;
+    size_t              offset   = 0;
     struct dj_pack_text protocol = { NULL, 0 };
 
     // parameter validation
@@ -1795,9 +1795,9 @@ d_tls_alpn_encode(
     size_t*                    _out_size
 )
 {
-    unsigned char*   out    = (unsigned char*)_out;
-    size_t           size   = 0;
-    size_t           pos    = 0;
+    unsigned char*    out    = (unsigned char*)_out;
+    size_t            size   = 0;
+    size_t            pos    = 0;
     enum dj_tls_error status = D_TLS_OK;
 
     // parameter validation
@@ -1916,7 +1916,7 @@ d_tls_alpn_select(
     struct dj_pack_text* _out_protocol
 )
 {
-    size_t             preferred_offset = 0;
+    size_t              preferred_offset = 0;
     struct dj_pack_text preferred        = { NULL, 0 };
 
     // parameter validation
@@ -1935,7 +1935,7 @@ d_tls_alpn_select(
                            &preferred_offset,
                            &preferred) == D_TLS_OK)
     {
-        size_t             offered_offset = 0;
+        size_t              offered_offset = 0;
         struct dj_pack_text offered        = { NULL, 0 };
 
         while (d_tls_alpn_next(_offered,
@@ -2219,11 +2219,11 @@ d_tls_pem_next(
     struct dj_tls_pem_block* _out
 )
 {
-    size_t             begin       = 0;
-    size_t             label_start = 0;
-    size_t             label_end   = 0;
-    size_t             body_start  = 0;
-    size_t             end         = 0;
+    size_t              begin       = 0;
+    size_t              label_start = 0;
+    size_t              label_end   = 0;
+    size_t              body_start  = 0;
+    size_t              end         = 0;
     struct dj_pack_text label       = { NULL, 0 };
 
     // parameter validation
@@ -2310,7 +2310,7 @@ d_tls_pem_decode(
         return D_TLS_ERROR_INVALID_ARGUMENT;
     }
 
-    size_t                       size   = 0;
+    size_t                        size   = 0;
     const enum dj_net_codec_error status =
         d_net_base64_decode(_body,
                             D_NET_BASE64_BLANKS,
@@ -2439,9 +2439,9 @@ d_tls_fingerprint_parse(
     uint8_t             _out[D_TLS_FINGERPRINT_LENGTH]
 )
 {
-    uint8_t            digest[D_TLS_FINGERPRINT_LENGTH] = { 0 };
+    uint8_t             digest[D_TLS_FINGERPRINT_LENGTH] = { 0 };
     struct dj_pack_text text                             = { NULL, 0 };
-    size_t             stride                           = 0;
+    size_t              stride                           = 0;
 
     // parameter validation
     if ( (!d_internal_tls_text_ok(_text)) ||
@@ -2917,8 +2917,8 @@ d_tls_config_plan(
                                    D_TLS_VERSION_NONE, false, false, false,
                                    false, false, false, false };
     enum dj_tls_error  status   = D_TLS_OK;
-    bool              verifies = false;
-    bool              server   = false;
+    bool               verifies = false;
+    bool               server   = false;
 
     // parameter validation
     if ( (_config == NULL) ||
@@ -3136,7 +3136,7 @@ d_tls_context_init(
     struct dj_tls_plan plan   = { D_TLS_ROLE_CLIENT, D_TLS_VERSION_NONE,
                                  D_TLS_VERSION_NONE, false, false, false,
                                  false, false, false, false };
-    void*             handle = NULL;
+    void*              handle = NULL;
     enum dj_tls_error  status = D_TLS_OK;
 
     // parameter validation
@@ -3564,14 +3564,14 @@ d_internal_tls_pull(
     struct dj_tls_session* _session
 )
 {
-    unsigned char    chunk[D_TLS_IO_CAPACITY] = { 0 };
+    unsigned char     chunk[D_TLS_IO_CAPACITY] = { 0 };
     enum dj_tls_error status                   = D_TLS_OK;
 
     const struct dj_net_io_result result =
         d_net_connection_read(_session->transport,
                               chunk,
                               sizeof(chunk));
-    const size_t                 count  = result.count;
+    const size_t                  count  = result.count;
 
     _session->transport_error = result.error;
 
@@ -3794,7 +3794,7 @@ d_internal_tls_peer_present(
     const struct dj_tls_engine* engine  = _session->context->engine;
     struct dj_tls_info*         info    = &_session->info;
     struct dj_pack_bytes        der     = { NULL, 0 };
-    bool                       present = false;
+    bool                        present = false;
 
     // an engine that cannot show the certificate: its verdict decides
     if (engine->peer_certificate == NULL)
@@ -3835,7 +3835,7 @@ d_internal_tls_peer_verdict(
     const struct dj_tls_context* context = _session->context;
     const struct dj_tls_plan*    plan    = &context->plan;
     const struct dj_tls_engine*  engine  = context->engine;
-    uint32_t                    verify  = D_TLS_VERIFY_FLAG_NONE;
+    uint32_t                     verify  = D_TLS_VERIFY_FLAG_NONE;
 
     // the engine's chain verdict, unless pins alone establish trust
     if (plan->verify_chain)
@@ -3883,7 +3883,7 @@ d_internal_tls_check_peer(
 {
     const struct dj_tls_plan* plan    = &_session->context->plan;
     struct dj_tls_info*       info    = &_session->info;
-    bool                     present = false;
+    bool                      present = false;
 
     d_internal_tls_capture(_session);
 
@@ -4314,9 +4314,9 @@ d_tls_session_init(
     struct dj_pack_text          _host
 )
 {
-    const char*      name   = NULL;
-    const char*      sni    = NULL;
-    void*            handle = NULL;
+    const char*       name   = NULL;
+    const char*       sni    = NULL;
+    void*             handle = NULL;
     enum dj_tls_error status = D_TLS_OK;
 
     // parameter validation
@@ -4620,7 +4620,7 @@ d_tls_session_write_all(
 {
     const unsigned char* data   = (const unsigned char*)_data;
     size_t               done   = 0;
-    enum dj_tls_error     status = D_TLS_OK;
+    enum dj_tls_error    status = D_TLS_OK;
 
     // parameter validation
     if ( (!d_internal_tls_session_ok(_session)) ||
@@ -4935,7 +4935,7 @@ d_internal_tls_view_read(
 )
 {
     struct dj_tls_session* const session = (struct dj_tls_session*)_connection;
-    size_t                      count   = 0;
+    size_t                       count   = 0;
 
     // a destroyed session, or a closed view, is a closed connection
     if ( (!d_internal_tls_session_ok(session)) ||
@@ -4984,7 +4984,7 @@ d_internal_tls_view_write(
 )
 {
     struct dj_tls_session* const session = (struct dj_tls_session*)_connection;
-    size_t                      count   = 0;
+    size_t                       count   = 0;
 
     // a destroyed session, or a closed view, is a closed connection
     if ( (!d_internal_tls_session_ok(session)) ||
