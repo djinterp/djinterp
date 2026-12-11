@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/tools/ui/coordinate_mapper.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_UI_COORDINATE_MAPPER_HPP
@@ -54,7 +54,8 @@
 // djinterp
 //   the maths coordinate systems live in djinterp::math after the maths->math
 //   namespace unification; adjust this path to your tree.
-#include "../../modules/math/cpp/coordinate/coordinate.hpp"  // cylindrical, spherical
+#include "../../modules/math/cpp/coordinate/coordinate.hpp"  // cylindrical,
+                                                             // spherical
 #include "./types.hpp"               // DCoordinateSystem, DScalar
 
 NS_DJINTERP

@@ -32,7 +32,7 @@
 * path:      /inc/djinterp/tools/cli/cli_io.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 /*
@@ -71,9 +71,10 @@ TABLE OF CONTENTS
 #include <cstddef>  // std::size_t
 #include <string>   // std::string
 // djinterp
-#include "../../cpp/djinterp.hpp"                         // framework root
+#include "../../cpp/djinterp.hpp"                     // framework root
 #include "../../c/util/sink_common.h"                 // dj_pack_sink
-#include "../../modules/parse/cpp/cli/arg_parser/arg_common.hpp"  // DCString, text
+#include "../../modules/parse/cpp/cli/arg_parser/arg_common.hpp"  // DCString,
+                                                                  // text
 #include "./c/cli_io.h"                               // the C calls
 
 

@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/tools/ui/draw.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_UI_DRAW_HPP
@@ -73,7 +73,8 @@
 #include <utility>     // std::move
 #include <vector>      // std::vector
 // djinterp
-#include "../../modules/render/cpp/box.hpp"  // render3d::project_box, box_edges, box_faces
+#include "../../modules/render/cpp/box.hpp"  // render3d::project_box,
+                                             // box_edges, box_faces
 // re_std
 #include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
 // djinterp [ui]

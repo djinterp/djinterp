@@ -16,7 +16,7 @@
 *******************************************************************************/
 #include "../../../../../inc/djinterp/tools/cli/c/cli_help.h"  // corresponding header
 // std
-#include <math.h>    // isfinite
+#include <math.h>     // isfinite
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 #include <stdio.h>    // snprintf

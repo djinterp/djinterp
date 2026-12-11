@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/config/tools/cli/cfg_cli.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 /*
@@ -114,11 +114,11 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_TOOLS_CLI_CFG_CLI_H 1
 
 // djinterp
-#include "../../cfg_common.h"                // D_CFG_NORM, D_CFG_IS_BOOL
-#include "../../c/filesys/cfg_file_common.h"  // D_CFG_FILE_MALLOC,
-                                              // D_CFG_FILE_REALLOC,
-                                              // D_CFG_FILE_FREE
-#include "../../../env/tools/cli/env_cli.h"  // D_ENV_CLI_*
+#include "../../cfg_common.h"                      // D_CFG_NORM, D_CFG_IS_BOOL
+#include "../../c/filesys/cfg_file_common.h"       // D_CFG_FILE_MALLOC,
+                                                   // D_CFG_FILE_REALLOC,
+                                                   // D_CFG_FILE_FREE
+#include "../../../env/tools/cli/env_cli.h"        // D_ENV_CLI_*
 #include "../../../env/c/env_vendor_attributes.h"  // D_EXPORT, D_IMPORT
 
 

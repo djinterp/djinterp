@@ -34,7 +34,7 @@
 * path:      /inc/djinterp/tools/cli/cli_edit.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.25
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 /*
@@ -62,12 +62,15 @@ TABLE OF CONTENTS
 #include <string>  // std::string
 // djinterp
 #include "../../cpp/djinterp.hpp"                         // framework root
-#include "../../modules/parse/cpp/cli/arg_parser/arg_parser.hpp"  // command, option,
-                                                      // DCString, text,
-                                                      // status
-#include "./c/cli_edit.h"  // dj_cli_edit, the C
-                                                      // calls
-#include "./cli_program.hpp"  // DProgram
+#include "../../modules/parse/cpp/cli/arg_parser/arg_parser.hpp"  // command,
+                                                                  // option,
+                                                                  // DCString,
+                                                                  // text,
+                                                                  // status
+#include "./c/cli_edit.h"                                 // dj_cli_edit, the C
+                                                          // calls
+#include "./cli_program.hpp"                              // DProgram
+
 
 namespace djinterp
 {

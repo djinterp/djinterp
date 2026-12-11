@@ -11,7 +11,7 @@
 * path:      /src/djinterp/tools/bitwisedom/rename.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.09
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/bitwisedom/rename.hpp"  // corresponding header
 
@@ -25,8 +25,8 @@
 #include <string>      // std::string
 #include <vector>      // std::vector
 // bitwisedom
-#include "../../../../inc/djinterp/tools/bitwisedom/cenv.hpp"  // read_params
-#include "../../../../inc/djinterp/tools/bitwisedom/clex.hpp"  // lex_c
+#include "../../../../inc/djinterp/tools/bitwisedom/cenv.hpp"     // read_params
+#include "../../../../inc/djinterp/tools/bitwisedom/clex.hpp"     // lex_c
 #include "../../../../inc/djinterp/tools/bitwisedom/resolve.hpp"  // resolve,
                                                                   // find_name
 

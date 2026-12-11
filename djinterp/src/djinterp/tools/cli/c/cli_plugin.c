@@ -21,7 +21,7 @@
 * path:      /src/djinterp/tools/cli/c/cli_plugin.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../inc/djinterp/tools/cli/c/cli_plugin.h"  // corresponding header
 // std
@@ -29,7 +29,8 @@
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 #include <stdlib.h>   // the hooks' malloc, realloc and free
-#include <string.h>   // memcpy, memset, strchr, strcmp, strlen, strncmp, strrchr
+#include <string.h>   // memcpy, memset, strchr, strcmp, strlen, strncmp,
+                      // strrchr
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../inc/djinterp/c/filesys/file_stat.h"  // d_file_mode

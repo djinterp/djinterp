@@ -20,7 +20,7 @@
 * path:      /src/djinterp/tools/cli/c/cli_io.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../inc/djinterp/tools/cli/c/cli_io.h"  // corresponding header
 // std
@@ -34,13 +34,13 @@
 #include <string.h>   // memcpy, strcmp, strlen
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
-#include "../../../../../inc/djinterp/c/filesys/file_desc.h"  // d_file_open, d_file_close_fd
+#include "../../../../../inc/djinterp/c/filesys/file_desc.h"  // d_file_open,
+                                                              // d_file_close_fd
 #include "../../../../../inc/djinterp/c/filesys/file_dir.h"  // d_path_resolve
 #include "../../../../../inc/djinterp/c/filesys/file_io.h"  // d_file_read_all, d_file_write_full_fd
-#include "../../../../../inc/djinterp/c/filesys/file_ops.h"  // d_file_rename, d_file_unlink
-#include "../../../../../inc/djinterp/c/filesys/file_stat.h"  // d_file_mode,
-                                                             // d_file_mode_nofollow,
-                                                             // d_file_chmod
+#include "../../../../../inc/djinterp/c/filesys/file_ops.h"  // d_file_rename,
+                                                             // d_file_unlink
+#include "../../../../../inc/djinterp/c/filesys/file_stat.h"  // d_file_mode, d_file_mode_nofollow, d_file_chmod
 #include "../../../../../inc/djinterp/c/filesys/file_sync.h"  // d_file_sync_fd
 #include "../../../../../inc/djinterp/c/filesys/file_temp.h"  // d_internal_file_temp_create
 #include "../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_sink

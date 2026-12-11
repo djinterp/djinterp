@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/modules/interp/c/djin.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 /*
@@ -78,10 +78,10 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../c/djinterp.h"                // framework root
-#include "../../../c/option/option_env.h"       // struct dj_option_env
-#include "../../../c/option/option_env_registry.h" // the program's registry
-#include "../../../c/util/sink_common.h"        // struct dj_pack_sink
+#include "../../../c/djinterp.h"                    // framework root
+#include "../../../c/option/option_env.h"           // struct dj_option_env
+#include "../../../c/option/option_env_registry.h"  // the program's registry
+#include "../../../c/util/sink_common.h"            // struct dj_pack_sink
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64
 

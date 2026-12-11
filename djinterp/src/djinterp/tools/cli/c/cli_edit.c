@@ -24,8 +24,9 @@
 #include <stdlib.h>   // the hooks' malloc and free
 #include <string.h>   // memcpy, strlen
 // djinterp
-#include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
-#include "../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text, dj_pack_sink
+#include "../../../../../inc/djinterp/c/djinterp.h"          // framework root
+#include "../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text,
+                                                             // dj_pack_sink
 #include "../../../../../inc/djinterp/config/tools/cli/cfg_cli.h"  // D_INTERNAL_CLI_*
 #include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // adding options
 #include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // options
