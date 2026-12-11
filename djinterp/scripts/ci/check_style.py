@@ -46,6 +46,11 @@
 #        D_ENV_PP_VARIADIC_QUIET_BEGIN to D_ENV_PP_VARIADIC_QUIET_END, so
 #        that a pedantic C++98 or C90 build warns about it (ruled
 #        2026.11.17: every header that defines one quiets its own)
+#     E  empty lines the guides do not allow (ruled 2026.12.10): two
+#        together but before the banner's path: line, after the includes
+#        and before a section's opening delimiter, or any at the file's
+#        start or end; blank_lines.py --fix mends them. Its folders only
+#        (inc, src, tests and the tests' runners); test data is left out
 #   Warnings, which are counted and shown but do not fail a run:
 #     W  a line over 80 characters (the limit is a target: a long path or
 #        string may pass it), but a row of an X-macro's table: the guides
@@ -104,6 +109,7 @@ import os
 import re
 import subprocess
 import sys
+import importlib.util
 import unicodedata
 
 TREE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(
@@ -111,7 +117,7 @@ TREE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(
 EXTENSIONS = ('.h', '.c', '.hpp', '.cpp')
 # the folders a whole run reads: every one of the tree's that holds C or C++
 ROOTS = ('build', 'inc', 'res', 'scripts', 'src', 'tests')
-ERRORS = 'TSUXBGRV'
+ERRORS = 'TSUXBGRVE'
 WARNINGS = 'WCFMH'
 # warnings the punch list tracks: one above its line is shown, not failed
 TRACKED = 'H'
@@ -649,6 +655,37 @@ def table_rows(lines):
     return rows
 
 
+def load_blank_lines():
+    """scripts/ci/blank_lines.py, loaded by path: under python -I a script's
+    own folder is not on the import path."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    spec = importlib.util.spec_from_file_location(
+        'blank_lines', os.path.join(here, 'blank_lines.py'))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+BLANK_LINES = load_blank_lines()
+
+
+def check_empty_lines(path, lines, report):
+    """E: where blank_lines.py would change the file, the first line it
+    would change."""
+    if BLANK_LINES.is_data(path) or not path.startswith(
+            ('inc/', 'src/', 'tests/', 'build/cmake/config/testing/')):
+        return
+    text = '\n'.join(lines) + '\n'
+    fixed, changed = BLANK_LINES.fix(text)
+    if not changed:
+        return
+    new = fixed.split('\n')
+    number = next((i for i, (a, b) in enumerate(zip(lines, new), 1)
+                   if a != b), min(len(lines), len(new)))
+    report('E', number, '%d runs of empty lines the guides do not allow' %
+           changed)
+
+
 def check_file(path):
     """Every check over one file: {code: [(line, message), ...]}."""
     found = collections.defaultdict(list)
@@ -688,6 +725,8 @@ def check_file(path):
                        ord(character))
                 break
     check_banner(path, lines, report)
+    if path.endswith(BLANK_LINES.EXTENSIONS):
+        check_empty_lines(path, lines, report)
     if path.endswith(('.h', '.hpp')):
         check_guard(path, lines, report)
         # the library's headers: a test's header is built at C++11 and
