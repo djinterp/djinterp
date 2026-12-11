@@ -8,7 +8,9 @@ L=$(cd "$H/../../../../.." && pwd)
 D=${DJINTERP:-/home/claude/src/djinterp/djinterp/djinterp}
 B=${CYCLE_ROOT:-/tmp/ce/b}
 O=${CYCLE_OUT:-/tmp/ce/out}
-(cd "$L" && python3 -I scripts/gen_desc.py) || exit 1
+mkdir -p "$O" || exit 1
+"$L/tests/djinterp/tools/desc_gen/build.sh" "$L" "$O/desc_gen" || exit 1
+"$O/desc_gen" --root "$L" --update || exit 1
 (cd "$L" && python3 -I scripts/ci/check_desc_abnf.py | tail -1) || exit 1
 "$H/overlay.sh" "$D" "$B" || exit 1
 mkdir -p "$O" && cd "$O" || exit 1

@@ -28,7 +28,7 @@
 * -------------
 *   The parts: D_CFG_DESC_ENABLED (1), D_CFG_DESC_ENGLISH (1),
 * D_CFG_DESC_SUGGEST (1), D_CFG_DESC_SUGGEST_DISTANCE (2), and D_CFG_DESC_ECHO
-* (1); a language's knob is D_CFG_DESC_ and its name, as scripts/gen_desc.py
+* (1); a language's knob is D_CFG_DESC_ and its name, as desc_gen
 * names it from res/desc/<tag>/language.def. The bounds: D_CFG_DESC_TOKENS
 * (256), D_CFG_DESC_SLOTS (12), D_CFG_DESC_READINGS (8), D_CFG_DESC_NAME_WORDS
 * (4), D_CFG_DESC_LEXICONS (16), D_CFG_DESC_BUDGET (4 MiB, the scratch a

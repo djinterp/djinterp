@@ -17,7 +17,7 @@
 #     - c_desc_session_tests: the engine (tokens, exact numbers, lexicons,
 #       English, the grammar, reading and writing) and its first receiver,
 #       container/stack/min_stack_desc, in English, and desc's data as
-#       scripts/gen_desc.py makes it. They link desc's units, the
+#       desc_gen makes it. They link desc's units, the
 #       English pack and its generated data, the stack's generated data, the
 #       djinterp units desc uses (text_intern; memory's arena, mem_source
 #       and mem_common; parse/source's source_reader, for its UTF-8 decoder;
@@ -35,6 +35,9 @@
 #     - desc_conflicts: step 4's gate, English's grammars as LR tables with
 #       every conflict declared by an expect line (DS3 A); the session's
 #       units and the frontend's.
+#     - desc_gen (desc_gen.cmake), desc's generator, a host tool built
+#       first, whose step makes desc's data before these compile; and its
+#       tests, djinterp_desc_gen_check and djinterp_desc_gen_selftest.
 #
 #
 #
@@ -178,4 +181,11 @@ djinterp_add_test_executable(desc_conflicts
         "${_tests_dir}/probe/desc_conflicts.c"
         ${_session}
         ${_lr})
+
+# desc's data made first by desc_gen, a host tool (DS52 A), and its two
+# tests: the made files current, and the fixture's layout
+include("${DJINTERP_SRC_ROOT}/../build/cmake/djinterp/desc_gen.cmake")
+djinterp_desc_gen_first(c_desc_tests
+                        c_desc_session_tests
+                        desc_conflicts)
 

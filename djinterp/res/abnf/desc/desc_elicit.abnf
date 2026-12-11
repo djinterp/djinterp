@@ -2,13 +2,13 @@
 ; djinterp [abnf][desc]                                         desc_elicit.abnf
 ;
 ; The word form's questions in a language: res/desc/<tag>/elicit.def, which
-; scripts/gen_desc.py compiles into its logical lines (dj_desc_<tag>_elicit)
+; desc_gen compiles into its logical lines (dj_desc_<tag>_elicit)
 ; and desc_elicit.c reads (d_desc_elicit_new, d_desc_elicit_read). The file's
 ; own comments say what each line is for; this says what a file MUST be (L48
 ; B).
 ;   ABNF per RFC 5234, with RFC 7405's %s"" for case-sensitive text. Terminal
 ; values are Unicode code points: the file is UTF-8.
-;   Lines, as gen_desc.py reads them (logical): a line that begins with
+;   Lines, as desc_gen reads them (d_desc_gen_logical): a line that begins with
 ; white space carries on the line before it, joined with one space; a
 ; comment runs from a # at a line's start or after white space, outside
 ; quotes, to the line's end; a line with nothing else is not read, even
@@ -31,7 +31,7 @@
 ; kinds, and the choices of its forms question (desc_elicit.c says, and
 ; refuses questions that lack one); that a slot names a form, a part of what
 ; a sentence is filled with, or a word line.
-;   Where the reader takes more: gen_desc.py joins a quoted text a line break
+;   Where the reader takes more: desc_gen joins a quoted text a line break
 ; splits. Where it takes less, by limits it counts: 64 lines of a kind, 40
 ; choices a question, and a name of 63 bytes and a text of 191.
 ;
@@ -39,7 +39,7 @@
 ; path:      /res/abnf/desc/desc_elicit.abnf
 ; link(s):   TBA
 ; author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-;                                                            revised: 2026.12.09
+;                                                            revised: 2026.12.11
 ;*******************************************************************************
 
 elicit-file  = *( skip-line / el-free ) *( el-asked *( skip-line / el-free /
@@ -78,7 +78,7 @@ el-slot      = "{" el-name [ "?" ] "}"
 el-tchar     = %x20-21 / %x23-5B / %x5D-7A / "|" / "~" / %x80-D7FF
              / %xE000-10FFFF
 
-; ---- logical lines, as gen_desc.py reads them ------------------------------
+; ---- logical lines, as desc_gen reads them ---------------------------------
 
 ; a comment runs to the end of its line, white space and all, so the
 ; line's own trailing white space is only for a line without one

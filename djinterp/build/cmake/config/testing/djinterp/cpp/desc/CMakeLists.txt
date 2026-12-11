@@ -102,3 +102,7 @@ djinterp_add_test_executable(desc_session_tests
         ${_glr}
         "${_dtest}"
     INCLUDES  "${_tests_dir}")
+
+# desc's data made first by desc_gen, a host tool (DS52 A)
+include("${DJINTERP_SRC_ROOT}/../build/cmake/djinterp/desc_gen.cmake")
+djinterp_desc_gen_first(desc_session_tests)

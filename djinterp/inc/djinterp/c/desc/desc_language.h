@@ -7,7 +7,7 @@
 * its digit separators - its feature layout, its forms and the rules that make
 * them (a noun's plural, the lemma an unknown form would have), its orthography,
 * its messages, and its core lexicon and grammar, as text. All of that is data:
-* a language is made from res/desc/<tag>/ by scripts/gen_desc.py. What tables
+* a language is made from res/desc/<tag>/ by desc_gen. What tables
 * cannot hold, the language names as functions - its hooks: English's number
 * words and its indefinite article. A hook is given the language it is called
 * for, so a language made at run time (a C++ DLanguage's) can carry its own
@@ -348,7 +348,7 @@ struct dj_desc_orthography
 // 2.1    Rules of form
 //------------------------------------------------------------------------------
 //   a language's rules of form, as tables (morphology.rules, made C by
-// gen_desc.py; desc_rules.c applies them). A form of a category has rules,
+// desc_gen; desc_rules.c applies them). A form of a category has rules,
 // tried in order: the first whose tests all hold is applied, its steps made
 // in turn; a form none holds for has no such form. The same tables go the
 // other way, from a form to the lemma it would come from ("keepers":

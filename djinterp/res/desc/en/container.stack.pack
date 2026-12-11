@@ -1,5 +1,5 @@
 # min_stack's pack in English, which min_stack_desc.c loads: what it is, and
-# its parts, each a file beside this one, which scripts/gen_desc.py puts in
+# its parts, each a file beside this one, which desc_gen puts in
 # its place in the pack the stack loads. The stack adds commands and
 # clauses that name it, and a name as an item; NAMED is its own category,
 # what follows "call the stack". Its "checked" line is written by desc_pack

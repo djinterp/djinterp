@@ -1,6 +1,6 @@
 # English's regular forms: what a word's forms are when its entry lists none
 # (core.lex lists the irregular: hold past=held), and what lemma a form no
-# lexicon has would come from ("keepers": keeper). gen_desc.py makes these
+# lexicon has would come from ("keepers": keeper). desc_gen makes these
 # tables; desc_rules.c applies them to any language's.
 #
 # class NAME = letters             a set of letters; !NAME, every letter not

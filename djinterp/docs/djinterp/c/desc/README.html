@@ -233,8 +233,10 @@ the parts it names</td>
 <td>the ABNF specs of those formats, which are normative</td>
 </tr>
 <tr class="even">
-<td><code>scripts/gen_desc.py</code></td>
-<td>the generator: the data into C and C++</td>
+<td><code>src/djinterp/tools/desc_gen/</code></td>
+<td>the generator, desc_gen, a host tool in C99: the data into C and C++
+(its build: <code>build/cmake/djinterp/desc_gen.cmake</code>, or
+<code>tests/djinterp/tools/desc_gen/build.sh</code>)</td>
 </tr>
 <tr class="odd">
 <td><code>scripts/ci/check_desc_abnf.py</code></td>
@@ -264,7 +266,8 @@ corpus and its runner, and the tools a binding is checked with;
 <h2 id="build-and-test-it">Build and test it</h2>
 <p>From desc's tree, with <code>D</code> a djinterp checkout:</p>
 <pre><code>P=tests/djinterp/c/desc/probe
-python3 -I scripts/gen_desc.py                  # the data into C and C++
+tests/djinterp/tools/desc_gen/build.sh . /tmp/desc_gen   # the generator
+/tmp/desc_gen --update                          # the data into C and C++
 python3 -I scripts/ci/check_desc_abnf.py        # the data against its specs
 $P/overlay.sh &quot;$D&quot; /tmp/desc                    # djinterp with desc over it
 $P/build.sh /tmp/desc                           # the talk REPL and both suites

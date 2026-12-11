@@ -3,12 +3,12 @@
 ;
 ; A language's regular forms: res/desc/<tag>/morphology.rules, its letter
 ; classes, its word lists, its multi-word heads and its rules, which
-; scripts/gen_desc.py makes into tables (read_rules) and desc_rules.c
+; desc_gen makes into tables (d_desc_gen_read_rules) and desc_rules.c
 ; applies. The file's own comment says what each part does; this says what
 ; it MUST be.
 ;   ABNF per RFC 5234, with RFC 7405's %s"" for case-sensitive text. Terminal
 ; values are Unicode code points: the file is UTF-8.
-;   Lines, as gen_desc.py reads them (logical): a line that begins with
+;   Lines, as desc_gen reads them (d_desc_gen_logical): a line that begins with
 ; white space carries on the line before it, joined with one space; a
 ; comment runs from a # at a line's start or after white space, outside
 ; quotes, to the line's end; a line with nothing else is not read, even
@@ -23,7 +23,7 @@
 ; path:      /res/abnf/desc/desc_rules.abnf
 ; link(s):   TBA
 ; author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-;                                                            revised: 2026.12.07
+;                                                            revised: 2026.12.11
 ;*******************************************************************************
 
 rules-file   = *( skip-line / rules-line )
@@ -88,7 +88,7 @@ flag         = %s"an" / %s"a" / %s"invariant" / %s"plural-only" / %s"mass"
 form-name    = 1*LCALPHA
 UCALPHA      = %x41-5A
 
-; ---- logical lines, as gen_desc.py reads them ------------------------------
+; ---- logical lines, as desc_gen reads them ---------------------------------
 
 ; a comment runs to the end of its line, white space and all, so the
 ; line's own trailing white space is only for a line without one

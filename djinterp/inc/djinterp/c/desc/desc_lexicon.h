@@ -225,7 +225,7 @@ D_EXTERN_C_BEGIN
 // singular, accusative), a word may have some of its own (a noun's gender, a
 // pronoun's person), and a slot of a grammar may want them ({noun.acc}). Where
 // each dimension sits is made from data (desc_layout.h, by
-// scripts/gen_desc.py): one place for every language that has it, the commonest
+// desc_gen): one place for every language that has it, the commonest
 // lowest, and a language's word the octets that hold its own. A language's
 // layout says which bits are its fields, each field's high bit (hi) and the
 // rest (lo), each dimension's bits (0 where it has none), and its values'
@@ -448,7 +448,7 @@ d_desc_lexicon_load(
 
 /**
  * @brief d_desc_lexicon_load of lines, each a line of the text: a lexicon
- *        compiled in, as gen_desc.py writes one, since C99 promises no string
+ *        compiled in, as desc_gen writes one, since C99 promises no string
  *        literal longer than 4,095 characters.
  *
  * @param[in,out] _lexicon       the lexicon.

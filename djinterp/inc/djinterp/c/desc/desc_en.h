@@ -3,7 +3,7 @@
 *
 *   desc's English: the language dj_desc_en, and its number words for a caller
 * to use alone. The language is data (res/desc/en/, made C in desc_en_data.c by
-* scripts/gen_desc.py): its rules make a noun's plural ("box", "boxes"; "party",
+* desc_gen): its rules make a noun's plural ("box", "boxes"; "party",
 * "parties"; "leaf", "leaves") and a verb's forms ("stop", "stopped",
 * "stopping"), its irregular forms coming from the core lexicon, and guess an
 * unknown plural's singular. What tables cannot hold is code (desc_en.c): its

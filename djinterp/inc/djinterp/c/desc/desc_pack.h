@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/c/desc/desc_pack.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -105,7 +105,7 @@ D_EXTERN_C_BEGIN
 //------------------------------------------------------------------------------
 // D_DESC_PACK_TRUSTED
 //   constant: the pack is the program's own, compiled into it as desc's own
-// data is (scripts/gen_desc.py): its text is not read by the specs' readers,
+// data is (desc_gen): its text is not read by the specs' readers,
 // which desc's gates have held its files to; its limits and checks are as any
 // pack's.
 #define D_DESC_PACK_TRUSTED 0x0001u

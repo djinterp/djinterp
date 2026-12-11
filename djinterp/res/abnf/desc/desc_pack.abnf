@@ -27,7 +27,7 @@
 ; kept in desc's tree, res/desc/<tag>/<name>.pack, may name a part's file
 ; instead, beside it, "lexicon container.stack.lex" (pack-source); the pack
 ; a module loads is made from it by putting each named file in its place
-; (scripts/gen_desc.py), and the session refuses a part named and not held.
+; (desc_gen), and the session refuses a part named and not held.
 ;   What ABNF does not say: each field and each part comes once; version,
 ; language and ir are there; a version is at least 1; a named file is in
 ; the pack's folder; the lexicon's @domain, if it has one, is the pack's
@@ -37,7 +37,7 @@
 ; path:      /res/abnf/desc/desc_pack.abnf
 ; link(s):   TBA
 ; author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
-;                                                            revised: 2026.12.07
+;                                                            revised: 2026.12.11
 ;*******************************************************************************
 
 pack-source  = pack-file

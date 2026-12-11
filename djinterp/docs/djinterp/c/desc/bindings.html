@@ -240,7 +240,7 @@ reference-binding: container/stack (min_stack_desc)
 source-of-truth:
   core-lexicon:  res/desc/en/core.lex
   core-grammar:  res/desc/en/core.gram
-  generator:     scripts/gen_desc.py
+  generator:     src/djinterp/tools/desc_gen/ (desc_gen, a host tool in C99)
   file-formats:  res/abnf/desc/desc_{gram,lex,msg,term,...}.abnf   # normative; scripts/ci/check_desc_abnf.py checks them
   receiver-api:  inc/djinterp/c/desc/desc_session.h        # dj_desc_receiver, fn_desc_accept
   term-api:      inc/djinterp/c/desc/desc_term.h
@@ -311,9 +311,10 @@ carry the generator's banner and are exempt from check_style.</td>
 <tr class="odd">
 <td>R7</td>
 <td>Data is the source of truth: words, constructions and sentences live
-in <code>res/desc/</code>, and <code>scripts/gen_desc.py</code> makes
-them C. Generated files MUST NOT be edited by hand. Regenerate them, and
-check with <code>--check</code>.</td>
+in <code>res/desc/</code>, and desc_gen
+(<code>src/djinterp/tools/desc_gen/</code>) makes them C; a build makes it
+first and runs it before desc compiles. Generated files MUST NOT be edited
+by hand. Regenerate them, and check with <code>--check</code>.</td>
 </tr>
 <tr class="even">
 <td>R8</td>
@@ -624,7 +625,8 @@ files</h2>
 </tr>
 <tr class="even">
 <td>F4</td>
-<td><code>scripts/gen_desc.py</code>, <code>MODULES</code></td>
+<td><code>src/djinterp/tools/desc_gen/desc_gen_module.c</code>,
+<code>dj_internal_desc_gen_modules</code></td>
 <td>hand</td>
 <td>one entry for the module (§7, step S4)</td>
 </tr>
@@ -719,7 +721,8 @@ which <code>desc_pack</code> and <code>d_desc_check</code> read
 </tr>
 </tbody>
 </table>
-<p>Generated names follow from <code>MODULES</code>:</p>
+<p>Generated names follow from the module's entry
+(<code>dj_internal_desc_gen_modules</code>):</p>
 <ul>
 <li>constants: <code>{SAYS}_{KEY}</code>, with the key upper-cased and
 <code>-</code> turned to <code>_</code>, then <code>{SAYS}S</code> for
@@ -1125,10 +1128,9 @@ word's line, its frames among it, and the corpus lines that hold it.</td>
 </tr>
 <tr class="even">
 <td>S4</td>
-<td>Add the <code>MODULES</code> entry to F4.</td>
-<td><code>MODULES</code></td>
-<td><code>python3 -I scripts/gen_desc.py --check</code> lists the new
-files to write</td>
+<td>Add the <code>dj_internal_desc_gen_modules</code> entry to F4.</td>
+<td><code>dj_internal_desc_gen_modules</code></td>
+<td><code>desc_gen --check</code> lists the new files to write</td>
 </tr>
 <tr class="odd">
 <td>S5</td>
@@ -1137,7 +1139,7 @@ refusal the receiver will give, F15, the pack that names them, and F16,
 its corpus.</td>
 <td><code>.gram</code>, <code>.msg</code>, <code>.pack</code>,
 <code>.corpus</code></td>
-<td><code>gen_desc.py</code> runs clean; <code>--selftest</code>
+<td><code>desc_gen</code> runs clean; <code>--selftest</code>
 passes; <code>desc_pack --stamp res/desc/{tag}/{domain}.pack</code>
 passes and stamps it</td>
 </tr>
@@ -1185,19 +1187,19 @@ passes from the unpacked copy</td>
 </tr>
 </tbody>
 </table>
-<p>The <code>MODULES</code> entry (S4), with the stack's values as the
-pattern:</p>
-<div class="sourceCode" id="cb6"><pre
-class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>{</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;domain&quot;</span>: <span class="st">&quot;</span><span class="sc">{domain}</span><span class="st">&quot;</span>,                                  <span class="co"># &quot;container.stack&quot;</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;c&quot;</span>:      <span class="st">&quot;src/djinterp/c/</span><span class="sc">{dir}</span><span class="st">/</span><span class="sc">{what}</span><span class="st">_desc_data&quot;</span>,   <span class="co"># without extension</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;prefix&quot;</span>: <span class="st">&quot;</span><span class="sc">{prefix}</span><span class="st">&quot;</span>,                                  <span class="co"># &quot;d_internal_min_stack&quot;</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;says&quot;</span>:   <span class="st">&quot;</span><span class="sc">{SAYS}</span><span class="st">&quot;</span>,                                    <span class="co"># &quot;D_INTERNAL_MIN_STACK_SAY&quot;</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;first&quot;</span>:  <span class="st">&quot;en&quot;</span>,                                        <span class="co"># the language whose .msg keys rule</span></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;hpp&quot;</span>:    <span class="st">&quot;inc/djinterp/cpp/</span><span class="sc">{dir}</span><span class="st">/</span><span class="sc">{what}</span><span class="st">_desc_grammar.hpp&quot;</span>,</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;ns&quot;</span>:     <span class="st">&quot;</span><span class="sc">{ns}</span><span class="st">&quot;</span>,                                      <span class="co"># &quot;stack&quot;</span></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;what&quot;</span>:   <span class="st">&quot;</span><span class="sc">{what}</span><span class="st">&quot;</span>,                                    <span class="co"># &quot;min_stack&quot;</span></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>},</span></code></pre></div>
+<p>The module's entry in <code>dj_internal_desc_gen_modules</code>
+(<code>src/djinterp/tools/desc_gen/desc_gen_module.c</code>, S4), with the
+stack's values as the pattern:</p>
+<pre><code>{
+    &quot;{domain}&quot;,                                      // &quot;container.stack&quot;
+    &quot;src/djinterp/c/{dir}/{what}_desc_data&quot;,         // without extension
+    &quot;{prefix}&quot;,                                      // &quot;dj_internal_min_stack&quot;
+    &quot;{SAYS}&quot;,                                        // &quot;D_INTERNAL_MIN_STACK_SAY&quot;
+    &quot;en&quot;,                                            // the language whose .msg keys rule
+    &quot;inc/djinterp/cpp/{dir}/{what}_desc_grammar.hpp&quot;,
+    &quot;{ns}&quot;,                                          // &quot;stack&quot;
+    &quot;{what}&quot;                                         // &quot;min_stack&quot;
+},</code></pre>
 <hr />
 <h2 id="8-the-receiver">8. The receiver</h2>
 <h3 id="81-the-c-api-rule-f7">8.1 The C API: rule F7</h3>

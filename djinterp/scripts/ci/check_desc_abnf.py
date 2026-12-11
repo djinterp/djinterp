@@ -4,7 +4,7 @@
 #
 # Checks desc's data files against their ABNF specs (res/abnf/desc/desc_*.abnf):
 # every file under res/desc/, and the generator's fixture under
-# scripts/gen_desc_fixture/, must match the spec for its kind, whole.
+# scripts/desc_gen_fixture/, must match the spec for its kind, whole.
 #   It reads ABNF as RFC 5234 gives it, with RFC 7405's %s"" and %i"", and
 # matches as ABNF means it: an alternation is unordered, so a match is any
 # way through the rules, found by trying every one (each rule's ends at each
@@ -30,7 +30,7 @@
 # path:      /scripts/ci/check_desc_abnf.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-#                                                            revised: 2026.12.09
+#                                                            revised: 2026.12.11
 #*******************************************************************************
 
 import argparse
@@ -620,7 +620,7 @@ def check_text(specs, kind, text):
 
 def data_files(tree):
     out = []
-    for top in ("res/desc", "scripts/gen_desc_fixture"):
+    for top in ("res/desc", "scripts/desc_gen_fixture"):
         for folder, dirs, files in os.walk(os.path.join(tree, top)):
             dirs.sort()
             for f in sorted(files):

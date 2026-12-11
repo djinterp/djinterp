@@ -1,0 +1,2029 @@
+/*******************************************************************************
+* djinterp [c][tools]                                            desc_gen_pack.c
+*
+*   desc_gen's C for one language, as gen_desc.py wrote it: its pack,
+* desc_<tag>_data.c - its feature names and layout, its forms and the
+* morphology's tables, the tables its functions read, its messages, its core
+* lexicon and grammar as lines, and the language itself; the tables its
+* functions read, declared (desc_<tag>_data.h); and its word form's
+* questions (desc_<tag>_elicit_data.c).
+*
+*
+* path:      /src/djinterp/tools/desc_gen/desc_gen_pack.c
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
+*                                                            revised: 2026.12.11
+*******************************************************************************/
+#include "../../../../inc/djinterp/tools/desc_gen/desc_gen.h"  // corresponding header
+
+// std
+#include <string.h>  // strchr, strcmp, strlen
+
+
+/*
+TABLE OF CONTENTS
+=================
+1.  PIECES
+2.  THE MORPHOLOGY
+3.  THE PACK
+4.  ITS TABLES DECLARED, AND ITS QUESTIONS
+*/
+
+//==============================================================================
+// 1.  PIECES
+//==============================================================================
+
+// D_DESC_GEN_RES
+//   constant: where the languages are, under the root.
+#define D_DESC_GEN_RES "res/desc"
+
+// dj_internal_desc_gen_pack
+//   struct: what writing a language's pack needs: the run, the data, the
+// language, its prefix and tag in capitals, and the text.
+struct dj_internal_desc_gen_pack
+{
+    struct dj_desc_gen*            gen;
+    const struct dj_desc_gen_data* data;
+    const struct dj_desc_gen_lang* lang;
+    const char*                    p;
+    const char*                    tag;
+    struct dj_desc_gen_text*       out;
+};
+
+/**
+ * @brief A category's name in capitals.
+ *
+ * @param[in,out] _gen       the run's memory.
+ * @param[in]     _category  the category.
+ * @return the name, or NULL for no memory, said.
+ */
+static
+const char*
+d_internal_desc_gen_category(
+    struct dj_desc_gen* _gen,
+    const char*         _category
+)
+{
+    return d_desc_gen_upper(_gen,
+                            _category,
+                            "a category");
+}
+
+/**
+ * @brief A form's features, named ("pres.3.sg"), as C: each value's
+ *        constant, joined by " | "; "0u" for none.
+ *
+ * @param[in,out] _gen   the run.
+ * @param[in]     _data  the dimensions.
+ * @param[in]     _spec  the features.
+ * @return the C, or NULL for a value no dimension has or no memory, said.
+ */
+static
+const char*
+d_internal_desc_gen_features(
+    struct dj_desc_gen*            _gen,
+    const struct dj_desc_gen_data* _data,
+    const char*                    _spec
+)
+{
+    struct dj_desc_gen_text out  = { NULL, 0u, 0u, 0u };
+    const char*             at   = _spec;
+    int                     held = 0;
+
+    // none: 0u
+    if (_spec[0] == '\0')
+    {
+        return "0u";
+    }
+
+    // each value, to each "."
+    while (held == 0)
+    {
+        const char* const dot  = strchr(at,
+                                        '.');
+        const size_t      size = (dot != NULL) ? (size_t)(dot - at)
+                                               : strlen(at);
+        const char*       id   = NULL;
+        size_t            d    = 0u;
+        size_t            v    = 0u;
+
+        // the value, the last dimension's of that name
+        for (d = 0u; d < _data->dims.count; ++d)
+        {
+            const struct dj_desc_gen_dim* const dim = d_desc_gen_dim(_data,
+                                                                     d);
+
+            // each of its values
+            for (v = 0u; v < dim->values.count; ++v)
+            {
+                const struct dj_desc_gen_value* const value =
+                    (const struct dj_desc_gen_value*)d_desc_gen_at(
+                        &dim->values,
+                        v);
+
+                id = ( (strlen(value->name) == size) &&
+                       (strncmp(value->name,
+                                at,
+                                size) == 0) ) ? value->ident : id;
+            }
+        }
+
+        // none: said
+        held = (id != NULL)
+                   ? d_desc_gen_format(_gen,
+                                       &out,
+                                       (at > _spec) ? " | D_DESC_FEATURE_%s"
+                                                    : "D_DESC_FEATURE_%s",
+                                       id)
+                   : d_desc_gen_fail(_gen,
+                                     "a form's features name %.*s, which no "
+                                     "dimension has",
+                                     (int)size,
+                                     at);
+
+        // the last: done
+        if (dot == NULL)
+        {
+            break;
+        }
+
+        at = dot + 1;
+    }
+
+    return (held == 0) ? out.data : NULL;
+}
+
+/**
+ * @brief Puts a NULL-ended table of string literals: its declaration, its
+ *        braces, and its literals packed into lines.
+ *
+ * @param[in,out] _pack   the writing.
+ * @param[in]     _head   the declaration's line.
+ * @param[in]     _items  the texts.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_table(
+    struct dj_internal_desc_gen_pack* _pack,
+    const char*                       _head,
+    const struct dj_desc_gen_array*   _items
+)
+{
+    int held = d_desc_gen_line(_pack->gen,
+                               _pack->out,
+                               "");
+
+    held = (held == 0) ? d_desc_gen_line(_pack->gen,
+                                         _pack->out,
+                                         "%s\n{",
+                                         _head)
+                       : -1;
+    _pack->out->lines += 1u;
+    held = (held == 0) ? d_desc_gen_c_strings(_pack->gen,
+                                              _pack->out,
+                                              _items,
+                                              1)
+                       : -1;
+
+    return (held == 0) ? d_desc_gen_line(_pack->gen,
+                                         _pack->out,
+                                         "};")
+                       : -1;
+}
+
+/**
+ * @brief Puts a NULL-ended table of a text's lines, one literal a line.
+ *
+ * @param[in,out] _pack   the writing.
+ * @param[in]     _head   the declaration's line.
+ * @param[in]     _lines  the lines (const char*).
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_line_table(
+    struct dj_internal_desc_gen_pack* _pack,
+    const char*                       _head,
+    const struct dj_desc_gen_array*   _lines
+)
+{
+    size_t i    = 0u;
+    int    held = d_desc_gen_line(_pack->gen,
+                                  _pack->out,
+                                  "%s\n{",
+                                  _head);
+
+    // each line, a literal
+    for (i = 0u; (held == 0) && (i < _lines->count); ++i)
+    {
+        held = d_desc_gen_line(_pack->gen,
+                               _pack->out,
+                               "    %s,",
+                               d_desc_gen_c_string(_pack->gen,
+                                                   d_desc_gen_str(_lines,
+                                                                  i)));
+    }
+
+    return (held == 0) ? d_desc_gen_line(_pack->gen,
+                                         _pack->out,
+                                         "    NULL\n};")
+                       : -1;
+}
+
+
+//==============================================================================
+// 2.  THE MORPHOLOGY
+//==============================================================================
+
+/**
+ * @brief A morphology's classes, lists and heads.
+ *
+ * @param[in,out] _gen    the run.
+ * @param[in,out] _out    the text.
+ * @param[in]     _p      the language's prefix.
+ * @param[in]     _rules  the morphology.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_classes(
+    struct dj_desc_gen*             _gen,
+    struct dj_desc_gen_text*        _out,
+    const char*                     _p,
+    const struct dj_desc_gen_rules* _rules
+)
+{
+    size_t i    = 0u;
+    size_t k    = 0u;
+    int    held = d_desc_gen_line(_gen,
+                                  _out,
+                                  "// letter classes: a pattern's byte k (1 "
+                                  "to 31) is class k\nstatic const struct "
+                                  "dj_desc_letter_class %s_classes[] =\n{",
+                                  _p);
+
+    // each class
+    for (i = 0u; (held == 0) && (i < _rules->classes.count); ++i)
+    {
+        const struct dj_desc_gen_class* const klass =
+            (const struct dj_desc_gen_class*)d_desc_gen_at(&_rules->classes,
+                                                           i);
+
+        held = d_desc_gen_line(_gen,
+                               _out,
+                               "    { %s, %du },  // %s",
+                               d_desc_gen_c_string(_gen,
+                                                   klass->letters),
+                               klass->complement,
+                               klass->name);
+    }
+
+    held = (held == 0) ? d_desc_gen_line(_gen,
+                                         _out,
+                                         "    { NULL, 0u }\n};\n")
+                       : -1;
+
+    // each list, by name
+    for (i = 0u; (held == 0) && (i < _rules->lists.count); ++i)
+    {
+        const struct dj_desc_gen_named* list = NULL;
+
+        // the i-th by name: the one with i names before it
+        for (k = 0u; k < _rules->lists.count; ++k)
+        {
+            size_t before = 0u;
+            size_t j      = 0u;
+
+            list = (const struct dj_desc_gen_named*)d_desc_gen_at(
+                &_rules->lists,
+                k);
+
+            // how many names come before its
+            for (j = 0u; j < _rules->lists.count; ++j)
+            {
+                before += (strcmp(((const struct dj_desc_gen_named*)
+                                       d_desc_gen_at(&_rules->lists,
+                                                     j))->name,
+                                  list->name) < 0) ? 1u : 0u;
+            }
+
+            // the i-th
+            if (before == i)
+            {
+                break;
+            }
+        }
+
+        held = d_desc_gen_line(_gen,
+                               _out,
+                               "static const char* const %s_list_%s[] =\n{",
+                               _p,
+                               list->name);
+        held = (held == 0) ? d_desc_gen_c_strings(_gen,
+                                                  _out,
+                                                  &list->words,
+                                                  1)
+                           : -1;
+        held = (held == 0) ? d_desc_gen_line(_gen,
+                                             _out,
+                                             "};\n")
+                           : -1;
+    }
+
+    return held;
+}
+
+/**
+ * @brief The place of a category in the engine's order.
+ *
+ * @param[in] _category  the category.
+ * @return the place.
+ */
+static
+size_t
+d_internal_desc_gen_category_place(
+    const char* _category
+)
+{
+    const char* const* const categories = d_desc_gen_categories();
+    size_t                   i          = 0u;
+
+    // each category, in order
+    while ( (categories[i] != NULL) &&
+            (strcmp(categories[i],
+                    _category) != 0) )
+    {
+        ++i;
+    }
+
+    return i;
+}
+
+/**
+ * @brief Whether a rule goes before another: by category, form, direction,
+ *        then the order read.
+ *
+ * @param[in] _a       a rule.
+ * @param[in] _a_read  its place in the order read.
+ * @param[in] _b       another.
+ * @param[in] _b_read  its place.
+ * @return 1 where _a goes before _b.
+ */
+static
+int
+d_internal_desc_gen_rule_before(
+    const struct dj_desc_gen_rule* _a,
+    size_t                         _a_read,
+    const struct dj_desc_gen_rule* _b,
+    size_t                         _b_read
+)
+{
+    const size_t a = d_internal_desc_gen_category_place(_a->category);
+    const size_t b = d_internal_desc_gen_category_place(_b->category);
+
+    // the category's order, then the form, then a lemma rule after
+    if (a != b)
+    {
+        return (a < b) ? 1 : 0;
+    }
+
+    if (_a->form != _b->form)
+    {
+        return (_a->form < _b->form) ? 1 : 0;
+    }
+
+    if (_a->reverse != _b->reverse)
+    {
+        return (_a->reverse < _b->reverse) ? 1 : 0;
+    }
+
+    return (_a_read < _b_read) ? 1 : 0;
+}
+
+// dj_internal_desc_gen_span
+//   struct: a rule line's span of the tests and steps: where its tests and
+// steps start, and how many; set once its first rule is written.
+struct dj_internal_desc_gen_span
+{
+    int    set;
+    size_t t0;
+    size_t tn;
+    size_t s0;
+    size_t sn;
+};
+
+// dj_internal_desc_gen_sorted
+//   struct: the rules, ordered, and the spans of the tests and steps.
+struct dj_internal_desc_gen_sorted
+{
+    size_t*                           order;
+    struct dj_internal_desc_gen_span* spans;
+    struct dj_desc_gen_array          tests;
+    struct dj_desc_gen_array          args;
+    struct dj_desc_gen_array          steps;
+};
+
+/**
+ * @brief Puts a rule line's tests at the end of the ordered tests, each
+ *        with its argument: its patterns' table, its list's, or NULL.
+ *
+ * @param[in,out] _gen     the run.
+ * @param[in]     _p       the language's prefix.
+ * @param[in]     _rule    the line's first rule.
+ * @param[in,out] _sorted  the order and spans.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_span_tests(
+    struct dj_desc_gen*                 _gen,
+    const char*                         _p,
+    const struct dj_desc_gen_rule*      _rule,
+    struct dj_internal_desc_gen_sorted* _sorted
+)
+{
+    size_t k    = 0u;
+    int    held = 0;
+
+    // each test, and its argument
+    for (k = 0u; (held == 0) && (k < _rule->tests->count); ++k)
+    {
+        const struct dj_desc_gen_test* const test =
+            (const struct dj_desc_gen_test*)d_desc_gen_at(_rule->tests,
+                                                          k);
+        struct dj_desc_gen_text arg = { NULL, 0u, 0u, 0u };
+        const struct dj_desc_gen_test** const slot =
+            (const struct dj_desc_gen_test**)d_desc_gen_push(
+                _gen,
+                &_sorted->tests);
+
+        held = (strcmp(test->kind,
+                       "ENDS") == 0)
+                   ? d_desc_gen_format(_gen,
+                                       &arg,
+                                       "%s_ends_%lu",
+                                       _p,
+                                       (unsigned long)(
+                                           _sorted->tests.count - 1u))
+               : (strcmp(test->kind,
+                         "IN") == 0)
+                   ? d_desc_gen_format(_gen,
+                                       &arg,
+                                       "%s_list_%s",
+                                       _p,
+                                       test->list)
+                   : d_desc_gen_format(_gen,
+                                       &arg,
+                                       "NULL");
+        held = ( (held == 0) &&
+                 (slot != NULL) ) ? d_desc_gen_push_str(_gen,
+                                                        &_sorted->args,
+                                                        arg.data)
+                                  : -1;
+
+        // kept
+        if (held == 0)
+        {
+            *slot = test;
+        }
+    }
+
+    return held;
+}
+
+/**
+ * @brief Orders a morphology's rules: by category, form, direction, then
+ *        the order read, an even order kept.
+ *
+ * @param[in]  _rules  the morphology.
+ * @param[out] _order  the rules' places, in order.
+ */
+static
+void
+d_internal_desc_gen_order_rules(
+    const struct dj_desc_gen_rules* _rules,
+    size_t*                         _order
+)
+{
+    size_t i = 0u;
+    size_t k = 0u;
+
+    // each rule, put in order
+    for (i = 0u; i < _rules->rules.count; ++i)
+    {
+        // moved up past each that goes after it
+        for (k = i; (k > 0u) && d_internal_desc_gen_rule_before(
+                                    d_desc_gen_at(&_rules->rules,
+                                                  i),
+                                    i,
+                                    d_desc_gen_at(&_rules->rules,
+                                                  _order[k - 1u]),
+                                    _order[k - 1u]); --k)
+        {
+            _order[k] = _order[k - 1u];
+        }
+
+        _order[k] = i;
+    }
+
+    return;
+}
+
+/**
+ * @brief Orders the rules, each form's in the order read, and gives each
+ *        rule line its span of the tests and steps where its first rule
+ *        falls; each test's argument too: its patterns' table, its list's,
+ *        or NULL.
+ *
+ * @param[in,out] _gen     the run.
+ * @param[in]     _p       the language's prefix.
+ * @param[in]     _rules   the morphology.
+ * @param[out]    _sorted  the order and spans.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_sort_rules(
+    struct dj_desc_gen*                 _gen,
+    const char*                         _p,
+    const struct dj_desc_gen_rules*     _rules,
+    struct dj_internal_desc_gen_sorted* _sorted
+)
+{
+    const size_t count = _rules->rules.count;
+    size_t       i     = 0u;
+    size_t       k     = 0u;
+    int          held  = 0;
+
+    _sorted->order = (size_t*)d_desc_gen_alloc(_gen,
+                                               (count + 1u) * sizeof(size_t));
+    _sorted->spans = (struct dj_internal_desc_gen_span*)d_desc_gen_alloc(
+        _gen,
+        (_rules->sources + 1u) * sizeof(struct dj_internal_desc_gen_span));
+    d_desc_gen_array_init(&_sorted->tests,
+                          sizeof(const struct dj_desc_gen_test*));
+    d_desc_gen_array_init(&_sorted->args,
+                          sizeof(const char*));
+    d_desc_gen_array_init(&_sorted->steps,
+                          sizeof(const struct dj_desc_gen_step*));
+
+    // no memory: said
+    if ( (_sorted->order == NULL) ||
+         (_sorted->spans == NULL) )
+    {
+        return -1;
+    }
+
+    d_internal_desc_gen_order_rules(_rules,
+                                    _sorted->order);
+
+    // each rule line's span, where its first rule falls
+    for (i = 0u; (held == 0) && (i < count); ++i)
+    {
+        const struct dj_desc_gen_rule* const rule =
+            (const struct dj_desc_gen_rule*)d_desc_gen_at(&_rules->rules,
+                                                          _sorted->order[i]);
+        struct dj_internal_desc_gen_span* const span =
+            &_sorted->spans[rule->source];
+
+        // its line's span set already
+        if (span->set != 0)
+        {
+            continue;
+        }
+
+        span->set = 1;
+        span->t0  = _sorted->tests.count;
+        span->s0  = _sorted->steps.count;
+
+        held = d_internal_desc_gen_span_tests(_gen,
+                                              _p,
+                                              rule,
+                                              _sorted);
+
+        // each step
+        for (k = 0u; (held == 0) && (k < rule->steps->count); ++k)
+        {
+            const struct dj_desc_gen_step** const slot =
+                (const struct dj_desc_gen_step**)d_desc_gen_push(
+                    _gen,
+                    &_sorted->steps);
+
+            held = (slot != NULL) ? 0 : -1;
+
+            // kept
+            if (slot != NULL)
+            {
+                *slot = (const struct dj_desc_gen_step*)d_desc_gen_at(
+                    rule->steps,
+                    k);
+            }
+        }
+
+        span->tn = _sorted->tests.count - span->t0;
+        span->sn = _sorted->steps.count - span->s0;
+    }
+
+    return held;
+}
+
+/**
+ * @brief A morphology's heads, and its patterns' tables.
+ *
+ * @param[in,out] _gen     the run.
+ * @param[in,out] _out     the text.
+ * @param[in]     _p       the language's prefix.
+ * @param[in]     _rules   the morphology.
+ * @param[in]     _sorted  the order and spans.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_heads(
+    struct dj_desc_gen*                       _gen,
+    struct dj_desc_gen_text*                  _out,
+    const char*                               _p,
+    const struct dj_desc_gen_rules*           _rules,
+    const struct dj_internal_desc_gen_sorted* _sorted
+)
+{
+    size_t i    = 0u;
+    size_t k    = 0u;
+    int    held = d_desc_gen_line(_gen,
+                                  _out,
+                                  "static const struct dj_desc_head "
+                                  "%s_heads[] =\n{",
+                                  _p);
+
+    // each head, by category's name
+    for (i = 0u; (held == 0) && (i < _rules->heads.count); ++i)
+    {
+        const struct dj_desc_gen_head* head = NULL;
+
+        // the i-th by name
+        for (k = 0u; k < _rules->heads.count; ++k)
+        {
+            size_t before = 0u;
+            size_t j      = 0u;
+
+            head = (const struct dj_desc_gen_head*)d_desc_gen_at(
+                &_rules->heads,
+                k);
+
+            // how many come before it
+            for (j = 0u; j < _rules->heads.count; ++j)
+            {
+                before += (strcmp(((const struct dj_desc_gen_head*)
+                                       d_desc_gen_at(&_rules->heads,
+                                                     j))->category,
+                                  head->category) < 0) ? 1u : 0u;
+            }
+
+            // the i-th
+            if (before == i)
+            {
+                break;
+            }
+        }
+
+        held = d_desc_gen_line(_gen,
+                               _out,
+                               "    { D_DESC_CATEGORY_%s, %s },",
+                               d_internal_desc_gen_category(_gen,
+                                                            head->category),
+                               d_desc_gen_c_string(_gen,
+                                                   head->text));
+    }
+
+    held = (held == 0) ? d_desc_gen_line(_gen,
+                                         _out,
+                                         "    { 0u, NULL }\n};\n")
+                       : -1;
+
+    // each patterns' table
+    for (i = 0u; (held == 0) && (i < _sorted->tests.count); ++i)
+    {
+        const struct dj_desc_gen_test* const test =
+            *(const struct dj_desc_gen_test* const*)d_desc_gen_at(
+                &_sorted->tests,
+                i);
+
+        // not a pattern's
+        if (strcmp(test->kind,
+                   "ENDS") != 0)
+        {
+            continue;
+        }
+
+        held = d_desc_gen_line(_gen,
+                               _out,
+                               "static const char* const %s[] =\n{",
+                               d_desc_gen_str(&_sorted->args,
+                                              i));
+        held = (held == 0) ? d_desc_gen_c_strings(_gen,
+                                                  _out,
+                                                  &test->texts,
+                                                  1)
+                           : -1;
+        held = (held == 0) ? d_desc_gen_line(_gen,
+                                             _out,
+                                             "};")
+                           : -1;
+    }
+
+    return held;
+}
+
+/**
+ * @brief A morphology's tests and steps.
+ *
+ * @param[in,out] _gen     the run.
+ * @param[in,out] _out     the text.
+ * @param[in]     _p       the language's prefix.
+ * @param[in]     _sorted  the order and spans.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_tests(
+    struct dj_desc_gen*                       _gen,
+    struct dj_desc_gen_text*                  _out,
+    const char*                               _p,
+    const struct dj_internal_desc_gen_sorted* _sorted
+)
+{
+    size_t i    = 0u;
+    size_t k    = 0u;
+    int    held = d_desc_gen_line(_gen,
+                                  _out,
+                                  "\nstatic const struct dj_desc_rule_test "
+                                  "%s_tests[] =\n{",
+                                  _p);
+
+    // each test
+    for (i = 0u; (held == 0) && (i < _sorted->tests.count); ++i)
+    {
+        const struct dj_desc_gen_test* const test =
+            *(const struct dj_desc_gen_test* const*)d_desc_gen_at(
+                &_sorted->tests,
+                i);
+        struct dj_desc_gen_text number = { NULL, 0u, 0u, 0u };
+
+        held = (strcmp(test->kind,
+                       "FLAG") != 0) ? d_desc_gen_format(_gen,
+                                                         &number,
+                                                         "%ldu",
+                                                         test->number)
+                                     : 0;
+
+        // a flag's: its names' constants
+        for (k = 0u; (held == 0) && (strcmp(test->kind,
+                                            "FLAG") == 0) &&
+                     (k < test->texts.count); ++k)
+        {
+            held = d_desc_gen_format(_gen,
+                                     &number,
+                                     (k > 0u) ? " | D_DESC_FLAG_%s"
+                                              : "D_DESC_FLAG_%s",
+                                     d_desc_gen_ident(_gen,
+                                                      d_desc_gen_str(
+                                                          &test->texts,
+                                                          k),
+                                                      1));
+        }
+
+        held = (held == 0)
+                   ? d_desc_gen_line(_gen,
+                                     _out,
+                                     "    { D_DESC_TEST_%s, %du, %s, %ldu, "
+                                     "%s },",
+                                     test->kind,
+                                     test->negate,
+                                     number.data,
+                                     test->klass,
+                                     d_desc_gen_str(&_sorted->args,
+                                                    i))
+                   : -1;
+    }
+
+    held = (held == 0) ? d_desc_gen_line(_gen,
+                                         _out,
+                                         "    { 0u, 0u, 0u, 0u, NULL }\n};\n"
+                                         "\nstatic const struct "
+                                         "dj_desc_rule_step %s_steps[] =\n{",
+                                         _p)
+                       : -1;
+
+    // each step
+    for (i = 0u; (held == 0) && (i < _sorted->steps.count); ++i)
+    {
+        const struct dj_desc_gen_step* const step =
+            *(const struct dj_desc_gen_step* const*)d_desc_gen_at(
+                &_sorted->steps,
+                i);
+
+        held = d_desc_gen_line(_gen,
+                               _out,
+                               "    { D_DESC_STEP_%s, %ldu, %s },",
+                               step->kind,
+                               step->number,
+                               (step->text != NULL)
+                                   ? d_desc_gen_c_string(_gen,
+                                                         step->text)
+                                   : "NULL");
+    }
+
+    return (held == 0) ? d_desc_gen_line(_gen,
+                                         _out,
+                                         "    { 0u, 0u, NULL }\n};\n")
+                       : -1;
+}
+
+/**
+ * @brief A morphology's rules, each form's set of them, and the morphology.
+ *
+ * @param[in,out] _gen     the run.
+ * @param[in,out] _out     the text.
+ * @param[in]     _p       the language's prefix.
+ * @param[in]     _rules   the morphology.
+ * @param[in]     _sorted  the order and spans.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_rule_rows(
+    struct dj_desc_gen*                       _gen,
+    struct dj_desc_gen_text*                  _out,
+    const char*                               _p,
+    const struct dj_desc_gen_rules*           _rules,
+    const struct dj_internal_desc_gen_sorted* _sorted
+)
+{
+    const size_t count = _rules->rules.count;
+    size_t       i     = 0u;
+    size_t       j     = 0u;
+    int          held  = d_desc_gen_line(_gen,
+                                         _out,
+                                         "static const struct dj_desc_rule "
+                                         "%s_rules[] =\n{",
+                                         _p);
+
+    // each rule, in order
+    for (i = 0u; (held == 0) && (i < count); ++i)
+    {
+        const struct dj_desc_gen_rule* const rule =
+            (const struct dj_desc_gen_rule*)d_desc_gen_at(&_rules->rules,
+                                                          _sorted->order[i]);
+        const struct dj_internal_desc_gen_span* const span =
+            &_sorted->spans[rule->source];
+
+        held = d_desc_gen_line(_gen,
+                               _out,
+                               "    { %3luu, %luu, %3luu, %luu },  // %s "
+                               "%ld%s, line %lu",
+                               (unsigned long)span->t0,
+                               (unsigned long)span->tn,
+                               (unsigned long)span->s0,
+                               (unsigned long)span->sn,
+                               rule->category,
+                               rule->form,
+                               rule->reverse ? " lemma" : "",
+                               (unsigned long)rule->line);
+    }
+
+    held = (held == 0) ? d_desc_gen_line(_gen,
+                                         _out,
+                                         "    { 0u, 0u, 0u, 0u }\n};\n\n"
+                                         "static const struct "
+                                         "dj_desc_rule_set %s_rule_sets[] ="
+                                         "\n{",
+                                         _p)
+                       : -1;
+
+    // each form's run of rules
+    for (i = 0u; (held == 0) && (i < count); i = j)
+    {
+        const struct dj_desc_gen_rule* const rule =
+            (const struct dj_desc_gen_rule*)d_desc_gen_at(&_rules->rules,
+                                                          _sorted->order[i]);
+
+        // the run's end
+        for (j = i; j < count; ++j)
+        {
+            const struct dj_desc_gen_rule* const next =
+                (const struct dj_desc_gen_rule*)d_desc_gen_at(
+                    &_rules->rules,
+                    _sorted->order[j]);
+
+            // another category, form or direction: its end
+            if ( (strcmp(next->category,
+                         rule->category) != 0) ||
+                 (next->form != rule->form) ||
+                 (next->reverse != rule->reverse) )
+            {
+                break;
+            }
+        }
+
+        held = d_desc_gen_line(_gen,
+                               _out,
+                               "    { D_DESC_CATEGORY_%s, %ldu, %du, %luu, "
+                               "%luu },",
+                               d_internal_desc_gen_category(_gen,
+                                                            rule->category),
+                               rule->form,
+                               rule->reverse ? 1 : 0,
+                               (unsigned long)i,
+                               (unsigned long)(j - i));
+    }
+
+    return (held == 0)
+               ? d_desc_gen_line(_gen,
+                                 _out,
+                                 "    { 0u, 0u, 0u, 0u, 0u }\n};\n\n"
+                                 "static const struct dj_desc_morphology "
+                                 "%s_morphology =\n{\n    %s_classes,\n"
+                                 "    %s_heads,\n    %s_rule_sets,\n"
+                                 "    %s_rules,\n    %s_tests,\n"
+                                 "    %s_steps\n};",
+                                 _p,
+                                 _p,
+                                 _p,
+                                 _p,
+                                 _p,
+                                 _p,
+                                 _p)
+               : -1;
+}
+
+/**
+ * @brief A morphology's tables: classes, lists, heads, tests, steps, rules
+ *        and each form's span of them.
+ *
+ * @param[in,out] _gen    the run.
+ * @param[in,out] _out    the text.
+ * @param[in]     _p      the language's prefix.
+ * @param[in]     _rules  the morphology.
+ * @return 0, or -1, said.
+ */
+int
+d_desc_gen_write_rules(
+    struct dj_desc_gen*             _gen,
+    struct dj_desc_gen_text*        _out,
+    const char*                     _p,
+    const struct dj_desc_gen_rules* _rules
+)
+{
+    struct dj_internal_desc_gen_sorted sorted;
+    int                                held = d_internal_desc_gen_sort_rules(
+        _gen,
+        _p,
+        _rules,
+        &sorted);
+
+    held = (held == 0) ? d_internal_desc_gen_classes(_gen,
+                                                     _out,
+                                                     _p,
+                                                     _rules)
+                       : -1;
+    held = (held == 0) ? d_internal_desc_gen_heads(_gen,
+                                                   _out,
+                                                   _p,
+                                                   _rules,
+                                                   &sorted)
+                       : -1;
+    held = (held == 0) ? d_internal_desc_gen_tests(_gen,
+                                                   _out,
+                                                   _p,
+                                                   &sorted)
+                       : -1;
+
+    return (held == 0) ? d_internal_desc_gen_rule_rows(_gen,
+                                                       _out,
+                                                       _p,
+                                                       _rules,
+                                                       &sorted)
+                       : -1;
+}
+
+
+//==============================================================================
+// 3.  THE PACK
+//==============================================================================
+
+/**
+ * @brief The pack's banner, its includes, and its first section: the
+ *        language's feature names and its layout.
+ *
+ * @param[in,out] _pack  the writing.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_pack_head(
+    struct dj_internal_desc_gen_pack* _pack
+)
+{
+    struct dj_desc_gen* const            gen   = _pack->gen;
+    const struct dj_desc_gen_lang* const lang  = _pack->lang;
+    struct dj_desc_gen_text              path  = { NULL, 0u, 0u, 0u };
+    struct dj_desc_gen_text              what  = { NULL, 0u, 0u, 0u };
+    struct dj_desc_gen_text              files = { NULL, 0u, 0u, 0u };
+    const char*                          paragraphs[2];
+    size_t                               i     = 0u;
+    int                                  held  = 0;
+
+    held = d_desc_gen_format(gen,
+                             &path,
+                             "src/djinterp/c/desc/desc_%s_data.c",
+                             lang->tag);
+    held = (held == 0)
+               ? d_desc_gen_format(gen,
+                                   &what,
+                                   "desc's %s, whole: its profile, its "
+                                   "feature layout, its forms and the rules "
+                                   "that make them, the tables its functions "
+                                   "read, its messages, and its core lexicon "
+                                   "and grammar, as lines; and the language "
+                                   "itself, dj_desc_%s, which names the "
+                                   "functions that hold what tables cannot "
+                                   "(desc_%s.c).",
+                                   lang->name,
+                                   lang->tag,
+                                   lang->tag)
+               : -1;
+    held = (held == 0) ? d_desc_gen_format(gen,
+                                           &files,
+                                           D_DESC_GEN_RES "/%s/ (language.def, "
+                                           "morphology.rules",
+                                           lang->tag)
+                       : -1;
+
+    // each lists file, by stem
+    for (i = 0u; (held == 0) && (i < lang->lists.count); ++i)
+    {
+        held = d_desc_gen_format(
+            gen,
+            &files,
+            ", %s.def",
+            ((const struct dj_desc_gen_lists*)d_desc_gen_at(&lang->lists,
+                                                            i))->stem);
+    }
+
+    held = (held == 0) ? d_desc_gen_format(gen,
+                                           &files,
+                                           ", messages.msg, core.lex, "
+                                           "core.gram)")
+                       : -1;
+    paragraphs[0] = what.data;
+    paragraphs[1] = (held == 0) ? d_desc_gen_generated(gen,
+                                                       files.data)
+                                : NULL;
+    held = (paragraphs[1] != NULL) ? d_desc_gen_banner(gen,
+                                                       _pack->out,
+                                                       path.data,
+                                                       paragraphs,
+                                                       2u)
+                                   : -1;
+
+    return (held == 0)
+               ? d_desc_gen_line(gen,
+                                 _pack->out,
+                                 "#include \"./desc_%s_data.h\"  // "
+                                 "corresponding header\n#include "
+                                 "\"../../../../inc/djinterp/c/desc/"
+                                 "desc_%s.h\"  // dj_desc_%s, its functions"
+                                 "\n\n\n#if D_CFG_DESC_%s\n\n#include "
+                                 "<stddef.h>  // NULL\n\n",
+                                 lang->tag,
+                                 lang->tag,
+                                 lang->tag,
+                                 d_desc_gen_upper(gen,
+                                                  lang->name,
+                                                  lang->tag))
+               : -1;
+}
+
+/**
+ * @brief The pack's feature names: each value the language has, of each
+ *        dimension it has, its dimension's bits and its own.
+ *
+ * @param[in,out] _pack  the writing.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_feature_names(
+    struct dj_internal_desc_gen_pack* _pack
+)
+{
+    struct dj_desc_gen* const            gen  = _pack->gen;
+    const struct dj_desc_gen_lang* const lang = _pack->lang;
+    size_t                               d    = 0u;
+    size_t                               v    = 0u;
+    int                                  held = 0;
+
+    // each value the language has, of each dimension it has
+    for (d = 0u; (held == 0) && (d < _pack->data->dims.count); ++d)
+    {
+        const struct dj_desc_gen_dim* const dim = d_desc_gen_dim(_pack->data,
+                                                                 d);
+
+        // each value of the dimension, where the language has it
+        for (v = 0u; (held == 0) && (lang->has[d] != 0u) &&
+                     (v < dim->values.count); ++v)
+        {
+            const struct dj_desc_gen_value* const value =
+                (const struct dj_desc_gen_value*)d_desc_gen_at(&dim->values,
+                                                               v);
+            struct dj_desc_gen_text name = { NULL, 0u, 0u, 0u };
+            size_t                  k    = 0u;
+
+            // the language's
+            for (k = 0u; k < lang->features[d].count; ++k)
+            {
+                // this one
+                if (strcmp(d_desc_gen_str(&lang->features[d],
+                                          k),
+                           value->name) == 0)
+                {
+                    break;
+                }
+            }
+
+            // not the language's
+            if (k == lang->features[d].count)
+            {
+                continue;
+            }
+
+            held = d_desc_gen_format(gen,
+                                     &name,
+                                     "%s,",
+                                     d_desc_gen_c_string(gen,
+                                                         value->name));
+            held = (held == 0)
+                       ? d_desc_gen_line(gen,
+                                         _pack->out,
+                                         "    { %-9s D_DESC_FEATURE_%s, "
+                                         "D_DESC_FEATURE_%s },",
+                                         name.data,
+                                         d_desc_gen_upper(gen,
+                                                          dim->name,
+                                                          dim->name),
+                                         value->ident)
+                       : -1;
+        }
+    }
+
+    return held;
+}
+
+/**
+ * @brief The pack's first section: its feature names and layout.
+ *
+ * @param[in,out] _pack  the writing.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_pack_layout(
+    struct dj_internal_desc_gen_pack* _pack
+)
+{
+    struct dj_desc_gen* const            gen  = _pack->gen;
+    const struct dj_desc_gen_lang* const lang = _pack->lang;
+    size_t                               d    = 0u;
+    int                                  held = 0;
+
+    held = d_desc_gen_rule_line(gen,
+                                _pack->out,
+                                "1.  THE FEATURE LAYOUT");
+    held = (held == 0) ? d_desc_gen_line(gen,
+                                         _pack->out,
+                                         "\nstatic const struct "
+                                         "dj_desc_feature_name "
+                                         "%s_feature_names[] =\n{",
+                                         _pack->p)
+                       : -1;
+
+    held = (held == 0) ? d_internal_desc_gen_feature_names(_pack) : -1;
+    held = (held == 0)
+               ? d_desc_gen_line(gen,
+                                 _pack->out,
+                                 "    { NULL, 0u, 0u }\n};\n\nstatic const "
+                                 "struct dj_desc_layout %s_layout =\n{\n"
+                                 "    D_DESC_%s_FIELDS,\n    D_DESC_%s_HI,\n"
+                                 "    D_DESC_%s_LO,\n    {",
+                                 _pack->p,
+                                 _pack->tag,
+                                 _pack->tag,
+                                 _pack->tag)
+               : -1;
+
+    // each dimension: its bits, or 0u and its name
+    for (d = 0u; (held == 0) && (d < _pack->data->dims.count); ++d)
+    {
+        const struct dj_desc_gen_dim* const dim = d_desc_gen_dim(_pack->data,
+                                                                 d);
+
+        held = (lang->has[d] != 0u)
+                   ? d_desc_gen_line(gen,
+                                     _pack->out,
+                                     "        D_DESC_FEATURE_%s,",
+                                     d_desc_gen_upper(gen,
+                                                      dim->name,
+                                                      dim->name))
+                   : d_desc_gen_line(gen,
+                                     _pack->out,
+                                     "        0u,  // %s",
+                                     dim->name);
+    }
+
+    return (held == 0) ? d_desc_gen_line(gen,
+                                         _pack->out,
+                                         "    },\n    %s_feature_names,\n"
+                                         "    D_DESC_%s_OCTETS\n};\n\n",
+                                         _pack->p,
+                                         _pack->tag)
+                       : -1;
+}
+
+/**
+ * @brief The pack's second and third sections: its forms and morphology,
+ *        and the tables its functions read.
+ *
+ * @param[in,out] _pack  the writing.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_pack_forms(
+    struct dj_internal_desc_gen_pack* _pack
+)
+{
+    struct dj_desc_gen* const            gen  = _pack->gen;
+    const struct dj_desc_gen_lang* const lang = _pack->lang;
+    size_t                               i    = 0u;
+    size_t                               k    = 0u;
+    int                                  held = d_desc_gen_rule_line(
+        gen,
+        _pack->out,
+        "2.  FORMS AND THEIR RULES");
+
+    held = (held == 0) ? d_desc_gen_line(gen,
+                                         _pack->out,
+                                         "\nstatic const struct "
+                                         "dj_desc_form_spec %s_forms[] =\n{",
+                                         _pack->p)
+                       : -1;
+
+    // each form
+    for (i = 0u; (held == 0) && (i < lang->forms.count); ++i)
+    {
+        const struct dj_desc_gen_form* const form =
+            (const struct dj_desc_gen_form*)d_desc_gen_at(&lang->forms,
+                                                          i);
+        const char* const features = d_internal_desc_gen_features(
+            gen,
+            _pack->data,
+            form->spec);
+
+        held = (features != NULL)
+                   ? d_desc_gen_line(gen,
+                                     _pack->out,
+                                     "    { D_DESC_CATEGORY_%s, %ldu, %s, "
+                                     "%s },",
+                                     d_internal_desc_gen_category(
+                                         gen,
+                                         form->category),
+                                     form->slot,
+                                     features,
+                                     d_desc_gen_c_string(gen,
+                                                         form->name))
+                   : -1;
+    }
+
+    held = (held == 0) ? d_desc_gen_line(gen,
+                                         _pack->out,
+                                         "    { 0u, 0u, 0u, NULL }\n};\n")
+                       : -1;
+    held = (held == 0) ? d_desc_gen_write_rules(gen,
+                                                _pack->out,
+                                                _pack->p,
+                                                &lang->rules)
+                       : -1;
+    held = (held == 0) ? d_desc_gen_line(gen,
+                                         _pack->out,
+                                         "\n")
+                       : -1;
+    held = (held == 0) ? d_desc_gen_rule_line(gen,
+                                              _pack->out,
+                                              "3.  THE TABLES ITS FUNCTIONS "
+                                              "READ")
+                       : -1;
+
+    // each lists file's lines, by stem
+    for (i = 0u; (held == 0) && (i < lang->lists.count); ++i)
+    {
+        const struct dj_desc_gen_lists* const lists =
+            (const struct dj_desc_gen_lists*)d_desc_gen_at(&lang->lists,
+                                                           i);
+
+        // each line, a table
+        for (k = 0u; (held == 0) && (k < lists->lines.count); ++k)
+        {
+            const struct dj_desc_gen_named* const line =
+                (const struct dj_desc_gen_named*)d_desc_gen_at(&lists->lines,
+                                                               k);
+            struct dj_desc_gen_text head = { NULL, 0u, 0u, 0u };
+
+            held = d_desc_gen_format(gen,
+                                     &head,
+                                     "const char* const %s_%s_%s[] =",
+                                     _pack->p,
+                                     d_desc_gen_ident(gen,
+                                                      lists->stem,
+                                                      0),
+                                     d_desc_gen_ident(gen,
+                                                      line->name,
+                                                      0));
+            held = (held == 0) ? d_internal_desc_gen_table(_pack,
+                                                           head.data,
+                                                           &line->words)
+                               : -1;
+        }
+    }
+
+    return held;
+}
+
+/**
+ * @brief The pack's number words, ordinals, contractions and messages.
+ *
+ * @param[in,out] _pack  the writing.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_pack_words(
+    struct dj_internal_desc_gen_pack* _pack
+)
+{
+    struct dj_desc_gen* const            gen   = _pack->gen;
+    const struct dj_desc_gen_lang* const lang  = _pack->lang;
+    struct dj_desc_gen_text              head  = { NULL, 0u, 0u, 0u };
+    struct dj_desc_gen_array             none;
+    size_t                               i     = 0u;
+    size_t                               k     = 0u;
+    int                                  held  = 0;
+
+    d_desc_gen_array_init(&none,
+                          sizeof(const char*));
+
+    // its number words, where it has some
+    if ( (lang->number_words != NULL) &&
+         (lang->number_words->count > 0u) )
+    {
+        held = d_desc_gen_format(gen,
+                                 &head,
+                                 "static const char* const "
+                                 "%s_number_words[] =",
+                                 _pack->p);
+        held = (held == 0) ? d_internal_desc_gen_table(_pack,
+                                                       head.data,
+                                                       lang->number_words)
+                           : -1;
+    }
+
+    head.size = 0u;
+    held      = (held == 0) ? d_desc_gen_format(gen,
+                                                &head,
+                                                "static const char* const "
+                                                "%s_ordinals[] =",
+                                                _pack->p)
+                            : -1;
+    held      = (held == 0) ? d_internal_desc_gen_table(_pack,
+                                                        head.data,
+                                                        &lang->ordinals)
+                            : -1;
+    held      = (held == 0)
+                    ? d_desc_gen_line(gen,
+                                      _pack->out,
+                                      "\n// contractions read, never "
+                                      "written: each form, its ways, NULL\n"
+                                      "static const char* const "
+                                      "%s_readings[] =\n{",
+                                      _pack->p)
+                    : -1;
+
+    // each contraction: its form, its ways, NULL
+    for (i = 0u; (held == 0) && (i < lang->contractions.count); ++i)
+    {
+        const struct dj_desc_gen_contraction* const c =
+            (const struct dj_desc_gen_contraction*)d_desc_gen_at(
+                &lang->contractions,
+                i);
+        struct dj_desc_gen_array items;
+
+        d_desc_gen_array_init(&items,
+                              sizeof(const char*));
+        held = d_desc_gen_push_str(gen,
+                                   &items,
+                                   c->form);
+
+        // its ways
+        for (k = 0u; (held == 0) && (k < c->ways.count); ++k)
+        {
+            held = d_desc_gen_push_str(gen,
+                                       &items,
+                                       d_desc_gen_str(&c->ways,
+                                                      k));
+        }
+
+        held = (held == 0) ? d_desc_gen_c_strings(gen,
+                                                  _pack->out,
+                                                  &items,
+                                                  1)
+                           : -1;
+    }
+
+    held = (held == 0) ? d_desc_gen_c_strings(gen,
+                                              _pack->out,
+                                              &none,
+                                              1)
+                       : -1;
+
+    return (held == 0) ? d_desc_gen_line(gen,
+                                         _pack->out,
+                                         "};")
+                       : -1;
+}
+
+/**
+ * @brief The pack's fourth and fifth sections: its messages, and its core
+ *        lexicon and grammar, as lines.
+ *
+ * @param[in,out] _pack  the writing.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_pack_lines(
+    struct dj_internal_desc_gen_pack* _pack
+)
+{
+    struct dj_desc_gen* const            gen  = _pack->gen;
+    const struct dj_desc_gen_lang* const lang = _pack->lang;
+    struct dj_desc_gen_text              head = { NULL, 0u, 0u, 0u };
+    size_t                               i    = 0u;
+    int                                  held = d_desc_gen_line(gen,
+                                                                _pack->out,
+                                                                "\n");
+
+    held = (held == 0) ? d_desc_gen_rule_line(gen,
+                                              _pack->out,
+                                              "4.  ITS MESSAGES")
+                       : -1;
+    held = (held == 0) ? d_desc_gen_line(gen,
+                                         _pack->out,
+                                         "\nstatic const char* const "
+                                         "%s_messages[D_DESC_MESSAGES] =\n{",
+                                         _pack->p)
+                       : -1;
+
+    // each message: its key, its text
+    for (i = 0u; (held == 0) && (i < lang->messages.count); ++i)
+    {
+        const struct dj_desc_gen_message* const message =
+            (const struct dj_desc_gen_message*)d_desc_gen_at(&lang->messages,
+                                                             i);
+
+        held = d_desc_gen_line(gen,
+                               _pack->out,
+                               "    // %s\n    %s,",
+                               message->key,
+                               d_desc_gen_c_string(gen,
+                                                   message->text));
+    }
+
+    held = (held == 0) ? d_desc_gen_line(gen,
+                                         _pack->out,
+                                         "};\n\n")
+                       : -1;
+    held = (held == 0) ? d_desc_gen_rule_line(gen,
+                                              _pack->out,
+                                              "5.  ITS CORE LEXICON AND "
+                                              "GRAMMAR, AS LINES")
+                       : -1;
+    held = (held == 0) ? d_desc_gen_format(gen,
+                                           &head,
+                                           "\n// lines, not one string: C99 "
+                                           "promises a string literal of "
+                                           "4,095 characters\n// and no more, "
+                                           "and a grammar alone is longer\n"
+                                           "static const char* const "
+                                           "%s_lexicon[] =",
+                                           _pack->p)
+                       : -1;
+    held = (held == 0) ? d_internal_desc_gen_line_table(_pack,
+                                                        head.data,
+                                                        &lang->lex)
+                       : -1;
+    head.size = 0u;
+    held = (held == 0) ? d_desc_gen_format(gen,
+                                           &head,
+                                           "\nstatic const char* const "
+                                           "%s_grammar[] =",
+                                           _pack->p)
+                       : -1;
+
+    return (held == 0) ? d_internal_desc_gen_line_table(_pack,
+                                                        head.data,
+                                                        &lang->gram)
+                       : -1;
+}
+
+/**
+ * @brief The pack's sixth section's start: the language's class, and the
+ *        language's tag, name and profile.
+ *
+ * @param[in,out] _pack  the writing.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_pack_profile(
+    struct dj_internal_desc_gen_pack* _pack
+)
+{
+    struct dj_desc_gen* const            gen  = _pack->gen;
+    const struct dj_desc_gen_lang* const lang = _pack->lang;
+    const char* const* const             prof = lang->profile;
+    struct dj_desc_gen_text              meta = { NULL, 0u, 0u, 0u };
+    int                                  held = d_desc_gen_format(gen,
+                                                                  &meta,
+                                                                  "dj_desc_%s",
+                                                                  lang->tag);
+
+    held = (held == 0) ? d_desc_gen_line(gen,
+                                         _pack->out,
+                                         "\n")
+                       : -1;
+    held = (held == 0) ? d_desc_gen_rule_line(gen,
+                                              _pack->out,
+                                              "6.  THE PACK")
+                       : -1;
+
+    return (held == 0)
+               ? d_desc_gen_line(gen,
+                                 _pack->out,
+                                 "\n// dj_desc_%s_meta\n//   constant: %s's "
+                                 "class, based on a language's "
+                                 "(desc_object.h).\nconst struct "
+                                 "dj_desc_meta dj_desc_%s_meta =\n{\n    "
+                                 "%s,\n    &dj_desc_language_meta\n};\n\n"
+                                 "const struct dj_desc_language dj_desc_%s "
+                                 "=\n{\n    D_DESC_OBJECT_INIT(&dj_desc_%s_"
+                                 "meta),\n    %s,\n    %s,\n    {\n"
+                                 "        D_DESC_ORDER_%s,\n        %du,  // "
+                                 "adjectives %s the noun\n        %du,  // "
+                                 "adpositions %s their noun phrase\n"
+                                 "        %du,  // articles\n        %du,  "
+                                 "// a serial comma",
+                                 lang->tag,
+                                 lang->name,
+                                 lang->tag,
+                                 d_desc_gen_c_string(gen,
+                                                     meta.data),
+                                 lang->tag,
+                                 lang->tag,
+                                 d_desc_gen_c_string(gen,
+                                                     lang->tag),
+                                 d_desc_gen_c_string(gen,
+                                                     lang->name),
+                                 d_desc_gen_upper(gen,
+                                                  prof[0],
+                                                  "order"),
+                                 (strcmp(prof[1],
+                                         "after") == 0),
+                                 prof[1],
+                                 (strcmp(prof[2],
+                                         "after") == 0),
+                                 prof[2],
+                                 (strcmp(prof[3],
+                                         "yes") == 0),
+                                 (strcmp(prof[4],
+                                         "yes") == 0))
+               : -1;
+}
+
+/**
+ * @brief The pack's sixth section's rest: the language's tables, the
+ *        functions that hold what tables cannot, and its number flags.
+ *
+ * @param[in,out] _pack  the writing.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_pack_language(
+    struct dj_internal_desc_gen_pack* _pack
+)
+{
+    struct dj_desc_gen* const            gen   = _pack->gen;
+    const struct dj_desc_gen_lang* const lang  = _pack->lang;
+    const char* const* const             prof  = lang->profile;
+    const int                            words = ( (lang->number_words !=
+                                                    NULL) &&
+                                                   (lang->number_words->count
+                                                    > 0u) );
+    struct dj_desc_gen_text              flags = { NULL, 0u, 0u, 0u };
+    const char*                          hooks[D_DESC_GEN_HOOKS];
+    size_t                               i     = 0u;
+    int                                  held  = d_desc_gen_put(gen,
+                                                                &flags,
+                                                                "",
+                                                                0u);
+
+    // its number flags' constants, or 0u
+    for (i = 0u; (held == 0) && (i < lang->number_flags.count); ++i)
+    {
+        held = d_desc_gen_format(gen,
+                                 &flags,
+                                 (i > 0u) ? " | D_DESC_%s_%s" : "D_DESC_%s_%s",
+                                 _pack->tag,
+                                 d_desc_gen_ident(gen,
+                                                  d_desc_gen_str(
+                                                      &lang->number_flags,
+                                                      i),
+                                                  1));
+    }
+
+    // its hooks, or NULL
+    for (i = 0u; i < D_DESC_GEN_HOOKS; ++i)
+    {
+        hooks[i] = (lang->hooks[i] != NULL) ? lang->hooks[i] : "NULL";
+    }
+
+    held = (held == 0) ? d_internal_desc_gen_pack_profile(_pack) : -1;
+    held = (held == 0)
+               ? d_desc_gen_line(gen,
+                                 _pack->out,
+                                 "        { 0u, 0u, 0u },\n        %s,\n"
+                                 "        %s\n    },\n    &%s_layout,\n"
+                                 "    &%s_morphology,\n    %s,\n    %s,\n"
+                                 "    %s,\n    %s,\n    %s,\n    %s,\n"
+                                 "    %s_forms,\n    { NULL, NULL, NULL, "
+                                 "%s_ordinals, NULL, %s, %s,\n      "
+                                 "%s_readings },\n    %s_messages,",
+                                 d_desc_gen_c_string(gen,
+                                                     prof[5]),
+                                 d_desc_gen_c_string(gen,
+                                                     prof[6]),
+                                 _pack->p,
+                                 _pack->p,
+                                 hooks[0],
+                                 hooks[1],
+                                 hooks[2],
+                                 hooks[3],
+                                 hooks[4],
+                                 (flags.size > 0u) ? flags.data : "0u",
+                                 _pack->p,
+                                 _pack->p,
+                                 d_desc_gen_c_string(gen,
+                                                     lang->space_before),
+                                 d_desc_gen_c_string(gen,
+                                                     lang->space),
+                                 _pack->p,
+                                 _pack->p)
+               : -1;
+
+    return (held == 0)
+               ? d_desc_gen_line(gen,
+                                 _pack->out,
+                                 "    %s%s,\n    %s_lexicon,\n"
+                                 "    %s_grammar,\n    NULL  // none in C; "
+                                 "a C++ language's object (DLanguage)\n};\n"
+                                 "\n#endif  // D_CFG_DESC_%s\n",
+                                 words ? _pack->p : "NULL",
+                                 words ? "_number_words" : "",
+                                 _pack->p,
+                                 _pack->p,
+                                 d_desc_gen_upper(gen,
+                                                  lang->name,
+                                                  lang->tag))
+               : -1;
+}
+
+/**
+ * @brief Makes a language's pack, desc_<tag>_data.c: its profile, its
+ *        feature layout, its forms and the rules that make them, the tables
+ *        its functions read, its messages, its core lexicon and grammar as
+ *        lines, and the language itself.
+ *
+ * @param[in,out] _gen   the run; the file kept.
+ * @param[in]     _data  the tree's data, laid out.
+ * @param[in]     _lang  the language, read whole.
+ * @return 0, or -1, said.
+ */
+int
+d_desc_gen_write_pack_c(
+    struct dj_desc_gen*            _gen,
+    const struct dj_desc_gen_data* _data,
+    const struct dj_desc_gen_lang* _lang
+)
+{
+    struct dj_desc_gen_text          out  = { NULL, 0u, 0u, 0u };
+    struct dj_desc_gen_text          p    = { NULL, 0u, 0u, 0u };
+    struct dj_desc_gen_text          path = { NULL, 0u, 0u, 0u };
+    struct dj_internal_desc_gen_pack pack;
+    int                              held = 0;
+
+    held      = d_desc_gen_format(_gen,
+                                  &p,
+                                  "dj_internal_desc_%s",
+                                  _lang->tag);
+    held      = (held == 0) ? d_desc_gen_format(_gen,
+                                                &path,
+                                                "src/djinterp/c/desc/"
+                                                "desc_%s_data.c",
+                                                _lang->tag)
+                            : -1;
+    pack.gen  = _gen;
+    pack.data = _data;
+    pack.lang = _lang;
+    pack.p    = p.data;
+    pack.tag  = d_desc_gen_upper(_gen,
+                                 _lang->tag,
+                                 _lang->tag);
+    pack.out  = &out;
+    held      = ( (held == 0) &&
+                  (pack.tag != NULL) ) ? d_internal_desc_gen_pack_head(&pack)
+                                       : -1;
+    held      = (held == 0) ? d_internal_desc_gen_pack_layout(&pack) : -1;
+    held      = (held == 0) ? d_internal_desc_gen_pack_forms(&pack) : -1;
+    held      = (held == 0) ? d_internal_desc_gen_pack_words(&pack) : -1;
+    held      = (held == 0) ? d_internal_desc_gen_pack_lines(&pack) : -1;
+    held      = (held == 0) ? d_internal_desc_gen_pack_language(&pack) : -1;
+
+    return (held == 0) ? d_desc_gen_add_file(_gen,
+                                             path.data,
+                                             &out)
+                       : -1;
+}
+
+
+//==============================================================================
+// 4.  ITS TABLES DECLARED, AND ITS QUESTIONS
+//==============================================================================
+
+/**
+ * @brief Each lists file's tables declared, under its name, by stem.
+ *
+ * @param[in,out] _gen   the run.
+ * @param[in]     _lang  the language, read whole.
+ * @param[in,out] _out   the header's text.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_externs(
+    struct dj_desc_gen*            _gen,
+    const struct dj_desc_gen_lang* _lang,
+    struct dj_desc_gen_text*       _out
+)
+{
+    size_t i    = 0u;
+    size_t k    = 0u;
+    int    held = 0;
+
+    // each lists file, by stem: its tables
+    for (i = 0u; (held == 0) && (i < _lang->lists.count); ++i)
+    {
+        const struct dj_desc_gen_lists* const lists =
+            (const struct dj_desc_gen_lists*)d_desc_gen_at(&_lang->lists,
+                                                           i);
+
+        held = d_desc_gen_line(_gen,
+                               _out,
+                               "// %s.def",
+                               lists->stem);
+
+        // each line's table
+        for (k = 0u; (held == 0) && (k < lists->lines.count); ++k)
+        {
+            held = d_desc_gen_line(
+                _gen,
+                _out,
+                "extern const char* const dj_internal_desc_%s_%s_%s[];",
+                _lang->tag,
+                d_desc_gen_ident(_gen,
+                                 lists->stem,
+                                 0),
+                d_desc_gen_ident(_gen,
+                                 ((const struct dj_desc_gen_named*)
+                                      d_desc_gen_at(&lists->lines,
+                                                    k))->name,
+                                 0));
+        }
+
+        held = (held == 0) ? d_desc_gen_line(_gen,
+                                             _out,
+                                             "")
+                           : -1;
+    }
+
+    return held;
+}
+
+/**
+ * @brief Makes desc_<tag>_data.h: the tables a language's functions read,
+ *        declared, each lists file's under its name.
+ *
+ * @param[in,out] _gen   the run; the file kept.
+ * @param[in]     _lang  the language, read whole.
+ * @return 0, or -1, said.
+ */
+int
+d_desc_gen_write_pack_h(
+    struct dj_desc_gen*            _gen,
+    const struct dj_desc_gen_lang* _lang
+)
+{
+    struct dj_desc_gen_text out   = { NULL, 0u, 0u, 0u };
+    struct dj_desc_gen_text path  = { NULL, 0u, 0u, 0u };
+    struct dj_desc_gen_text what  = { NULL, 0u, 0u, 0u };
+    struct dj_desc_gen_text from  = { NULL, 0u, 0u, 0u };
+    const char*             paragraphs[2];
+    const char* const       tag   = d_desc_gen_upper(_gen,
+                                                     _lang->tag,
+                                                     _lang->tag);
+    int                     held  = (tag != NULL) ? 0 : -1;
+
+    held = (held == 0) ? d_desc_gen_format(_gen,
+                                           &path,
+                                           "src/djinterp/c/desc/"
+                                           "desc_%s_data.h",
+                                           _lang->tag)
+                       : -1;
+    held = (held == 0) ? d_desc_gen_format(_gen,
+                                           &what,
+                                           "the tables desc's %s functions "
+                                           "read (desc_%s.c), as "
+                                           "desc_%s_data.c defines them: "
+                                           "each a list of words, "
+                                           "NULL-ended.",
+                                           _lang->name,
+                                           _lang->tag,
+                                           _lang->tag)
+                       : -1;
+    held = (held == 0) ? d_desc_gen_format(_gen,
+                                           &from,
+                                           "the .def files of "
+                                           D_DESC_GEN_RES "/%s",
+                                           _lang->tag)
+                       : -1;
+    paragraphs[0] = what.data;
+    paragraphs[1] = (held == 0) ? d_desc_gen_generated(_gen,
+                                                       from.data)
+                                : NULL;
+    held = (paragraphs[1] != NULL) ? d_desc_gen_banner(_gen,
+                                                       &out,
+                                                       path.data,
+                                                       paragraphs,
+                                                       2u)
+                                   : -1;
+    held = (held == 0) ? d_desc_gen_line(_gen,
+                                         &out,
+                                         "\n#ifndef DJINTERP_C_DESC_DESC_%s_"
+                                         "DATA_H\n#define DJINTERP_C_DESC_"
+                                         "DESC_%s_DATA_H 1\n",
+                                         tag,
+                                         tag)
+                       : -1;
+
+    held = (held == 0) ? d_internal_desc_gen_externs(_gen,
+                                                     _lang,
+                                                     &out)
+                       : -1;
+    held = (held == 0) ? d_desc_gen_line(_gen,
+                                         &out,
+                                         "\n#endif  // DJINTERP_C_DESC_DESC_"
+                                         "%s_DATA_H\n",
+                                         tag)
+                       : -1;
+
+    return (held == 0) ? d_desc_gen_add_file(_gen,
+                                             path.data,
+                                             &out)
+                       : -1;
+}
+
+/**
+ * @brief Makes desc_<tag>_elicit_data.c: a language's word-form questions
+ *        (elicit.def) as the lines desc_elicit.c reads, comments and blank
+ *        lines left out, in a unit of their own, so that a program that
+ *        never asks about a word links none of it.
+ *
+ * @param[in,out] _gen   the run; the file kept.
+ * @param[in]     _lang  the language.
+ * @param[in]     _path  its elicit.def.
+ * @return 0, or -1, said.
+ */
+int
+d_desc_gen_write_elicit_c(
+    struct dj_desc_gen*            _gen,
+    const struct dj_desc_gen_lang* _lang,
+    const char*                    _path
+)
+{
+    struct dj_desc_gen_text  out   = { NULL, 0u, 0u, 0u };
+    struct dj_desc_gen_text  path  = { NULL, 0u, 0u, 0u };
+    struct dj_desc_gen_text  what  = { NULL, 0u, 0u, 0u };
+    struct dj_desc_gen_text  from  = { NULL, 0u, 0u, 0u };
+    struct dj_desc_gen_array lines;
+    const char*              paragraphs[2];
+    const char* const        knob  = d_desc_gen_upper(_gen,
+                                                      _lang->name,
+                                                      _lang->tag);
+    size_t                   i     = 0u;
+    int                      held  = (knob != NULL) ? 0 : -1;
+
+    d_desc_gen_array_init(&lines,
+                          sizeof(struct dj_desc_gen_line));
+    held = (held == 0) ? d_desc_gen_logical(_gen,
+                                            _path,
+                                            &lines)
+                       : -1;
+    held = (held == 0) ? d_desc_gen_format(_gen,
+                                           &path,
+                                           "src/djinterp/c/desc/"
+                                           "desc_%s_elicit_data.c",
+                                           _lang->tag)
+                       : -1;
+    held = (held == 0) ? d_desc_gen_format(_gen,
+                                           &what,
+                                           "The word form's questions in %s "
+                                           "(desc_elicit.h): elicit.def's "
+                                           "lines, which d_desc_elicit_new "
+                                           "reads.",
+                                           _lang->name)
+                       : -1;
+    held = (held == 0) ? d_desc_gen_format(_gen,
+                                           &from,
+                                           D_DESC_GEN_RES "/%s/elicit.def",
+                                           _lang->tag)
+                       : -1;
+    paragraphs[0] = what.data;
+    paragraphs[1] = (held == 0) ? d_desc_gen_generated(_gen,
+                                                       from.data)
+                                : NULL;
+    held = (paragraphs[1] != NULL) ? d_desc_gen_banner(_gen,
+                                                       &out,
+                                                       path.data,
+                                                       paragraphs,
+                                                       2u)
+                                   : -1;
+    held = (held == 0)
+               ? d_desc_gen_line(_gen,
+                                 &out,
+                                 "\n#include \"../../../../inc/djinterp/c/"
+                                 "desc/desc_%s.h\"  // dj_desc_%s_elicit\n\n"
+                                 "\n#if D_CFG_DESC_%s\n\n// dj_desc_%s_elicit"
+                                 "\n//   constant: elicit.def's lines, "
+                                 "NULL-ended.\nconst char* const "
+                                 "dj_desc_%s_elicit[] =\n{",
+                                 _lang->tag,
+                                 _lang->tag,
+                                 knob,
+                                 _lang->tag,
+                                 _lang->tag)
+               : -1;
+
+    // each logical line
+    for (i = 0u; (held == 0) && (i < lines.count); ++i)
+    {
+        held = d_desc_gen_line(
+            _gen,
+            &out,
+            "    %s,",
+            d_desc_gen_c_string(_gen,
+                                ((const struct dj_desc_gen_line*)
+                                     d_desc_gen_at(&lines,
+                                                   i))->text));
+    }
+
+    held = (held == 0) ? d_desc_gen_line(_gen,
+                                         &out,
+                                         "    NULL\n};\n\n#endif  // "
+                                         "D_CFG_DESC_%s\n",
+                                         knob)
+                       : -1;
+
+    return (held == 0) ? d_desc_gen_add_file(_gen,
+                                             path.data,
+                                             &out)
+                       : -1;
+}

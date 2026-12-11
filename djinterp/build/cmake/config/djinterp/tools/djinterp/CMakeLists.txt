@@ -51,6 +51,9 @@ endif()
 
 # the kit, and the argument parser it is made on
 include("${DJINTERP_ROOT}/build/cmake/config/djinterp/tools/cli/DjinterpCli.cmake")
+# desc's generator, a host tool, and the step that makes desc's data with it
+# before the program's desc units compile (DS52 A)
+include("${DJINTERP_ROOT}/build/cmake/djinterp/desc_gen.cmake")
 # the units of the tables below the log, compiled with the log
 include("${DJINTERP_ROOT}/build/cmake/djinterp/log_codes.cmake")
 
@@ -178,6 +181,7 @@ add_executable(djinterp
     "${_djinterp_sources}/modules/parsegen/c/analysis.c")
 find_package(Threads)
 target_link_libraries(djinterp PRIVATE djinterp::cli)
+djinterp_desc_gen_first(djinterp)
 
 if(ZLIB_FOUND)
     target_link_libraries(djinterp PRIVATE ZLIB::ZLIB)
@@ -286,6 +290,7 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
         endif()
     endif()
     add_test(NAME djinterp_djin_desc COMMAND djinterp_djin_desc_tests)
+    djinterp_desc_gen_first(djinterp_djin_desc_tests)
 
     # desc's workbook (DS40 A, DS42 B), on the program's sources, which
     # hold the archive and compress modules; with zlib alone, since its
@@ -314,6 +319,7 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
             endif()
         endif()
         add_test(NAME djinterp_desc_book COMMAND djinterp_desc_book_tests)
+        djinterp_desc_gen_first(djinterp_desc_book_tests)
     endif()
 
     # each test's home starts empty

@@ -6,10 +6,11 @@ reads its kind of file, beside the spec's verdict.
 
 ROOT is a djinterp tree with desc in it (overlay.sh, beside this, makes one).
 The engine reads terms, grammars, lexicons, packs and their corpora, and a
-language's questions for the word form, as gen_desc.py's logical lines
+language's questions for the word form, as desc_gen's logical lines
 (abnf_readers.c, built here: a pack's parts by the readers parsegen makes
 from the specs, which this holds to the self-test's own ABNF checker);
-scripts/gen_desc.py reads the rest. A case agrees when the spec and
+desc_gen reads the rest (desc_gen --read, built here with its build.sh).
+A case agrees when the spec and
 the reader give the same verdict; or the case is a "no" marked [reader takes
 it] and the reader takes it, where the spec is stricter on purpose; or it is
 an "ok" marked [a limit] and the reader refuses it, for a limit it counts
@@ -38,13 +39,27 @@ def load(path, name):
     return module
 
 
-def build(root, out):
+def build(root, out, gen):
     units = subprocess.check_output(
         ["sh", os.path.join(HERE, "units.sh"), root,
          "elicit"]).decode().split()
     subprocess.check_call(["gcc", "-std=c99", "-O1", "-I", os.path.join(
         root, "inc"), os.path.join(HERE, "abnf_readers.c")] + units +
         ["-o", out])
+    subprocess.check_call(["sh", os.path.join(
+        root, "tests/djinterp/tools/desc_gen/build.sh"), root, gen])
+
+
+def gen_read(gen, root, kind, path):
+    """desc_gen --read: taken, or refused and why after its place"""
+    r = subprocess.run([gen, "--root", root, "--read", kind, path],
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    said = r.stdout.decode("utf-8", "replace").rstrip("\n")
+    if r.returncode == 0:
+        return True, said
+    if r.returncode == 1 and said.startswith("refused: "):
+        return False, "refused: %s" % said[9:].split(": ", 1)[-1]
+    return False, "CRASHED: exit %d: %s" % (r.returncode, said)
 
 
 def c_reader(binary, kind, text):
@@ -53,52 +68,37 @@ def c_reader(binary, kind, text):
     return r.returncode == 0, r.stdout.decode("utf-8", "replace").strip()
 
 
-def elicit_lines(gen, text):
-    """a language's questions as gen_desc.py makes them for the engine:
-    their logical lines, one a line"""
+def elicit_lines(gen, root, text):
+    """a language's questions as desc_gen makes them for the engine: their
+    logical lines, one a line"""
     with tempfile.TemporaryDirectory() as t:
         path = os.path.join(t, "elicit.def")
         with open(path, "w", encoding="utf-8") as f:
             f.write(text)
-        return "\n".join(l for _, l in gen.logical(path))
+        r = subprocess.run([gen, "--root", root, "--read", "elicit", path],
+                           stdout=subprocess.PIPE)
+        return r.stdout.decode("utf-8").rstrip("\n")
 
 
-def py_reader(gen, root, kind, text):
+def gen_reader(gen, root, kind, text):
     with tempfile.TemporaryDirectory() as t:
-        try:
-            dims = gen.read_dims(os.path.join(root, "res/desc/features.dims"))
-            if kind == "language":
-                tag = "en"
-                lines = text.split("\n")
-                named = [l.split() for l in lines if l.startswith("language")]
-                if named and len(named[0]) > 1:
-                    tag = named[0][1]
-                else:
-                    text = "language en English\n" + text
-                folder = os.path.join(t, tag)
-                os.makedirs(folder)
-                with open(os.path.join(folder, "language.def"), "w") as f:
-                    f.write(text)
-                gen.read_language(folder, dims)
-                return True, "taken"
-            path = os.path.join(t, "case")
-            with open(path, "w") as f:
+        if kind == "language":
+            tag = "en"
+            lines = text.split("\n")
+            named = [l.split() for l in lines if l.startswith("language")]
+            if named and len(named[0]) > 1:
+                tag = named[0][1]
+            else:
+                text = "language en English\n" + text
+            folder = os.path.join(t, tag)
+            os.makedirs(folder)
+            with open(os.path.join(folder, "language.def"), "w") as f:
                 f.write(text)
-            if kind == "dims":
-                gen.read_dims(path)
-            elif kind == "rules":
-                lang = gen.read_language(os.path.join(root, "res/desc/en"),
-                                         dims)
-                gen.read_rules(path, lang)
-            elif kind == "lists":
-                gen.read_lists(path)
-            elif kind == "msg":
-                gen.read_messages(path)
-            return True, "taken"
-        except gen.Bad as e:
-            return False, "refused: %s" % str(e).split(": ", 1)[-1]
-        except Exception as e:
-            return False, "CRASHED: %s: %s" % (type(e).__name__, e)
+            return gen_read(gen, root, kind, folder)
+        path = os.path.join(t, "case")
+        with open(path, "w") as f:
+            f.write(text)
+        return gen_read(gen, root, kind, path)
 
 
 def main(argv):
@@ -108,13 +108,13 @@ def main(argv):
     root = os.path.abspath(argv[0])
     show_all = "--all" in argv
     check = load(os.path.join(root, "scripts/ci/check_desc_abnf.py"), "check")
-    gen = load(os.path.join(root, "scripts/gen_desc.py"), "gen")
     sys.setrecursionlimit(20000)
     specs = check.load_specs(root)
     cases = check.read_cases(os.path.join(root, check.CASES))
     out = tempfile.mkdtemp()
     binary = os.path.join(out, "abnf_readers")
-    build(root, binary)
+    gen = os.path.join(out, "desc_gen")
+    build(root, binary, gen)
     wrong = stricter = limits = 0
     for number, kind, verdict, what, text in cases:
         spec_ok = check.check_text(specs, kind, text) is None
@@ -122,9 +122,9 @@ def main(argv):
             reader_ok, said = c_reader(binary, kind, text)
         elif kind == "elicit":
             reader_ok, said = c_reader(binary, kind,
-                                       elicit_lines(gen, text))
+                                       elicit_lines(gen, root, text))
         else:
-            reader_ok, said = py_reader(gen, root, kind, text)
+            reader_ok, said = gen_reader(gen, root, kind, text)
         meant = "[reader takes it]" in what
         limit = "[a limit]" in what
         if spec_ok == reader_ok and not (meant or limit):

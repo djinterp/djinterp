@@ -3,7 +3,7 @@
 *
 *   desc's features in C++: features<L>, a word's grammatical features in
 * language L, as narrow as L's word is (two octets for English) and checked at
-* compile time against what L has. desc_layout.hpp, which gen_desc.py makes
+* compile time against what L has. desc_layout.hpp, which desc_gen makes
 * from the data, says which dimensions and values each language has;
 * features<lang::english> can be set to a number, a person, a tense or a verb
 * form, and setting it to a gender is a compile error, since English's words

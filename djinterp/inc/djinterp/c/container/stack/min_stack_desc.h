@@ -14,7 +14,7 @@
 * hold, call, name, empty - as a lexicon the session uses, its own
 * constructions, and its own sentences, in the session's language, all of them
 * data (res/desc/<tag>/container.stack.lex, .gram and .msg, made C by
-* scripts/gen_desc.py): another language's words mean what these do, so the
+* desc_gen): another language's words mean what these do, so the
 * same command is the same term. And it can be named: "call the stack todo"
 * makes "todo" a word, a name of the stack's, for as long as the stack is called
 * so ("push 5 onto todo"); a word the session already knows is refused as a
@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/c/container/stack/min_stack_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*

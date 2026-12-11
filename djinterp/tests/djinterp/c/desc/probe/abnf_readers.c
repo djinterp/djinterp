@@ -8,7 +8,7 @@
 * untrusted, into an English session, whose readers made from the specs read
 * it - taken unless its text is not a pack, whether or not the session would
 * hold it; corpus: the same, as a pack's corpus; elicit: d_desc_elicit_read,
-* each line of the text a line of a language's questions, as gen_desc.py
+* each line of the text a line of a language's questions, as desc_gen
 * makes them. Prints "taken" and exits 0, or "refused: why" and exits 1.
 * abnf_differential.py, beside it, runs it over the ABNF self-test's cases.
 *   usage:   abnf_readers term|gram|lex|pack|corpus|elicit < TEXT

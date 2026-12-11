@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_style.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -113,7 +113,7 @@ struct DSums
 //------------------------------------------------------------------------------
 // DConstruction
 //   struct: a construction of a language's grammar, as a handle: its name
-// and its category. gen_desc.py writes one for every construction a
+// and its category. desc_gen writes one for every construction a
 // language's grammar has (desc_en_grammar.hpp: en::cl_be), so a handle
 // names a construction that is there, of that language.
 template<typename Language>

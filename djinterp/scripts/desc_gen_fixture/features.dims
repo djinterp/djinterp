@@ -17,8 +17,8 @@
 #
 # rank orders dimensions that as many languages use: the commoner a dimension
 # across the world's languages, the lower its rank, and the more significant
-# the place gen_desc.py gives it. The layout itself is made, not written:
-# gen_desc.py places each dimension once, coded one way, for every language
+# the place desc_gen gives it. The layout itself is made, not written:
+# desc_gen places each dimension once, coded one way, for every language
 # that has it (most common first), and lets dimensions that no one language
 # shares sit on the same bits.
 

@@ -246,7 +246,7 @@ d_internal_min_stack_join(
 
 /**
  * @brief The stack's pack in its session's language, loaded as the program's
- *        own (it is compiled in, made by scripts/gen_desc.py from the files
+ *        own (it is compiled in, made by desc_gen from the files
  *        desc's gates hold to their specs), or shared with a stack loaded
  *        before; and each of its sentences found by its key.
  *

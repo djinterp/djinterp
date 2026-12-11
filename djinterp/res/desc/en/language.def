@@ -1,6 +1,6 @@
 # English, as desc's engine needs it: what is not a word (core.lex), a
 # construction (core.gram), a rule of its forms (morphology.rules) or a
-# sentence the engine says (messages.msg). gen_desc.py makes all of it C, in
+# sentence the engine says (messages.msg). desc_gen makes all of it C, in
 # src/djinterp/c/desc/desc_en_data.c.
 
 language en English

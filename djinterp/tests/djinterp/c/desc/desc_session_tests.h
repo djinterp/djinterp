@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_DESC_SESSION_TESTS_H
@@ -32,7 +32,7 @@ void d_tests_desc(
 
 /*
 d_tests_desc_data
-  section: desc's data, as gen_desc.py makes it and the engine reads it:
+  section: desc's data, as desc_gen makes it and the engine reads it:
 the feature layout, features by name, forms by rules, live words, the pack.
 */
 void d_tests_desc_data(

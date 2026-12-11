@@ -1649,7 +1649,7 @@ d_internal_desc_pack_parts(
  *        be, its limits kept, its words and messages read.
  *
  * @note A part named rather than held is refused: a pack is loaded with its
- *       parts in it (scripts/gen_desc.py).
+ *       parts in it (desc_gen).
  *
  * @param[in,out] _session       the session.
  * @param[in,out] _pack          the pack, its text set.
@@ -1734,7 +1734,7 @@ d_internal_desc_pack_text(
                                               "its %s is "
                                               "named, not held: a pack is "
                                               "loaded with its parts in it "
-                                              "(scripts/gen_desc.py)%s",
+                                              "(desc_gen)%s",
                                               dj_internal_desc_part_names[i],
                                               NULL);
         }
