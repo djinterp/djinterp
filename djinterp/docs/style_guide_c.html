@@ -478,13 +478,18 @@ they are included.</p>
 one line whenever doing so is readable. Additional comment lines may be
 used when they improve readability. When a summary continues onto
 another line, align the continuation with the first summary when
-practical.</p>
+practical. A summary continues between its items, never inside one: a
+summary that is one phrase stays whole on the include's line.</p>
 <p>An <code>#include</code> whose path leaves no room for its comment
 within 80 characters may pass 80, a source's include of its own header
-above all: a path cannot be divided.</p>
+above all: a path cannot be divided. So may one whose summary is a
+single phrase, which is not divided either.</p>
 <p>Align trailing include comments vertically within an include group
-whenever practical. There should be at least two spaces between the end
-of the include directive and the beginning of its trailing
+whenever practical: wherever one column keeps every line of the group
+within 80 characters. An include that the group's column would push past
+80 takes its comment two spaces after its own path, and the group's other
+comments keep their column. There should be at least two spaces between
+the end of the include directive and the beginning of its trailing
 <code>//</code> comment whenever possible.</p>
 <p>An include of <code>djinterp.h</code> or <code>djinterp.hpp</code>,
 regardless of its relative path, must use the exact summary
@@ -596,7 +601,8 @@ of its own, four columns past the start of the call's expression, or
 past the line's indentation where that too would pass 80.</p>
 <p>A table whose rows are one macro's calls, an X-macro's list above all,
 stays one row a line, each row's arguments on it: the rows are data, and
-read as a table.</p>
+read as a table. A row may pass 80 characters to stay on its line; the
+table's trailing backslashes stand one column after its longest row.</p>
 <h3 id="variable-declarations-and-initialization">Variable Declarations
 and Initialization</h3>
 <p>Validate parameters first. Then declare each variable at its point of
@@ -660,7 +666,9 @@ explaining their purpose.</li>
 unless the next line contains another closing bracket for an outer
 <code>if</code>-statement or <code>for</code>-loop.</li>
 <li>A <code>for</code> header too long for one line puts each of its
-three clauses on a line of its own.</li>
+three clauses on a line of its own, each starting at the column after
+<code>for (</code>; an empty first clause stays on the
+<code>for (;</code> line.</li>
 </ul>
 <p><strong>Example:</strong></p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">// check if memory allocation was successful</span></span>
@@ -1044,11 +1052,12 @@ after the closing
 <code>//==============================================================================</code>
 line, with no empty line before the description. Omit the description
 when it would merely repeat the section name.</p>
-<p>Use <strong>two empty lines</strong> after the section-description
+<p>Use <strong>one empty line</strong> after the section-description
 block before the first subsection. When a section has no description,
-use two empty lines after the closing
+use one empty line after the closing
 <code>//==============================================================================</code>
-delimiter before its first subsection.</p>
+delimiter before its first subsection. The two empty lines a section
+takes come before its opening delimiter, never after its closing one.</p>
 <h4 id="subsection-delineation">Subsection Delineation</h4>
 <p>Subsection names use their complete hierarchical number with no
 trailing period, followed by a line of hyphens. Use at least two spaces
@@ -1978,9 +1987,13 @@ require, grouped by origin</li>
 <ul>
 <li>After the last <code>#include</code>, use exactly two empty lines
 before the first function comment.</li>
-<li>No other location in a <code>.c</code> file should contain two
-consecutive empty lines. Elsewhere, use at most one empty line between
-logical units.</li>
+<li>Two consecutive empty lines appear in three places only, in every
+file: the two empty <code>*</code> lines before the banner's
+<code>path:</code> line, the two after the last <code>#include</code>,
+and the two before a section's opening
+<code>//==============================================================================</code>
+delimiter. Everywhere else, use at most one empty line between logical
+units, before a namespace's or a linkage block's close as well.</li>
 </ul>
 <p><strong>A header must not carry includes on behalf of its source
 file.</strong> Anything a definition needs but a declaration does not —
