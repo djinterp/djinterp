@@ -712,6 +712,9 @@ macro's and a function's:</p>
 <code>dj_</code></li>
 <li><strong>Typedefs, variables and members</strong> that carry the
 project's prefix: <code>dj_</code></li>
+<li><strong>File-local variables</strong> (<code>static</code> at file
+scope, a table among them): <code>dj_internal_</code>; file-local
+functions keep <code>d_internal_</code></li>
 <li><strong>Functions</strong>: prefixed with <code>d_</code></li>
 <li><strong>Macros</strong>: prefixed with <code>D_</code>, with the
 rest in ALL CAPS</li>
@@ -731,8 +734,14 @@ also keeps it apart from the <code>d_</code> functions that work on it:
 <p>One exception: a macro that stands for an object which a
 token-pasting macro names takes that object's spelling, since only that
 spelling lets the paste reach it. <code>D_DESC_OF(dj_stat_t)</code>
-pastes <code>d_desc_type_dj_stat_t</code>, a macro naming the descriptor
+pastes <code>dj_desc_type_dj_stat_t</code>, a macro naming the descriptor
 of the width the build chose.</p>
+<p>A second exception: the enumerators <code>D_LOG</code>'s codes make
+for their grades, <code>d_log_grade_&lt;module&gt;_&lt;name&gt;</code>,
+keep that spelling; only a paste ever names them (ruled 2026.12.09).</p>
+<p>Where a struct's tag would share its variable's name, as a file's one
+state record does, the tag takes <code>_state</code> (ruled 2026.12.11):
+<code>static struct dj_internal_log_state dj_internal_log;</code>.</p>
 <p>A <strong>named constant</strong> is a <code>const</code> object at
 file or block scope that stands in for a literal —
 <code>MAX_PATH_LENGTH</code>, <code>DEFAULT_CAPACITY</code>. The rule is
