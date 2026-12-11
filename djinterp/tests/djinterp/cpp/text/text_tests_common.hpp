@@ -1,27 +1,32 @@
 /*******************************************************************************
 * djinterp [cpp][text]                                     text_tests_common.hpp
 *
-*   What every suite of text's C++ headers shares, in DTest's C face
+* What every suite of text's C++ headers shares, in DTest's C face
 * (modules/test/c/test_suite.h): the check its groups record through, a
-* comparison of texts that notes the two when they differ, the run that opens
-* a test and runs its group or skips it below its header's floor, and the
-* macros that name a group only at its floor and up.
+* comparison of texts that notes the two when they differ, the run that opens a
+* test and runs its group or skips it below its header's floor, and the macros
+* that name a group only at its floor and up.
 *   Each suite is its own executable. Its entry point binds its suite with
 * d_tests_text_bind before its first group, and unbinds it (NULL) after its
 * last; text_tests_common.cpp goes into each suite's leaf.
-*
-* TABLE OF CONTENTS
-* =================
-* 1.  CHECKS
-* 2.  RUNS
-* 3.  FLOORS
 *
 *
 * path:      /tests/djinterp/cpp/text/text_tests_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.11.13
+*                                                            revised: 2026.12.06
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  CHECKS
+    ------
+2.  RUNS
+    ----
+3.  FLOORS
+    ------
+*/
 
 #ifndef DJINTERP_TESTS_CPP_TEXT_TEXT_TESTS_COMMON_HPP
 #define DJINTERP_TESTS_CPP_TEXT_TEXT_TESTS_COMMON_HPP 1
@@ -30,7 +35,7 @@
 #include <cstddef>  // NULL
 // djinterp
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
-#include "../../../../inc/djinterp/env/env.h"  // D_ENV_LANG_*
+#include "../../../../inc/djinterp/env/env.h"                    // D_ENV_LANG_*
 
 
 //==============================================================================
@@ -49,7 +54,10 @@
  *
  * @param[in] _suite  the suite, or NULL to unbind it.
  */
-void d_tests_text_bind(dj_test_suite* _suite);
+void
+d_tests_text_bind(
+    dj_test_suite* _suite
+);
 
 /**
  * @brief Records one check against the test open in the bound suite.
@@ -59,10 +67,13 @@ void d_tests_text_bind(dj_test_suite* _suite);
  * @param[in] _file        the file the check is in.
  * @param[in] _line        the line the check is on.
  */
-void d_tests_text_check(bool        _passed,
-                        const char* _expression,
-                        const char* _file,
-                        int         _line);
+void
+d_tests_text_check(
+    bool        _passed,
+    const char* _expression,
+    const char* _file,
+    int         _line
+);
 
 /**
  * @brief Whether a text written is the one expected. When it isn't, notes
@@ -73,8 +84,11 @@ void d_tests_text_check(bool        _passed,
  * @param[in] _expected  the text expected.
  * @return whether the two are the same.
  */
-bool d_tests_text_same(const char* _got,
-                       const char* _expected);
+bool
+d_tests_text_same(
+    const char* _got,
+    const char* _expected
+);
 
 
 //==============================================================================
@@ -91,11 +105,14 @@ bool d_tests_text_same(const char* _got,
  * @param[in]     _group        the group, or NULL.
  * @param[in]     _skip_reason  why the test is skipped when _group is NULL.
  */
-void d_tests_text_run(dj_test_suite* _suite,
-                      const char*    _name,
-                      const char*    _description,
-                      void           (*_group)(void),
-                      const char*    _skip_reason);
+void
+d_tests_text_run(
+    dj_test_suite* _suite,
+    const char*    _name,
+    const char*    _description,
+    void (*        _group)(void),
+    const char*    _skip_reason
+);
 
 
 //==============================================================================

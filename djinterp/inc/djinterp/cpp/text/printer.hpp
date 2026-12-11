@@ -1,55 +1,73 @@
 /*******************************************************************************
 * djinterp [cpp][text]                                               printer.hpp
 *
-*   Common, protocol-generic pretty-printer for document node trees. The
-* printer walks ANY type that satisfies the XML node protocol detected in
+* Common, protocol-generic pretty-printer for document node trees.
+*   The printer walks any type that satisfies the XML node protocol detected in
 * `xml.hpp` (a name accessor plus an iterable child accessor) and emits a
-* serialised, optionally indented form to a caller-supplied sink. It is
-* "common" in the sense the previous design notes intended: the parts
-* that do not vary by format - tree traversal, indentation, the output
-* destination, and the rendering options - live here once, while the
-* parts that DO vary by format - escaping rules and the empty-element
-* convention - are supplied by a `Policy` (default `DXmlPrintPolicy`).
+* serialised, optionally indented form to a caller-supplied sink. It is "common"
+* in the sense the previous design notes intended: the parts that do not vary by
+* format - tree traversal, indentation, the output destination, and the
+* rendering options - live here once, while the parts that do vary by format -
+* escaping rules and the empty-element convention - are supplied by a `Policy`
+* (default `DXmlPrintPolicy`).
 *
-*   GENERIC OVER THE NODE PROTOCOL:
-*   The printer never names a concrete node class. Every read goes through
-* the structural traits: `name()` or `get_name()`, `children()` or
-* `get_children()`, `attributes()` or `get_attributes()`, `text()` or
-* `get_text()`, `kind()` or `node_type()`. A type produced by our own
-* `xml_template.hpp`, by pugixml, by libxml++, or by a hand-rolled struct
-* prints identically as long as it exposes the protocol. Dispatch between
-* the two naming conventions is resolved at compile time with
+*   Generic over the node protocol. The printer never names a concrete node
+* class. Every read goes through the structural traits: `name()` or
+* `get_name()`, `children()` or `get_children()`, `attributes()` or
+* `get_attributes()`, `text()` or `get_text()`, `kind()` or `node_type()`. A
+* type produced by our own `xml_template.hpp`, by pugixml, by libxml++, or by a
+* hand-rolled struct prints identically as long as it exposes the protocol.
+* Dispatch between the two naming conventions is resolved at compile time with
 * `if constexpr`, so there is no runtime cost and no virtual indirection.
 *
-*   DESTINATION:
-*   The sink is a template parameter whose only requirement is to be
-* callable as `sink(const char*, std::size_t)`. writer.hpp provides three
-* - `DStringSink` (append into an `DXmlString`), `DStreamSink` (write
-* into a `std::ostream`) and `DOutputStreamSink` (write into any output
-* stream) - so file, console, string, and in-memory buffer destinations are
-* all just different sinks, not different printers. Any callable with that
-* signature (including a functional-style consumer) works directly.
-*   Those three write through an output stream (cpp/util/output), which
-* keeps a failed write: a sink returns nothing, so its ok() is where a
-* failure shows. `DFilePrinter` writes through one it opens, and its
-* print(), close() and print_document_to_file() report whether the whole
-* document reached the file.
+*   Destination. The sink is a template parameter whose only requirement is to
+* be callable as `sink(const char*, std::size_t)`. writer.hpp provides three -
+* `DStringSink` (append into an `DXmlString`), `DStreamSink` (write into a
+* `std::ostream`) and `DOutputStreamSink` (write into any output stream) - so
+* file, console, string, and in-memory buffer destinations are all just
+* different sinks, not different printers. Any callable with that signature
+* (including a functional-style consumer) works directly.
+*   Those three write through an output stream (cpp/util/output), which keeps a
+* failed write: a sink returns nothing, so its ok() is where a failure shows.
+* `DFilePrinter` writes through one it opens, and its print(), close() and
+* print_document_to_file() report whether the whole document reached the file.
 *
-*   OPTIONS:
-*   Rendering options are a small typed struct (`DPrintOptions`: indent
-* string, newline, pretty flag) rather than a type-erased key/value bag,
-* because the printer's own knobs are fixed and benefit from being
-* checked and inlined. A dynamic option set (DKvPair / option_set) can
-* populate a `DPrintOptions` at the boundary if open-ended configuration
-* is wanted.
+* HOW TO USE
+* ----------
+*   Render a node tree to a string, a sink or a file; a policy chooses the
+* format. A DDocumentWriter's document() is such a tree:
 *
+*     DDocumentWriter w;
+*     w.root("report").append_child("item").text("first");
+*
+*     std::string xml  = node_to_string(w.document());
+*     std::string html = render(w.document(), html_policy());
+*     print_document_to_file("out.xml", w.document());
+*
+*   DDocumentPrinter<Sink, Policy> does the same as an object kept for several
+* documents.
+*
+* OPTIONS
+* -------
+*   The policy: a type at compile time, or a value boxed by box_policy
+* (DBoxedPrintPolicy) at run time. The DPrintOptions (indent, newline, pretty),
+* at each call.
+*   Rendering options are a small typed struct (`DPrintOptions`: indent string,
+* newline, pretty flag) rather than a type-erased key/value bag, because the
+* printer's own knobs are fixed and benefit from being checked and inlined. A
+* dynamic option set (DKvPair / option_set) can populate a `DPrintOptions` at
+* the boundary if open-ended configuration is wanted.
 *   Requires C++17 (`if constexpr`); self-suppresses below it.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
 *
 *
 * path:      /inc/djinterp/cpp/text/printer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.18
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -57,35 +75,18 @@ TABLE OF CONTENTS
 =================
 1.  PRINT OPTIONS
     -------------
-    a. DPrintOptions
 2.  OUTPUT SINKS
     ------------
-    a. DStringSink
-    b. DStreamSink
 3.  PROTOCOL ACCESS (internal)
     --------------------------
-    a. to_string_value
-    b. read_name,  read_text,  read_kind
-    c.    read_attributes,        read_children
-          d. read_attribute_name,    read_attribute_value
 4.  PRINT POLICY
     ------------
-    a. DElementForm
-    b. DXmlPrintPolicy
-    c.    DBoxedPrintPolicy
-          d. box_policy, xml_policy
 5.  DOCUMENT PRINTER
     ----------------
-    a. DDocumentPrinter<Sink, Policy>
 6.  CONVENIENCE FUNCTIONS
     ---------------------
-    a. print_node
-    b. node_to_string
-    c.    render
 7.  FILE PRINTER
     ------------
-    a. DFilePrinter
-    b. print_document_to_file
 */
 
 #ifndef DJINTERP_TEXT_PRINTER_HPP
@@ -94,6 +95,7 @@ TABLE OF CONTENTS
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
+// djinterp
 #include "../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -134,8 +136,10 @@ struct DPrintOptions
     DXmlString   newline;    // line terminator
     bool         pretty;     // indent + line breaks when true
 
-    // DPrintOptions (default)
-    //   constructor: two-space indent, LF newline, pretty-printing on.
+    /**
+     * @brief Constructs the default options: a two-space indent, LF line
+     *        endings, pretty printing on.
+     */
     DPrintOptions()
         : indent(D_XML_DEFAULT_INDENT),
           newline("\n"),
@@ -168,24 +172,36 @@ struct DPrintOptions
 
 NS_INTERNAL
 
-    // to_string_value
-    //   function: coerces whatever an accessor returns (a string, a
-    // string_view, a const char*, a reference to any of these) into an
-    // owned DXmlString for emission or escaping.
+    /**
+     * @brief Turns whatever an accessor returns, a string, a string_view, a
+     *        const char* or a reference to one, into an owned DXmlString for
+     *        emission or escaping.
+     *
+     * @tparam    Source   the accessor's result type.
+     * @param[in] _source  the value.
+     * @return the string.
+     */
     template<typename Source>
     inline
-    DXmlString to_string_value(
+    DXmlString
+    to_string_value(
         const Source& _source
     )
     {
         return DXmlString(_source);
     }
 
-    // read_name
-    //   function: the node's name via name() or get_name().
+    /**
+     * @brief Reads a node's name, through name() or get_name().
+     *
+     * @tparam    Node   the node's type.
+     * @param[in] _node  the node.
+     * @return the name.
+     */
     template<typename Node>
     inline
-    DXmlString read_name(
+    DXmlString
+    read_name(
         const Node& _node
     )
     {
@@ -199,11 +215,17 @@ NS_INTERNAL
         }
     }
 
-    // read_text
-    //   function: the node's text content via text() or get_text().
+    /**
+     * @brief Reads a node's text content, through text() or get_text().
+     *
+     * @tparam    Node   the node's type.
+     * @param[in] _node  the node.
+     * @return the text.
+     */
     template<typename Node>
     inline
-    DXmlString read_text(
+    DXmlString
+    read_text(
         const Node& _node
     )
     {
@@ -217,13 +239,21 @@ NS_INTERNAL
         }
     }
 
-    // read_kind
-    //   function: the node's kind via kind() or node_type(), normalised to
-    // DXmlNodeKind. Backends whose discriminator is a distinct enum are
-    // assumed numerically compatible with DXmlNodeKind.
+    /**
+     * @brief Reads a node's kind, through kind() or node_type(), as a
+     *        DXmlNodeKind.
+     *
+     * @note A backend whose discriminator is an enum of its own is taken to be
+     *       numerically compatible with DXmlNodeKind.
+     *
+     * @tparam    Node   the node's type.
+     * @param[in] _node  the node.
+     * @return the kind.
+     */
     template<typename Node>
     inline
-    DXmlNodeKind read_kind(
+    DXmlNodeKind
+    read_kind(
         const Node& _node
     )
     {
@@ -237,12 +267,18 @@ NS_INTERNAL
         }
     }
 
-    // read_attributes
-    //   function: the node's attribute range via attributes() or
-    // get_attributes().
+    /**
+     * @brief Reads a node's attribute range, through attributes() or
+     *        get_attributes().
+     *
+     * @tparam    Node   the node's type.
+     * @param[in] _node  the node.
+     * @return the range.
+     */
     template<typename Node>
     inline
-    decltype(auto) read_attributes(
+    decltype(auto)
+    read_attributes(
         const Node& _node
     )
     {
@@ -256,11 +292,17 @@ NS_INTERNAL
         }
     }
 
-    // read_children
-    //   function: the node's child range via children() or get_children().
+    /**
+     * @brief Reads a node's child range, through children() or get_children().
+     *
+     * @tparam    Node   the node's type.
+     * @param[in] _node  the node.
+     * @return the range.
+     */
     template<typename Node>
     inline
-    decltype(auto) read_children(
+    decltype(auto)
+    read_children(
         const Node& _node
     )
     {
@@ -274,11 +316,17 @@ NS_INTERNAL
         }
     }
 
-    // read_attribute_name
-    //   function: an attribute's name via name() or get_name().
+    /**
+     * @brief Reads an attribute's name, through name() or get_name().
+     *
+     * @tparam    Attribute   the attribute's type.
+     * @param[in] _attribute  the attribute.
+     * @return the name.
+     */
     template<typename Attribute>
     inline
-    DXmlString read_attribute_name(
+    DXmlString
+    read_attribute_name(
         const Attribute& _attribute
     )
     {
@@ -292,11 +340,17 @@ NS_INTERNAL
         }
     }
 
-    // read_attribute_value
-    //   function: an attribute's value via value() or get_value().
+    /**
+     * @brief Reads an attribute's value, through value() or get_value().
+     *
+     * @tparam    Attribute   the attribute's type.
+     * @param[in] _attribute  the attribute.
+     * @return the value.
+     */
     template<typename Attribute>
     inline
-    DXmlString read_attribute_value(
+    DXmlString
+    read_attribute_value(
         const Attribute& _attribute
     )
     {
@@ -348,9 +402,13 @@ enum class DElementForm
 // rules).
 struct DXmlPrintPolicy
 {
-    // escape_text
-    //   function: escapes the three characters that are significant in XML
-    // character data: &, <, and >.
+    /**
+     * @brief Escapes the three characters significant in XML character data: &,
+     *        < and >.
+     *
+     * @param[in] _in  the text.
+     * @return the escaped text.
+     */
     static
     DXmlString escape_text(
         const DXmlString& _in
@@ -373,9 +431,13 @@ struct DXmlPrintPolicy
         return _out;
     }
 
-    // escape_attribute
-    //   function: escapes character data plus the double quote, for values
-    // emitted inside double-quoted attributes.
+    /**
+     * @brief Escapes character data and the double quote, for a value inside a
+     *        double-quoted attribute.
+     *
+     * @param[in] _in  the text.
+     * @return the escaped text.
+     */
     static
     DXmlString escape_attribute(
         const DXmlString& _in
@@ -399,13 +461,17 @@ struct DXmlPrintPolicy
         return _out;
     }
 
-    // form_of
-    //   function: how to close an element. In XML an empty element self-closes
-    // (`<tag/>`) and a non-empty one is paired; the name is irrelevant.
-    static DElementForm
-    form_of(
-        const DXmlString&   /*_name*/,
-        bool                _is_empty
+    /**
+     * @brief Says how an element closes: in XML an empty element self-closes,
+     *        `<tag/>`, and any other is paired; the name does not matter.
+     *
+     * @param[in] _is_empty  true if the element has no content.
+     * @return self_closing for an empty element, else paired.
+     */
+    static
+    DElementForm form_of(
+        const DXmlString& /*_name*/,
+        bool              _is_empty
     )
     {
         return _is_empty ? DElementForm::self_closing
@@ -425,36 +491,70 @@ struct DXmlPrintPolicy
 class DBoxedPrintPolicy
 {
 public:
+    /**
+     * @brief Constructs a boxed policy around any concrete policy, for a format
+     *        chosen at run time.
+     *
+     * @tparam    Policy   the concrete policy's type, not DBoxedPrintPolicy
+     *                     itself.
+     * @param[in] _policy  the policy.
+     */
     template<typename Policy,
              typename = typename std::enable_if<
-                 !std::is_same<clean_t<Policy>, DBoxedPrintPolicy>::value>::type>
+                 !std::is_same<clean_t<Policy>,
+                               DBoxedPrintPolicy>::value>::type>
     DBoxedPrintPolicy(
         Policy _policy
     )
         : m_self(std::make_shared<model_t<clean_t<Policy>>>(
               static_cast<Policy&&>(_policy)))
-    {}
+    {
+        return;
+    }
 
-    D_NODISCARD DXmlString escape_text(
+    /**
+     * @brief Escapes character data, as the boxed policy does.
+     *
+     * @param[in] _in  the text.
+     * @return the escaped text.
+     */
+    D_NODISCARD
+    DXmlString escape_text(
         const DXmlString& _in
     ) const
     {
         return m_self->escape_text(_in);
     }
 
-    D_NODISCARD DXmlString escape_attribute(
+    /**
+     * @brief Escapes an attribute's value, as the boxed policy does.
+     *
+     * @param[in] _in  the text.
+     * @return the escaped text.
+     */
+    D_NODISCARD
+    DXmlString escape_attribute(
         const DXmlString& _in
     ) const
     {
         return m_self->escape_attribute(_in);
     }
 
-    D_NODISCARD DElementForm form_of(
-        const DXmlString&   _name,
-        bool                _is_empty
+    /**
+     * @brief Says how an element closes, as the boxed policy does.
+     *
+     * @param[in] _name      the element's name.
+     * @param[in] _is_empty  true if the element has no content.
+     * @return the form.
+     */
+    D_NODISCARD
+    DElementForm form_of(
+        const DXmlString& _name,
+        bool              _is_empty
     ) const
     {
-        return m_self->form_of(_name, _is_empty);
+        return m_self->form_of(_name,
+                               _is_empty);
     }
 
 private:
@@ -464,14 +564,32 @@ private:
         virtual
         ~concept_t() = default;
 
+        /**
+         * @brief Escapes character data; each model forwards to its policy.
+         *
+         * @return the escaped text.
+         */
         virtual
         DXmlString escape_text(
             const DXmlString&
         ) const = 0;
+
+        /**
+         * @brief Escapes an attribute's value; each model forwards to its
+         *        policy.
+         *
+         * @return the escaped text.
+         */
         virtual
         DXmlString escape_attribute(
             const DXmlString&
         ) const = 0;
+
+        /**
+         * @brief Says how an element closes; each model forwards to its policy.
+         *
+         * @return the form.
+         */
         virtual
         DElementForm form_of(
             const DXmlString&,
@@ -483,12 +601,24 @@ private:
     template<typename Policy>
     struct model_t final : concept_t
     {
-        explicit model_t(
+        /**
+         * @brief Constructs a model around a concrete policy.
+         *
+         * @param[in] _policy  the policy.
+         */
+        explicit
+        model_t(
             Policy _policy
         )
             : m_policy(static_cast<Policy&&>(_policy))
         {}
 
+        /**
+         * @brief Escapes character data through the policy.
+         *
+         * @param[in] _in  the text.
+         * @return the escaped text.
+         */
         DXmlString escape_text(
             const DXmlString& _in
         ) const override
@@ -496,6 +626,12 @@ private:
             return m_policy.escape_text(_in);
         }
 
+        /**
+         * @brief Escapes an attribute's value through the policy.
+         *
+         * @param[in] _in  the text.
+         * @return the escaped text.
+         */
         DXmlString escape_attribute(
             const DXmlString& _in
         ) const override
@@ -503,12 +639,20 @@ private:
             return m_policy.escape_attribute(_in);
         }
 
+        /**
+         * @brief Says how an element closes, through the policy.
+         *
+         * @param[in] _name      the element's name.
+         * @param[in] _is_empty  true if the element has no content.
+         * @return the form.
+         */
         DElementForm form_of(
-            const DXmlString&   _name,
-            bool                _is_empty
+            const DXmlString& _name,
+            bool              _is_empty
         ) const override
         {
-            return m_policy.form_of(_name, _is_empty);
+            return m_policy.form_of(_name,
+                                    _is_empty);
         }
 
         Policy m_policy;
@@ -517,19 +661,33 @@ private:
     std::shared_ptr<const concept_t> m_self;
 };
 
-// box_policy
-//   function: wrap any concrete policy as a `DBoxedPrintPolicy`.
+/**
+ * @brief Wraps any concrete policy as a DBoxedPrintPolicy.
+ *
+ * @tparam    Policy   the policy's type.
+ * @param[in] _policy  the policy.
+ * @return the boxed policy.
+ */
 template<typename Policy>
-D_NODISCARD inline DBoxedPrintPolicy box_policy(
+D_NODISCARD
+inline
+DBoxedPrintPolicy
+box_policy(
     Policy _policy
 )
 {
     return DBoxedPrintPolicy(static_cast<Policy&&>(_policy));
 }
 
-// xml_policy
-//   function: the XML policy as a runtime value.
-D_NODISCARD inline DBoxedPrintPolicy xml_policy()
+/**
+ * @brief Gives the XML policy as a value for run time.
+ *
+ * @return the boxed policy.
+ */
+D_NODISCARD
+inline
+DBoxedPrintPolicy
+xml_policy()
 {
     return DBoxedPrintPolicy(DXmlPrintPolicy{});
 }
@@ -553,9 +711,14 @@ public:
     using sink_type   = Sink;
     using policy_type = Policy;
 
-    // DDocumentPrinter (sink)
-    //   constructor: bind a sink; default options and policy.
-    explicit DDocumentPrinter(
+    /**
+     * @brief Constructs a printer around a sink, with the default options and
+     *        policy.
+     *
+     * @param[in] _sink  the sink.
+     */
+    explicit
+    DDocumentPrinter(
         Sink _sink
     )
         : m_sink(static_cast<Sink&&>(_sink))
@@ -563,8 +726,12 @@ public:
         , m_policy()
     {}
 
-    // DDocumentPrinter (sink, options)
-    //   constructor: bind a sink and rendering options.
+    /**
+     * @brief Constructs a printer around a sink and rendering options.
+     *
+     * @param[in] _sink     the sink.
+     * @param[in] _options  the options.
+     */
     DDocumentPrinter(
         Sink          _sink,
         DPrintOptions _options
@@ -574,8 +741,14 @@ public:
         , m_policy()
     {}
 
-    // DDocumentPrinter (sink, options, policy)
-    //   constructor: bind a sink, options, and an explicit policy instance.
+    /**
+     * @brief Constructs a printer around a sink, rendering options and a
+     *        policy.
+     *
+     * @param[in] _sink     the sink.
+     * @param[in] _options  the options.
+     * @param[in] _policy   the policy.
+     */
     DDocumentPrinter(
         Sink          _sink,
         DPrintOptions _options,
@@ -586,11 +759,14 @@ public:
         , m_policy(static_cast<Policy&&>(_policy))
     {}
 
-    // print
-    //   function: serialise `_node` and its subtree to the bound sink.
+    /**
+     * @brief Serialises a node and its subtree to the sink.
+     *
+     * @tparam    Node   any type that meets the node protocol.
+     * @param[in] _node  the node.
+     */
     template<typename Node>
-    void
-    print(
+    void print(
         const Node& _node
     )
     {
@@ -598,22 +774,25 @@ public:
             xml::is_xml_node<Node>::value,
             "DDocumentPrinter::print requires a type satisfying the XML node "
             "protocol (a name accessor and child traversal).");
-        static_assert(
-            ( xml::has_children_method<Node>::value ||
-              xml::has_get_children_method<Node>::value ),
-            "DDocumentPrinter::print requires an iterable child accessor "
-            "(children() or get_children()).");
+        static_assert(( (xml::has_children_method<Node>::value) ||
+                        (xml::has_get_children_method<Node>::value) ),
+                      "DDocumentPrinter::print requires an iterable child "
+                      "accessor (children() or get_children()).");
 
-        m_print(_node, 0);
+        m_print(_node,
+                0);
 
         return;
     }
 
-    // operator()
-    //   function: the call face of a printer; forwards to print.
+    /**
+     * @brief Prints a node: the printer's call face.
+     *
+     * @tparam    Node   any type that meets the node protocol.
+     * @param[in] _node  the node.
+     */
     template<typename Node>
-    void
-    operator()(
+    void operator()(
         const Node& _node
     )
     {
@@ -622,52 +801,66 @@ public:
         return;
     }
 
-    // sink
-    //   function: the bound sink, to ask it after printing whether every
-    // byte arrived (the sinks in writer.hpp answer with ok()).
-    D_NODISCARD const Sink&
-    sink() const
+    /**
+     * @brief Gives the sink, to ask after printing whether every byte arrived;
+     *        the sinks in writer.hpp answer with ok().
+     *
+     * @return the sink.
+     */
+    D_NODISCARD
+    const Sink& sink() const
     {
         return m_sink;
     }
 
-    // options
-    //   function: the bound rendering options (mutable, for reuse).
-    D_NODISCARD DPrintOptions&
-    options()
+    /**
+     * @brief Gives the rendering options, to change for reuse.
+     *
+     * @return the options.
+     */
+    D_NODISCARD
+    DPrintOptions& options()
     {
         return m_options;
     }
 
 private:
-    // m_put (literal)
-    //   function: emit a NUL-terminated literal to the sink.
-    void
-    m_put(
+    /**
+     * @brief Writes a NUL-terminated literal to the sink.
+     *
+     * @param[in] _literal  the literal.
+     */
+    void m_put(
         const char* _literal
     )
     {
-        m_sink(_literal, std::char_traits<char>::length(_literal));
+        m_sink(_literal,
+               std::char_traits<char>::length(_literal));
 
         return;
     }
 
-    // m_put (string)
-    //   function: emit an DXmlString to the sink.
-    void
-    m_put(
+    /**
+     * @brief Writes a string to the sink.
+     *
+     * @param[in] _string  the string.
+     */
+    void m_put(
         const DXmlString& _string
     )
     {
-        m_sink(_string.data(), _string.size());
+        m_sink(_string.data(),
+               _string.size());
 
         return;
     }
 
-    // m_indent
-    //   function: emit `_depth` indent strings, when pretty-printing.
-    void
-    m_indent(
+    /**
+     * @brief Writes a depth's indentation, when printing pretty.
+     *
+     * @param[in] _depth  the depth.
+     */
+    void m_indent(
         DXmlSize _depth
     )
     {
@@ -684,10 +877,10 @@ private:
         return;
     }
 
-    // m_newline
-    //   function: emit the line terminator, when pretty-printing.
-    void
-    m_newline()
+    /**
+     * @brief Writes the line terminator, when printing pretty.
+     */
+    void m_newline()
     {
         if (m_options.pretty)
         {
@@ -697,13 +890,18 @@ private:
         return;
     }
 
-    // m_print
-    //   function: dispatch a node on its kind and serialise it.
+    /**
+     * @brief Serialises a node by its kind: text, a comment, a CDATA section,
+     *        or else an element.
+     *
+     * @tparam    Node    the node's type.
+     * @param[in] _node   the node.
+     * @param[in] _depth  its depth.
+     */
     template<typename Node>
-    void
-    m_print(
+    void m_print(
         const Node& _node,
-        DXmlSize   _depth
+        DXmlSize    _depth
     )
     {
         const DXmlNodeKind _kind = m_kind_of(_node);
@@ -713,11 +911,12 @@ private:
             case DXmlNodeKind::text:
             {
                 m_indent(_depth);
-                if constexpr (xml::has_text_method<Node>::value ||
-                              xml::has_get_text_method<Node>::value)
+                if constexpr ( (xml::has_text_method<Node>::value) ||
+                               (xml::has_get_text_method<Node>::value) )
                 {
                     m_put(m_policy.escape_text(internal::read_text(_node)));
                 }
+
                 m_newline();
                 break;
             }
@@ -726,11 +925,12 @@ private:
             {
                 m_indent(_depth);
                 m_put("<!--");
-                if constexpr (xml::has_text_method<Node>::value ||
-                              xml::has_get_text_method<Node>::value)
+                if constexpr ( (xml::has_text_method<Node>::value) ||
+                               (xml::has_get_text_method<Node>::value) )
                 {
                     m_put(internal::read_text(_node));
                 }
+
                 m_put("-->");
                 m_newline();
                 break;
@@ -740,11 +940,12 @@ private:
             {
                 m_indent(_depth);
                 m_put("<![CDATA[");
-                if constexpr (xml::has_text_method<Node>::value ||
-                              xml::has_get_text_method<Node>::value)
+                if constexpr ( (xml::has_text_method<Node>::value) ||
+                               (xml::has_get_text_method<Node>::value) )
                 {
                     m_put(internal::read_text(_node));
                 }
+
                 m_put("]]>");
                 m_newline();
                 break;
@@ -753,7 +954,8 @@ private:
             case DXmlNodeKind::element:
             default:
             {
-                m_print_element(_node, _depth);
+                m_print_element(_node,
+                                _depth);
                 break;
             }
         }
@@ -761,14 +963,23 @@ private:
         return;
     }
 
-    // m_print_element
-    //   function: serialise an element node - open tag, attributes, and
-    // either a self-close, inline text, or an indented child block.
+    /**
+     * @brief Serialises an element: the open tag and attributes, then a
+     *        self-close, its text inline, or an indented block of children.
+     *
+     * @note Element children win over a text accessor: in mixed content the
+     *       children are written and a node-level text member is dropped, the
+     *       documented limitation of version 1. A void element, such as HTML's
+     *       <br>, writes its open tag alone, and drops any children or text.
+     *
+     * @tparam    Node    the node's type.
+     * @param[in] _node   the element.
+     * @param[in] _depth  its depth.
+     */
     template<typename Node>
-    void
-    m_print_element(
+    void m_print_element(
         const Node& _node,
-        DXmlSize   _depth
+        DXmlSize    _depth
     )
     {
         const DXmlString _name = internal::read_name(_node);
@@ -787,8 +998,8 @@ private:
 
         DXmlString   _text;
         bool         _has_text = false;
-        if constexpr (xml::has_text_method<Node>::value ||
-                      xml::has_get_text_method<Node>::value)
+        if constexpr ( (xml::has_text_method<Node>::value) ||
+                       (xml::has_get_text_method<Node>::value) )
         {
             if (!_has_children)
             {
@@ -797,8 +1008,10 @@ private:
             }
         }
 
-        const bool         _empty = !_has_children && !_has_text;
-        const DElementForm _form  = m_policy.form_of(_name, _empty);
+        const bool         _empty = ( (!_has_children) &&
+                                      (!_has_text) );
+        const DElementForm _form  = m_policy.form_of(_name,
+                                                     _empty);
 
         if (_form == DElementForm::voidlike)
         {
@@ -822,6 +1035,7 @@ private:
                 m_put(_name);
                 m_put(">");
             }
+
             m_newline();
 
             return;
@@ -836,8 +1050,10 @@ private:
                  _it != m_end(_children);
                  ++_it)
             {
-                m_print(*_it, _depth + 1);
+                m_print(*_it,
+                        _depth + 1);
             }
+
             m_indent(_depth);
             m_put("</");
             m_put(_name);
@@ -856,17 +1072,20 @@ private:
         return;
     }
 
-    // m_print_attributes
-    //   function: emit ` name="value"` for each attribute, when the node
-    // exposes an attribute container.
+    /**
+     * @brief Writes ` name="value"` for each attribute, where the node has an
+     *        attribute container.
+     *
+     * @tparam    Node   the node's type.
+     * @param[in] _node  the node.
+     */
     template<typename Node>
-    void
-    m_print_attributes(
+    void m_print_attributes(
         const Node& _node
     )
     {
-        if constexpr (xml::has_attributes_method<Node>::value ||
-                      xml::has_get_attributes_method<Node>::value)
+        if constexpr ( (xml::has_attributes_method<Node>::value) ||
+                       (xml::has_get_attributes_method<Node>::value) )
         {
             auto&& _attributes = internal::read_attributes(_node);
             for (const auto& _attribute : _attributes)
@@ -889,17 +1108,22 @@ private:
         return;
     }
 
-    // m_kind_of
-    //   function: the node's kind, defaulting to `element` when the node
-    // exposes no kind accessor (the minimum protocol omits it).
+    /**
+     * @brief Gives a node's kind; element where the node has no kind accessor,
+     *        which the minimum protocol leaves out.
+     *
+     * @tparam    Node   the node's type.
+     * @param[in] _node  the node.
+     * @return the kind.
+     */
     template<typename Node>
-    static DXmlNodeKind
-    m_kind_of(
+    static
+    DXmlNodeKind m_kind_of(
         const Node& _node
     )
     {
-        if constexpr (xml::has_kind_method<Node>::value ||
-                      xml::has_get_kind_method<Node>::value)
+        if constexpr ( (xml::has_kind_method<Node>::value) ||
+                       (xml::has_get_kind_method<Node>::value) )
         {
             return internal::read_kind(_node);
         }
@@ -909,12 +1133,17 @@ private:
         }
     }
 
-    // m_begin / m_end
-    //   function: ADL-aware range access so any iterable child or attribute
-    // range works, not only those with member begin()/end().
+    /**
+     * @brief Begins a range through argument-dependent lookup, so any iterable
+     *        range works, not only one with member begin().
+     *
+     * @tparam    Range   the range's type.
+     * @param[in] _range  the range.
+     * @return its first iterator.
+     */
     template<typename Range>
-    static auto
-    m_begin(
+    static
+    auto m_begin(
         Range&& _range
     )
         -> decltype(std::begin(_range))
@@ -924,9 +1153,16 @@ private:
         return begin(_range);
     }
 
+    /**
+     * @brief Ends a range through argument-dependent lookup.
+     *
+     * @tparam    Range   the range's type.
+     * @param[in] _range  the range.
+     * @return its end iterator.
+     */
     template<typename Range>
-    static auto
-    m_end(
+    static
+    auto m_end(
         Range&& _range
     )
         -> decltype(std::end(_range))
@@ -946,52 +1182,79 @@ private:
 // 6.  CONVENIENCE FUNCTIONS
 //==============================================================================
 
-// print_node
-//   function: print `_node` to `_sink` with `_options`, constructing a
-// throwaway printer. The default policy (DXmlPrintPolicy) is used.
+/**
+ * @brief Prints a node to a sink with the default policy, through a printer
+ *        made for the call.
+ *
+ * @tparam    Sink      the sink's type.
+ * @tparam    Node      the node's type.
+ * @param[in] _sink     the sink.
+ * @param[in] _node     the node.
+ * @param[in] _options  the options.
+ */
 template<typename Sink,
          typename Node>
 inline
-void print_node(
+void
+print_node(
     Sink          _sink,
     const Node&   _node,
     DPrintOptions _options = DPrintOptions()
 )
 {
-    DDocumentPrinter<Sink> _printer(
-        static_cast<Sink&&>(_sink),
-        static_cast<DPrintOptions&&>(_options));
+    DDocumentPrinter<Sink> _printer(static_cast<Sink&&>(_sink),
+                                    static_cast<DPrintOptions&&>(_options));
     _printer.print(_node);
 
     return;
 }
 
-// node_to_string
-//   function: serialise `_node` to a freshly allocated DXmlString with
-// the default policy.
+/**
+ * @brief Serialises a node to a fresh string, with the default policy.
+ *
+ * @tparam    Node      the node's type.
+ * @param[in] _node     the node.
+ * @param[in] _options  the options.
+ * @return the text.
+ */
 template<typename Node>
-D_NODISCARD inline DXmlString node_to_string(
+D_NODISCARD
+inline
+DXmlString
+node_to_string(
     const Node&   _node,
     DPrintOptions _options = DPrintOptions()
 )
 {
     DXmlString _out;
     DDocumentPrinter<DStringSink> _printer(
-        DStringSink(_out),
-        static_cast<DPrintOptions&&>(_options));
+                                      DStringSink(_out),
+                                      static_cast<DPrintOptions&&>(_options));
     _printer.print(_node);
 
     return _out;
 }
 
-// render
-//   function: serialise `_node` to a string with an explicit policy. The
-// policy may be a concrete type (compile-time, zero cost) or a
-// `DBoxedPrintPolicy` (runtime-chosen) - the same call covers both. This is
-// the seam where compile-time and runtime format selection meet.
+/**
+ * @brief Serialises a node to a string with a policy: a concrete type, chosen
+ *        at compile time at no cost, or a DBoxedPrintPolicy chosen at run time;
+ *        one call serves both.
+ *
+ * @note This is where compile-time and run-time choices of format meet.
+ *
+ * @tparam    Node      the node's type.
+ * @tparam    Policy    the policy's type.
+ * @param[in] _node     the node.
+ * @param[in] _policy   the policy.
+ * @param[in] _options  the options.
+ * @return the text.
+ */
 template<typename Node,
          typename Policy>
-D_NODISCARD inline DXmlString render(
+D_NODISCARD
+inline
+DXmlString
+render(
     const Node&   _node,
     Policy        _policy,
     DPrintOptions _options = DPrintOptions()
@@ -1024,7 +1287,13 @@ D_NODISCARD inline DXmlString render(
 class DFilePrinter
 {
 public:
-    explicit DFilePrinter(
+    /**
+     * @brief Constructs a printer that writes to a file, opened here.
+     *
+     * @param[in] _path  the file's path.
+     */
+    explicit
+    DFilePrinter(
         const std::string& _path
     ) D_NOEXCEPT
         : m_stream()
@@ -1032,19 +1301,32 @@ public:
         (void)m_stream.open_file(_path.c_str());
     }
 
-    // operator() - the sink face: write raw bytes to the file.
+    /**
+     * @brief Writes raw bytes to the file: the sink's face.
+     *
+     * @param[in] _data  the bytes.
+     * @param[in] _size  how many.
+     */
     void operator()(
         const char* _data,
         std::size_t _size
     ) D_NOEXCEPT
     {
-        (void)m_stream.write(_data, _size);
+        (void)m_stream.write(_data,
+                             _size);
 
         return;
     }
 
-    // print - serialise a document (any node-protocol type) into the file;
-    // true while every byte so far has reached it.
+    /**
+     * @brief Serialises a document, of any type that meets the node protocol,
+     *        into the file.
+     *
+     * @tparam    Node      the node's type.
+     * @param[in] _node     the document.
+     * @param[in] _options  the options.
+     * @return true while every byte so far has reached the file.
+     */
     template<typename Node>
     bool print(
         const Node&   _node,
@@ -1059,21 +1341,35 @@ public:
         return m_stream.is_valid();
     }
 
-    // good - whether the file opened and every write so far reached it.
-    D_NODISCARD bool good() const D_NOEXCEPT
+    /**
+     * @brief Tells whether the file opened and every write so far reached it.
+     *
+     * @return true if so.
+     */
+    D_NODISCARD
+    bool good() const D_NOEXCEPT
     {
         return m_stream.is_valid();
     }
 
-    // close - flushes and closes the file; true only when nothing failed,
-    // the final flush included. The destructor closes too, unreported.
+    /**
+     * @brief Flushes and closes the file; the destructor closes it too,
+     *        unreported.
+     *
+     * @return true only if nothing failed, the final flush included.
+     */
     bool close() D_NOEXCEPT
     {
         return m_stream.close();
     }
 
-    // stream - the stream the printer writes through, for its status.
-    D_NODISCARD const DOutputStream& stream() const D_NOEXCEPT
+    /**
+     * @brief Gives the stream the printer writes through, for its status.
+     *
+     * @return the stream.
+     */
+    D_NODISCARD
+    const DOutputStream& stream() const D_NOEXCEPT
     {
         return m_stream;
     }
@@ -1082,13 +1378,20 @@ private:
     DOutputStream m_stream;
 };
 
-// print_document_to_file
-//   function: serialise `_node` to the file at `_path` with the default
-// policy, in one call. True only when the file opened, the whole document
-// was written, and it closed cleanly.
+/**
+ * @brief Serialises a node to a file with the default policy, in one call.
+ *
+ * @tparam    Node      the node's type.
+ * @param[in] _path     the file's path.
+ * @param[in] _node     the node.
+ * @param[in] _options  the options.
+ * @return true only if the file opened, the whole document was written, and it
+ *         closed cleanly.
+ */
 template<typename Node>
 inline
-bool print_document_to_file(
+bool
+print_document_to_file(
     const std::string& _path,
     const Node&        _node,
     DPrintOptions      _options = DPrintOptions()
@@ -1097,9 +1400,11 @@ bool print_document_to_file(
     DFilePrinter _printer(_path);
 
     const bool printed =
-        _printer.print(_node, static_cast<DPrintOptions&&>(_options));
+        _printer.print(_node,
+                       static_cast<DPrintOptions&&>(_options));
 
-    return _printer.close() && printed;
+    return ( (_printer.close()) &&
+             (printed) );
 }
 
 NS_END  // djinterp

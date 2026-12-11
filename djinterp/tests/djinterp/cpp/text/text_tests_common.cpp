@@ -12,7 +12,7 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
 *                                                            revised: 2026.11.13
 *******************************************************************************/
-#include "text_tests_common.hpp"  // corresponding header
+#include "./text_tests_common.hpp"  // corresponding header
 // std
 #include <cstring>  // std::strcmp
 #include <string>   // std::string
@@ -25,6 +25,7 @@ static dj_test_suite* g_suite = NULL;
 /*
 d_tests_text_bind
   Binds the suite that checks are recorded against, or unbinds it.
+
 */
 void
 d_tests_text_bind(
@@ -39,6 +40,7 @@ d_tests_text_bind(
 /*
 d_tests_text_check
   Records one check against the open test of the bound suite.
+
 */
 void
 d_tests_text_check(
@@ -48,7 +50,11 @@ d_tests_text_check(
     int         _line
 )
 {
-    (void)d_test_suite_check(g_suite, _passed, _expression, _file, _line);
+    (void)d_test_suite_check(g_suite,
+                             _passed,
+                             _expression,
+                             _file,
+                             _line);
 
     return;
 }
@@ -56,19 +62,25 @@ d_tests_text_check(
 /*
 d_tests_text_visible
   A text with its newlines and tabs written as \n and \t, for a note.
+
 */
-static std::string
+static
+std::string
 d_tests_text_visible(
     const char* _text
 )
 {
     std::string out;
 
-    for (const char* c = _text; (c != NULL) && (*c != '\0'); ++c)
+    for (const char* c = _text;
+         ( (c != NULL) &&
+           (*c != '\0') );
+         ++c)
     {
         out += (*c == '\n') ? std::string("\\n")
              : (*c == '\t') ? std::string("\\t")
-             :                std::string(1, *c);
+             :                std::string(1,
+                                          *c);
     }
 
     return out;
@@ -77,6 +89,7 @@ d_tests_text_visible(
 /*
 d_tests_text_same
   Compares two texts, noting both against the open test when they differ.
+
 */
 bool
 d_tests_text_same(
@@ -84,8 +97,10 @@ d_tests_text_same(
     const char* _expected
 )
 {
-    const bool same = (_got != NULL) && (_expected != NULL) &&
-                      (std::strcmp(_got, _expected) == 0);
+    const bool same = ( (_got != NULL)      &&
+                        (_expected != NULL) &&
+                        (std::strcmp(_got,
+                                     _expected) == 0) );
 
     if (!same)
     {
@@ -104,18 +119,21 @@ d_tests_text_same(
 d_tests_text_run
   Opens a test and describes it, then runs its group, or skips it with the
 reason given when the group is NULL.
+
 */
 void
 d_tests_text_run(
     dj_test_suite* _suite,
     const char*    _name,
     const char*    _description,
-    void           (*_group)(void),
+    void (*        _group)(void),
     const char*    _skip_reason
 )
 {
-    (void)d_test_suite_test(_suite, _name);
-    (void)d_test_suite_describe(_suite, _description);
+    (void)d_test_suite_test(_suite,
+                            _name);
+    (void)d_test_suite_describe(_suite,
+                                _description);
 
     if (_group != NULL)
     {
@@ -123,7 +141,8 @@ d_tests_text_run(
     }
     else
     {
-        (void)d_test_suite_skip(_suite, _skip_reason);
+        (void)d_test_suite_skip(_suite,
+                                _skip_reason);
     }
 
     return;

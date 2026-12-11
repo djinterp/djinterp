@@ -1,36 +1,54 @@
 /*******************************************************************************
 * djinterp [cpp][text]                                         output_format.hpp
 *
-*   Number formatting onto a DOutputStream: the C++ face of
-* c/text/ostream_format.h. A double in the C locale's form, whatever the
-* program's locale - write_double(os, value) and os << value - a double in a
-* locale the caller names for one call, write_double(os, value, locale) over a
-* DOutputLocale, and printf-formatted text, write_formatted(os, format, ...),
-* which follows the locale as printf does. The names are the C functions' own
+* Number formatting onto a DOutputStream: the C++ face of
+* c/text/ostream_format.h.
+*   A double in the C locale's form, whatever the program's locale -
+* write_double(os, value) and os << value - a double in a locale the caller
+* names for one call, write_double(os, value, locale) over a DOutputLocale, and
+* printf-formatted text, write_formatted(os, format, ...), which follows the
+* locale as printf does. The names are the C functions' own
 * (d_ostream_write_double, d_ostream_printf), and stay clear of writer.hpp's
 * print(value, printer).
 *
-*   WHY THESE ARE NOT MEMBERS. The stream's kernel sits below text (ruling 3):
+*   Why these are not members. The stream's kernel sits below text (ruling 3):
 * archive, compress, net, DTest and logging write bytes through it without
 * needing text. Integers stay with the kernel, converted in place with no
 * locale; a double's formatting and printf are text's. Free functions keep
 * DOutputStream's header free of them, and a unit that includes this header
-* writes a double exactly as the kernel's members once did. Without it,
-* os << 1.5 does not compile - each integer overload is as good a match as
-* another - so a double is never silently written as an integer.
+* writes a double exactly as the kernel's members once did. Without it, os <<
+* 1.5 does not compile - each integer overload is as good a match as another -
+* so a double is never silently written as an integer.
 *
-*   write_formatted IS NOT CALLED printf. A function named printf in
-* namespace djinterp would hide ::printf from every unqualified call inside
-* the namespace.
+*   write_formatted is not called printf. A function named printf in namespace
+* djinterp would hide ::printf from every unqualified call inside the namespace.
 *
-*   C++98 AND UP. A C++98 compiler has no va_copy, so the va_list goes to the
-* C side once, as d_ostream_vprintf takes it.
+*   C++98 and up. A C++98 compiler has no va_copy, so the va_list goes to the C
+* side once, as d_ostream_vprintf takes it.
+*
+* HOW TO USE
+* ----------
+*   Include it wherever a double or printf-style text is written to a
+* DOutputStream:
+*
+*     os << 1.5;                              // C locale
+*     write_double(os, 2.25, DOutputLocale("de_DE.UTF-8"));
+*     write_formatted(os, "%d of %d\n", done, total);
+*
+* OPTIONS
+* -------
+*   The locale, given to the one call that takes a DOutputLocale; the style and
+* precision of write_double.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
 *
 *
 * path:      /inc/djinterp/cpp/text/output_format.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -42,7 +60,6 @@ TABLE OF CONTENTS
     2.  printf
     3.  Locales
          1.  DOutputLocale
-         2.  write_double in a locale
 */
 
 #ifndef DJINTERP_TEXT_OUTPUT_FORMAT_HPP
@@ -79,7 +96,9 @@ NS_DJINTERP
  * @param[in]     _precision  printf's precision; negative for its default, 6.
  * @return true while the stream is healthy, as DOutputStream::write().
  */
-inline bool write_double(
+inline
+bool
+write_double(
     DOutputStream& _os,
     double         _value,
     char           _style     = 'g',
@@ -99,12 +118,15 @@ inline bool write_double(
  * @param[in]     _value  the value.
  * @return _os.
  */
-inline DOutputStream& operator<<(
+inline
+DOutputStream&
+operator<<(
     DOutputStream& _os,
     double         _value
 ) D_NOEXCEPT
 {
-    (void)write_double(_os, _value);
+    (void)write_double(_os,
+                       _value);
 
     return _os;
 }
@@ -120,7 +142,9 @@ inline DOutputStream& operator<<(
  * @param[in]     ...      the values.
  * @return true while the stream is healthy, as DOutputStream::write().
  */
-inline bool write_formatted(
+inline
+bool
+write_formatted(
     DOutputStream& _os,
     const char*    _format,
     ...
@@ -128,9 +152,12 @@ inline bool write_formatted(
 {
     va_list args;
 
-    va_start(args, _format);
+    va_start(args,
+             _format);
 
-    const int32_t result = d_ostream_vprintf(_os.get(), _format, args);
+    const int32_t result = d_ostream_vprintf(_os.get(),
+                                             _format,
+                                             args);
 
     va_end(args);
 
@@ -152,7 +179,8 @@ public:
      */
     DOutputLocale() D_NOEXCEPT
     {
-        (void)d_ostream_locale_init(&m_locale, "C");
+        (void)d_ostream_locale_init(&m_locale,
+                                    "C");
     }
 
     /**
@@ -161,11 +189,13 @@ public:
      * @param[in] _name  a locale's name, as setlocale takes it; "" for the
      *                   one the environment names.
      */
-    explicit DOutputLocale(
+    explicit
+    DOutputLocale(
         const char* _name
     ) D_NOEXCEPT
     {
-        (void)d_ostream_locale_init(&m_locale, _name);
+        (void)d_ostream_locale_init(&m_locale,
+                                    _name);
     }
 
     /**
@@ -220,7 +250,8 @@ public:
      *
      * @return true when it is.
      */
-    D_NODISCARD bool ok() const D_NOEXCEPT
+    D_NODISCARD
+    bool ok() const D_NOEXCEPT
     {
         return ( (m_locale.is_c != 0) ||
                  (m_locale.handle != D_NULLPTR) );
@@ -231,7 +262,8 @@ public:
      *
      * @return the locale; valid while this object lives.
      */
-    D_NODISCARD const struct dj_ostream_locale* get() const D_NOEXCEPT
+    D_NODISCARD
+    const struct dj_ostream_locale* get() const D_NOEXCEPT
     {
         return &m_locale;
     }
@@ -241,13 +273,15 @@ public:
      *
      * @return true when it can; otherwise only the C form is available.
      */
-    static bool named_supported() D_NOEXCEPT
+    static
+    bool named_supported() D_NOEXCEPT
     {
         return d_ostream_locale_named() != 0;
     }
 
 private:
     D_DELETED_FN(DOutputLocale(const DOutputLocale& _other))
+
     D_DELETED_FN(DOutputLocale& operator=(const DOutputLocale& _other))
 
     struct dj_ostream_locale m_locale;
@@ -269,7 +303,9 @@ private:
  * @param[in]     _precision  printf's precision; negative for its default, 6.
  * @return true while the stream is healthy, as DOutputStream::write().
  */
-inline bool write_double(
+inline
+bool
+write_double(
     DOutputStream&       _os,
     double               _value,
     const DOutputLocale& _locale,

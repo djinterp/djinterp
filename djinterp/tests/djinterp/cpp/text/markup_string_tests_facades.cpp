@@ -15,7 +15,7 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
 *                                                            revised: 2026.11.13
 *******************************************************************************/
-#include "markup_string_tests.hpp"  // D_TESTS_TEXT_CHECK, the groups
+#include "./markup_string_tests.hpp"  // corresponding header
 // std
 #include <memory>  // std::shared_ptr
 #include <string>  // std::string
@@ -42,6 +42,7 @@ d_tests_markup_string_html
   - the factories, by value and shared; a shared one is another template's
     partial
   - a facade context is a list item
+
 */
 void
 d_tests_markup_string_html(void)
@@ -57,7 +58,9 @@ d_tests_markup_string_html(void)
     const DHtmlStringTemplate banner("<p>{name}</p>");
     const DHtmlStringTemplate bars("{{name}}",
                                    DHtmlStringTemplateSyntaxHandlebars());
-    const DHtmlStringTemplate angle("<<name>>", "<<", ">>");
+    const DHtmlStringTemplate angle("<<name>>",
+                                    "<<",
+                                    ">>");
     const DHtmlStringTemplate made =
         make_html_string_template<DHtmlStringTemplateSyntaxSquare>("[[name]]");
     DHtmlStringTemplate        page("<div>{>inner}</div>");
@@ -66,10 +69,12 @@ d_tests_markup_string_html(void)
     DHtmlStringTemplateContext item;
     DHtmlStringTemplateContext list;
 
-    ctx.set("name", "Hello & World");
+    ctx.set("name",
+            "Hello & World");
     D_TESTS_TEXT_CHECK(banner.render(ctx) == "<p>Hello &amp; World</p>");
 
-    ctx.set("name", "it's");
+    ctx.set("name",
+            "it's");
     D_TESTS_TEXT_CHECK(banner.render(ctx) == "<p>it&#39;s</p>");
 
     D_TESTS_TEXT_CHECK(
@@ -84,33 +89,36 @@ d_tests_markup_string_html(void)
                        sizeof(base_context));
 
     D_TESTS_TEXT_CHECK(
-        (std::is_same<DHtmlStringTemplateSyntaxDefault,
-                      djinterp::DMarkupStringTemplateSyntaxDefault>::value) &&
-        (std::is_same<DHtmlStringTemplateSyntaxHandlebars,
-                      djinterp::DMarkupStringTemplateSyntaxHandlebars>::
-                          value) &&
-        (std::is_same<DHtmlStringTemplateSyntaxErb,
-                      djinterp::DMarkupStringTemplateSyntaxErb>::value) &&
-        (std::is_same<DHtmlStringTemplateSyntaxDollar,
-                      djinterp::DMarkupStringTemplateSyntaxDollar>::value) &&
-        (std::is_same<DHtmlStringTemplateSyntaxAngle,
-                      djinterp::DMarkupStringTemplateSyntaxAngle>::value) &&
-        (std::is_same<DHtmlStringTemplateSyntaxSquare,
-                      djinterp::DMarkupStringTemplateSyntaxSquare>::value) &&
-        (std::is_same<DHtmlStringTemplateSyntaxPhp,
-                      djinterp::DMarkupStringTemplateSyntaxPhp>::value));
+        ( (std::is_same<DHtmlStringTemplateSyntaxDefault,
+                        djinterp::DMarkupStringTemplateSyntaxDefault>::value) &&
+          (std::is_same<
+               DHtmlStringTemplateSyntaxHandlebars,
+               djinterp::DMarkupStringTemplateSyntaxHandlebars>::value) &&
+          (std::is_same<DHtmlStringTemplateSyntaxErb,
+                        djinterp::DMarkupStringTemplateSyntaxErb>::value) &&
+          (std::is_same<DHtmlStringTemplateSyntaxDollar,
+                        djinterp::DMarkupStringTemplateSyntaxDollar>::value) &&
+          (std::is_same<DHtmlStringTemplateSyntaxAngle,
+                        djinterp::DMarkupStringTemplateSyntaxAngle>::value) &&
+          (std::is_same<DHtmlStringTemplateSyntaxSquare,
+                        djinterp::DMarkupStringTemplateSyntaxSquare>::value) &&
+          (std::is_same<DHtmlStringTemplateSyntaxPhp,
+                        djinterp::DMarkupStringTemplateSyntaxPhp>::value) ));
 
     D_TESTS_TEXT_CHECK(bars.render(ctx) == "it&#39;s");
     D_TESTS_TEXT_CHECK(angle.render(ctx) == "it&#39;s");
     D_TESTS_TEXT_CHECK(made.render(ctx) == "it&#39;s");
 
-    page.add_partial("inner",
+    page.add_partial(
+        "inner",
         make_shared_html_string_template<DHtmlStringTemplateSyntaxDefault>(
             "{name}"));
     D_TESTS_TEXT_CHECK(page.render(ctx) == "<div>it&#39;s</div>");
 
-    item.set("name", "<i>");
-    list.append_to_list("rows", item);
+    item.set("name",
+             "<i>");
+    list.append_to_list("rows",
+                        item);
     D_TESTS_TEXT_CHECK(rows.render(list) == "[&lt;i&gt;]");
 
     return;
@@ -127,6 +135,7 @@ d_tests_markup_string_xml
   - the processing-instruction syntax, through the factory
   - the inherited constructors and the shared factory; a shared template
     is another's partial
+
 */
 void
 d_tests_markup_string_xml(void)
@@ -145,16 +154,21 @@ d_tests_markup_string_xml(void)
         djinterp::make_xml_string_template<
             djinterp::DXmlStringTemplateSyntaxXmlPi>("<r><?tpl name ?></r>");
     const DXmlStringTemplate curly(
-        "${name}", djinterp::DXmlStringTemplateSyntaxCurlyDollar());
-    const DXmlStringTemplate square("[[name]]", "[[", "]]");
+        "${name}",
+        djinterp::DXmlStringTemplateSyntaxCurlyDollar());
+    const DXmlStringTemplate square("[[name]]",
+                                    "[[",
+                                    "]]");
     DXmlStringTemplate        doc("<doc>{>part}</doc>");
     DXmlStringTemplateContext ctx;
 
-    ctx.set("name", "<world>");
+    ctx.set("name",
+            "<world>");
     D_TESTS_TEXT_CHECK(banner.render(ctx) == "<msg>&lt;world&gt;</msg>");
     D_TESTS_TEXT_CHECK(pi.render(ctx) == "<r>&lt;world&gt;</r>");
 
-    ctx.set("name", "it's");
+    ctx.set("name",
+            "it's");
     D_TESTS_TEXT_CHECK(banner.render(ctx) == "<msg>it&apos;s</msg>");
 
     D_TESTS_TEXT_CHECK(
@@ -169,27 +183,28 @@ d_tests_markup_string_xml(void)
                        sizeof(base_context));
 
     D_TESTS_TEXT_CHECK(
-        (std::is_same<djinterp::DXmlStringTemplateSyntaxDefault,
-                      djinterp::DMarkupStringTemplateSyntaxDefault>::value) &&
-        (std::is_same<djinterp::DXmlStringTemplateSyntaxHandlebars,
-                      djinterp::DMarkupStringTemplateSyntaxHandlebars>::
-                          value) &&
-        (std::is_same<djinterp::DXmlStringTemplateSyntaxErb,
-                      djinterp::DMarkupStringTemplateSyntaxErb>::value) &&
-        (std::is_same<djinterp::DXmlStringTemplateSyntaxDollar,
-                      djinterp::DMarkupStringTemplateSyntaxDollar>::value) &&
-        (std::is_same<djinterp::DXmlStringTemplateSyntaxSquare,
-                      djinterp::DMarkupStringTemplateSyntaxSquare>::value) &&
-        (std::is_same<djinterp::DXmlStringTemplateSyntaxCurlyDollar,
-                      djinterp::DMarkupStringTemplateSyntaxCurlyDollar>::
-                          value) &&
-        (std::is_same<djinterp::DXmlStringTemplateSyntaxXmlPi,
-                      djinterp::DMarkupStringTemplateSyntaxXmlPi>::value));
+        ( (std::is_same<djinterp::DXmlStringTemplateSyntaxDefault,
+                        djinterp::DMarkupStringTemplateSyntaxDefault>::value) &&
+          (std::is_same<
+               djinterp::DXmlStringTemplateSyntaxHandlebars,
+               djinterp::DMarkupStringTemplateSyntaxHandlebars>::value) &&
+          (std::is_same<djinterp::DXmlStringTemplateSyntaxErb,
+                        djinterp::DMarkupStringTemplateSyntaxErb>::value) &&
+          (std::is_same<djinterp::DXmlStringTemplateSyntaxDollar,
+                        djinterp::DMarkupStringTemplateSyntaxDollar>::value) &&
+          (std::is_same<djinterp::DXmlStringTemplateSyntaxSquare,
+                        djinterp::DMarkupStringTemplateSyntaxSquare>::value) &&
+          (std::is_same<
+               djinterp::DXmlStringTemplateSyntaxCurlyDollar,
+               djinterp::DMarkupStringTemplateSyntaxCurlyDollar>::value) &&
+          (std::is_same<djinterp::DXmlStringTemplateSyntaxXmlPi,
+                        djinterp::DMarkupStringTemplateSyntaxXmlPi>::value) ));
 
     D_TESTS_TEXT_CHECK(curly.render(ctx) == "it&apos;s");
     D_TESTS_TEXT_CHECK(square.render(ctx) == "it&apos;s");
 
-    doc.add_partial("part",
+    doc.add_partial(
+        "part",
         djinterp::make_shared_xml_string_template<
             djinterp::DXmlStringTemplateSyntaxDefault>("<p>{name}</p>"));
     D_TESTS_TEXT_CHECK(doc.render(ctx) == "<doc><p>it&apos;s</p></doc>");

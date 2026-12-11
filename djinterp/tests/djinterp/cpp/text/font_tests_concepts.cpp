@@ -20,8 +20,9 @@
 // the suite has the same shape on both faces and the C++17 build is not
 // silently missing a module.
 
-// djinterp
-#include "font_tests.hpp"
+#include "./font_tests.hpp"  // corresponding header
+// std
+#include <string>  // std::string
 
 
 NS_DJINTERP
@@ -35,8 +36,10 @@ tests_concept_gate_matches_the_compiler
   Tests the following:
   - the header compiled its concept face, and this TU sees it, exactly when
     __cpp_concepts >= 201907L - so the two gates agree
+
 */
-bool tests_concept_gate_matches_the_compiler()
+bool
+tests_concept_gate_matches_the_compiler()
 {
     // reaching this overload at all proves the gate is open here
     D_FT_CHECK(__cpp_concepts >= 201907L);
@@ -50,8 +53,10 @@ tests_concept_core_identity
   - the core-identity concepts are satisfied by a font and rejected by a
     non-font
   - font_like_type wraps is_font_like, so it accepts duck_font too
+
 */
-bool tests_concept_core_identity()
+bool
+tests_concept_core_identity()
 {
     D_FT_CHECK(font_family_font<bare_font>);
     D_FT_CHECK(font_style_named_font<bare_font>);
@@ -79,8 +84,10 @@ tests_concept_font_like_type
   - font_like_type accepts every font and duck_font
   - it rejects a struct missing any one core member
   - it rejects fundamental and unrelated types
+
 */
-bool tests_concept_font_like_type()
+bool
+tests_concept_font_like_type()
 {
     D_FT_CHECK(font_like_type<bare_font>);
     D_FT_CHECK(font_like_type<full_font>);
@@ -102,8 +109,10 @@ tests_concept_decorations
   Tests the following:
   - underline_font / strikethrough_font / overline_font track their flags
   - each single-decoration font satisfies exactly its own concept
+
 */
-bool tests_concept_decorations()
+bool
+tests_concept_decorations()
 {
     D_FT_CHECK(underline_font<underline_font_t>);
     D_FT_CHECK(!strikethrough_font<underline_font_t>);
@@ -129,8 +138,10 @@ tests_concept_decorated_font_is_a_disjunction
   - decorated_font is satisfied by any single decoration
   - a duck carrying only `underline` satisfies it (structural, no floor)
   - a bare font does not
+
 */
-bool tests_concept_decorated_font_is_a_disjunction()
+bool
+tests_concept_decorated_font_is_a_disjunction()
 {
     D_FT_CHECK(decorated_font<underline_font_t>);
     D_FT_CHECK(decorated_font<strike_font>);
@@ -151,8 +162,10 @@ tests_concept_casing
   - the four casing concepts track their flags
   - a casing-only font satisfies the casing concepts and not the decoration
     ones
+
 */
-bool tests_concept_casing()
+bool
+tests_concept_casing()
 {
     D_FT_CHECK(small_caps_font<small_caps_font_t>);
     D_FT_CHECK(!all_caps_font<small_caps_font_t>);
@@ -165,8 +178,10 @@ bool tests_concept_casing()
     D_FT_CHECK(!small_caps_font<bare_font>);
     D_FT_CHECK(!subscript_font<decorated_font_t>);
 
-    D_FT_CHECK(subscript_font<DFont<ff_subscript, probe_color>>);
-    D_FT_CHECK(!superscript_font<DFont<ff_subscript, probe_color>>);
+    D_FT_CHECK(subscript_font<DFont<ff_subscript,
+               probe_color>>);
+    D_FT_CHECK(!superscript_font<DFont<ff_subscript,
+               probe_color>>);
 
     return true;
 }
@@ -176,13 +191,18 @@ tests_concept_casing_font_is_a_disjunction
   Tests the following:
   - casing_font is satisfied by any single casing feature
   - a bare font does not satisfy it
+
 */
-bool tests_concept_casing_font_is_a_disjunction()
+bool
+tests_concept_casing_font_is_a_disjunction()
 {
     D_FT_CHECK(casing_font<small_caps_font_t>);
-    D_FT_CHECK(casing_font<DFont<ff_all_caps,   probe_color>>);
-    D_FT_CHECK(casing_font<DFont<ff_subscript,  probe_color>>);
-    D_FT_CHECK(casing_font<DFont<ff_superscript, probe_color>>);
+    D_FT_CHECK(casing_font<DFont<ff_all_caps,
+               probe_color>>);
+    D_FT_CHECK(casing_font<DFont<ff_subscript,
+               probe_color>>);
+    D_FT_CHECK(casing_font<DFont<ff_superscript,
+               probe_color>>);
     D_FT_CHECK(casing_font<casing_font_t>);
     D_FT_CHECK(casing_font<full_font>);
 
@@ -197,8 +217,10 @@ tests_concept_metrics
   Tests the following:
   - letter_spacing_font / line_height_font track their flags
   - metrics_override_font is the disjunction of the two
+
 */
-bool tests_concept_metrics()
+bool
+tests_concept_metrics()
 {
     D_FT_CHECK(letter_spacing_font<letter_font>);
     D_FT_CHECK(!line_height_font<letter_font>);
@@ -221,8 +243,10 @@ tests_concept_axes
   Tests the following:
   - stretch_font / spacing_axis_font track their flags
   - the variable-font axes do not satisfy either
+
 */
-bool tests_concept_axes()
+bool
+tests_concept_axes()
 {
     D_FT_CHECK(stretch_font<stretch_font_t>);
     D_FT_CHECK(!spacing_axis_font<stretch_font_t>);
@@ -246,8 +270,10 @@ tests_concept_colors
   - foreground_color_font tracks ff_color, background_color_font tracks the
     paired background
   - a background-only font is not a foreground_color_font, and vice versa
+
 */
-bool tests_concept_colors()
+bool
+tests_concept_colors()
 {
     D_FT_CHECK(foreground_color_font<color_font>);
     D_FT_CHECK(!background_color_font<color_font>);
@@ -278,8 +304,10 @@ failing foreground_color_font.
   - color_typed_font holds for a bare font
   - foreground_color_font does not, on that same font
   - color_typed_font is false for a type with no color_type alias
+
 */
-bool tests_concept_color_typed_font_is_independent_of_ff_color()
+bool
+tests_concept_color_typed_font_is_independent_of_ff_color()
 {
     D_FT_CHECK(color_typed_font<bare_font>);
     D_FT_CHECK(!foreground_color_font<bare_font>);
@@ -299,8 +327,10 @@ tests_concept_opentype_and_variable
   - opentype_feature_font and variable_axis_font track their flags
   - neither implies the other
   - ff_gui_standard satisfies neither
+
 */
-bool tests_concept_opentype_and_variable()
+bool
+tests_concept_opentype_and_variable()
 {
     D_FT_CHECK(opentype_feature_font<opentype_font>);
     D_FT_CHECK(!variable_axis_font<opentype_font>);
@@ -323,8 +353,10 @@ tests_concept_script_hint
   Tests the following:
   - script_hint_font tracks the paired-tag trait
   - a script-only duck does not satisfy it; a paired one does
+
 */
-bool tests_concept_script_hint()
+bool
+tests_concept_script_hint()
 {
     D_FT_CHECK(script_hint_font<script_font>);
     D_FT_CHECK(script_hint_font<full_font>);
@@ -345,8 +377,10 @@ tests_concept_backend
   - file_backed_font / postscript_named_font / native_handle_font track the
     backend mixin
   - a bare font satisfies none of them
+
 */
-bool tests_concept_backend()
+bool
+tests_concept_backend()
 {
     D_FT_CHECK(file_backed_font<backend_font>);
     D_FT_CHECK(postscript_named_font<backend_font>);
@@ -370,8 +404,10 @@ tests_concept_backend_resolvable_is_a_disjunction
   - a file-path-only duck satisfies it while failing postscript_named_font
     and native_handle_font
   - a type with no handle does not
+
 */
-bool tests_concept_backend_resolvable_is_a_disjunction()
+bool
+tests_concept_backend_resolvable_is_a_disjunction()
 {
     D_FT_CHECK(backend_resolvable_font<duck_file_path_only>);
     D_FT_CHECK(!postscript_named_font<duck_file_path_only>);
@@ -396,8 +432,10 @@ tests_concept_composite_profiles
     background_capable_font / metrics_capable_font / opentype_capable_font
     each track their composite trait AND require the font-like floor
   - a capability-only duck (no floor) is rejected by the capable_* concepts
+
 */
-bool tests_concept_composite_profiles()
+bool
+tests_concept_composite_profiles()
 {
     D_FT_CHECK(bold_like_font<bare_font>);
     D_FT_CHECK(italic_like_font<duck_font>);
@@ -428,8 +466,10 @@ tests_concept_terminal_and_rich
   - terminal_font_type accepts a font-like type with color OR background
   - rich_font_type accepts the rich profile and the minimal rich set, and
     rejects gui_standard
+
 */
-bool tests_concept_terminal_and_rich()
+bool
+tests_concept_terminal_and_rich()
 {
     D_FT_CHECK(variable_font_type<variable_font_t>);
     D_FT_CHECK(variable_font_type<full_font>);
@@ -461,8 +501,10 @@ satisfying and a failing type, catches a concept wired to the wrong trait.
   Tests the following:
   - a representative concept from every group equals its backing trait, for
     a font that satisfies it and one that does not
+
 */
-bool tests_concepts_agree_with_their_traits()
+bool
+tests_concepts_agree_with_their_traits()
 {
     // core
     D_FT_CHECK(font_family_font<bare_font> == has_font_family_v<bare_font>);
@@ -517,8 +559,10 @@ value is the observable proof the concept steers resolution.
   Tests the following:
   - concept_probe returns 1 (the constrained overload) for underline fonts
   - it returns 0 (the fallback) for fonts without underline and for non-fonts
+
 */
-bool tests_concept_constrained_overload_is_preferred()
+bool
+tests_concept_constrained_overload_is_preferred()
 {
     D_FT_CHECK(concept_probe<underline_font_t>() == 1);
     D_FT_CHECK(concept_probe<decorated_font_t>() == 1);   // has underline
@@ -544,8 +588,10 @@ that satisfies only one.
   - a font with only underline does not
   - a font with only casing does not
   - a bare font does not
+
 */
-bool tests_concept_conjunction_in_a_requires_clause()
+bool
+tests_concept_conjunction_in_a_requires_clause()
 {
     // both: underline and a casing feature
     using both = DFont<ff_underline | ff_small_caps, probe_color>;
@@ -566,8 +612,10 @@ tests_concepts_reject_non_fonts
   Tests the following:
   - every concept group rejects int, std::string, and an unrelated struct
   - the capable_* concepts reject a capability-only duck that lacks the floor
+
 */
-bool tests_concepts_reject_non_fonts()
+bool
+tests_concepts_reject_non_fonts()
 {
     // core-identity concepts
     D_FT_CHECK(!font_family_font<int>);
@@ -600,28 +648,88 @@ bool tests_concepts_reject_non_fonts()
 // a single passing assertion, keeping the suite's shape identical on both
 // faces (the runner registers the same functions either way).
 
-bool tests_concept_gate_matches_the_compiler()          { return true; }
-bool tests_concept_core_identity()                      { return true; }
-bool tests_concept_font_like_type()                     { return true; }
-bool tests_concept_decorations()                        { return true; }
-bool tests_concept_decorated_font_is_a_disjunction()    { return true; }
-bool tests_concept_casing()                             { return true; }
-bool tests_concept_casing_font_is_a_disjunction()       { return true; }
-bool tests_concept_metrics()                            { return true; }
-bool tests_concept_axes()                               { return true; }
-bool tests_concept_colors()                             { return true; }
+bool tests_concept_gate_matches_the_compiler()
+{
+    return true;
+}
+bool tests_concept_core_identity()
+{
+    return true;
+}
+bool tests_concept_font_like_type()
+{
+    return true;
+}
+bool tests_concept_decorations()
+{
+    return true;
+}
+bool tests_concept_decorated_font_is_a_disjunction()
+{
+    return true;
+}
+bool tests_concept_casing()
+{
+    return true;
+}
+bool tests_concept_casing_font_is_a_disjunction()
+{
+    return true;
+}
+bool tests_concept_metrics()
+{
+    return true;
+}
+bool tests_concept_axes()
+{
+    return true;
+}
+bool tests_concept_colors()
+{
+    return true;
+}
 bool tests_concept_color_typed_font_is_independent_of_ff_color()
                                                         { return true; }
-bool tests_concept_opentype_and_variable()              { return true; }
-bool tests_concept_script_hint()                        { return true; }
-bool tests_concept_backend()                            { return true; }
-bool tests_concept_backend_resolvable_is_a_disjunction(){ return true; }
-bool tests_concept_composite_profiles()                 { return true; }
-bool tests_concept_terminal_and_rich()                  { return true; }
-bool tests_concepts_agree_with_their_traits()           { return true; }
-bool tests_concept_constrained_overload_is_preferred()  { return true; }
-bool tests_concept_conjunction_in_a_requires_clause()   { return true; }
-bool tests_concepts_reject_non_fonts()                  { return true; }
+bool tests_concept_opentype_and_variable()
+{
+    return true;
+}
+bool tests_concept_script_hint()
+{
+    return true;
+}
+bool tests_concept_backend()
+{
+    return true;
+}
+bool tests_concept_backend_resolvable_is_a_disjunction()
+{
+    return true;
+}
+bool tests_concept_composite_profiles()
+{
+    return true;
+}
+bool tests_concept_terminal_and_rich()
+{
+    return true;
+}
+bool tests_concepts_agree_with_their_traits()
+{
+    return true;
+}
+bool tests_concept_constrained_overload_is_preferred()
+{
+    return true;
+}
+bool tests_concept_conjunction_in_a_requires_clause()
+{
+    return true;
+}
+bool tests_concepts_reject_non_fonts()
+{
+    return true;
+}
 
 #endif  // __cpp_concepts >= 201907L
 

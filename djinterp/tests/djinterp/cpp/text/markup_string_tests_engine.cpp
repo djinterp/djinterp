@@ -12,7 +12,7 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
 *                                                            revised: 2026.11.13
 *******************************************************************************/
-#include "markup_string_tests.hpp"  // D_TESTS_TEXT_CHECK, the groups
+#include "./markup_string_tests.hpp"  // corresponding header
 // std
 #include <memory>   // std::make_shared, std::shared_ptr
 #include <sstream>  // std::ostringstream
@@ -37,16 +37,19 @@ typedef xml_template::context_t xml_context;
 /*
 d_tests_markup_string_escaped
   What an escape policy writes for _in.
+
 */
 template<typename Policy>
-static std::string
+static
+std::string
 d_tests_markup_string_escaped(
     const std::string& _in
 )
 {
     std::ostringstream out;
 
-    Policy::escape(out, _in);
+    Policy::escape(out,
+                   _in);
 
     return out.str();
 }
@@ -60,6 +63,7 @@ d_tests_markup_string_escape
   - every other byte passes through, UTF-8 included, and nothing is
     unescaped first: "&amp;" becomes "&amp;amp;"
   - the three are escape policies by their tag
+
 */
 void
 d_tests_markup_string_escape(void)
@@ -108,6 +112,7 @@ d_tests_markup_string_variables
   - integers (negative too) and booleans bind as text
   - has and get, with get's empty string for a missing name
   - a later set replaces a value
+
 */
 void
 d_tests_markup_string_variables(void)
@@ -119,11 +124,16 @@ d_tests_markup_string_variables(void)
     xml_context        ctx;
     xml_context        values;
 
-    ctx.set("name", "Tom & <Jerry>");
-    values.set("n", 42);
-    values.set("neg", -7);
-    values.set_bool("yes", true);
-    values.set_bool("no", false);
+    ctx.set("name",
+            "Tom & <Jerry>");
+    values.set("n",
+               42);
+    values.set("neg",
+               -7);
+    values.set_bool("yes",
+                    true);
+    values.set_bool("no",
+                    false);
 
     D_TESTS_TEXT_CHECK(both.render(ctx) ==
                        "<p>Tom &amp; &lt;Jerry&gt;</p><q>Tom & <Jerry></q>");
@@ -132,11 +142,13 @@ d_tests_markup_string_variables(void)
     D_TESTS_TEXT_CHECK(missing.render(ctx) == "[][]");
     D_TESTS_TEXT_CHECK(typed.render(values) == "42|-7|true|false");
 
-    D_TESTS_TEXT_CHECK(ctx.has("name") && !ctx.has("nobody"));
+    D_TESTS_TEXT_CHECK( (ctx.has("name")) &&
+                        (!ctx.has("nobody")) );
     D_TESTS_TEXT_CHECK(ctx.get("name") == "Tom & <Jerry>");
     D_TESTS_TEXT_CHECK(ctx.get("nobody").empty());
 
-    ctx.set("name", "x");
+    ctx.set("name",
+            "x");
     D_TESTS_TEXT_CHECK(both.render(ctx) == "<p>x</p><q>x</q>");
 
     return;
@@ -153,6 +165,7 @@ d_tests_markup_string_sections
     same name: the list comes first
   - a list item's body sees the item's bindings only, not the parent's
   - sections nest
+
 */
 void
 d_tests_markup_string_sections(void)
@@ -173,43 +186,60 @@ d_tests_markup_string_sections(void)
     xml_context        parent;
     xml_context        nest;
 
-    on.set("show", "yes");
-    on.set("what", "air");
-    off_false.set("show", "false");
-    off_zero.set("show", "0");
-    off_empty.set("show", "");
+    on.set("show",
+           "yes");
+    on.set("what",
+           "air");
+    off_false.set("show",
+                  "false");
+    off_zero.set("show",
+                 "0");
+    off_empty.set("show",
+                  "");
 
     D_TESTS_TEXT_CHECK(gate.render(on) == "[on air]");
-    D_TESTS_TEXT_CHECK((gate.render(off_false) == "[]") &&
-                       (gate.render(off_zero) == "[]"));
-    D_TESTS_TEXT_CHECK((gate.render(off_empty) == "[]") &&
-                       (gate.render(unbound) == "[]"));
-    D_TESTS_TEXT_CHECK(on.is_truthy("show") && !off_false.is_truthy("show") &&
-                       !unbound.is_truthy("show"));
+    D_TESTS_TEXT_CHECK( (gate.render(off_false) == "[]") &&
+                        (gate.render(off_zero) == "[]") );
+    D_TESTS_TEXT_CHECK( (gate.render(off_empty) == "[]") &&
+                        (gate.render(unbound) == "[]") );
+    D_TESTS_TEXT_CHECK( (on.is_truthy("show"))         &&
+                        (!off_false.is_truthy("show")) &&
+                        (!unbound.is_truthy("show")) );
 
-    first.set("name", "a&b");
-    second.set("name", "c");
-    items.append_to_list("items", first);
-    items.append_to_list("items", second);
-    D_TESTS_TEXT_CHECK(items.has_list("items") &&
-                       (items.get_list("items").size() == 2));
+    first.set("name",
+              "a&b");
+    second.set("name",
+               "c");
+    items.append_to_list("items",
+                         first);
+    items.append_to_list("items",
+                         second);
+    D_TESTS_TEXT_CHECK( (items.has_list("items")) &&
+                        (items.get_list("items").size() == 2) );
     D_TESTS_TEXT_CHECK(list.render(items) ==
                        "<ul><li>a&amp;b</li><li>c</li></ul>");
 
-    both.set_list("items", std::vector<xml_context>());
-    both.set("items", "yes");
+    both.set_list("items",
+                  std::vector<xml_context>());
+    both.set("items",
+             "yes");
     D_TESTS_TEXT_CHECK(list.render(both) == "<ul></ul>");
-    D_TESTS_TEXT_CHECK(!unbound.has_list("items") &&
-                       unbound.get_list("items").empty());
+    D_TESTS_TEXT_CHECK( (!unbound.has_list("items")) &&
+                        (unbound.get_list("items").empty()) );
 
-    parent.set("title", "T");
-    parent.append_to_list("items", second);
+    parent.set("title",
+               "T");
+    parent.append_to_list("items",
+                          second);
     D_TESTS_TEXT_CHECK(scope.render(parent) == "c/;");
 
-    nest.set_bool("outer", true);
-    nest.set_bool("inner", true);
+    nest.set_bool("outer",
+                  true);
+    nest.set_bool("inner",
+                  true);
     D_TESTS_TEXT_CHECK(nested.render(nest) == "(x)");
-    nest.set_bool("inner", false);
+    nest.set_bool("inner",
+                  false);
     D_TESTS_TEXT_CHECK(nested.render(nest) == "()");
 
     return;
@@ -225,6 +255,7 @@ d_tests_markup_string_literals
   - a section with no close runs to the end of the source
   - a section named "" is closed by "{/}"
   - text outside the tags is written as it is, not escaped
+
 */
 void
 d_tests_markup_string_literals(void)
@@ -233,9 +264,12 @@ d_tests_markup_string_literals(void)
     xml_context on;
     xml_context blank;
 
-    ctx.set("a", "1");
-    on.set_bool("s", true);
-    blank.set_bool("", true);
+    ctx.set("a",
+            "1");
+    on.set_bool("s",
+                true);
+    blank.set_bool("",
+                   true);
 
     D_TESTS_TEXT_CHECK(xml_template("x{! a note }y").render(ctx) == "xy");
 
@@ -268,6 +302,7 @@ d_tests_markup_string_partials
   - a partial in the context overrides the template's
   - partials include partials
   - remove_partial, and partial_count throughout
+
 */
 void
 d_tests_markup_string_partials(void)
@@ -283,29 +318,36 @@ d_tests_markup_string_partials(void)
     xml_context                   ctx;
     xml_context                   over;
 
-    ctx.set("title", "T");
-    ctx.set("text", "a<b");
+    ctx.set("title",
+            "T");
+    ctx.set("text",
+            "a<b");
 
-    page.add_partial("body", body);
+    page.add_partial("body",
+                     body);
     D_TESTS_TEXT_CHECK(page.partial_count() == 1);
     D_TESTS_TEXT_CHECK(page.render(ctx) == "<h1>T</h1><p>a&lt;b</p>");
 
     body.set_source("changed");
     D_TESTS_TEXT_CHECK(page.render(ctx) == "<h1>T</h1><p>a&lt;b</p>");
 
-    page.add_partial("body", shared);
+    page.add_partial("body",
+                     shared);
     D_TESTS_TEXT_CHECK(page.partial_count() == 1);
     D_TESTS_TEXT_CHECK(page.render(ctx) == "<h1>T</h1><i>a&lt;b</i>");
     shared->set_source("<b>{text}</b>");
     D_TESTS_TEXT_CHECK(page.render(ctx) == "<h1>T</h1><b>a&lt;b</b>");
 
     over = ctx;
-    over.set_partial("body", std::make_shared<xml_template>("[{text}]"));
+    over.set_partial("body",
+                     std::make_shared<xml_template>("[{text}]"));
     D_TESTS_TEXT_CHECK(page.render(over) == "<h1>T</h1>[a&lt;b]");
     D_TESTS_TEXT_CHECK(page.render(ctx) == "<h1>T</h1><b>a&lt;b</b>");
 
-    mid.add_partial("leaf", leaf);
-    outer.add_partial("mid", mid);
+    mid.add_partial("leaf",
+                    leaf);
+    outer.add_partial("mid",
+                      mid);
     D_TESTS_TEXT_CHECK(outer.render(ctx) == "(<a&lt;b>)");
 
     page.remove_partial("body");
@@ -319,20 +361,26 @@ d_tests_markup_string_partials(void)
 d_tests_markup_string_syntax_one
   The output of one syntax's source, with h bound to "<b>", s truthy and a
 partial p of "[{h}]" registered.
+
 */
 template<typename Syntax>
-static std::string
+static
+std::string
 d_tests_markup_string_syntax_one(
     const std::string& _source
 )
 {
-    xml_template      tpl(_source, Syntax());
+    xml_template      tpl(_source,
+                          Syntax());
     const xml_template partial("[{&h}]");
     xml_context       ctx;
 
-    ctx.set("h", "<b>");
-    ctx.set_bool("s", true);
-    tpl.add_partial("p", partial);
+    ctx.set("h",
+            "<b>");
+    ctx.set_bool("s",
+                 true);
+    tpl.add_partial("p",
+                    partial);
 
     return tpl.render(ctx);
 }
@@ -346,6 +394,7 @@ d_tests_markup_string_syntax
   - the explicit-delimiter constructor changes only the delimiters
   - empty delimiters render the source as it is
   - set_markers with an empty marker turns that directive class off
+
 */
 void
 d_tests_markup_string_syntax(void)
@@ -357,8 +406,10 @@ d_tests_markup_string_syntax(void)
     xml_template      unsectioned("{#s}in{/s}");
     xml_context       ctx;
 
-    ctx.set("h", "<b>");
-    ctx.set_bool("s", true);
+    ctx.set("h",
+            "<b>");
+    ctx.set_bool("s",
+                 true);
 
     D_TESTS_TEXT_CHECK(
         d_tests_markup_string_syntax_one<DMarkupStringTemplateSyntaxDefault>(
@@ -393,20 +444,26 @@ d_tests_markup_string_syntax(void)
             "<?tpl h ?>|<?tpl raw h ?>|<?tpl rem c ?>|<?tpl begin s ?>in"
             "<?tpl end s ?>|<?tpl include p ?>") == expect);
 
-    D_TESTS_TEXT_CHECK((std::is_base_of<DMarkupStringTemplateSyntaxTag,
-                                        DMarkupStringTemplateSyntaxDefault>::
-                            value) &&
-                       (std::is_base_of<DMarkupStringTemplateSyntaxTag,
-                                        DMarkupStringTemplateSyntaxXmlPi>::
-                            value));
+    D_TESTS_TEXT_CHECK(
+        ( (std::is_base_of<DMarkupStringTemplateSyntaxTag,
+                           DMarkupStringTemplateSyntaxDefault>::value) &&
+          (std::is_base_of<DMarkupStringTemplateSyntaxTag,
+                           DMarkupStringTemplateSyntaxXmlPi>::value) ));
 
-    D_TESTS_TEXT_CHECK(xml_template("<<h>> {h}", "<<", ">>").render(ctx) ==
+    D_TESTS_TEXT_CHECK(xml_template("<<h>> {h}",
+                                    "<<",
+                                    ">>").render(ctx) ==
                        "&lt;b&gt; {h}");
 
-    verbatim.set_delimiters("", "");
+    verbatim.set_delimiters("",
+                            "");
     D_TESTS_TEXT_CHECK(verbatim.render(ctx) == "{h}");
 
-    unsectioned.set_markers("&", ">", "", "", "!");
+    unsectioned.set_markers("&",
+                            ">",
+                            "",
+                            "",
+                            "!");
     D_TESTS_TEXT_CHECK(unsectioned.render(ctx) == "in");
 
     return;
@@ -423,6 +480,7 @@ d_tests_markup_string_lifecycle
   - a default template renders nothing
   - the factories, by value and shared
   - rendering leaves a template as it was: twice gives the same
+
 */
 void
 d_tests_markup_string_lifecycle(void)
@@ -442,17 +500,19 @@ d_tests_markup_string_lifecycle(void)
     xml_context                         ctx;
     std::ostringstream                  out;
 
-    ctx.set("x", "1");
+    ctx.set("x",
+            "1");
 
     D_TESTS_TEXT_CHECK(changing.source() == "a{x}b");
     D_TESTS_TEXT_CHECK(changing.render() == "ab");
 
     changing.set_source("[{x}]");
-    D_TESTS_TEXT_CHECK((changing.source() == "[{x}]") &&
-                       (changing.render(ctx) == "[1]"));
+    D_TESTS_TEXT_CHECK( (changing.source() == "[{x}]") &&
+                        (changing.render(ctx) == "[1]") );
 
     out << ">";
-    changing.render_to(out, ctx);
+    changing.render_to(out,
+                       ctx);
     D_TESTS_TEXT_CHECK(out.str() == ">[1]");
 
     {
@@ -463,13 +523,15 @@ d_tests_markup_string_lifecycle(void)
         D_TESTS_TEXT_CHECK(changing.render(ctx) == "other");
     }
 
-    D_TESTS_TEXT_CHECK(unset.source().empty() && unset.render().empty());
+    D_TESTS_TEXT_CHECK( (unset.source().empty()) &&
+                        (unset.render().empty()) );
 
     D_TESTS_TEXT_CHECK(made.render(ctx) == "1");
-    D_TESTS_TEXT_CHECK(shared && (shared->render(ctx) == "1"));
+    D_TESTS_TEXT_CHECK( (shared) &&
+                        (shared->render(ctx) == "1") );
 
-    D_TESTS_TEXT_CHECK((twice.render(ctx) == "11") &&
-                       (twice.render(ctx) == "11"));
+    D_TESTS_TEXT_CHECK( (twice.render(ctx) == "11") &&
+                        (twice.render(ctx) == "11") );
 
     return;
 }

@@ -23,9 +23,11 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
 *                                                            revised: 2026.11.26
 *******************************************************************************/
-#include "writer_stream_tests.hpp"  // the suite's entry point, DTest's C face
+#include "./writer_stream_tests.hpp"  // corresponding header
 // std
+#include <cstddef>    // std::size_t
 #include <cstdio>     // std::fopen, std::fread, std::remove; _fsopen in MSVC
+#include <ios>        // std::ios
 #include <ostream>    // std::ostream
 #include <sstream>    // std::ostringstream
 #include <streambuf>  // std::streambuf
@@ -38,20 +40,13 @@
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "../../../../inc/djinterp/env/env.h"         // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    #include "../../../../inc/djinterp/cpp/text/printer.hpp"
-                                    // DFilePrinter, node_to_string
-    #include "../../../../inc/djinterp/cpp/text/writer.hpp"
-                                    // the sinks, the writers
-    #include "../../../../inc/djinterp/cpp/util/output/output_stream.hpp"
-                                    // DOutputStream
-    #include "../../../../inc/djinterp/cpp/util/document/document.hpp"
-                                    // DXmlDocument
-    #include "../../../../inc/djinterp/cpp/util/document/templates/markdown_document_renderer.hpp"
-                                    // DMarkdownDocumentRenderer
-    #include "../../../../inc/djinterp/cpp/util/document/templates/markup_document_renderer.hpp"
-                                    // xml_ and DHtmlDocumentRenderer
-    #include "../../../../inc/djinterp/cpp/util/pdf/pdf_canvas_document_renderer.hpp"
-                                    // DPdfCanvasDocumentRenderer
+    #include "../../../../inc/djinterp/cpp/text/printer.hpp"  // DFilePrinter, node_to_string
+    #include "../../../../inc/djinterp/cpp/text/writer.hpp"  // the sinks, the writers
+    #include "../../../../inc/djinterp/cpp/util/output/output_stream.hpp"  // DOutputStream
+    #include "../../../../inc/djinterp/cpp/util/document/document.hpp"  // DXmlDocument
+    #include "../../../../inc/djinterp/cpp/util/document/templates/markdown_document_renderer.hpp"  // DMarkdownDocumentRenderer
+    #include "../../../../inc/djinterp/cpp/util/document/templates/markup_document_renderer.hpp"  // xml_ and DHtmlDocumentRenderer
+    #include "../../../../inc/djinterp/cpp/util/pdf/pdf_canvas_document_renderer.hpp"  // DPdfCanvasDocumentRenderer
 #endif  // C++17
 
 
@@ -113,30 +108,42 @@ d_tests_writer_open
   Opens a file to read back, as std::fopen does. MSVC deprecates fopen, and
 its fopen_s denies other processes the file, so there the call is _fsopen,
 sharing as fopen does; elsewhere it is std::fopen.
+
 */
-static std::FILE*
+static
+std::FILE*
 d_tests_writer_open(
     const char* _path
 )
 {
 #if defined(_MSC_VER)
-    return _fsopen(_path, "rb", _SH_DENYNO);
+    return _fsopen(_path,
+                   "rb",
+                   _SH_DENYNO);
 #else
-    return std::fopen(_path, "rb");
+    return std::fopen(_path,
+                      "rb");
 #endif
 }
 
 /*
 d_tests_writer_check
   Records one check against the open test.
+
 */
-static void d_tests_writer_check(
+static
+void
+d_tests_writer_check(
     bool        _passed,
     const char* _expression,
     int         _line
 )
 {
-    (void)d_test_suite_check(g_suite, _passed, _expression, __FILE__, _line);
+    (void)d_test_suite_check(g_suite,
+                             _passed,
+                             _expression,
+                             __FILE__,
+                             _line);
 
     return;
 }
@@ -151,21 +158,27 @@ d_tests_writer_sinks
     nothing is thrown through the sink
   - DOutputStreamSink writes into a caller's stream, and its ok() is the
     stream's
+
 */
-static void d_tests_writer_sinks()
+static
+void
+d_tests_writer_sinks()
 {
     std::string           text;
     djinterp::DStringSink to_text(text);
 
-    to_text("abc", 3);
-    to_text("de", 2);
+    to_text("abc",
+            3);
+    to_text("de",
+            2);
     D_TESTS_WRITER_CHECK(text == "abcde");
     D_TESTS_WRITER_CHECK(to_text.ok());
 
     std::ostringstream    out;
     djinterp::DStreamSink to_out(out);
 
-    to_out("xyz", 3);
+    to_out("xyz",
+           3);
     D_TESTS_WRITER_CHECK(out.str() == "xyz");
     D_TESTS_WRITER_CHECK(to_out.ok());
 
@@ -175,9 +188,11 @@ static void d_tests_writer_sinks()
     djinterp::DStreamSink to_refused(refused);
 
     D_TESTS_WRITER_CHECK(to_refused.ok());
-    to_refused("lost", 4);
+    to_refused("lost",
+               4);
     D_TESTS_WRITER_CHECK(!to_refused.ok());
-    to_refused("x", 1);
+    to_refused("x",
+               1);
     D_TESTS_WRITER_CHECK(!to_refused.ok());
 
     // a std::ostream that throws: caught, and kept
@@ -191,7 +206,8 @@ static void d_tests_writer_sinks()
 
     try
     {
-        to_throwing("boom", 4);
+        to_throwing("boom",
+                    4);
     }
     catch (...)
     {
@@ -205,11 +221,13 @@ static void d_tests_writer_sinks()
     char                    buffer[16];
     djinterp::DOutputStream stream;
 
-    D_TESTS_WRITER_CHECK(stream.attach_fixed(buffer, sizeof(buffer)));
+    D_TESTS_WRITER_CHECK(stream.attach_fixed(buffer,
+                                             sizeof(buffer)));
 
     djinterp::DOutputStreamSink to_stream(stream);
 
-    to_stream("fixed", 5);
+    to_stream("fixed",
+              5);
     D_TESTS_WRITER_CHECK(to_stream.ok());
     D_TESTS_WRITER_CHECK(stream.close());
     D_TESTS_WRITER_CHECK(std::string(buffer) == "fixed");
@@ -225,8 +243,11 @@ d_tests_writer_writers
   - stream_writer over a refusing std::ostream reports !ok() after a write
   - output_writer writes into a caller's stream
   - a writer over a lambda, which cannot say, is ok()
+
 */
-static void d_tests_writer_writers()
+static
+void
+d_tests_writer_writers()
 {
     std::string text;
     auto        to_text = djinterp::make_writer(djinterp::DStringSink(text));
@@ -246,7 +267,8 @@ static void d_tests_writer_writers()
     std::string             streamed;
     djinterp::DOutputStream stream;
 
-    D_TESTS_WRITER_CHECK(djinterp::attach_std_string(stream, streamed));
+    D_TESTS_WRITER_CHECK(djinterp::attach_std_string(stream,
+                                                     streamed));
 
     auto to_stream = djinterp::output_writer(stream);
 
@@ -276,8 +298,11 @@ d_tests_writer_file_printer
   - print_document_to_file returns true, and writes the same bytes
   - a file that will not open: good(), print() and close() are false, and
     print_document_to_file returns false
+
 */
-static void d_tests_writer_file_printer()
+static
+void
+d_tests_writer_file_printer()
 {
     const char* const path = "t_writer_stream.tmp";
     const DTestsNode  root = { "a",
@@ -302,9 +327,13 @@ static void d_tests_writer_file_printer()
         char        chunk[256];
         std::size_t n = 0;
 
-        while ((n = std::fread(chunk, 1, sizeof(chunk), in)) > 0)
+        while ((n = std::fread(chunk,
+                               1,
+                               sizeof(chunk),
+                               in)) > 0)
         {
-            got.append(chunk, n);
+            got.append(chunk,
+                       n);
         }
 
         (void)std::fclose(in);
@@ -313,7 +342,8 @@ static void d_tests_writer_file_printer()
     D_TESTS_WRITER_CHECK(got == want);
 
     // in one call
-    D_TESTS_WRITER_CHECK(djinterp::print_document_to_file(path, root));
+    D_TESTS_WRITER_CHECK(djinterp::print_document_to_file(path,
+                                                          root));
     (void)std::remove(path);
 
     // a file that will not open
@@ -323,7 +353,8 @@ static void d_tests_writer_file_printer()
     D_TESTS_WRITER_CHECK(!nowhere.print(root));
     D_TESTS_WRITER_CHECK(!nowhere.close());
     D_TESTS_WRITER_CHECK(
-        !djinterp::print_document_to_file("no_such_dir/t_writer.tmp", root));
+        !djinterp::print_document_to_file("no_such_dir/t_writer.tmp",
+                                          root));
 
     return;
 }
@@ -336,8 +367,11 @@ d_tests_writer_document
   - to_stream into a DOutputStream over a std::string writes the same
   - to_file writes the same and returns true; to a file that will not open,
     false
+
 */
-static void d_tests_writer_document()
+static
+void
+d_tests_writer_document()
 {
     const char* const      path = "t_writer_document.tmp";
     djinterp::DXmlDocument doc;
@@ -359,7 +393,8 @@ static void d_tests_writer_document()
     std::string             streamed;
     djinterp::DOutputStream stream;
 
-    D_TESTS_WRITER_CHECK(djinterp::attach_std_string(stream, streamed));
+    D_TESTS_WRITER_CHECK(djinterp::attach_std_string(stream,
+                                                     streamed));
     D_TESTS_WRITER_CHECK(doc.to_stream(stream));
     D_TESTS_WRITER_CHECK(streamed == want);
 
@@ -373,9 +408,13 @@ static void d_tests_writer_document()
         char        chunk[256];
         std::size_t n = 0;
 
-        while ((n = std::fread(chunk, 1, sizeof(chunk), in)) > 0)
+        while ((n = std::fread(chunk,
+                               1,
+                               sizeof(chunk),
+                               in)) > 0)
         {
-            got.append(chunk, n);
+            got.append(chunk,
+                       n);
         }
 
         (void)std::fclose(in);
@@ -394,19 +433,27 @@ d_tests_writer_render_to
   Whether a renderer, given a heading, a paragraph and a list, writes what it
 rendered (str()) to a std::string through a stream, and fails to a stream
 that refuses.
+
 */
 template<typename Renderer>
-static bool d_tests_writer_render_to(
+static
+bool
+d_tests_writer_render_to(
     Renderer& _renderer
 )
 {
     const djinterp::DDocAttributes none;
 
     _renderer.begin_document(none);
-    _renderer.heading(1, "Report", none);
-    _renderer.paragraph("All <ok> & well.", none);
-    _renderer.begin_list(false, none);
-    _renderer.list_item("one", none);
+    _renderer.heading(1,
+                      "Report",
+                      none);
+    _renderer.paragraph("All <ok> & well.",
+                        none);
+    _renderer.begin_list(false,
+                         none);
+    _renderer.list_item("one",
+                        none);
     _renderer.end_list();
     _renderer.end_document();
 
@@ -416,16 +463,18 @@ static bool d_tests_writer_render_to(
     std::ostream            refused(&refusing);
     djinterp::DOutputStream refusing_stream;
 
-    (void)djinterp::attach_std_string(stream, streamed);
-    (void)djinterp::attach_std_ostream(refusing_stream, refused);
+    (void)djinterp::attach_std_string(stream,
+                                      streamed);
+    (void)djinterp::attach_std_ostream(refusing_stream,
+                                       refused);
 
     const bool written = _renderer.write_to(stream);
     const bool lost    = _renderer.write_to(refusing_stream);
 
-    return ( (written)                       &&
-             (streamed == _renderer.str())   &&
-             (!streamed.empty())             &&
-             (!lost)                         &&
+    return ( (written)                     &&
+             (streamed == _renderer.str()) &&
+             (!streamed.empty())           &&
+             (!lost)                       &&
              (!refusing_stream.is_valid()) );
 }
 
@@ -436,8 +485,11 @@ d_tests_writer_renderers
     DHtmlDocumentRenderer write their document to a stream with write_to,
     and report a stream that refuses
   - DPdfCanvasDocumentRenderer's save_to writes what to_bytes gives
+
 */
-static void d_tests_writer_renderers()
+static
+void
+d_tests_writer_renderers()
 {
     djinterp::DPlainDocumentRenderer     plain;
     djinterp::DMarkdownDocumentRenderer  markdown;
@@ -452,16 +504,22 @@ static void d_tests_writer_renderers()
     const djinterp::DDocAttributes       none;
     djinterp::DPdfCanvasDocumentRenderer pdf;
 
-    pdf.heading(1, "Report", none);
-    pdf.paragraph("Page one.", none);
+    pdf.heading(1,
+                "Report",
+                none);
+    pdf.paragraph("Page one.",
+                  none);
 
     std::string             streamed;
     djinterp::DOutputStream stream;
 
-    (void)djinterp::attach_std_string(stream, streamed);
+    (void)djinterp::attach_std_string(stream,
+                                      streamed);
     D_TESTS_WRITER_CHECK(pdf.save_to(stream));
     D_TESTS_WRITER_CHECK(streamed == pdf.to_bytes());
-    D_TESTS_WRITER_CHECK(streamed.compare(0, 5, "%PDF-") == 0);
+    D_TESTS_WRITER_CHECK(streamed.compare(0,
+                                          5,
+                                          "%PDF-") == 0);
 
     return;
 }
@@ -472,6 +530,7 @@ static void d_tests_writer_renderers()
 d_tests_writer_all
   Opens the module and its block, then runs every group, each as a test;
 below C++17 each test is skipped.
+
 */
 void
 d_tests_writer_all(
@@ -480,61 +539,72 @@ d_tests_writer_all(
 {
     g_suite = _suite;
 
-    (void)d_test_suite_module(_suite, "writer_stream");
+    (void)d_test_suite_module(_suite,
+                              "writer_stream");
     (void)d_test_suite_describe(_suite,
                                 "text's writers, printer and documents on "
                                 "the output stream");
     (void)d_test_suite_block(_suite,
                              "writer.hpp, printer.hpp, document.hpp");
 
-    (void)d_test_suite_test(_suite, "sinks");
+    (void)d_test_suite_test(_suite,
+                            "sinks");
     (void)d_test_suite_describe(_suite,
                                 "the sinks write, and a failed or throwing "
                                 "std::ostream ends them without a throw");
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     d_tests_writer_sinks();
 #else
-    (void)d_test_suite_skip(_suite, "below C++17, printer.hpp's floor");
+    (void)d_test_suite_skip(_suite,
+                            "below C++17, printer.hpp's floor");
 #endif
 
-    (void)d_test_suite_test(_suite, "writers");
+    (void)d_test_suite_test(_suite,
+                            "writers");
     (void)d_test_suite_describe(_suite,
                                 "a writer's ok() asks its sink; "
                                 "output_writer writes into a stream");
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     d_tests_writer_writers();
 #else
-    (void)d_test_suite_skip(_suite, "below C++17, printer.hpp's floor");
+    (void)d_test_suite_skip(_suite,
+                            "below C++17, printer.hpp's floor");
 #endif
 
-    (void)d_test_suite_test(_suite, "file printer");
+    (void)d_test_suite_test(_suite,
+                            "file printer");
     (void)d_test_suite_describe(_suite,
                                 "file_printer writes, closes and reports a "
                                 "file that would not open");
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     d_tests_writer_file_printer();
 #else
-    (void)d_test_suite_skip(_suite, "below C++17, printer.hpp's floor");
+    (void)d_test_suite_skip(_suite,
+                            "below C++17, printer.hpp's floor");
 #endif
 
-    (void)d_test_suite_test(_suite, "documents");
+    (void)d_test_suite_test(_suite,
+                            "documents");
     (void)d_test_suite_describe(_suite,
                                 "a document's to_stream and to_file return "
                                 "whether it got there");
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     d_tests_writer_document();
 #else
-    (void)d_test_suite_skip(_suite, "below C++17, printer.hpp's floor");
+    (void)d_test_suite_skip(_suite,
+                            "below C++17, printer.hpp's floor");
 #endif
 
-    (void)d_test_suite_test(_suite, "renderers");
+    (void)d_test_suite_test(_suite,
+                            "renderers");
     (void)d_test_suite_describe(_suite,
                                 "the renderers write what they rendered with "
                                 "write_to and save_to");
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     d_tests_writer_renderers();
 #else
-    (void)d_test_suite_skip(_suite, "below C++17, printer.hpp's floor");
+    (void)d_test_suite_skip(_suite,
+                            "below C++17, printer.hpp's floor");
 #endif
 
     g_suite = NULL;

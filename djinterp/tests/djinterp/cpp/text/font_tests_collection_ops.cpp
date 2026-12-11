@@ -18,8 +18,7 @@
 // when the tag is absent.  Every one of those decisions has an edge, and
 // this section walks all of them.
 
-// djinterp
-#include "font_tests.hpp"
+#include "./font_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -31,20 +30,26 @@ tests_fn_set_opentype_feature_appends
   - the first feature is appended to an empty list
   - a second, distinct tag is appended beside it (not on top of it)
   - the stored tag and value are what was asked for
+
 */
-bool tests_fn_set_opentype_feature_appends()
+bool
+tests_fn_set_opentype_feature_appends()
 {
     opentype_font f;
 
     D_FT_CHECK(f.opentype_features.empty());
 
-    fn_set_opentype_feature(f, ot_tag("liga"), 1u);
+    fn_set_opentype_feature(f,
+                            ot_tag("liga"),
+                            1u);
 
     D_FT_CHECK(f.opentype_features.size() == 1u);
     D_FT_CHECK(f.opentype_features[0].tag   == ot_tag("liga"));
     D_FT_CHECK(f.opentype_features[0].value == 1u);
 
-    fn_set_opentype_feature(f, ot_tag("kern"), 1u);
+    fn_set_opentype_feature(f,
+                            ot_tag("kern"),
+                            1u);
 
     D_FT_CHECK(f.opentype_features.size() == 2u);
     D_FT_CHECK(f.opentype_features[1].tag == ot_tag("kern"));
@@ -62,16 +67,20 @@ tests_fn_set_opentype_feature_defaults_the_value_to_one
   Tests the following:
   - the one-argument-plus-tag form stores value 1
   - fn_get_opentype_feature then reports 1
+
 */
-bool tests_fn_set_opentype_feature_defaults_the_value_to_one()
+bool
+tests_fn_set_opentype_feature_defaults_the_value_to_one()
 {
     opentype_font f;
 
-    fn_set_opentype_feature(f, ot_tag("liga"));
+    fn_set_opentype_feature(f,
+                            ot_tag("liga"));
 
     D_FT_CHECK(f.opentype_features.size() == 1u);
     D_FT_CHECK(f.opentype_features[0].value == 1u);
-    D_FT_CHECK(fn_get_opentype_feature(f, ot_tag("liga")) == 1u);
+    D_FT_CHECK(fn_get_opentype_feature(f,
+                                       ot_tag("liga")) == 1u);
 
     return true;
 }
@@ -87,27 +96,37 @@ stale value forever.
   - the list does NOT grow
   - the updated value is what the getter reports
   - repeated updates keep working
+
 */
-bool tests_fn_set_opentype_feature_upserts()
+bool
+tests_fn_set_opentype_feature_upserts()
 {
     opentype_font f;
 
-    fn_set_opentype_feature(f, ot_tag("ss01"), 1u);
+    fn_set_opentype_feature(f,
+                            ot_tag("ss01"),
+                            1u);
 
     D_FT_CHECK(f.opentype_features.size() == 1u);
 
     // same tag, new value
-    fn_set_opentype_feature(f, ot_tag("ss01"), 7u);
+    fn_set_opentype_feature(f,
+                            ot_tag("ss01"),
+                            7u);
 
     D_FT_CHECK(f.opentype_features.size() == 1u);        // no duplicate
     D_FT_CHECK(f.opentype_features[0].value == 7u);
-    D_FT_CHECK(fn_get_opentype_feature(f, ot_tag("ss01")) == 7u);
+    D_FT_CHECK(fn_get_opentype_feature(f,
+                                       ot_tag("ss01")) == 7u);
 
     // and again
-    fn_set_opentype_feature(f, ot_tag("ss01"), 3u);
+    fn_set_opentype_feature(f,
+                            ot_tag("ss01"),
+                            3u);
 
     D_FT_CHECK(f.opentype_features.size() == 1u);
-    D_FT_CHECK(fn_get_opentype_feature(f, ot_tag("ss01")) == 3u);
+    D_FT_CHECK(fn_get_opentype_feature(f,
+                                       ot_tag("ss01")) == 3u);
 
     return true;
 }
@@ -121,14 +140,22 @@ updated entry to the back would silently change the rendering.
   - three features land in insertion order
   - updating the MIDDLE one leaves it in the middle
   - updating the FIRST one leaves it first
+
 */
-bool tests_fn_set_opentype_feature_preserves_insertion_order()
+bool
+tests_fn_set_opentype_feature_preserves_insertion_order()
 {
     opentype_font f;
 
-    fn_set_opentype_feature(f, ot_tag("liga"), 1u);
-    fn_set_opentype_feature(f, ot_tag("kern"), 1u);
-    fn_set_opentype_feature(f, ot_tag("calt"), 1u);
+    fn_set_opentype_feature(f,
+                            ot_tag("liga"),
+                            1u);
+    fn_set_opentype_feature(f,
+                            ot_tag("kern"),
+                            1u);
+    fn_set_opentype_feature(f,
+                            ot_tag("calt"),
+                            1u);
 
     D_FT_CHECK(f.opentype_features.size() == 3u);
     D_FT_CHECK(f.opentype_features[0].tag == ot_tag("liga"));
@@ -136,7 +163,9 @@ bool tests_fn_set_opentype_feature_preserves_insertion_order()
     D_FT_CHECK(f.opentype_features[2].tag == ot_tag("calt"));
 
     // update the middle one - it stays in the middle
-    fn_set_opentype_feature(f, ot_tag("kern"), 9u);
+    fn_set_opentype_feature(f,
+                            ot_tag("kern"),
+                            9u);
 
     D_FT_CHECK(f.opentype_features.size() == 3u);
     D_FT_CHECK(f.opentype_features[0].tag == ot_tag("liga"));
@@ -145,7 +174,9 @@ bool tests_fn_set_opentype_feature_preserves_insertion_order()
     D_FT_CHECK(f.opentype_features[2].tag == ot_tag("calt"));
 
     // update the first one - it stays first
-    fn_set_opentype_feature(f, ot_tag("liga"), 4u);
+    fn_set_opentype_feature(f,
+                            ot_tag("liga"),
+                            4u);
 
     D_FT_CHECK(f.opentype_features[0].tag   == ot_tag("liga"));
     D_FT_CHECK(f.opentype_features[0].value == 4u);
@@ -166,30 +197,39 @@ in place.  fn_remove_opentype_feature is the call that actually deletes.
   - the entry's value is 0
   - the list size is unchanged by the disable
   - fn_remove_opentype_feature is the only thing that shortens the list
+
 */
-bool tests_fn_set_opentype_feature_zero_stores_a_disabled_entry()
+bool
+tests_fn_set_opentype_feature_zero_stores_a_disabled_entry()
 {
     opentype_font f;
 
-    fn_set_opentype_feature(f, ot_tag("liga"), 1u);
+    fn_set_opentype_feature(f,
+                            ot_tag("liga"),
+                            1u);
 
     D_FT_CHECK(f.opentype_features.size() == 1u);
 
     // disable it - the entry SURVIVES with value 0
-    fn_set_opentype_feature(f, ot_tag("liga"), 0u);
+    fn_set_opentype_feature(f,
+                            ot_tag("liga"),
+                            0u);
 
     D_FT_CHECK(f.opentype_features.size() == 1u);     // still there!
     D_FT_CHECK(f.opentype_features[0].tag   == ot_tag("liga"));
     D_FT_CHECK(f.opentype_features[0].value == 0u);
 
     // disabling a NEW tag appends a zero-valued entry
-    fn_set_opentype_feature(f, ot_tag("calt"), 0u);
+    fn_set_opentype_feature(f,
+                            ot_tag("calt"),
+                            0u);
 
     D_FT_CHECK(f.opentype_features.size() == 2u);
     D_FT_CHECK(f.opentype_features[1].value == 0u);
 
     // removal is the only thing that shortens the list
-    D_FT_CHECK(fn_remove_opentype_feature(f, ot_tag("liga")));
+    D_FT_CHECK(fn_remove_opentype_feature(f,
+                                          ot_tag("liga")));
     D_FT_CHECK(f.opentype_features.size() == 1u);
 
     return true;
@@ -200,18 +240,26 @@ tests_fn_get_opentype_feature_returns_zero_when_absent
   Tests the following:
   - a lookup on an empty list returns 0
   - a lookup for an unset tag on a populated list returns 0
+
 */
-bool tests_fn_get_opentype_feature_returns_zero_when_absent()
+bool
+tests_fn_get_opentype_feature_returns_zero_when_absent()
 {
     opentype_font f;
 
-    D_FT_CHECK(fn_get_opentype_feature(f, ot_tag("liga")) == 0u);
+    D_FT_CHECK(fn_get_opentype_feature(f,
+                                       ot_tag("liga")) == 0u);
 
-    fn_set_opentype_feature(f, ot_tag("kern"), 5u);
+    fn_set_opentype_feature(f,
+                            ot_tag("kern"),
+                            5u);
 
-    D_FT_CHECK(fn_get_opentype_feature(f, ot_tag("kern")) == 5u);
-    D_FT_CHECK(fn_get_opentype_feature(f, ot_tag("liga")) == 0u);
-    D_FT_CHECK(fn_get_opentype_feature(f, ot_tag("smcp")) == 0u);
+    D_FT_CHECK(fn_get_opentype_feature(f,
+                                       ot_tag("kern")) == 5u);
+    D_FT_CHECK(fn_get_opentype_feature(f,
+                                       ot_tag("liga")) == 0u);
+    D_FT_CHECK(fn_get_opentype_feature(f,
+                                       ot_tag("smcp")) == 0u);
 
     return true;
 }
@@ -228,19 +276,27 @@ caller that needs to tell them apart must inspect the vector directly.
   - the getter returns 0 for a tag explicitly set to 0
   - the two fonts are NOT in the same state - the vectors differ - so the
     information exists; it is only the getter that flattens it
+
 */
-bool tests_fn_get_opentype_feature_conflates_absent_and_disabled()
+bool
+tests_fn_get_opentype_feature_conflates_absent_and_disabled()
 {
     opentype_font absent;
     opentype_font disabled;
 
-    fn_set_opentype_feature(disabled, ot_tag("liga"), 0u);
+    fn_set_opentype_feature(disabled,
+                            ot_tag("liga"),
+                            0u);
 
     // the getter cannot tell them apart
-    D_FT_CHECK(fn_get_opentype_feature(absent,   ot_tag("liga")) == 0u);
-    D_FT_CHECK(fn_get_opentype_feature(disabled, ot_tag("liga")) == 0u);
-    D_FT_CHECK(fn_get_opentype_feature(absent,   ot_tag("liga")) ==
-               fn_get_opentype_feature(disabled, ot_tag("liga")));
+    D_FT_CHECK(fn_get_opentype_feature(absent,
+                                       ot_tag("liga")) == 0u);
+    D_FT_CHECK(fn_get_opentype_feature(disabled,
+                                       ot_tag("liga")) == 0u);
+    D_FT_CHECK(fn_get_opentype_feature(absent,
+                                       ot_tag("liga")) ==
+               fn_get_opentype_feature(disabled,
+                                       ot_tag("liga")));
 
     // but the states genuinely differ, and the vector shows it
     D_FT_CHECK(absent.opentype_features.empty());
@@ -248,8 +304,10 @@ bool tests_fn_get_opentype_feature_conflates_absent_and_disabled()
     D_FT_CHECK(disabled.opentype_features[0].tag == ot_tag("liga"));
 
     // removal, by contrast, IS observable through the return value
-    D_FT_CHECK(!fn_remove_opentype_feature(absent,   ot_tag("liga")));
-    D_FT_CHECK(fn_remove_opentype_feature(disabled, ot_tag("liga")));
+    D_FT_CHECK(!fn_remove_opentype_feature(absent,
+                                           ot_tag("liga")));
+    D_FT_CHECK(fn_remove_opentype_feature(disabled,
+                                          ot_tag("liga")));
 
     return true;
 }
@@ -260,20 +318,26 @@ tests_fn_remove_opentype_feature_reports_the_hit
   - removing a present tag returns true
   - the entry is gone afterwards
   - the getter then reports 0
+
 */
-bool tests_fn_remove_opentype_feature_reports_the_hit()
+bool
+tests_fn_remove_opentype_feature_reports_the_hit()
 {
     opentype_font f;
 
-    fn_set_opentype_feature(f, ot_tag("liga"), 1u);
+    fn_set_opentype_feature(f,
+                            ot_tag("liga"),
+                            1u);
 
     D_FT_CHECK(f.opentype_features.size() == 1u);
 
-    const bool removed = fn_remove_opentype_feature(f, ot_tag("liga"));
+    const bool removed = fn_remove_opentype_feature(f,
+                                                    ot_tag("liga"));
 
     D_FT_CHECK(removed);
     D_FT_CHECK(f.opentype_features.empty());
-    D_FT_CHECK(fn_get_opentype_feature(f, ot_tag("liga")) == 0u);
+    D_FT_CHECK(fn_get_opentype_feature(f,
+                                       ot_tag("liga")) == 0u);
 
     return true;
 }
@@ -284,27 +348,35 @@ tests_fn_remove_opentype_feature_reports_the_miss
   - removing an absent tag returns false
   - removing from an empty list returns false and does not misbehave
   - the list is unchanged by a miss
+
 */
-bool tests_fn_remove_opentype_feature_reports_the_miss()
+bool
+tests_fn_remove_opentype_feature_reports_the_miss()
 {
     opentype_font empty;
 
-    D_FT_CHECK(!fn_remove_opentype_feature(empty, ot_tag("liga")));
+    D_FT_CHECK(!fn_remove_opentype_feature(empty,
+                                           ot_tag("liga")));
     D_FT_CHECK(empty.opentype_features.empty());
 
     opentype_font f;
 
-    fn_set_opentype_feature(f, ot_tag("kern"), 1u);
+    fn_set_opentype_feature(f,
+                            ot_tag("kern"),
+                            1u);
 
-    const bool removed = fn_remove_opentype_feature(f, ot_tag("liga"));
+    const bool removed = fn_remove_opentype_feature(f,
+                                                    ot_tag("liga"));
 
     D_FT_CHECK(!removed);
     D_FT_CHECK(f.opentype_features.size() == 1u);      // untouched
     D_FT_CHECK(f.opentype_features[0].tag == ot_tag("kern"));
 
     // and removing the SAME tag twice: hit, then miss
-    D_FT_CHECK(fn_remove_opentype_feature(f, ot_tag("kern")));
-    D_FT_CHECK(!fn_remove_opentype_feature(f, ot_tag("kern")));
+    D_FT_CHECK(fn_remove_opentype_feature(f,
+                                          ot_tag("kern")));
+    D_FT_CHECK(!fn_remove_opentype_feature(f,
+                                           ot_tag("kern")));
 
     return true;
 }
@@ -314,21 +386,34 @@ tests_fn_remove_opentype_feature_removes_only_the_match
   Tests the following:
   - removing one tag from a three-entry list leaves the other two
   - the survivors keep their values
+
 */
-bool tests_fn_remove_opentype_feature_removes_only_the_match()
+bool
+tests_fn_remove_opentype_feature_removes_only_the_match()
 {
     opentype_font f;
 
-    fn_set_opentype_feature(f, ot_tag("liga"), 1u);
-    fn_set_opentype_feature(f, ot_tag("kern"), 2u);
-    fn_set_opentype_feature(f, ot_tag("calt"), 3u);
+    fn_set_opentype_feature(f,
+                            ot_tag("liga"),
+                            1u);
+    fn_set_opentype_feature(f,
+                            ot_tag("kern"),
+                            2u);
+    fn_set_opentype_feature(f,
+                            ot_tag("calt"),
+                            3u);
 
-    D_FT_CHECK(fn_remove_opentype_feature(f, ot_tag("kern")));
+    D_FT_CHECK(fn_remove_opentype_feature(f,
+                                          ot_tag("kern")));
 
     D_FT_CHECK(f.opentype_features.size() == 2u);
-    D_FT_CHECK(fn_get_opentype_feature(f, ot_tag("liga")) == 1u);
-    D_FT_CHECK(fn_get_opentype_feature(f, ot_tag("kern")) == 0u);   // gone
-    D_FT_CHECK(fn_get_opentype_feature(f, ot_tag("calt")) == 3u);
+    D_FT_CHECK(fn_get_opentype_feature(f,
+                                       ot_tag("liga")) == 1u);
+    // gone
+    D_FT_CHECK(fn_get_opentype_feature(f,
+                                       ot_tag("kern")) == 0u);
+    D_FT_CHECK(fn_get_opentype_feature(f,
+                                       ot_tag("calt")) == 3u);
 
     return true;
 }
@@ -342,18 +427,29 @@ order.
   - removing the middle entry leaves the first and third in that order
   - removing the first leaves the rest in order
   - removing the last leaves the rest in order
+
 */
-bool tests_fn_remove_opentype_feature_keeps_the_order()
+bool
+tests_fn_remove_opentype_feature_keeps_the_order()
 {
     // remove from the middle
     opentype_font mid;
 
-    fn_set_opentype_feature(mid, ot_tag("aaaa"), 1u);
-    fn_set_opentype_feature(mid, ot_tag("bbbb"), 2u);
-    fn_set_opentype_feature(mid, ot_tag("cccc"), 3u);
-    fn_set_opentype_feature(mid, ot_tag("dddd"), 4u);
+    fn_set_opentype_feature(mid,
+                            ot_tag("aaaa"),
+                            1u);
+    fn_set_opentype_feature(mid,
+                            ot_tag("bbbb"),
+                            2u);
+    fn_set_opentype_feature(mid,
+                            ot_tag("cccc"),
+                            3u);
+    fn_set_opentype_feature(mid,
+                            ot_tag("dddd"),
+                            4u);
 
-    D_FT_CHECK(fn_remove_opentype_feature(mid, ot_tag("bbbb")));
+    D_FT_CHECK(fn_remove_opentype_feature(mid,
+                                          ot_tag("bbbb")));
 
     D_FT_CHECK(mid.opentype_features.size() == 3u);
     D_FT_CHECK(mid.opentype_features[0].tag == ot_tag("aaaa"));
@@ -364,11 +460,18 @@ bool tests_fn_remove_opentype_feature_keeps_the_order()
     // remove the first
     opentype_font head;
 
-    fn_set_opentype_feature(head, ot_tag("aaaa"), 1u);
-    fn_set_opentype_feature(head, ot_tag("bbbb"), 2u);
-    fn_set_opentype_feature(head, ot_tag("cccc"), 3u);
+    fn_set_opentype_feature(head,
+                            ot_tag("aaaa"),
+                            1u);
+    fn_set_opentype_feature(head,
+                            ot_tag("bbbb"),
+                            2u);
+    fn_set_opentype_feature(head,
+                            ot_tag("cccc"),
+                            3u);
 
-    D_FT_CHECK(fn_remove_opentype_feature(head, ot_tag("aaaa")));
+    D_FT_CHECK(fn_remove_opentype_feature(head,
+                                          ot_tag("aaaa")));
 
     D_FT_CHECK(head.opentype_features.size() == 2u);
     D_FT_CHECK(head.opentype_features[0].tag == ot_tag("bbbb"));
@@ -377,11 +480,18 @@ bool tests_fn_remove_opentype_feature_keeps_the_order()
     // remove the last
     opentype_font tail;
 
-    fn_set_opentype_feature(tail, ot_tag("aaaa"), 1u);
-    fn_set_opentype_feature(tail, ot_tag("bbbb"), 2u);
-    fn_set_opentype_feature(tail, ot_tag("cccc"), 3u);
+    fn_set_opentype_feature(tail,
+                            ot_tag("aaaa"),
+                            1u);
+    fn_set_opentype_feature(tail,
+                            ot_tag("bbbb"),
+                            2u);
+    fn_set_opentype_feature(tail,
+                            ot_tag("cccc"),
+                            3u);
 
-    D_FT_CHECK(fn_remove_opentype_feature(tail, ot_tag("cccc")));
+    D_FT_CHECK(fn_remove_opentype_feature(tail,
+                                          ot_tag("cccc")));
 
     D_FT_CHECK(tail.opentype_features.size() == 2u);
     D_FT_CHECK(tail.opentype_features[0].tag == ot_tag("aaaa"));
@@ -398,22 +508,30 @@ dereferencing anything.
   Tests the following:
   - the call is safe on a never-populated list
   - it is safe on a list emptied by a previous removal
+
 */
-bool tests_fn_remove_opentype_feature_on_an_empty_list()
+bool
+tests_fn_remove_opentype_feature_on_an_empty_list()
 {
     opentype_font f;
 
     D_FT_CHECK(f.opentype_features.empty());
-    D_FT_CHECK(!fn_remove_opentype_feature(f, ot_tag("liga")));
+    D_FT_CHECK(!fn_remove_opentype_feature(f,
+                                           ot_tag("liga")));
     D_FT_CHECK(f.opentype_features.empty());
 
     // and after emptying it the hard way
-    fn_set_opentype_feature(f, ot_tag("kern"), 1u);
-    D_FT_CHECK(fn_remove_opentype_feature(f, ot_tag("kern")));
+    fn_set_opentype_feature(f,
+                            ot_tag("kern"),
+                            1u);
+    D_FT_CHECK(fn_remove_opentype_feature(f,
+                                          ot_tag("kern")));
     D_FT_CHECK(f.opentype_features.empty());
 
-    D_FT_CHECK(!fn_remove_opentype_feature(f, ot_tag("kern")));
-    D_FT_CHECK(!fn_remove_opentype_feature(f, ot_tag("liga")));
+    D_FT_CHECK(!fn_remove_opentype_feature(f,
+                                           ot_tag("kern")));
+    D_FT_CHECK(!fn_remove_opentype_feature(f,
+                                           ot_tag("liga")));
 
     return true;
 }
@@ -427,8 +545,10 @@ worth exercising so the scan's bounds are actually walked.
   - each is readable by tag
   - re-setting every one of them updates in place, with no growth
   - removing every other one leaves exactly the expected survivors
+
 */
-bool tests_fn_opentype_features_scale()
+bool
+tests_fn_opentype_features_scale()
 {
     opentype_font f;
 
@@ -440,16 +560,21 @@ bool tests_fn_opentype_features_scale()
         name[2] = static_cast<char>('0' + static_cast<char>(i / 10u));
         name[3] = static_cast<char>('0' + static_cast<char>(i % 10u));
 
-        fn_set_opentype_feature(f, ot_tag(name), i);
+        fn_set_opentype_feature(f,
+                                ot_tag(name),
+                                i);
     }
 
     D_FT_CHECK(f.opentype_features.size() == 20u);
     D_FT_CHECK(f.opentype_features[0].value  == 1u);
     D_FT_CHECK(f.opentype_features[19].value == 20u);
 
-    D_FT_CHECK(fn_get_opentype_feature(f, ot_tag("ss01")) == 1u);
-    D_FT_CHECK(fn_get_opentype_feature(f, ot_tag("ss11")) == 11u);
-    D_FT_CHECK(fn_get_opentype_feature(f, ot_tag("ss20")) == 20u);
+    D_FT_CHECK(fn_get_opentype_feature(f,
+                                       ot_tag("ss01")) == 1u);
+    D_FT_CHECK(fn_get_opentype_feature(f,
+                                       ot_tag("ss11")) == 11u);
+    D_FT_CHECK(fn_get_opentype_feature(f,
+                                       ot_tag("ss20")) == 20u);
 
     // update every one in place - no growth
     for (unsigned i = 1; i <= 20u; ++i)
@@ -459,11 +584,14 @@ bool tests_fn_opentype_features_scale()
         name[2] = static_cast<char>('0' + static_cast<char>(i / 10u));
         name[3] = static_cast<char>('0' + static_cast<char>(i % 10u));
 
-        fn_set_opentype_feature(f, ot_tag(name), i + 100u);
+        fn_set_opentype_feature(f,
+                                ot_tag(name),
+                                i + 100u);
     }
 
     D_FT_CHECK(f.opentype_features.size() == 20u);
-    D_FT_CHECK(fn_get_opentype_feature(f, ot_tag("ss07")) == 107u);
+    D_FT_CHECK(fn_get_opentype_feature(f,
+                                       ot_tag("ss07")) == 107u);
 
     // remove the ten even-numbered ones
     for (unsigned i = 2; i <= 20u; i += 2u)
@@ -473,13 +601,17 @@ bool tests_fn_opentype_features_scale()
         name[2] = static_cast<char>('0' + static_cast<char>(i / 10u));
         name[3] = static_cast<char>('0' + static_cast<char>(i % 10u));
 
-        D_FT_CHECK(fn_remove_opentype_feature(f, ot_tag(name)));
+        D_FT_CHECK(fn_remove_opentype_feature(f,
+                                              ot_tag(name)));
     }
 
     D_FT_CHECK(f.opentype_features.size() == 10u);
-    D_FT_CHECK(fn_get_opentype_feature(f, ot_tag("ss01")) == 101u);
-    D_FT_CHECK(fn_get_opentype_feature(f, ot_tag("ss02")) == 0u);
-    D_FT_CHECK(fn_get_opentype_feature(f, ot_tag("ss19")) == 119u);
+    D_FT_CHECK(fn_get_opentype_feature(f,
+                                       ot_tag("ss01")) == 101u);
+    D_FT_CHECK(fn_get_opentype_feature(f,
+                                       ot_tag("ss02")) == 0u);
+    D_FT_CHECK(fn_get_opentype_feature(f,
+                                       ot_tag("ss19")) == 119u);
 
     return true;
 }
@@ -490,27 +622,37 @@ tests_fn_set_variable_axis_appends
   - the first axis is appended to an empty list
   - a second, distinct axis is appended beside it
   - the stored tag and value are what was asked for
+
 */
-bool tests_fn_set_variable_axis_appends()
+bool
+tests_fn_set_variable_axis_appends()
 {
     variable_font_t f;
 
     D_FT_CHECK(f.variable_axes.empty());
 
-    fn_set_variable_axis(f, ot_tag("wght"), 650.0f);
+    fn_set_variable_axis(f,
+                         ot_tag("wght"),
+                         650.0f);
 
     D_FT_CHECK(f.variable_axes.size() == 1u);
     D_FT_CHECK(f.variable_axes[0].tag == ot_tag("wght"));
-    D_FT_CHECK_NEAR(f.variable_axes[0].value, 650.0f);
+    D_FT_CHECK_NEAR(f.variable_axes[0].value,
+                    650.0f);
 
-    fn_set_variable_axis(f, ot_tag("wdth"), 87.5f);
+    fn_set_variable_axis(f,
+                         ot_tag("wdth"),
+                         87.5f);
 
     D_FT_CHECK(f.variable_axes.size() == 2u);
     D_FT_CHECK(f.variable_axes[1].tag == ot_tag("wdth"));
-    D_FT_CHECK_NEAR(f.variable_axes[1].value, 87.5f);
+    D_FT_CHECK_NEAR(f.variable_axes[1].value,
+                    87.5f);
 
     // the first survived
-    D_FT_CHECK_NEAR(fn_get_variable_axis(f, ot_tag("wght")), 650.0f);
+    D_FT_CHECK_NEAR(fn_get_variable_axis(f,
+                                         ot_tag("wght")),
+                    650.0f);
 
     return true;
 }
@@ -524,26 +666,39 @@ updated in place.  Duplicating an axis would be worse here than for features
   - setting an axis that is already present updates it
   - the list does NOT grow
   - the update is visible through the getter
+
 */
-bool tests_fn_set_variable_axis_upserts()
+bool
+tests_fn_set_variable_axis_upserts()
 {
     variable_font_t f;
 
-    fn_set_variable_axis(f, ot_tag("wght"), 400.0f);
+    fn_set_variable_axis(f,
+                         ot_tag("wght"),
+                         400.0f);
 
     D_FT_CHECK(f.variable_axes.size() == 1u);
 
-    fn_set_variable_axis(f, ot_tag("wght"), 700.0f);
+    fn_set_variable_axis(f,
+                         ot_tag("wght"),
+                         700.0f);
 
     D_FT_CHECK(f.variable_axes.size() == 1u);       // no duplicate
-    D_FT_CHECK_NEAR(f.variable_axes[0].value, 700.0f);
-    D_FT_CHECK_NEAR(fn_get_variable_axis(f, ot_tag("wght")), 700.0f);
+    D_FT_CHECK_NEAR(f.variable_axes[0].value,
+                    700.0f);
+    D_FT_CHECK_NEAR(fn_get_variable_axis(f,
+                                         ot_tag("wght")),
+                    700.0f);
 
     // and again, with a fractional coordinate
-    fn_set_variable_axis(f, ot_tag("wght"), 512.5f);
+    fn_set_variable_axis(f,
+                         ot_tag("wght"),
+                         512.5f);
 
     D_FT_CHECK(f.variable_axes.size() == 1u);
-    D_FT_CHECK_NEAR(fn_get_variable_axis(f, ot_tag("wght")), 512.5f);
+    D_FT_CHECK_NEAR(fn_get_variable_axis(f,
+                                         ot_tag("wght")),
+                    512.5f);
 
     return true;
 }
@@ -553,18 +708,30 @@ tests_fn_get_variable_axis_returns_the_default_when_absent
   Tests the following:
   - a lookup on an empty list returns the default (0.0f when unspecified)
   - a lookup for an unset axis on a populated list returns the default
+
 */
-bool tests_fn_get_variable_axis_returns_the_default_when_absent()
+bool
+tests_fn_get_variable_axis_returns_the_default_when_absent()
 {
     variable_font_t f;
 
-    D_FT_CHECK_NEAR(fn_get_variable_axis(f, ot_tag("wght")), 0.0f);
+    D_FT_CHECK_NEAR(fn_get_variable_axis(f,
+                                         ot_tag("wght")),
+                    0.0f);
 
-    fn_set_variable_axis(f, ot_tag("wdth"), 100.0f);
+    fn_set_variable_axis(f,
+                         ot_tag("wdth"),
+                         100.0f);
 
-    D_FT_CHECK_NEAR(fn_get_variable_axis(f, ot_tag("wdth")), 100.0f);
-    D_FT_CHECK_NEAR(fn_get_variable_axis(f, ot_tag("wght")), 0.0f);
-    D_FT_CHECK_NEAR(fn_get_variable_axis(f, ot_tag("slnt")), 0.0f);
+    D_FT_CHECK_NEAR(fn_get_variable_axis(f,
+                                         ot_tag("wdth")),
+                    100.0f);
+    D_FT_CHECK_NEAR(fn_get_variable_axis(f,
+                                         ot_tag("wght")),
+                    0.0f);
+    D_FT_CHECK_NEAR(fn_get_variable_axis(f,
+                                         ot_tag("slnt")),
+                    0.0f);
 
     return true;
 }
@@ -579,19 +746,35 @@ font's slnt?".
   - the caller's default comes back for an absent axis
   - it comes back for several different defaults
   - the default has no effect when the axis IS present
+
 */
-bool tests_fn_get_variable_axis_takes_a_caller_default()
+bool
+tests_fn_get_variable_axis_takes_a_caller_default()
 {
     variable_font_t f;
 
-    D_FT_CHECK_NEAR(fn_get_variable_axis(f, ot_tag("wght"), 400.0f), 400.0f);
-    D_FT_CHECK_NEAR(fn_get_variable_axis(f, ot_tag("wdth"), 100.0f), 100.0f);
-    D_FT_CHECK_NEAR(fn_get_variable_axis(f, ot_tag("slnt"), -15.0f), -15.0f);
+    D_FT_CHECK_NEAR(fn_get_variable_axis(f,
+                                         ot_tag("wght"),
+                                         400.0f),
+                    400.0f);
+    D_FT_CHECK_NEAR(fn_get_variable_axis(f,
+                                         ot_tag("wdth"),
+                                         100.0f),
+                    100.0f);
+    D_FT_CHECK_NEAR(fn_get_variable_axis(f,
+                                         ot_tag("slnt"),
+                                         -15.0f),
+                    -15.0f);
 
     // once the axis is set, the default is ignored
-    fn_set_variable_axis(f, ot_tag("wght"), 250.0f);
+    fn_set_variable_axis(f,
+                         ot_tag("wght"),
+                         250.0f);
 
-    D_FT_CHECK_NEAR(fn_get_variable_axis(f, ot_tag("wght"), 400.0f), 250.0f);
+    D_FT_CHECK_NEAR(fn_get_variable_axis(f,
+                                         ot_tag("wght"),
+                                         400.0f),
+                    250.0f);
 
     return true;
 }
@@ -608,23 +791,37 @@ the OpenType one, keeps them apart.
     is supplied
   - an ABSENT axis with the same default returns the default
   - so the two states are distinguishable through the getter alone
+
 */
-bool tests_fn_get_variable_axis_stored_zero_beats_the_default()
+bool
+tests_fn_get_variable_axis_stored_zero_beats_the_default()
 {
     variable_font_t f;
 
     // slnt = 0 is a real coordinate: upright on the slant axis
-    fn_set_variable_axis(f, ot_tag("slnt"), 0.0f);
+    fn_set_variable_axis(f,
+                         ot_tag("slnt"),
+                         0.0f);
 
     D_FT_CHECK(f.variable_axes.size() == 1u);
-    D_FT_CHECK_NEAR(fn_get_variable_axis(f, ot_tag("slnt"), -15.0f), 0.0f);
+    D_FT_CHECK_NEAR(fn_get_variable_axis(f,
+                                         ot_tag("slnt"),
+                                         -15.0f),
+                    0.0f);
 
     // an axis that was never set DOES fall back
-    D_FT_CHECK_NEAR(fn_get_variable_axis(f, ot_tag("ital"), -15.0f), -15.0f);
+    D_FT_CHECK_NEAR(fn_get_variable_axis(f,
+                                         ot_tag("ital"),
+                                         -15.0f),
+                    -15.0f);
 
     // the two are therefore distinguishable - unlike the OpenType getter
-    D_FT_CHECK(!approx_eq(fn_get_variable_axis(f, ot_tag("slnt"), -15.0f),
-                          fn_get_variable_axis(f, ot_tag("ital"), -15.0f)));
+    D_FT_CHECK(!approx_eq(fn_get_variable_axis(f,
+                                               ot_tag("slnt"),
+                                               -15.0f),
+                          fn_get_variable_axis(f,
+                                               ot_tag("ital"),
+                                               -15.0f)));
 
     return true;
 }
@@ -638,22 +835,41 @@ nothing may be clamped.
   - a negative coordinate is stored verbatim (slnt)
   - a large coordinate is stored verbatim (wght)
   - a small fractional coordinate is stored verbatim (opsz)
+
 */
-bool tests_fn_variable_axis_accepts_the_whole_float_range()
+bool
+tests_fn_variable_axis_accepts_the_whole_float_range()
 {
     variable_font_t f;
 
-    fn_set_variable_axis(f, ot_tag("slnt"), -15.0f);
-    fn_set_variable_axis(f, ot_tag("wght"), 1000.0f);
-    fn_set_variable_axis(f, ot_tag("opsz"), 8.25f);
-    fn_set_variable_axis(f, ot_tag("ital"), 1.0f);
+    fn_set_variable_axis(f,
+                         ot_tag("slnt"),
+                         -15.0f);
+    fn_set_variable_axis(f,
+                         ot_tag("wght"),
+                         1000.0f);
+    fn_set_variable_axis(f,
+                         ot_tag("opsz"),
+                         8.25f);
+    fn_set_variable_axis(f,
+                         ot_tag("ital"),
+                         1.0f);
 
-    D_FT_CHECK_NEAR(fn_get_variable_axis(f, ot_tag("slnt")), -15.0f);
-    D_FT_CHECK(fn_get_variable_axis(f, ot_tag("slnt")) < 0.0f);
+    D_FT_CHECK_NEAR(fn_get_variable_axis(f,
+                                         ot_tag("slnt")),
+                    -15.0f);
+    D_FT_CHECK(fn_get_variable_axis(f,
+                                    ot_tag("slnt")) < 0.0f);
 
-    D_FT_CHECK_NEAR(fn_get_variable_axis(f, ot_tag("wght")), 1000.0f);
-    D_FT_CHECK_NEAR(fn_get_variable_axis(f, ot_tag("opsz")), 8.25f);
-    D_FT_CHECK_NEAR(fn_get_variable_axis(f, ot_tag("ital")), 1.0f);
+    D_FT_CHECK_NEAR(fn_get_variable_axis(f,
+                                         ot_tag("wght")),
+                    1000.0f);
+    D_FT_CHECK_NEAR(fn_get_variable_axis(f,
+                                         ot_tag("opsz")),
+                    8.25f);
+    D_FT_CHECK_NEAR(fn_get_variable_axis(f,
+                                         ot_tag("ital")),
+                    1.0f);
 
     D_FT_CHECK(f.variable_axes.size() == 4u);
 
@@ -665,25 +881,36 @@ tests_fn_variable_axes_preserve_insertion_order
   Tests the following:
   - axes land in insertion order
   - an in-place update does not move an axis
+
 */
-bool tests_fn_variable_axes_preserve_insertion_order()
+bool
+tests_fn_variable_axes_preserve_insertion_order()
 {
     variable_font_t f;
 
-    fn_set_variable_axis(f, ot_tag("wght"), 400.0f);
-    fn_set_variable_axis(f, ot_tag("wdth"), 100.0f);
-    fn_set_variable_axis(f, ot_tag("slnt"), 0.0f);
+    fn_set_variable_axis(f,
+                         ot_tag("wght"),
+                         400.0f);
+    fn_set_variable_axis(f,
+                         ot_tag("wdth"),
+                         100.0f);
+    fn_set_variable_axis(f,
+                         ot_tag("slnt"),
+                         0.0f);
 
     D_FT_CHECK(f.variable_axes[0].tag == ot_tag("wght"));
     D_FT_CHECK(f.variable_axes[1].tag == ot_tag("wdth"));
     D_FT_CHECK(f.variable_axes[2].tag == ot_tag("slnt"));
 
     // update the first - it stays first
-    fn_set_variable_axis(f, ot_tag("wght"), 900.0f);
+    fn_set_variable_axis(f,
+                         ot_tag("wght"),
+                         900.0f);
 
     D_FT_CHECK(f.variable_axes.size() == 3u);
     D_FT_CHECK(f.variable_axes[0].tag == ot_tag("wght"));
-    D_FT_CHECK_NEAR(f.variable_axes[0].value, 900.0f);
+    D_FT_CHECK_NEAR(f.variable_axes[0].value,
+                    900.0f);
     D_FT_CHECK(f.variable_axes[2].tag == ot_tag("slnt"));
 
     return true;
@@ -694,21 +921,27 @@ tests_fn_set_script_sets_both_tags
   Tests the following:
   - the script tag and the language tag both land on the font
   - the values round-trip exactly (BCP-47 tags carry hyphens and case)
+
 */
-bool tests_fn_set_script_sets_both_tags()
+bool
+tests_fn_set_script_sets_both_tags()
 {
     script_font f;
 
     D_FT_CHECK(f.script_tag.empty());
     D_FT_CHECK(f.language_tag.empty());
 
-    fn_set_script(f, "latn", "en");
+    fn_set_script(f,
+                  "latn",
+                  "en");
 
     D_FT_CHECK(f.script_tag   == "latn");
     D_FT_CHECK(f.language_tag == "en");
 
     // a full BCP-47 subtag chain survives
-    fn_set_script(f, "hani", "zh-Hans-CN");
+    fn_set_script(f,
+                  "hani",
+                  "zh-Hans-CN");
 
     D_FT_CHECK(f.script_tag   == "hani");
     D_FT_CHECK(f.language_tag == "zh-Hans-CN");
@@ -721,12 +954,15 @@ tests_fn_set_script_defaults_the_language_to_empty
   Tests the following:
   - calling with a script alone leaves the language tag empty
   - the script still lands
+
 */
-bool tests_fn_set_script_defaults_the_language_to_empty()
+bool
+tests_fn_set_script_defaults_the_language_to_empty()
 {
     script_font f;
 
-    fn_set_script(f, "cyrl");
+    fn_set_script(f,
+                  "cyrl");
 
     D_FT_CHECK(f.script_tag == "cyrl");
     D_FT_CHECK(f.language_tag.empty());
@@ -745,24 +981,31 @@ script must re-supply the language, or write the member directly.
   - set(script, language), then set(script) alone - the language is gone
   - re-supplying it restores it
   - assigning the member directly is the way to change one without the other
+
 */
-bool tests_fn_set_script_wipes_a_previously_set_language()
+bool
+tests_fn_set_script_wipes_a_previously_set_language()
 {
     script_font f;
 
-    fn_set_script(f, "latn", "en-GB");
+    fn_set_script(f,
+                  "latn",
+                  "en-GB");
 
     D_FT_CHECK(f.script_tag   == "latn");
     D_FT_CHECK(f.language_tag == "en-GB");
 
     // "just change the script" - and the language quietly evaporates
-    fn_set_script(f, "cyrl");
+    fn_set_script(f,
+                  "cyrl");
 
     D_FT_CHECK(f.script_tag == "cyrl");
     D_FT_CHECK(f.language_tag.empty());     // GONE
 
     // the caller has to say it again
-    fn_set_script(f, "cyrl", "ru");
+    fn_set_script(f,
+                  "cyrl",
+                  "ru");
 
     D_FT_CHECK(f.language_tag == "ru");
 
@@ -780,15 +1023,19 @@ tests_fn_set_file_path_sets_the_path_and_the_index
   Tests the following:
   - the path lands on the font
   - an explicit face index lands with it (TTC / OTC collections)
+
 */
-bool tests_fn_set_file_path_sets_the_path_and_the_index()
+bool
+tests_fn_set_file_path_sets_the_path_and_the_index()
 {
     backend_font f;
 
     D_FT_CHECK(f.file_path.empty());
     D_FT_CHECK(f.face_index == 0);
 
-    fn_set_file_path(f, "/usr/share/fonts/Iosevka.ttc", 3);
+    fn_set_file_path(f,
+                     "/usr/share/fonts/Iosevka.ttc",
+                     3);
 
     D_FT_CHECK(f.file_path  == "/usr/share/fonts/Iosevka.ttc");
     D_FT_CHECK(f.face_index == 3);
@@ -801,12 +1048,15 @@ tests_fn_set_file_path_defaults_the_face_index_to_zero
   Tests the following:
   - calling with a path alone sets the index to 0 - the first face, the
     right answer for a plain .ttf / .otf
+
 */
-bool tests_fn_set_file_path_defaults_the_face_index_to_zero()
+bool
+tests_fn_set_file_path_defaults_the_face_index_to_zero()
 {
     backend_font f;
 
-    fn_set_file_path(f, "/usr/share/fonts/Inter.ttf");
+    fn_set_file_path(f,
+                     "/usr/share/fonts/Inter.ttf");
 
     D_FT_CHECK(f.file_path  == "/usr/share/fonts/Inter.ttf");
     D_FT_CHECK(f.face_index == 0);
@@ -823,23 +1073,30 @@ that was on face 3 of a collection, that is a real behavioural change.
   Tests the following:
   - set(path, 3), then set(path) alone - the index falls back to 0
   - naming the index again restores it
+
 */
-bool tests_fn_set_file_path_resets_a_previously_set_face_index()
+bool
+tests_fn_set_file_path_resets_a_previously_set_face_index()
 {
     backend_font f;
 
-    fn_set_file_path(f, "/fonts/Iosevka.ttc", 3);
+    fn_set_file_path(f,
+                     "/fonts/Iosevka.ttc",
+                     3);
 
     D_FT_CHECK(f.face_index == 3);
 
     // "just change the path" - and the face index quietly rewinds
-    fn_set_file_path(f, "/fonts/Iosevka-v2.ttc");
+    fn_set_file_path(f,
+                     "/fonts/Iosevka-v2.ttc");
 
     D_FT_CHECK(f.file_path  == "/fonts/Iosevka-v2.ttc");
     D_FT_CHECK(f.face_index == 0);          // RESET
 
     // the caller has to say it again
-    fn_set_file_path(f, "/fonts/Iosevka-v2.ttc", 3);
+    fn_set_file_path(f,
+                     "/fonts/Iosevka-v2.ttc",
+                     3);
 
     D_FT_CHECK(f.face_index == 3);
 
@@ -856,8 +1113,10 @@ the model exposes them as plain members.
   - postscript_name, full_name, and native_handle are assignable directly
   - fn_set_file_path leaves all three alone
   - a null native_handle is meaningful (unresolved) and round-trips
+
 */
-bool tests_fn_backend_handles_without_setters_are_plain_members()
+bool
+tests_fn_backend_handles_without_setters_are_plain_members()
 {
     backend_font f;
 
@@ -876,7 +1135,9 @@ bool tests_fn_backend_handles_without_setters_are_plain_members()
     D_FT_CHECK(f.native_handle   == &face_object);
 
     // the one setter there IS does not disturb them
-    fn_set_file_path(f, "/fonts/Inter.ttf", 0);
+    fn_set_file_path(f,
+                     "/fonts/Inter.ttf",
+                     0);
 
     D_FT_CHECK(f.postscript_name == "Inter-SemiBold");
     D_FT_CHECK(f.full_name       == "Inter SemiBold");

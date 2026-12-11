@@ -53,15 +53,10 @@ TABLE OF CONTENTS
 =================
 1.  TRAITS
     ------
-    a. is_detached_handle
-    b. is_detached_convertible
-2.  DDetached<Facade>
-    -----------------
-    a. construction, moves and make
-    b. get, the arrow and the node
+2.  THE DETACHED NODE (DDetached<Facade>)
+    -------------------------------------
 3.  ADOPTION
     --------
-    a. internal::detached_access
 */
 
 #ifndef  DJINTERP_TEXT_DETACHED_HPP
@@ -70,6 +65,7 @@ TABLE OF CONTENTS
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
+// djinterp
 #include "../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -125,7 +121,7 @@ struct is_detached_convertible
 
 
 //==============================================================================
-// 2.  DDetached<Facade>
+// 2.  THE DETACHED NODE (DDetached<Facade>)
 //==============================================================================
 
 // DDetached
@@ -147,23 +143,33 @@ public:
 
     /// a.  construction, moves and make
 
-    // DDetached (default)
-    //   ctor: an empty handle, owning nothing.
+    /**
+     * @brief Constructs an empty handle, owning nothing.
+     */
     DDetached() noexcept
     :   m_node()
     {}
 
-    // DDetached (move)
-    //   ctor: takes `_other`'s node, leaving `_other` empty.
+    /**
+     * @brief Constructs a handle that takes another's node, leaving the other
+     *        empty.
+     *
+     * @param[in,out] _other  the other handle.
+     */
     DDetached(
         DDetached&& _other
     ) noexcept
     :   m_node(std::move(_other.m_node))
     {}
 
-    // DDetached (converting move)
-    //   ctor: takes the node of another facade's handle, over the same node
-    // type, whose facade converts to this one's.
+    /**
+     * @brief Constructs a handle that takes the node of a handle of another
+     *        facade, over the same node type, whose facade converts to this
+     *        one's.
+     *
+     * @tparam        Other   the other handle's facade.
+     * @param[in,out] _other  the other handle, left empty.
+     */
     template<typename Other,
              typename = typename std::enable_if<
                  ( (!std::is_same<Other, Facade>::value) &&
@@ -172,13 +178,24 @@ public:
         DDetached<Other>&& _other
     ) noexcept
     :   m_node(std::move(_other.m_node))
-    {}
+    {
+        return;
+    }
 
-    DDetached(const DDetached&)            = delete;
-    DDetached& operator=(const DDetached&) = delete;
+    DDetached(
+        const DDetached&
+    ) = delete;
 
-    // operator= (move)
-    //   function: frees this handle's node, if any, then takes `_other`'s.
+    DDetached& operator=(
+        const DDetached&
+    ) = delete;
+
+    /**
+     * @brief Frees this handle's node, if any, then takes another's.
+     *
+     * @param[in,out] _other  the other handle, left empty.
+     * @return this handle.
+     */
     DDetached& operator=(
         DDetached&& _other
     ) noexcept
@@ -192,9 +209,14 @@ public:
     //   dtor: frees the node, unless a parent adopted it.
     ~DDetached() = default;
 
-    // make
-    //   function: a handle owning a new node, made with `_args`. This is how
-    // factories start; the node has no parent.
+    /**
+     * @brief Makes a handle owning a new node, with no parent: how factories
+     *        start.
+     *
+     * @tparam    Args   the node constructor's argument types.
+     * @param[in] _args  the node constructor's arguments, forwarded.
+     * @return the handle.
+     */
     template<typename... Args>
     static
     DDetached make(
@@ -208,8 +230,9 @@ public:
         return made;
     }
 
-    // reset
-    //   function: frees the node now, leaving the handle empty.
+    /**
+     * @brief Frees the node now, leaving the handle empty.
+     */
     void reset() noexcept
     {
         m_node.reset();
@@ -219,23 +242,33 @@ public:
 
     /// b.  get, the arrow and the node
 
-    // valid
-    //   function: true while the handle owns a node.
+    /**
+     * @brief Tells whether the handle owns a node.
+     *
+     * @return true while it does.
+     */
     bool valid() const noexcept
     {
         return static_cast<bool>(m_node);
     }
 
-    // operator bool
-    //   function: valid().
-    explicit operator bool() const noexcept
+    /**
+     * @brief Tells whether the handle owns a node, as valid() does.
+     *
+     * @return true while it does.
+     */
+    explicit
+    operator bool() const noexcept
     {
         return static_cast<bool>(m_node);
     }
 
-    // get
-    //   function: the facade over the node, or an empty facade. It stays
-    // usable after the node is adopted, for as long as its new parent lives.
+    /**
+     * @brief Gives the facade over the node; it stays usable after the node is
+     *        adopted, for as long as its new parent lives.
+     *
+     * @return the facade, or an empty one.
+     */
     Facade get() const
     {
         return (m_node) ? Facade(m_node.get())
@@ -248,6 +281,12 @@ public:
     class arrow
     {
     public:
+        /**
+         * @brief Constructs the proxy operator-> returns, holding a facade by
+         *        value.
+         *
+         * @param[in] _facade  the facade.
+         */
         explicit
         arrow(
             const Facade& _facade
@@ -255,6 +294,11 @@ public:
         :   m_facade(_facade)
         {}
 
+        /**
+         * @brief Gives the held facade, for its functions to be called.
+         *
+         * @return the facade.
+         */
         Facade* operator->()
         {
             return &m_facade;
@@ -264,16 +308,22 @@ public:
         Facade m_facade;
     };
 
-    // operator->
-    //   function: calls the facade's functions on the node, as get() would.
-    // Like a std::unique_ptr's, it isn't for an empty handle.
+    /**
+     * @brief Calls the facade's functions on the node, as get() would; as with
+     *        a std::unique_ptr, not for an empty handle.
+     *
+     * @return a proxy holding the facade.
+     */
     arrow operator->() const
     {
         return arrow(this->get());
     }
 
-    // backend_handle
-    //   function: the node, still owned by the handle; or NULL.
+    /**
+     * @brief Gives the node, still owned by the handle.
+     *
+     * @return the node, or NULL.
+     */
     node_type* backend_handle() const noexcept
     {
         return m_node.get();
@@ -303,17 +353,23 @@ NS_INTERNAL
     // its parent in `parent`, as every default backend's does.
     struct detached_access
     {
-        // adopt
-        //   function: makes `_child`'s node the last of `_parent`'s
-        // children, and returns it. Returns NULL, and `_child` keeps its
-        // node, when `_parent` or `_child` is empty, or when `_parent` is
-        // `_child`'s node or lies under it.
+        /**
+         * @brief Makes a handle's node the last of a parent's children.
+         *
+         * @tparam        Node     the node type.
+         * @tparam        Facade   the handle's facade, over Node.
+         * @param[in,out] _parent  the parent.
+         * @param[in,out] _child   the handle, left empty on success.
+         * @return the node; NULL, the handle keeping its node, where the parent
+         *         or the handle is empty, or where the parent is the handle's
+         *         node or lies under it.
+         */
         template<typename Node,
                  typename Facade>
         static
         Node* adopt(
-            Node*               _parent,
-            DDetached<Facade>&  _child
+            Node*              _parent,
+            DDetached<Facade>& _child
         )
         {
             static_assert(std::is_same<Node, typename Facade::node_type>::value,

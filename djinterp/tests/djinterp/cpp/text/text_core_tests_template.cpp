@@ -13,7 +13,7 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
 *                                                            revised: 2026.12.06
 *******************************************************************************/
-#include "text_core_tests.hpp"  // D_TESTS_TEXT_CHECK, the groups
+#include "./text_core_tests.hpp"  // corresponding header
 // std
 #include <cstddef>  // NULL, std::size_t
 #include <map>      // std::map
@@ -44,6 +44,7 @@ d_tests_text_core_align
   - its values are left, center, right and justify: 0 to 3, in that order
   - the four are distinct, and each survives a round trip through the
     underlying type
+
 */
 void
 d_tests_text_core_align(void)
@@ -74,12 +75,14 @@ d_tests_text_core_align(void)
     {
         for (j = 0; j < 4; ++j)
         {
-            distinct = distinct && ((all[i] == all[j]) == (i == j));
+            distinct = ( (distinct) &&
+                         ((all[i] == all[j]) == (i == j)) );
         }
 
-        round_trip = round_trip &&
-            (static_cast<alignment>(static_cast<underlying>(all[i])) ==
-             all[i]);
+        round_trip =
+            ( (round_trip) &&
+              (static_cast<alignment>(static_cast<underlying>(all[i])) ==
+               all[i]) );
     }
 
     D_TESTS_TEXT_CHECK(distinct);
@@ -100,6 +103,7 @@ d_tests_text_core_template_parser
   - keys come in order of appearance, repeats kept
   - an empty format, a NULL one and an unset parser are empty, with nothing
     scanned
+
 */
 void
 d_tests_text_core_template_parser(void)
@@ -117,30 +121,37 @@ d_tests_text_core_template_parser(void)
     const parser                        unset;
 
     D_TESTS_TEXT_CHECK(greeting.segment_count() == 3);
-    D_TESTS_TEXT_CHECK(three && !parts[0].m_is_key &&
-                       (greeting.text(parts[0]) == "Hello "));
-    D_TESTS_TEXT_CHECK(three && parts[1].m_is_key &&
-                       (greeting.text(parts[1]) == "name"));
-    D_TESTS_TEXT_CHECK(three && !parts[2].m_is_key &&
-                       (greeting.text(parts[2]) == "!"));
+    D_TESTS_TEXT_CHECK( (three)              &&
+                        (!parts[0].m_is_key) &&
+                        (greeting.text(parts[0]) == "Hello ") );
+    D_TESTS_TEXT_CHECK( (three)             &&
+                        (parts[1].m_is_key) &&
+                        (greeting.text(parts[1]) == "name") );
+    D_TESTS_TEXT_CHECK( (three)              &&
+                        (!parts[2].m_is_key) &&
+                        (greeting.text(parts[2]) == "!") );
     D_TESTS_TEXT_CHECK(greeting.key_count() == 1);
     D_TESTS_TEXT_CHECK(greeting.literal_size() == 7);
     D_TESTS_TEXT_CHECK(greeting.format() == "Hello {name}!");
     D_TESTS_TEXT_CHECK(!greeting.empty());
 
     // in order, repeats kept
-    D_TESTS_TEXT_CHECK((keys.size() == 3) && (keys[0] == "a") &&
-                       (keys[1] == "b") && (keys[2] == "a"));
-    D_TESTS_TEXT_CHECK((many.segment_count() == 5) &&
-                       (many.literal_size() == 2));
+    D_TESTS_TEXT_CHECK( (keys.size() == 3) &&
+                        (keys[0] == "a")   &&
+                        (keys[1] == "b")   &&
+                        (keys[2] == "a") );
+    D_TESTS_TEXT_CHECK( (many.segment_count() == 5) &&
+                        (many.literal_size() == 2) );
 
     // nothing to scan
-    D_TESTS_TEXT_CHECK(blank.empty() && (blank.segment_count() == 0));
-    D_TESTS_TEXT_CHECK((blank.key_count() == 0) &&
-                       (blank.literal_size() == 0));
-    D_TESTS_TEXT_CHECK(null_format.empty() &&
-                       (null_format.segment_count() == 0));
-    D_TESTS_TEXT_CHECK(unset.empty() && (unset.segment_count() == 0));
+    D_TESTS_TEXT_CHECK( (blank.empty()) &&
+                        (blank.segment_count() == 0) );
+    D_TESTS_TEXT_CHECK( (blank.key_count() == 0) &&
+                        (blank.literal_size() == 0) );
+    D_TESTS_TEXT_CHECK( (null_format.empty()) &&
+                        (null_format.segment_count() == 0) );
+    D_TESTS_TEXT_CHECK( (unset.empty()) &&
+                        (unset.segment_count() == 0) );
 
     return;
 }
@@ -155,6 +166,7 @@ d_tests_text_core_template_dialect
   - the first "}" closes a key: no nesting, and what follows is literal
   - an empty key, or one of blanks, is still a key, named ""
   - escapes beside a key: "{{{a}}}" renders "{1}" for a = 1
+
 */
 void
 d_tests_text_core_template_dialect(void)
@@ -171,28 +183,30 @@ d_tests_text_core_template_dialect(void)
     const text_template           braced("{{{a}}}");
     std::vector<std::string_view> keys = trimmed.keys();
 
-    D_TESTS_TEXT_CHECK((keys.size() == 2) && (keys[0] == "name") &&
-                       (keys[1] == "name"));
+    D_TESTS_TEXT_CHECK( (keys.size() == 2)  &&
+                        (keys[0] == "name") &&
+                        (keys[1] == "name") );
     D_TESTS_TEXT_CHECK(trimmed.render({{"name", "x"}}) == "x|x");
 
     D_TESTS_TEXT_CHECK(escaped.key_count() == 0);
     D_TESTS_TEXT_CHECK(escaped.render({}) == "{x}");
 
-    D_TESTS_TEXT_CHECK((unmatched.key_count() == 0) &&
-                       (unmatched.segment_count() == 1));
+    D_TESTS_TEXT_CHECK( (unmatched.key_count() == 0) &&
+                        (unmatched.segment_count() == 1) );
     D_TESTS_TEXT_CHECK(unmatched.render({}) == "a{b");
-    D_TESTS_TEXT_CHECK((lone.key_count() == 0) &&
-                       (lone.render({}) == "a}b"));
+    D_TESTS_TEXT_CHECK( (lone.key_count() == 0) &&
+                        (lone.render({}) == "a}b") );
 
     keys = nested.keys();
-    D_TESTS_TEXT_CHECK((keys.size() == 1) && (keys[0] == "a{b"));
+    D_TESTS_TEXT_CHECK( (keys.size() == 1) &&
+                        (keys[0] == "a{b") );
     D_TESTS_TEXT_CHECK(nested.render({{"a{b", "X"}}) == "Xc}");
 
-    D_TESTS_TEXT_CHECK((empty_key.key_count() == 1) &&
-                       empty_key.keys()[0].empty());
+    D_TESTS_TEXT_CHECK( (empty_key.key_count() == 1) &&
+                        (empty_key.keys()[0].empty()) );
     D_TESTS_TEXT_CHECK(empty_key.render({{"", "e"}}) == "<e>");
-    D_TESTS_TEXT_CHECK((blank_key.key_count() == 1) &&
-                       (blank_key.render({{"", "e"}}) == "<e>"));
+    D_TESTS_TEXT_CHECK( (blank_key.key_count() == 1) &&
+                        (blank_key.render({{"", "e"}}) == "<e>") );
 
     D_TESTS_TEXT_CHECK(braced.render({{"a", "1"}}) == "{1}");
 
@@ -210,6 +224,7 @@ d_tests_text_core_template_render
   - the format, the keys in order and the segment count are kept, and
     rendering twice gives the same text
   - a template with no keys renders its text; an empty one, nothing
+
 */
 void
 d_tests_text_core_template_render(void)
@@ -235,19 +250,23 @@ d_tests_text_core_template_render(void)
         letter({{"who", "A"}, {"what", "B"}, {"when", "C"}}) ==
         "Dear A, B at C.");
 
-    letter.render_to(out, {{"who", "Ada"}, {"what", "tea"}, {"when", "four"}});
+    letter.render_to(out,
+                     {{"who", "Ada"}, {"what", "tea"}, {"when", "four"}});
     D_TESTS_TEXT_CHECK(out == "> Dear Ada, tea at four.");
 
     D_TESTS_TEXT_CHECK(letter.format() == "Dear {who}, {what} at {when}.");
-    D_TESTS_TEXT_CHECK((keys.size() == 3) && (keys[0] == "who") &&
-                       (keys[1] == "what") && (keys[2] == "when"));
-    D_TESTS_TEXT_CHECK((letter.key_count() == 3) &&
-                       (letter.segment_count() == 7));
+    D_TESTS_TEXT_CHECK( (keys.size() == 3)  &&
+                        (keys[0] == "who")  &&
+                        (keys[1] == "what") &&
+                        (keys[2] == "when") );
+    D_TESTS_TEXT_CHECK( (letter.key_count() == 3) &&
+                        (letter.segment_count() == 7) );
     D_TESTS_TEXT_CHECK(letter.render({{"who", "x"}}) ==
                        letter.render({{"who", "x"}}));
 
     D_TESTS_TEXT_CHECK(plain.render({}) == "no keys");
-    D_TESTS_TEXT_CHECK(none.empty() && none.render({}).empty());
+    D_TESTS_TEXT_CHECK( (none.empty()) &&
+                        (none.render({}).empty()) );
 
     return;
 }
@@ -260,6 +279,7 @@ d_tests_text_core_template_lookups
   - a lookup that returns const char*, and one over a std::map
   - the functor face and render_to take a lookup too
   - the lookup is called once per key, in order
+
 */
 void
 d_tests_text_core_template_lookups(void)
@@ -289,7 +309,8 @@ d_tests_text_core_template_lookups(void)
     };
     const auto counting = [&calls](std::string_view _key)
     {
-        calls.append(_key.data(), _key.size());
+        calls.append(_key.data(),
+                     _key.size());
 
         return std::string_view("-");
     };
@@ -299,7 +320,8 @@ d_tests_text_core_template_lookups(void)
     D_TESTS_TEXT_CHECK(pair_of.render(from_map) == "[x][y]");
     D_TESTS_TEXT_CHECK(pair_of(from_map) == "[x][y]");
 
-    pair_of.render_to(out, from_map);
+    pair_of.render_to(out,
+                      from_map);
     D_TESTS_TEXT_CHECK(out == "=[x][y]");
 
     D_TESTS_TEXT_CHECK(pair_of.render(counting) == "[-][-]");
@@ -317,6 +339,7 @@ d_tests_text_core_template_copies
   - a moved template, and an assigned copy, render as the original did
   - DTextTemplate<wchar_t>: its keys, and its rendering against wide
     bindings
+
 */
 void
 d_tests_text_core_template_copies(void)
@@ -324,10 +347,14 @@ d_tests_text_core_template_copies(void)
     typedef djinterp::DTextTemplate<char>    text_template;
     typedef djinterp::DTextTemplate<wchar_t> wide_template;
 
-    const std::string   format = std::string(64, '.') + "{key}" +
-                                 std::string(64, ',');
-    const std::string   expect = std::string(64, '.') + "v" +
-                                 std::string(64, ',');
+    const std::string   format = std::string(64,
+                                             '.') + "{key}" +
+                                 std::string(64,
+                                             ',');
+    const std::string   expect = std::string(64,
+                                             '.') + "v" +
+                                 std::string(64,
+                                             ',');
     text_template       copy;
     text_template       moved_from(format);
     const text_template moved(std::move(moved_from));
@@ -361,6 +388,7 @@ d_tests_text_core_template_pattern
     same literal reads the bindings back from the text
   - the pattern renders the same text from what it read
   - the two agree on the keys, in order
+
 */
 void
 d_tests_text_core_template_pattern(void)
@@ -383,11 +411,15 @@ d_tests_text_core_template_pattern(void)
 
     D_TESTS_TEXT_CHECK(text == "Hello Ada, you are 36.");
     D_TESTS_TEXT_CHECK(read.m_matched);
-    D_TESTS_TEXT_CHECK((name != NULL) && (*name == "Ada"));
-    D_TESTS_TEXT_CHECK((age != NULL) && (*age == "36"));
+    D_TESTS_TEXT_CHECK( (name != NULL) &&
+                        (*name == "Ada") );
+    D_TESTS_TEXT_CHECK( (age != NULL) &&
+                        (*age == "36") );
     D_TESTS_TEXT_CHECK(reader.render(read.m_captures) == text);
-    D_TESTS_TEXT_CHECK((made.size() == 2) && (seen.size() == 2) &&
-                       (made[0] == seen[0]) && (made[1] == seen[1]));
+    D_TESTS_TEXT_CHECK( (made.size() == 2)   &&
+                        (seen.size() == 2)   &&
+                        (made[0] == seen[0]) &&
+                        (made[1] == seen[1]) );
 
     return;
 }

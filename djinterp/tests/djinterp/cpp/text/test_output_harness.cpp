@@ -38,8 +38,8 @@
 
 using djinterp::byte_blob;
 using djinterp::DDocumentBundle;
-using djinterp::output_config;
-using djinterp::output_sink;
+using djinterp::DOutputConfig;
+using djinterp::DOutputSink;
 using djinterp::pack_mode;
 using djinterp::write_custom;
 
@@ -57,7 +57,7 @@ struct rec
     byte_blob bytes;
 };
 
-class DRecordingSink : public output_sink
+class DRecordingSink : public DOutputSink
 {
 public:
     bool write_item(
@@ -146,7 +146,7 @@ int main()
         assert(djinterp::test::g_tree_calls == 0);
 
         DRecordingSink _sink;
-        output_config  _cfg;                          // none mode, default naming
+        DOutputConfig  _cfg;                          // none mode, default naming
         assert(write_custom(_b, _cfg, _sink));
 
         assert(djinterp::test::g_flow_calls == 1);   // pdf rendered once
@@ -166,7 +166,7 @@ int main()
 
         DDocumentBundle _b = build_report_bundle(_doc, _run, _fmts, "summary");
         DRecordingSink  _sink;
-        output_config   _cfg;
+        DOutputConfig   _cfg;
         assert(write_custom(_b, _cfg, _sink));
 
         assert(_sink.records.size() == 1u);
@@ -182,7 +182,7 @@ int main()
 
         DDocumentBundle _b = build_report_bundle(_doc, _run, _fmts, "report");
         DRecordingSink  _sink;
-        output_config   _cfg;
+        DOutputConfig   _cfg;
         _cfg.pack         = pack_mode::archive;
         _cfg.format       = djinterp::format_id_zip;
         _cfg.archive_name = "report";
@@ -202,7 +202,7 @@ int main()
         _fmts.push_back(doc_format::xml);
 
         byte_blob   _out;
-        output_config _cfg;                                    // none mode
+        DOutputConfig _cfg;                                    // none mode
         assert(emit_report_to_buffer(_doc, _run, _fmts, _cfg, _out,
                                      "\n====\n", "report"));
         assert(contains(_out, "TITLE:R"));                     // text part

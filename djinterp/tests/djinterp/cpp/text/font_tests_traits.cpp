@@ -8,8 +8,8 @@
 *                                                            revised: 2026.11.23
 *******************************************************************************/
 // djinterp [test]  font_tests_traits.cpp
-//   Section 10, parts I and II: the expression detectors and the individual
-// capability traits.
+//   Section 10, subsections 10.1 and 10.2: the expression detectors and the
+// individual capability traits.
 //
 //   These traits are STRUCTURAL.  They ask "does this type have a member
 // called `underline`?", not "does this type derive from DFont<>?".  That is
@@ -25,8 +25,11 @@
 // always gets a whole mixin or none of it, so only a hand-built half-mixin
 // can tell a conjunction from a single detector.
 
-// djinterp
-#include "font_tests.hpp"
+#include "./font_tests.hpp"  // corresponding header
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_same, std::true_type, std::false_type
+#include <vector>       // std::vector
 
 
 NS_DJINTERP
@@ -44,8 +47,10 @@ changed underneath it.
   - font_size_unit_t is DFontSizeUnit
   - font_weight_t is DFontWeight, font_weight_numeric_t is uint16_t
   - font_slant_t is DFontSlant
+
 */
-bool tests_detector_core_member_types()
+bool
+tests_detector_core_member_types()
 {
     D_FT_CHECK((std::is_same<font_family_t<bare_font>, std::string>::value));
     D_FT_CHECK((std::is_same<font_style_name_t<bare_font>,
@@ -76,8 +81,10 @@ with parentheses, every one of these would change type and quietly break the
   Tests the following:
   - the detected type is a plain value type, not a reference
   - it is not const-qualified, even when probed through a const type
+
 */
-bool tests_detector_yields_the_declared_type()
+bool
+tests_detector_yields_the_declared_type()
 {
     // not a reference
     D_FT_CHECK(!std::is_reference<font_family_t<bare_font>>::value);
@@ -102,13 +109,15 @@ tests_detector_feature_member_types
   - the decoration and casing detectors are all bool
   - the metric detectors are float
   - the axis detectors are the axis enums
-  - the color detectors are the font's _ColorType, and background_enabled is
+  - the color detectors are the font's ColorType, and background_enabled is
     bool
   - the list detectors are the vector types
   - the script and backend string detectors are std::string
   - face_index is int and native_handle is void*
+
 */
-bool tests_detector_feature_member_types()
+bool
+tests_detector_feature_member_types()
 {
     // decorations + casing: bool
     D_FT_CHECK((std::is_same<font_underline_t<full_font>,     bool>::value));
@@ -168,8 +177,10 @@ tests_detector_empty_returns_bool
   - font_empty_t<DFont<>> is bool
   - it is detected on DFont<>
   - it is NOT detected on a type with no empty() at all
+
 */
-bool tests_detector_empty_returns_bool()
+bool
+tests_detector_empty_returns_bool()
 {
     D_FT_CHECK((std::is_same<font_empty_t<bare_font>, bool>::value));
     D_FT_CHECK((std::is_same<font_empty_t<full_font>, bool>::value));
@@ -196,14 +207,16 @@ accident.
   - it names the font's color_type
   - it works through a reference and through const
   - it does not fire on a type with no color_type alias
+
 */
-bool tests_detector_color_type_alias()
+bool
+tests_detector_color_type_alias()
 {
     D_FT_CHECK((std::is_same<font_color_type_t<bare_font>,
                              probe_color>::value));
     D_FT_CHECK((std::is_same<font_color_type_t<DFont<ff_color, wide_color>>,
                              wide_color>::value));
-    D_FT_CHECK((std::is_same<font_color_type_t<DFont<>>, rgb>::value));
+    D_FT_CHECK((std::is_same<font_color_type_t<DFont<>>, DRgb>::value));
 
     // clean_t strips the reference and the const
     D_FT_CHECK((std::is_same<font_color_type_t<const bare_font&>,
@@ -227,8 +240,10 @@ strip cv-ref from F first.
   Tests the following:
   - the traits fire through const, lvalue reference, and rvalue reference
   - they still reject a genuine non-font behind the same qualifiers
+
 */
-bool tests_detectors_are_const_and_reference_tolerant()
+bool
+tests_detectors_are_const_and_reference_tolerant()
 {
     D_FT_CHECK(has_font_family_v<bare_font>);
     D_FT_CHECK(has_font_family_v<const bare_font>);
@@ -258,8 +273,10 @@ tests_has_font_core_traits_on_font
   - all seven core traits fire on a font, whatever its feature set
   - they fire on the bare font as readily as on the full one, because the
     core is never gated
+
 */
-bool tests_has_font_core_traits_on_font()
+bool
+tests_has_font_core_traits_on_font()
 {
     D_FT_CHECK(has_font_family_v<bare_font>);
     D_FT_CHECK(has_font_style_name_v<bare_font>);
@@ -291,8 +308,10 @@ tests_has_font_core_traits_reject_non_fonts
   - a duck type that has SOME of the core members still fails the ones it
     lacks (has_font_style_name is false on duck_font, which has no
     style_name)
+
 */
-bool tests_has_font_core_traits_reject_non_fonts()
+bool
+tests_has_font_core_traits_reject_non_fonts()
 {
     D_FT_CHECK(!has_font_family_v<int>);
     D_FT_CHECK(!has_font_size_v<int>);
@@ -326,8 +345,10 @@ tests_has_font_decoration_traits_track_the_flags
   - has_font_underline fires exactly when ff_underline is set
   - likewise strikethrough and overline
   - a font with ONE decoration does not report the other two
+
 */
-bool tests_has_font_decoration_traits_track_the_flags()
+bool
+tests_has_font_decoration_traits_track_the_flags()
 {
     D_FT_CHECK(has_font_underline_v<underline_font_t>);
     D_FT_CHECK(!has_font_strikethrough_v<underline_font_t>);
@@ -364,8 +385,10 @@ proves it is not secretly an AND.
   - a bare font does not
   - a duck type carrying just `underline` satisfies it too - the trait is
     structural and does not require the other two members to exist
+
 */
-bool tests_has_font_decorations_is_a_disjunction()
+bool
+tests_has_font_decorations_is_a_disjunction()
 {
     D_FT_CHECK(has_font_decorations_v<underline_font_t>);
     D_FT_CHECK(has_font_decorations_v<strike_font>);
@@ -393,8 +416,10 @@ tests_has_font_casing_traits_track_the_flags
   Tests the following:
   - each of the four casing traits fires exactly when its flag is set
   - a font with only small caps does not report the other three
+
 */
-bool tests_has_font_casing_traits_track_the_flags()
+bool
+tests_has_font_casing_traits_track_the_flags()
 {
     D_FT_CHECK(has_font_small_caps_v<small_caps_font_t>);
     D_FT_CHECK(!has_font_all_caps_v<small_caps_font_t>);
@@ -412,10 +437,14 @@ bool tests_has_font_casing_traits_track_the_flags()
     D_FT_CHECK(!has_font_superscript_v<bare_font>);
 
     // individually gated
-    D_FT_CHECK(has_font_subscript_v<DFont<ff_subscript, probe_color>>);
-    D_FT_CHECK(!has_font_superscript_v<DFont<ff_subscript, probe_color>>);
-    D_FT_CHECK(has_font_superscript_v<DFont<ff_superscript, probe_color>>);
-    D_FT_CHECK(!has_font_subscript_v<DFont<ff_superscript, probe_color>>);
+    D_FT_CHECK(has_font_subscript_v<DFont<ff_subscript,
+               probe_color>>);
+    D_FT_CHECK(!has_font_superscript_v<DFont<ff_subscript,
+               probe_color>>);
+    D_FT_CHECK(has_font_superscript_v<DFont<ff_superscript,
+               probe_color>>);
+    D_FT_CHECK(!has_font_subscript_v<DFont<ff_superscript,
+               probe_color>>);
 
     return true;
 }
@@ -426,13 +455,18 @@ tests_has_font_casing_is_a_disjunction
   - any ONE of the four casing members satisfies has_font_casing
   - a bare font does not
   - a decorations-only font does not (casing and decorations are disjoint)
+
 */
-bool tests_has_font_casing_is_a_disjunction()
+bool
+tests_has_font_casing_is_a_disjunction()
 {
     D_FT_CHECK(has_font_casing_v<small_caps_font_t>);
-    D_FT_CHECK(has_font_casing_v<DFont<ff_all_caps,   probe_color>>);
-    D_FT_CHECK(has_font_casing_v<DFont<ff_subscript,  probe_color>>);
-    D_FT_CHECK(has_font_casing_v<DFont<ff_superscript, probe_color>>);
+    D_FT_CHECK(has_font_casing_v<DFont<ff_all_caps,
+               probe_color>>);
+    D_FT_CHECK(has_font_casing_v<DFont<ff_subscript,
+               probe_color>>);
+    D_FT_CHECK(has_font_casing_v<DFont<ff_superscript,
+               probe_color>>);
     D_FT_CHECK(has_font_casing_v<casing_font_t>);
     D_FT_CHECK(has_font_casing_v<full_font>);
 
@@ -448,8 +482,10 @@ tests_has_font_metrics_traits_track_the_flags
   Tests the following:
   - has_font_letter_spacing and has_font_line_height track their own flags
   - a font with only one of them does not report the other
+
 */
-bool tests_has_font_metrics_traits_track_the_flags()
+bool
+tests_has_font_metrics_traits_track_the_flags()
 {
     D_FT_CHECK(has_font_letter_spacing_v<letter_font>);
     D_FT_CHECK(!has_font_line_height_v<letter_font>);
@@ -471,8 +507,10 @@ tests_has_font_metrics_overrides_is_a_disjunction
   Tests the following:
   - either metric alone satisfies has_font_metrics_overrides
   - neither, and it is false
+
 */
-bool tests_has_font_metrics_overrides_is_a_disjunction()
+bool
+tests_has_font_metrics_overrides_is_a_disjunction()
 {
     D_FT_CHECK(has_font_metrics_overrides_v<letter_font>);
     D_FT_CHECK(has_font_metrics_overrides_v<line_font>);
@@ -491,8 +529,10 @@ tests_has_font_axis_traits_track_the_flags
   Tests the following:
   - has_font_stretch and has_font_spacing track their own flags
   - neither is implied by the OTHER kind of axis (the variable-font axes)
+
 */
-bool tests_has_font_axis_traits_track_the_flags()
+bool
+tests_has_font_axis_traits_track_the_flags()
 {
     D_FT_CHECK(has_font_stretch_v<stretch_font_t>);
     D_FT_CHECK(!has_font_spacing_v<stretch_font_t>);
@@ -523,8 +563,10 @@ a background, and it does NOT require the font to be font-like.
   - it fires exactly when ff_color is set
   - a background-only font does NOT satisfy it
   - a duck type carrying only a foreground satisfies it
+
 */
-bool tests_has_font_color_tracks_the_flag()
+bool
+tests_has_font_color_tracks_the_flag()
 {
     D_FT_CHECK(has_font_color_v<color_font>);
     D_FT_CHECK(has_font_color_v<terminal_font>);
@@ -559,8 +601,10 @@ always supplies both; only a duck type can.
   - DFont<ff_background> supplies both, so it does
   - the two halves are individually detectable, so the conjunction really is
     doing the work
+
 */
-bool tests_has_font_background_requires_both_members()
+bool
+tests_has_font_background_requires_both_members()
 {
     // the false positive the conjunction exists to reject
     D_FT_CHECK(!has_font_background_v<duck_background_only>);
@@ -594,8 +638,10 @@ tests_has_font_opentype_and_variable_track_the_flags
   - has_font_opentype_features fires exactly on ff_opentype_features
   - has_font_variable_axes fires exactly on ff_variable_axes
   - neither implies the other, even though both are vectors of tagged values
+
 */
-bool tests_has_font_opentype_and_variable_track_the_flags()
+bool
+tests_has_font_opentype_and_variable_track_the_flags()
 {
     D_FT_CHECK(has_font_opentype_features_v<opentype_font>);
     D_FT_CHECK(!has_font_variable_axes_v<opentype_font>);
@@ -628,8 +674,10 @@ to exist, even if one is empty at run time.
   - language_tag alone does NOT satisfy it
   - both together DO
   - DFont<ff_script_hint> supplies both
+
 */
-bool tests_has_font_script_hint_requires_both_tags()
+bool
+tests_has_font_script_hint_requires_both_tags()
 {
     D_FT_CHECK(!has_font_script_hint_v<duck_script_only>);
     D_FT_CHECK((djinterp::is_detected<font_script_tag_t,
@@ -658,8 +706,10 @@ tests_has_font_backend_traits_track_the_flags
     all fire on ff_backend_handles - they share ONE mixin, so a font gets
     all three or none
   - none of them fires on a bare font
+
 */
-bool tests_has_font_backend_traits_track_the_flags()
+bool
+tests_has_font_backend_traits_track_the_flags()
 {
     D_FT_CHECK(has_font_file_path_v<backend_font>);
     D_FT_CHECK(has_font_postscript_name_v<backend_font>);
@@ -691,8 +741,10 @@ traits.
   - it does NOT satisfy has_font_postscript_name or has_font_native_handle
   - a struct with only a native_handle also satisfies the disjunction
   - a struct with none of the three does not
+
 */
-bool tests_has_font_backend_handles_is_a_disjunction()
+bool
+tests_has_font_backend_handles_is_a_disjunction()
 {
     // one handle out of three is enough
     D_FT_CHECK(has_font_backend_handles_v<duck_file_path_only>);
@@ -731,8 +783,10 @@ not exist.
   - has_font_color on that same font is false
   - the alias is present across the whole lattice
   - a duck type without the alias is rejected
+
 */
-bool tests_has_font_color_type_alias_is_independent_of_ff_color()
+bool
+tests_has_font_color_type_alias_is_independent_of_ff_color()
 {
     // the alias is there even with no color feature
     D_FT_CHECK(has_font_color_type_alias_v<bare_font>);
@@ -772,8 +826,10 @@ can see.
   Tests the following:
   - every has_font_* trait agrees with has_ff for the empty set, every
     singleton, every aggregate, every platform profile, and the full set
+
 */
-bool tests_traits_track_the_flags_across_the_lattice()
+bool
+tests_traits_track_the_flags_across_the_lattice()
 {
     static_assert(traits_track_the_flags<ff_none>(),
                   "the traits must track the flags");
@@ -831,8 +887,10 @@ against its own ::value.
   Tests the following:
   - all thirty-odd _v aliases agree with the trait they abbreviate, on a
     font that has the feature and on one that does not
+
 */
-bool tests_trait_v_aliases_agree_with_value()
+bool
+tests_trait_v_aliases_agree_with_value()
 {
     // core
     D_FT_CHECK(has_font_family_v<full_font> ==
@@ -932,8 +990,10 @@ as tag-dispatch types and not merely as ::value bags.
   - ::value is a bool, and ::type round-trips
   - this holds for a plain detector trait, a conjunction, and a disjunction
     alike
+
 */
-bool tests_traits_derive_from_integral_constant()
+bool
+tests_traits_derive_from_integral_constant()
 {
     // a plain detector trait
     D_FT_CHECK((std::is_base_of<std::true_type,

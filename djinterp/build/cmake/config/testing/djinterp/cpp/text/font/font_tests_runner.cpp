@@ -9,7 +9,7 @@
 * path:      /build/cmake/config/testing/djinterp/cpp/text/font/font_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 // djinterp
 #include "font_tests.hpp"  // through the leaf's INCLUDES
@@ -150,8 +150,8 @@ register_value_types(djinterp::test::DReportBuilder& rb)
            &tests_ot_tag_is_constexpr_and_noexcept);
     rb.run("ot_tag handles high-bit bytes (no sign ext)",
            &tests_ot_tag_handles_high_bit_bytes);
-    rb.run("ot_tag space padding is the caller's job",
-           &tests_ot_tag_space_padding_is_the_callers_job);
+    rb.run("ot_tag pads a short tag with spaces",
+           &tests_ot_tag_pads_a_short_tag);
     rb.run("ot_tag distinct tags are distinct values",
            &tests_ot_tag_distinct_tags_are_distinct_values);
     rb.run("opentype_feature defaults (value enabled)",

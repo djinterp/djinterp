@@ -5,14 +5,18 @@
 * path:      /tests/djinterp/cpp/text/font_tests_value_types.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 // djinterp [test]  font_tests_value_types.cpp
 //   Sections 3-6: the plain value types - DFontColor, the OpenType tag
 // packing, DOpentypeFeature, DVariableAxis, and DFontFamilyInfo.
 
-// djinterp
-#include "font_tests.hpp"
+#include "./font_tests.hpp"  // corresponding header
+// std
+#include <cstddef>      // std::size_t
+#include <string>       // std::string
+#include <type_traits>  // std::is_same, std::integral_constant, std::void_t
+#include <utility>      // std::declval
 
 
 NS_DJINTERP
@@ -31,8 +35,10 @@ tests_font_color_defaults
   - r, g, b default to 0
   - a defaults to 255 (opaque), NOT 0 - a value-initialised DFontColor is a
     visible black, not an invisible one
+
 */
-bool tests_font_color_defaults()
+bool
+tests_font_color_defaults()
 {
     const DFontColor c;
 
@@ -55,8 +61,10 @@ tests_font_color_aggregate_init
   - DFontColor is an aggregate, so brace-init fills the channels in order
   - a partial brace-init leaves the REMAINING members at their default,
     which for `a` means 255 rather than 0
+
 */
-bool tests_font_color_aggregate_init()
+bool
+tests_font_color_aggregate_init()
 {
     D_FT_CHECK(std::is_aggregate<DFontColor>::value);
 
@@ -84,8 +92,10 @@ tests_font_color_equality
   - two identically-filled colors compare equal
   - equality is reflexive
   - two default colors compare equal
+
 */
-bool tests_font_color_equality()
+bool
+tests_font_color_equality()
 {
     const DFontColor a { 1u, 2u, 3u, 4u };
     const DFontColor b { 1u, 2u, 3u, 4u };
@@ -109,8 +119,10 @@ pass a test that only varied a single channel.  So vary each in turn.
   Tests the following:
   - a difference in r alone breaks equality
   - likewise g, b, and a - alpha included
+
 */
-bool tests_font_color_inequality_per_channel()
+bool
+tests_font_color_inequality_per_channel()
 {
     const DFontColor base { 10u, 20u, 30u, 40u };
 
@@ -132,16 +144,21 @@ tests_font_color_equality_is_constexpr_and_noexcept
   Tests the following:
   - operator== folds in a constant expression
   - it is noexcept
+
 */
-bool tests_font_color_equality_is_constexpr_and_noexcept()
+bool
+tests_font_color_equality_is_constexpr_and_noexcept()
 {
     constexpr DFontColor a { 1u, 2u, 3u, 4u };
     constexpr DFontColor b { 1u, 2u, 3u, 4u };
     constexpr DFontColor c { 9u, 2u, 3u, 4u };
 
-    static_assert((a == b), "font_color::operator== must be constexpr");
-    static_assert(!(a == c), "font_color::operator== must be constexpr");
-    static_assert(noexcept(a == b), "font_color::operator== must be noexcept");
+    static_assert((a == b),
+                  "font_color::operator== must be constexpr");
+    static_assert(!(a == c),
+                  "font_color::operator== must be constexpr");
+    static_assert(noexcept(a == b),
+                  "font_color::operator== must be noexcept");
 
     D_FT_CHECK(a == b);
     D_FT_CHECK(!(a == c));
@@ -154,8 +171,10 @@ tests_opentype_tag_is_uint32
   Tests the following:
   - DOpentypeTag is exactly uint32_t, so it drops into hb_tag_t /
     DWRITE_FONT_FEATURE_TAG / CTFontFeatureTag with a plain cast
+
 */
-bool tests_opentype_tag_is_uint32()
+bool
+tests_opentype_tag_is_uint32()
 {
     static_assert(std::is_same<DOpentypeTag, uint32_t>::value,
                   "DOpentypeTag must be uint32_t");
@@ -174,8 +193,10 @@ look plausible and match nothing.
   Tests the following:
   - character 0 occupies bits 24..31, character 3 bits 0..7
   - each byte can be recovered by shifting back out
+
 */
-bool tests_ot_tag_packs_big_endian()
+bool
+tests_ot_tag_packs_big_endian()
 {
     const DOpentypeTag t = ot_tag("abcd");
 
@@ -199,8 +220,10 @@ tests_ot_tag_known_tags
   Tests the following:
   - liga / kern / smcp / ss01 / calt against their canonical words
   - four spaces packs to the all-space tag, not to zero
+
 */
-bool tests_ot_tag_known_tags()
+bool
+tests_ot_tag_known_tags()
 {
     D_FT_CHECK(ot_tag("liga") == 0x6C696761u);
     D_FT_CHECK(ot_tag("kern") == 0x6B65726Eu);
@@ -223,13 +246,17 @@ nothing at run time.
   - ot_tag folds in a constant expression
   - it is usable as a non-type template argument
   - it is noexcept
+
 */
-bool tests_ot_tag_is_constexpr_and_noexcept()
+bool
+tests_ot_tag_is_constexpr_and_noexcept()
 {
     constexpr DOpentypeTag liga = ot_tag("liga");
 
-    static_assert((liga == 0x6C696761u), "ot_tag must fold at compile time");
-    static_assert(noexcept(ot_tag("liga")), "ot_tag must be noexcept");
+    static_assert((liga == 0x6C696761u),
+                  "ot_tag must fold at compile time");
+    static_assert(noexcept(ot_tag("liga")),
+                  "ot_tag must be noexcept");
 
     using probe = std::integral_constant<DOpentypeTag, ot_tag("kern")>;
 
@@ -248,8 +275,10 @@ is the test that would catch its removal.
   Tests the following:
   - a byte of 0xC3 in position 0 packs to 0xC3......, not 0xFFFFFFC3
   - a high byte in the LAST position does not bleed upward either
+
 */
-bool tests_ot_tag_handles_high_bit_bytes()
+bool
+tests_ot_tag_handles_high_bit_bytes()
 {
     constexpr char lead[5] =
     {
@@ -279,33 +308,72 @@ bool tests_ot_tag_handles_high_bit_bytes()
 }
 
 /*
-tests_ot_tag_space_padding_is_the_callers_job
-  A doc/implementation divergence worth stating out loud.  The header's
-comment says shorter strings "are padded with space (0x20) in OpenType
-convention", but the body unconditionally reads _s[0]..[3] - it does no
-padding.  Handing it a 3-character literal would read one past the end of
-the array.  So the OpenType convention is real, but the CALLER must spell
-the padding: ot_tag("aa  "), never ot_tag("aa").
-  Tests the following:
-  - an explicitly space-padded tag packs to the OpenType-conventional word
-  - a two-letter padded tag is distinct from the four-letter tags
-  - the padding sits in the LOW bytes (right-padding, per the convention)
+tests_ot_tag_takes
+  Detects whether ot_tag accepts an argument of a type: an array of more than
+five chars reaches the deleted overload, so the call is ill-formed.
 */
-bool tests_ot_tag_space_padding_is_the_callers_job()
+template<typename Type,
+         typename = void>
+struct tests_ot_tag_takes : std::false_type
+{};
+
+template<typename Type>
+struct tests_ot_tag_takes<Type,
+                          std::void_t<decltype(ot_tag(
+                              std::declval<Type>()))>> : std::true_type
+{};
+
+/*
+tests_ot_tag_pads_a_short_tag
+  OpenType pads a tag shorter than four characters with spaces: "lao " is
+Lao's script tag, and "cvt " a table's. ot_tag reads up to the end of what it
+is given, and pads the rest, so ot_tag("lao") is that tag and reads nothing
+past its literal.
+  Tests the following:
+  - a short literal packs as its space-padded form, the pad in the low bytes
+  - the empty literal packs as four spaces
+  - an array ends at its first '\0'
+  - a pointer and a std::string are read to their ends, four at most
+  - it folds at compile time
+  - a literal of more than four characters does not compile; four does
+
+*/
+bool
+tests_ot_tag_pads_a_short_tag()
 {
-    // "aa" in OpenType convention == "aa  "
-    const DOpentypeTag padded = ot_tag("aa  ");
+    const DOpentypeTag padded = ot_tag("aa");
 
     D_FT_CHECK(padded == 0x61612020u);
-
-    // the pad bytes are the LOW ones
+    D_FT_CHECK(padded == ot_tag("aa  "));
     D_FT_CHECK(((padded      ) & 0xFFu) == 0x20u);
     D_FT_CHECK(((padded >>  8) & 0xFFu) == 0x20u);
     D_FT_CHECK(((padded >> 16) & 0xFFu) == static_cast<DOpentypeTag>('a'));
     D_FT_CHECK(((padded >> 24) & 0xFFu) == static_cast<DOpentypeTag>('a'));
 
-    // a three-letter tag, padded by hand
-    D_FT_CHECK(ot_tag("dlig") != ot_tag("dli "));
+    D_FT_CHECK(ot_tag("lao") == ot_tag("lao "));
+    D_FT_CHECK(ot_tag("lao") == 0x6C616F20u);
+    D_FT_CHECK(ot_tag("") == 0x20202020u);
+    D_FT_CHECK(ot_tag("dlig") != ot_tag("dli"));
+
+    constexpr char cut[5] =
+    {
+        'a', 'b', '\0', 'd', '\0'
+    };
+
+    D_FT_CHECK(ot_tag(cut) == ot_tag("ab"));
+
+    const char*       cvt  = "cvt";
+    const std::string kern = "kerning";
+
+    D_FT_CHECK(ot_tag(cvt) == ot_tag("cvt "));
+    D_FT_CHECK(ot_tag(kern) == ot_tag("kern"));
+
+    static_assert((ot_tag("lao") == 0x6C616F20u),
+                  "a short tag must pad at compile time");
+    static_assert(tests_ot_tag_takes<const char (&)[5]>::value,
+                  "a literal of four characters is a tag");
+    static_assert(!tests_ot_tag_takes<const char (&)[6]>::value,
+                  "a literal of five characters must not compile");
 
     return true;
 }
@@ -318,8 +386,10 @@ entry.
   Tests the following:
   - a set of real tags are pairwise distinct
   - tags differing in ONE character differ in the packed word
+
 */
-bool tests_ot_tag_distinct_tags_are_distinct_values()
+bool
+tests_ot_tag_distinct_tags_are_distinct_values()
 {
     const DOpentypeTag tags[] =
     {
@@ -353,8 +423,10 @@ an ENABLED feature.  Zero means disabled, so the defaults are chosen so that
   Tests the following:
   - tag defaults to 0
   - value defaults to 1 (enabled), not 0
+
 */
-bool tests_opentype_feature_defaults()
+bool
+tests_opentype_feature_defaults()
 {
     const DOpentypeFeature f;
 
@@ -374,8 +446,10 @@ tests_opentype_feature_aggregate_init
   - the struct is an aggregate; {tag, value} fills in order
   - {tag} alone leaves value at its default of 1
   - an explicit 0 value is representable (a DISABLED entry)
+
 */
-bool tests_opentype_feature_aggregate_init()
+bool
+tests_opentype_feature_aggregate_init()
 {
     D_FT_CHECK(std::is_aggregate<DOpentypeFeature>::value);
 
@@ -403,17 +477,21 @@ axis is a coordinate, not a switch, so there is no "enabled" to default to.
   Tests the following:
   - tag defaults to 0
   - value defaults to 0.0f
+
 */
-bool tests_variable_axis_defaults()
+bool
+tests_variable_axis_defaults()
 {
     const DVariableAxis a;
 
     D_FT_CHECK(a.tag == 0u);
-    D_FT_CHECK_NEAR(a.value, 0.0f);
+    D_FT_CHECK_NEAR(a.value,
+                    0.0f);
 
     const DVariableAxis v {};
 
-    D_FT_CHECK_NEAR(v.value, 0.0f);
+    D_FT_CHECK_NEAR(v.value,
+                    0.0f);
 
     return true;
 }
@@ -424,23 +502,28 @@ tests_variable_axis_aggregate_init
   - the struct is an aggregate; {tag, value} fills in order
   - the value is a float and carries fractional coordinates
   - the registered axis tags pack as expected
+
 */
-bool tests_variable_axis_aggregate_init()
+bool
+tests_variable_axis_aggregate_init()
 {
     D_FT_CHECK(std::is_aggregate<DVariableAxis>::value);
 
     const DVariableAxis wght { ot_tag("wght"), 650.0f };
 
     D_FT_CHECK(wght.tag == ot_tag("wght"));
-    D_FT_CHECK_NEAR(wght.value, 650.0f);
+    D_FT_CHECK_NEAR(wght.value,
+                    650.0f);
 
     const DVariableAxis opsz { ot_tag("opsz"), 14.5f };
 
-    D_FT_CHECK_NEAR(opsz.value, 14.5f);
+    D_FT_CHECK_NEAR(opsz.value,
+                    14.5f);
 
     const DVariableAxis tag_only { ot_tag("wdth") };
 
-    D_FT_CHECK_NEAR(tag_only.value, 0.0f);
+    D_FT_CHECK_NEAR(tag_only.value,
+                    0.0f);
 
     return true;
 }
@@ -453,8 +536,10 @@ tests_font_family_info_defaults
   - the three vectors start empty
   - is_scalable defaults to TRUE while the other three flags default to false
   - coverage_bits defaults to 0
+
 */
-bool tests_font_family_info_defaults()
+bool
+tests_font_family_info_defaults()
 {
     const DFontFamilyInfo info;
 
@@ -483,8 +568,10 @@ zero-initialised entry would otherwise claim to be a bitmap-only face.
   - is_scalable is the ONLY bool member that starts true
   - a default entry with an empty fixed_sizes list is consistent with the
     documented "empty => scalable" contract
+
 */
-bool tests_font_family_info_scalable_is_the_odd_default()
+bool
+tests_font_family_info_scalable_is_the_odd_default()
 {
     const DFontFamilyInfo info;
 
@@ -513,8 +600,10 @@ tests_font_family_info_population
   Tests the following:
   - every member is writable and round-trips its value
   - the vectors hold their contents in insertion order
+
 */
-bool tests_font_family_info_population()
+bool
+tests_font_family_info_population()
 {
     DFontFamilyInfo info;
 
@@ -538,8 +627,10 @@ bool tests_font_family_info_population()
     D_FT_CHECK(info.styles[2] == "Italic");
 
     D_FT_CHECK(info.fixed_sizes.size() == 2u);
-    D_FT_CHECK_NEAR(info.fixed_sizes[0], 9.0f);
-    D_FT_CHECK_NEAR(info.fixed_sizes[1], 12.0f);
+    D_FT_CHECK_NEAR(info.fixed_sizes[0],
+                    9.0f);
+    D_FT_CHECK_NEAR(info.fixed_sizes[1],
+                    12.0f);
 
     D_FT_CHECK(info.writing_systems.size() == 3u);
     D_FT_CHECK(info.writing_systems[2] == "Greek");

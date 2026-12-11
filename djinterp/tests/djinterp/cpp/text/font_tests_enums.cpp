@@ -13,8 +13,10 @@
 // usWeightClass and usWidthClass - so their numbers are a contract with
 // every backend, not an internal detail.
 
-// djinterp
-#include "font_tests.hpp"
+#include "./font_tests.hpp"  // corresponding header
+// std
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::is_same, std::is_same, std::is_convertible
 
 
 NS_DJINTERP
@@ -25,15 +27,18 @@ tests_font_weight_underlying_type
   Tests the following:
   - DFontWeight is backed by uint16_t (it must hold 950)
   - it is a scoped enum
+
 */
-bool tests_font_weight_underlying_type()
+bool
+tests_font_weight_underlying_type()
 {
     static_assert(std::is_same<std::underlying_type<DFontWeight>::type,
                                uint16_t>::value,
                   "DFontWeight must be backed by uint16_t");
 
     D_FT_CHECK(std::is_enum<DFontWeight>::value);
-    D_FT_CHECK(!std::is_convertible<DFontWeight, int>::value);
+    D_FT_CHECK(!std::is_convertible<DFontWeight,
+               int>::value);
 
     return true;
 }
@@ -45,8 +50,10 @@ casts the enum straight through.
   Tests the following:
   - all ten symbolic weights against their standard numeric values
   - extra_black is 950, not 1000 (the OS/2 tail value)
+
 */
-bool tests_font_weight_values()
+bool
+tests_font_weight_values()
 {
     D_FT_CHECK(weight_of(DFontWeight::thin)        == 100u);
     D_FT_CHECK(weight_of(DFontWeight::extra_light) == 200u);
@@ -69,12 +76,15 @@ in declaration order or the comparison means nothing.
   Tests the following:
   - each weight is strictly greater than its predecessor
   - normal < semi_bold <= bold (the boundary fn_is_bold keys off)
+
 */
-bool tests_font_weight_is_monotonic()
+bool
+tests_font_weight_is_monotonic()
 {
     const uint16_t scale[] =
     {
-        weight_of(DFontWeight::thin),        weight_of(DFontWeight::extra_light),
+        weight_of(
+            DFontWeight::thin),        weight_of(DFontWeight::extra_light),
         weight_of(DFontWeight::light),       weight_of(DFontWeight::normal),
         weight_of(DFontWeight::medium),      weight_of(DFontWeight::semi_bold),
         weight_of(DFontWeight::bold),        weight_of(DFontWeight::extra_bold),
@@ -104,14 +114,17 @@ tests_font_slant_underlying_type
   Tests the following:
   - DFontSlant is backed by uint8_t
   - it is scoped (no implicit int conversion)
+
 */
-bool tests_font_slant_underlying_type()
+bool
+tests_font_slant_underlying_type()
 {
     static_assert(std::is_same<std::underlying_type<DFontSlant>::type,
                                uint8_t>::value,
                   "font_slant must be backed by uint8_t");
 
-    D_FT_CHECK(!std::is_convertible<DFontSlant, int>::value);
+    D_FT_CHECK(!std::is_convertible<DFontSlant,
+               int>::value);
 
     return true;
 }
@@ -122,8 +135,10 @@ tests_font_slant_values
   - upright / italic / oblique are 0 / 1 / 2
   - upright is zero, so a zero-initialised slant is upright
   - the three are pairwise distinct
+
 */
-bool tests_font_slant_values()
+bool
+tests_font_slant_values()
 {
     D_FT_CHECK(static_cast<uint8_t>(DFontSlant::upright) == 0u);
     D_FT_CHECK(static_cast<uint8_t>(DFontSlant::italic)  == 1u);
@@ -140,14 +155,17 @@ bool tests_font_slant_values()
 tests_font_stretch_underlying_type
   Tests the following:
   - DFontStretch is backed by uint8_t
+
 */
-bool tests_font_stretch_underlying_type()
+bool
+tests_font_stretch_underlying_type()
 {
     static_assert(std::is_same<std::underlying_type<DFontStretch>::type,
                                uint8_t>::value,
                   "DFontStretch must be backed by uint8_t");
 
-    D_FT_CHECK(!std::is_convertible<DFontStretch, int>::value);
+    D_FT_CHECK(!std::is_convertible<DFontStretch,
+               int>::value);
 
     return true;
 }
@@ -160,8 +178,10 @@ mixin default-initialises it to `normal` rather than leaving it {}.
   Tests the following:
   - ultra_condensed..ultra_expanded are 1..9
   - no member is 0
+
 */
-bool tests_font_stretch_values()
+bool
+tests_font_stretch_values()
 {
     D_FT_CHECK(static_cast<uint8_t>(DFontStretch::ultra_condensed) == 1u);
     D_FT_CHECK(static_cast<uint8_t>(DFontStretch::extra_condensed) == 2u);
@@ -185,8 +205,10 @@ tests_font_stretch_normal_is_the_midpoint
   - normal (5) sits exactly between ultra_condensed (1) and
     ultra_expanded (9)
   - the scale is strictly increasing
+
 */
-bool tests_font_stretch_normal_is_the_midpoint()
+bool
+tests_font_stretch_normal_is_the_midpoint()
 {
     const uint8_t lo  = static_cast<uint8_t>(
         DFontStretch::ultra_condensed);
@@ -223,14 +245,17 @@ bool tests_font_stretch_normal_is_the_midpoint()
 tests_font_spacing_underlying_type
   Tests the following:
   - DFontSpacing is backed by uint8_t
+
 */
-bool tests_font_spacing_underlying_type()
+bool
+tests_font_spacing_underlying_type()
 {
     static_assert(std::is_same<std::underlying_type<DFontSpacing>::type,
                                uint8_t>::value,
                   "font_spacing must be backed by uint8_t");
 
-    D_FT_CHECK(!std::is_convertible<DFontSpacing, int>::value);
+    D_FT_CHECK(!std::is_convertible<DFontSpacing,
+               int>::value);
 
     return true;
 }
@@ -243,8 +268,10 @@ adapter reading it will not filter.
   Tests the following:
   - any / proportional / monospace / dual_width / charcell are 0..4
   - any == 0
+
 */
-bool tests_font_spacing_values()
+bool
+tests_font_spacing_values()
 {
     D_FT_CHECK(static_cast<uint8_t>(DFontSpacing::any)          == 0u);
     D_FT_CHECK(static_cast<uint8_t>(DFontSpacing::proportional) == 1u);
@@ -259,14 +286,17 @@ bool tests_font_spacing_values()
 tests_font_size_unit_underlying_type
   Tests the following:
   - DFontSizeUnit is backed by uint8_t
+
 */
-bool tests_font_size_unit_underlying_type()
+bool
+tests_font_size_unit_underlying_type()
 {
     static_assert(std::is_same<std::underlying_type<DFontSizeUnit>::type,
                                uint8_t>::value,
                   "font_size_unit must be backed by uint8_t");
 
-    D_FT_CHECK(!std::is_convertible<DFontSizeUnit, int>::value);
+    D_FT_CHECK(!std::is_convertible<DFontSizeUnit,
+               int>::value);
 
     return true;
 }
@@ -280,8 +310,10 @@ unconverted value.
   - points / pixels / em / percent / device_units are 0..4
   - points == 0, matching DFont<>'s size_unit default
   - all five are pairwise distinct
+
 */
-bool tests_font_size_unit_values()
+bool
+tests_font_size_unit_values()
 {
     D_FT_CHECK(static_cast<uint8_t>(DFontSizeUnit::points)       == 0u);
     D_FT_CHECK(static_cast<uint8_t>(DFontSizeUnit::pixels)       == 1u);
@@ -315,21 +347,29 @@ what stops a caller passing a raw 700 where a DFontWeight belongs.
   Tests the following:
   - none of the five converts implicitly to int
   - each is still explicitly castable to its underlying type
+
 */
-bool tests_enums_are_scoped()
+bool
+tests_enums_are_scoped()
 {
-    D_FT_CHECK(!std::is_convertible<DFontWeight,    int>::value);
-    D_FT_CHECK(!std::is_convertible<DFontSlant,     int>::value);
-    D_FT_CHECK(!std::is_convertible<DFontStretch,   int>::value);
-    D_FT_CHECK(!std::is_convertible<DFontSpacing,   int>::value);
-    D_FT_CHECK(!std::is_convertible<DFontSizeUnit, int>::value);
+    D_FT_CHECK(!std::is_convertible<DFontWeight,
+               int>::value);
+    D_FT_CHECK(!std::is_convertible<DFontSlant,
+               int>::value);
+    D_FT_CHECK(!std::is_convertible<DFontStretch,
+               int>::value);
+    D_FT_CHECK(!std::is_convertible<DFontSpacing,
+               int>::value);
+    D_FT_CHECK(!std::is_convertible<DFontSizeUnit,
+               int>::value);
 
     // but the explicit cast is always available (adapters need it)
     D_FT_CHECK(static_cast<int>(DFontWeight::bold) == 700);
     D_FT_CHECK(static_cast<int>(DFontSlant::oblique) == 2);
 
     // DFontFeat, by contrast, is deliberately UNSCOPED
-    D_FT_CHECK(std::is_convertible<DFontFeat, unsigned>::value);
+    D_FT_CHECK(std::is_convertible<DFontFeat,
+               unsigned>::value);
 
     return true;
 }
@@ -343,8 +383,10 @@ tests_enum_defaults_match_the_model
   - DFont<>::size_unit defaults to points
   - the stretch mixin defaults to normal (5), NOT to a zero width class
   - the spacing mixin defaults to any (0)
+
 */
-bool tests_enum_defaults_match_the_model()
+bool
+tests_enum_defaults_match_the_model()
 {
     const bare_font base;
 

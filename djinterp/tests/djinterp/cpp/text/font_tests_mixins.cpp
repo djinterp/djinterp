@@ -13,8 +13,12 @@
 // central promise - "disabled capabilities consume zero bytes" - lives or
 // dies here.
 
-// djinterp
-#include "font_tests.hpp"
+#include "./font_tests.hpp"  // corresponding header
+// std
+#include <cstddef>      // std::size_t
+#include <string>       // std::string
+#include <type_traits>  // std::is_same, std::is_same
+#include <vector>       // std::vector
 
 
 NS_DJINTERP
@@ -44,8 +48,10 @@ disables that feature.
   - all seventeen disabled mixins satisfy std::is_empty
   - the two color mixins are empty regardless of the color type they are
     handed - even a fat one
+
 */
-bool tests_mixin_disabled_are_empty()
+bool
+tests_mixin_disabled_are_empty()
 {
     using namespace font_mixin;
 
@@ -82,8 +88,10 @@ or the feature flag would be a no-op that silently drops writes.
   Tests the following:
   - every <true> face is non-empty
   - each one is at least as large as the member it introduces
+
 */
-bool tests_mixin_enabled_are_not_empty()
+bool
+tests_mixin_enabled_are_not_empty()
 {
     using namespace font_mixin;
 
@@ -120,8 +128,10 @@ tests_mixin_decoration_defaults
   Tests the following:
   - underline, strikethrough, and overline all default to false
   - a font that enables them starts undecorated
+
 */
-bool tests_mixin_decoration_defaults()
+bool
+tests_mixin_decoration_defaults()
 {
     const font_mixin::DUnderlineData<true>     u;
     const font_mixin::DStrikethroughData<true> s;
@@ -145,8 +155,10 @@ bool tests_mixin_decoration_defaults()
 tests_mixin_casing_defaults
   Tests the following:
   - small_caps, all_caps, subscript, and superscript all default to false
+
 */
-bool tests_mixin_casing_defaults()
+bool
+tests_mixin_casing_defaults()
 {
     const font_mixin::DSmallCapsData<true>  sc;
     const font_mixin::DAllCapsData<true>    ac;
@@ -177,22 +189,30 @@ the leading to nothing".
   - letter_spacing defaults to 0.0f (no tracking adjustment)
   - line_height defaults to 0.0f, meaning "use the adapter's own metric"
   - both members are float
+
 */
-bool tests_mixin_metrics_defaults()
+bool
+tests_mixin_metrics_defaults()
 {
     const font_mixin::DLetterSpacingData<true> ls;
     const font_mixin::DLineHeightData<true>    lh;
 
-    D_FT_CHECK_NEAR(ls.letter_spacing, 0.0f);
-    D_FT_CHECK_NEAR(lh.line_height,    0.0f);
+    D_FT_CHECK_NEAR(ls.letter_spacing,
+                    0.0f);
+    D_FT_CHECK_NEAR(lh.line_height,
+                    0.0f);
 
-    D_FT_CHECK(std::is_same<decltype(ls.letter_spacing), float>::value);
-    D_FT_CHECK(std::is_same<decltype(lh.line_height),    float>::value);
+    D_FT_CHECK(std::is_same<decltype(ls.letter_spacing),
+               float>::value);
+    D_FT_CHECK(std::is_same<decltype(lh.line_height),
+               float>::value);
 
     const metrics_font f;
 
-    D_FT_CHECK_NEAR(f.letter_spacing, 0.0f);
-    D_FT_CHECK_NEAR(f.line_height,    0.0f);
+    D_FT_CHECK_NEAR(f.letter_spacing,
+                    0.0f);
+    D_FT_CHECK_NEAR(f.line_height,
+                    0.0f);
 
     return true;
 }
@@ -204,8 +224,10 @@ tests_mixin_axes_defaults
     value-initialising it would have produced 0, which is not one
   - spacing defaults to DFontSpacing::any (0), i.e. "adapter should not
     filter"
+
 */
-bool tests_mixin_axes_defaults()
+bool
+tests_mixin_axes_defaults()
 {
     const font_mixin::DStretchData<true> st;
     const font_mixin::DSpacingData<true> sp;
@@ -222,14 +244,16 @@ bool tests_mixin_axes_defaults()
 
 /*
 tests_mixin_color_default_is_value_initialised
-  The foreground is declared `_ColorType foreground {}`, so it is VALUE-
+  The foreground is declared `ColorType foreground {}`, so it is VALUE-
 initialised - whatever that means for the color type in play.  For
 probe_color that is all-zero channels.
   Tests the following:
   - the foreground of a fresh color mixin equals a value-initialised color
   - the same holds through the font that inherits it
+
 */
-bool tests_mixin_color_default_is_value_initialised()
+bool
+tests_mixin_color_default_is_value_initialised()
 {
     const font_mixin::DColorData<true, probe_color> c;
     const probe_color                               fresh {};
@@ -252,8 +276,10 @@ conjunction rather than a single detector.
   - background is value-initialised
   - background_enabled defaults to FALSE: a font with the feature compiled
     in still paints no background until someone asks for one
+
 */
-bool tests_mixin_background_defaults()
+bool
+tests_mixin_background_defaults()
 {
     const font_mixin::DBackgroundData<true, probe_color> b;
     const probe_color                                    fresh {};
@@ -274,8 +300,10 @@ tests_mixin_opentype_features_default_empty
   Tests the following:
   - the feature vector starts empty
   - it is a std::vector<DOpentypeFeature>
+
 */
-bool tests_mixin_opentype_features_default_empty()
+bool
+tests_mixin_opentype_features_default_empty()
 {
     const font_mixin::DOpentypeFeaturesData<true> o;
 
@@ -297,8 +325,10 @@ tests_mixin_variable_axes_default_empty
   Tests the following:
   - the axis vector starts empty
   - it is a std::vector<DVariableAxis>
+
 */
-bool tests_mixin_variable_axes_default_empty()
+bool
+tests_mixin_variable_axes_default_empty()
 {
     const font_mixin::DVariableAxesData<true> v;
 
@@ -319,8 +349,10 @@ tests_mixin_script_hint_defaults_empty
   Tests the following:
   - script_tag and language_tag both start empty
   - both are std::string (a BCP-47 language tag will not fit a fourcc)
+
 */
-bool tests_mixin_script_hint_defaults_empty()
+bool
+tests_mixin_script_hint_defaults_empty()
 {
     const font_mixin::DScriptHintData<true> s;
 
@@ -346,8 +378,10 @@ tests_mixin_backend_handles_defaults
   - postscript_name, full_name, and file_path start empty
   - face_index starts at 0 (the first face of a TTC / OTC)
   - native_handle starts at nullptr, and is an untyped void*
+
 */
-bool tests_mixin_backend_handles_defaults()
+bool
+tests_mixin_backend_handles_defaults()
 {
     const font_mixin::DBackendHandlesData<true> b;
 
@@ -357,8 +391,10 @@ bool tests_mixin_backend_handles_defaults()
     D_FT_CHECK(b.face_index == 0);
     D_FT_CHECK(b.native_handle == nullptr);
 
-    D_FT_CHECK(std::is_same<decltype(b.face_index),    int>::value);
-    D_FT_CHECK(std::is_same<decltype(b.native_handle), void*>::value);
+    D_FT_CHECK(std::is_same<decltype(b.face_index),
+               int>::value);
+    D_FT_CHECK(std::is_same<decltype(b.native_handle),
+               void*>::value);
 
     const backend_font f;
 
@@ -378,8 +414,10 @@ an rgb.
   - DColorData<true, C>::foreground has type C, for two different C
   - DBackgroundData<true, C>::background likewise
   - DFont<F, C>::color_type and the member type agree
+
 */
-bool tests_mixin_color_type_is_parameterised()
+bool
+tests_mixin_color_type_is_parameterised()
 {
     using probe_fg = decltype(
         font_mixin::DColorData<true, probe_color>{}.foreground);
@@ -415,8 +453,10 @@ payload that is supposed not to exist.
   - sizeof(DFont<ff_none, probe_color>) == sizeof(DFont<ff_none, wide_color>)
   - the same holds for a font that enables a NON-color feature set
   - wide_color really is much larger, so the test has teeth
+
 */
-bool tests_ebo_disabled_color_costs_nothing()
+bool
+tests_ebo_disabled_color_costs_nothing()
 {
     // the test only means something if the two colors differ in size
     D_FT_CHECK(sizeof(wide_color) > sizeof(probe_color));
@@ -444,8 +484,10 @@ only shows up once some mixin is non-empty cannot hide.
   Tests the following:
   - color-type independence holds for ff_underline, ff_decorations,
     ff_metrics, ff_gui_basic minus color, and ff_backend_handles
+
 */
-bool tests_ebo_disabled_color_costs_nothing_alongside_features()
+bool
+tests_ebo_disabled_color_costs_nothing_alongside_features()
 {
     D_FT_CHECK((sizeof(DFont<ff_underline, probe_color>) ==
                 sizeof(DFont<ff_underline, wide_color>)));
@@ -486,8 +528,10 @@ not an exact byte count that would hard-code one ABI's padding.
   - the growth is large - most of the color-type difference shows up, even
     if a few bytes hide in padding
   - ff_background costs as well, and the two together cost more than either
+
 */
-bool tests_ebo_enabled_color_costs_its_weight()
+bool
+tests_ebo_enabled_color_costs_its_weight()
 {
     const std::size_t narrow = sizeof(DFont<ff_color, probe_color>);
     const std::size_t wide   = sizeof(DFont<ff_color, wide_color>);
@@ -524,8 +568,10 @@ tests_ebo_features_grow_the_type
   Tests the following:
   - a font with every feature is strictly larger than a bare one
   - enabling a feature never SHRINKS the type
+
 */
-bool tests_ebo_features_grow_the_type()
+bool
+tests_ebo_features_grow_the_type()
 {
     D_FT_CHECK(sizeof(full_font) > sizeof(bare_font));
 
@@ -549,8 +595,10 @@ payloads too: a superset of features can never produce a smaller object.
     gui_basic's bits are a subset of gui_standard's, and gui_standard's of
     gui_rich's, so the sizes are non-decreasing along that chain
   - gui_rich (== ff_all) is the largest
+
 */
-bool tests_ebo_profiles_are_ordered_by_payload()
+bool
+tests_ebo_profiles_are_ordered_by_payload()
 {
     // the bit-subset chain established in section 1
     D_FT_CHECK((static_cast<unsigned>(ff_gui_basic) &

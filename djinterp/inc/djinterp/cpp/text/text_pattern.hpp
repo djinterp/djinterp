@@ -1,10 +1,10 @@
 /*******************************************************************************
 * djinterp [cpp][text]                                          text_pattern.hpp
 *
-*   Marker-aware text pattern engine.  Given a template literal whose
-* captures are marked %key% by default, DTextPattern compiles the literal
-* into an alternating sequence of literal and capture segments and exposes
-* the four pattern faces:
+* Marker-aware text pattern engine.
+*   Given a template literal whose captures are marked %key% by default,
+* DTextPattern compiles the literal into an alternating sequence of literal and
+* capture segments and exposes the four pattern faces:
 *
 *     1. predicate  — does input conform to the pattern?
 *     2. extractor  — return the bindings the input represents.
@@ -13,27 +13,29 @@
 *                     preserving every other capture.
 *
 *   DTextPattern is the inverse of DTextTemplate (text_template.hpp): one
-* literal can drive both, the template generating text and the pattern
-* parsing it back.  DTextTemplate marks its keys {key}, so the pattern to
-* pair with it is make_curly_pattern's.  DTextTemplate also trims the blanks
-* inside the braces and reads {{ and }} as escapes; a pattern does neither.
+* literal can drive both, the template generating text and the pattern parsing
+* it back. DTextTemplate marks its keys {key}, so the pattern to pair with it is
+* make_curly_pattern's. DTextTemplate also trims the blanks inside the braces
+* and reads {{ and }} as escapes; a pattern does neither.
 *
-*   MARKER SYNTAX:
-*   Markers default to "%" / "%" (D_TEXT_PAT_DEFAULT_PREFIX and _SUFFIX).
-* They are configurable via set_markers().  An escape character
-* (default: '\') preceding a prefix marker suppresses capture and
-* matches the prefix literally.
+*   Marker syntax. Markers default to "%" / "%" (D_TEXT_PAT_DEFAULT_PREFIX and
+* _SUFFIX). They are configurable via set_markers(). An escape character
+* (default: '\') preceding a prefix marker suppresses capture and matches the
+* prefix literally.
 *
-*   CAPTURE BOUNDARIES:
-*   Captures are lazy — a capture extends from its start position
-* up to the next literal segment.  Two adjacent captures (with no
+*   Capture boundaries. Captures are lazy — a capture extends from its start
+* position up to the next literal segment. Two adjacent captures (with no
 * literal between them) are malformed and rejected at compile time.
-*   So a capture never holds the literal that follows it: in
-* "%dir%/%file%", dir stops at the first '/'.  Nor does a match try a
-* later occurrence: "%a%-%b%." does not match "x-y.z.", because b stops at
-* the first '.' and the input goes on.
+*   So a capture never holds the literal that follows it: in "%dir%/%file%", dir
+* stops at the first '/'. Nor does a match try a later occurrence: "%a%-%b%."
+* does not match "x-y.z.", because b stops at the first '.' and the input goes
+* on.
 *
-*   USAGE:
+* HOW TO USE
+* ----------
+*   Make a pattern from a literal with its captures marked, then use whichever
+* face is needed:
+*
 *     DTextPattern p("revised: %year%.%month%.%day%");
 *
 *     // predicate face
@@ -58,6 +60,18 @@
 *     std::string fixed = p.rewrite("revised: 2026.10.02", "day", "03");
 *     // fixed == "revised: 2026.10.03"
 *
+* OPTIONS
+* -------
+*   The markers and the escape character, set at run time with set_markers;
+* make_curly_pattern, make_dollar_pattern and make_mustache_pattern choose them
+* at construction.
+*
+* CONFIGURATION
+* -------------
+*   D_TEXT_PAT_DEFAULT_PREFIX, D_TEXT_PAT_DEFAULT_SUFFIX and
+* D_TEXT_PAT_DEFAULT_ESCAPE, defined before the include, set the default markers
+* ("%", "%") and escape ('\').
+*
 *
 * path:      /inc/djinterp/cpp/text/text_pattern.hpp
 * link(s):   TBA
@@ -68,29 +82,16 @@
 /*
 TABLE OF CONTENTS
 =================
-I.    DEFAULTS
-      --------
-
-II.   COMPILED SEGMENT
-      ----------------
-
-III.  TEXT PATTERN
-      ------------
-      a. construction
-      b. marker configuration
-      c.    escape configuration
-            d. CRTP face: do_match
-            e. CRTP face: do_extract
-            f. CRTP face: do_render
-            g. CRTP face: do_rewrite
-            h. find (partial match)
-      i.    accessors
-
-IV.   CONCAT
-      ------
-
-V.    CONVENIENCE FACTORIES
-      ---------------------
+1.  DEFAULTS
+    --------
+2.  COMPILED SEGMENT
+    ----------------
+3.  TEXT PATTERN
+    ------------
+4.  CONCAT
+    ------
+5.  CONVENIENCE FACTORIES
+    ---------------------
 */
 
 #ifndef DJINTERP_TEXT_PATTERN_HPP
@@ -99,6 +100,7 @@ V.    CONVENIENCE FACTORIES
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
+// djinterp
 #include "../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -116,9 +118,10 @@ V.    CONVENIENCE FACTORIES
 
 NS_DJINTERP
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   DEFAULTS                                            ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  DEFAULTS
+//==============================================================================
 
 #ifndef D_TEXT_PAT_DEFAULT_PREFIX
     #define D_TEXT_PAT_DEFAULT_PREFIX    "%"
@@ -132,9 +135,10 @@ NS_DJINTERP
     #define D_TEXT_PAT_DEFAULT_ESCAPE    '\\'
 #endif
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.  COMPILED SEGMENT                                    ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  COMPILED SEGMENT
+//==============================================================================
 
 NS_INTERNAL
 
@@ -155,14 +159,23 @@ NS_INTERNAL
         DTextPatternSegmentKind     kind;
         std::string                 text;
 
+        /**
+         * @brief Constructs an empty literal segment.
+         */
         DTextPatternSegment()
             : kind(text_pattern_segment_literal),
               text()
         {}
 
+        /**
+         * @brief Constructs a segment.
+         *
+         * @param[in] _kind  literal or capture.
+         * @param[in] _text  a literal's text or a capture's key.
+         */
         DTextPatternSegment(
-            DTextPatternSegmentKind   _kind,
-            std::string               _text
+            DTextPatternSegmentKind _kind,
+            std::string             _text
         )
             : kind(_kind),
               text(std::move(_text))
@@ -171,9 +184,10 @@ NS_INTERNAL
 
 NS_END  // internal
 
-///////////////////////////////////////////////////////////////////////////////
-///                III. TEXT PATTERN                                        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  TEXT PATTERN
+//==============================================================================
 
 // DTextPattern
 //   class: marker-aware text pattern engine deriving from the
@@ -192,11 +206,12 @@ public:
     using match_result_type =
         DPatternMatchResult<key_type, value_type>;
 
-    // =================================================================
-    //  a. construction
-    // =================================================================
+    // construction
 
-    // default constructor — empty pattern
+    /**
+     * @brief Constructs an empty pattern with the default markers, "%" and "%",
+     *        and the default escape, '\\'.
+     */
     DTextPattern()
         : m_literal (),
           m_prefix  (D_TEXT_PAT_DEFAULT_PREFIX),
@@ -206,8 +221,14 @@ public:
           m_compile_status(DPatternStatusOk)
     {}
 
-    // from literal (default markers)
-    explicit DTextPattern(
+    /**
+     * @brief Constructs a pattern with the default markers and escape, and
+     *        compiles it.
+     *
+     * @param[in] _literal  the pattern's text.
+     */
+    explicit
+    DTextPattern(
         std::string _literal
     )
         : m_literal (std::move(_literal)),
@@ -220,7 +241,14 @@ public:
         compile();
     }
 
-    // from literal + custom markers
+    /**
+     * @brief Constructs a pattern with markers of the caller's and the default
+     *        escape, and compiles it.
+     *
+     * @param[in] _literal  the pattern's text.
+     * @param[in] _prefix   what opens a capture.
+     * @param[in] _suffix   what closes it.
+     */
     DTextPattern(
         std::string _literal,
         std::string _prefix,
@@ -236,8 +264,16 @@ public:
         compile();
     }
 
-    // from literal + custom markers + custom escape ('\0' for none),
-    // compiled once
+    /**
+     * @brief Constructs a pattern with markers and an escape of the caller's,
+     *        and compiles it once.
+     *
+     * @param[in] _literal  the pattern's text.
+     * @param[in] _prefix   what opens a capture.
+     * @param[in] _suffix   what closes it.
+     * @param[in] _escape   what, before the prefix, makes it literal; '\0' for
+     *                      none.
+     */
     DTextPattern(
         std::string _literal,
         std::string _prefix,
@@ -254,19 +290,36 @@ public:
         compile();
     }
 
-    // =================================================================
-    //  b. marker configuration
-    // =================================================================
+    // marker configuration
 
+    /**
+     * @brief Gives the marker that opens a capture.
+     *
+     * @return the prefix.
+     */
     D_NODISCARD
-    const std::string& prefix() const { return m_prefix; }
+    const std::string& prefix() const
+    {
+        return m_prefix;
+    }
 
+    /**
+     * @brief Gives the marker that closes a capture.
+     *
+     * @return the suffix.
+     */
     D_NODISCARD
-    const std::string& suffix() const { return m_suffix; }
+    const std::string& suffix() const
+    {
+        return m_suffix;
+    }
 
-    // set_markers
-    //   method: changes the marker prefix and suffix and
-    // recompiles the pattern.
+    /**
+     * @brief Changes the markers and recompiles the pattern.
+     *
+     * @param[in] _prefix  what opens a capture.
+     * @param[in] _suffix  what closes it.
+     */
     void set_markers(
         const std::string& _prefix,
         const std::string& _suffix
@@ -280,16 +333,24 @@ public:
         return;
     }
 
-    // =================================================================
-    //  c. escape configuration
-    // =================================================================
+    // escape configuration
 
+    /**
+     * @brief Gives the escape character.
+     *
+     * @return the escape; '\0' for none.
+     */
     D_NODISCARD
-    char escape() const { return m_escape; }
+    char escape() const
+    {
+        return m_escape;
+    }
 
-    // set_escape
-    //   method: changes the escape character and recompiles.
-    // Pass '\0' to disable escape handling entirely.
+    /**
+     * @brief Changes the escape character and recompiles the pattern.
+     *
+     * @param[in] _ch  the escape; '\0' turns escapes off.
+     */
     void set_escape(
         char _ch
     )
@@ -301,14 +362,16 @@ public:
         return;
     }
 
-    // =================================================================
-    //  d. CRTP face: do_match
-    // =================================================================
+    // CRTP face: do_match
 
-    // do_match
-    //   method: returns true iff _in conforms to the full
-    // pattern from start to end.  For partial / substring
-    // matching, use find().
+    /**
+     * @brief Tells whether text conforms to the whole pattern, from its start
+     *        to its end; find() matches part of it.
+     *
+     * @param[in] _in  the text.
+     * @return true if it conforms; false too for a pattern that did not
+     *         compile.
+     */
     D_NODISCARD
     bool do_match(
         const std::string& _in
@@ -322,7 +385,10 @@ public:
         capture_map_type discard;
         size_type        end_pos = 0;
 
-        if (!run_segments(_in, 0, end_pos, discard))
+        if (!run_segments(_in,
+                          0,
+                          end_pos,
+                          discard))
         {
             return false;
         }
@@ -331,14 +397,16 @@ public:
         return (end_pos == _in.size());
     }
 
-    // =================================================================
-    //  e. CRTP face: do_extract
-    // =================================================================
+    // CRTP face: do_extract
 
-    // do_extract
-    //   method: matches _in and returns the populated capture
-    // map.  On failure, returns a DMatchResult with matched
-    // false and an explanatory status code.
+    /**
+     * @brief Matches text and gives the captures.
+     *
+     * @param[in] _in  the text.
+     * @return the result: matched and its captures, or not matched with a
+     *         status saying why; a pattern that did not compile gives its
+     *         compile status.
+     */
     D_NODISCARD
     match_result_type do_extract(
         const std::string& _in
@@ -352,7 +420,10 @@ public:
         capture_map_type captures;
         size_type        end_pos = 0;
 
-        if (!run_segments(_in, 0, end_pos, captures))
+        if (!run_segments(_in,
+                          0,
+                          end_pos,
+                          captures))
         {
             return match_result_type(DPatternStatusNoMatch);
         }
@@ -365,15 +436,16 @@ public:
         return match_result_type(std::move(captures));
     }
 
-    // =================================================================
-    //  f. CRTP face: do_render
-    // =================================================================
+    // CRTP face: do_render
 
-    // do_render
-    //   method: produces text by walking the compiled segments,
-    // emitting literals verbatim and substituting bound values
-    // at each capture point.  Unbound captures emit the empty
-    // string.
+    /**
+     * @brief Writes text by walking the compiled segments: literals verbatim,
+     *        each capture's bound value in its place; a capture not bound
+     *        writes nothing.
+     *
+     * @param[in] _captures  the values, by key.
+     * @return the text.
+     */
     D_NODISCARD
     std::string do_render(
         const capture_map_type& _captures
@@ -403,14 +475,16 @@ public:
         return out;
     }
 
-    // =================================================================
-    //  g. CRTP face: do_rewrite
-    // =================================================================
+    // CRTP face: do_rewrite
 
-    // do_rewrite
-    //   method: parses _in, replaces the binding for _key with
-    // _value, and re-renders.  Returns _in unchanged if the
-    // input does not match the pattern.
+    /**
+     * @brief Parses text, replaces one capture's value, and renders the result.
+     *
+     * @param[in] _in     the text.
+     * @param[in] _key    the capture's key.
+     * @param[in] _value  its new value.
+     * @return the new text; `_in` itself where it does not match the pattern.
+     */
     D_NODISCARD
     std::string do_rewrite(
         const std::string& _in,
@@ -425,20 +499,22 @@ public:
             return _in;
         }
 
-        r.m_captures.set(_key, _value);
+        r.m_captures.set(_key,
+                         _value);
 
         return do_render(r.m_captures);
     }
 
-    // =================================================================
-    //  h. find (partial match)
-    // =================================================================
+    // find (partial match)
 
-    // find
-    //   method: scans _in for the first occurrence of the
-    // pattern.  Returns true on success, with _pos set to the
-    // start position and _out populated.  Returns false if no
-    // occurrence is found.
+    /**
+     * @brief Scans text for the pattern's first occurrence.
+     *
+     * @param[in]  _in   the text.
+     * @param[out] _pos  where the occurrence starts, on success.
+     * @param[out] _out  the captures, on success; a no-match result otherwise.
+     * @return true if an occurrence was found.
+     */
     bool find(
         const std::string& _in,
         size_type&         _pos,
@@ -448,13 +524,14 @@ public:
         if (m_compile_status != DPatternStatusOk)
         {
             _out = match_result_type(m_compile_status);
+
             return false;
         }
 
         // determine the longest leading literal to anchor the search
         std::string anchor;
 
-        if ( !m_segments.empty() &&
+        if ( (!m_segments.empty()) &&
              (m_segments.front().kind ==
               internal::text_pattern_segment_literal) )
         {
@@ -467,21 +544,27 @@ public:
         {
             size_type candidate = (anchor.empty())
                                 ? start
-                                : _in.find(anchor, start);
+                                : _in.find(anchor,
+                                           start);
 
             if (candidate == std::string::npos)
             {
                 _out = match_result_type(DPatternStatusNoMatch);
+
                 return false;
             }
 
             capture_map_type captures;
             size_type        end_pos = 0;
 
-            if (run_segments(_in, candidate, end_pos, captures))
+            if (run_segments(_in,
+                             candidate,
+                             end_pos,
+                             captures))
             {
                 _pos = candidate;
                 _out = match_result_type(std::move(captures));
+
                 return true;
             }
 
@@ -490,29 +573,51 @@ public:
         }
 
         _out = match_result_type(DPatternStatusNoMatch);
+
         return false;
     }
 
-    // =================================================================
-    //  i. accessors
-    // =================================================================
+    // accessors
 
+    /**
+     * @brief Gives the pattern's text.
+     *
+     * @return the text.
+     */
     D_NODISCARD
-    const std::string& literal() const { return m_literal; }
+    const std::string& literal() const
+    {
+        return m_literal;
+    }
 
+    /**
+     * @brief Gives the status the last compile left.
+     *
+     * @return DPatternStatusOk, or DPatternStatusMalformed.
+     */
     D_NODISCARD
-    DPatternStatus compile_status() const { return m_compile_status; }
+    DPatternStatus compile_status() const
+    {
+        return m_compile_status;
+    }
 
+    /**
+     * @brief Tells whether the pattern compiled.
+     *
+     * @return true if it did.
+     */
     D_NODISCARD
     bool is_compiled_ok() const
     {
         return (m_compile_status == DPatternStatusOk);
     }
 
-    // capture_keys
-    //   method: returns the list of capture keys in the order
-    // they appear in the literal.  Useful for diagnostics and
-    // for verifying that a binding map covers every capture.
+    /**
+     * @brief Lists the captures' keys in the order they appear, for diagnostics
+     *        and to check that a binding map covers every capture.
+     *
+     * @return the keys.
+     */
     D_NODISCARD
     std::vector<std::string> capture_keys() const
     {
@@ -529,29 +634,39 @@ public:
         return keys;
     }
 
-    // segment_count
-    //   method: returns the number of compiled segments.
+    /**
+     * @brief Counts the compiled segments.
+     *
+     * @return how many.
+     */
     D_NODISCARD
-    size_type segment_count() const { return m_segments.size(); }
+    size_type segment_count() const
+    {
+        return m_segments.size();
+    }
 
 private:
 
-    // =================================================================
-    //  internal: compilation
-    // =================================================================
+    // internal: compilation
 
-    // compile
-    //   method: scans the literal and produces the segment
-    // list.  Adjacent captures (with no literal between) cause
-    // the pattern to be marked malformed.
+    /**
+     * @brief Scans the pattern's text into segments: an escape before the
+     *        prefix makes the prefix literal, and a prefix with a suffix after
+     *        it opens a capture.
+     *
+     * @note The pattern is marked malformed for an empty marker, and for two
+     *       captures with no literal between them.
+     */
     void compile()
     {
         m_segments.clear();
         m_compile_status = DPatternStatusOk;
 
-        if (m_prefix.empty() || m_suffix.empty())
+        if ( (m_prefix.empty()) ||
+             (m_suffix.empty()) )
         {
             m_compile_status = DPatternStatusMalformed;
+
             return;
         }
 
@@ -567,11 +682,11 @@ private:
         while (i < m_literal.size())
         {
             // escape: emit the prefix as a literal char and skip
-            if ( (m_escape != '\0')                       &&
-                 (m_literal[i] ==
-                    static_cast<char>(m_escape))          &&
-                 ((i + 1 + pfx_len) <= m_literal.size())  &&
-                 (m_literal.compare(i + 1, pfx_len,
+            if ( (m_escape != '\0')                            &&
+                 (m_literal[i] == static_cast<char>(m_escape)) &&
+                 ((i + 1 + pfx_len) <= m_literal.size())       &&
+                 (m_literal.compare(i + 1,
+                                    pfx_len,
                                     m_prefix) == 0) )
             {
                 buffer.append(m_prefix);
@@ -582,12 +697,13 @@ private:
 
             // prefix: open a capture
             if ( ((i + pfx_len) <= m_literal.size()) &&
-                 (m_literal.compare(i, pfx_len,
+                 (m_literal.compare(i,
+                                    pfx_len,
                                     m_prefix) == 0) )
             {
                 size_type key_start = i + pfx_len;
-                size_type sfx_pos   = m_literal.find(
-                    m_suffix, key_start);
+                size_type sfx_pos   = m_literal.find(m_suffix,
+                                                     key_start);
 
                 if (sfx_pos != std::string::npos)
                 {
@@ -595,8 +711,8 @@ private:
                     if (!buffer.empty())
                     {
                         m_segments.emplace_back(
-                            internal::text_pattern_segment_literal,
-                            std::move(buffer));
+                                       internal::text_pattern_segment_literal,
+                                       std::move(buffer));
                         buffer.clear();
                         last_was_capture = false;
                     }
@@ -605,15 +721,16 @@ private:
                     if (last_was_capture)
                     {
                         m_compile_status = DPatternStatusMalformed;
+
                         return;
                     }
 
-                    std::string key = m_literal.substr(
-                        key_start, sfx_pos - key_start);
+                    std::string key = m_literal.substr(key_start,
+                                                       sfx_pos - key_start);
 
                     m_segments.emplace_back(
-                        internal::text_pattern_segment_capture,
-                        std::move(key));
+                                   internal::text_pattern_segment_capture,
+                                   std::move(key));
 
                     last_was_capture = true;
                     i = sfx_pos + sfx_len;
@@ -630,24 +747,28 @@ private:
         // flush trailing literal buffer
         if (!buffer.empty())
         {
-            m_segments.emplace_back(
-                internal::text_pattern_segment_literal,
-                std::move(buffer));
+            m_segments.emplace_back(internal::text_pattern_segment_literal,
+                                    std::move(buffer));
         }
 
         return;
     }
 
-    // =================================================================
-    //  internal: matching engine
-    // =================================================================
+    // internal: matching engine
 
-    // run_segments
-    //   method: attempts to match the compiled segments against
-    // _in starting at _start.  On success, _end_pos is set to
-    // the first input position past the matched region and
-    // captures are populated.  Captures are lazy — each capture
-    // extends to the next occurrence of the following literal.
+    /**
+     * @brief Matches the compiled segments against text from a position,
+     *        filling the captures.
+     *
+     * @note Captures are lazy: each extends to the next occurrence of the
+     *       literal after it.
+     *
+     * @param[in]     _in        the text.
+     * @param[in]     _start     where to start.
+     * @param[out]    _end_pos   the first position past the match, on success.
+     * @param[in,out] _captures  the captures.
+     * @return true if the segments matched.
+     */
     bool run_segments(
         const std::string& _in,
         size_type          _start,
@@ -668,7 +789,8 @@ private:
                     return false;
                 }
 
-                if (_in.compare(pos, seg.text.size(),
+                if (_in.compare(pos,
+                                seg.text.size(),
                                 seg.text) != 0)
                 {
                     return false;
@@ -692,7 +814,8 @@ private:
                         return false;
                     }
 
-                    size_type lit_pos = _in.find(next.text, pos);
+                    size_type lit_pos = _in.find(next.text,
+                                                 pos);
 
                     if (lit_pos == std::string::npos)
                     {
@@ -719,9 +842,7 @@ private:
         return true;
     }
 
-    // =================================================================
-    //  storage
-    // =================================================================
+    // storage
 
     std::string                                 m_literal;
     std::string                                 m_prefix;
@@ -731,21 +852,26 @@ private:
     DPatternStatus                              m_compile_status;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                IV.  CONCAT                                              ///
-///////////////////////////////////////////////////////////////////////////////
 
-// concat
-//   function: produces a new DTextPattern whose literal is the
-// concatenation of _left's and _right's literals.  Both
-// patterns must share the same marker and escape configuration;
-// if they disagree, _left's markers and escape are used.  This is
-// the text-specific composition primitive — sub-patterns combine
-// into full-file patterns the same way functions compose into
-// pipelines.
+//==============================================================================
+// 4.  CONCAT
+//==============================================================================
+
+/**
+ * @brief Makes a pattern whose text is two patterns' texts joined, with the
+ *        left's markers and escape where the two disagree.
+ *
+ * @note The composition primitive of text: sub-patterns combine into a whole
+ *       file's pattern as functions compose into pipelines.
+ *
+ * @param[in] _left   the first pattern.
+ * @param[in] _right  the second.
+ * @return the pattern.
+ */
 D_NODISCARD
 inline
-DTextPattern concat(
+DTextPattern
+concat(
     const DTextPattern& _left,
     const DTextPattern& _right
 )
@@ -756,53 +882,80 @@ DTextPattern concat(
                         _left.escape());
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                V.   CONVENIENCE FACTORIES                               ///
-///////////////////////////////////////////////////////////////////////////////
 
-// make_pattern
-//   function: builds a DTextPattern with default markers ("%").
+//==============================================================================
+// 5.  CONVENIENCE FACTORIES
+//==============================================================================
+
+/**
+ * @brief Makes a pattern with the default markers, "%" and "%".
+ *
+ * @param[in] _literal  the pattern's text.
+ * @return the pattern.
+ */
 D_NODISCARD
 inline
-DTextPattern make_pattern(
+DTextPattern
+make_pattern(
     const std::string& _literal
 )
 {
     return DTextPattern(_literal);
 }
 
-// make_curly_pattern
-//   function: builds a DTextPattern using "{" / "}" as markers.
+/**
+ * @brief Makes a pattern with "{" and "}" as markers.
+ *
+ * @param[in] _literal  the pattern's text.
+ * @return the pattern.
+ */
 D_NODISCARD
 inline
-DTextPattern make_curly_pattern(
+DTextPattern
+make_curly_pattern(
     const std::string& _literal
 )
 {
-    return DTextPattern(_literal, "{", "}");
+    return DTextPattern(_literal,
+                        "{",
+                        "}");
 }
 
-// make_dollar_pattern
-//   function: builds a DTextPattern using "${" / "}" as markers.
+/**
+ * @brief Makes a pattern with "${" and "}" as markers.
+ *
+ * @param[in] _literal  the pattern's text.
+ * @return the pattern.
+ */
 D_NODISCARD
 inline
-DTextPattern make_dollar_pattern(
+DTextPattern
+make_dollar_pattern(
     const std::string& _literal
 )
 {
-    return DTextPattern(_literal, "${", "}");
+    return DTextPattern(_literal,
+                        "${",
+                        "}");
 }
 
-// make_mustache_pattern
-//   function: builds a DTextPattern using "{{" / "}}" as markers,
-// matching Mustache / Handlebars convention.
+/**
+ * @brief Makes a pattern with "{{" and "}}" as markers, the Mustache and
+ *        Handlebars convention.
+ *
+ * @param[in] _literal  the pattern's text.
+ * @return the pattern.
+ */
 D_NODISCARD
 inline
-DTextPattern make_mustache_pattern(
+DTextPattern
+make_mustache_pattern(
     const std::string& _literal
 )
 {
-    return DTextPattern(_literal, "{{", "}}");
+    return DTextPattern(_literal,
+                        "{{",
+                        "}}");
 }
 
 NS_END  // djinterp

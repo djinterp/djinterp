@@ -1,11 +1,10 @@
 /*******************************************************************************
 * djinterp [cpp][text]                                markup_string_template.hpp
 *
-*   Delimiter-agnostic string-templating engine for producing markup
-* (XML, HTML, or any other format) via variable interpolation,
-* partial inclusion, and simple sectioning. Inspired by handlebars /
-* mustache but with the delimiter strings made fully configurable so
-* the same engine can drive any syntactic style:
+* Delimiter-agnostic string-templating engine for producing markup (XML, HTML,
+* or any other format) via variable interpolation, partial inclusion, and simple
+* sectioning. Inspired by handlebars / mustache but with the delimiter strings
+* made fully configurable so the same engine can drive any syntactic style:
 *
 *     default:     "Hello {name}!"
 *     handlebars:  "Hello {{name}}!"
@@ -15,17 +14,15 @@
 *     square:      "Hello [[name]]!"
 *     custom:      "Hello |START| name |END|!"
 *
-*   The engine is the SHARED CORE for both `DXmlStringTemplate` and
-* `DHtmlStringTemplate`. Those types are thin facades layered on top
-* of `DMarkupStringTemplate<EscapePolicy>` - they bind a specific
-* escape policy and inherit the rest. The split exists because the
-* only meaningful difference between XML and HTML interpolation is
-* the entity reference for the apostrophe (`&apos;` for XML,
-* `&#39;` for HTML, since older HTML versions did not define
+*   The engine is the shared core for both `DXmlStringTemplate` and
+* `DHtmlStringTemplate`. Those types are thin facades layered on top of
+* `DMarkupStringTemplate<EscapePolicy>` - they bind a specific escape policy and
+* inherit the rest. The split exists because the only meaningful difference
+* between XML and HTML interpolation is the entity reference for the apostrophe
+* (`&apos;` for XML, `&#39;` for HTML, since older HTML versions did not define
 * `&apos;`).
 *
-*   ESCAPE POLICY:
-*   The class template's first parameter is a struct exposing a
+*   Escape policy. The class template's first parameter is a struct exposing a
 * single static method:
 *
 *     struct my_escape_policy {
@@ -38,49 +35,68 @@
 *     - `DHtmlEscapePolicy`  - HTML-compatible entity references
 *     - `DNullEscapePolicy` - no escaping (raw substitution)
 *
-*   FEATURES:
-*   - variable interpolation        {name}
-*   - partial inclusion             {>partial_name}
-*   - section open / close          {#section_name} ... {/section_name}
-*   - comments                      {!ignored content}
-*   - raw (un-escaped) variable     {&name}
-*   - context with scalar / list / partial bindings
-*   - arbitrary nesting depth via partials calling partials
+*   Features:
+*     - variable interpolation        {name}
+*     - partial inclusion             {>partial_name}
+*     - section open / close          {#section_name} ... {/section_name}
+*     - comments                      {!ignored content}
+*     - raw (un-escaped) variable     {&name}
+*     - context with scalar / list / partial bindings
+*     - arbitrary nesting depth via partials calling partials
 *
-*   ZERO COUPLING TO MARKUP ASTs:
-*   The engine produces a `std::string`. That string can be written
-* to disk, sent over the wire, set as the text content of a markup
-* node, or fed back into a parser. This header has no dependency on
-* `xml_template.hpp` or `html_template.hpp`, so those headers may
-* include this one (directly or via the facade headers) freely.
+*   Zero coupling to markup ASTs. The engine produces a `std::string`. That
+* string can be written to disk, sent over the wire, set as the text content of
+* a markup node, or fed back into a parser. This header has no dependency on
+* `xml_template.hpp` or `html_template.hpp`, so those headers may include this
+* one (directly or via the facade headers) freely.
+*
+* HOW TO USE
+* ----------
+*   Compile a template once, bind values in a context, and render it as often as
+* needed; the XML and HTML facades are the usual way in:
+*
+*     auto t = make_markup_string_template<DHtmlEscapePolicy>(
+*                  "<p>{name}</p>",
+*                  DMarkupStringTemplateSyntaxDefault());
+*     DMarkupStringTemplateContext<DHtmlEscapePolicy> ctx;
+*
+*     ctx.set("name", "Hello & World");
+*     std::string out = t.render(ctx);   // <p>Hello &amp; World</p>
+*
+*   Another syntax tag (DMarkupStringTemplateSyntaxHandlebars, ...) chooses
+* other delimiters.
+*
+* OPTIONS
+* -------
+*   The escape policy, a template argument; the delimiter syntax, chosen by tag
+* at construction; the bindings, at each render.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
 *
 *
 * path:      /inc/djinterp/cpp/text/markup_string_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.09
-*                                                            revised: 2026.11.15
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    SYNTAX POLICY STRUCTS
-      ---------------------
-
-II.   ESCAPE POLICY STRUCTS
-      ---------------------
-
-III.  INTERNAL TOKEN TYPES & PARSE HELPERS
-      ------------------------------------
-
-IV.   DMarkupStringTemplateContext<EscapePolicy>
-      ---------------------------------------------
-
-V.    DMarkupStringTemplate<EscapePolicy>
-      -------------------------------------
-
-VI.   FREE HELPERS / FACTORIES
-      ------------------------
+1.  SYNTAX POLICY STRUCTS
+    ---------------------
+2.  ESCAPE POLICY STRUCTS
+    ---------------------
+3.  INTERNAL TOKEN TYPES & PARSE HELPERS
+    ------------------------------------
+4.  THE CONTEXT (DMarkupStringTemplateContext)
+    ------------------------------------------
+5.  THE TEMPLATE (DMarkupStringTemplate)
+    ------------------------------------
+6.  FREE HELPERS / FACTORIES
+    ------------------------
 */
 
 #ifndef DJINTERP_TEXT_MARKUP_STRING_TEMPLATE_HPP
@@ -89,6 +105,7 @@ VI.   FREE HELPERS / FACTORIES
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
+// djinterp
 #include "../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -109,9 +126,10 @@ VI.   FREE HELPERS / FACTORIES
 
 NS_DJINTERP
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   SYNTAX POLICY STRUCTS                               ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  SYNTAX POLICY STRUCTS
+//==============================================================================
 
 // DMarkupStringTemplateSyntaxTag
 //   struct: empty base for all syntax policy tags. Lets traits
@@ -255,9 +273,10 @@ struct DMarkupStringTemplateSyntaxXmlPi
     D_STATIC_CONSTEXPR const char*  comment_marker       = "rem ";
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.   ESCAPE POLICY STRUCTS                              ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  ESCAPE POLICY STRUCTS
+//==============================================================================
 
 // DMarkupEscapePolicyTag
 //   struct: empty base for all escape policy tags. Lets traits
@@ -272,6 +291,13 @@ struct DMarkupEscapePolicyTag
 struct DXmlEscapePolicy
 :   DMarkupEscapePolicyTag
 {
+    /**
+     * @brief Writes text with the five XML entity references in place: &amp;,
+     *        &lt;, &gt;, &quot; and &apos;.
+     *
+     * @param[in,out] _out  the stream.
+     * @param[in]     _in   the text.
+     */
     static
     void escape(
         std::ostream&      _out,
@@ -292,6 +318,8 @@ struct DXmlEscapePolicy
                 default:    _out << c;         break;
             }
         }
+
+        return;
     }
 };
 
@@ -304,6 +332,14 @@ struct DXmlEscapePolicy
 struct DHtmlEscapePolicy
 :   DMarkupEscapePolicyTag
 {
+    /**
+     * @brief Writes text with HTML's entity references in place: as XML's, but
+     *        the apostrophe becomes &#39;, as &apos; is not defined before
+     *        HTML5.
+     *
+     * @param[in,out] _out  the stream.
+     * @param[in]     _in   the text.
+     */
     static
     void escape(
         std::ostream&      _out,
@@ -324,6 +360,8 @@ struct DHtmlEscapePolicy
                 default:    _out << c;         break;
             }
         }
+
+        return;
     }
 };
 
@@ -335,6 +373,13 @@ struct DHtmlEscapePolicy
 struct DNullEscapePolicy
 :   DMarkupEscapePolicyTag
 {
+    /**
+     * @brief Writes text verbatim, for content that is not markup:
+     *        configuration files, generated code, plain-text mail.
+     *
+     * @param[in,out] _out  the stream.
+     * @param[in]     _in   the text.
+     */
     static
     void escape(
         std::ostream&      _out,
@@ -342,12 +387,15 @@ struct DNullEscapePolicy
     )
     {
         _out << _in;
+
+        return;
     }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                III.   INTERNAL TOKEN TYPES & PARSE HELPERS              ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  INTERNAL TOKEN TYPES & PARSE HELPERS
+//==============================================================================
 
 NS_INTERNAL
 
@@ -374,34 +422,52 @@ NS_INTERNAL
         std::vector<DMarkupStringTemplateToken>     children;
     };
 
-    // markup_string_template_trim_helper
-    //   function: returns `_in` with leading and trailing ASCII
-    // whitespace stripped.
+    /**
+     * @brief Strips leading and trailing ASCII whitespace.
+     *
+     * @param[in] _in  the text.
+     * @return the stripped text.
+     */
     inline
-    std::string markup_string_template_trim_helper(
+    std::string
+    markup_string_template_trim_helper(
         const std::string& _in
     )
     {
         const std::size_t   n = _in.size();
         std::size_t         a = 0;
-        while ( (a < n) && ( (_in[a] == ' ')  || (_in[a] == '\t') ||
-                             (_in[a] == '\n') || (_in[a] == '\r') ) )
+        while ( (a < n) &&
+                ( (_in[a] == ' ')  ||
+                  (_in[a] == '\t') ||
+                  (_in[a] == '\n') ||
+                  (_in[a] == '\r') ) )
         {
             ++a;
         }
         std::size_t         b = n;
-        while ( (b > a) && ( (_in[b - 1] == ' ')  || (_in[b - 1] == '\t') ||
-                             (_in[b - 1] == '\n') || (_in[b - 1] == '\r') ) )
+        while ( (b > a) &&
+                ( (_in[b - 1] == ' ')  ||
+                  (_in[b - 1] == '\t') ||
+                  (_in[b - 1] == '\n') ||
+                  (_in[b - 1] == '\r') ) )
         {
             --b;
         }
-        return _in.substr(a, b - a);
+
+        return _in.substr(a,
+                          b - a);
     }
 
-    // markup_string_template_starts_with_helper
-    //   function: true if `_s` begins with `_prefix`.
+    /**
+     * @brief Tells whether a string begins with a prefix.
+     *
+     * @param[in] _s       the string.
+     * @param[in] _prefix  the prefix; an empty prefix begins every string.
+     * @return true if it does.
+     */
     inline
-    bool markup_string_template_starts_with_helper(
+    bool
+    markup_string_template_starts_with_helper(
         const std::string& _s,
         const std::string& _prefix
     )
@@ -410,11 +476,15 @@ NS_INTERNAL
         {
             return false;
         }
+
         if (_s.size() < _prefix.size())
         {
             return false;
         }
-        return (_s.compare(0, _prefix.size(), _prefix) == 0);
+
+        return (_s.compare(0,
+                           _prefix.size(),
+                           _prefix) == 0);
     }
 
 NS_END  // internal
@@ -423,9 +493,10 @@ NS_END  // internal
 template<typename EscapePolicy>
 class DMarkupStringTemplate;
 
-///////////////////////////////////////////////////////////////////////////////
-///                IV.   DMarkupStringTemplateContext                     ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  THE CONTEXT (DMarkupStringTemplateContext)
+//==============================================================================
 
 // DMarkupStringTemplateContext
 //   class: variable bindings, list bindings, and (optional)
@@ -465,40 +536,61 @@ public:
 
     /// scalar bindings
 
-    // set
-    //   function: binds `_key` to a string value.
+    /**
+     * @brief Binds a key to a string.
+     *
+     * @param[in] _key    the key.
+     * @param[in] _value  the value.
+     */
     void set(
         const std::string& _key,
         const std::string& _value
     )
     {
         m_values[_key] = _value;
+
+        return;
     }
 
-    // set
-    //   function: binds `_key` to an integer value (formatted via
-    // std::to_string).
+    /**
+     * @brief Binds a key to an integer, spelled through std::to_string.
+     *
+     * @param[in] _key    the key.
+     * @param[in] _value  the value.
+     */
     void set(
         const std::string& _key,
         long long          _value
     )
     {
         m_values[_key] = std::to_string(_value);
+
+        return;
     }
 
-    // set_bool
-    //   function: binds `_key` to a boolean. Stored as "true" /
-    // "false" but additionally usable as a section condition.
+    /**
+     * @brief Binds a key to a boolean, stored as "true" or "false" and usable
+     *        as a section's condition.
+     *
+     * @param[in] _key    the key.
+     * @param[in] _value  the value.
+     */
     void set_bool(
         const std::string& _key,
         bool               _value
     )
     {
         m_values[_key] = _value ? "true" : "false";
+
+        return;
     }
 
-    // has
-    //   function: true if `_key` has a scalar binding.
+    /**
+     * @brief Tells whether a key has a scalar binding.
+     *
+     * @param[in] _key  the key.
+     * @return true if it has.
+     */
     bool has(
         const std::string& _key
     ) const
@@ -506,9 +598,12 @@ public:
         return (m_values.find(_key) != m_values.end());
     }
 
-    // get
-    //   function: returns the bound value for `_key`, or the
-    // empty string if absent.
+    /**
+     * @brief Gives a key's scalar value.
+     *
+     * @param[in] _key  the key.
+     * @return the value, or the empty string where the key is not bound.
+     */
     const std::string& get(
         const std::string& _key
     ) const
@@ -518,13 +613,17 @@ public:
         {
             return s_empty();
         }
+
         return it->second;
     }
 
-    // is_truthy
-    //   function: true if `_key` is bound to a value that should
-    // gate a section on. False for missing, empty, "false", or
-    // "0"; true for everything else.
+    /**
+     * @brief Tells whether a key's value should open a section.
+     *
+     * @param[in] _key  the key.
+     * @return false for a key not bound, and for "", "false" or "0"; true for
+     *         everything else.
+     */
     bool is_truthy(
         const std::string& _key
     ) const
@@ -533,37 +632,56 @@ public:
         {
             return false;
         }
+
         const std::string&  v = this->get(_key);
-        return ( (!v.empty()) && (v != "false") && (v != "0") );
+
+        return ( (!v.empty())   &&
+                 (v != "false") &&
+                 (v != "0") );
     }
 
     /// list bindings
 
-    // set_list
-    //   function: binds `_key` to a list of child contexts.
-    // Sections named `_key` will iterate, rendering their body
-    // once per entry.
+    /**
+     * @brief Binds a key to a list of child contexts; a section of that name
+     *        renders its body once for each.
+     *
+     * @param[in] _key    the key.
+     * @param[in] _items  the contexts.
+     */
     void set_list(
-        const std::string&                                 _key,
-        const std::vector<DMarkupStringTemplateContext>&   _items
+        const std::string&                               _key,
+        const std::vector<DMarkupStringTemplateContext>& _items
     )
     {
         m_lists[_key] = _items;
+
+        return;
     }
 
-    // append_to_list
-    //   function: appends a single child context to the list
-    // bound at `_key`, creating the list if absent.
+    /**
+     * @brief Appends a child context to the list bound at a key, making the
+     *        list if it is absent.
+     *
+     * @param[in] _key   the key.
+     * @param[in] _item  the context.
+     */
     void append_to_list(
-        const std::string&                    _key,
-        const DMarkupStringTemplateContext&   _item
+        const std::string&                  _key,
+        const DMarkupStringTemplateContext& _item
     )
     {
         m_lists[_key].push_back(_item);
+
+        return;
     }
 
-    // has_list
-    //   function: true if `_key` has a list binding.
+    /**
+     * @brief Tells whether a key has a list binding.
+     *
+     * @param[in] _key  the key.
+     * @return true if it has.
+     */
     bool has_list(
         const std::string& _key
     ) const
@@ -571,9 +689,12 @@ public:
         return (m_lists.find(_key) != m_lists.end());
     }
 
-    // get_list
-    //   function: returns the list bound at `_key`. Returns an
-    // empty vector reference if absent.
+    /**
+     * @brief Gives the list bound at a key.
+     *
+     * @param[in] _key  the key.
+     * @return the list, or an empty one where the key is not bound.
+     */
     const std::vector<DMarkupStringTemplateContext>& get_list(
         const std::string& _key
     ) const
@@ -583,25 +704,35 @@ public:
         {
             return s_empty_list();
         }
+
         return it->second;
     }
 
     /// partial overrides
 
-    // set_partial
-    //   function: registers (or overrides) a partial template
-    // for this render. Takes shared ownership.
+    /**
+     * @brief Registers, or overrides, a partial for this render, shared.
+     *
+     * @param[in] _name  the partial's name.
+     * @param[in] _tpl   the partial.
+     */
     void set_partial(
         const std::string&   _name,
         const partial_ptr_t& _tpl
     )
     {
         m_partials[_name] = _tpl;
+
+        return;
     }
 
-    // find_partial
-    //   function: looks up a partial by name. Returns an empty
-    // shared_ptr if the context does not override that name.
+    /**
+     * @brief Looks up a partial by name.
+     *
+     * @param[in] _name  the name.
+     * @return the partial, or an empty pointer where this context does not
+     *         override the name.
+     */
     const partial_ptr_t& find_partial(
         const std::string& _name
     ) const
@@ -611,37 +742,48 @@ public:
         {
             return s_empty_partial();
         }
+
         return it->second;
     }
 
 private:
-    // s_empty
-    //   function: holds the canonical empty-string return for
-    // `get` on a missing key.
+    /**
+     * @brief Gives the empty string get() returns for a key not bound.
+     *
+     * @return the empty string.
+     */
     static
     const std::string& s_empty()
     {
         static const std::string e;
+
         return e;
     }
 
-    // s_empty_list
-    //   function: holds the canonical empty-list return for
-    // `get_list` on a missing key.
+    /**
+     * @brief Gives the empty list get_list() returns for a key not bound.
+     *
+     * @return the empty list.
+     */
     static
     const std::vector<DMarkupStringTemplateContext>& s_empty_list()
     {
         static const std::vector<DMarkupStringTemplateContext> e;
+
         return e;
     }
 
-    // s_empty_partial
-    //   function: holds the canonical empty-shared_ptr return
-    // for `find_partial` on a missing key.
+    /**
+     * @brief Gives the empty pointer find_partial() returns for a name not
+     *        found.
+     *
+     * @return the empty pointer.
+     */
     static
     const partial_ptr_t& s_empty_partial()
     {
         static const partial_ptr_t e;
+
         return e;
     }
 
@@ -658,9 +800,10 @@ private:
     partial_map_t   m_partials;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                V.   DMarkupStringTemplate                              ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 5.  THE TEMPLATE (DMarkupStringTemplate)
+//==============================================================================
 
 // DMarkupStringTemplate
 //   class: a parsed string template. Owns its source string,
@@ -703,8 +846,10 @@ public:
 
     /// constructors
 
-    // DMarkupStringTemplate (default)
-    //   ctor: empty source, default-syntax delimiters.
+    /**
+     * @brief Constructs a template with no source and the default delimiters,
+     *        "{" and "}".
+     */
     DMarkupStringTemplate()
     :   m_open_tag(DMarkupStringTemplateSyntaxDefault::open_tag),
         m_close_tag(DMarkupStringTemplateSyntaxDefault::close_tag),
@@ -722,11 +867,15 @@ public:
         m_tokens()
     {}
 
-    // DMarkupStringTemplate (from source, default syntax)
-    //   ctor: takes source text; uses default delimiters.
+    /**
+     * @brief Constructs a template from source, with the default delimiters,
+     *        and parses it.
+     *
+     * @param[in] _source  the source.
+     */
     explicit
     DMarkupStringTemplate(
-        const std::string&  _source
+        const std::string& _source
     )
     :   DMarkupStringTemplate()
     {
@@ -734,14 +883,19 @@ public:
         this->parse_now();
     }
 
-    // DMarkupStringTemplate (from source + syntax policy)
-    //   ctor: takes source text and a syntax policy struct.
-    // The policy's `D_STATIC_CONSTEXPR const char*` constants
-    // are copied into the instance's runtime delimiter strings.
+    /**
+     * @brief Constructs a template from source and a syntax policy, whose
+     *        constants are copied into the template's delimiters, and parses
+     *        it.
+     *
+     * @tparam    Syntax   a syntax policy, such as
+     *                     DMarkupStringTemplateSyntaxDefault.
+     * @param[in] _source  the source.
+     */
     template<typename Syntax>
     DMarkupStringTemplate(
-        const std::string&  _source,
-        Syntax              /*syntax_tag*/
+        const std::string& _source,
+        Syntax             /*syntax_tag*/
     )
     :   m_open_tag(Syntax::open_tag),
         m_close_tag(Syntax::close_tag),
@@ -755,15 +909,22 @@ public:
         m_tokens()
     {
         this->parse_now();
+
+        return;
     }
 
-    // DMarkupStringTemplate (from source + explicit delimiters)
-    //   ctor: takes source text and explicit open/close
-    // delimiter strings. All other markers stay at default.
+    /**
+     * @brief Constructs a template from source and delimiters of the caller's,
+     *        every marker at its default, and parses it.
+     *
+     * @param[in] _source     the source.
+     * @param[in] _open_tag   what opens a directive.
+     * @param[in] _close_tag  what closes one.
+     */
     DMarkupStringTemplate(
-        const std::string&  _source,
-        const std::string&  _open_tag,
-        const std::string&  _close_tag
+        const std::string& _source,
+        const std::string& _open_tag,
+        const std::string& _close_tag
     )
     :   DMarkupStringTemplate()
     {
@@ -775,27 +936,38 @@ public:
 
     /// configuration
 
-    // set_source
-    //   function: replaces the template source, and parses it.
+    /**
+     * @brief Replaces the source, and parses it.
+     *
+     * @param[in] _source  the source.
+     */
     void set_source(
         const std::string& _source
     )
     {
         m_source = _source;
         this->parse_now();
+
+        return;
     }
 
-    // source
-    //   function: returns the current source string.
+    /**
+     * @brief Gives the source.
+     *
+     * @return the source.
+     */
     const std::string& source() const
     {
         return m_source;
     }
 
-    // set_delimiters
-    //   function: overrides the open / close delimiter strings.
-    // Either may be empty - empty open_tag disables
-    // interpolation entirely (the template renders verbatim).
+    /**
+     * @brief Overrides the delimiters, and parses the source again.
+     *
+     * @param[in] _open_tag   what opens a directive; empty turns interpolation
+     *                        off, so the template renders verbatim.
+     * @param[in] _close_tag  what closes one.
+     */
     void set_delimiters(
         const std::string& _open_tag,
         const std::string& _close_tag
@@ -804,11 +976,20 @@ public:
         m_open_tag  = _open_tag;
         m_close_tag = _close_tag;
         this->parse_now();
+
+        return;
     }
 
-    // set_markers
-    //   function: overrides the directive-classification
-    // markers. Pass empty string to disable a directive class.
+    /**
+     * @brief Overrides the markers that tell directives apart, and parses the
+     *        source again; an empty marker turns its class of directive off.
+     *
+     * @param[in] _raw_marker            what marks a variable not escaped.
+     * @param[in] _partial_marker        what marks a partial's include.
+     * @param[in] _section_open_marker   what opens a section.
+     * @param[in] _section_close_marker  what closes one.
+     * @param[in] _comment_marker        what marks a comment.
+     */
     void set_markers(
         const std::string& _raw_marker,
         const std::string& _partial_marker,
@@ -823,45 +1004,66 @@ public:
         m_section_close_marker = _section_close_marker;
         m_comment_marker       = _comment_marker;
         this->parse_now();
+
+        return;
     }
 
     /// partial registry
 
-    // add_partial
-    //   function: registers a partial template under `_name`.
-    // The partial is shared-owned; the same partial may be
-    // registered under multiple names or in multiple parents.
+    /**
+     * @brief Registers a partial under a name, shared, so one partial may serve
+     *        several names or parents.
+     *
+     * @param[in] _name     the name.
+     * @param[in] _partial  the partial.
+     */
     void add_partial(
         const std::string&   _name,
         const partial_ptr_t& _partial
     )
     {
         m_partials[_name] = _partial;
+
+        return;
     }
 
-    // add_partial
-    //   function: registers a partial by value (copies into a
-    // new shared handle).
+    /**
+     * @brief Registers a copy of a partial under a name, in a new shared
+     *        handle.
+     *
+     * @param[in] _name     the name.
+     * @param[in] _partial  the partial.
+     */
     void add_partial(
-        const std::string&            _name,
-        const DMarkupStringTemplate&  _partial
+        const std::string&           _name,
+        const DMarkupStringTemplate& _partial
     )
     {
         m_partials[_name] =
             std::make_shared<DMarkupStringTemplate>(_partial);
+
+        return;
     }
 
-    // remove_partial
-    //   function: removes the partial registered under `_name`.
+    /**
+     * @brief Removes the partial registered under a name.
+     *
+     * @param[in] _name  the name.
+     */
     void remove_partial(
         const std::string& _name
     )
     {
         m_partials.erase(_name);
+
+        return;
     }
 
-    // partial_count
-    //   function: number of registered partials.
+    /**
+     * @brief Counts the partials registered.
+     *
+     * @return how many.
+     */
     std::size_t partial_count() const
     {
         return m_partials.size();
@@ -869,53 +1071,73 @@ public:
 
     /// rendering
 
-    // render
-    //   function: renders the template against `_ctx`, returning
-    // the produced string.
+    /**
+     * @brief Renders the template against a context.
+     *
+     * @param[in] _ctx  the context.
+     * @return the text.
+     */
     std::string render(
         const context_t& _ctx
     ) const
     {
         std::ostringstream  oss;
-        this->render_to(oss, _ctx);
+        this->render_to(oss,
+                        _ctx);
+
         return oss.str();
     }
 
-    // render
-    //   function: convenience overload that renders against an
-    // empty context.
+    /**
+     * @brief Renders the template against an empty context.
+     *
+     * @return the text.
+     */
     std::string render() const
     {
         context_t   empty_ctx;
+
         return this->render(empty_ctx);
     }
 
-    // render_to
-    //   function: streams the rendered output to `_out`.
+    /**
+     * @brief Streams the template, rendered against a context, to a stream.
+     *
+     * @param[in,out] _out  the stream.
+     * @param[in]     _ctx  the context.
+     */
     void render_to(
         std::ostream&    _out,
         const context_t& _ctx
     ) const
     {
-        this->render_token_list_to(_out, m_tokens, _ctx);
+        this->render_token_list_to(_out,
+                                   m_tokens,
+                                   _ctx);
+
+        return;
     }
 
 private:
     /// parsing
 
-    // parse_now
-    //   function: re-parses the source into m_tokens. Every
-    // change to the source, the delimiters or the markers calls
-    // it, so the tokens are always current and rendering, which
-    // only reads them, is const in fact: one template may be
-    // rendered from several threads at once.
+    /**
+     * @brief Parses the source into tokens again.
+     *
+     * @note Every change to the source, the delimiters or the markers calls it,
+     *       so the tokens are always current and rendering, which only reads
+     *       them, is truly const: one template may render on several threads at
+     *       once.
+     */
     void parse_now()
     {
         m_tokens.clear();
         if (!m_open_tag.empty())
         {
             std::size_t pos = 0;
-            m_tokens = this->parse_token_list(pos, std::string(), false);
+            m_tokens = this->parse_token_list(pos,
+                                              std::string(),
+                                              false);
         }
         else
         {
@@ -925,18 +1147,24 @@ private:
             t.text = m_source;
             m_tokens.push_back(std::move(t));
         }
+
+        return;
     }
 
-    // parse_token_list
-    //   function: recursive descent over the source. Reads
-    // tokens until either end-of-source or, inside a section
-    // (`_in_section`), a section_close matching
-    // `_section_terminator`. On match it consumes the close
-    // directive and returns. Outside every section a close
-    // directive closes nothing, so it is literal text - even
-    // one with an empty name, which a section named "" would
-    // otherwise share with the top level. `_pos` is updated by
-    // reference so callers can pick up where parsing stopped.
+    /**
+     * @brief Parses tokens by recursive descent, to the end of the source or,
+     *        inside a section, to the close that matches it, which it consumes.
+     *
+     * @note Outside every section a close directive closes nothing and is
+     *       literal text, even one with an empty name, which a section named ""
+     *       would otherwise share with the top level.
+     *
+     * @param[in,out] _pos                 where to start; where parsing
+     *                                     stopped, after.
+     * @param[in]     _section_terminator  the name of the section being closed.
+     * @param[in]     _in_section          true inside a section.
+     * @return the tokens.
+     */
     std::vector<internal::DMarkupStringTemplateToken> parse_token_list(
         std::size_t&       _pos,
         const std::string& _section_terminator,
@@ -948,11 +1176,13 @@ private:
 
         while (_pos < n)
         {
-            const std::size_t   open_pos = m_source.find(m_open_tag, _pos);
+            const std::size_t   open_pos = m_source.find(m_open_tag,
+                                                         _pos);
             if (open_pos == std::string::npos)
             {
                 // remainder is literal text.
-                this->push_literal(out, m_source.substr(_pos));
+                this->push_literal(out,
+                                   m_source.substr(_pos));
                 _pos = n;
                 break;
             }
@@ -961,18 +1191,21 @@ private:
             if (open_pos > _pos)
             {
                 this->push_literal(out,
-                    m_source.substr(_pos, open_pos - _pos));
+                                   m_source.substr(_pos,
+                                                   open_pos - _pos));
             }
 
             // find matching close delimiter.
             const std::size_t   inner_start = open_pos + m_open_tag.size();
             const std::size_t   close_pos   =
-                m_source.find(m_close_tag, inner_start);
+                m_source.find(m_close_tag,
+                              inner_start);
             if (close_pos == std::string::npos)
             {
                 // unterminated; treat the rest (including the
                 // open delimiter) as literal text and stop.
-                this->push_literal(out, m_source.substr(open_pos));
+                this->push_literal(out,
+                                   m_source.substr(open_pos));
                 _pos = n;
                 break;
             }
@@ -980,34 +1213,40 @@ private:
             // extract & trim the directive body.
             std::string         directive =
                 internal::markup_string_template_trim_helper(
-                    m_source.substr(inner_start, close_pos - inner_start));
+                    m_source.substr(inner_start,
+                                    close_pos - inner_start));
             const std::size_t   after_close = close_pos + m_close_tag.size();
 
             // section close?
             if ( (!m_section_close_marker.empty()) &&
-                 internal::markup_string_template_starts_with_helper(
-                    directive, m_section_close_marker) )
+                 (internal::markup_string_template_starts_with_helper(
+                                directive,
+                                m_section_close_marker)) )
             {
                 std::string name =
                     internal::markup_string_template_trim_helper(
                         directive.substr(m_section_close_marker.size()));
-                if ( _in_section &&
+                if ( (_in_section) &&
                      (name == _section_terminator) )
                 {
                     _pos = after_close;
+
                     return out;
                 }
+
                 // mismatched close - keep parsing as if literal.
                 this->push_literal(out,
-                    m_source.substr(open_pos, after_close - open_pos));
+                                   m_source.substr(open_pos,
+                                                   after_close - open_pos));
                 _pos = after_close;
                 continue;
             }
 
             // section open?
             if ( (!m_section_open_marker.empty()) &&
-                 internal::markup_string_template_starts_with_helper(
-                    directive, m_section_open_marker) )
+                 (internal::markup_string_template_starts_with_helper(
+                                directive,
+                                m_section_open_marker)) )
             {
                 std::string name =
                     internal::markup_string_template_trim_helper(
@@ -1016,7 +1255,9 @@ private:
                 t.kind = internal::DMarkupStringTemplateTokenKind::section;
                 t.text = name;
                 _pos   = after_close;
-                t.children = this->parse_token_list(_pos, name, true);
+                t.children = this->parse_token_list(_pos,
+                                                    name,
+                                                    true);
                 out.push_back(std::move(t));
                 continue;
             }
@@ -1029,11 +1270,15 @@ private:
         return out;
     }
 
-    // directive_token
-    //   function: the token for a directive that neither opens nor
-    // closes a section. Its markers are tried in order: a partial
-    // include, then a comment (whose text is discarded), then a raw
-    // variable; anything else is an escaped variable.
+    /**
+     * @brief Makes the token for a directive that neither opens nor closes a
+     *        section, trying its markers in order: a partial's include, a
+     *        comment, whose text is dropped, a raw variable; anything else is
+     *        an escaped variable.
+     *
+     * @param[in] _directive  the directive's text.
+     * @return the token.
+     */
     internal::DMarkupStringTemplateToken directive_token(
         const std::string& _directive
     ) const
@@ -1041,8 +1286,9 @@ private:
         internal::DMarkupStringTemplateToken  t;
 
         if ( (!m_partial_marker.empty()) &&
-             internal::markup_string_template_starts_with_helper(
-                _directive, m_partial_marker) )
+             (internal::markup_string_template_starts_with_helper(
+                            _directive,
+                            m_partial_marker)) )
         {
             t.kind =
                 internal::DMarkupStringTemplateTokenKind::partial_include;
@@ -1050,14 +1296,16 @@ private:
                 _directive.substr(m_partial_marker.size()));
         }
         else if ( (!m_comment_marker.empty()) &&
-                  internal::markup_string_template_starts_with_helper(
-                     _directive, m_comment_marker) )
+                  (internal::markup_string_template_starts_with_helper(
+                                 _directive,
+                                 m_comment_marker)) )
         {
             t.kind = internal::DMarkupStringTemplateTokenKind::comment;
         }
         else if ( (!m_raw_marker.empty()) &&
-                  internal::markup_string_template_starts_with_helper(
-                     _directive, m_raw_marker) )
+                  (internal::markup_string_template_starts_with_helper(
+                                 _directive,
+                                 m_raw_marker)) )
         {
             t.kind =
                 internal::DMarkupStringTemplateTokenKind::variable_raw;
@@ -1074,57 +1322,78 @@ private:
         return t;
     }
 
-    // push_literal
-    //   function: appends a literal token, merging with the
-    // preceding token if it is also a literal (keeps the token
-    // stream compact).
+    /**
+     * @brief Appends a literal token, merged into the one before if that is a
+     *        literal too, to keep the stream compact; empty text adds nothing.
+     *
+     * @param[in,out] _out   the tokens.
+     * @param[in]     _text  the text.
+     */
     void push_literal(
-        std::vector<internal::DMarkupStringTemplateToken>&   _out,
-        const std::string&                                   _text
+        std::vector<internal::DMarkupStringTemplateToken>& _out,
+        const std::string&                                 _text
     ) const
     {
         if (_text.empty())
         {
             return;
         }
+
         if ( (!_out.empty()) &&
              (_out.back().kind ==
-                internal::DMarkupStringTemplateTokenKind::literal) )
+              internal::DMarkupStringTemplateTokenKind::literal) )
         {
             _out.back().text += _text;
+
             return;
         }
+
         internal::DMarkupStringTemplateToken  t;
         t.kind = internal::DMarkupStringTemplateTokenKind::literal;
         t.text = _text;
         _out.push_back(std::move(t));
+
+        return;
     }
 
     /// rendering
 
-    // render_token_list_to
-    //   function: walks a parsed token list and writes the
-    // rendered output to `_out`. Recursive for sections and
-    // partials.
+    /**
+     * @brief Walks a token list and writes its rendering to a stream, recursing
+     *        for sections and partials.
+     *
+     * @param[in,out] _out     the stream.
+     * @param[in]     _tokens  the tokens.
+     * @param[in]     _ctx     the context.
+     */
     void render_token_list_to(
-        std::ostream&                                              _out,
-        const std::vector<internal::DMarkupStringTemplateToken>&   _tokens,
-        const context_t&                                           _ctx
+        std::ostream&                                            _out,
+        const std::vector<internal::DMarkupStringTemplateToken>& _tokens,
+        const context_t&                                         _ctx
     ) const
     {
         for (std::size_t i = 0; i < _tokens.size(); ++i)
         {
-            this->render_token_to(_out, _tokens[i], _ctx);
+            this->render_token_to(_out,
+                                  _tokens[i],
+                                  _ctx);
         }
+
+        return;
     }
 
-    // render_token_to
-    //   function: dispatches a single token. Variable escaping
-    // is delegated to `EscapePolicy::escape`.
+    /**
+     * @brief Renders one token; a variable is escaped through
+     *        EscapePolicy::escape.
+     *
+     * @param[in,out] _out  the stream.
+     * @param[in]     _tok  the token.
+     * @param[in]     _ctx  the context.
+     */
     void render_token_to(
-        std::ostream&                                 _out,
-        const internal::DMarkupStringTemplateToken&   _tok,
-        const context_t&                              _ctx
+        std::ostream&                               _out,
+        const internal::DMarkupStringTemplateToken& _tok,
+        const context_t&                            _ctx
     ) const
     {
         using kind_t = internal::DMarkupStringTemplateTokenKind;
@@ -1140,8 +1409,10 @@ private:
             {
                 if (_ctx.has(_tok.text))
                 {
-                    EscapePolicy::escape(_out, _ctx.get(_tok.text));
+                    EscapePolicy::escape(_out,
+                                         _ctx.get(_tok.text));
                 }
+
                 break;
             }
             case kind_t::variable_raw:
@@ -1150,16 +1421,21 @@ private:
                 {
                     _out << _ctx.get(_tok.text);
                 }
+
                 break;
             }
             case kind_t::partial_include:
             {
-                this->render_partial_to(_out, _tok.text, _ctx);
+                this->render_partial_to(_out,
+                                        _tok.text,
+                                        _ctx);
                 break;
             }
             case kind_t::section:
             {
-                this->render_section_to(_out, _tok, _ctx);
+                this->render_section_to(_out,
+                                        _tok,
+                                        _ctx);
                 break;
             }
             case kind_t::comment:
@@ -1168,13 +1444,19 @@ private:
                 break;
             }
         }
+
+        return;
     }
 
-    // render_partial_to
-    //   function: looks up `_name` first in the context (for
-    // per-render overrides), then in this template's own
-    // registry. Renders the resolved partial against `_ctx`. If
-    // `_name` resolves to no partial, emits nothing.
+    /**
+     * @brief Renders a partial against the context: looked up first in the
+     *        context, for an override at render time, then in this template's
+     *        registry; a name that resolves to none writes nothing.
+     *
+     * @param[in,out] _out   the stream.
+     * @param[in]     _name  the partial's name.
+     * @param[in]     _ctx   the context.
+     */
     void render_partial_to(
         std::ostream&      _out,
         const std::string& _name,
@@ -1184,27 +1466,37 @@ private:
         const partial_ptr_t&    ctx_p = _ctx.find_partial(_name);
         if (ctx_p)
         {
-            ctx_p->render_to(_out, _ctx);
+            ctx_p->render_to(_out,
+                             _ctx);
+
             return;
         }
+
         typename partial_map_t::const_iterator  it = m_partials.find(_name);
-        if (it != m_partials.end() && it->second)
+        if ( (it != m_partials.end()) &&
+             (it->second) )
         {
-            it->second->render_to(_out, _ctx);
+            it->second->render_to(_out,
+                                  _ctx);
         }
+
+        return;
     }
 
-    // render_section_to
-    //   function: renders a section. Three modes, in priority
-    // order: (1) if the name resolves to a list, iterate and
-    // render the body once per list entry with the entry as the
-    // context; (2) if it resolves to a truthy scalar, render
-    // the body once with the parent context; (3) otherwise
-    // render nothing.
+    /**
+     * @brief Renders a section, in the first of three modes that applies: a
+     *        name bound to a list renders the body once for each entry, in the
+     *        entry's context; a truthy scalar renders it once, in the parent's;
+     *        otherwise nothing.
+     *
+     * @param[in,out] _out  the stream.
+     * @param[in]     _tok  the section's token.
+     * @param[in]     _ctx  the context.
+     */
     void render_section_to(
-        std::ostream&                                 _out,
-        const internal::DMarkupStringTemplateToken&   _tok,
-        const context_t&                              _ctx
+        std::ostream&                               _out,
+        const internal::DMarkupStringTemplateToken& _tok,
+        const context_t&                            _ctx
     ) const
     {
         if (_ctx.has_list(_tok.text))
@@ -1212,14 +1504,22 @@ private:
             const std::vector<context_t>&   items = _ctx.get_list(_tok.text);
             for (std::size_t i = 0; i < items.size(); ++i)
             {
-                this->render_token_list_to(_out, _tok.children, items[i]);
+                this->render_token_list_to(_out,
+                                           _tok.children,
+                                           items[i]);
             }
+
             return;
         }
+
         if (_ctx.is_truthy(_tok.text))
         {
-            this->render_token_list_to(_out, _tok.children, _ctx);
+            this->render_token_list_to(_out,
+                                       _tok.children,
+                                       _ctx);
         }
+
+        return;
     }
 
     /// state
@@ -1254,29 +1554,43 @@ private:
     std::vector<internal::DMarkupStringTemplateToken>     m_tokens;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                VI.   FREE HELPERS / FACTORIES                           ///
-///////////////////////////////////////////////////////////////////////////////
 
-// make_markup_string_template
-//   function: factory that constructs a template from source
-// text and a syntax-policy tag in a single expression. The
-// escape policy must be supplied as the leading explicit
-// template argument.
+//==============================================================================
+// 6.  FREE HELPERS / FACTORIES
+//==============================================================================
+
+/**
+ * @brief Makes a template from source and a syntax policy, in one expression.
+ *
+ * @tparam    EscapePolicy  the escape policy, given explicitly and first.
+ * @tparam    Syntax        the syntax policy.
+ * @param[in] _source       the source.
+ * @param[in] _syntax_tag   the syntax policy's tag.
+ * @return the template.
+ */
 template<typename EscapePolicy,
          typename Syntax>
 inline
-DMarkupStringTemplate<EscapePolicy> make_markup_string_template(
+DMarkupStringTemplate<EscapePolicy>
+make_markup_string_template(
     const std::string& _source,
     Syntax             _syntax_tag = Syntax()
 )
 {
-    return DMarkupStringTemplate<EscapePolicy>(_source, _syntax_tag);
+    return DMarkupStringTemplate<EscapePolicy>(_source,
+                                               _syntax_tag);
 }
 
-// make_shared_markup_string_template
-//   function: factory that returns a shared_ptr-wrapped
-// template, ready to be registered as a partial.
+/**
+ * @brief Makes a shared template from source and a syntax policy, ready to
+ *        register as a partial.
+ *
+ * @tparam    EscapePolicy  the escape policy, given explicitly and first.
+ * @tparam    Syntax        the syntax policy.
+ * @param[in] _source       the source.
+ * @param[in] _syntax_tag   the syntax policy's tag.
+ * @return the template.
+ */
 template<typename EscapePolicy,
          typename Syntax>
 inline
@@ -1286,8 +1600,8 @@ make_shared_markup_string_template(
     Syntax             _syntax_tag = Syntax()
 )
 {
-    return std::make_shared<DMarkupStringTemplate<EscapePolicy>>(
-        _source, _syntax_tag);
+    return std::make_shared<DMarkupStringTemplate<EscapePolicy>>(_source,
+                                                                 _syntax_tag);
 }
 
 NS_END  // djinterp

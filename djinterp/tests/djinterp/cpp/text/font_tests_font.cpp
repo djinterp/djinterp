@@ -8,12 +8,15 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // djinterp [test]  font_tests_font.cpp
-//   Section 8: DFont<_Feat, _ColorType> itself - the always-present core, the
+//   Section 8: DFont<Feat, ColorType> itself - the always-present core, the
 // seventeen static has_* gates, empty(), the constructor set, and value
 // semantics.
 
-// djinterp
-#include "font_tests.hpp"
+#include "./font_tests.hpp"  // corresponding header
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_same, std::integral_constant, std::is_same
+#include <utility>      // std::move
 
 
 NS_DJINTERP
@@ -31,14 +34,17 @@ points is the one a caller is most likely to assume rather than check.
   - weight starts at normal, weight_numeric at 0 (i.e. "use the enum")
   - slant starts at upright
   - the same holds for a font with every feature enabled
+
 */
-bool tests_font_default_member_values()
+bool
+tests_font_default_member_values()
 {
     const bare_font f;
 
     D_FT_CHECK(f.family.empty());
     D_FT_CHECK(f.style_name.empty());
-    D_FT_CHECK_NEAR(f.size, 10.0f);
+    D_FT_CHECK_NEAR(f.size,
+                    10.0f);
     D_FT_CHECK(f.size_unit      == DFontSizeUnit::points);
     D_FT_CHECK(f.weight         == DFontWeight::normal);
     D_FT_CHECK(f.weight_numeric == 0u);
@@ -48,7 +54,8 @@ bool tests_font_default_member_values()
     const full_font g;
 
     D_FT_CHECK(g.family.empty());
-    D_FT_CHECK_NEAR(g.size, 10.0f);
+    D_FT_CHECK_NEAR(g.size,
+                    10.0f);
     D_FT_CHECK(g.size_unit      == DFontSizeUnit::points);
     D_FT_CHECK(g.weight         == DFontWeight::normal);
     D_FT_CHECK(g.weight_numeric == 0u);
@@ -59,26 +66,28 @@ bool tests_font_default_member_values()
 
 /*
 tests_font_default_color_type_is_rgb
-  The default _ColorType is the native djinterp::rgb, NOT the legacy
+  The default ColorType is the native djinterp::rgb, NOT the legacy
 DFontColor that also lives in this header.
   Tests the following:
   - DFont<>::color_type is rgb
   - DFont<ff_color>::color_type is rgb as well (the default is independent of
     the feature set)
   - DFontColor remains available as an explicit opt-in
+
 */
-bool tests_font_default_color_type_is_rgb()
+bool
+tests_font_default_color_type_is_rgb()
 {
-    D_FT_CHECK((std::is_same<DFont<>::color_type, rgb>::value));
-    D_FT_CHECK((std::is_same<DFont<ff_color>::color_type, rgb>::value));
-    D_FT_CHECK((std::is_same<DFont<ff_all>::color_type, rgb>::value));
+    D_FT_CHECK((std::is_same<DFont<>::color_type, DRgb>::value));
+    D_FT_CHECK((std::is_same<DFont<ff_color>::color_type, DRgb>::value));
+    D_FT_CHECK((std::is_same<DFont<ff_all>::color_type, DRgb>::value));
 
     // the legacy type still works when named
     D_FT_CHECK((std::is_same<DFont<ff_color, DFontColor>::color_type,
                              DFontColor>::value));
 
     // and rgb is not DFontColor - the default really did move
-    D_FT_CHECK(!(std::is_same<rgb, DFontColor>::value));
+    D_FT_CHECK(!(std::is_same<DRgb, DFontColor>::value));
 
     return true;
 }
@@ -90,8 +99,10 @@ tests_font_color_type_alias_follows_the_parameter
   - the alias is present even when NO color feature is enabled, which is
     what lets an adapter name the color type before deciding whether to use
     it
+
 */
-bool tests_font_color_type_alias_follows_the_parameter()
+bool
+tests_font_color_type_alias_follows_the_parameter()
 {
     D_FT_CHECK((std::is_same<bare_font::color_type,  probe_color>::value));
     D_FT_CHECK((std::is_same<full_font::color_type,  probe_color>::value));
@@ -114,19 +125,25 @@ tests_font_features_constant_echoes_feat
   - DFont<F>::features is exactly F, for the empty set, singletons, profiles,
     and the full set
   - `features` is a constant expression
+
 */
-bool tests_font_features_constant_echoes_feat()
+bool
+tests_font_features_constant_echoes_feat()
 {
     static_assert((bare_font::features == static_cast<unsigned>(ff_none)),
-                  "font<>::features must echo _Feat");
+                  "font<>::features must echo Feat");
     static_assert((full_font::features == static_cast<unsigned>(ff_all)),
-                  "font<>::features must echo _Feat");
+                  "font<>::features must echo Feat");
 
     D_FT_CHECK(bare_font::features        == static_cast<unsigned>(ff_none));
-    D_FT_CHECK(underline_font_t::features == static_cast<unsigned>(ff_underline));
-    D_FT_CHECK(decorated_font_t::features == static_cast<unsigned>(ff_decorations));
-    D_FT_CHECK(terminal_font::features    == static_cast<unsigned>(ff_terminal_basic));
-    D_FT_CHECK(gui_std_font::features     == static_cast<unsigned>(ff_gui_standard));
+    D_FT_CHECK(underline_font_t::features ==
+               static_cast<unsigned>(ff_underline));
+    D_FT_CHECK(decorated_font_t::features ==
+               static_cast<unsigned>(ff_decorations));
+    D_FT_CHECK(terminal_font::features    ==
+               static_cast<unsigned>(ff_terminal_basic));
+    D_FT_CHECK(gui_std_font::features     ==
+               static_cast<unsigned>(ff_gui_standard));
     D_FT_CHECK(full_font::features        == static_cast<unsigned>(ff_all));
 
     // a hand-rolled combination round-trips too
@@ -140,17 +157,21 @@ bool tests_font_features_constant_echoes_feat()
 /*
 tests_font_static_flags_agree_with_has_ff
   The seventeen static has_* constants are what an adapter branches on with
-`if constexpr`.  Each must be exactly has_ff(_Feat, its bit) - a single
+`if constexpr`.  Each must be exactly has_ff(Feat, its bit) - a single
 copy-paste slip in that block would misroute a whole capability.  The helper
 checks all seventeen at once, so the sweep below covers 17 x 12 gates.
   Tests the following:
   - every has_* constant agrees with has_ff across the empty set, each
     aggregate, every platform profile, and the full set
+
 */
-bool tests_font_static_flags_agree_with_has_ff()
+bool
+tests_font_static_flags_agree_with_has_ff()
 {
-    static_assert(static_flags_agree<ff_none>(), "flags must track _Feat");
-    static_assert(static_flags_agree<ff_all>(),  "flags must track _Feat");
+    static_assert(static_flags_agree<ff_none>(),
+                  "flags must track Feat");
+    static_assert(static_flags_agree<ff_all>(),
+                  "flags must track Feat");
 
     D_FT_CHECK(static_flags_agree<ff_none>());
     D_FT_CHECK(static_flags_agree<ff_underline>());
@@ -181,8 +202,10 @@ so they must be usable where only a constant expression will do.
   - the flags fold in a static_assert
   - they are usable as non-type template arguments
   - if constexpr branches on them
+
 */
-bool tests_font_static_flags_are_constant_expressions()
+bool
+tests_font_static_flags_are_constant_expressions()
 {
     static_assert(underline_font_t::has_underline,
                   "has_underline must be a constant expression");
@@ -225,8 +248,10 @@ bool tests_font_static_flags_are_constant_expressions()
 tests_font_static_flags_all_false_on_ff_none
   Tests the following:
   - every one of the seventeen gates is false on a bare font
+
 */
-bool tests_font_static_flags_all_false_on_ff_none()
+bool
+tests_font_static_flags_all_false_on_ff_none()
 {
     D_FT_CHECK(!bare_font::has_underline);
     D_FT_CHECK(!bare_font::has_strikethrough);
@@ -253,8 +278,10 @@ bool tests_font_static_flags_all_false_on_ff_none()
 tests_font_static_flags_all_true_on_ff_all
   Tests the following:
   - every one of the seventeen gates is true on a full font
+
 */
-bool tests_font_static_flags_all_true_on_ff_all()
+bool
+tests_font_static_flags_all_true_on_ff_all()
 {
     D_FT_CHECK(full_font::has_underline);
     D_FT_CHECK(full_font::has_strikethrough);
@@ -282,8 +309,10 @@ tests_font_empty_on_default
   Tests the following:
   - a default-constructed font is empty()
   - a font constructed with a family is not
+
 */
-bool tests_font_empty_on_default()
+bool
+tests_font_empty_on_default()
 {
     const bare_font blank;
 
@@ -308,8 +337,10 @@ its own test.
   - setting size, weight, slant, and a decoration leaves it empty
   - only a non-empty family clears it
   - a family of " " (a space) is NOT empty - it is a one-character name
+
 */
-bool tests_font_empty_tracks_the_family_only()
+bool
+tests_font_empty_tracks_the_family_only()
 {
     full_font f;
 
@@ -349,8 +380,10 @@ tests_font_empty_is_const_and_noexcept
   - empty() returns bool
   - it is [[nodiscard]] (checked indirectly - the value is used here, as it
     must be at every call site)
+
 */
-bool tests_font_empty_is_const_and_noexcept()
+bool
+tests_font_empty_is_const_and_noexcept()
 {
     const full_font f;
 
@@ -369,10 +402,13 @@ tests_font_empty_after_clearing_the_family
   Tests the following:
   - a named font that has its family cleared becomes empty again
   - clearing via fn_set_family with an empty string works too
+
 */
-bool tests_font_empty_after_clearing_the_family()
+bool
+tests_font_empty_after_clearing_the_family()
 {
-    bare_font f("Inter", 12.0f);
+    bare_font f("Inter",
+                12.0f);
 
     D_FT_CHECK(!f.empty());
 
@@ -381,13 +417,15 @@ bool tests_font_empty_after_clearing_the_family()
     D_FT_CHECK(f.empty());
 
     // the size survives - empty() says nothing about the rest
-    D_FT_CHECK_NEAR(f.size, 12.0f);
+    D_FT_CHECK_NEAR(f.size,
+                    12.0f);
 
     f.family = "Iosevka";
 
     D_FT_CHECK(!f.empty());
 
-    fn_set_family(f, std::string());
+    fn_set_family(f,
+                  std::string());
 
     D_FT_CHECK(f.empty());
 
@@ -403,8 +441,10 @@ a font by accident - a function taking DFont<> cannot silently swallow
   - DFont<> IS constructible from std::string
   - DFont<> is NOT convertible from std::string (the explicit gate holds)
   - the constructed font carries the family and defaults everything else
+
 */
-bool tests_font_family_ctor_is_explicit()
+bool
+tests_font_family_ctor_is_explicit()
 {
     D_FT_CHECK((std::is_constructible<bare_font, std::string>::value));
     D_FT_CHECK(!(std::is_convertible<std::string, bare_font>::value));
@@ -417,7 +457,8 @@ bool tests_font_family_ctor_is_explicit()
 
     D_FT_CHECK(f.family == "Inter");
     D_FT_CHECK(f.style_name.empty());
-    D_FT_CHECK_NEAR(f.size, 10.0f);
+    D_FT_CHECK_NEAR(f.size,
+                    10.0f);
     D_FT_CHECK(f.weight == DFontWeight::normal);
     D_FT_CHECK(f.slant  == DFontSlant::upright);
 
@@ -429,13 +470,17 @@ tests_font_family_size_ctor
   Tests the following:
   - font(family, size) sets both and leaves the rest at their defaults
   - it accepts an rvalue family and an lvalue family alike
+
 */
-bool tests_font_family_size_ctor()
+bool
+tests_font_family_size_ctor()
 {
-    const bare_font f("Inter", 14.0f);
+    const bare_font f("Inter",
+                      14.0f);
 
     D_FT_CHECK(f.family == "Inter");
-    D_FT_CHECK_NEAR(f.size, 14.0f);
+    D_FT_CHECK_NEAR(f.size,
+                    14.0f);
     D_FT_CHECK(f.size_unit      == DFontSizeUnit::points);
     D_FT_CHECK(f.weight         == DFontWeight::normal);
     D_FT_CHECK(f.weight_numeric == 0u);
@@ -443,11 +488,13 @@ bool tests_font_family_size_ctor()
 
     // an lvalue family is copied in
     const std::string  name = "Iosevka";
-    const bare_font    g(name, 11.5f);
+    const bare_font    g(name,
+                         11.5f);
 
     D_FT_CHECK(g.family == "Iosevka");
     D_FT_CHECK(name     == "Iosevka");   // the source is untouched
-    D_FT_CHECK_NEAR(g.size, 11.5f);
+    D_FT_CHECK_NEAR(g.size,
+                    11.5f);
 
     return true;
 }
@@ -458,13 +505,18 @@ tests_font_family_size_weight_ctor
   - font(family, size, weight) sets all three
   - the slant parameter defaults to upright
   - weight_numeric stays 0, so the symbolic weight is what takes effect
+
 */
-bool tests_font_family_size_weight_ctor()
+bool
+tests_font_family_size_weight_ctor()
 {
-    const bare_font f("Inter", 16.0f, DFontWeight::bold);
+    const bare_font f("Inter",
+                      16.0f,
+                      DFontWeight::bold);
 
     D_FT_CHECK(f.family == "Inter");
-    D_FT_CHECK_NEAR(f.size, 16.0f);
+    D_FT_CHECK_NEAR(f.size,
+                    16.0f);
     D_FT_CHECK(f.weight         == DFontWeight::bold);
     D_FT_CHECK(f.weight_numeric == 0u);
     D_FT_CHECK(f.slant          == DFontSlant::upright);   // the default
@@ -481,20 +533,28 @@ tests_font_family_size_weight_slant_ctor
   Tests the following:
   - font(family, size, weight, slant) sets all four
   - an oblique slant survives (it is not folded into italic)
+
 */
-bool tests_font_family_size_weight_slant_ctor()
+bool
+tests_font_family_size_weight_slant_ctor()
 {
-    const bare_font f("Inter", 18.0f, DFontWeight::light, DFontSlant::italic);
+    const bare_font f("Inter",
+                      18.0f,
+                      DFontWeight::light,
+                      DFontSlant::italic);
 
     D_FT_CHECK(f.family == "Inter");
-    D_FT_CHECK_NEAR(f.size, 18.0f);
+    D_FT_CHECK_NEAR(f.size,
+                    18.0f);
     D_FT_CHECK(f.weight == DFontWeight::light);
     D_FT_CHECK(f.slant  == DFontSlant::italic);
     D_FT_CHECK(fn_is_italic(f));
     D_FT_CHECK(!fn_is_bold(f));
 
     // oblique is preserved as oblique
-    const bare_font o("Inter", 18.0f, DFontWeight::normal,
+    const bare_font o("Inter",
+                      18.0f,
+                      DFontWeight::normal,
                       DFontSlant::oblique);
 
     D_FT_CHECK(o.slant == DFontSlant::oblique);
@@ -511,10 +571,15 @@ them do.
   Tests the following:
   - the four-argument constructor on a full font leaves every mixin member
     at its documented default
+
 */
-bool tests_font_ctors_leave_the_other_members_default()
+bool
+tests_font_ctors_leave_the_other_members_default()
 {
-    const full_font f("Inter", 12.0f, DFontWeight::bold, DFontSlant::italic);
+    const full_font f("Inter",
+                      12.0f,
+                      DFontWeight::bold,
+                      DFontSlant::italic);
 
     // core: set
     D_FT_CHECK(f.family == "Inter");
@@ -530,8 +595,10 @@ bool tests_font_ctors_leave_the_other_members_default()
     D_FT_CHECK(!f.all_caps);
     D_FT_CHECK(!f.subscript);
     D_FT_CHECK(!f.superscript);
-    D_FT_CHECK_NEAR(f.letter_spacing, 0.0f);
-    D_FT_CHECK_NEAR(f.line_height,    0.0f);
+    D_FT_CHECK_NEAR(f.letter_spacing,
+                    0.0f);
+    D_FT_CHECK_NEAR(f.line_height,
+                    0.0f);
     D_FT_CHECK(f.stretch == DFontStretch::normal);
     D_FT_CHECK(f.spacing == DFontSpacing::any);
     D_FT_CHECK(f.foreground == probe_color {});
@@ -559,8 +626,10 @@ mixins may take that away.
     destructible - for both the bare and the full feature set
   - the move operations are noexcept (the members are string / vector /
     scalars, all of which move without throwing)
+
 */
-bool tests_font_is_copyable_and_movable()
+bool
+tests_font_is_copyable_and_movable()
 {
     D_FT_CHECK(std::is_default_constructible<bare_font>::value);
     D_FT_CHECK(std::is_copy_constructible<bare_font>::value);
@@ -589,15 +658,25 @@ tests_font_copy_is_deep
   - mutating a copy's feature vector does not touch the original's
   - mutating a copy's family does not touch the original's
   - the copy starts out carrying every value the original had
-*/
-bool tests_font_copy_is_deep()
-{
-    full_font original("Inter", 12.0f);
 
-    fn_set_opentype_feature(original, ot_tag("liga"), 1u);
-    fn_set_variable_axis(original, ot_tag("wght"), 650.0f);
-    fn_set_script(original, "latn", "en");
-    fn_set_underline(original, true);
+*/
+bool
+tests_font_copy_is_deep()
+{
+    full_font original("Inter",
+                       12.0f);
+
+    fn_set_opentype_feature(original,
+                            ot_tag("liga"),
+                            1u);
+    fn_set_variable_axis(original,
+                         ot_tag("wght"),
+                         650.0f);
+    fn_set_script(original,
+                  "latn",
+                  "en");
+    fn_set_underline(original,
+                     true);
 
     full_font copy = original;
 
@@ -610,9 +689,13 @@ bool tests_font_copy_is_deep()
     D_FT_CHECK(copy.underline);
 
     // and it is independent
-    fn_set_opentype_feature(copy, ot_tag("kern"), 1u);
-    fn_set_family(copy, "Iosevka");
-    fn_set_underline(copy, false);
+    fn_set_opentype_feature(copy,
+                            ot_tag("kern"),
+                            1u);
+    fn_set_family(copy,
+                  "Iosevka");
+    fn_set_underline(copy,
+                     false);
 
     D_FT_CHECK(copy.opentype_features.size()     == 2u);
     D_FT_CHECK(original.opentype_features.size() == 1u);
@@ -632,34 +715,47 @@ tests_font_move_preserves_the_value
   (The moved-FROM state is deliberately not asserted: std::string's and
   std::vector's moved-from states are valid-but-unspecified, so pinning them
   would be testing the standard library, not font.hpp.)
-*/
-bool tests_font_move_preserves_the_value()
-{
-    full_font source("Inter", 12.0f, DFontWeight::bold);
 
-    fn_set_opentype_feature(source, ot_tag("liga"), 2u);
-    fn_set_script(source, "cyrl", "ru");
-    fn_set_letter_spacing(source, 0.05f);
+*/
+bool
+tests_font_move_preserves_the_value()
+{
+    full_font source("Inter",
+                     12.0f,
+                     DFontWeight::bold);
+
+    fn_set_opentype_feature(source,
+                            ot_tag("liga"),
+                            2u);
+    fn_set_script(source,
+                  "cyrl",
+                  "ru");
+    fn_set_letter_spacing(source,
+                          0.05f);
 
     const full_font moved = std::move(source);
 
     D_FT_CHECK(moved.family == "Inter");
-    D_FT_CHECK_NEAR(moved.size, 12.0f);
+    D_FT_CHECK_NEAR(moved.size,
+                    12.0f);
     D_FT_CHECK(moved.weight == DFontWeight::bold);
     D_FT_CHECK(moved.opentype_features.size() == 1u);
     D_FT_CHECK(moved.opentype_features[0].value == 2u);
     D_FT_CHECK(moved.script_tag   == "cyrl");
     D_FT_CHECK(moved.language_tag == "ru");
-    D_FT_CHECK_NEAR(moved.letter_spacing, 0.05f);
+    D_FT_CHECK_NEAR(moved.letter_spacing,
+                    0.05f);
 
     // move assignment
-    full_font other("Iosevka", 9.0f);
+    full_font other("Iosevka",
+                    9.0f);
     full_font sink;
 
     sink = std::move(other);
 
     D_FT_CHECK(sink.family == "Iosevka");
-    D_FT_CHECK_NEAR(sink.size, 9.0f);
+    D_FT_CHECK_NEAR(sink.size,
+                    9.0f);
 
     return true;
 }
@@ -672,8 +768,10 @@ the header (`_fn.underline = _on`) would fail.
   Tests the following:
   - every one of the mixin members is readable and writable through the font
   - the values written come back
+
 */
-bool tests_font_mixin_members_are_reachable()
+bool
+tests_font_mixin_members_are_reachable()
 {
     full_font f;
 
@@ -710,8 +808,10 @@ bool tests_font_mixin_members_are_reachable()
     D_FT_CHECK(f.all_caps);
     D_FT_CHECK(f.subscript);
     D_FT_CHECK(f.superscript);
-    D_FT_CHECK_NEAR(f.letter_spacing, 0.125f);
-    D_FT_CHECK_NEAR(f.line_height,    1.5f);
+    D_FT_CHECK_NEAR(f.letter_spacing,
+                    0.125f);
+    D_FT_CHECK_NEAR(f.line_height,
+                    1.5f);
     D_FT_CHECK(f.stretch == DFontStretch::condensed);
     D_FT_CHECK(f.spacing == DFontSpacing::monospace);
     D_FT_CHECK(f.foreground == (probe_color { 1u, 2u, 3u }));
@@ -739,8 +839,10 @@ stops a terminal font being passed where a GUI font is expected.
   - fonts with different color types are different types
   - the same feature set and color type yields the SAME type, however it is
     spelled (ff_all vs ff_gui_rich)
+
 */
-bool tests_font_distinct_feature_sets_are_distinct_types()
+bool
+tests_font_distinct_feature_sets_are_distinct_types()
 {
     D_FT_CHECK(!(std::is_same<bare_font, underline_font_t>::value));
     D_FT_CHECK(!(std::is_same<terminal_font, gui_basic_font>::value));

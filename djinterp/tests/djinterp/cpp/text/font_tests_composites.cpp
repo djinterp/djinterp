@@ -8,9 +8,9 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 // djinterp [test]  font_tests_composites.cpp
-//   Section 10, parts III and IV: the composite profile traits (is_font_like
-// and the is_font_with_* / is_font_* gates built on it) and the enable_if_*
-// SFINAE helpers.
+//   Section 10, subsections 10.3 and 10.4: the composite profile traits
+// (is_font_like and the is_font_with_* / is_font_* gates built on it) and the
+// enable_if_* SFINAE helpers.
 //
 //   is_font_like is the floor: family + size + weight + slant.  Every
 // composite ANDs that floor with one capability trait, so each is really
@@ -19,8 +19,11 @@
 // (duck_underline_only has an underline but no family), which is the only
 // way to prove the AND is load-bearing rather than decorative.
 
-// djinterp
-#include "font_tests.hpp"
+#include "./font_tests.hpp"  // corresponding header
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_same, std::is_same, std::is_base_of
+#include <vector>       // std::vector
 
 
 NS_DJINTERP
@@ -32,8 +35,10 @@ tests_is_font_like_across_the_lattice
   - every font on the lattice is font-like, since the four core members are
     never gated
   - this holds for the bare font, every profile, and the full font
+
 */
-bool tests_is_font_like_across_the_lattice()
+bool
+tests_is_font_like_across_the_lattice()
 {
     D_FT_CHECK(is_font_like_v<bare_font>);
     D_FT_CHECK(is_font_like_v<underline_font_t>);
@@ -54,8 +59,10 @@ bool tests_is_font_like_across_the_lattice()
     D_FT_CHECK(is_font_like_v<full_font>);
 
     // and with a different color type
-    D_FT_CHECK(is_font_like_v<DFont<ff_none, wide_color>>);
-    D_FT_CHECK(is_font_like_v<DFont<ff_all, DFontColor>>);
+    D_FT_CHECK(is_font_like_v<DFont<ff_none,
+               wide_color>>);
+    D_FT_CHECK(is_font_like_v<DFont<ff_all,
+               DFontColor>>);
 
     return true;
 }
@@ -68,8 +75,10 @@ LOGFONT-shaped or fontconfig-shaped type.
   Tests the following:
   - duck_font (family + size + weight + slant, no inheritance) is font-like
   - it is NOT the same type as any DFont<>
+
 */
-bool tests_is_font_like_on_a_duck_typed_struct()
+bool
+tests_is_font_like_on_a_duck_typed_struct()
 {
     D_FT_CHECK(is_font_like_v<duck_font>);
 
@@ -90,8 +99,10 @@ tests_is_font_like_needs_the_family
   Tests the following:
   - a struct missing ONLY family fails is_font_like
   - the other three members are present, so the family is what tips it
+
 */
-bool tests_is_font_like_needs_the_family()
+bool
+tests_is_font_like_needs_the_family()
 {
     D_FT_CHECK(!is_font_like_v<duck_no_family>);
 
@@ -108,8 +119,10 @@ bool tests_is_font_like_needs_the_family()
 tests_is_font_like_needs_the_size
   Tests the following:
   - a struct missing ONLY size fails is_font_like
+
 */
-bool tests_is_font_like_needs_the_size()
+bool
+tests_is_font_like_needs_the_size()
 {
     D_FT_CHECK(!is_font_like_v<duck_no_size>);
 
@@ -125,8 +138,10 @@ bool tests_is_font_like_needs_the_size()
 tests_is_font_like_needs_the_weight
   Tests the following:
   - a struct missing ONLY weight fails is_font_like
+
 */
-bool tests_is_font_like_needs_the_weight()
+bool
+tests_is_font_like_needs_the_weight()
 {
     D_FT_CHECK(!is_font_like_v<duck_no_weight>);
 
@@ -144,8 +159,10 @@ tests_is_font_like_needs_the_slant
   - a struct missing ONLY slant fails is_font_like
   - the four members are therefore each genuinely required (this test plus
     the three above cover every conjunct)
+
 */
-bool tests_is_font_like_needs_the_slant()
+bool
+tests_is_font_like_needs_the_slant()
 {
     D_FT_CHECK(!is_font_like_v<duck_no_slant>);
 
@@ -164,8 +181,10 @@ tests_is_font_like_rejects_non_fonts
     font-like
   - a type carrying a decoration but none of the core (duck_underline_only)
     is not font-like
+
 */
-bool tests_is_font_like_rejects_non_fonts()
+bool
+tests_is_font_like_rejects_non_fonts()
 {
     D_FT_CHECK(!is_font_like_v<int>);
     D_FT_CHECK(!is_font_like_v<float>);
@@ -195,8 +214,10 @@ at the call site.  Worth pinning so the equivalence is a stated fact.
   Tests the following:
   - is_font_bold_like matches is_font_like on every font and duck type tried
   - both accept duck_font and reject a non-font
+
 */
-bool tests_is_font_bold_like_is_is_font_like()
+bool
+tests_is_font_bold_like_is_is_font_like()
 {
     D_FT_CHECK(is_font_bold_like_v<bare_font> == is_font_like_v<bare_font>);
     D_FT_CHECK(is_font_bold_like_v<full_font> == is_font_like_v<full_font>);
@@ -221,8 +242,10 @@ and the extra conjunct, so the two can never disagree.)
   Tests the following:
   - is_font_italic_like matches is_font_like everywhere tried
   - a slant-less duck fails both
+
 */
-bool tests_is_font_italic_like_is_is_font_like()
+bool
+tests_is_font_italic_like_is_is_font_like()
 {
     D_FT_CHECK(is_font_italic_like_v<bare_font> == is_font_like_v<bare_font>);
     D_FT_CHECK(is_font_italic_like_v<full_font> == is_font_like_v<full_font>);
@@ -243,8 +266,10 @@ tests_is_font_with_decorations
   - a font-like type WITH a decoration satisfies it
   - a bare font (font-like, no decoration) does not
   - it holds for any single decoration, via the disjunction underneath
+
 */
-bool tests_is_font_with_decorations()
+bool
+tests_is_font_with_decorations()
 {
     D_FT_CHECK(is_font_with_decorations_v<underline_font_t>);
     D_FT_CHECK(is_font_with_decorations_v<strike_font>);
@@ -268,8 +293,10 @@ has_font_decorations.  Without the floor, the composite would accept it.
   - duck_underline_only passes has_font_decorations
   - but FAILS is_font_with_decorations, because it is not font-like
   - a font-like duck with a decoration bolted on passes both
+
 */
-bool tests_is_font_with_decorations_needs_the_font_like_floor()
+bool
+tests_is_font_with_decorations_needs_the_font_like_floor()
 {
     // the capability is present...
     D_FT_CHECK(has_font_decorations_v<duck_underline_only>);
@@ -287,8 +314,10 @@ tests_is_font_with_casing
   - a font-like type with any casing feature satisfies it
   - a bare font does not
   - a decorations-only font does not
+
 */
-bool tests_is_font_with_casing()
+bool
+tests_is_font_with_casing()
 {
     D_FT_CHECK(is_font_with_casing_v<small_caps_font_t>);
     D_FT_CHECK(is_font_with_casing_v<casing_font_t>);
@@ -308,8 +337,10 @@ tests_is_font_with_color
   - a background-only font does NOT (color means foreground here)
   - a bare font does not
   - a foreground-only duck (not font-like) does not
+
 */
-bool tests_is_font_with_color()
+bool
+tests_is_font_with_color()
 {
     D_FT_CHECK(is_font_with_color_v<color_font>);
     D_FT_CHECK(is_font_with_color_v<terminal_font>);
@@ -333,8 +364,10 @@ tests_is_font_with_background
   - a foreground-only font does not
   - a nominal-background duck (no enable flag, not font-like) does not, for
     BOTH reasons
+
 */
-bool tests_is_font_with_background()
+bool
+tests_is_font_with_background()
 {
     D_FT_CHECK(is_font_with_background_v<background_font>);
     D_FT_CHECK(is_font_with_background_v<terminal_font>);
@@ -359,8 +392,10 @@ tests_is_font_with_metrics
   Tests the following:
   - a font-like type with either metric override satisfies it
   - a bare font does not
+
 */
-bool tests_is_font_with_metrics()
+bool
+tests_is_font_with_metrics()
 {
     D_FT_CHECK(is_font_with_metrics_v<letter_font>);
     D_FT_CHECK(is_font_with_metrics_v<line_font>);
@@ -381,8 +416,10 @@ tests_is_font_with_opentype
   - a font-like type with the OpenType feature list satisfies it
   - ff_gui_standard, which stops short of OpenType, does NOT
   - a bare font does not
+
 */
-bool tests_is_font_with_opentype()
+bool
+tests_is_font_with_opentype()
 {
     D_FT_CHECK(is_font_with_opentype_v<opentype_font>);
     D_FT_CHECK(is_font_with_opentype_v<gui_rich_font>);
@@ -401,8 +438,10 @@ tests_is_font_variable
   - a font-like type carrying variable axes satisfies it
   - a font with the OTHER kind of axis (stretch/spacing) does not
   - a bare font does not
+
 */
-bool tests_is_font_variable()
+bool
+tests_is_font_variable()
 {
     D_FT_CHECK(is_font_variable_v<variable_font_t>);
     D_FT_CHECK(is_font_variable_v<gui_rich_font>);
@@ -426,8 +465,10 @@ that has both.
   - a font-like type with only a background is terminal
   - the ff_terminal_basic profile (both) is terminal
   - a font-like type with NEITHER is not
+
 */
-bool tests_is_font_terminal_accepts_color_or_background()
+bool
+tests_is_font_terminal_accepts_color_or_background()
 {
     // color only
     D_FT_CHECK(is_font_terminal_v<color_font>);
@@ -456,8 +497,10 @@ tests_is_font_terminal_needs_the_font_like_floor
   Tests the following:
   - a foreground-only duck has the color half but not the floor, so it is
     NOT terminal
+
 */
-bool tests_is_font_terminal_needs_the_font_like_floor()
+bool
+tests_is_font_terminal_needs_the_font_like_floor()
 {
     D_FT_CHECK(has_font_color_v<duck_foreground_only>);
     D_FT_CHECK(!is_font_like_v<duck_foreground_only>);
@@ -473,8 +516,10 @@ metrics AND color AND opentype.  Six conjuncts.
   Tests the following:
   - ff_gui_rich and ff_all satisfy it
   - the dedicated minimal_rich_font satisfies it
+
 */
-bool tests_is_font_rich_on_the_rich_profile()
+bool
+tests_is_font_rich_on_the_rich_profile()
 {
     D_FT_CHECK(is_font_rich_v<gui_rich_font>);
     D_FT_CHECK(is_font_rich_v<full_font>);
@@ -493,8 +538,10 @@ OpenType feature list, so is_font_rich rejects it.  A caller must not assume
   - gui_std_font is font-like, decorated, cased, metric-capable, and colored
   - but it lacks OpenType features
   - so is_font_rich is false
+
 */
-bool tests_is_font_rich_rejects_gui_standard()
+bool
+tests_is_font_rich_rejects_gui_standard()
 {
     // it has almost everything...
     D_FT_CHECK(is_font_like_v<gui_std_font>);
@@ -515,8 +562,10 @@ tests_is_font_rich_rejects_gui_basic
   Tests the following:
   - ff_gui_basic has decorations, metrics, and color but NO casing and NO
     opentype, so it fails is_font_rich on two counts
+
 */
-bool tests_is_font_rich_rejects_gui_basic()
+bool
+tests_is_font_rich_rejects_gui_basic()
 {
     D_FT_CHECK(is_font_like_v<gui_basic_font>);
     D_FT_CHECK(has_font_decorations_v<gui_basic_font>);
@@ -551,8 +600,10 @@ break it.
     hint, backend handles - so richness is independent of those
   - removing the OpenType features from it makes it non-rich
   - removing the decoration from it makes it non-rich
+
 */
-bool tests_is_font_rich_has_a_minimal_satisfying_set()
+bool
+tests_is_font_rich_has_a_minimal_satisfying_set()
 {
     D_FT_CHECK(is_font_rich_v<minimal_rich_font>);
 
@@ -607,8 +658,10 @@ tests_composite_v_aliases_agree_with_value
   Tests the following:
   - every is_font_* composite _v alias agrees with its ::value, on a font
     that satisfies it and one that does not
+
 */
-bool tests_composite_v_aliases_agree_with_value()
+bool
+tests_composite_v_aliases_agree_with_value()
 {
     D_FT_CHECK(is_font_like_v<full_font> == is_font_like<full_font>::value);
     D_FT_CHECK(is_font_bold_like_v<full_font> ==
@@ -661,8 +714,10 @@ overload on failure would return 1 for a non-font and be caught here.
   - enable_if_has_font_color admits colored fonts, rejects background-only
   - enable_if_is_font_variable admits variable fonts
   - enable_if_is_font_rich admits rich fonts, rejects gui_standard
+
 */
-bool tests_enable_if_helpers_steer_overload_resolution()
+bool
+tests_enable_if_helpers_steer_overload_resolution()
 {
     // font-like
     D_FT_CHECK(probe_font_like<bare_font>()   == 1);
@@ -710,8 +765,10 @@ tests_enable_if_helpers_are_void_on_success
   - each enable_if_* alias is exactly `void` when its condition holds - that
     is the std::enable_if success type, and code that spells
     `enable_if_font_like<F>* = nullptr` relies on it
+
 */
-bool tests_enable_if_helpers_are_void_on_success()
+bool
+tests_enable_if_helpers_are_void_on_success()
 {
     D_FT_CHECK((std::is_same<enable_if_font_like<bare_font>, void>::value));
     D_FT_CHECK((std::is_same<enable_if_font_like<duck_font>, void>::value));
@@ -739,8 +796,10 @@ is_detected on the alias template itself.
   Tests the following:
   - enable_if_font_like is detected on a font, NOT detected on a non-font
   - the same for the underline, color, variable, and rich helpers
+
 */
-bool tests_enable_if_helpers_are_ill_formed_on_failure()
+bool
+tests_enable_if_helpers_are_ill_formed_on_failure()
 {
     // well-formed on the yes case, ill-formed on the no case
     D_FT_CHECK((djinterp::is_detected<enable_if_font_like, bare_font>::value));

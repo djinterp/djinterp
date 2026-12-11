@@ -12,7 +12,7 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
 *                                                            revised: 2026.11.18
 *******************************************************************************/
-#include "text_core_tests.hpp"  // D_TESTS_TEXT_CHECK, the groups
+#include "./text_core_tests.hpp"  // corresponding header
 // std
 #include <memory>       // std::unique_ptr
 #include <type_traits>  // std::is_*
@@ -61,8 +61,13 @@ struct DTestsCountedNode
         --s_live;
     }
 
-    DTestsCountedNode(const DTestsCountedNode&)            = delete;
-    DTestsCountedNode& operator=(const DTestsCountedNode&) = delete;
+    DTestsCountedNode(
+        const DTestsCountedNode&
+    ) = delete;
+
+    DTestsCountedNode& operator=(
+        const DTestsCountedNode&
+    ) = delete;
 };
 
 int DTestsCountedNode::s_live = 0;
@@ -109,7 +114,8 @@ public:
     )
     {
         return DTestsCounted(
-            djinterp::internal::detached_access::adopt(m_node, _child));
+            djinterp::internal::detached_access::adopt(m_node,
+                                                       _child));
     }
 
 protected:
@@ -186,6 +192,7 @@ d_tests_text_core_detached_own
   - a move takes the node and empties the source; a move assignment frees
     the node it replaces
   - a handle doesn't copy
+
 */
 void
 d_tests_text_core_detached_own(void)
@@ -195,46 +202,50 @@ d_tests_text_core_detached_own(void)
     {
         counted none;
 
-        D_TESTS_TEXT_CHECK(!none.valid() && !none &&
-                           !none.get().valid() &&
-                           (none.backend_handle() == nullptr));
+        D_TESTS_TEXT_CHECK( (!none.valid())       &&
+                            (!none)               &&
+                            (!none.get().valid()) &&
+                            (none.backend_handle() == nullptr) );
 
         counted made = counted::make(7);
 
-        D_TESTS_TEXT_CHECK(made.valid() && static_cast<bool>(made) &&
-                           (DTestsCountedNode::s_live == before + 1));
-        D_TESTS_TEXT_CHECK((made.get().value() == 7) &&
-                           (made->value() == 7) &&
-                           (made.backend_handle()->value == 7) &&
-                           (made.backend_handle()->parent == nullptr));
+        D_TESTS_TEXT_CHECK( (made.valid())            &&
+                            (static_cast<bool>(made)) &&
+                            (DTestsCountedNode::s_live == before + 1) );
+        D_TESTS_TEXT_CHECK( (made.get().value() == 7)           &&
+                            (made->value() == 7)                &&
+                            (made.backend_handle()->value == 7) &&
+                            (made.backend_handle()->parent == nullptr) );
 
         counted taken(std::move(made));
 
-        D_TESTS_TEXT_CHECK(!made.valid() && taken.valid() &&
-                           (taken->value() == 7) &&
-                           (DTestsCountedNode::s_live == before + 1));
+        D_TESTS_TEXT_CHECK( (!made.valid())       &&
+                            (taken.valid())       &&
+                            (taken->value() == 7) &&
+                            (DTestsCountedNode::s_live == before + 1) );
 
         counted other = counted::make(8);
 
         D_TESTS_TEXT_CHECK(DTestsCountedNode::s_live == before + 2);
         taken = std::move(other);
-        D_TESTS_TEXT_CHECK(!other.valid() && (taken->value() == 8) &&
-                           (DTestsCountedNode::s_live == before + 1));
+        D_TESTS_TEXT_CHECK( (!other.valid())      &&
+                            (taken->value() == 8) &&
+                            (DTestsCountedNode::s_live == before + 1) );
         taken.reset();
-        D_TESTS_TEXT_CHECK(!taken.valid() &&
-                           (DTestsCountedNode::s_live == before));
+        D_TESTS_TEXT_CHECK( (!taken.valid()) &&
+                            (DTestsCountedNode::s_live == before) );
 
         counted kept = counted::make();
 
-        D_TESTS_TEXT_CHECK((kept->value() == 0) &&
-                           (DTestsCountedNode::s_live == before + 1));
+        D_TESTS_TEXT_CHECK( (kept->value() == 0) &&
+                            (DTestsCountedNode::s_live == before + 1) );
     }
 
     const bool moves_only =
-        (!std::is_copy_constructible<counted>::value) &&
-        (!std::is_copy_assignable<counted>::value) &&
-        (std::is_nothrow_move_constructible<counted>::value) &&
-        (std::is_nothrow_move_assignable<counted>::value);
+        ( (!std::is_copy_constructible<counted>::value) &&
+          (!std::is_copy_assignable<counted>::value) &&
+          (std::is_nothrow_move_constructible<counted>::value) &&
+          (std::is_nothrow_move_assignable<counted>::value) );
 
     D_TESTS_TEXT_CHECK(DTestsCountedNode::s_live == before);
     D_TESTS_TEXT_CHECK(moves_only);
@@ -251,6 +262,7 @@ d_tests_text_core_detached_convert
     type, nor from an lvalue
   - is_detached_handle is true for handles only; is_detached_convertible
     says which facades a handle may become
+
 */
 void
 d_tests_text_core_detached_convert(void)
@@ -267,32 +279,32 @@ d_tests_text_core_detached_convert(void)
 
         counted up(std::move(leaf));
 
-        D_TESTS_TEXT_CHECK(!leaf.valid() && (up->value() == 4) &&
-                           (DTestsCountedNode::s_live == before + 1));
+        D_TESTS_TEXT_CHECK( (!leaf.valid())    &&
+                            (up->value() == 4) &&
+                            (DTestsCountedNode::s_live == before + 1) );
 
         counted made = counted_leaf::make(5);
 
-        D_TESTS_TEXT_CHECK((made->value() == 5) &&
-                           (DTestsCountedNode::s_live == before + 2));
+        D_TESTS_TEXT_CHECK( (made->value() == 5) &&
+                            (DTestsCountedNode::s_live == before + 2) );
     }
 
     D_TESTS_TEXT_CHECK(DTestsCountedNode::s_live == before);
     const bool up_only =
-        (std::is_constructible<counted, counted_leaf&&>::value) &&
-        (!std::is_constructible<counted_leaf, counted&&>::value) &&
-        (!std::is_constructible<counted, counted_leaf&>::value) &&
-        (!std::is_constructible<djinterp::DDetached<DTestsOther>,
-                                counted&&>::value);
-    const bool handles =
-        (is_detached_handle<counted>::value) &&
-        (is_detached_handle<counted_leaf>::value) &&
-        (!is_detached_handle<DTestsCounted>::value) &&
-        (!is_detached_handle<int>::value);
+        ( (std::is_constructible<counted, counted_leaf&&>::value) &&
+          (!std::is_constructible<counted_leaf, counted&&>::value) &&
+          (!std::is_constructible<counted, counted_leaf&>::value) &&
+          (!std::is_constructible<djinterp::DDetached<DTestsOther>,
+                                  counted&&>::value) );
+    const bool handles = ( (is_detached_handle<counted>::value)        &&
+                           (is_detached_handle<counted_leaf>::value)   &&
+                           (!is_detached_handle<DTestsCounted>::value) &&
+                           (!is_detached_handle<int>::value) );
     const bool convertible =
-        (is_detached_convertible<DTestsCountedLeaf, DTestsCounted>::value) &&
-        (is_detached_convertible<DTestsCounted, DTestsCounted>::value) &&
-        (!is_detached_convertible<DTestsCounted, DTestsCountedLeaf>::value) &&
-        (!is_detached_convertible<DTestsOther, DTestsCounted>::value);
+        ( (is_detached_convertible<DTestsCountedLeaf, DTestsCounted>::value) &&
+          (is_detached_convertible<DTestsCounted, DTestsCounted>::value) &&
+          (!is_detached_convertible<DTestsCounted, DTestsCountedLeaf>::value) &&
+          (!is_detached_convertible<DTestsOther, DTestsCounted>::value) );
 
     D_TESTS_TEXT_CHECK(up_only);
     D_TESTS_TEXT_CHECK(handles);
@@ -311,6 +323,7 @@ d_tests_text_core_detached_adopt
   - refused, with an empty facade and the handle keeping its node: an
     empty parent, an empty handle, the handle's own node as parent, and a
     parent under the handle's node
+
 */
 void
 d_tests_text_core_detached_adopt(void)
@@ -325,26 +338,28 @@ d_tests_text_core_detached_adopt(void)
         DTestsCounted leaf  = sub->adopt(counted::make(4));
         DTestsCounted placed;
 
-        D_TESTS_TEXT_CHECK(first.valid() && (first.value() == 2) &&
-                           (first.backend_handle()->parent ==
-                            top.backend_handle()));
-        D_TESTS_TEXT_CHECK(!DTestsCounted().adopt(std::move(sub)).valid() &&
-                           sub.valid());
+        D_TESTS_TEXT_CHECK(
+            ( (first.valid())      &&
+              (first.value() == 2) &&
+              (first.backend_handle()->parent == top.backend_handle()) ));
+        D_TESTS_TEXT_CHECK( (!DTestsCounted().adopt(std::move(sub)).valid()) &&
+                            (sub.valid()) );
         D_TESTS_TEXT_CHECK(!top.adopt(counted()).valid());
-        D_TESTS_TEXT_CHECK(!sub->adopt(std::move(sub)).valid() &&
-                           sub.valid());
-        D_TESTS_TEXT_CHECK(!leaf.adopt(std::move(sub)).valid() &&
-                           sub.valid());
+        D_TESTS_TEXT_CHECK( (!sub->adopt(std::move(sub)).valid()) &&
+                            (sub.valid()) );
+        D_TESTS_TEXT_CHECK( (!leaf.adopt(std::move(sub)).valid()) &&
+                            (sub.valid()) );
         D_TESTS_TEXT_CHECK(DTestsCountedNode::s_live == before + 4);
         placed = top.adopt(std::move(sub));
-        D_TESTS_TEXT_CHECK(!sub.valid() && (placed.value() == 3) &&
-                           (top.backend_handle()->children.size() == 2u) &&
-                           (top.backend_handle()->children[1].get() ==
-                            placed.backend_handle()) &&
-                           (leaf.backend_handle()->parent ==
-                            placed.backend_handle()));
-        D_TESTS_TEXT_CHECK(!leaf.adopt(std::move(root)).valid() &&
-                           root.valid());
+        D_TESTS_TEXT_CHECK( (!sub.valid()) &&
+                            (placed.value() == 3) &&
+                            (top.backend_handle()->children.size() == 2u) &&
+                            (top.backend_handle()->children[1].get() ==
+                             placed.backend_handle()) &&
+                            (leaf.backend_handle()->parent ==
+                             placed.backend_handle()) );
+        D_TESTS_TEXT_CHECK( (!leaf.adopt(std::move(root)).valid()) &&
+                            (root.valid()) );
     }
 
     D_TESTS_TEXT_CHECK(DTestsCountedNode::s_live == before);
