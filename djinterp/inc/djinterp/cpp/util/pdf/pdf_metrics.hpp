@@ -1,45 +1,57 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                                        pdf_metrics.hpp
 *
-* djinterp PDF text-metrics header:
-*   Accurate glyph and string width measurement for the standard-14 PDF
-* fonts.  This is the keystone of any real layout: center / right alignment,
-* justification, word wrapping, and fitting text into a box all require the
-* true rendered width of a string, which for proportional faces (Helvetica,
-* Times) demands the actual Adobe Font Metrics rather than an average-advance
+* Text metrics for the standard-14 PDF fonts: glyph and string widths, fitting
+* and wrapping.
+*   This is the keystone of any real layout: center / right alignment,
+* justification, word wrapping, and fitting text into a box all require the true
+* rendered width of a string, which for proportional faces (Helvetica, Times)
+* demands the actual Adobe Font Metrics rather than an average-advance
 * approximation.
 *
-*   DATA:
-*   The embedded width tables are the exact Adobe Core-14 advances expressed
-* in 1000-em units, indexed by code point.  The Helvetica and Times families
-* are tabulated under WinAnsiEncoding (matching the /Encoding the foundation
-* emits); Symbol and ZapfDingbats use their own built-in encodings.  The
-* Courier family is uniformly 600/1000 em and is computed rather than
-* tabulated.  A glyph with no entry in a face contributes 0.
+*   Data. The embedded width tables are the exact Adobe Core-14 advances
+* expressed in 1000-em units, indexed by code point. The Helvetica and Times
+* families are tabulated under WinAnsiEncoding (matching the /Encoding the
+* foundation emits); Symbol and ZapfDingbats use their own built-in encodings.
+* The Courier family is uniformly 600/1000 em and is computed rather than
+* tabulated. A glyph with no entry in a face contributes 0.
 *
-*   WIDTH MODEL:
-*   The rendered width of a byte at point size S is:
-*       width = advance_per_1000em[code] * S / 1000
-*   String width is the sum of its bytes' widths.  Inputs are treated as
+*   Width model. The rendered width of a byte at point size S is:
+*     width = advance_per_1000em[code] * S / 1000
+*   String width is the sum of its bytes' widths. Inputs are treated as
 * single-byte (Latin-1 / WinAnsi) text, consistent with the foundation's
 * WinAnsiEncoding output; multi-byte encodings are out of scope here.
 *
-*   WRAPPING:
-*   wrap_to_width performs greedy word wrapping against a measured maximum
-* width, breaking on spaces and hard-breaking any single word that exceeds
-* the line on its own.  It is the metric-aware counterpart to the character
-* cell wrapping used by fixed-pitch layout.
+*   Wrapping. wrap_to_width performs greedy word wrapping against a measured
+* maximum width, breaking on spaces and hard-breaking any single word that
+* exceeds the line on its own. It is the metric-aware counterpart to the
+* character cell wrapping used by fixed-pitch layout.
 *
-*   PORTABILITY:
-*   C++11 minimum.  Uses env.h / env_*.h via djinterp.hpp for version
-* detection (D_NOEXCEPT, D_CONSTEXPR) and namespace macros.  No third-party
-* dependency; the tables are compile-time constant data.
+*   Portability. C++11 minimum. Uses env.h / env_*.h via djinterp.hpp for
+* version detection (D_NOEXCEPT, D_CONSTEXPR) and namespace macros. No
+* third-party dependency; the tables are compile-time constant data.
+*
+* HOW TO USE
+* ----------
+*   Measure, fit or wrap a string in a face at a size:
+*
+*     double w = text_width(DPdfBaseFont::helvetica, 12.0, "Hello");
+*     std::vector<std::string> lines =
+*         wrap_to_width(DPdfBaseFont::helvetica, 12.0, text, 200.0);
+*
+* OPTIONS
+* -------
+*   The face, the size and the width, at each call.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
 *
 *
 * path:      /inc/djinterp/cpp/util/pdf/pdf_metrics.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -57,22 +69,23 @@ TABLE OF CONTENTS
     -------------
 */
 
-#ifndef DJINTERP_UTIL_PDF_PDF_METRICS_HPP
-#define DJINTERP_UTIL_PDF_PDF_METRICS_HPP 1
+#ifndef DJINTERP_UTIL_PDF_METRICS_HPP
+#define DJINTERP_UTIL_PDF_METRICS_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
+// djinterp
 #include "../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <string>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
+#include <vector>   // std::vector
 // djinterp
-#include "../../djinterp.hpp"
-#include "./pdf.hpp"
+#include "../../djinterp.hpp"  // framework root
+#include "./pdf.hpp"           // DPdfBaseFont
 
 
 NS_DJINTERP
@@ -314,11 +327,16 @@ NS_INTERNAL
           0, 874, 760, 946, 771, 865, 771, 888, 967, 888, 831, 873, 927, 970, 918,   0
     };
 
-    // courier_width
-    //   helper: the Courier family is monospaced at 600/1000 em for
-    // every glyph, so its advance is computed rather than tabulated.
+    /**
+     * @brief Gives a Courier glyph's advance, computed rather than tabulated,
+     *        as Courier is 600/1000 em for every glyph.
+     *
+     * @param[in] _code  the code point.
+     * @return 600, or 0 for the control range below 0x20.
+     */
     inline
-    short courier_width(
+    short
+    courier_width(
         unsigned char _code
     ) D_NOEXCEPT
     {
@@ -331,12 +349,16 @@ NS_INTERNAL
         return 600;
     }
 
-    // width_table_for
-    //   helper: returns the 256-entry width table for a proportional
-    // base font, or nullptr for the Courier family (computed) or an
-    // unrecognized face.
+    /**
+     * @brief Gives a proportional standard-14 font's 256-entry width table.
+     *
+     * @param[in] _font  the font.
+     * @return the table, or nullptr for Courier, whose widths are computed, or
+     *         a face not recognized.
+     */
     inline
-    const short* width_table_for(
+    const short*
+    width_table_for(
         DPdfBaseFont _font
     ) D_NOEXCEPT
     {
@@ -352,7 +374,10 @@ NS_INTERNAL
             case DPdfBaseFont::times_bold_italic:      { return k_times_bold_italic_w; }
             case DPdfBaseFont::symbol:                 { return k_symbol_w; }
             case DPdfBaseFont::zapf_dingbats:          { return k_zapf_dingbats_w; }
-            default:                                    { return nullptr; }
+            default:
+            {
+                return nullptr;
+            }
         }
     }
 
@@ -363,19 +388,18 @@ NS_END  // internal
 // 2.  GLYPH WIDTH
 //==============================================================================
 
-// glyph_advance_em
-//   function: the advance width of a single byte in 1000-em units
-// for the given base font.  Returns 0 for code points the face does
-// not define.  Exact for every standard-14 face.
-//
-// Parameter(s):
-//   _font: the standard-14 base font.
-//   _code: the WinAnsi (or face-native, for Symbol / ZapfDingbats)
-//          code point.
-// Return:
-//   The advance in 1000-em units.
+/**
+ * @brief Gives a byte's advance in 1000-em units; exact for every standard-14
+ *        face.
+ *
+ * @param[in] _font  the font.
+ * @param[in] _code  the code point: WinAnsi, or the face's own for Symbol and
+ *                   ZapfDingbats.
+ * @return the advance, or 0 for a code point the face does not define.
+ */
 inline
-int glyph_advance_em(
+int
+glyph_advance_em(
     DPdfBaseFont  _font,
     unsigned char _code
 ) D_NOEXCEPT
@@ -391,24 +415,24 @@ int glyph_advance_em(
     return static_cast<int>(table[_code]);
 }
 
-// glyph_width
-//   function: the rendered width in points of a single byte at the
-// given font and size.
-//
-// Parameter(s):
-//   _font: the standard-14 base font.
-//   _size: point size.
-//   _code: the code point.
-// Return:
-//   The rendered advance in points.
+/**
+ * @brief Gives a byte's rendered width.
+ *
+ * @param[in] _font  the font.
+ * @param[in] _size  the size, in points.
+ * @param[in] _code  the code point.
+ * @return the advance, in points.
+ */
 inline
-DPdfUnit glyph_width(
+DPdfUnit
+glyph_width(
     DPdfBaseFont  _font,
     DPdfUnit      _size,
     unsigned char _code
 ) D_NOEXCEPT
 {
-    return ( static_cast<DPdfUnit>(glyph_advance_em(_font, _code)) *
+    return ( static_cast<DPdfUnit>(glyph_advance_em(_font,
+                                                    _code)) *
              _size / 1000.0 );
 }
 
@@ -417,19 +441,18 @@ DPdfUnit glyph_width(
 // 3.  STRING WIDTH
 //==============================================================================
 
-// text_width
-//   function: the rendered width in points of a string at the given
-// base font and size.  Bytes are treated as single-byte WinAnsi /
-// face-native code points.
-//
-// Parameter(s):
-//   _font: the standard-14 base font.
-//   _size: point size.
-//   _text: the string to measure.
-// Return:
-//   The summed advance in points.
+/**
+ * @brief Gives a string's rendered width, each byte a single-byte WinAnsi or
+ *        face-native code point.
+ *
+ * @param[in] _font  the font.
+ * @param[in] _size  the size, in points.
+ * @param[in] _text  the string.
+ * @return the summed advance, in points.
+ */
 inline
-DPdfUnit text_width(
+DPdfUnit
+text_width(
     DPdfBaseFont       _font,
     DPdfUnit           _size,
     const std::string& _text
@@ -456,15 +479,23 @@ DPdfUnit text_width(
     return ( static_cast<DPdfUnit>(total) * _size / 1000.0 );
 }
 
-// text_width
-//   function: pdf_font overload measuring with the font's own size.
+/**
+ * @brief Gives a string's rendered width at a font's own size.
+ *
+ * @param[in] _font  the font.
+ * @param[in] _text  the string.
+ * @return the summed advance, in points.
+ */
 inline
-DPdfUnit text_width(
-    const pdf_font&    _font,
+DPdfUnit
+text_width(
+    const DPdfFont&    _font,
     const std::string& _text
 ) D_NOEXCEPT
 {
-    return text_width(_font.family, _font.size, _text);
+    return text_width(_font.family,
+                      _font.size,
+                      _text);
 }
 
 
@@ -472,19 +503,19 @@ DPdfUnit text_width(
 // 4.  FITTING & TRUNCATION
 //==============================================================================
 
-// fit_char_count
-//   function: the number of leading bytes of _text whose cumulative
-// width does not exceed _max_width at the given font and size.
-//
-// Parameter(s):
-//   _font:      the standard-14 base font.
-//   _size:      point size.
-//   _text:      the string to measure.
-//   _max_width: the available width in points.
-// Return:
-//   The count of bytes that fit (0 .. _text.size()).
+/**
+ * @brief Counts the leading bytes of a string whose summed width does not pass
+ *        a width.
+ *
+ * @param[in] _font       the font.
+ * @param[in] _size       the size, in points.
+ * @param[in] _text       the string.
+ * @param[in] _max_width  the width available, in points.
+ * @return the count, 0 to the string's size.
+ */
 inline
-std::size_t fit_char_count(
+std::size_t
+fit_char_count(
     DPdfBaseFont       _font,
     DPdfUnit           _size,
     const std::string& _text,
@@ -514,20 +545,20 @@ std::size_t fit_char_count(
     return _text.size();
 }
 
-// truncate_ellipsis
-//   function: returns _text unchanged if it fits within _max_width,
-// otherwise the longest prefix that fits with an ellipsis ("...")
-// appended.  If even the ellipsis does not fit, returns "".
-//
-// Parameter(s):
-//   _font:      the standard-14 base font.
-//   _size:      point size.
-//   _text:      the string to fit.
-//   _max_width: the available width in points.
-// Return:
-//   The fitted (possibly ellipsized) string.
+/**
+ * @brief Fits a string to a width, cutting it with an ellipsis ("...") if it is
+ *        too wide.
+ *
+ * @param[in] _font       the font.
+ * @param[in] _size       the size, in points.
+ * @param[in] _text       the string.
+ * @param[in] _max_width  the width available, in points.
+ * @return the string as it is if it fits; else its longest prefix that fits
+ *         with the ellipsis; "" if not even the ellipsis fits.
+ */
 inline
-std::string truncate_ellipsis(
+std::string
+truncate_ellipsis(
     DPdfBaseFont       _font,
     DPdfUnit           _size,
     const std::string& _text,
@@ -535,13 +566,17 @@ std::string truncate_ellipsis(
 )
 {
     // whole string already fits - nothing to do
-    if (text_width(_font, _size, _text) <= _max_width)
+    if (text_width(_font,
+                   _size,
+                   _text) <= _max_width)
     {
         return _text;
     }
 
     std::string  ellipsis = "...";
-    DPdfUnit     ell_w    = text_width(_font, _size, ellipsis);
+    DPdfUnit     ell_w    = text_width(_font,
+                                       _size,
+                                       ellipsis);
 
     // not even room for the ellipsis itself
     if (ell_w > _max_width)
@@ -549,10 +584,13 @@ std::string truncate_ellipsis(
         return std::string();
     }
 
-    std::size_t fit = fit_char_count(
-        _font, _size, _text, (_max_width - ell_w));
+    std::size_t fit = fit_char_count(_font,
+                                     _size,
+                                     _text,
+                                     (_max_width - ell_w));
 
-    return (_text.substr(0, fit) + ellipsis);
+    return (_text.substr(0,
+                         fit) + ellipsis);
 }
 
 
@@ -560,23 +598,72 @@ std::string truncate_ellipsis(
 // 5.  WORD WRAPPING
 //==============================================================================
 
-// wrap_to_width
-//   function: greedy word-wrap of _text to lines no wider than
-// _max_width at the given font and size.  Words are split on ASCII
-// spaces; a single word longer than the line is hard-broken at the
-// widest character boundary that fits.  Existing newlines in _text
-// force line breaks.  Returns the wrapped lines (a blank input
-// yields one empty line).
-//
-// Parameter(s):
-//   _font:      the standard-14 base font.
-//   _size:      point size.
-//   _text:      the string to wrap.
-//   _max_width: the available line width in points.
-// Return:
-//   The wrapped lines, in order.
+NS_INTERNAL
+
+    /**
+     * @brief Appends a word to the lines as prefixes that each fit a width; a
+     *        glyph wider than the line takes a line alone, so the loop always
+     *        moves on.
+     *
+     * @param[in]     _font       the font.
+     * @param[in]     _size       the size, in points.
+     * @param[in]     _word       the word.
+     * @param[in]     _max_width  the line's width, in points.
+     * @param[in,out] _lines      the lines.
+     */
+    inline
+    void
+    hard_break_helper(
+        DPdfBaseFont              _font,
+        DPdfUnit                  _size,
+        const std::string&        _word,
+        DPdfUnit                  _max_width,
+        std::vector<std::string>& _lines
+    )
+    {
+        std::string rest = _word;
+
+        // peel off prefixes that fit until the word is consumed
+        while (!rest.empty())
+        {
+            std::size_t fit = fit_char_count(_font,
+                                             _size,
+                                             rest,
+                                             _max_width);
+
+            if (fit == 0)
+            {
+                // a single glyph wider than the line: emit it alone
+                fit = 1;
+            }
+
+            _lines.push_back(rest.substr(0,
+                                         fit));
+            rest.erase(0,
+                       fit);
+        }
+
+        return;
+    }
+
+NS_END  // internal
+
+/**
+ * @brief Wraps text greedily to lines no wider than a width.
+ *
+ * @note Words split on ASCII spaces; a word longer than the line breaks at the
+ *       widest character boundary that fits, and a newline in the text forces a
+ *       break.
+ *
+ * @param[in] _font       the font.
+ * @param[in] _size       the size, in points.
+ * @param[in] _text       the text.
+ * @param[in] _max_width  the line's width, in points.
+ * @return the lines, in order; blank text gives one empty line.
+ */
 inline
-std::vector<std::string> wrap_to_width(
+std::vector<std::string>
+wrap_to_width(
     DPdfBaseFont       _font,
     DPdfUnit           _size,
     const std::string& _text,
@@ -593,22 +680,28 @@ std::vector<std::string> wrap_to_width(
     while (pos <= _text.size())
     {
         // find the next break: a space, a newline, or end of string
-        std::size_t sp = _text.find(' ',  pos);
-        std::size_t nl = _text.find('\n', pos);
+        std::size_t sp = _text.find(' ',
+                                    pos);
+        std::size_t nl = _text.find('\n',
+                                    pos);
         std::size_t br = sp;
 
         if ( (nl != std::string::npos) &&
-             ((br == std::string::npos) || (nl < br)) )
+             ( (br == std::string::npos) ||
+               (nl < br) ) )
         {
             br = nl;
         }
 
         std::size_t end =
             (br == std::string::npos) ? _text.size() : br;
-        std::string word = _text.substr(pos, end - pos);
+        std::string word = _text.substr(pos,
+                                        end - pos);
 
         // a word that cannot fit on a line by itself is hard-broken
-        if (text_width(_font, _size, word) > _max_width)
+        if (text_width(_font,
+                       _size,
+                       word) > _max_width)
         {
             // flush whatever is queued before hard-breaking
             if (!line.empty())
@@ -617,24 +710,11 @@ std::vector<std::string> wrap_to_width(
                 line.clear();
             }
 
-            std::string rest = word;
-
-            // peel off prefixes that fit until the word is consumed
-            while (!rest.empty())
-            {
-                std::size_t fit = fit_char_count(
-                    _font, _size, rest, _max_width);
-
-                if (fit == 0)
-                {
-                    // a single glyph wider than the line: emit it
-                    // alone so progress is guaranteed
-                    fit = 1;
-                }
-
-                lines.push_back(rest.substr(0, fit));
-                rest.erase(0, fit);
-            }
+            internal::hard_break_helper(_font,
+                                        _size,
+                                        word,
+                                        _max_width,
+                                        lines);
         }
         else
         {
@@ -642,7 +722,9 @@ std::vector<std::string> wrap_to_width(
             std::string candidate =
                 line.empty() ? word : (line + " " + word);
 
-            if (text_width(_font, _size, candidate) > _max_width)
+            if (text_width(_font,
+                           _size,
+                           candidate) > _max_width)
             {
                 // does not fit - flush the line and start anew
                 lines.push_back(line);
@@ -685,20 +767,31 @@ std::vector<std::string> wrap_to_width(
     return lines;
 }
 
-// wrap_to_width
-//   function: pdf_font overload using the font's own size.
+/**
+ * @brief Wraps text greedily to lines no wider than a width, at a font's own
+ *        size.
+ *
+ * @param[in] _font       the font.
+ * @param[in] _text       the text.
+ * @param[in] _max_width  the line's width, in points.
+ * @return the lines, in order.
+ */
 inline
-std::vector<std::string> wrap_to_width(
-    const pdf_font&    _font,
+std::vector<std::string>
+wrap_to_width(
+    const DPdfFont&    _font,
     const std::string& _text,
     DPdfUnit           _max_width
 )
 {
-    return wrap_to_width(_font.family, _font.size, _text, _max_width);
+    return wrap_to_width(_font.family,
+                         _font.size,
+                         _text,
+                         _max_width);
 }
 
 NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_UTIL_PDF_PDF_METRICS_HPP
+#endif  // DJINTERP_UTIL_PDF_METRICS_HPP

@@ -1,9 +1,9 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                                pdf_template_traits.hpp
 *
-*   Structural SFINAE detection for the PDF subsystem.  Classifies two
-* families of types without tag types or base-class checks - expose the
-* right members and the trait system recognizes you automatically:
+* Structural SFINAE detection for the PDF subsystem.
+*   Classifies two families of types without tag types or base-class checks -
+* expose the right members and the trait system recognizes you automatically:
 *
 *     1.  PDF backends      - the common-subset drawing protocol from
 *                             pdf.hpp (begin/end document and page, draw
@@ -15,19 +15,32 @@
 *
 *   This mirrors the layering of text_template_traits.hpp over
 * text_function_traits.hpp: granular per-method traits, composite protocol
-* traits, an aggregate classification struct, _v variable templates on
-* C++14+, and concept wrappers behind a feature gate.
+* traits, an aggregate classification struct, _v variable templates on C++14+,
+* and concept wrappers behind a feature gate.
 *
-*   PORTABILITY:
-*   C++11: all traits via struct::value
-*   C++14: _v variable templates
-*   C++20: concept wrappers behind __cpp_concepts gate
+*   Portability:
+*     C++11: all traits via struct::value
+*     C++14: _v variable templates
+*     C++20: concept wrappers behind the __cpp_concepts gate
+*
+* HOW TO USE
+* ----------
+*   Ask of a type at compile time, as pdf::is_pdf_backend<Type>::value;
+* pdf_class gathers a type's answers.
+*
+* OPTIONS
+* -------
+*   None: the traits are answered at compile time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
 *
 *
 * path:      /inc/djinterp/cpp/util/pdf/pdf_template_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -55,12 +68,14 @@ TABLE OF CONTENTS
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
+// djinterp
 #include "../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
 #include <string>       // std::string
 #include <type_traits>  // std::false_type, std::true_type, std::declval
+#include <utility>      // std::declval
 // djinterp
 #include "../../djinterp.hpp"  // framework root
 #include "./pdf.hpp"           // DPdfPoint, DPdfPageSize, DPdfTextOptions
@@ -73,7 +88,7 @@ NS_DJINTERP
 // 1.  BACKEND METHOD DETECTION
 //==============================================================================
 
-// The 20 structural probes (sections I to III) live in djinterp::pdf, so
+// The 20 structural probes (sections 1 to 3) live in djinterp::pdf, so
 // that their generic names (has_save_method, has_open_method, ...) can't
 // collide with another module's probes of the same name. The composites
 // is_pdf_backend and is_pdf_document, and pdf_class, stay in djinterp.
@@ -141,11 +156,10 @@ struct has_draw_text_method : std::false_type
 
 template<typename Type>
 struct has_draw_text_method<Type, void_t<
-    decltype(std::declval<Type&>().draw_text(
-        std::declval<const DPdfPoint&>(),
-        std::declval<const std::string&>(),
-        std::declval<const pdf_font&>(),
-        std::declval<const pdf_color&>()))
+    decltype(std::declval<Type&>().draw_text(std::declval<const DPdfPoint&>(),
+                                             std::declval<const std::string&>(),
+                                             std::declval<const DPdfFont&>(),
+                                             std::declval<const DPdfColor&>()))
 >> : std::true_type
 {};
 
@@ -158,10 +172,9 @@ struct has_draw_line_method : std::false_type
 
 template<typename Type>
 struct has_draw_line_method<Type, void_t<
-    decltype(std::declval<Type&>().draw_line(
-        std::declval<const DPdfPoint&>(),
-        std::declval<const DPdfPoint&>(),
-        std::declval<const DPdfPaint&>()))
+    decltype(std::declval<Type&>().draw_line(std::declval<const DPdfPoint&>(),
+                                             std::declval<const DPdfPoint&>(),
+                                             std::declval<const DPdfPaint&>()))
 >> : std::true_type
 {};
 
@@ -174,9 +187,8 @@ struct has_draw_rect_method : std::false_type
 
 template<typename Type>
 struct has_draw_rect_method<Type, void_t<
-    decltype(std::declval<Type&>().draw_rect(
-        std::declval<const DPdfRect&>(),
-        std::declval<const DPdfPaint&>()))
+    decltype(std::declval<Type&>().draw_rect(std::declval<const DPdfRect&>(),
+                                             std::declval<const DPdfPaint&>()))
 >> : std::true_type
 {};
 
@@ -190,8 +202,8 @@ struct has_set_metadata_method : std::false_type
 template<typename Type>
 struct has_set_metadata_method<Type, void_t<
     decltype(std::declval<Type&>().set_metadata(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()))
+                                       std::declval<const std::string&>(),
+                                       std::declval<const std::string&>()))
 >> : std::true_type
 {};
 
@@ -246,8 +258,8 @@ template<typename Type>
 struct has_document_lifecycle
 {
     static constexpr bool value =
-        ( has_begin_document_method<clean_t<Type>>::value &&
-          has_end_document_method<clean_t<Type>>::value );
+        ( (has_begin_document_method<clean_t<Type>>::value) &&
+          (has_end_document_method<clean_t<Type>>::value) );
 };
 
 // has_page_lifecycle
@@ -256,8 +268,8 @@ template<typename Type>
 struct has_page_lifecycle
 {
     static constexpr bool value =
-        ( has_begin_page_method<clean_t<Type>>::value &&
-          has_end_page_method<clean_t<Type>>::value );
+        ( (has_begin_page_method<clean_t<Type>>::value) &&
+          (has_end_page_method<clean_t<Type>>::value) );
 };
 
 // has_drawing_protocol
@@ -267,9 +279,9 @@ template<typename Type>
 struct has_drawing_protocol
 {
     static constexpr bool value =
-        ( has_draw_text_method<clean_t<Type>>::value &&
-          has_draw_line_method<clean_t<Type>>::value &&
-          has_draw_rect_method<clean_t<Type>>::value );
+        ( (has_draw_text_method<clean_t<Type>>::value) &&
+          (has_draw_line_method<clean_t<Type>>::value) &&
+          (has_draw_rect_method<clean_t<Type>>::value) );
 };
 
 // has_output_protocol
@@ -278,8 +290,8 @@ template<typename Type>
 struct has_output_protocol
 {
     static constexpr bool value =
-        ( has_serialize_method<clean_t<Type>>::value &&
-          has_save_method<clean_t<Type>>::value );
+        ( (has_serialize_method<clean_t<Type>>::value) &&
+          (has_save_method<clean_t<Type>>::value) );
 };
 
 }  // namespace pdf
@@ -292,12 +304,12 @@ template<typename Type>
 struct is_pdf_backend
 {
     static constexpr bool value =
-        ( pdf::has_document_lifecycle<clean_t<Type>>::value     &&
-          pdf::has_page_lifecycle<clean_t<Type>>::value         &&
-          pdf::has_drawing_protocol<clean_t<Type>>::value       &&
-          pdf::has_set_metadata_method<clean_t<Type>>::value    &&
-          pdf::has_capabilities_method<clean_t<Type>>::value    &&
-          pdf::has_output_protocol<clean_t<Type>>::value );
+        ( (pdf::has_document_lifecycle<clean_t<Type>>::value) &&
+          (pdf::has_page_lifecycle<clean_t<Type>>::value) &&
+          (pdf::has_drawing_protocol<clean_t<Type>>::value) &&
+          (pdf::has_set_metadata_method<clean_t<Type>>::value) &&
+          (pdf::has_capabilities_method<clean_t<Type>>::value) &&
+          (pdf::has_output_protocol<clean_t<Type>>::value) );
 };
 
 
@@ -305,7 +317,8 @@ struct is_pdf_backend
 // 3.  DOCUMENT METHOD DETECTION
 //==============================================================================
 
-namespace pdf {
+namespace pdf
+{
 
 // has_open_method
 //   trait: true if Type exposes open().
@@ -356,10 +369,9 @@ struct has_text_method : std::false_type
 
 template<typename Type>
 struct has_text_method<Type, void_t<
-    decltype(std::declval<Type&>().text(
-        std::declval<const DPdfPoint&>(),
-        std::declval<const std::string&>(),
-        std::declval<const DPdfTextOptions&>()))
+    decltype(std::declval<Type&>().text(std::declval<const DPdfPoint&>(),
+                                        std::declval<const std::string&>(),
+                                        std::declval<const DPdfTextOptions&>()))
 >> : std::true_type
 {};
 
@@ -390,11 +402,11 @@ template<typename Type>
 struct is_pdf_document
 {
     static constexpr bool value =
-        ( pdf::has_open_method<clean_t<Type>>::value       &&
-          pdf::has_close_method<clean_t<Type>>::value      &&
-          pdf::has_add_page_method<clean_t<Type>>::value   &&
-          pdf::has_text_method<clean_t<Type>>::value       &&
-          pdf::has_save_method<clean_t<Type>>::value );
+        ( (pdf::has_open_method<clean_t<Type>>::value) &&
+          (pdf::has_close_method<clean_t<Type>>::value) &&
+          (pdf::has_add_page_method<clean_t<Type>>::value) &&
+          (pdf::has_text_method<clean_t<Type>>::value) &&
+          (pdf::has_save_method<clean_t<Type>>::value) );
 };
 
 
@@ -408,9 +420,7 @@ struct is_pdf_document
 template<typename Type>
 struct pdf_class
 {
-    // -----------------------------------------------------------------
-    // Backend Protocol
-    // -----------------------------------------------------------------
+    // backend protocol
     static constexpr bool has_doc_lifecycle =
         pdf::has_document_lifecycle<clean_t<Type>>::value;
     static constexpr bool has_page_lifecycle =
@@ -426,9 +436,7 @@ struct pdf_class
     static constexpr bool is_backend =
         is_pdf_backend<clean_t<Type>>::value;
 
-    // -----------------------------------------------------------------
-    // Document Façade
-    // -----------------------------------------------------------------
+    // document façade
     static constexpr bool has_paging =
         pdf::has_add_page_method<clean_t<Type>>::value;
     static constexpr bool has_text =
@@ -444,7 +452,8 @@ struct pdf_class
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
-namespace pdf {
+namespace pdf
+{
 
     template<typename Type>
     D_CONSTEXPR bool has_draw_text_method_v =

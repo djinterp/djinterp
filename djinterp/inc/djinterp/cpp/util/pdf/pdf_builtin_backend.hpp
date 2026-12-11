@@ -1,52 +1,88 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                                pdf_builtin_backend.hpp
 *
+* The built-in PDF backend: DBuiltinPdfBackend, which writes a PDF with no
+* third-party library.
+*   It emits the color operators (rg/RG, k/K, g/G) and the base-14 font names,
+* and compresses page content through the compress module when asked. The
+* content-stream helpers it uses are in internal::. It depends on the backend
+* protocol in pdf_backend.hpp.
+*
+* HOW TO USE
+* ----------
+*   DPdfDocument makes one when given no backend; construct one directly only to
+* hand it to a DPdfDocument or to drive the protocol by hand.
+*
+* OPTIONS
+* -------
+*   The compression and its level, set_compression and set_compression_level.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_PDF_COMPRESS (on by default) and D_CFG_PDF_COMPRESS_LEVEL (9), in
+* config/cpp/util/pdf/cfg_pdf.h: whether page content is flate-compressed, and
+* how hard, when a document does not say.
+*
 *
 * path:      /inc/djinterp/cpp/util/pdf/pdf_builtin_backend.hpp
 * link(s):   TBA
-* author(s): TBA                                             created: 2026.06.25
-*                                                            revised: 2026.12.02
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.25
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-#ifndef DJINTERP_UTIL_PDF_PDF_BUILTIN_BACKEND_HPP
-#define DJINTERP_UTIL_PDF_PDF_BUILTIN_BACKEND_HPP 1
+
+/*
+TABLE OF CONTENTS
+=================
+1.  INTERNAL: SERIALIZATION PRIMITIVES
+    ----------------------------------
+2.  BUILT-IN BACKEND
+    ----------------
+*/
+
+#ifndef DJINTERP_UTIL_PDF_BUILTIN_BACKEND_HPP
+#define DJINTERP_UTIL_PDF_BUILTIN_BACKEND_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
+// std
+#include <cstddef>  // std::size_t
+#include <cstdio>   // std::snprintf, std::FILE, std::fopen, std::fclose
+#include <ctime>    // std::time_t, std::tm, std::localtime, std::strftime
+#include <string>   // std::string
+#include <vector>   // std::vector
+// djinterp
 #include "../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-
-///////////////////////////////////////////////////////////////////////////////
-// pdf_builtin_backend.hpp
-//
-// The built-in, dependency-free PDF backend together with the internal
-// content-stream serialization primitives it relies on.  Emits the
-// color operators (rg/RG, k/K, g/G) and base-14 font names.  Depends on
-// the backend protocol in pdf_backend.hpp.
-///////////////////////////////////////////////////////////////////////////////
-
 // djinterp
-#include "./pdf_backend.hpp"                  // DPdfBackend, DPdfCompression
+#include "./pdf_backend.hpp"  // DPdfBackend, DPdfCompression
 #include "../../../c/util/compress/compress.h"  // d_compress, D_CODEC_ID_ZLIB
 #include "../../../c/util/ostream/ostream.h"  // d_ostream_init_fixed
-#include "../../../c/text/ostream_format.h"   // d_ostream_write_double
+#include "../../../c/text/ostream_format.h"  // d_ostream_write_double
 #include "../../../config/cpp/util/pdf/cfg_pdf.h"  // D_INTERNAL_PDF_COMPRESS
+
 
 NS_DJINTERP
 
-///////////////////////////////////////////////////////////////////////////////
-///                VIII. INTERNAL: SERIALIZATION PRIMITIVES                  ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  INTERNAL: SERIALIZATION PRIMITIVES
+//==============================================================================
 
 NS_INTERNAL
 
-    // pdf_escape_text
-    //   helper: escapes a run for a PDF literal string - '(', ')',
-    // and '\' are backslash-escaped, printable ASCII passes through,
-    // and any other byte becomes a three-digit octal escape.
+    /**
+     * @brief Escapes a run of text for a PDF literal string: '(', ')' and '\'
+     *        take a backslash, printable ASCII passes through, and any other
+     *        byte becomes a three-digit octal escape.
+     *
+     * @param[in] _in  the run.
+     * @return the escaped run, without the enclosing parentheses.
+     */
     inline
-    std::string pdf_escape_text(
+    std::string
+    pdf_escape_text(
         const std::string& _in
     )
     {
@@ -57,8 +93,8 @@ NS_INTERNAL
         {
             unsigned char c = static_cast<unsigned char>(_in[i]);
 
-            if ( (c == '(')  ||
-                 (c == ')')  ||
+            if ( (c == '(') ||
+                 (c == ')') ||
                  (c == '\\') )
             {
                 out.push_back('\\');
@@ -77,7 +113,9 @@ NS_INTERNAL
 
             char buf[8];
 
-            std::snprintf(buf, sizeof(buf), "\\%03o",
+            std::snprintf(buf,
+                          sizeof(buf),
+                          "\\%03o",
                           static_cast<unsigned int>(c));
 
             out += buf;
@@ -86,14 +124,20 @@ NS_INTERNAL
         return out;
     }
 
-    // pdf_num
-    //   helper: a coordinate or scalar for content-stream emission, as "%g"
-    // writes it in the C locale, whatever the program's locale - the C
-    // tier's d_pdf_num, byte for byte, through the same d_ostream_write_double
-    // (the decimal-point ruling, stream 1). "%g" under a German locale wrote
-    // "1,5", which no PDF reader takes as a number.
+    /**
+     * @brief Writes a coordinate or scalar for a content stream as "%g" writes
+     *        it in the C locale, whatever the program's locale.
+     *
+     * @note The C tier's d_pdf_num, byte for byte, through the same
+     *       d_ostream_write_double. "%g" under a German locale wrote "1,5",
+     *       which no PDF reader takes as a number.
+     *
+     * @param[in] _v  the number.
+     * @return its text.
+     */
     inline
-    std::string pdf_num(
+    std::string
+    pdf_num(
         double _v
     )
     {
@@ -101,20 +145,34 @@ NS_INTERNAL
         dj_ostream        os;
         dj_ostream_fixed  fixed;
 
-        (void)d_ostream_init_fixed(&os, &fixed, buf, sizeof(buf), 1);
-        (void)d_ostream_write_double(&os, _v, 'g', -1);
+        (void)d_ostream_init_fixed(&os,
+                                   &fixed,
+                                   buf,
+                                   sizeof(buf),
+                                   1);
+        (void)d_ostream_write_double(&os,
+                                     _v,
+                                     'g',
+                                     -1);
         (void)d_ostream_close(&os);
 
         return std::string(buf);
     }
 
-    // pdf_set_color
-    //   helper: the content-stream operator(s) selecting _color as the
-    // fill (lower-case) or stroke (upper-case) color, emitted in the
-    // model's native PDF device space (DeviceGray / RGB / CMYK).
+    /**
+     * @brief Writes the operators that select a colour for filling or stroking,
+     *        in the colour's own device space: DeviceGray, DeviceRGB or
+     *        DeviceCMYK.
+     *
+     * @param[in] _color  the colour.
+     * @param[in] _fill   true for the fill colour (lower-case operators), false
+     *                    for the stroke colour (upper-case).
+     * @return the operators, ending in a newline.
+     */
     inline
-    std::string pdf_set_color(
-        const pdf_color& _color,
+    std::string
+    pdf_set_color(
+        const DPdfColor& _color,
         bool             _fill
     )
     {
@@ -135,32 +193,44 @@ NS_INTERNAL
         }
     }
 
-    // pdf_creation_date
-    //   helper: current local time as a PDF date string
-    // ("D:YYYYMMDDHHmmSS").
+    /**
+     * @brief Gives the local time now as a PDF date string, "D:YYYYMMDDHHmmSS".
+     *
+     * @return the date string.
+     */
     inline
-    std::string pdf_creation_date()
+    std::string
+    pdf_creation_date()
     {
         std::time_t now = std::time(nullptr);
         std::tm     tmv;
         char        buf[32];
 
     #if D_INTERNAL_PDF_OS_WINDOWS
-        ::localtime_s(&tmv, &now);
+        ::localtime_s(&tmv,
+                      &now);
     #else
         tmv = *std::localtime(&now);
     #endif
 
-        std::strftime(buf, sizeof(buf), "D:%Y%m%d%H%M%S", &tmv);
+        std::strftime(buf,
+                      sizeof(buf),
+                      "D:%Y%m%d%H%M%S",
+                      &tmv);
 
         return std::string(buf);
     }
 
-    // pdf_begin_object
-    //   helper: records the byte offset of object _obj_num and
-    // writes its "N 0 obj" marker.
+    /**
+     * @brief Records where an object starts and writes its "N 0 obj" marker.
+     *
+     * @param[in,out] _out      the file so far.
+     * @param[in,out] _offsets  each object's byte offset, by number.
+     * @param[in]     _obj_num  the object's number.
+     */
     inline
-    void pdf_begin_object(
+    void
+    pdf_begin_object(
         std::string&              _out,
         std::vector<std::size_t>& _offsets,
         int                       _obj_num
@@ -170,18 +240,27 @@ NS_INTERNAL
 
         _offsets[static_cast<std::size_t>(_obj_num)] = _out.size();
 
-        std::snprintf(buf, sizeof(buf), "%d 0 obj\n", _obj_num);
+        std::snprintf(buf,
+                      sizeof(buf),
+                      "%d 0 obj\n",
+                      _obj_num);
         _out += buf;
 
         return;
     }
 
-    // pdf_deflate
-    //   helper: _in in zlib's framing, which FlateDecode reads, at _level,
-    // into _out. False, with _out empty, when the build has no zlib or the
-    // kernel fails; the caller then writes the stream raw.
+    /**
+     * @brief Compresses bytes in zlib's framing, which FlateDecode reads.
+     *
+     * @param[in]  _in     the bytes.
+     * @param[in]  _level  Flate's level, 1 to 9, or 0 for the build's knob.
+     * @param[out] _out    the compressed bytes; empty on failure.
+     * @return true if they compressed; false when the build has no zlib or the
+     *         kernel fails, and the caller then writes the stream raw.
+     */
     inline
-    bool pdf_deflate(
+    bool
+    pdf_deflate(
         const std::string& _in,
         int                _level,
         std::string&       _out
@@ -194,7 +273,9 @@ NS_INTERNAL
 
         _out.clear();
 
-        if ( (d_compress_bound(D_CODEC_ID_ZLIB, _in.size(), &options,
+        if ( (d_compress_bound(D_CODEC_ID_ZLIB,
+                               _in.size(),
+                               &options,
                                &bound) != D_PACK_STATUS_OK) ||
              (bound == 0) )
         {
@@ -203,8 +284,13 @@ NS_INTERNAL
 
         _out.resize(bound);
 
-        if (d_compress(D_CODEC_ID_ZLIB, _in.data(), _in.size(), &options,
-                       &_out[0], _out.size(), &size) != D_PACK_STATUS_OK)
+        if (d_compress(D_CODEC_ID_ZLIB,
+                       _in.data(),
+                       _in.size(),
+                       &options,
+                       &_out[0],
+                       _out.size(),
+                       &size) != D_PACK_STATUS_OK)
         {
             _out.clear();
 
@@ -216,11 +302,18 @@ NS_INTERNAL
         return true;
     }
 
-    // pdf_png_paeth
-    //   helper: PNG's Paeth predictor: of the left, upper and upper-left
-    // bytes, the one nearest their sum less the upper-left.
+    /**
+     * @brief PNG's Paeth predictor: of the left, upper and upper-left bytes,
+     *        the one nearest their sum less the upper-left.
+     *
+     * @param[in] _a  the byte to the left.
+     * @param[in] _b  the byte above.
+     * @param[in] _c  the byte above and to the left.
+     * @return the predicted byte.
+     */
     inline
-    unsigned pdf_png_paeth(
+    unsigned
+    pdf_png_paeth(
         unsigned _a,
         unsigned _b,
         unsigned _c
@@ -234,7 +327,8 @@ NS_INTERNAL
         const int pc = (p > static_cast<int>(_c)) ? (p - static_cast<int>(_c))
                                                   : (static_cast<int>(_c) - p);
 
-        if ( (pa <= pb) && (pa <= pc) )
+        if ( (pa <= pb) &&
+             (pa <= pc) )
         {
             return _a;
         }
@@ -242,13 +336,22 @@ NS_INTERNAL
         return (pb <= pc) ? _b : _c;
     }
 
-    // pdf_png_filter_row
-    //   helper: one row through one of PNG's five filters (0 None, 1 Sub,
-    // 2 Up, 3 Average, 4 Paeth), _bpp bytes a pixel, into _out; returns the
-    // sum of the filtered bytes' magnitudes as signed bytes, the measure PNG
-    // writers choose a filter by.
+    /**
+     * @brief Passes one row through one of PNG's five filters: 0 None, 1 Sub, 2
+     *        Up, 3 Average, 4 Paeth.
+     *
+     * @param[in]  _filter  the filter, 0 to 4.
+     * @param[in]  _row     the row's bytes.
+     * @param[in]  _above   the row above's bytes; zeros for the first row.
+     * @param[in]  _length  the row's length, in bytes.
+     * @param[in]  _bpp     bytes a pixel.
+     * @param[out] _out     the filtered row, _length bytes.
+     * @return the sum of the filtered bytes' magnitudes as signed bytes, the
+     *         measure a PNG writer chooses a filter by.
+     */
     inline
-    unsigned long pdf_png_filter_row(
+    unsigned long
+    pdf_png_filter_row(
         unsigned             _filter,
         const unsigned char* _row,
         const unsigned char* _above,
@@ -272,7 +375,9 @@ NS_INTERNAL
                 case 1:  predicted = a;                           break;
                 case 2:  predicted = b;                           break;
                 case 3:  predicted = (a + b) / 2u;                break;
-                case 4:  predicted = pdf_png_paeth(a, b, c);      break;
+                case 4:  predicted = pdf_png_paeth(a,
+                                                   b,
+                                                   c);      break;
                 default: predicted = 0u;                          break;
             }
 
@@ -284,12 +389,20 @@ NS_INTERNAL
         return sum;
     }
 
-    // pdf_png_predict
-    //   helper: _height rows of _width pixels, _colors bytes each, as PNG
-    // predicts them for FlateDecode's /Predictor 15: each row led by the
-    // filter that gives it the least sum, then the row through it.
+    /**
+     * @brief Predicts samples as FlateDecode's /Predictor 15 reads them: each
+     *        row led by the filter that gives it the least sum, then the row
+     *        through it.
+     *
+     * @param[in] _samples  the samples, row by row.
+     * @param[in] _width    pixels a row.
+     * @param[in] _height   how many rows.
+     * @param[in] _colors   bytes a pixel.
+     * @return the predicted bytes, one filter byte more a row.
+     */
     inline
-    std::string pdf_png_predict(
+    std::string
+    pdf_png_predict(
         const std::string& _samples,
         std::size_t        _width,
         std::size_t        _height,
@@ -297,9 +410,12 @@ NS_INTERNAL
     )
     {
         const std::size_t          stride = _width * _colors;
-        std::vector<unsigned char> above(stride, 0u);
-        std::vector<unsigned char> trial(stride + 1u, 0u);
-        std::vector<unsigned char> best(stride + 1u, 0u);
+        std::vector<unsigned char> above(stride,
+                                         0u);
+        std::vector<unsigned char> trial(stride + 1u,
+                                         0u);
+        std::vector<unsigned char> best(stride + 1u,
+                                        0u);
         std::string                out;
 
         out.reserve(_height * (stride + 1u));
@@ -313,10 +429,15 @@ NS_INTERNAL
             for (unsigned filter = 0; filter < 5u; ++filter)
             {
                 const unsigned long sum =
-                    pdf_png_filter_row(filter, row, above.data(), stride,
-                                       _colors, &trial[1]);
+                    pdf_png_filter_row(filter,
+                                       row,
+                                       above.data(),
+                                       stride,
+                                       _colors,
+                                       &trial[1]);
 
-                if ( (filter == 0u) || (sum < least) )
+                if ( (filter == 0u) ||
+                     (sum < least) )
                 {
                     least    = sum;
                     trial[0] = static_cast<unsigned char>(filter);
@@ -326,7 +447,8 @@ NS_INTERNAL
 
             out.append(reinterpret_cast<const char*>(best.data()),
                        best.size());
-            above.assign(row, row + stride);
+            above.assign(row,
+                         row + stride);
         }
 
         return out;
@@ -334,9 +456,10 @@ NS_INTERNAL
 
 NS_END  // internal
 
-///////////////////////////////////////////////////////////////////////////////
-///                IX.  BUILT-IN BACKEND                                     ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  BUILT-IN BACKEND
+//==============================================================================
 
 // DBuiltinPdfBackend
 //   class: zero-dependency DPdfBackend producing an uncompressed
@@ -374,11 +497,11 @@ private:
         op_kind kind;
 
         // text
-        DPdfPoint     text_at;
-        std::string   text;
+        DPdfPoint    text_at;
+        std::string  text;
         DPdfBaseFont font;
-        DPdfUnit      font_size;
-        pdf_color     text_color;
+        DPdfUnit     font_size;
+        DPdfColor    text_color;
 
         // line
         DPdfPoint a;
@@ -398,13 +521,17 @@ private:
         // shared paint (line / rect / path)
         DPdfPaint paint;
 
+        /**
+         * @brief Constructs a text operation with nothing to draw: 10-point
+         *        Courier, black.
+         */
         DDrawOp()
             : kind(op_kind::text),
               text_at(),
               text(),
               font(DPdfBaseFont::courier),
               font_size(10.0),
-              text_color(pdf_color::black()),
+              text_color(DPdfColor::black()),
               a(),
               b(),
               rect(),
@@ -422,8 +549,12 @@ private:
         DPdfSize             size;
         std::vector<DDrawOp> ops;
 
+        /**
+         * @brief Constructs an empty US Letter page.
+         */
         DPageRecord()
-            : size(612.0, 792.0),
+            : size(612.0,
+                   792.0),
               ops()
         {}
     };
@@ -437,6 +568,10 @@ private:
     };
 
 public:
+    /**
+     * @brief Constructs a backend with no document, its compression left to the
+     *        build's knobs.
+     */
     DBuiltinPdfBackend()
         : m_pages(),
           m_meta(),
@@ -447,10 +582,12 @@ public:
           m_level(0)
     {}
 
-    // =================================================================
-    //  document lifecycle
-    // =================================================================
+    // document lifecycle
 
+    /**
+     * @brief Begins a document, discarding any pages, metadata and images
+     *        recorded before.
+     */
     void begin_document() D_OVERRIDE
     {
         m_pages.clear();
@@ -462,6 +599,9 @@ public:
         return;
     }
 
+    /**
+     * @brief Ends the document, closing a page still open.
+     */
     void end_document() D_OVERRIDE
     {
         // close a still-open page defensively
@@ -475,10 +615,13 @@ public:
         return;
     }
 
-    // =================================================================
-    //  page lifecycle
-    // =================================================================
+    // page lifecycle
 
+    /**
+     * @brief Begins a page, closing one still open.
+     *
+     * @param[in] _size  the page's size, in points.
+     */
     void begin_page(
         const DPdfSize& _size
     ) D_OVERRIDE
@@ -498,6 +641,9 @@ public:
         return;
     }
 
+    /**
+     * @brief Ends the current page.
+     */
     void end_page() D_OVERRIDE
     {
         m_page_open = false;
@@ -505,15 +651,22 @@ public:
         return;
     }
 
-    // =================================================================
-    //  text
-    // =================================================================
+    // text
 
+    /**
+     * @brief Records a line of text on the last page; with no page, does
+     *        nothing.
+     *
+     * @param[in] _at     where its baseline starts.
+     * @param[in] _text   the text, in UTF-8.
+     * @param[in] _font   the font.
+     * @param[in] _color  the colour.
+     */
     void draw_text(
         const DPdfPoint&   _at,
         const std::string& _text,
-        const pdf_font&    _font,
-        const pdf_color&   _color
+        const DPdfFont&    _font,
+        const DPdfColor&   _color
     ) D_OVERRIDE
     {
         if (m_pages.empty())
@@ -535,10 +688,16 @@ public:
         return;
     }
 
-    // =================================================================
-    //  vector graphics
-    // =================================================================
+    // vector graphics
 
+    /**
+     * @brief Records a straight line on the last page; with no page, does
+     *        nothing.
+     *
+     * @param[in] _from   where it starts.
+     * @param[in] _to     where it ends.
+     * @param[in] _paint  the stroke.
+     */
     void draw_line(
         const DPdfPoint& _from,
         const DPdfPoint& _to,
@@ -562,6 +721,12 @@ public:
         return;
     }
 
+    /**
+     * @brief Records a rectangle on the last page; with no page, does nothing.
+     *
+     * @param[in] _rect   the rectangle.
+     * @param[in] _paint  the paint.
+     */
     void draw_rect(
         const DPdfRect&  _rect,
         const DPdfPaint& _paint
@@ -583,6 +748,13 @@ public:
         return;
     }
 
+    /**
+     * @brief Records a vector path on the last page, curves and fills as they
+     *        are; with no page, does nothing.
+     *
+     * @param[in] _path   the path.
+     * @param[in] _paint  the paint.
+     */
     void draw_path(
         const DPdfPath&  _path,
         const DPdfPaint& _paint
@@ -604,6 +776,10 @@ public:
         return;
     }
 
+    /**
+     * @brief Records a push of the graphics state (q) on the last page; with no
+     *        page, does nothing.
+     */
     void save_state() D_OVERRIDE
     {
         if (m_pages.empty())
@@ -620,6 +796,10 @@ public:
         return;
     }
 
+    /**
+     * @brief Records a pop of the graphics state (Q) on the last page; with no
+     *        page, does nothing.
+     */
     void restore_state() D_OVERRIDE
     {
         if (m_pages.empty())
@@ -636,6 +816,14 @@ public:
         return;
     }
 
+    /**
+     * @brief Records a raster image on the last page, to be embedded once as an
+     *        XObject; with no page, or an image that is not valid(), does
+     *        nothing.
+     *
+     * @param[in] _image  the image.
+     * @param[in] _dest   the rectangle it is scaled into, in user space.
+     */
     void draw_image(
         const DPdfImage& _image,
         const DPdfRect&  _dest
@@ -661,15 +849,19 @@ public:
         return;
     }
 
-    // =================================================================
-    //  metadata
-    // =================================================================
+    // metadata
 
-    // set_metadata
-    //   sets a key's value. A recognized key is kept by its PDF name,
-    // whichever of its two names it was given ("title" or "Title"), so
-    // either replaces the other in its place; any other key is kept as
-    // given, and left out of the file.
+    /**
+     * @brief Sets a metadata key's value.
+     *
+     * @note A recognized key is kept by its PDF name, whichever of its two
+     *       names it was given ("title" or "Title"), so either replaces the
+     *       other in its place; any other key is kept as given, and left out of
+     *       the file.
+     *
+     * @param[in] _key    the key.
+     * @param[in] _value  its value.
+     */
     void set_metadata(
         const std::string& _key,
         const std::string& _value
@@ -697,10 +889,15 @@ public:
         return;
     }
 
-    // =================================================================
-    //  introspection
-    // =================================================================
+    // introspection
 
+    /**
+     * @brief Reports text, vector graphics, metadata and images; compression as
+     *        compressing() says; no custom fonts, outlines, annotations or
+     *        encryption.
+     *
+     * @return the feature set.
+     */
     DPdfCapabilities capabilities() const D_OVERRIDE
     {
         DPdfCapabilities caps;
@@ -718,27 +915,41 @@ public:
         return caps;
     }
 
-    // set_compression
-    //   function: how the next document's streams are written: as the
-    // build's knob says (by_default), FlateDecode (flate), or raw (none).
-    // FlateDecode needs zlib in the build; without it streams are raw, and
-    // capabilities().compression says so.
+    /**
+     * @brief Sets how the next document's streams are written: as the build's
+     *        knob says (by_default), FlateDecode (flate), or raw (none).
+     *
+     * @note FlateDecode needs zlib in the build; without it the streams are
+     *       raw, and capabilities().compression says so.
+     *
+     * @param[in] _compression  the setting.
+     */
     void set_compression(
         DPdfCompression _compression
-    ) D_OVERRIDE
+    )
+#if (D_INTERNAL_PDF_COMPRESS_VIRTUAL == 1)
+        D_OVERRIDE
+#endif  // D_INTERNAL_PDF_COMPRESS_VIRTUAL
     {
         m_compression = _compression;
 
         return;
     }
 
-    // set_compression_level
-    //   function: Flate's level for the next document's streams, 1 to 9, or
-    // 0 for the build's knob (D_CFG_PDF_COMPRESS_LEVEL). False, changing
-    // nothing, for any other level.
+    /**
+     * @brief Sets Flate's level for the next document's streams.
+     *
+     * @param[in] _level  1 to 9, or 0 for the build's knob,
+     *                    D_CFG_PDF_COMPRESS_LEVEL.
+     * @return true if the level is taken; false, changing nothing, for any
+     *         other level.
+     */
     bool set_compression_level(
         int _level
-    ) D_OVERRIDE
+    )
+#if (D_INTERNAL_PDF_COMPRESS_VIRTUAL == 1)
+        D_OVERRIDE
+#endif  // D_INTERNAL_PDF_COMPRESS_VIRTUAL
     {
         if ( (_level < 0) ||
              (_level > 9) )
@@ -751,24 +962,36 @@ public:
         return true;
     }
 
-    // compression_level
-    //   function: the level the streams are written at: the set one, or the
-    // knob's where it is 0.
+    /**
+     * @brief Gives the level the streams are written at.
+     *
+     * @return the level set, or the knob's where it is 0.
+     */
     int compression_level() const D_NOEXCEPT
     {
         return (m_level > 0) ? m_level
                              : static_cast<int>(D_INTERNAL_PDF_COMPRESS_LEVEL);
     }
 
-    // =================================================================
-    //  output
-    // =================================================================
+    // output
 
+    /**
+     * @brief Writes the document to a string.
+     *
+     * @return the PDF's bytes.
+     */
     std::string serialize() D_OVERRIDE
     {
         return build_document();
     }
 
+    /**
+     * @brief Writes the document to a file.
+     *
+     * @param[in] _path  the file's path.
+     * @return true if every byte was written; false for a null path or a file
+     *         that will not open.
+     */
     bool save(
         const char* _path
     ) D_OVERRIDE
@@ -782,12 +1005,15 @@ public:
         // the Microsoft runtime deprecates fopen (an error under /sdl)
         std::FILE* fp = nullptr;
 
-        if (::fopen_s(&fp, _path, "wb") != 0)
+        if (::fopen_s(&fp,
+                      _path,
+                      "wb") != 0)
         {
             fp = nullptr;
         }
     #else
-        std::FILE* fp = std::fopen(_path, "wb");
+        std::FILE* fp = std::fopen(_path,
+                                   "wb");
     #endif
 
         if (!fp)
@@ -797,7 +1023,10 @@ public:
 
         std::string pdf     = build_document();
         std::size_t written =
-            std::fwrite(pdf.data(), 1, pdf.size(), fp);
+            std::fwrite(pdf.data(),
+                        1,
+                        pdf.size(),
+                        fp);
 
         std::fclose(fp);
 
@@ -805,14 +1034,15 @@ public:
     }
 
 private:
-    // =================================================================
-    //  internal: font collection
-    // =================================================================
+    // internal: font collection
 
-    // collect_fonts
-    //   gathers the set of distinct base-font names used by text
-    // operations across all pages.  Courier is always present so
-    // every page has at least one usable font resource.
+    /**
+     * @brief Gathers the distinct base-font names the text operations of every
+     *        page use.
+     *
+     * @return the names; Courier always first, so every page has a usable font
+     *         resource.
+     */
     std::vector<std::string> collect_fonts() const
     {
         std::vector<std::string> names;
@@ -852,9 +1082,14 @@ private:
         return names;
     }
 
-    // font_index
-    //   returns the 1-based resource index (/F1, /F2, ...) for a
-    // base-font name within the collected font list.
+    /**
+     * @brief Gives a base font's resource index, /F1, /F2 and so on, in the
+     *        collected list.
+     *
+     * @param[in] _names  the collected names.
+     * @param[in] _name   the font's name.
+     * @return the 1-based index, or 1 where the name is not in the list.
+     */
     static
     std::size_t font_index(
         const std::vector<std::string>& _names,
@@ -872,14 +1107,16 @@ private:
         return 1;
     }
 
-    // =================================================================
-    //  internal: content stream
-    // =================================================================
+    // internal: content stream
 
-    // build_content_stream
-    //   serializes one page's ordered operations into a PDF content
-    // stream.  Text uses BT/Tf/Tm/Tj/ET; lines and rectangles use
-    // the path-painting operators.
+    /**
+     * @brief Writes one page's recorded operations, in order, as a content
+     *        stream.
+     *
+     * @param[in] _page   the page.
+     * @param[in] _fonts  the collected font names.
+     * @return the content stream's bytes.
+     */
     std::string build_content_stream(
         const DPageRecord&              _page,
         const std::vector<std::string>& _fonts
@@ -889,14 +1126,21 @@ private:
 
         for (std::size_t i = 0; i < _page.ops.size(); ++i)
         {
-            emit_op(s, _page.ops[i], _fonts);
+            emit_op(s,
+                    _page.ops[i],
+                    _fonts);
         }
 
         return s;
     }
 
-    // emit_op
-    //   writes one recorded operation's operators.
+    /**
+     * @brief Writes one recorded operation's operators.
+     *
+     * @param[in,out] _s      the content stream so far.
+     * @param[in]     _op     the operation.
+     * @param[in]     _fonts  the collected font names.
+     */
     static
     void emit_op(
         std::string&                    _s,
@@ -907,10 +1151,13 @@ private:
         switch (_op.kind)
         {
             case op_kind::text:
-                emit_text_op(_s, _op, _fonts);
+                emit_text_op(_s,
+                             _op,
+                             _fonts);
                 break;
             case op_kind::line:
-                emit_line_op(_s, _op);
+                emit_line_op(_s,
+                             _op);
                 break;
             case op_kind::save_state:
                 _s += "q\n";
@@ -919,24 +1166,33 @@ private:
                 _s += "Q\n";
                 break;
             case op_kind::path:
-                emit_paint_setup(_s, _op.paint);
-                emit_path_geometry(_s, _op.path);
+                emit_paint_setup(_s,
+                                 _op.paint);
+                emit_path_geometry(_s,
+                                   _op.path);
                 _s += paint_suffix(_op.paint);
                 break;
             case op_kind::image:
-                emit_image_op(_s, _op);
+                emit_image_op(_s,
+                              _op);
                 break;
             default:
-                emit_rect_op(_s, _op);
+                emit_rect_op(_s,
+                             _op);
                 break;
         }
 
         return;
     }
 
-    // emit_text_op
-    //   writes a text run: BT, its font and size, its color, its
-    // position as a text matrix, the escaped string, ET.
+    /**
+     * @brief Writes a text run: BT, its font and size, its colour, its position
+     *        as a text matrix, the escaped string, ET.
+     *
+     * @param[in,out] _s      the content stream so far.
+     * @param[in]     _op     the text operation.
+     * @param[in]     _fonts  the collected font names.
+     */
     static
     void emit_text_op(
         std::string&                    _s,
@@ -944,12 +1200,14 @@ private:
         const std::vector<std::string>& _fonts
     )
     {
-        std::size_t fidx = font_index(_fonts, base_font_name(_op.font));
+        std::size_t fidx = font_index(_fonts,
+                                      base_font_name(_op.font));
 
         _s += "BT\n";
         _s += "/F" + internal::pdf_num(static_cast<double>(fidx)) + " " +
               internal::pdf_num(_op.font_size) + " Tf\n";
-        _s += internal::pdf_set_color(_op.text_color, true);
+        _s += internal::pdf_set_color(_op.text_color,
+                                      true);
         _s += "1 0 0 1 " +
               internal::pdf_num(_op.text_at.x) + " " +
               internal::pdf_num(_op.text_at.y) + " Tm\n";
@@ -959,8 +1217,12 @@ private:
         return;
     }
 
-    // emit_line_op
-    //   writes a stroked segment with its width and color.
+    /**
+     * @brief Writes a stroked segment with its width and colour.
+     *
+     * @param[in,out] _s   the content stream so far.
+     * @param[in]     _op  the line operation.
+     */
     static
     void emit_line_op(
         std::string&   _s,
@@ -968,7 +1230,8 @@ private:
     )
     {
         _s += internal::pdf_num(_op.paint.line_width) + " w\n";
-        _s += internal::pdf_set_color(_op.paint.stroke, false);
+        _s += internal::pdf_set_color(_op.paint.stroke,
+                                      false);
         _s += internal::pdf_num(_op.a.x) + " " +
               internal::pdf_num(_op.a.y) + " m " +
               internal::pdf_num(_op.b.x) + " " +
@@ -977,10 +1240,13 @@ private:
         return;
     }
 
-    // emit_image_op
-    //   places an image by mapping the unit square to the destination
-    // rectangle via the cm matrix, then invoking the XObject; q/Q
-    // isolates the transform.
+    /**
+     * @brief Places an image: q, a cm matrix that maps the unit square to the
+     *        destination rectangle, the XObject's Do, Q.
+     *
+     * @param[in,out] _s   the content stream so far.
+     * @param[in]     _op  the image operation.
+     */
     static
     void emit_image_op(
         std::string&   _s,
@@ -1002,15 +1268,20 @@ private:
         return;
     }
 
-    // emit_rect_op
-    //   writes a rectangle with the paint's fill and stroke state.
+    /**
+     * @brief Writes a rectangle with its paint's fill and stroke state.
+     *
+     * @param[in,out] _s   the content stream so far.
+     * @param[in]     _op  the rectangle operation.
+     */
     static
     void emit_rect_op(
         std::string&   _s,
         const DDrawOp& _op
     )
     {
-        emit_paint_setup(_s, _op.paint);
+        emit_paint_setup(_s,
+                         _op.paint);
         _s += internal::pdf_num(_op.rect.x) + " " +
               internal::pdf_num(_op.rect.y) + " " +
               internal::pdf_num(_op.rect.width) + " " +
@@ -1020,9 +1291,13 @@ private:
         return;
     }
 
-    // emit_paint_setup
-    //   writes the fill-color, stroke-color, and line-width state
-    // operators implied by a paint, ahead of a path's geometry.
+    /**
+     * @brief Writes the fill-colour, stroke-colour and line-width operators a
+     *        paint implies, ahead of a path's geometry.
+     *
+     * @param[in,out] _s      the content stream so far.
+     * @param[in]     _paint  the paint.
+     */
     static
     void emit_paint_setup(
         std::string&     _s,
@@ -1031,21 +1306,26 @@ private:
     {
         if (_paint.do_fill)
         {
-            _s += internal::pdf_set_color(_paint.fill, true);
+            _s += internal::pdf_set_color(_paint.fill,
+                                          true);
         }
 
         if (_paint.do_stroke)
         {
             _s += internal::pdf_num(_paint.line_width) + " w\n";
-            _s += internal::pdf_set_color(_paint.stroke, false);
+            _s += internal::pdf_set_color(_paint.stroke,
+                                          false);
         }
 
         return;
     }
 
-    // emit_path_geometry
-    //   writes the path-construction operators (m / l / c / h) for a
-    // DPdfPath's segments.
+    /**
+     * @brief Writes a path's construction operators: m, l, c and h.
+     *
+     * @param[in,out] _s     the content stream so far.
+     * @param[in]     _path  the path.
+     */
     static
     void emit_path_geometry(
         std::string&    _s,
@@ -1093,9 +1373,13 @@ private:
         return;
     }
 
-    // paint_suffix
-    //   returns the path-painting operator implied by a paint:
-    // B (fill+stroke), f (fill), S (stroke), or n (no-op).
+    /**
+     * @brief Gives the path-painting operator a paint implies.
+     *
+     * @param[in] _paint  the paint.
+     * @return "B" to fill and stroke, "f" to fill, "S" to stroke, "n" for
+     *         neither.
+     */
     static
     std::string paint_suffix(
         const DPdfPaint& _paint
@@ -1120,26 +1404,36 @@ private:
         return " n\n";
     }
 
-    // compressing
-    //   function: true when this document's streams are written with
-    // FlateDecode: the setting asks for it, or leaves it to the knob
-    // and the knob does, and the build has zlib.
+    /**
+     * @brief Tells whether this document's streams are written with
+     *        FlateDecode.
+     *
+     * @return true if the setting asks for it, or leaves it to the knob and the
+     *         knob does, and the build has zlib.
+     */
     bool compressing() const
     {
         const bool wanted =
-            (m_compression == DPdfCompression::flate) ||
-            ( (m_compression == DPdfCompression::by_default) &&
-              (D_INTERNAL_PDF_COMPRESS != 0) );
+            ( (m_compression == DPdfCompression::flate) ||
+              ( (m_compression == DPdfCompression::by_default) &&
+                (D_INTERNAL_PDF_COMPRESS != 0) ) );
 
-        return wanted && (d_codec_can_compress(D_CODEC_ID_ZLIB) != 0);
+        return ( (wanted) &&
+                 (d_codec_can_compress(D_CODEC_ID_ZLIB) != 0) );
     }
 
-    // image_samples
-    //   returns an image's samples as the stream holds them, and sets
-    // _colors and _space to match.  Gray and RGB embed directly; RGBA
-    // is composited over white into RGB (the built-in backend does not
-    // emit soft masks - a richer backend can override draw_image for
-    // true alpha).
+    /**
+     * @brief Gives an image's samples as its stream holds them.
+     *
+     * @note Gray and RGB embed as they are; RGBA is composited over white into
+     *       RGB, as this backend writes no soft mask. A richer backend can
+     *       override draw_image for true alpha.
+     *
+     * @param[in]  _img     the image.
+     * @param[out] _colors  the stream's samples per pixel.
+     * @param[out] _space   the stream's colour space, such as "/DeviceRGB".
+     * @return the samples.
+     */
     static
     std::string image_samples(
         const DPdfImage& _img,
@@ -1157,17 +1451,16 @@ private:
         {
             _colors = 1;
             _space  = "/DeviceGray";
-            data.assign(
-                reinterpret_cast<const char*>(_img.samples.data()), px);
+            data.assign(reinterpret_cast<const char*>(_img.samples.data()),
+                        px);
 
             return data;
         }
 
         if (_img.format == DPdfImageFormat::rgb)
         {
-            data.assign(
-                reinterpret_cast<const char*>(_img.samples.data()),
-                px * 3);
+            data.assign(reinterpret_cast<const char*>(_img.samples.data()),
+                        px * 3);
 
             return data;
         }
@@ -1194,11 +1487,20 @@ private:
         return data;
     }
 
-    // emit_image_object
-    //   writes one image XObject.  With _flate its samples go through
-    // PNG's predictors, a filter chosen per row, then Flate, and the
-    // dictionary says how to undo both; without it, or if Flate fails,
-    // the samples are written raw.
+    /**
+     * @brief Writes one image XObject.
+     *
+     * @note With Flate, its samples go through PNG's predictors, a filter
+     *       chosen a row, then Flate, and its dictionary says how to undo both;
+     *       without it, or where Flate fails, the samples are written raw.
+     *
+     * @param[in,out] _out      the file so far.
+     * @param[in,out] _offsets  each object's byte offset, by number.
+     * @param[in]     _obj_num  the object's number.
+     * @param[in]     _img      the image.
+     * @param[in]     _flate    true to compress.
+     * @param[in]     _level    Flate's level.
+     */
     static
     void emit_image_object(
         std::string&              _out,
@@ -1212,20 +1514,28 @@ private:
         char        buf[160];
         std::size_t colors = 3;
         const char* cs     = "/DeviceRGB";
-        std::string data   = image_samples(_img, colors, cs);
+        std::string data   = image_samples(_img,
+                                           colors,
+                                           cs);
         std::string packed;
 
-        _flate = _flate &&
-                 internal::pdf_deflate(
-                     internal::pdf_png_predict(data, _img.width,
-                                               _img.height, colors),
-                     _level, packed);
+        _flate = ( (_flate) &&
+                   (internal::pdf_deflate(internal::pdf_png_predict(data,
+                                                                    _img.width,
+                                                                    _img.height,
+                                                                    colors),
+                                          _level,
+                                          packed)) );
 
-        internal::pdf_begin_object(_out, _offsets, _obj_num);
+        internal::pdf_begin_object(_out,
+                                   _offsets,
+                                   _obj_num);
         _out += "<< /Type /XObject /Subtype /Image";
-        std::snprintf(buf, sizeof(buf),
+        std::snprintf(buf,
+                      sizeof(buf),
                       " /Width %zu /Height %zu",
-                      _img.width, _img.height);
+                      _img.width,
+                      _img.height);
         _out += buf;
         _out += " /ColorSpace ";
         _out += cs;
@@ -1233,17 +1543,23 @@ private:
 
         if (_flate)
         {
-            std::snprintf(buf, sizeof(buf),
-                          " /Filter /FlateDecode /DecodeParms << /Predictor"
-                          " 15 /Colors %zu /BitsPerComponent 8 /Columns %zu"
-                          " >>",
-                          colors, _img.width);
+            std::snprintf(
+                     buf,
+                     sizeof(buf),
+                     " /Filter /FlateDecode /DecodeParms << /Predictor"
+                     " 15 /Colors %zu /BitsPerComponent 8 /Columns %zu"
+                     " >>",
+                     colors,
+                     _img.width);
             _out += buf;
             data.swap(packed);
         }
 
         _out += " /Length ";
-        std::snprintf(buf, sizeof(buf), "%zu", data.size());
+        std::snprintf(buf,
+                      sizeof(buf),
+                      "%zu",
+                      data.size());
         _out += buf;
         _out += " >>\n";
         _out += "stream\n";
@@ -1254,10 +1570,20 @@ private:
         return;
     }
 
-    // emit_content_object
-    //   writes a page's content stream object.  With _flate it is
-    // compressed, and ends with an end-of-line before endstream, as
-    // compressed bytes need; raw, it is written as it always was.
+    /**
+     * @brief Writes a page's content stream object.
+     *
+     * @note With Flate it is compressed, and ends with an end-of-line before
+     *       endstream, as compressed bytes need; raw, it is written as it
+     *       always was.
+     *
+     * @param[in,out] _out      the file so far.
+     * @param[in,out] _offsets  each object's byte offset, by number.
+     * @param[in]     _obj_num  the object's number.
+     * @param[in]     _content  the content stream.
+     * @param[in]     _flate    true to compress.
+     * @param[in]     _level    Flate's level.
+     */
     static
     void emit_content_object(
         std::string&              _out,
@@ -1271,12 +1597,18 @@ private:
         char        buf[64];
         std::string packed;
 
-        _flate = _flate &&
-                 internal::pdf_deflate(_content, _level, packed);
+        _flate = ( (_flate) &&
+                   (internal::pdf_deflate(_content,
+                                          _level,
+                                          packed)) );
 
-        internal::pdf_begin_object(_out, _offsets, _obj_num);
+        internal::pdf_begin_object(_out,
+                                   _offsets,
+                                   _obj_num);
         _out += "<< /Length ";
-        std::snprintf(buf, sizeof(buf), "%zu",
+        std::snprintf(buf,
+                      sizeof(buf),
+                      "%zu",
                       _flate ? packed.size() : _content.size());
         _out += buf;
         _out += _flate ? " /Filter /FlateDecode >>\n" : " >>\n";
@@ -1288,9 +1620,7 @@ private:
         return;
     }
 
-    // =================================================================
-    //  internal: document assembly
-    // =================================================================
+    // internal: document assembly
 
     // DLayout
     //   struct: a document's object numbering and its shared resource
@@ -1311,11 +1641,17 @@ private:
         std::string res_xobjects;
     };
 
-    // plan_layout
-    //   numbers the objects, and builds the Font and XObject resource
-    // sub-dictionaries every page shares; image names match the /ImN
-    // the content streams use (N is the global image index).  A
-    // document with no pages gets one blank letter page.
+    /**
+     * @brief Numbers the objects and builds the Font and XObject resource
+     *        sub-dictionaries every page shares.
+     *
+     * @note An image's name matches the /ImN its content stream uses, N being
+     *       its index in the document. A document with no pages gets one blank
+     *       Letter page.
+     *
+     * @param[in] _fonts  the collected font names.
+     * @return the layout.
+     */
     DLayout plan_layout(
         const std::vector<std::string>& _fonts
     ) const
@@ -1336,14 +1672,20 @@ private:
 
         for (std::size_t f = 0; f < layout.font_count; ++f)
         {
-            std::snprintf(buf, sizeof(buf), "/F%zu %d 0 R ", (f + 1),
+            std::snprintf(buf,
+                          sizeof(buf),
+                          "/F%zu %d 0 R ",
+                          (f + 1),
                           layout.first_font_obj + static_cast<int>(f));
             layout.res_fonts += buf;
         }
 
         for (std::size_t im = 0; im < layout.image_count; ++im)
         {
-            std::snprintf(buf, sizeof(buf), "/Im%zu %d 0 R ", im,
+            std::snprintf(buf,
+                          sizeof(buf),
+                          "/Im%zu %d 0 R ",
+                          im,
                           layout.first_image_obj + static_cast<int>(im));
             layout.res_xobjects += buf;
         }
@@ -1351,9 +1693,14 @@ private:
         return layout;
     }
 
-    // emit_catalog_and_tree
-    //   writes object 1, the catalog, and object 2, the page tree with a
-    // kid for each page dictionary.
+    /**
+     * @brief Writes object 1, the catalog, and object 2, the page tree, with a
+     *        kid for each page dictionary.
+     *
+     * @param[in,out] _out      the file so far.
+     * @param[in,out] _offsets  each object's byte offset, by number.
+     * @param[in]     _layout   the layout.
+     */
     static
     void emit_catalog_and_tree(
         std::string&              _out,
@@ -1364,22 +1711,31 @@ private:
         std::string kids;
         char        buf[64];
 
-        internal::pdf_begin_object(_out, _offsets, 1);
+        internal::pdf_begin_object(_out,
+                                   _offsets,
+                                   1);
         _out += "<< /Type /Catalog /Pages 2 0 R >>\n";
         _out += "endobj\n";
 
         for (std::size_t p = 0; p < _layout.page_count; ++p)
         {
-            std::snprintf(buf, sizeof(buf), "%d 0 R ",
+            std::snprintf(buf,
+                          sizeof(buf),
+                          "%d 0 R ",
                           _layout.first_page_obj + static_cast<int>(2 * p));
             kids += buf;
         }
 
-        internal::pdf_begin_object(_out, _offsets, 2);
+        internal::pdf_begin_object(_out,
+                                   _offsets,
+                                   2);
         _out += "<< /Type /Pages /Kids [";
         _out += kids;
         _out += "] /Count ";
-        std::snprintf(buf, sizeof(buf), "%zu", _layout.page_count);
+        std::snprintf(buf,
+                      sizeof(buf),
+                      "%zu",
+                      _layout.page_count);
         _out += buf;
         _out += " >>\n";
         _out += "endobj\n";
@@ -1387,17 +1743,25 @@ private:
         return;
     }
 
-    // emit_info
-    //   writes object 3, the document information dictionary: the
-    // producer, each recognized metadata key with its PDF name (an
-    // unknown key is skipped, to keep the dictionary well-formed), and
-    // the creation date.
+    /**
+     * @brief Writes object 3, the document information dictionary: the
+     *        producer, each recognized metadata key by its PDF name, and the
+     *        creation date.
+     *
+     * @note A key not recognized is left out, to keep the dictionary
+     *       well-formed.
+     *
+     * @param[in,out] _out      the file so far.
+     * @param[in,out] _offsets  each object's byte offset, by number.
+     */
     void emit_info(
         std::string&              _out,
         std::vector<std::size_t>& _offsets
     ) const
     {
-        internal::pdf_begin_object(_out, _offsets, 3);
+        internal::pdf_begin_object(_out,
+                                   _offsets,
+                                   3);
         _out += "<< /Producer (djinterp pdf)";
 
         for (std::size_t i = 0; i < m_meta.size(); ++i)
@@ -1420,8 +1784,14 @@ private:
         return;
     }
 
-    // emit_fonts
-    //   writes a Type1 font object for each collected base font.
+    /**
+     * @brief Writes a Type1 font object for each collected base font.
+     *
+     * @param[in,out] _out      the file so far.
+     * @param[in,out] _offsets  each object's byte offset, by number.
+     * @param[in]     _layout   the layout.
+     * @param[in]     _fonts    the collected font names.
+     */
     static
     void emit_fonts(
         std::string&                    _out,
@@ -1433,7 +1803,9 @@ private:
         for (std::size_t f = 0; f < _layout.font_count; ++f)
         {
             internal::pdf_begin_object(
-                _out, _offsets, _layout.first_font_obj + static_cast<int>(f));
+                          _out,
+                          _offsets,
+                          _layout.first_font_obj + static_cast<int>(f));
             _out += "<< /Type /Font /Subtype /Type1 /BaseFont /";
             _out += _fonts[f];
             _out += " /Encoding /WinAnsiEncoding >>\n";
@@ -1443,9 +1815,17 @@ private:
         return;
     }
 
-    // emit_page
-    //   writes page _p's dictionary, sharing the layout's resources, and
-    // its content stream object after it.
+    /**
+     * @brief Writes a page's dictionary, sharing the layout's resources, and
+     *        its content stream object after it.
+     *
+     * @param[in,out] _out      the file so far.
+     * @param[in,out] _offsets  each object's byte offset, by number.
+     * @param[in]     _layout   the layout.
+     * @param[in]     _fonts    the collected font names.
+     * @param[in]     _p        the page's index.
+     * @param[in]     _flate    true to compress its content stream.
+     */
     void emit_page(
         std::string&                    _out,
         std::vector<std::size_t>&       _offsets,
@@ -1466,10 +1846,13 @@ private:
 
         if (!_layout.synth_page)
         {
-            content = build_content_stream(m_pages[_p], _fonts);
+            content = build_content_stream(m_pages[_p],
+                                           _fonts);
         }
 
-        internal::pdf_begin_object(_out, _offsets, page_obj);
+        internal::pdf_begin_object(_out,
+                                   _offsets,
+                                   page_obj);
         _out += "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ";
         _out += internal::pdf_num(sz.width) + " " +
                 internal::pdf_num(sz.height);
@@ -1485,20 +1868,33 @@ private:
         }
 
         _out += " >> /Contents ";
-        std::snprintf(buf, sizeof(buf), "%d 0 R", content_obj);
+        std::snprintf(buf,
+                      sizeof(buf),
+                      "%d 0 R",
+                      content_obj);
         _out += buf;
         _out += " >>\n";
         _out += "endobj\n";
 
-        emit_content_object(_out, _offsets, content_obj, content, _flate,
+        emit_content_object(_out,
+                            _offsets,
+                            content_obj,
+                            content,
+                            _flate,
                             compression_level());
 
         return;
     }
 
-    // emit_xref_and_trailer
-    //   writes the cross-reference table from the recorded offsets, the
-    // trailer, and startxref.
+    /**
+     * @brief Writes the cross-reference table from the recorded offsets, the
+     *        trailer, and startxref.
+     *
+     * @param[in,out] _out         the file so far.
+     * @param[in]     _offsets     each object's byte offset, by number.
+     * @param[in]     _total_objs  how many objects, not counting the free
+     *                             object 0.
+     */
     static
     void emit_xref_and_trailer(
         std::string&                    _out,
@@ -1510,72 +1906,108 @@ private:
         char              buf[64];
 
         _out += "xref\n";
-        std::snprintf(buf, sizeof(buf), "0 %zu\n", (_total_objs + 1));
+        std::snprintf(buf,
+                      sizeof(buf),
+                      "0 %zu\n",
+                      (_total_objs + 1));
         _out += buf;
         _out += "0000000000 65535 f \n";
 
         for (std::size_t n = 1; n <= _total_objs; ++n)
         {
-            std::snprintf(buf, sizeof(buf), "%010zu 00000 n \n",
+            std::snprintf(buf,
+                          sizeof(buf),
+                          "%010zu 00000 n \n",
                           _offsets[n]);
             _out += buf;
         }
 
         _out += "trailer\n";
         _out += "<< /Size ";
-        std::snprintf(buf, sizeof(buf), "%zu", (_total_objs + 1));
+        std::snprintf(buf,
+                      sizeof(buf),
+                      "%zu",
+                      (_total_objs + 1));
         _out += buf;
         _out += " /Root 1 0 R /Info 3 0 R >>\n";
         _out += "startxref\n";
-        std::snprintf(buf, sizeof(buf), "%zu\n", xref_offset);
+        std::snprintf(buf,
+                      sizeof(buf),
+                      "%zu\n",
+                      xref_offset);
         _out += buf;
         _out += "%%EOF\n";
 
         return;
     }
 
-    // build_document
-    //   assembles the full PDF: the header with its binary marker, the
-    // catalog and page tree, the information dictionary, the fonts,
-    // the images, each page with its content, then the cross-reference
-    // table that the recorded byte offsets feed.
+    /**
+     * @brief Assembles the whole PDF: the header with its binary marker, the
+     *        catalog and page tree, the information dictionary, the fonts, the
+     *        images, each page with its content, then the cross-reference table
+     *        the recorded offsets feed.
+     *
+     * @return the PDF's bytes.
+     */
     std::string build_document() const
     {
         const std::vector<std::string> fonts  = collect_fonts();
         const DLayout                  layout = plan_layout(fonts);
         const bool                     flate  = compressing();
-        std::vector<std::size_t>       offsets(layout.total_objs + 1, 0);
+        std::vector<std::size_t>       offsets(layout.total_objs + 1,
+                                               0);
         std::string                    out;
 
         out += "%PDF-1.4\n";
         out += "%\xE2\xE3\xCF\xD3\n";
 
-        emit_catalog_and_tree(out, offsets, layout);
-        emit_info(out, offsets);
-        emit_fonts(out, offsets, layout, fonts);
+        emit_catalog_and_tree(out,
+                              offsets,
+                              layout);
+        emit_info(out,
+                  offsets);
+        emit_fonts(out,
+                   offsets,
+                   layout,
+                   fonts);
 
         for (std::size_t im = 0; im < layout.image_count; ++im)
         {
-            emit_image_object(out, offsets,
+            emit_image_object(out,
+                              offsets,
                               layout.first_image_obj + static_cast<int>(im),
-                              m_images[im], flate, compression_level());
+                              m_images[im],
+                              flate,
+                              compression_level());
         }
 
         for (std::size_t p = 0; p < layout.page_count; ++p)
         {
-            emit_page(out, offsets, layout, fonts, p, flate);
+            emit_page(out,
+                      offsets,
+                      layout,
+                      fonts,
+                      p,
+                      flate);
         }
 
-        emit_xref_and_trailer(out, offsets, layout.total_objs);
+        emit_xref_and_trailer(out,
+                              offsets,
+                              layout.total_objs);
 
         return out;
     }
 
-    // info_key_name
-    //   maps a metadata key, by its friendly name ("title") or its PDF Info
-    // dictionary name ("Title"), to the PDF name, or "" if the key is not a
-    // recognized Info field. pdf_options and pdf_template pass the PDF
-    // names; DPdfDocument's callers mostly the friendly ones.
+    /**
+     * @brief Maps a metadata key, by its friendly name ("title") or its Info
+     *        dictionary name ("Title"), to the PDF name.
+     *
+     * @note DPdfOptions and DPdfTemplate pass the PDF names; DPdfDocument's
+     *       callers mostly the friendly ones.
+     *
+     * @param[in] _key  the key.
+     * @return the PDF name, or "" if the key is not a recognized Info field.
+     */
     static
     std::string info_key_name(
         const std::string& _key
@@ -1600,9 +2032,7 @@ private:
         return "";
     }
 
-    // =================================================================
-    //  storage
-    // =================================================================
+    // storage
 
     std::vector<DPageRecord> m_pages;
     std::vector<DMetaEntry>  m_meta;
@@ -1617,4 +2047,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_UTIL_PDF_PDF_BUILTIN_BACKEND_HPP
+#endif  // DJINTERP_UTIL_PDF_BUILTIN_BACKEND_HPP

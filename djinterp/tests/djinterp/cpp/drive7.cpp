@@ -35,8 +35,8 @@ int main()
 
     DPdfCanvasDocumentRenderer r;
 
-    canvas_style pass_style; pass_style.color = pdf_color(0.0, 0.55, 0.2);
-    canvas_style fail_style; fail_style.color = pdf_color(0.75, 0.1, 0.1);
+    DCanvasStyle pass_style; pass_style.color = DPdfColor(0.0, 0.55, 0.2);
+    DCanvasStyle fail_style; fail_style.color = DPdfColor(0.75, 0.1, 0.1);
     r.register_style("verdict.pass", pass_style);
     r.register_style("verdict.fail", fail_style);
 

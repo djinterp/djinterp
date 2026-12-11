@@ -23,8 +23,8 @@ int main()
     c.paragraph("A metric-accurate paragraph laid out by pdf_canvas, which "
                 "wraps on real Adobe Core-14 advances rather than an average "
                 "character cell, and justifies against measured widths.",
-                canvas_style());
-    c.rule(1.0, pdf_color::black());
+                DCanvasStyle());
+    c.rule(1.0, DPdfColor::black());
 
     std::vector<std::vector<std::string>> rows = {
         { "RESULT", "#", "ASSERTION", "ACTUAL" },

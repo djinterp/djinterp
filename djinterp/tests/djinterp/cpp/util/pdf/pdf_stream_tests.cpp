@@ -18,22 +18,20 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
 *                                                            revised: 2026.12.02
 *******************************************************************************/
-#include "pdf_stream_tests.hpp"  // the suite's entry point, DTest's C face
+#include "./pdf_stream_tests.hpp"  // corresponding header
 // std
 #include <clocale>  // std::setlocale, LC_ALL
+#include <cstddef>  // std::size_t
 #include <cstdlib>  // std::rand, std::srand, RAND_MAX
 #include <cstring>  // std::strcmp
 #include <string>   // std::string
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
-#include "../../../../../inc/djinterp/c/util/pdf/pdf_builtin_backend.h"
-                                                 // d_pdf_num
-#include "../../../../../inc/djinterp/cpp/util/pdf/pdf_document.hpp"
-                                                 // DPdfDocument, pdf_num
-#include "../../../../../inc/djinterp/cpp/util/output/output_stream.hpp"
-                                                 // DOutputStream
-#include "../../../../../inc/djinterp/cpp/util/output/output_stream_std.hpp"
-                                                 // attach_std_string
+#include "../../../../../inc/djinterp/c/util/pdf/pdf_builtin_backend.h"  // d_pdf_num
+#include "../../../../../inc/djinterp/cpp/util/pdf/pdf_document.hpp"  // DPdfDocument, pdf_num
+#include "../../../../../inc/djinterp/cpp/util/output/output_stream.hpp"  // DOutputStream
+#include "../../../../../inc/djinterp/cpp/util/output/output_stream_std.hpp"  // attach_std_string
+
 
 // g_suite
 //   the suite being built, for the checks; set by d_tests_pdf_cpp_all.
@@ -49,14 +47,21 @@ static dj_test_suite* g_suite = NULL;
 /*
 d_tests_pdf_check
   Records one check against the open test.
+
 */
-static void d_tests_pdf_check(
+static
+void
+d_tests_pdf_check(
     bool        _passed,
     const char* _expression,
     int         _line
 )
 {
-    (void)d_test_suite_check(g_suite, _passed, _expression, __FILE__, _line);
+    (void)d_test_suite_check(g_suite,
+                             _passed,
+                             _expression,
+                             __FILE__,
+                             _line);
 
     return;
 }
@@ -66,14 +71,18 @@ d_tests_pdf_parity
   Tests the following:
   - internal::pdf_num writes what d_pdf_num writes, for 20,000 random values,
     under the C locale and under de_DE.UTF-8 where it is installed
+
 */
-static void d_tests_pdf_parity()
+static
+void
+d_tests_pdf_parity()
 {
     const char* const locales[] = { "C", "de_DE.UTF-8" };
 
     for (std::size_t l = 0; l < (sizeof(locales) / sizeof(locales[0])); ++l)
     {
-        if (std::setlocale(LC_ALL, locales[l]) == NULL)
+        if (std::setlocale(LC_ALL,
+                           locales[l]) == NULL)
         {
             (void)d_test_suite_note(g_suite,
                                     "left out: locale %s not installed",
@@ -93,16 +102,18 @@ static void d_tests_pdf_parity()
                                  static_cast<double>((std::rand() % 1000) + 1);
             char         c_tier[D_PDF_NUM_MAX + 1];
 
-            (void)d_pdf_num(value, c_tier, sizeof(c_tier));
+            (void)d_pdf_num(value,
+                            c_tier,
+                            sizeof(c_tier));
 
             if (djinterp::internal::pdf_num(value) != c_tier)
             {
                 (void)d_test_suite_note(
-                    g_suite,
-                    "%s: %s against %s",
-                    locales[l],
-                    djinterp::internal::pdf_num(value).c_str(),
-                    c_tier);
+                          g_suite,
+                          "%s: %s against %s",
+                          locales[l],
+                          djinterp::internal::pdf_num(value).c_str(),
+                          c_tier);
                 same = false;
 
                 break;
@@ -113,7 +124,8 @@ static void d_tests_pdf_parity()
         D_TESTS_PDF_CHECK(djinterp::internal::pdf_num(1.5) == "1.5");
     }
 
-    (void)std::setlocale(LC_ALL, "C");
+    (void)std::setlocale(LC_ALL,
+                         "C");
 
     return;
 }
@@ -126,10 +138,14 @@ d_tests_pdf_document
     streams raw, so the content can be read)
   - save_to a std::string through a DOutputStream writes to_bytes()'s bytes,
     and leaves the stream healthy
+
 */
-static void d_tests_pdf_document()
+static
+void
+d_tests_pdf_document()
 {
-    const bool german = (std::setlocale(LC_ALL, "de_DE.UTF-8") != NULL);
+    const bool german = (std::setlocale(LC_ALL,
+                                        "de_DE.UTF-8") != NULL);
 
     if (!german)
     {
@@ -142,7 +158,10 @@ static void d_tests_pdf_document()
 
     doc.set_compression(djinterp::DPdfCompression::none);
     doc.add_page();
-    doc.line(djinterp::DPdfPoint(1.5, 2.25), djinterp::DPdfPoint(100.5, 2.25));
+    doc.line(djinterp::DPdfPoint(1.5,
+                                 2.25),
+             djinterp::DPdfPoint(100.5,
+                                 2.25));
 
     const std::string bytes = doc.to_bytes();
 
@@ -152,13 +171,17 @@ static void d_tests_pdf_document()
     std::string             streamed;
     djinterp::DOutputStream os;
 
-    D_TESTS_PDF_CHECK(djinterp::attach_std_string(os, streamed));
+    D_TESTS_PDF_CHECK(djinterp::attach_std_string(os,
+                                                  streamed));
     D_TESTS_PDF_CHECK(doc.save_to(os));
     D_TESTS_PDF_CHECK(os.close());
     D_TESTS_PDF_CHECK(streamed == bytes);
-    D_TESTS_PDF_CHECK(streamed.compare(0, 5, "%PDF-") == 0);
+    D_TESTS_PDF_CHECK(streamed.compare(0,
+                                       5,
+                                       "%PDF-") == 0);
 
-    (void)std::setlocale(LC_ALL, "C");
+    (void)std::setlocale(LC_ALL,
+                         "C");
 
     return;
 }
@@ -169,6 +192,7 @@ static void d_tests_pdf_document()
 d_tests_pdf_cpp_all
   Opens the module and its block, then runs every group, each as a test;
 below C++17 each test is skipped.
+
 */
 void
 d_tests_pdf_cpp_all(
@@ -177,30 +201,36 @@ d_tests_pdf_cpp_all(
 {
     g_suite = _suite;
 
-    (void)d_test_suite_module(_suite, "pdf_stream_cpp");
+    (void)d_test_suite_module(_suite,
+                              "pdf_stream_cpp");
     (void)d_test_suite_describe(_suite,
                                 "the C++ PDF writer's numbers, save_to on "
                                 "the output stream, and its compression");
-    (void)d_test_suite_block(_suite, "pdf_document.hpp");
+    (void)d_test_suite_block(_suite,
+                             "pdf_document.hpp");
 
-    (void)d_test_suite_test(_suite, "pdf_num against d_pdf_num");
+    (void)d_test_suite_test(_suite,
+                            "pdf_num against d_pdf_num");
     (void)d_test_suite_describe(_suite,
                                 "internal::pdf_num writes what d_pdf_num "
                                 "writes, at random, under two locales");
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     d_tests_pdf_parity();
 #else
-    (void)d_test_suite_skip(_suite, "below C++17, the PDF module's floor");
+    (void)d_test_suite_skip(_suite,
+                            "below C++17, the PDF module's floor");
 #endif
 
-    (void)d_test_suite_test(_suite, "documents");
+    (void)d_test_suite_test(_suite,
+                            "documents");
     (void)d_test_suite_describe(_suite,
                                 "a document under de_DE keeps '.', and "
                                 "save_to writes to_bytes()'s bytes");
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     d_tests_pdf_document();
 #else
-    (void)d_test_suite_skip(_suite, "below C++17, the PDF module's floor");
+    (void)d_test_suite_skip(_suite,
+                            "below C++17, the PDF module's floor");
 #endif
 
     d_tests_pdf_compress_block(_suite);

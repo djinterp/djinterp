@@ -56,14 +56,14 @@ int main()
 
     // --- PDF, canvas-backed -------------------------------------------------
     DPdfCanvasDocumentRenderer pr;
-    canvas_style pass; pass.color = pdf_color(0.0, 0.5, 0.15);
-    canvas_style fail; fail.color = pdf_color(0.8, 0.05, 0.05);
-    canvas_style skip; skip.color = pdf_color(0.45, 0.45, 0.45);
+    DCanvasStyle pass; pass.color = DPdfColor(0.0, 0.5, 0.15);
+    DCanvasStyle fail; fail.color = DPdfColor(0.8, 0.05, 0.05);
+    DCanvasStyle skip; skip.color = DPdfColor(0.45, 0.45, 0.45);
     pass.align = fail.align = skip.align = DPdfTextAlign::center;
     pr.register_style("verdict.pass", pass);
     pr.register_style("verdict.fail", fail);
     pr.register_style("verdict.skip", skip);
-    pr.set_zebra(pdf_color::from_rgb255(244, 245, 248));
+    pr.set_zebra(DPdfColor::from_rgb255(244, 245, 248));
 
     pr.begin_document(DDocAttributes());
     render_report_document(rep, pr, opts);

@@ -37,16 +37,16 @@ int main()
     DPdfCanvasDocumentRenderer r;
 
     // the verdict vocabulary emit_unit_table already emits, given colour
-    canvas_style pass;  pass.color  = pdf_color(0.0, 0.50, 0.15);
-    canvas_style fail;  fail.color  = pdf_color(0.80, 0.05, 0.05);
-    canvas_style skip;  skip.color  = pdf_color(0.45, 0.45, 0.45);
-    canvas_style err;   err.color   = pdf_color(0.60, 0.30, 0.00);
+    DCanvasStyle pass;  pass.color  = DPdfColor(0.0, 0.50, 0.15);
+    DCanvasStyle fail;  fail.color  = DPdfColor(0.80, 0.05, 0.05);
+    DCanvasStyle skip;  skip.color  = DPdfColor(0.45, 0.45, 0.45);
+    DCanvasStyle err;   err.color   = DPdfColor(0.60, 0.30, 0.00);
     pass.align = fail.align = skip.align = err.align = DPdfTextAlign::center;
     r.register_style("verdict.pass",  pass);
     r.register_style("verdict.fail",  fail);
     r.register_style("verdict.skip",  skip);
     r.register_style("verdict.error", err);
-    r.set_zebra(pdf_color::from_rgb255(244, 245, 248));
+    r.set_zebra(DPdfColor::from_rgb255(244, 245, 248));
 
     r.begin_document(DDocAttributes());
     r.heading(1, rep.title, DDocAttributes());

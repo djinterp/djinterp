@@ -42,7 +42,7 @@ int main()
     }
 
     DPdfCanvasDocumentRenderer pr;
-    pr.set_zebra(pdf_color::from_rgb255(244,245,248));
+    pr.set_zebra(DPdfColor::from_rgb255(244,245,248));
     pr.begin_document(DDocAttributes());
     render_test_report(rep, pr);
     pr.end_document();

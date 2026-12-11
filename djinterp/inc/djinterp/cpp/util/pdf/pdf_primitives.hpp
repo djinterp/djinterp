@@ -1,48 +1,77 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                                     pdf_primitives.hpp
 *
+* The PDF drawing vocabulary: units and geometry, page sizes, color, fonts, text
+* and paint options, and raster images.
+*   Color takes any native color model (rgb by default) and a font any native
+* DFont, resolved onto the base-14 faces. It is the base layer of the PDF
+* module; everything else builds on it.
+*
+* HOW TO USE
+* ----------
+*   Name points, sizes and pages in points (inches() and millimetres() convert),
+* colors with DPdfColor, fonts with DPdfFont, and pass them to DPdfDocument or
+* DPdfCanvas:
+*
+*     DPdfPageSize page = DPdfPageSize::a4();
+*     DPdfFont     body(DPdfBaseFont::helvetica, 11.0);
+*     DPdfPoint    at(inches(1.0), inches(10.0));
+*
+* OPTIONS
+* -------
+*   The values themselves, at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/cpp/util/pdf/pdf_primitives.hpp
 * link(s):   TBA
-* author(s): TBA                                             created: 2026.06.25
-*                                                            revised: 2026.11.17
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.25
+*                                                            revised: 2026.12.06
 *******************************************************************************/
-#ifndef DJINTERP_UTIL_PDF_PDF_PRIMITIVES_HPP
-#define DJINTERP_UTIL_PDF_PDF_PRIMITIVES_HPP 1
+
+/*
+TABLE OF CONTENTS
+=================
+1.  UNITS & GEOMETRY
+    ----------------
+2.  PAGE SIZES
+    ----------
+3.  COLOR
+    -----
+4.  FONTS
+    -----
+5.  TEXT & PAINT OPTIONS
+    --------------------
+6.  RASTER IMAGES
+    -------------
+*/
+
+#ifndef DJINTERP_UTIL_PDF_PRIMITIVES_HPP
+#define DJINTERP_UTIL_PDF_PRIMITIVES_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
+// djinterp
 #include "../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-
-///////////////////////////////////////////////////////////////////////////////
-// pdf_primitives.hpp
-//
-// The PDF drawing vocabulary: units & geometry, page sizes, color,
-// fonts, text & paint options, and raster images.  Color accepts any
-// native color model (default rgb) and fonts accept any native
-// djinterp::DFont (resolved onto the base-14 faces).  This is the base
-// layer of the split pdf module; everything else builds on it.
-///////////////////////////////////////////////////////////////////////////////
-
 // std
-#include <cstddef>
-#include <cstdio>
-#include <ctime>
-#include <memory>
-#include <string>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <cstddef>      // std::size_t
+#include <string>       // std::string
+#include <type_traits>  // std::enable_if, std::is_same, std::is_same
+#include <vector>       // std::vector
 // djinterp
-#include "../../djinterp.hpp"  // framework root
-#include "../color/color.hpp"  // native color models + color_cast
-#include "../../text/font.hpp"                 // native font (resolved onto base-14)
-#include "../../text/text_align.hpp"           // native DTextAlignment (alias target)
+#include "../../djinterp.hpp"         // framework root
+#include "../color/color.hpp"         // native color models + color_cast
+#include "../../text/font.hpp"        // native font (resolved onto base-14)
+#include "../../text/text_align.hpp"  // native DTextAlignment (alias target)
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
+
 
 // D_KEYWORD_PDF
 //   constant: keyword used to specify the PDF subsystem (document
@@ -69,9 +98,10 @@
 
 NS_DJINTERP
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   UNITS & GEOMETRY                                     ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  UNITS & GEOMETRY
+//==============================================================================
 
 // DPdfUnit
 //   type: a linear measure in PostScript points (1/72 inch).  All
@@ -86,20 +116,30 @@ typedef double DPdfUnit;
 //   constant: points in one millimetre (72 / 25.4).
 #define D_PDF_POINTS_PER_MM   2.834645669291339
 
-// inches
-//   function: converts a measure in inches to points.
+/**
+ * @brief Converts a measure in inches to points.
+ *
+ * @param[in] _in  the measure, in inches.
+ * @return the measure, in points.
+ */
 D_CONSTEXPR
-DPdfUnit inches(
+DPdfUnit
+inches(
     DPdfUnit _in
 ) D_NOEXCEPT
 {
     return (_in * D_PDF_POINTS_PER_INCH);
 }
 
-// millimetres
-//   function: converts a measure in millimetres to points.
+/**
+ * @brief Converts a measure in millimetres to points.
+ *
+ * @param[in] _mm  the measure, in millimetres.
+ * @return the measure, in points.
+ */
 D_CONSTEXPR
-DPdfUnit millimetres(
+DPdfUnit
+millimetres(
     DPdfUnit _mm
 ) D_NOEXCEPT
 {
@@ -114,11 +154,22 @@ struct DPdfPoint
     DPdfUnit x;
     DPdfUnit y;
 
-    D_CONSTEXPR DPdfPoint() D_NOEXCEPT
+    /**
+     * @brief Constructs the point at the origin, (0, 0).
+     */
+    D_CONSTEXPR
+    DPdfPoint() D_NOEXCEPT
         : x(0.0), y(0.0)
     {}
 
-    D_CONSTEXPR DPdfPoint(
+    /**
+     * @brief Constructs the point (`_x`, `_y`).
+     *
+     * @param[in] _x  the x coordinate, in points.
+     * @param[in] _y  the y coordinate, in points.
+     */
+    D_CONSTEXPR
+    DPdfPoint(
         DPdfUnit _x,
         DPdfUnit _y
     ) D_NOEXCEPT
@@ -133,11 +184,22 @@ struct DPdfSize
     DPdfUnit width;
     DPdfUnit height;
 
-    D_CONSTEXPR DPdfSize() D_NOEXCEPT
+    /**
+     * @brief Constructs an empty extent, 0 by 0.
+     */
+    D_CONSTEXPR
+    DPdfSize() D_NOEXCEPT
         : width(0.0), height(0.0)
     {}
 
-    D_CONSTEXPR DPdfSize(
+    /**
+     * @brief Constructs an extent `_w` wide and `_h` high.
+     *
+     * @param[in] _w  the width, in points.
+     * @param[in] _h  the height, in points.
+     */
+    D_CONSTEXPR
+    DPdfSize(
         DPdfUnit _w,
         DPdfUnit _h
     ) D_NOEXCEPT
@@ -155,11 +217,24 @@ struct DPdfRect
     DPdfUnit width;
     DPdfUnit height;
 
-    D_CONSTEXPR DPdfRect() D_NOEXCEPT
+    /**
+     * @brief Constructs an empty rectangle at the origin.
+     */
+    D_CONSTEXPR
+    DPdfRect() D_NOEXCEPT
         : x(0.0), y(0.0), width(0.0), height(0.0)
     {}
 
-    D_CONSTEXPR DPdfRect(
+    /**
+     * @brief Constructs a rectangle from its lower-left corner and its extent.
+     *
+     * @param[in] _x  the corner's x coordinate, in points.
+     * @param[in] _y  the corner's y coordinate, in points.
+     * @param[in] _w  the width, in points.
+     * @param[in] _h  the height, in points.
+     */
+    D_CONSTEXPR
+    DPdfRect(
         DPdfUnit _x,
         DPdfUnit _y,
         DPdfUnit _w,
@@ -169,9 +244,10 @@ struct DPdfRect
     {}
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.  PAGE SIZES                                           ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  PAGE SIZES
+//==============================================================================
 
 // DPdfPageSize
 //   struct: a named page extent.  Thin wrapper over DPdfSize so
@@ -181,11 +257,22 @@ struct DPdfPageSize
 {
     DPdfSize size;
 
-    D_CONSTEXPR DPdfPageSize() D_NOEXCEPT
+    /**
+     * @brief Constructs US Letter, 612 by 792 points.
+     */
+    D_CONSTEXPR
+    DPdfPageSize() D_NOEXCEPT
         : size(612.0, 792.0)
     {}
 
-    D_CONSTEXPR DPdfPageSize(
+    /**
+     * @brief Constructs a page `_w` wide and `_h` high.
+     *
+     * @param[in] _w  the width, in points.
+     * @param[in] _h  the height, in points.
+     */
+    D_CONSTEXPR
+    DPdfPageSize(
         DPdfUnit _w,
         DPdfUnit _h
     ) D_NOEXCEPT
@@ -193,28 +280,105 @@ struct DPdfPageSize
     {}
 
     // presets (portrait orientation, points)
-    static D_CONSTEXPR DPdfPageSize letter()  D_NOEXCEPT { return DPdfPageSize(612.0,  792.0);  }
-    static D_CONSTEXPR DPdfPageSize legal()   D_NOEXCEPT { return DPdfPageSize(612.0,  1008.0); }
-    static D_CONSTEXPR DPdfPageSize tabloid() D_NOEXCEPT { return DPdfPageSize(792.0,  1224.0); }
-    static D_CONSTEXPR DPdfPageSize a3()      D_NOEXCEPT { return DPdfPageSize(841.89, 1190.55);}
-    static D_CONSTEXPR DPdfPageSize a4()      D_NOEXCEPT { return DPdfPageSize(595.28, 841.89); }
-    static D_CONSTEXPR DPdfPageSize a5()      D_NOEXCEPT { return DPdfPageSize(419.53, 595.28); }
 
-    // landscape
-    //   returns this size with width and height swapped.
+    /**
+     * @brief US Letter, portrait.
+     *
+     * @return 612 by 792 points.
+     */
+    static
+    D_CONSTEXPR
+    DPdfPageSize letter() D_NOEXCEPT
+    {
+        return DPdfPageSize(612.0,
+                            792.0);
+    }
+
+    /**
+     * @brief US Legal, portrait.
+     *
+     * @return 612 by 1008 points.
+     */
+    static
+    D_CONSTEXPR
+    DPdfPageSize legal() D_NOEXCEPT
+    {
+        return DPdfPageSize(612.0,
+                            1008.0);
+    }
+
+    /**
+     * @brief US Tabloid, portrait.
+     *
+     * @return 792 by 1224 points.
+     */
+    static
+    D_CONSTEXPR
+    DPdfPageSize tabloid() D_NOEXCEPT
+    {
+        return DPdfPageSize(792.0,
+                            1224.0);
+    }
+
+    /**
+     * @brief ISO A3, portrait.
+     *
+     * @return 841.89 by 1190.55 points.
+     */
+    static
+    D_CONSTEXPR
+    DPdfPageSize a3() D_NOEXCEPT
+    {
+        return DPdfPageSize(841.89,
+                            1190.55);
+    }
+
+    /**
+     * @brief ISO A4, portrait.
+     *
+     * @return 595.28 by 841.89 points.
+     */
+    static
+    D_CONSTEXPR
+    DPdfPageSize a4() D_NOEXCEPT
+    {
+        return DPdfPageSize(595.28,
+                            841.89);
+    }
+
+    /**
+     * @brief ISO A5, portrait.
+     *
+     * @return 419.53 by 595.28 points.
+     */
+    static
+    D_CONSTEXPR
+    DPdfPageSize a5() D_NOEXCEPT
+    {
+        return DPdfPageSize(419.53,
+                            595.28);
+    }
+
+    /**
+     * @brief Turns this size on its side.
+     *
+     * @return this size with its width and height swapped.
+     */
     D_CONSTEXPR
     DPdfPageSize landscape() const D_NOEXCEPT
     {
-        return DPdfPageSize(size.height, size.width);
+        return DPdfPageSize(size.height,
+                            size.width);
     }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                III. COLOR                                                ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  COLOR
+//==============================================================================
 
 // DPdfColorSpace
-//   enum: the PDF device color spaces a pdf_color may occupy.  The
+//   enum: the PDF device color spaces a DPdfColor may occupy.  The
 // scoped enumerators do NOT collide with the rgb / cmyk color *types*.
 enum class DPdfColorSpace : re_std::uint8_t
 {
@@ -223,23 +387,32 @@ enum class DPdfColorSpace : re_std::uint8_t
     cmyk = 2    // DeviceCMYK  (4 channels, "k" / "K")
 };
 
-// pdf_color
+// DPdfColor
 //   struct: a device color for content-stream emission.  It accepts
-// ANY native color model (the default is djinterp::rgb): rgb and cmyk
+// ANY native color model (the default is djinterp::DRgb): rgb and cmyk
 // keep their own device space, while every other model folds to rgb
 // through the conversion hub.  The r/g/b view is ALWAYS populated, so
 // rgb-only backends and existing call sites keep working unchanged.
-struct pdf_color
+struct DPdfColor
 {
     DPdfColorSpace space = DPdfColorSpace::rgb;
-    double          r = 0.0, g = 0.0, b = 0.0;          // rgb view (always valid)
-    double          c = 0.0, m = 0.0, y = 0.0, k = 0.0; // cmyk channels (space == cmyk)
+    // the rgb view, always valid, and the cmyk channels, when space is cmyk
+    double          r = 0.0, g = 0.0, b = 0.0;
+    double          c = 0.0, m = 0.0, y = 0.0, k = 0.0;
 
     D_CONSTEXPR
-    pdf_color() = default;                  // rgb black
+    DPdfColor() = default;                  // rgb black
 
-    // legacy rgb-channel constructor (kept for existing call sites).
-    D_CONSTEXPR pdf_color(
+    /**
+     * @brief Constructs a DeviceRGB colour from three channels; kept for
+     *        existing call sites.
+     *
+     * @param[in] _r  red, 0 to 1.
+     * @param[in] _g  green, 0 to 1.
+     * @param[in] _b  blue, 0 to 1.
+     */
+    D_CONSTEXPR
+    DPdfColor(
         double _r,
         double _g,
         double _b
@@ -247,54 +420,75 @@ struct pdf_color
         : space(DPdfColorSpace::rgb), r(_r), g(_g), b(_b)
     {}
 
-    // from a native rgb.
-    pdf_color(
-        const rgb& _c
+    /**
+     * @brief Constructs a DeviceRGB colour from a native DRgb.
+     *
+     * @param[in] _c  the colour.
+     */
+    DPdfColor(
+        const DRgb& _c
     )
         : space(DPdfColorSpace::rgb), r(_c.r), g(_c.g), b(_c.b)
     {}
 
-    // from a native cmyk: kept as DeviceCMYK, with the rgb view filled
-    // in via the conversion hub as a fallback for rgb-only consumers.
-    pdf_color(
-        const cmyk& _c
+    /**
+     * @brief Constructs a DeviceCMYK colour from a native DCmyk, with its RGB
+     *        view filled in through the conversion hub for consumers that take
+     *        only RGB.
+     *
+     * @param[in] _c  the colour.
+     */
+    DPdfColor(
+        const DCmyk& _c
     )
         : space(DPdfColorSpace::cmyk),
           c(_c.c), m(_c.m), y(_c.y), k(_c.k)
     {
-        const rgb _fallback = color_cast<rgb>(_c);
+        const DRgb _fallback = color_cast<DRgb>(_c);
 
         r = _fallback.r;
         g = _fallback.g;
         b = _fallback.b;
     }
 
-    // from any other native color model: routed to rgb via the hub.
-    template <typename Model,
-              typename = typename std::enable_if<
-                  is_color_model<Model>::value
-                  && !std::is_same<clean_t<Model>, rgb>::value
-                  && !std::is_same<clean_t<Model>, cmyk>::value>::type>
-    pdf_color(
+    /**
+     * @brief Constructs a DeviceRGB colour from any other native colour model,
+     *        converted through the hub.
+     *
+     * @tparam    Model  a native colour model other than DRgb and DCmyk.
+     * @param[in] _c     the colour.
+     */
+    template<typename Model,
+             typename = typename std::enable_if<
+                 ( (is_color_model<Model>::value)                  &&
+                   (!std::is_same<clean_t<Model>, DRgb>::value)    &&
+                   (!std::is_same<clean_t<Model>, DCmyk>::value) )>::type>
+    DPdfColor(
         const Model& _c
     )
     {
-        const rgb _converted = color_cast<rgb>(_c);
+        const DRgb _converted = color_cast<DRgb>(_c);
 
         space = DPdfColorSpace::rgb;
         r     = _converted.r;
         g     = _converted.g;
         b     = _converted.b;
+
+        return;
     }
 
-    // device_gray
-    //   factory: a single-channel DeviceGray color.
+    /**
+     * @brief Makes a single-channel DeviceGray colour.
+     *
+     * @param[in] _v  the gray level, 0 (black) to 1 (white).
+     * @return the colour; its RGB view holds the level in all three channels.
+     */
     static
-    pdf_color device_gray(
+    DPdfColor device_gray(
         double _v
     )
     {
-        pdf_color out;
+        DPdfColor out;
 
         out.space = DPdfColorSpace::gray;
         out.r     = out.g = out.b = _v;
@@ -302,41 +496,130 @@ struct pdf_color
         return out;
     }
 
-    // from_rgb255
-    //   factory: builds an rgb-space color from 8-bit channel values.
-    static D_CONSTEXPR
-    pdf_color from_rgb255(
+    /**
+     * @brief Makes a DeviceRGB colour from 8-bit channels.
+     *
+     * @param[in] _r  red, 0 to 255.
+     * @param[in] _g  green, 0 to 255.
+     * @param[in] _b  blue, 0 to 255.
+     * @return the colour, each channel divided by 255.
+     */
+    static
+    D_CONSTEXPR
+    DPdfColor from_rgb255(
         int _r,
         int _g,
         int _b
     ) D_NOEXCEPT
     {
-        return pdf_color(static_cast<double>(_r) / 255.0,
+        return DPdfColor(static_cast<double>(_r) / 255.0,
                          static_cast<double>(_g) / 255.0,
                          static_cast<double>(_b) / 255.0);
     }
 
-    // as_rgb
-    //   accessor: the rgb view of this color (always valid).
-    rgb as_rgb() const
+    /**
+     * @brief Gives this colour's RGB view, which every colour space keeps.
+     *
+     * @return the RGB view, as a native DRgb.
+     */
+    DRgb as_rgb() const
     {
-        return rgb(static_cast<channel_t>(r),
-                   static_cast<channel_t>(g),
-                   static_cast<channel_t>(b));
+        return DRgb(static_cast<channel_t>(r),
+                    static_cast<channel_t>(g),
+                    static_cast<channel_t>(b));
     }
 
     // named constants (rgb device space)
-    static D_CONSTEXPR pdf_color black() D_NOEXCEPT { return pdf_color(0.0, 0.0, 0.0); }
-    static D_CONSTEXPR pdf_color white() D_NOEXCEPT { return pdf_color(1.0, 1.0, 1.0); }
-    static D_CONSTEXPR pdf_color red()   D_NOEXCEPT { return pdf_color(0.8, 0.0, 0.0); }
-    static D_CONSTEXPR pdf_color green() D_NOEXCEPT { return pdf_color(0.0, 0.6, 0.0); }
-    static D_CONSTEXPR pdf_color blue()  D_NOEXCEPT { return pdf_color(0.0, 0.0, 0.8); }
-    static D_CONSTEXPR pdf_color gray()  D_NOEXCEPT { return pdf_color(0.5, 0.5, 0.5); }
+
+    /**
+     * @brief Black, in DeviceRGB.
+     *
+     * @return (0, 0, 0).
+     */
+    static
+    D_CONSTEXPR
+    DPdfColor black() D_NOEXCEPT
+    {
+        return DPdfColor(0.0,
+                         0.0,
+                         0.0);
+    }
+
+    /**
+     * @brief White, in DeviceRGB.
+     *
+     * @return (1, 1, 1).
+     */
+    static
+    D_CONSTEXPR
+    DPdfColor white() D_NOEXCEPT
+    {
+        return DPdfColor(1.0,
+                         1.0,
+                         1.0);
+    }
+
+    /**
+     * @brief A dark red, in DeviceRGB.
+     *
+     * @return (0.8, 0, 0).
+     */
+    static
+    D_CONSTEXPR
+    DPdfColor red() D_NOEXCEPT
+    {
+        return DPdfColor(0.8,
+                         0.0,
+                         0.0);
+    }
+
+    /**
+     * @brief A dark green, in DeviceRGB.
+     *
+     * @return (0, 0.6, 0).
+     */
+    static
+    D_CONSTEXPR
+    DPdfColor green() D_NOEXCEPT
+    {
+        return DPdfColor(0.0,
+                         0.6,
+                         0.0);
+    }
+
+    /**
+     * @brief A dark blue, in DeviceRGB.
+     *
+     * @return (0, 0, 0.8).
+     */
+    static
+    D_CONSTEXPR
+    DPdfColor blue() D_NOEXCEPT
+    {
+        return DPdfColor(0.0,
+                         0.0,
+                         0.8);
+    }
+
+    /**
+     * @brief A mid gray, in DeviceRGB.
+     *
+     * @return (0.5, 0.5, 0.5).
+     */
+    static
+    D_CONSTEXPR
+    DPdfColor gray() D_NOEXCEPT
+    {
+        return DPdfColor(0.5,
+                         0.5,
+                         0.5);
+    }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                IV.  FONTS                                                ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  FONTS
+//==============================================================================
 
 // DPdfBaseFont
 //   enum: the standard-14 PDF fonts.  Every conforming reader
@@ -360,11 +643,15 @@ enum class DPdfBaseFont
     zapf_dingbats            = 13
 };
 
-// base_font_name
-//   function: maps a DPdfBaseFont to its canonical PostScript
-// BaseFont name.
+/**
+ * @brief Maps a standard-14 font to its PostScript BaseFont name.
+ *
+ * @param[in] _font  the font.
+ * @return the name, such as "Helvetica-Bold"; a static string.
+ */
 inline
-const char* base_font_name(
+const char*
+base_font_name(
     DPdfBaseFont _font
 ) D_NOEXCEPT
 {
@@ -384,31 +671,43 @@ const char* base_font_name(
         case DPdfBaseFont::times_bold_italic:      { return "Times-BoldItalic"; }
         case DPdfBaseFont::symbol:                 { return "Symbol"; }
         case DPdfBaseFont::zapf_dingbats:          { return "ZapfDingbats"; }
-        default:                                    { return "Courier"; }
+        default:
+        {
+            return "Courier";
+        }
     }
 }
 
-// is_monospace_font
-//   function: true if the base font is fixed-pitch (the Courier
-// family).  Fixed-pitch fonts permit exact column layout.
+/**
+ * @brief Tells whether a standard-14 font is fixed-pitch, which permits exact
+ *        column layout.
+ *
+ * @param[in] _font  the font.
+ * @return true for the four Courier faces, false otherwise.
+ */
 inline
-bool is_monospace_font(
+bool
+is_monospace_font(
     DPdfBaseFont _font
 ) D_NOEXCEPT
 {
-    return ( (_font == DPdfBaseFont::courier)              ||
-             (_font == DPdfBaseFont::courier_bold)         ||
-             (_font == DPdfBaseFont::courier_oblique)      ||
+    return ( (_font == DPdfBaseFont::courier)         ||
+             (_font == DPdfBaseFont::courier_bold)    ||
+             (_font == DPdfBaseFont::courier_oblique) ||
              (_font == DPdfBaseFont::courier_bold_oblique) );
 }
 
-// average_advance_factor
-//   function: a representative glyph advance as a fraction of the
-// font size.  Exact (0.6) for the fixed-pitch Courier family;
-// an average approximation for the proportional families, used
-// only for layout estimation when exact AFM metrics are absent.
+/**
+ * @brief Gives a representative glyph advance as a fraction of the font size:
+ *        exact (0.6) for Courier, an average for the proportional faces, for
+ *        layout estimates where no AFM metrics are at hand.
+ *
+ * @param[in] _font  the font.
+ * @return the factor.
+ */
 inline
-double average_advance_factor(
+double
+average_advance_factor(
     DPdfBaseFont _font
 ) D_NOEXCEPT
 {
@@ -441,17 +740,23 @@ double average_advance_factor(
     }
 }
 
-// pdf_base_font_from
-//   function: resolves an arbitrary face - given as a family name
-// plus bold / italic flags - to the nearest standard-14 base font.
-// The family name is matched case-insensitively: "courier" or "mono"
-// selects the fixed-pitch Courier family, "sans" selects Helvetica,
-// "times" or "serif" selects Times, and anything else (including the
-// empty name) falls back to Helvetica.  This is how the framework's
-// native fonts are abstracted onto the base-14 faces the built-in
-// backend can emit without font embedding.
+/**
+ * @brief Resolves a face, given as a family name and bold and italic flags, to
+ *        the nearest standard-14 font, so a native font can drive the built-in
+ *        backend without embedding.
+ *
+ * @note The family name matches without regard to case: "courier" or "mono"
+ *       selects Courier, "sans" Helvetica, "times" or "serif" Times; anything
+ *       else, the empty name included, falls back to Helvetica.
+ *
+ * @param[in] _family  the family name.
+ * @param[in] _bold    true for a bold face.
+ * @param[in] _italic  true for an italic or oblique face.
+ * @return the base font.
+ */
 inline
-DPdfBaseFont pdf_base_font_from(
+DPdfBaseFont
+pdf_base_font_from(
     const std::string& _family,
     bool               _bold,
     bool               _italic
@@ -465,16 +770,20 @@ DPdfBaseFont pdf_base_font_from(
     {
         const char ch = _family[i];
 
-        lower.push_back(static_cast<char>(
-            (ch >= 'A' && ch <= 'Z') ? (ch - 'A' + 'a') : ch));
+        lower.push_back(static_cast<char>(( (ch >= 'A') &&
+                                            (ch <=
+                                             'Z') ) ? (ch - 'A' + 'a') : ch));
     }
 
-    enum family_group { group_helvetica, group_times, group_courier };
+    enum family_group
+    {
+        group_helvetica, group_times, group_courier
+    };
 
     family_group group = group_helvetica;
 
-    if (lower.find("courier") != std::string::npos ||
-        lower.find("mono")    != std::string::npos)
+    if ( (lower.find("courier") != std::string::npos) ||
+         (lower.find("mono")    != std::string::npos) )
     {
         group = group_courier;
     }
@@ -482,8 +791,8 @@ DPdfBaseFont pdf_base_font_from(
     {
         group = group_helvetica;        // "sans-serif" must beat "serif"
     }
-    else if (lower.find("times") != std::string::npos ||
-             lower.find("serif") != std::string::npos)
+    else if ( (lower.find("times") != std::string::npos) ||
+              (lower.find("serif") != std::string::npos) )
     {
         group = group_times;
     }
@@ -491,69 +800,170 @@ DPdfBaseFont pdf_base_font_from(
     switch (group)
     {
         case group_courier:
-            if (_bold && _italic) { return DPdfBaseFont::courier_bold_oblique; }
-            if (_bold)            { return DPdfBaseFont::courier_bold; }
-            if (_italic)          { return DPdfBaseFont::courier_oblique; }
+            if ( (_bold) &&
+                 (_italic) )
+            {
+                return DPdfBaseFont::courier_bold_oblique;
+            }
+
+            if (_bold)
+            {
+                return DPdfBaseFont::courier_bold;
+            }
+
+            if (_italic)
+            {
+                return DPdfBaseFont::courier_oblique;
+            }
+
             return DPdfBaseFont::courier;
 
         case group_times:
-            if (_bold && _italic) { return DPdfBaseFont::times_bold_italic; }
-            if (_bold)            { return DPdfBaseFont::times_bold; }
-            if (_italic)          { return DPdfBaseFont::times_italic; }
+            if ( (_bold) &&
+                 (_italic) )
+            {
+                return DPdfBaseFont::times_bold_italic;
+            }
+
+            if (_bold)
+            {
+                return DPdfBaseFont::times_bold;
+            }
+
+            if (_italic)
+            {
+                return DPdfBaseFont::times_italic;
+            }
+
             return DPdfBaseFont::times_roman;
 
         case group_helvetica:
         default:
-            if (_bold && _italic) { return DPdfBaseFont::helvetica_bold_oblique; }
-            if (_bold)            { return DPdfBaseFont::helvetica_bold; }
-            if (_italic)          { return DPdfBaseFont::helvetica_oblique; }
+            if ( (_bold) &&
+                 (_italic) )
+            {
+                return DPdfBaseFont::helvetica_bold_oblique;
+            }
+
+            if (_bold)
+            {
+                return DPdfBaseFont::helvetica_bold;
+            }
+
+            if (_italic)
+            {
+                return DPdfBaseFont::helvetica_oblique;
+            }
+
             return DPdfBaseFont::helvetica;
     }
 }
 
-// pdf_font
+// DPdfFont
 //   struct: a resolved font - a standard-14 base face paired with
 // a point size.
-struct pdf_font
+struct DPdfFont
 {
     DPdfBaseFont family;
-    DPdfUnit      size;
+    DPdfUnit     size;
 
-    pdf_font()
+    /**
+     * @brief Constructs 10-point Courier.
+     */
+    DPdfFont()
         : family(DPdfBaseFont::courier),
           size(10.0)
     {}
 
-    pdf_font(
+    /**
+     * @brief Constructs a standard-14 font at a size.
+     *
+     * @param[in] _family  the font.
+     * @param[in] _size    the size, in points.
+     */
+    DPdfFont(
         DPdfBaseFont _family,
-        DPdfUnit      _size
+        DPdfUnit     _size
     ) D_NOEXCEPT
         : family(_family),
           size(_size)
     {}
 
-    // from a native djinterp::DFont: the face is resolved onto the
-    // nearest base-14 font and the point size is carried across, so any
-    // framework font can drive the built-in backend.
-    template <unsigned Feat, typename Color>
-    pdf_font(
+    /**
+     * @brief Constructs a font from a native DFont: its face resolved onto the
+     *        nearest standard-14 font, its point size carried across.
+     *
+     * @tparam    Feat   the native font's feature flags.
+     * @tparam    Color  the native font's colour type.
+     * @param[in] _f     the native font.
+     */
+    template<unsigned Feat,
+             typename Color>
+    DPdfFont(
         const djinterp::DFont<Feat, Color>& _f
     )
         : family(pdf_base_font_from(_f.family,
                                     djinterp::fn_is_bold(_f),
                                     djinterp::fn_is_italic(_f))),
           size(static_cast<DPdfUnit>(_f.size))
-    {}
+    {
+        return;
+    }
 
     // convenience factories
-    static pdf_font courier(DPdfUnit _sz)   D_NOEXCEPT { return pdf_font(DPdfBaseFont::courier,   _sz); }
-    static pdf_font helvetica(DPdfUnit _sz) D_NOEXCEPT { return pdf_font(DPdfBaseFont::helvetica, _sz); }
-    static pdf_font times(DPdfUnit _sz)     D_NOEXCEPT { return pdf_font(DPdfBaseFont::times_roman,_sz); }
 
-    // estimated_width
-    //   returns an estimated rendered width for a character count
-    // at this font's size.  Exact for Courier; approximate for
-    // proportional faces.
+    /**
+     * @brief Makes Courier at a size.
+     *
+     * @param[in] _sz  the size, in points.
+     * @return the font.
+     */
+    static
+    DPdfFont courier(
+        DPdfUnit _sz
+    ) D_NOEXCEPT
+    {
+        return DPdfFont(DPdfBaseFont::courier,
+                        _sz);
+    }
+
+    /**
+     * @brief Makes Helvetica at a size.
+     *
+     * @param[in] _sz  the size, in points.
+     * @return the font.
+     */
+    static
+    DPdfFont helvetica(
+        DPdfUnit _sz
+    ) D_NOEXCEPT
+    {
+        return DPdfFont(DPdfBaseFont::helvetica,
+                        _sz);
+    }
+
+    /**
+     * @brief Makes Times-Roman at a size.
+     *
+     * @param[in] _sz  the size, in points.
+     * @return the font.
+     */
+    static
+    DPdfFont times(
+        DPdfUnit _sz
+    ) D_NOEXCEPT
+    {
+        return DPdfFont(DPdfBaseFont::times_roman,
+                        _sz);
+    }
+
+    /**
+     * @brief Estimates how wide a run of characters sets at this font's size:
+     *        exact for Courier, approximate for the proportional faces.
+     *
+     * @param[in] _char_count  how many characters.
+     * @return the width, in points.
+     */
     DPdfUnit estimated_width(
         std::size_t _char_count
     ) const D_NOEXCEPT
@@ -564,33 +974,42 @@ struct pdf_font
     }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                V.   TEXT & PAINT OPTIONS                                 ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 5.  TEXT & PAINT OPTIONS
+//==============================================================================
 
 // DPdfPaint
 //   struct: stroke / fill parameters for vector graphics.
 struct DPdfPaint
 {
-    pdf_color stroke;
-    pdf_color fill;
+    DPdfColor stroke;
+    DPdfColor fill;
     DPdfUnit  line_width;
     bool      do_stroke;
     bool      do_fill;
 
+    /**
+     * @brief Constructs the default paint: a 1-point black stroke, no fill.
+     */
     DPdfPaint()
-        : stroke(pdf_color::black()),
-          fill(pdf_color::black()),
+        : stroke(DPdfColor::black()),
+          fill(DPdfColor::black()),
           line_width(1.0),
           do_stroke(true),
           do_fill(false)
     {}
 
-    // stroked
-    //   factory: a stroke-only paint with the given color and width.
+    /**
+     * @brief Makes a stroke-only paint.
+     *
+     * @param[in] _color  the stroke colour.
+     * @param[in] _width  the line width, in points.
+     * @return the paint.
+     */
     static
     DPdfPaint stroked(
-        const pdf_color& _color,
+        const DPdfColor& _color,
         DPdfUnit         _width = 1.0
     )
     {
@@ -604,11 +1023,15 @@ struct DPdfPaint
         return p;
     }
 
-    // filled
-    //   factory: a fill-only paint with the given color.
+    /**
+     * @brief Makes a fill-only paint.
+     *
+     * @param[in] _color  the fill colour.
+     * @return the paint.
+     */
     static
     DPdfPaint filled(
-        const pdf_color& _color
+        const DPdfColor& _color
     )
     {
         DPdfPaint p;
@@ -638,10 +1061,13 @@ enum class DPdfPathVerb
 struct DPdfPathSegment
 {
     DPdfPathVerb verb;
-    DPdfPoint     p0;
-    DPdfPoint     p1;
-    DPdfPoint     p2;
+    DPdfPoint    p0;
+    DPdfPoint    p1;
+    DPdfPoint    p2;
 
+    /**
+     * @brief Constructs a move to the origin.
+     */
     DPdfPathSegment()
         : verb(DPdfPathVerb::move_to),
           p0(),
@@ -661,12 +1087,19 @@ class DPdfPath
 public:
     using size_type = std::size_t;
 
+    /**
+     * @brief Constructs an empty path.
+     */
     DPdfPath()
         : m_segments()
     {}
 
-    // move_to
-    //   begins a new subpath at _p.
+    /**
+     * @brief Begins a new subpath at a point.
+     *
+     * @param[in] _p  the point.
+     * @return this path, for chaining.
+     */
     DPdfPath& move_to(
         const DPdfPoint& _p
     )
@@ -680,8 +1113,12 @@ public:
         return *this;
     }
 
-    // line_to
-    //   adds a straight segment to _p.
+    /**
+     * @brief Adds a straight segment to a point.
+     *
+     * @param[in] _p  the point.
+     * @return this path, for chaining.
+     */
     DPdfPath& line_to(
         const DPdfPoint& _p
     )
@@ -695,9 +1132,14 @@ public:
         return *this;
     }
 
-    // curve_to
-    //   adds a cubic Bezier with control points _c1, _c2 ending at
-    // _end.
+    /**
+     * @brief Adds a cubic Bezier segment.
+     *
+     * @param[in] _c1   the first control point.
+     * @param[in] _c2   the second control point.
+     * @param[in] _end  where the curve ends.
+     * @return this path, for chaining.
+     */
     DPdfPath& curve_to(
         const DPdfPoint& _c1,
         const DPdfPoint& _c2,
@@ -715,8 +1157,11 @@ public:
         return *this;
     }
 
-    // close
-    //   closes the current subpath back to its start.
+    /**
+     * @brief Closes the current subpath back to its start.
+     *
+     * @return this path, for chaining.
+     */
     DPdfPath& close()
     {
         DPdfPathSegment s;
@@ -727,20 +1172,44 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Gives the path's segments, in order.
+     *
+     * @return the segments.
+     */
     const std::vector<DPdfPathSegment>& segments() const D_NOEXCEPT
     {
         return m_segments;
     }
 
-    bool  empty() const D_NOEXCEPT { return m_segments.empty(); }
-    void  clear()       { m_segments.clear(); return; }
+    /**
+     * @brief Tells whether the path has no segment.
+     *
+     * @return true if it has none.
+     */
+    bool empty() const D_NOEXCEPT
+    {
+        return m_segments.empty();
+    }
 
-    // -----------------------------------------------------------------
-    //  shape factories
-    // -----------------------------------------------------------------
+    /**
+     * @brief Removes every segment.
+     */
+    void clear()
+    {
+        m_segments.clear();
 
-    // rectangle
-    //   factory: a closed rectangular path.
+        return;
+    }
+
+    // shape factories
+
+    /**
+     * @brief Makes a closed rectangular path.
+     *
+     * @param[in] _r  the rectangle.
+     * @return the path.
+     */
     static
     DPdfPath rectangle(
         const DPdfRect& _r
@@ -748,17 +1217,25 @@ public:
     {
         DPdfPath p;
 
-        p.move_to(DPdfPoint(_r.x, _r.y));
-        p.line_to(DPdfPoint(_r.x + _r.width, _r.y));
-        p.line_to(DPdfPoint(_r.x + _r.width, _r.y + _r.height));
-        p.line_to(DPdfPoint(_r.x, _r.y + _r.height));
+        p.move_to(DPdfPoint(_r.x,
+                            _r.y));
+        p.line_to(DPdfPoint(_r.x + _r.width,
+                            _r.y));
+        p.line_to(DPdfPoint(_r.x + _r.width,
+                            _r.y + _r.height));
+        p.line_to(DPdfPoint(_r.x,
+                            _r.y + _r.height));
         p.close();
 
         return p;
     }
 
-    // polyline
-    //   factory: an open path through the given points.
+    /**
+     * @brief Makes an open path through points, in order.
+     *
+     * @param[in] _pts  the points.
+     * @return the path; empty if there are no points.
+     */
     static
     DPdfPath polyline(
         const std::vector<DPdfPoint>& _pts
@@ -781,8 +1258,12 @@ public:
         return p;
     }
 
-    // polygon
-    //   factory: a closed path through the given points.
+    /**
+     * @brief Makes a closed path through points, in order.
+     *
+     * @param[in] _pts  the points.
+     * @return the path; empty if there are no points.
+     */
     static
     DPdfPath polygon(
         const std::vector<DPdfPoint>& _pts
@@ -798,11 +1279,16 @@ public:
         return p;
     }
 
-    // ellipse
-    //   factory: a closed ellipse centered at _center with the given
-    // radii, approximated by four cubic Bezier arcs.  The control
-    // offset 0.5522847498 (4/3 * (sqrt(2) - 1)) is the standard
-    // circle-to-Bezier constant.
+    /**
+     * @brief Makes a closed ellipse from four cubic Bezier arcs, with the
+     *        standard circle constant, 4/3 * (sqrt(2) - 1), as the control
+     *        offset.
+     *
+     * @param[in] _center  the centre.
+     * @param[in] _rx      the horizontal radius, in points.
+     * @param[in] _ry      the vertical radius, in points.
+     * @return the path.
+     */
     static
     DPdfPath ellipse(
         const DPdfPoint& _center,
@@ -818,38 +1304,63 @@ public:
 
         DPdfPath p;
 
-        p.move_to(DPdfPoint(cx + _rx, cy));
-        p.curve_to(DPdfPoint(cx + _rx, cy + oy),
-                   DPdfPoint(cx + ox, cy + _ry),
-                   DPdfPoint(cx,      cy + _ry));
-        p.curve_to(DPdfPoint(cx - ox, cy + _ry),
-                   DPdfPoint(cx - _rx, cy + oy),
-                   DPdfPoint(cx - _rx, cy));
-        p.curve_to(DPdfPoint(cx - _rx, cy - oy),
-                   DPdfPoint(cx - ox, cy - _ry),
-                   DPdfPoint(cx,      cy - _ry));
-        p.curve_to(DPdfPoint(cx + ox, cy - _ry),
-                   DPdfPoint(cx + _rx, cy - oy),
-                   DPdfPoint(cx + _rx, cy));
+        p.move_to(DPdfPoint(cx + _rx,
+                            cy));
+        p.curve_to(DPdfPoint(cx + _rx,
+                             cy + oy),
+                   DPdfPoint(cx + ox,
+                             cy + _ry),
+                   DPdfPoint(cx,
+                             cy + _ry));
+        p.curve_to(DPdfPoint(cx - ox,
+                             cy + _ry),
+                   DPdfPoint(cx - _rx,
+                             cy + oy),
+                   DPdfPoint(cx - _rx,
+                             cy));
+        p.curve_to(DPdfPoint(cx - _rx,
+                             cy - oy),
+                   DPdfPoint(cx - ox,
+                             cy - _ry),
+                   DPdfPoint(cx,
+                             cy - _ry));
+        p.curve_to(DPdfPoint(cx + ox,
+                             cy - _ry),
+                   DPdfPoint(cx + _rx,
+                             cy - oy),
+                   DPdfPoint(cx + _rx,
+                             cy));
         p.close();
 
         return p;
     }
 
-    // circle
-    //   factory: a closed circle (an ellipse with equal radii).
+    /**
+     * @brief Makes a closed circle: an ellipse with equal radii.
+     *
+     * @param[in] _center  the centre.
+     * @param[in] _radius  the radius, in points.
+     * @return the path.
+     */
     static
     DPdfPath circle(
         const DPdfPoint& _center,
         DPdfUnit         _radius
     )
     {
-        return ellipse(_center, _radius, _radius);
+        return ellipse(_center,
+                       _radius,
+                       _radius);
     }
 
-    // rounded_rect
-    //   factory: a rectangle with quarter-Bezier rounded corners of
-    // radius _radius (clamped to half the smaller side).
+    /**
+     * @brief Makes a rectangle with quarter-Bezier rounded corners.
+     *
+     * @param[in] _r       the rectangle.
+     * @param[in] _radius  the corners' radius, in points; clamped to half the
+     *                     shorter side.
+     * @return the path.
+     */
     static
     DPdfPath rounded_rect(
         const DPdfRect& _r,
@@ -859,8 +1370,15 @@ public:
         DPdfUnit rr = _radius;
 
         // clamp the corner radius to fit the rectangle
-        if (rr > (_r.width  * 0.5)) { rr = _r.width  * 0.5; }
-        if (rr > (_r.height * 0.5)) { rr = _r.height * 0.5; }
+        if (rr > (_r.width  * 0.5))
+        {
+            rr = _r.width  * 0.5;
+        }
+
+        if (rr > (_r.height * 0.5))
+        {
+            rr = _r.height * 0.5;
+        }
 
         const DPdfUnit k  = 0.5522847498307936;
         DPdfUnit       o  = rr * k;
@@ -871,23 +1389,40 @@ public:
 
         DPdfPath p;
 
-        p.move_to(DPdfPoint(x0 + rr, y0));
-        p.line_to(DPdfPoint(x1 - rr, y0));
-        p.curve_to(DPdfPoint(x1 - rr + o, y0),
-                   DPdfPoint(x1, y0 + rr - o),
-                   DPdfPoint(x1, y0 + rr));
-        p.line_to(DPdfPoint(x1, y1 - rr));
-        p.curve_to(DPdfPoint(x1, y1 - rr + o),
-                   DPdfPoint(x1 - rr + o, y1),
-                   DPdfPoint(x1 - rr, y1));
-        p.line_to(DPdfPoint(x0 + rr, y1));
-        p.curve_to(DPdfPoint(x0 + rr - o, y1),
-                   DPdfPoint(x0, y1 - rr + o),
-                   DPdfPoint(x0, y1 - rr));
-        p.line_to(DPdfPoint(x0, y0 + rr));
-        p.curve_to(DPdfPoint(x0, y0 + rr - o),
-                   DPdfPoint(x0 + rr - o, y0),
-                   DPdfPoint(x0 + rr, y0));
+        p.move_to(DPdfPoint(x0 + rr,
+                            y0));
+        p.line_to(DPdfPoint(x1 - rr,
+                            y0));
+        p.curve_to(DPdfPoint(x1 - rr + o,
+                             y0),
+                   DPdfPoint(x1,
+                             y0 + rr - o),
+                   DPdfPoint(x1,
+                             y0 + rr));
+        p.line_to(DPdfPoint(x1,
+                            y1 - rr));
+        p.curve_to(DPdfPoint(x1,
+                             y1 - rr + o),
+                   DPdfPoint(x1 - rr + o,
+                             y1),
+                   DPdfPoint(x1 - rr,
+                             y1));
+        p.line_to(DPdfPoint(x0 + rr,
+                            y1));
+        p.curve_to(DPdfPoint(x0 + rr - o,
+                             y1),
+                   DPdfPoint(x0,
+                             y1 - rr + o),
+                   DPdfPoint(x0,
+                             y1 - rr));
+        p.line_to(DPdfPoint(x0,
+                            y0 + rr));
+        p.curve_to(DPdfPoint(x0,
+                             y0 + rr - o),
+                   DPdfPoint(x0 + rr - o,
+                             y0),
+                   DPdfPoint(x0 + rr,
+                             y0));
         p.close();
 
         return p;
@@ -900,7 +1435,7 @@ private:
 // DPdfTextAlign
 //   alias: horizontal alignment for higher layers (the foundation
 // places text at an explicit point; alignment is resolved by
-// pdf_template).  This is the framework's native
+// DPdfTemplate).  This is the framework's native
 // djinterp::DTextAlignment - the same {left, center, right,
 // justify} enumerators with identical values - so the PDF layer
 // shares one alignment vocabulary with the rest of the framework
@@ -912,31 +1447,43 @@ using DPdfTextAlign = djinterp::DTextAlignment;
 // color, alignment, and line leading.
 struct DPdfTextOptions
 {
-    pdf_font       font;
-    pdf_color      color;
+    DPdfFont      font;
+    DPdfColor     color;
     DPdfTextAlign align;
-    DPdfUnit       leading;
+    DPdfUnit      leading;
 
+    /**
+     * @brief Constructs the default text options: 10-point Courier, black,
+     *        left-aligned, 12-point leading.
+     */
     DPdfTextOptions()
         : font(),
-          color(pdf_color::black()),
+          color(DPdfColor::black()),
           align(DPdfTextAlign::left),
           leading(12.0)
     {}
 
-    explicit DPdfTextOptions(
-        const pdf_font& _font
+    /**
+     * @brief Constructs black, left-aligned text options for a font, with
+     *        leading 1.2 times its size.
+     *
+     * @param[in] _font  the font.
+     */
+    explicit
+    DPdfTextOptions(
+        const DPdfFont& _font
     )
         : font(_font),
-          color(pdf_color::black()),
+          color(DPdfColor::black()),
           align(DPdfTextAlign::left),
           leading(_font.size * 1.2)
     {}
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                VI.  RASTER IMAGES                                        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 6.  RASTER IMAGES
+//==============================================================================
 
 // DPdfImageFormat
 //   enum: the pixel layout of a raw image buffer.  Encoded formats
@@ -950,10 +1497,15 @@ enum class DPdfImageFormat
     rgba = 2   // 4 components per pixel (8-bit, R G B A)
 };
 
-// image_component_count
-//   function: the number of 8-bit samples per pixel for a format.
+/**
+ * @brief Gives how many 8-bit samples a pixel of a format takes.
+ *
+ * @param[in] _fmt  the format.
+ * @return 1 for gray, 3 for RGB, 4 for RGBA.
+ */
 inline
-int image_component_count(
+int
+image_component_count(
     DPdfImageFormat _fmt
 ) D_NOEXCEPT
 {
@@ -962,7 +1514,10 @@ int image_component_count(
         case DPdfImageFormat::gray: { return 1; }
         case DPdfImageFormat::rgb:  { return 3; }
         case DPdfImageFormat::rgba: { return 4; }
-        default:                     { return 3; }
+        default:
+        {
+            return 3;
+        }
     }
 }
 
@@ -974,11 +1529,14 @@ int image_component_count(
 // width * height * component_count(format).
 struct DPdfImage
 {
-    std::size_t                width;
-    std::size_t                height;
+    std::size_t               width;
+    std::size_t               height;
     DPdfImageFormat           format;
     std::vector<unsigned char> samples;
 
+    /**
+     * @brief Constructs an empty RGB image, 0 by 0, with no samples.
+     */
     DPdfImage()
         : width(0),
           height(0),
@@ -986,9 +1544,16 @@ struct DPdfImage
           samples()
     {}
 
+    /**
+     * @brief Constructs an image of a size and format, its samples zeroed.
+     *
+     * @param[in] _w    the width, in pixels.
+     * @param[in] _h    the height, in pixels.
+     * @param[in] _fmt  the sample format.
+     */
     DPdfImage(
-        std::size_t      _w,
-        std::size_t      _h,
+        std::size_t     _w,
+        std::size_t     _h,
         DPdfImageFormat _fmt
     )
         : width(_w),
@@ -999,8 +1564,11 @@ struct DPdfImage
         samples.resize(expected_size());
     }
 
-    // expected_size
-    //   the required sample-buffer length for this image.
+    /**
+     * @brief Gives how long the sample buffer must be for this image.
+     *
+     * @return width * height * the format's samples per pixel.
+     */
     std::size_t expected_size() const D_NOEXCEPT
     {
         return ( width * height *
@@ -1008,9 +1576,12 @@ struct DPdfImage
                      image_component_count(format)) );
     }
 
-    // valid
-    //   true if the buffer holds at least the expected sample count
-    // and the dimensions are non-zero.
+    /**
+     * @brief Tells whether the image can be drawn.
+     *
+     * @return true if both dimensions are non-zero and the buffer holds at
+     *         least expected_size() samples.
+     */
     bool valid() const D_NOEXCEPT
     {
         return ( (width > 0)  &&
@@ -1023,4 +1594,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_UTIL_PDF_PDF_PRIMITIVES_HPP
+#endif  // DJINTERP_UTIL_PDF_PRIMITIVES_HPP

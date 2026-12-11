@@ -1,37 +1,34 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                                         pdf_canvas.hpp
 *
-* djinterp high-level PDF writer:
-*   A cursor-based document writer layered over the agnostic DPdfDocument
-* foundation and the accurate pdf_metrics measurement facility.  Where
-* DPdfDocument draws at explicit points in bottom-left user space, DPdfCanvas
-* flows content top-to-bottom with automatic line advancement, real
-* metric-driven word wrapping and justification, alignment, indentation,
-* text boxes, rules, headings, spacers, and a simple table - the layer that
-* turns the foundation into something you can write simple-to-intermediately
-* complex documents with directly.
+* The high-level PDF writer: a cursor that flows text, headings, lists, rules
+* and tables down the page.
+*   It is layered over the agnostic DPdfDocument foundation and the accurate
+* pdf_metrics measurement facility. Where DPdfDocument draws at explicit points
+* in bottom-left user space, DPdfCanvas flows content top-to-bottom with
+* automatic line advancement, real metric-driven word wrapping and
+* justification, alignment, indentation, text boxes, rules, headings, spacers,
+* and a simple table - the layer that turns the foundation into something you
+* can write simple-to-intermediately complex documents with directly.
 *
-*   LIBRARY AGNOSTIC:
-*   DPdfCanvas knows nothing about any PDF library.  It drives a
-* DPdfDocument, which drives whatever DPdfBackend is installed (the built-in
-* writer by default, or a libHaru / PDFHummus adapter).  Swapping the
-* rendering library changes nothing above this layer.
+*   Library agnostic. DPdfCanvas knows nothing about any PDF library. It drives
+* a DPdfDocument, which drives whatever DPdfBackend is installed (the built-in
+* writer by default, or a libHaru / PDFHummus adapter). Swapping the rendering
+* library changes nothing above this layer.
 *
-*   LAYOUT MODEL:
-*   A margin box defines the writable region of each page.  A cursor descends
-* from the top margin; emitting a paragraph consumes one leading-step per
-* wrapped line, and when the cursor would cross the bottom margin a new page
-* is started automatically.  Horizontal placement honors per-call alignment
-* (left / center / right / justify) and a left indent in points.  Because the
-* writer measures with pdf_metrics, alignment and wrapping are accurate for
-* proportional fonts, not just fixed-pitch.
+*   Layout model. A margin box defines the writable region of each page. A
+* cursor descends from the top margin; emitting a paragraph consumes one
+* leading-step per wrapped line, and when the cursor would cross the bottom
+* margin a new page is started automatically. Horizontal placement honors
+* per-call alignment (left / center / right / justify) and a left indent in
+* points. Because the writer measures with pdf_metrics, alignment and wrapping
+* are accurate for proportional fonts, not just fixed-pitch.
 *
-*   TEXT STYLE:
-*   pdf_text_style (from the foundation's DPdfTextOptions plus an indent)
-* is reused; the writer adds paragraph spacing.  Reasonable defaults make
+*   Text style. pdf_text_style (from the foundation's DPdfTextOptions plus an
+* indent) is reused; the writer adds paragraph spacing. Reasonable defaults make
 * the no-configuration path produce a clean document.
 *
-*   CORE INTERFACE:
+*   Core interface:
 *     paragraph(text, style)        - flow a wrapped, aligned paragraph
 *     heading(text, level)          - a sized, spaced heading
 *     line_of(text, style)          - a single (non-wrapped) line
@@ -42,103 +39,130 @@
 *     table(columns, rows, opts)    - a basic gridded table
 *     finish()                      - flush and return the document
 *
-*   PORTABILITY:
-*   C++11 minimum.  Uses env.h / env_*.h via djinterp.hpp.  No third-party
-* dependency in this header or its foundation.
+*   Portability. C++11 minimum. Uses env.h / env_*.h via djinterp.hpp. No
+* third-party dependency in this header or its foundation.
+*
+* HOW TO USE
+* ----------
+*   Make a canvas for a page size, write down it, and save:
+*
+*     DPdfCanvas c = make_canvas(DPdfPageSize::a4());
+*
+*     c.heading("Report", 1);
+*     c.paragraph("All suites passed.");
+*     c.save("report.pdf");
+*
+* OPTIONS
+* -------
+*   The page size and margins, the DCanvasStyle of each call, and the
+* DTableOptions of a table, at run time.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_PDF_COMPRESS (on by default) and D_CFG_PDF_COMPRESS_LEVEL (9), in
+* config/cpp/util/pdf/cfg_pdf.h: whether page content is flate-compressed, and
+* how hard, when a document does not say.
 *
 *
 * path:      /inc/djinterp/cpp/util/pdf/pdf_canvas.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    DOCUMENT STYLE
-      --------------
-
-II.   TABLE OPTIONS
-      -------------
-
-III.  PDF CANVAS
-      ----------
-      a. construction / lifecycle
-      b. cursor & page queries
-      c.    flow: paragraph / heading / line / list
-            d. text box
-            e. graphics: rule / vspace / page break
-            f. table
-            g. finish
-
-IV.   CONVENIENCE FACTORIES
-      ---------------------
+1.  DOCUMENT STYLE
+    --------------
+2.  TABLE OPTIONS
+    -------------
+3.  PDF CANVAS
+    ----------
+4.  CONVENIENCE FACTORIES
+    ---------------------
 */
 
-#ifndef DJINTERP_UTIL_PDF_PDF_CANVAS_HPP
-#define DJINTERP_UTIL_PDF_PDF_CANVAS_HPP 1
+#ifndef DJINTERP_UTIL_PDF_CANVAS_HPP
+#define DJINTERP_UTIL_PDF_CANVAS_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
+// djinterp
 #include "../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <functional>
-#include <memory>
-#include <string>
-#include <vector>
+#include <cstddef>     // std::size_t
+#include <functional>  // std::function
+#include <memory>      // std::unique_ptr
+#include <string>      // std::string
+#include <vector>      // std::vector
 // djinterp
-#include "../../djinterp.hpp"
-#include "./pdf.hpp"
-#include "./pdf_metrics.hpp"
+#include "../../djinterp.hpp"  // framework root
+#include "./pdf.hpp"  // font, text_color, DPdfDocument, metadata, size, save
+#include "./pdf_metrics.hpp"  // wrap_to_width, truncate_ellipsis, text_width
 #include "../output/output_stream.hpp"  // DOutputStream: save_to
 
 
 NS_DJINTERP
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   DOCUMENT STYLE                                       ///
-///////////////////////////////////////////////////////////////////////////////
 
-// canvas_style
+//==============================================================================
+// 1.  DOCUMENT STYLE
+//==============================================================================
+
+// DCanvasStyle
 //   struct: presentation parameters for a flowed text run - font,
 // color, alignment, line leading, a left indent in points, and the
 // vertical space added after the run.
-struct canvas_style
+struct DCanvasStyle
 {
-    pdf_font       font;
-    pdf_color      color;
+    DPdfFont      font;
+    DPdfColor     color;
     DPdfTextAlign align;
-    DPdfUnit       leading;
-    DPdfUnit       indent;
-    DPdfUnit       space_after;
+    DPdfUnit      leading;
+    DPdfUnit      indent;
+    DPdfUnit      space_after;
 
-    canvas_style()
-        : font(DPdfBaseFont::helvetica, 11.0),
-          color(pdf_color::black()),
+    /**
+     * @brief Constructs the body style: 11-point Helvetica, black,
+     *        left-aligned, 14-point leading, no indent, 6 points after.
+     */
+    DCanvasStyle()
+        : font(DPdfBaseFont::helvetica,
+               11.0),
+          color(DPdfColor::black()),
           align(DPdfTextAlign::left),
           leading(14.0),
           indent(0.0),
           space_after(6.0)
     {}
 
-    explicit canvas_style(
-        const pdf_font& _font
+    /**
+     * @brief Constructs a black, left-aligned style in a font, with leading 1.3
+     *        and space after 0.5 times its size.
+     *
+     * @param[in] _font  the font.
+     */
+    explicit
+    DCanvasStyle(
+        const DPdfFont& _font
     )
         : font(_font),
-          color(pdf_color::black()),
+          color(DPdfColor::black()),
           align(DPdfTextAlign::left),
           leading(_font.size * 1.3),
           indent(0.0),
           space_after(_font.size * 0.5)
     {}
 
-    // to_text_options
-    //   projects onto the foundation's DPdfTextOptions.
+    /**
+     * @brief Projects this style onto the foundation's DPdfTextOptions.
+     *
+     * @return the font, colour, alignment and leading, as text options.
+     */
     DPdfTextOptions to_text_options() const
     {
         DPdfTextOptions o(font);
@@ -151,9 +175,10 @@ struct canvas_style
     }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.  TABLE OPTIONS                                        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  TABLE OPTIONS
+//==============================================================================
 
 // DCellFormat
 //   struct: the PER-CELL overrides a table may carry on top of its row style -
@@ -168,20 +193,24 @@ struct canvas_style
 // grid and the styled report alike.
 struct DCellFormat
 {
-    bool           has_fill;
-    pdf_color      fill;
-    bool           has_text_color;
-    pdf_color      text_color;
-    bool           has_align;
+    bool          has_fill;
+    DPdfColor     fill;
+    bool          has_text_color;
+    DPdfColor     text_color;
+    bool          has_align;
     DPdfTextAlign align;
-    bool           has_font;
-    pdf_font       font;
+    bool          has_font;
+    DPdfFont      font;
 
+    /**
+     * @brief Constructs a format that overrides nothing: every has_* flag
+     *        false.
+     */
     DCellFormat()
         : has_fill      (false),
-          fill          (pdf_color::white()),
+          fill          (DPdfColor::white()),
           has_text_color(false),
-          text_color    (pdf_color::black()),
+          text_color    (DPdfColor::black()),
           has_align     (false),
           align         (DPdfTextAlign::left),
           has_font      (false),
@@ -195,7 +224,7 @@ struct DCellFormat
 // index they had in the supplied grid, so a zebra rule reads as plainly as
 // `(row % 2) == 0`.  A null function means "no overrides anywhere".
 using DCellFormatFn = std::function<DCellFormat(std::size_t /*_row*/,
-                                                 std::size_t /*_col*/)>;
+                                                std::size_t /*_col*/)>;
 
 // DTableOptions
 //   struct: rendering parameters for the basic table helper -
@@ -207,36 +236,46 @@ struct DTableOptions
     std::vector<DPdfUnit> column_widths;
     DPdfUnit              padding;
     DPdfUnit              row_height;
-    canvas_style          body_style;
-    canvas_style          header_style;
-    pdf_color             grid_color;
+    DCanvasStyle          body_style;
+    DCanvasStyle          header_style;
+    DPdfColor             grid_color;
     DPdfUnit              grid_width;
     bool                  has_header;
-    pdf_color             header_fill;
+    DPdfColor             header_fill;
     bool                  fill_header;
 
     // cells
     //   optional per-cell overrides; null (the default) keeps the plain grid.
     DCellFormatFn        cells;
 
+    /**
+     * @brief Constructs the default table: equal columns, 4-point padding,
+     *        18-point rows, 10-point Helvetica with a bold header on a light
+     *        gray fill, and a half-point gray grid.
+     */
     DTableOptions()
         : column_widths(),
           padding(4.0),
           row_height(18.0),
-          body_style(pdf_font(DPdfBaseFont::helvetica, 10.0)),
-          header_style(pdf_font(DPdfBaseFont::helvetica_bold, 10.0)),
-          grid_color(pdf_color::gray()),
+          body_style(DPdfFont(DPdfBaseFont::helvetica,
+                              10.0)),
+          header_style(DPdfFont(DPdfBaseFont::helvetica_bold,
+                                10.0)),
+          grid_color(DPdfColor::gray()),
           grid_width(0.5),
           has_header(true),
-          header_fill(pdf_color::from_rgb255(235, 235, 235)),
+          header_fill(DPdfColor::from_rgb255(235,
+                                             235,
+                                             235)),
           fill_header(true),
           cells()
     {}
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                III. PDF CANVAS                                           ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  PDF CANVAS
+//==============================================================================
 
 // DPdfCanvas
 //   class: a cursor-based document writer over DPdfDocument.  Owns
@@ -256,12 +295,15 @@ class DPdfCanvas
 public:
     using size_type = std::size_t;
 
-    // =================================================================
-    //  a. construction / lifecycle
-    // =================================================================
+    // construction / lifecycle
 
-    // default: owns a document backed by the built-in backend
-    explicit DPdfCanvas(
+    /**
+     * @brief Constructs a canvas that owns a document on the built-in backend.
+     *
+     * @param[in] _page  the page size.
+     */
+    explicit
+    DPdfCanvas(
         const DPdfPageSize& _page = DPdfPageSize::letter()
     )
         : m_owned(new DPdfDocument()),
@@ -277,10 +319,15 @@ public:
         m_doc = m_owned.get();
     }
 
-    // borrow: writes into a caller-owned document (which may drive a
-    // custom backend)
+    /**
+     * @brief Constructs a canvas that writes into a caller's document, which
+     *        may drive a backend of its own.
+     *
+     * @param[in,out] _doc   the document, borrowed; it must outlive the canvas.
+     * @param[in]     _page  the page size.
+     */
     DPdfCanvas(
-        DPdfDocument&        _doc,
+        DPdfDocument&       _doc,
         const DPdfPageSize& _page = DPdfPageSize::letter()
     )
         : m_owned(),
@@ -294,10 +341,13 @@ public:
           m_started(false)
     {}
 
-    // =================================================================
-    //  configuration
-    // =================================================================
+    // configuration
 
+    /**
+     * @brief Sets the size of the pages begun from here on.
+     *
+     * @param[in] _page  the page size.
+     */
     void set_page_size(
         const DPdfPageSize& _page
     )
@@ -307,6 +357,14 @@ public:
         return;
     }
 
+    /**
+     * @brief Sets the four margins.
+     *
+     * @param[in] _left    the left margin, in points.
+     * @param[in] _right   the right margin, in points.
+     * @param[in] _top     the top margin, in points.
+     * @param[in] _bottom  the bottom margin, in points.
+     */
     void set_margins(
         DPdfUnit _left,
         DPdfUnit _right,
@@ -322,46 +380,100 @@ public:
         return;
     }
 
+    /**
+     * @brief Sets one entry of the document's metadata.
+     *
+     * @param[in] _key    the key, such as "title".
+     * @param[in] _value  its value.
+     */
     void metadata(
         const std::string& _key,
         const std::string& _value
     )
     {
-        m_doc->metadata(_key, _value);
+        m_doc->metadata(_key,
+                        _value);
 
         return;
     }
 
-    // =================================================================
-    //  b. cursor & page queries
-    // =================================================================
+    // cursor & page queries
 
-    // content_width
-    //   horizontal space between the side margins.
+    /**
+     * @brief Gives the horizontal space between the side margins.
+     *
+     * @return the width, in points.
+     */
     DPdfUnit content_width() const D_NOEXCEPT
     {
         return (m_page.size.width - m_margin_left - m_margin_right);
     }
 
-    DPdfUnit cursor_y()      const D_NOEXCEPT { return m_cursor_y; }
-    DPdfUnit content_top()   const D_NOEXCEPT { return (m_page.size.height - m_margin_top); }
-    DPdfUnit content_bottom()const D_NOEXCEPT { return m_margin_bottom; }
+    /**
+     * @brief Gives where the next block will start.
+     *
+     * @return the cursor's y, in points from the page's bottom.
+     */
+    DPdfUnit cursor_y() const D_NOEXCEPT
+    {
+        return m_cursor_y;
+    }
 
-    DPdfDocument&       document()       D_NOEXCEPT { return *m_doc; }
-    const DPdfDocument& document() const D_NOEXCEPT { return *m_doc; }
+    /**
+     * @brief Gives the top of the content area.
+     *
+     * @return the page's height less the top margin, in points.
+     */
+    DPdfUnit content_top() const D_NOEXCEPT
+    {
+        return (m_page.size.height - m_margin_top);
+    }
 
-    // =================================================================
-    //  c. flow: paragraph / heading / line / list
-    // =================================================================
+    /**
+     * @brief Gives the bottom of the content area.
+     *
+     * @return the bottom margin, in points.
+     */
+    DPdfUnit content_bottom() const D_NOEXCEPT
+    {
+        return m_margin_bottom;
+    }
 
-    // paragraph
-    //   flows _text as a wrapped, aligned paragraph in _style.  Lines
-    // are wrapped to the content width (less the style's indent) using
-    // accurate metrics, justified if requested (except the last line),
-    // and the cursor advances past the paragraph plus its space_after.
+    /**
+     * @brief Gives the document the canvas writes into.
+     *
+     * @return the document.
+     */
+    DPdfDocument& document() D_NOEXCEPT
+    {
+        return *m_doc;
+    }
+
+    /**
+     * @brief Gives the document the canvas writes into, read-only.
+     *
+     * @return the document.
+     */
+    const DPdfDocument& document() const D_NOEXCEPT
+    {
+        return *m_doc;
+    }
+
+    // flow: paragraph / heading / line / list
+
+    /**
+     * @brief Flows text as a wrapped, aligned paragraph.
+     *
+     * @note Lines wrap to the content width less the style's indent, by
+     *       accurate metrics, and are justified if the style asks, all but the
+     *       last; the cursor then moves past the paragraph and its space after.
+     *
+     * @param[in] _text   the text.
+     * @param[in] _style  the style.
+     */
     void paragraph(
         const std::string&  _text,
-        const canvas_style& _style
+        const DCanvasStyle& _style
     )
     {
         ensure_started();
@@ -374,7 +486,9 @@ public:
         }
 
         std::vector<std::string> lines =
-            wrap_to_width(_style.font, _text, avail);
+            wrap_to_width(_style.font,
+                          _text,
+                          avail);
 
         for (size_type i = 0; i < lines.size(); ++i)
         {
@@ -382,7 +496,10 @@ public:
 
             bool last = (i + 1 == lines.size());
 
-            place_line(lines[i], _style, avail, last);
+            place_line(lines[i],
+                       _style,
+                       avail,
+                       last);
 
             m_cursor_y -= _style.leading;
         }
@@ -392,20 +509,29 @@ public:
         return;
     }
 
-    // paragraph (default style)
+    /**
+     * @brief Flows text as a wrapped paragraph in the default body style.
+     *
+     * @param[in] _text  the text.
+     */
     void paragraph(
         const std::string& _text
     )
     {
-        paragraph(_text, canvas_style());
+        paragraph(_text,
+                  DCanvasStyle());
 
         return;
     }
 
-    // heading
-    //   emits a heading at the given level (1 = largest).  Levels map
-    // to bold Helvetica at descending sizes; unknown levels clamp to
-    // the smallest.  A little extra space precedes and follows.
+    /**
+     * @brief Writes a heading in bold Helvetica, a size for each level, with a
+     *        little space before and after.
+     *
+     * @param[in] _text   the heading's text.
+     * @param[in] _level  1 for the largest; a level past the last takes the
+     *                    smallest size.
+     */
     void heading(
         const std::string& _text,
         int                _level = 1
@@ -417,13 +543,30 @@ public:
 
         switch (_level)
         {
-            case 1:  { size = 20.0; break; }
-            case 2:  { size = 16.0; break; }
-            case 3:  { size = 13.0; break; }
-            default: { size = 11.0; break; }
+            case 1:
+            {
+                size = 20.0;
+                break;
+            }
+            case 2:
+            {
+                size = 16.0;
+                break;
+            }
+            case 3:
+            {
+                size = 13.0;
+                break;
+            }
+            default:
+            {
+                size = 11.0;
+                break;
+            }
         }
 
-        canvas_style s(pdf_font(DPdfBaseFont::helvetica_bold, size));
+        DCanvasStyle s(DPdfFont(DPdfBaseFont::helvetica_bold,
+                                size));
         s.leading     = size * 1.25;
         s.space_after = size * 0.4;
 
@@ -434,53 +577,73 @@ public:
             m_cursor_y -= (size * 0.3);
         }
 
-        paragraph(_text, s);
+        paragraph(_text,
+                  s);
 
         return;
     }
 
-    // line_of
-    //   places a single line in _style without wrapping (long lines
-    // are truncated with an ellipsis to the content width).  Useful
-    // for fixed-pitch / pre-aligned content such as code or test rows.
+    /**
+     * @brief Places one line without wrapping, cut with an ellipsis where it
+     *        passes the content width; for pre-aligned text such as code or
+     *        test rows.
+     *
+     * @param[in] _text   the line.
+     * @param[in] _style  the style.
+     */
     void line_of(
         const std::string&  _text,
-        const canvas_style& _style
+        const DCanvasStyle& _style
     )
     {
         ensure_started();
         ensure_room(_style.leading);
 
         DPdfUnit    avail = content_width() - _style.indent;
-        std::string shown = truncate_ellipsis(
-            _style.font.family, _style.font.size, _text, avail);
+        std::string shown = truncate_ellipsis(_style.font.family,
+                                              _style.font.size,
+                                              _text,
+                                              avail);
 
-        place_line(shown, _style, avail, true);
+        place_line(shown,
+                   _style,
+                   avail,
+                   true);
 
         m_cursor_y -= _style.leading;
 
         return;
     }
 
-    // line_of (default style)
+    /**
+     * @brief Places one line, without wrapping, in the default body style.
+     *
+     * @param[in] _text  the line.
+     */
     void line_of(
         const std::string& _text
     )
     {
-        line_of(_text, canvas_style());
+        line_of(_text,
+                DCanvasStyle());
 
         return;
     }
 
-    // bullet_list
-    //   emits each item as a bulleted, wrapped paragraph.  The bullet
-    // glyph hangs in the indent and continuation lines align to the
-    // text, not the bullet.  The default bullet is the WinAnsi bullet
-    // byte (0x95); the foundation emits WinAnsiEncoding, so a UTF-8
-    // bullet would mojibake - pass a single-byte WinAnsi glyph.
+    /**
+     * @brief Writes each item as a bulleted, wrapped paragraph, the bullet
+     *        hanging in the indent and continuation lines aligned to the text.
+     *
+     * @note The foundation writes WinAnsiEncoding, so a UTF-8 bullet would come
+     *       out garbled: pass a single-byte WinAnsi glyph.
+     *
+     * @param[in] _items   the items.
+     * @param[in] _style   the style.
+     * @param[in] _bullet  the bullet; WinAnsi's 0x95 by default.
+     */
     void bullet_list(
         const std::vector<std::string>& _items,
-        const canvas_style&             _style,
+        const DCanvasStyle&             _style,
         const std::string&              _bullet = "\x95"
     )
     {
@@ -488,11 +651,12 @@ public:
 
         // bullet hang width: the bullet plus a space, in the body font
         DPdfUnit hang =
-            text_width(_style.font, _bullet + " ");
+            text_width(_style.font,
+                       _bullet + " ");
 
         for (size_type i = 0; i < _items.size(); ++i)
         {
-            canvas_style item = _style;
+            DCanvasStyle item = _style;
             item.indent      = _style.indent + hang;
             item.space_after = _style.font.size * 0.25;
 
@@ -504,7 +668,9 @@ public:
             }
 
             std::vector<std::string> lines =
-                wrap_to_width(item.font, _items[i], avail);
+                wrap_to_width(item.font,
+                              _items[i],
+                              avail);
 
             for (size_type k = 0; k < lines.size(); ++k)
             {
@@ -517,10 +683,16 @@ public:
                     DPdfUnit bx = m_margin_left + _style.indent;
                     DPdfUnit by = m_cursor_y - item.font.size;
 
-                    m_doc->text(DPdfPoint(bx, by), _bullet, bopt);
+                    m_doc->text(DPdfPoint(bx,
+                                          by),
+                                _bullet,
+                                bopt);
                 }
 
-                place_line(lines[k], item, avail, true);
+                place_line(lines[k],
+                           item,
+                           avail,
+                           true);
 
                 m_cursor_y -= item.leading;
             }
@@ -531,32 +703,46 @@ public:
         return;
     }
 
-    // bullet_list (default style)
+    /**
+     * @brief Writes each item as a bulleted paragraph in the default body
+     *        style.
+     *
+     * @param[in] _items  the items.
+     */
     void bullet_list(
         const std::vector<std::string>& _items
     )
     {
-        bullet_list(_items, canvas_style());
+        bullet_list(_items,
+                    DCanvasStyle());
 
         return;
     }
 
-    // =================================================================
-    //  d. text box
-    // =================================================================
+    // text box
 
-    // text_box
-    //   draws optional box decoration, then flows _text wrapped within
-    // _rect (with internal padding), clipped to the box height.  The
-    // box does not move the page cursor; it is absolute placement,
-    // useful for callouts and sidebars.
+    /**
+     * @brief Draws a box, then flows text wrapped inside it, padded and cut at
+     *        its height.
+     *
+     * @note The box is placed absolutely and does not move the cursor: for
+     *       callouts and sidebars.
+     *
+     * @param[in] _rect         the box.
+     * @param[in] _text         the text.
+     * @param[in] _style        the style.
+     * @param[in] _padding      the space between the box and its text, in
+     *                          points.
+     * @param[in] _draw_border  true to stroke the box.
+     * @param[in] _border       the border's colour.
+     */
     void text_box(
         const DPdfRect&     _rect,
         const std::string&  _text,
-        const canvas_style& _style,
+        const DCanvasStyle& _style,
         DPdfUnit            _padding = 6.0,
         bool                _draw_border = true,
-        const pdf_color&    _border = pdf_color::gray()
+        const DPdfColor&    _border = DPdfColor::gray()
     )
     {
         ensure_started();
@@ -564,7 +750,9 @@ public:
         // border / background
         if (_draw_border)
         {
-            m_doc->rect(_rect, DPdfPaint::stroked(_border, 0.75));
+            m_doc->rect(_rect,
+                        DPdfPaint::stroked(_border,
+                                           0.75));
         }
 
         DPdfUnit inner_w = _rect.width - (2.0 * _padding);
@@ -572,7 +760,9 @@ public:
         DPdfUnit bottom  = _rect.y + _padding;
 
         std::vector<std::string> lines =
-            wrap_to_width(_style.font, _text, inner_w);
+            wrap_to_width(_style.font,
+                          _text,
+                          inner_w);
 
         DPdfUnit y = top;
 
@@ -587,11 +777,16 @@ public:
             }
 
             DPdfUnit x =
-                aligned_x(lines[i], _style,
-                          _rect.x + _padding, inner_w, false);
+                aligned_x(lines[i],
+                          _style,
+                          _rect.x + _padding,
+                          inner_w,
+                          false);
 
-            m_doc->text(DPdfPoint(x, baseline),
-                        lines[i], _style.to_text_options());
+            m_doc->text(DPdfPoint(x,
+                                  baseline),
+                        lines[i],
+                        _style.to_text_options());
 
             y -= _style.leading;
         }
@@ -599,16 +794,18 @@ public:
         return;
     }
 
-    // =================================================================
-    //  e. graphics: rule / vspace / page break
-    // =================================================================
+    // graphics: rule / vspace / page break
 
-    // rule
-    //   draws a horizontal separator across the content width at the
-    // cursor and advances past it.
+    /**
+     * @brief Draws a horizontal line across the content width at the cursor,
+     *        and moves past it.
+     *
+     * @param[in] _width  the line's width, in points.
+     * @param[in] _color  its colour.
+     */
     void rule(
         DPdfUnit         _width = 0.75,
-        const pdf_color& _color = pdf_color::gray()
+        const DPdfColor& _color = DPdfColor::gray()
     )
     {
         ensure_started();
@@ -616,18 +813,24 @@ public:
 
         DPdfUnit y = m_cursor_y - 4.0;
 
-        m_doc->line(
-            DPdfPoint(m_margin_left, y),
-            DPdfPoint(m_page.size.width - m_margin_right, y),
-            DPdfPaint::stroked(_color, _width));
+        m_doc->line(DPdfPoint(m_margin_left,
+                              y),
+                    DPdfPoint(m_page.size.width - m_margin_right,
+                              y),
+                    DPdfPaint::stroked(_color,
+                                       _width));
 
         m_cursor_y -= 8.0;
 
         return;
     }
 
-    // vspace
-    //   adds blank vertical space, paginating if it would overflow.
+    /**
+     * @brief Adds blank vertical space, beginning a new page if it would
+     *        overflow this one.
+     *
+     * @param[in] _points  how much, in points.
+     */
     void vspace(
         DPdfUnit _points
     )
@@ -640,8 +843,9 @@ public:
         return;
     }
 
-    // page_break
-    //   forces subsequent content onto a new page.
+    /**
+     * @brief Begins a new page for the content that follows.
+     */
     void page_break()
     {
         ensure_started();
@@ -652,21 +856,25 @@ public:
         return;
     }
 
-    // band
-    //   a full-content-width filled strip with text flowed inside it - the
-    // flow-relative counterpart of text_box, which places at an absolute rect
-    // and only strokes.  A section header, a suite band, a callout: anything
-    // that wants a coloured ground behind flowing text.
-    //
-    //   The fill must be painted BEFORE the text, so the height is measured
-    // first (wrap the text to the inner width, count the lines) rather than
-    // discovered by flowing.  That is why this cannot simply be paragraph()
-    // with a colour: the cursor only knows where the text ended after it has
-    // already been drawn.
+    /**
+     * @brief Draws a strip the content width, filled, with text flowed inside
+     *        it: a section header, a suite band, a callout.
+     *
+     * @note The flowing counterpart of text_box, which places at a fixed
+     *       rectangle and only strokes. The fill must be painted before the
+     *       text, so the height is measured first, the text wrapped to the
+     *       inner width and its lines counted; that is why this is not
+     *       paragraph() with a colour.
+     *
+     * @param[in] _text     the text.
+     * @param[in] _fill     the strip's colour.
+     * @param[in] _style    the text's style.
+     * @param[in] _padding  the space around the text, in points.
+     */
     void band(
         const std::string&  _text,
-        const pdf_color&    _fill,
-        const canvas_style& _style,
+        const DPdfColor&    _fill,
+        const DCanvasStyle& _style,
         DPdfUnit            _padding = 6.0
     )
     {
@@ -681,7 +889,9 @@ public:
         }
 
         const std::vector<std::string> lines =
-            wrap_to_width(_style.font, _text, inner);
+            wrap_to_width(_style.font,
+                          _text,
+                          inner);
 
         const size_type line_count =
             (lines.empty() ? size_type(1) : lines.size());
@@ -695,8 +905,10 @@ public:
 
         const DPdfUnit top = m_cursor_y;
 
-        m_doc->rect(DPdfRect(m_margin_left, top - height,
-                             content_width(), height),
+        m_doc->rect(DPdfRect(m_margin_left,
+                             top - height,
+                             content_width(),
+                             height),
                     DPdfPaint::filled(_fill));
 
         // flow the measured lines inside the padded box
@@ -710,14 +922,18 @@ public:
             if ( (_style.align == DPdfTextAlign::center) ||
                  (_style.align == DPdfTextAlign::right) )
             {
-                const DPdfUnit w = text_width(_style.font, lines[i]);
+                const DPdfUnit w = text_width(_style.font,
+                                              lines[i]);
 
                 x = (_style.align == DPdfTextAlign::center)
                         ? (m_margin_left + ((content_width() - w) * 0.5))
                         : (m_margin_left + content_width() - _padding - w);
             }
 
-            m_doc->text(DPdfPoint(x, y), lines[i], _style.to_text_options());
+            m_doc->text(DPdfPoint(x,
+                                  y),
+                        lines[i],
+                        _style.to_text_options());
 
             y -= _style.leading;
         }
@@ -727,16 +943,19 @@ public:
         return;
     }
 
-    // =================================================================
-    //  f. table
-    // =================================================================
-
     // table
-    //   renders a gridded table.  _rows is a list of rows, each a list
-    // of cell strings; column geometry comes from _opts.column_widths
-    // (falling back to equal columns across the content width when
-    // empty).  Rows paginate; on a new page a header row repeats if
-    // configured.  Cell text is single-line and ellipsized to fit.
+
+    /**
+     * @brief Draws a gridded table.
+     *
+     * @note Columns take _opts.column_widths, or equal shares of the content
+     *       width where it is empty. Rows paginate, the header row repeating on
+     *       each new page if the options ask; a cell's text is one line, cut
+     *       with an ellipsis to fit.
+     *
+     * @param[in] _rows  the rows, each a list of cell strings.
+     * @param[in] _opts  the table's options.
+     */
     void table(
         const std::vector<std::vector<std::string>>& _rows,
         const DTableOptions&                         _opts
@@ -749,7 +968,8 @@ public:
             return;
         }
 
-        std::vector<DPdfUnit> widths = resolve_columns(_opts, _rows);
+        std::vector<DPdfUnit> widths = resolve_columns(_opts,
+                                                       _rows);
 
         // optionally treat the first row as a repeating header
         size_type start = 0;
@@ -761,7 +981,11 @@ public:
             header = _rows[0];
             start  = 1;
 
-            draw_table_row(header, widths, _opts, true, size_type(0));
+            draw_table_row(header,
+                           widths,
+                           _opts,
+                           true,
+                           size_type(0));
         }
 
         for (size_type r = start; r < _rows.size(); ++r)
@@ -774,23 +998,32 @@ public:
 
                 if (_opts.has_header)
                 {
-                    draw_table_row(header, widths, _opts, true,
+                    draw_table_row(header,
+                                   widths,
+                                   _opts,
+                                   true,
                                    size_type(0));
                 }
             }
 
-            draw_table_row(_rows[r], widths, _opts, false, r);
+            draw_table_row(_rows[r],
+                           widths,
+                           _opts,
+                           false,
+                           r);
         }
 
         return;
     }
 
-    // =================================================================
-    //  g. finish
-    // =================================================================
+    // finish
 
-    // save
-    //   finalizes and writes the document to _path.
+    /**
+     * @brief Finishes the document and writes it to a file.
+     *
+     * @param[in] _path  the file's path.
+     * @return true if the file was written.
+     */
     bool save(
         const char* _path
     )
@@ -800,8 +1033,11 @@ public:
         return m_doc->save(_path);
     }
 
-    // to_bytes
-    //   finalizes and returns the serialized PDF bytes.
+    /**
+     * @brief Finishes the document and gives its bytes.
+     *
+     * @return the PDF's bytes.
+     */
     std::string to_bytes()
     {
         ensure_started();
@@ -809,9 +1045,12 @@ public:
         return m_doc->to_bytes();
     }
 
-    // save_to
-    //   finalizes and writes the document to an output stream; true only
-    // when the stream took every byte, and the stream keeps why it did not.
+    /**
+     * @brief Finishes the document and writes it to a stream.
+     *
+     * @param[in,out] _os  the stream, which keeps why it fell short.
+     * @return true only if the stream took every byte.
+     */
     bool save_to(
         DOutputStream& _os
     )
@@ -822,12 +1061,12 @@ public:
     }
 
 private:
-    // =================================================================
-    //  internal: lifecycle
-    // =================================================================
+    // internal: lifecycle
 
-    // ensure_started
-    //   lazily begins the first page and seats the cursor.
+    /**
+     * @brief Begins the first page and seats the cursor, the first time content
+     *        arrives.
+     */
     void ensure_started()
     {
         if (!m_started)
@@ -840,9 +1079,12 @@ private:
         return;
     }
 
-    // ensure_room
-    //   starts a new page if _needed points do not remain above the
-    // bottom margin.
+    /**
+     * @brief Begins a new page if less than a height remains above the bottom
+     *        margin.
+     *
+     * @param[in] _needed  the height, in points.
+     */
     void ensure_room(
         DPdfUnit _needed
     )
@@ -856,19 +1098,23 @@ private:
         return;
     }
 
-    // =================================================================
-    //  internal: placement
-    // =================================================================
+    // internal: placement
 
-    // aligned_x
-    //   computes the x origin for a line of text under an alignment,
-    // within a box of _avail width starting at _left.  Justify falls
-    // back to left here; justification spacing is applied separately
-    // in place_line.
-    DPdfUnit
-    aligned_x(
+    /**
+     * @brief Gives where a line of text starts under its style's alignment, in
+     *        a box.
+     *
+     * @note Justified text starts at the left here; place_line spaces it out.
+     *
+     * @param[in] _text   the line.
+     * @param[in] _style  the style.
+     * @param[in] _left   the box's left edge, in points.
+     * @param[in] _avail  the box's width, in points.
+     * @return the x, in points.
+     */
+    DPdfUnit aligned_x(
         const std::string&  _text,
-        const canvas_style& _style,
+        const DCanvasStyle& _style,
         DPdfUnit            _left,
         DPdfUnit            _avail,
         bool                /*_last*/
@@ -876,14 +1122,16 @@ private:
     {
         if (_style.align == DPdfTextAlign::center)
         {
-            DPdfUnit w = text_width(_style.font, _text);
+            DPdfUnit w = text_width(_style.font,
+                                    _text);
 
             return (_left + ((_avail - w) * 0.5));
         }
 
         if (_style.align == DPdfTextAlign::right)
         {
-            DPdfUnit w = text_width(_style.font, _text);
+            DPdfUnit w = text_width(_style.font,
+                                    _text);
 
             return (_left + (_avail - w));
         }
@@ -891,47 +1139,70 @@ private:
         return _left;
     }
 
-    // place_line
-    //   draws one line at the current cursor.  For justify alignment
-    // on a non-last line with more than one word, inter-word gaps are
-    // widened so the line fills _avail; otherwise the line is placed
-    // by alignment.
+    /**
+     * @brief Draws one line at the cursor: justified, if the style asks and it
+     *        is not the last line and has more than one word, else by its
+     *        alignment.
+     *
+     * @param[in] _text   the line.
+     * @param[in] _style  the style.
+     * @param[in] _avail  the width it fills when justified, in points.
+     * @param[in] _last   true for a paragraph's last line.
+     */
     void place_line(
         const std::string&  _text,
-        const canvas_style& _style,
+        const DCanvasStyle& _style,
         DPdfUnit            _avail,
         bool                _last
     )
     {
-        DPdfUnit         left = m_margin_left + _style.indent;
-        DPdfUnit         baseline = m_cursor_y - _style.font.size;
+        DPdfUnit        left = m_margin_left + _style.indent;
+        DPdfUnit        baseline = m_cursor_y - _style.font.size;
         DPdfTextOptions opt = _style.to_text_options();
 
         // justified body line: distribute slack across spaces
         if ( (_style.align == DPdfTextAlign::justify) &&
              (!_last) )
         {
-            if (place_justified(_text, _style, left, baseline, _avail))
+            if (place_justified(_text,
+                                _style,
+                                left,
+                                baseline,
+                                _avail))
             {
                 return;
             }
         }
 
-        DPdfUnit x = aligned_x(_text, _style, left, _avail, _last);
+        DPdfUnit x = aligned_x(_text,
+                               _style,
+                               left,
+                               _avail,
+                               _last);
 
-        m_doc->text(DPdfPoint(x, baseline), _text, opt);
+        m_doc->text(DPdfPoint(x,
+                              baseline),
+                    _text,
+                    opt);
 
         return;
     }
 
-    // place_justified
-    //   draws _text justified to _avail by widening inter-word gaps,
-    // placing each word at a computed x.  Returns false (so the caller
-    // falls back to left placement) when the line has fewer than two
-    // words or already overflows.
+    /**
+     * @brief Draws a line justified to a width, widening the gaps between its
+     *        words.
+     *
+     * @param[in] _text      the line.
+     * @param[in] _style     the style.
+     * @param[in] _left      its left edge, in points.
+     * @param[in] _baseline  its baseline, in points.
+     * @param[in] _avail     the width, in points.
+     * @return false, drawing nothing, when the line has fewer than two words or
+     *         already overflows; the caller then places it at the left.
+     */
     bool place_justified(
         const std::string&  _text,
-        const canvas_style& _style,
+        const DCanvasStyle& _style,
         DPdfUnit            _left,
         DPdfUnit            _baseline,
         DPdfUnit            _avail
@@ -949,7 +1220,8 @@ private:
 
         for (size_type i = 0; i < words.size(); ++i)
         {
-            words_w += text_width(_style.font, words[i]);
+            words_w += text_width(_style.font,
+                                  words[i]);
         }
 
         DPdfUnit slack = _avail - words_w;
@@ -960,16 +1232,20 @@ private:
             return false;
         }
 
-        DPdfUnit         gap = slack / static_cast<DPdfUnit>(words.size() - 1);
-        DPdfUnit         x   = _left;
+        DPdfUnit        gap = slack / static_cast<DPdfUnit>(words.size() - 1);
+        DPdfUnit        x   = _left;
         DPdfTextOptions opt = _style.to_text_options();
 
         // place each word, advancing by its width plus the gap
         for (size_type i = 0; i < words.size(); ++i)
         {
-            m_doc->text(DPdfPoint(x, _baseline), words[i], opt);
+            m_doc->text(DPdfPoint(x,
+                                  _baseline),
+                        words[i],
+                        opt);
 
-            x += text_width(_style.font, words[i]);
+            x += text_width(_style.font,
+                            words[i]);
 
             if (i + 1 < words.size())
             {
@@ -980,14 +1256,16 @@ private:
         return true;
     }
 
-    // =================================================================
-    //  internal: table helpers
-    // =================================================================
+    // internal: table helpers
 
-    // resolve_columns
-    //   returns the column widths to use: the configured widths if
-    // present, otherwise equal columns sized to the widest row across
-    // the content width.
+    /**
+     * @brief Gives a table's column widths: the options' own, or equal shares
+     *        of the content width for the widest row.
+     *
+     * @param[in] _opts  the table's options.
+     * @param[in] _rows  the rows.
+     * @return the widths, in points.
+     */
     std::vector<DPdfUnit> resolve_columns(
         const DTableOptions&                         _opts,
         const std::vector<std::vector<std::string>>& _rows
@@ -1025,9 +1303,17 @@ private:
         return widths;
     }
 
-    // draw_table_row
-    //   draws one row's cell backgrounds, grid, and ellipsized text,
-    // then advances the cursor by the row height.
+    /**
+     * @brief Draws one row's cell grounds, grid and text cut to fit, then moves
+     *        the cursor down a row.
+     *
+     * @param[in] _cells      the row's cells.
+     * @param[in] _widths     the column widths, in points.
+     * @param[in] _opts       the table's options.
+     * @param[in] _is_header  true for the header row.
+     * @param[in] _row_index  the row's index in the table, which the cell
+     *                        formatter sees.
+     */
     void draw_table_row(
         const std::vector<std::string>& _cells,
         const std::vector<DPdfUnit>&    _widths,
@@ -1039,7 +1325,7 @@ private:
         DPdfUnit bottom = m_cursor_y - _opts.row_height;
         DPdfUnit x      = m_margin_left;
 
-        const canvas_style& style =
+        const DCanvasStyle& style =
             _is_header ? _opts.header_style : _opts.body_style;
 
         // header background fill (the whole-row form; a per-cell fill below
@@ -1054,48 +1340,68 @@ private:
                 total_w += _widths[c];
             }
 
-            m_doc->rect(
-                DPdfRect(m_margin_left, bottom, total_w,
-                         _opts.row_height),
-                DPdfPaint::filled(_opts.header_fill));
+            m_doc->rect(DPdfRect(m_margin_left,
+                                 bottom,
+                                 total_w,
+                                 _opts.row_height),
+                        DPdfPaint::filled(_opts.header_fill));
         }
 
         // cells: optional fill, grid box, then aligned + clipped text
         for (size_type c = 0; c < _widths.size(); ++c)
         {
-            DPdfUnit   w      = _widths[c];
+            DPdfUnit    w      = _widths[c];
             DCellFormat fmt;
 
             // the caller's overrides for this cell, when it supplied any
             if (_opts.cells)
             {
-                fmt = _opts.cells(_row_index, c);
+                fmt = _opts.cells(_row_index,
+                                  c);
             }
 
             // a per-cell fill goes down first, under the rule
             if (fmt.has_fill)
             {
-                m_doc->rect(DPdfRect(x, bottom, w, _opts.row_height),
+                m_doc->rect(DPdfRect(x,
+                                     bottom,
+                                     w,
+                                     _opts.row_height),
                             DPdfPaint::filled(fmt.fill));
             }
 
-            m_doc->rect(
-                DPdfRect(x, bottom, w, _opts.row_height),
-                DPdfPaint::stroked(_opts.grid_color, _opts.grid_width));
+            m_doc->rect(DPdfRect(x,
+                                 bottom,
+                                 w,
+                                 _opts.row_height),
+                        DPdfPaint::stroked(_opts.grid_color,
+                                           _opts.grid_width));
 
             if (c < _cells.size())
             {
-                canvas_style cell_style = style;
+                DCanvasStyle cell_style = style;
 
                 // refine the row style by whichever overrides are present
-                if (fmt.has_text_color) { cell_style.color = fmt.text_color; }
-                if (fmt.has_font)       { cell_style.font  = fmt.font;       }
-                if (fmt.has_align)      { cell_style.align = fmt.align;      }
+                if (fmt.has_text_color)
+                {
+                    cell_style.color = fmt.text_color;
+                }
+
+                if (fmt.has_font)
+                {
+                    cell_style.font  = fmt.font;
+                }
+
+                if (fmt.has_align)
+                {
+                    cell_style.align = fmt.align;
+                }
 
                 DPdfUnit    inner = w - (2.0 * _opts.padding);
-                std::string text  = truncate_ellipsis(
-                    cell_style.font.family, cell_style.font.size,
-                    _cells[c], inner);
+                std::string text  = truncate_ellipsis(cell_style.font.family,
+                                                      cell_style.font.size,
+                                                      _cells[c],
+                                                      inner);
 
                 // horizontal placement within the cell box, measured
                 DPdfUnit tx = x + _opts.padding;
@@ -1103,7 +1409,8 @@ private:
                 if ( (cell_style.align == DPdfTextAlign::center) ||
                      (cell_style.align == DPdfTextAlign::right) )
                 {
-                    const DPdfUnit tw = text_width(cell_style.font, text);
+                    const DPdfUnit tw = text_width(cell_style.font,
+                                                   text);
 
                     tx = (cell_style.align == DPdfTextAlign::center)
                              ? (x + ((w - tw) * 0.5))
@@ -1119,7 +1426,9 @@ private:
                 DPdfUnit ty = bottom +
                               ((_opts.row_height - cell_style.font.size) * 0.5);
 
-                m_doc->text(DPdfPoint(tx, ty), text,
+                m_doc->text(DPdfPoint(tx,
+                                      ty),
+                            text,
                             cell_style.to_text_options());
             }
 
@@ -1131,12 +1440,14 @@ private:
         return;
     }
 
-    // =================================================================
-    //  internal: word split
-    // =================================================================
+    // internal: word split
 
-    // split_words
-    //   splits on ASCII spaces, dropping empty tokens.
+    /**
+     * @brief Splits text on ASCII spaces, dropping empty words.
+     *
+     * @param[in] _text  the text.
+     * @return the words.
+     */
     static
     std::vector<std::string> split_words(
         const std::string& _text
@@ -1169,13 +1480,11 @@ private:
         return words;
     }
 
-    // =================================================================
-    //  storage
-    // =================================================================
+    // storage
 
     std::unique_ptr<DPdfDocument> m_owned;
     DPdfDocument*                 m_doc;
-    DPdfPageSize                 m_page;
+    DPdfPageSize                  m_page;
     DPdfUnit                      m_margin_left;
     DPdfUnit                      m_margin_right;
     DPdfUnit                      m_margin_top;
@@ -1184,15 +1493,20 @@ private:
     bool                          m_started;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                IV.  CONVENIENCE FACTORIES                                ///
-///////////////////////////////////////////////////////////////////////////////
 
-// make_canvas
-//   function: creates a DPdfCanvas on the built-in backend with the
-// given page size.
+//==============================================================================
+// 4.  CONVENIENCE FACTORIES
+//==============================================================================
+
+/**
+ * @brief Makes a canvas on the built-in backend.
+ *
+ * @param[in] _page  the page size.
+ * @return the canvas.
+ */
 inline
-DPdfCanvas make_canvas(
+DPdfCanvas
+make_canvas(
     const DPdfPageSize& _page = DPdfPageSize::letter()
 )
 {
@@ -1203,4 +1517,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_UTIL_PDF_PDF_CANVAS_HPP
+#endif  // DJINTERP_UTIL_PDF_CANVAS_HPP
