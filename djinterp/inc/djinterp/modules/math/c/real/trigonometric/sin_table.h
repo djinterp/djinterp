@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/modules/math/c/real/trigonometric/sin_table.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -77,9 +77,11 @@ TABLE OF CONTENTS
 // and Waite's way in three parts below 2^20 where |r| >= 2^-10, else by the
 // reduction above. The first phase evaluates sin r or cos r as a pair from a
 // table of sin and cos at i/256, within 2^-67.28 of it, relatively, whichever
-// path gave r, and rounds where that interval rounds one way; the last phase,
-// where it does not, sums the series in fixed point from the reduction's fixed
-// fraction, within 2^-158 of the value, and rounds once. Where
+// path gave r, and rounds where that interval rounds one way; up to pi/4's
+// double by the small pair at |x|, which leaves out r's sign and low part, and
+// gives sin's result x's sign, the same bits (S613); the last phase, where it
+// does not, sums the series in fixed point from the reduction's fixed fraction,
+// within 2^-158 of the value, and rounds once. Where
 // D_CFG_MATH_SINCOS_FIRST_PHASE is 0 (cfg_circular.h, S563), and where double
 // is evaluated wider than double, a 32-bit x87, the last phase alone gives the
 // same bits.

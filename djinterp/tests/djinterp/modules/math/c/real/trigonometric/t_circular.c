@@ -54,6 +54,12 @@
 *   - the sine's specials: NaN and the infinities give NaN, a zero is its
 *     own sine and its cosine 1, below 2^-26 sin x is x and below 2^-27
 *     cos x is 1;
+*   - the small arguments' path (chunk 82, S613): at 100,000 random
+*     arguments from 2^-27 to pi/4's double, half by binades, half uniform,
+*     the small pair at |x| the pair at (|x|, 0), its high part's bits and
+*     its low part's value, for sin and cos, and each rounded alike; sin,
+*     tan and sincos's sine at -|x| the negatives of theirs at |x|, cos and
+*     sincos's cosine the same; and sincos each of sin and cos;
 *   - the tangent, correctly rounded (chunk 78): tan_pure and the plain tan
 *     exactly tan x at 1,400 bits, rounded, at every argument of
 *     math_tests_tan_refs.h - random ones over every binade and [-10, 10],
@@ -90,7 +96,7 @@
 * path:      /tests/djinterp/modules/math/c/real/trigonometric/t_circular.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.27
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 // std
 #include <float.h>   // DBL_MAX, DBL_MIN, DBL_EPSILON
@@ -1537,6 +1543,83 @@ d_tests_sincos_random(
     return;
 }
 
+// d_tests_sincos_small
+//   the small arguments' path (S613): at _count random arguments from 2^-27
+// to pi/4's double, half by binades, half uniform, the small pair at |x| the
+// pair d_internal_math_sincos_pair_dbl gives at (|x|, 0) - its high part's
+// bits and its low part's value, a zero's sign aside - for sin and cos, and
+// each rounded alike; sin, tan and sincos's sine at -|x| the negatives of
+// theirs at |x|, cos and sincos's cosine the same, sincos each of sin and
+// cos. Where double is evaluated wider than double, only the last.
+static void
+d_tests_sincos_small(
+    long _count
+)
+{
+    const double pio4 = 884279719003555.0 / 1125899906842624.0;
+    long         i    = 0;
+
+    for (i = 0; i < _count; ++i)
+    {
+        const double u = (double)d_tests_top(53) * (DBL_EPSILON / 2.0);
+        const double a = ((i % 2) == 0)
+                         ? fabs(d_tests_log_uniform(-27.0, 0.0))
+                         : ((1.0 / 134217728.0) +
+                            (u * (pio4 - (1.0 / 134217728.0))));
+        bool         same = true;
+        double       s0   = 0.0;
+        double       c0   = 0.0;
+        double       s1   = 0.0;
+        double       c1   = 0.0;
+
+        if (a > pio4)
+        {
+            continue;
+        }
+
+#if !D_MATH_DBL_EVAL_WIDE
+        {
+            int k = 0;
+
+            for (k = 0; k < 2; ++k)
+            {
+                const struct dj_math_dd p =
+                    d_internal_math_sincos_small_pair_dbl(a, k == 1);
+                const struct dj_math_dd q =
+                    d_internal_math_sincos_pair_dbl(
+                        d_internal_math_circ_dd_dbl(a, 0.0), k == 1, 1.0);
+                const struct dj_internal_math_sincos_result r =
+                    d_internal_math_sincos_decide_dbl(p);
+                const struct dj_internal_math_sincos_result t =
+                    d_internal_math_sincos_decide_dbl(q);
+
+                same = same && d_tests_same_dbl(p.high, q.high) &&
+                       (p.low == q.low) && (r.decided == t.decided) &&
+                       ( (!r.decided) || d_tests_same_dbl(r.value, t.value) );
+            }
+        }
+#endif  // !D_MATH_DBL_EVAL_WIDE
+
+        d_math_sincos_dbl(a, &s0, &c0);
+        d_math_sincos_dbl(-a, &s1, &c1);
+        same = same &&
+               d_tests_same_dbl(d_internal_math_sin_pure_dbl(-a),
+                                -d_internal_math_sin_pure_dbl(a)) &&
+               d_tests_same_dbl(d_internal_math_cos_pure_dbl(-a),
+                                d_internal_math_cos_pure_dbl(a)) &&
+               d_tests_same_dbl(d_internal_math_tan_pure_dbl(-a),
+                                -d_internal_math_tan_pure_dbl(a)) &&
+               d_tests_same_dbl(s0, d_internal_math_sin_pure_dbl(a)) &&
+               d_tests_same_dbl(c0, d_internal_math_cos_pure_dbl(a)) &&
+               d_tests_same_dbl(s1, -s0) && d_tests_same_dbl(c1, c0);
+
+        D_TESTS_EXPECT(same, "the small pair the pair at (|x|, 0), and the "
+                             "signs of sin, cos, tan and sincos", a);
+    }
+
+    return;
+}
+
 // d_tests_sincos_specials
 //   NaN and the infinities give NaN; a zero is its own sine, of its sign,
 // and its cosine 1; below 2^-26 sin x is x, below 2^-27 cos x is 1.
@@ -2001,6 +2084,7 @@ main(void)
     d_tests_sincos_random(200000L, 40.0);
     d_tests_sincos_random(20000L, 1023.99);
     d_tests_sincos_specials();
+    d_tests_sincos_small(100000L);
     d_tests_tan_refs();
     d_tests_tan_random(200000L, 40.0);
     d_tests_tan_random(20000L, 1023.99);

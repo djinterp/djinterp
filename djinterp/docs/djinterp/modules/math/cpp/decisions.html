@@ -165,15 +165,15 @@
   </style>
 </head>
 <body>
-<h1 id="djinterp-math-the-lanes-decisions-s1-to-s612">djinterp math: the
-lane's decisions, S1 to S612</h1>
+<h1 id="djinterp-math-the-lanes-decisions-s1-to-s615">djinterp math: the
+lane's decisions, S1 to S615</h1>
 <p>Every decision the math lane has taken, in the words of the record
 that took it, with the alternative it set aside. The numbers run across
 the lane's records from S1 (slice 3, 2026.10.08); each record's section
 of decisions is here as its README has it, its own first lines among it.
 A decision was the lane's to take within the owner's rulings, and stands
 once his next word on its delivery, his "continue", has accepted it: S1
-to S606 stand, his own rulings of 2026.10.27 on complex numbers and
+to S612 stand, his own rulings of 2026.10.27 on complex numbers and
 quaternions, S265 to S278, the design of steps 22 to 24, and his choice
 of 2026.11.07, S383, among them. His rulings of 2026.11.03 and
 2026.11.04 on the flagged decisions are in the reviews they rule, each
@@ -278,10 +278,13 @@ rulings of 2026.12.11 at 05:12, each as recommended, S606 as A, with his
 note that the tree-wide passes' owners fix their script, or the headers,
 where they can. S607 to S612 are chunk 81's, the Stumpff functions'
 first phase in pairs of doubles, as S579 proposed, their bits the same,
-open. His word of 2026.11.14 on the language's names, which kept them
-flat in <code>djinterp::math</code>, is S397's. Where a later decision
-changes an earlier one, the later one says so; the earlier one stays
-here as it was taken.</p>
+which stand by his rulings of 2026.12.11 at 08:10, each as recommended.
+S613 to S615 are chunk 82's, the double sine's, cosine's and tangent's
+first phase cheaper on [-pi/4, pi/4], as S589 proposed, their bits the
+same, open. His word of 2026.11.14 on the language's names, which kept
+them flat in <code>djinterp::math</code>, is S397's. Where a later
+decision changes an earlier one, the later one says so; the earlier one
+stays here as it was taken.</p>
 <p>A decision names files and functions as they were when it was taken.
 Chunk 79 put the C core's headers in nine submodules' folders and gave
 the family files <code>_dbl</code> and <code>_ldbl</code> (S591, S594):
@@ -326,7 +329,7 @@ review recommends, judged on accuracy and functionality, the best
 solution rather than the cheapest. A review ends "Taken" where the path
 taken is the one it recommends, or "Ruled" where the owner ruled it; it
 ends in a flag where the path taken is not the one it recommends, or has
-a significant drawback. The 28 flagged decisions, the outstanding ones,
+a significant drawback. The 27 flagged decisions, the outstanding ones,
 come first, in ten groups by what they concern, the most urgent first in
 each (section 1); then every decision, by record (section 2).</p>
 <p>The questions put to the owner before the S numbers began, M0 to M3,
@@ -336,14 +339,14 @@ the notes that followed it; his rulings on them are the roadmap's
 principles and items (<code>roadmap.html</code>). From chunk 34 on, each
 chunk's delivery brings this file, its own decisions added at the end.
 This file is made by
-<code>_handoffs/math98_chunk81_2026.12.11/tools/decisions_c81.py</code>.</p>
+<code>_handoffs/math98_chunk82_2026.12.11/tools/decisions_c82.py</code>.</p>
 <h2 id="1-outstanding-decisions">1. Outstanding decisions</h2>
-<p>The 28 flagged decisions: those whose review recommends what is not
+<p>The 27 flagged decisions: those whose review recommends what is not
 yet done, or names a significant drawback of what was. Each gives when
 it is due, by the roadmap's steps, its flag and its review's
 recommendation; the decision itself and its whole review are in its
 record's part of section 2. The groups and the steps are
-<code>decisions_outstanding_c81.md</code>'s, in chunk 81's record.</p>
+<code>decisions_outstanding_c82.md</code>'s, in chunk 82's record.</p>
 <h3 id="11-the-expression-language">1.1 The expression language</h3>
 <ul>
 <li>S190. When: before step 25 (4a): decided on 2026.11.06 with lane F,
@@ -522,14 +525,6 @@ S527); each group done with its step. Recommended: the plan, in its
 order. The double tangent done in chunk 78 (S581 to S588); the fixed
 point's carries and 2/pi's limbs in chunk 80 (S602, S603), as S568
 proposed, the fifth group's 32-bit limbs not taken.</li>
-<li>S589. When: accepted 2026.12.05 (18:57), A: the first phase on
-[-pi/4, pi/4] cheaper for the double sine, cosine and tangent, the same
-bits, after the interfaces' freeze of 2026.12.11 and before the
-features' of 2026.12.18; S579's done in chunk 81. A proposal, accepted;
-for a window after the interfaces' freeze, before the features'.
-Recommended: as proposed, after the interfaces' freeze and before the
-features' of 2026.12.18, with S568 and S579. Ruled 2026.12.05 (18:57):
-A, after the interfaces' freeze, with S568 and S579.</li>
 </ul>
 <h3 id="17-the-generator-and-the-trees-passes">1.7 The generator and the
 tree's passes</h3>
@@ -17241,9 +17236,11 @@ Against: the sine's proven first phase changed, and its tests run again,
 in a window of its own. The alternatives: in this chunk; left.
 Recommended: as proposed, after the interfaces' freeze and before the
 features' of 2026.12.18, with S568 and S579. Ruled 2026.12.05 (18:57):
-A, after the interfaces' freeze, with S568 and S579.
-<strong>Flag:</strong> a proposal, accepted; for a window after the
-interfaces' freeze, before the features'.</p>
+A, after the interfaces' freeze, with S568 and S579. Done in chunk 82
+(S613 and S614): up to pi/4's double the first phase from a pair at |x|
+that leaves out r's sign and low part, the bits the same; 18 to 23 in
+100 fewer instructions for the sine, the cosine and sincos there, 12 for
+the tangent.</p>
 </blockquote>
 <p><strong>S590. The delivery: chunk 78's zip, cut on chunk 77's tip,
 over the owner's main <code>a3be66d2</code> with chunks 74's to 77's
@@ -17828,7 +17825,8 @@ change to the phase must carry again. The alternatives: a big float of
 128 bits first, a few times faster, not a few hundred; the first phase
 for every finite z, past where its forms hold, for arguments few reach;
 doubles alone, whose bound of a few units in the last place decides
-almost nothing. Recommended: as taken. Taken.</p>
+almost nothing. Recommended: as taken. Taken. Ruled 2026.12.11 (08:10):
+A, as recommended.</p>
 </blockquote>
 <p><strong>S608. On the circle, 1 - cos s, which c2 = (1 - cos s)/z
 takes, is computed as sin^2 s / (1 + cos s) where cos s &gt;= 0, and as
@@ -17855,7 +17853,8 @@ each s = 2 pi n, some 4 arguments in 100.</li>
 as anywhere, at the cost of a square and a quotient. Against: none of
 note. The alternatives: 2 sin^2(s/2), a second reduction and its pairs;
 1 - cos s alone, c2 left to the big float at some 4 in 100 arguments of
-the near circle. Recommended: as taken. Taken.</p>
+the near circle. Recommended: as taken. Taken. Ruled 2026.12.11 (08:10):
+A, as recommended.</p>
 </blockquote>
 <p><strong>S609. Exp's second phase's pair is a function of its own,
 <code>d_internal_math_exp_pair2_dbl</code>, which returns the pair
@@ -17881,7 +17880,8 @@ pair, no second exponential to prove; exp's bits shown the same.
 Against: <code>stumpff.h</code> now includes
 <code>exponential_dbl.h</code>, within its submodule. The alternatives:
 an exponential of the hyperbola's own; exp's rounded result, too coarse.
-Recommended: as taken. Taken.</p>
+Recommended: as taken. Taken. Ruled 2026.12.11 (08:10): A, as
+recommended.</p>
 </blockquote>
 <p><strong>S610. The batch, <code>d_math_stumpff_each_dbl</code>: where
 |z| &lt; 4 its first phase takes the two highest values asked for by the
@@ -17910,7 +17910,8 @@ float only for the values left, the bits the singles'. Against: the step
 down's error growing by |z| a step, which leaves the values a little
 wider bounds than the series gives. The alternatives: each value by its
 own series, 3.3 times the work; up from c0 and c1, which cancels near 0.
-Recommended: as taken. Taken.</p>
+Recommended: as taken. Taken. Ruled 2026.12.11 (08:10): A, as
+recommended.</p>
 </blockquote>
 <p><strong>S611. How the chunk proves itself:
 <code>proofs/stumpff_phase1.py</code> derives each constant of section 4
@@ -17945,7 +17946,8 @@ its big float at millions of values, alone and in the batch, and a check
 of the shares in the tests, so that a phase which stopped deciding would
 fail. Against: the proof a script of inequalities, not a machine-checked
 one. The alternative: Gappa, a second language for some thirty one-line
-inequalities. Recommended: as taken. Taken.</p>
+inequalities. Recommended: as taken. Taken. Ruled 2026.12.11 (08:10): A,
+as recommended.</p>
 </blockquote>
 <p><strong>S612. The delivery: chunk 81's zip, cut on chunk 80's tip,
 which the owner's main does not hold yet, for the window after the
@@ -17971,7 +17973,124 @@ their order.</li>
 S579 was ruled for, on chunk 80's tip, no interface changed after the
 freeze; against, a zip that needs chunk 80's before it. The alternative:
 waiting for chunk 80 to land, days of the window lost. Recommended: as
-taken. Taken.</p>
+taken. Taken. Ruled 2026.12.11 (08:10): A, as recommended.</p>
+</blockquote>
+<h3 id="s613-to-s615-chunk-82-20261211">S613 to S615: chunk 82,
+2026.12.11</h3>
+<p>The record:
+<code>_handoffs/math98_chunk82_2026.12.11/README.md</code>.</p>
+<p>Chunk 82's decisions, S613 to S615: the double sine's, cosine's and
+tangent's first phase cheaper on [-pi/4, pi/4], their bits the same, as
+S589 proposed and the owner ruled on 2026.12.05 at 18:57, A, after the
+interfaces' freeze of 2026.12.11 and before the features' of 2026.12.18.
+His rulings of 2026.12.11 at 08:10, each of chunk 81's six decisions as
+recommended, accept S607 to S612; they are recorded here, in the
+reviews. The chunk is cut on chunk 81's tip, which his main does not
+hold yet, nor chunk 80's. Nothing here rests on a decision still
+open.</p>
+<p><strong>S613. The small arguments' path, as S589 proposed: up to
+pi/4's double, where the reduction gives r = x and the quadrant 0,
+<code>sin_pure</code>, <code>cos_pure</code>, <code>sincos</code> and
+<code>tan_pure</code> take the first phase from a new pair,
+<code>d_internal_math_sincos_small_pair_dbl</code>, at a = |x|: the
+pair's text with r's sign +1 and its low part 0, so their products left
+out, and called with sin or cos a constant, so that the index's offset
+and the signs fold away; sin's and tan's rounded results take x's sign.
+The rounding test is a function of its own,
+<code>d_internal_math_sincos_decide_dbl</code>, which the first phase
+past pi/4 calls too, and the tangent's quotient and test for the small
+path <code>d_internal_math_tan_quotient_dbl</code>; the tangent's first
+phase past pi/4 keeps its own text, and <code>sincos</code> and
+<code>tan_pure</code> test for past pi/4 first, so that path is as it
+was. The bits the same (S614).</strong> Instructions a call where the
+first phase decides (<code>raw/count_before.txt</code>,
+<code>raw/count_after.txt</code>), by gcc 13 at -O2 for x86-64: sin
+153.5 to 126.0, 18 in 100 fewer; cos 156.0 to 124.0, 21; tan 263.5 to
+232.0, 12; sincos 272.5 to 208.5, 23. At -march=x86-64-v3, whose fused
+multiply-add makes the exact product one instruction: 108.5 to 86.5,
+107.0 to 81.5, 145.0 to 121.0 and 189.0 to 130.0. The C library's sin,
+cos and tan at the same arguments, the build of them for fused
+multiply-adds that glibc picks on this machine, take 79.6, 78.0 and
+82.5: ours, built for them too, 1.09, 1.04 and 1.47 times that,
+correctly rounded. Past pi/4, from 1 to 2^20: sin 205.9 to 205.3, cos
+206.9 to 204.4, tan 297.3 to 298.3, sincos 316.9 both. The decisions are
+the same, so the last phase's share: on [-pi/4, pi/4], about 8 sines, 11
+cosines and 18 tangents in 100,000.</p>
+<ul>
+<li>Alternative: a polynomial in x in doubles below pi/4, no table:
+within some 2^-56 near pi/4, so the last phase, some 100,000
+instructions, would take one value in ten there.</li>
+<li>Alternative: the table's high parts split for Dekker's product ahead
+of time: some 5 instructions fewer a pair, for a second table of 404
+doubles and its proof.</li>
+<li>Alternative: Ziv's rounding test, two operations where this one
+takes six: a second test to prove beside the one every first phase
+shares, for some 4 instructions.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the sine, cosine and sincos a
+fifth cheaper on [-pi/4, pi/4], the tangent an eighth, every result the
+same bits, the path past pi/4 as it was; built for fused multiply-adds,
+within 9 and 5 in 100 of the C library's sine and cosine, correctly
+rounded. Against: a second pair in the header, 30 lines, whose text must
+follow the first's. The alternatives: a polynomial in doubles, the last
+phase far more often; the table's parts split ahead of time, a second
+table; Ziv's test, a second test to prove. Recommended: as taken.
+Taken.</p>
+</blockquote>
+<p><strong>S614. How the chunk proves itself:
+<code>proofs/sincos_small.py</code> derives the small pair's body from
+the pair's by those edits and checks the header's statement for
+statement, and the tangent's quotient and test against the first
+phase's, n and d renamed; its argument shows the two pairs alike but for
+a zero low part's sign, which the rounding test never reads, and the
+negative arguments' results the reflections round to nearest gives.
+<code>tools/check_c82.c</code> compares the two pairs and their
+decisions at 50,000,000 arguments, plain and with fused multiply-adds,
+and hashes sin, cos, tan and sincos's results on chunk 81's tree and
+chunk 82's at 200,000,000 arguments in five regions, plain, with fused
+multiply-adds and as C++17: the same, every hash.
+<code>t_circular.c</code> checks the two pairs alike at 100,000 random
+arguments, and the signs of sin, cos, tan and sincos.</strong> The
+generator's <code>--check</code> holds; the smoke tier passes, 169 of
+169, each with chunk 81's count of checks but <code>t_circular</code>,
+99,238 more; the full tier over <code>t_circular</code>,
+<code>t_tangent</code> and <code>t_stumpff</code>, 48 of 48, and the
+fused tier over them, 18 of 18, <code>t_tangent</code>'s and
+<code>t_stumpff</code>'s builds each with their last count; every header
+compiles alone.</p>
+<ul>
+<li>Alternative: the same bits shown by the tests' references alone:
+they check every result's rounding, but at fewer arguments, and not that
+the small path's pair is the general pair.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the small pair derived from the
+general one by a script, the values' equality argued, and both checked
+against chunk 81's bits at 200,000,000 arguments in three builds and in
+the tests. Against: none of note. The alternative: the references alone,
+fewer arguments and no check of the pair. Recommended: as taken.
+Taken.</p>
+</blockquote>
+<p><strong>S615. The delivery: chunk 82's zip, cut on chunk 81's tip,
+for the window after the interfaces' freeze, with chunk 80's and chunk
+81's zips before it: the window's <code>--base-of</code> names chunk
+82's zip, <code>ccf716e09</code> and those two zips, in order. No
+interface changes: the public names, signatures and results are as they
+were, and the new functions are internal.</strong> Its files:
+<code>sin_table.h</code>, <code>sin_cos_dbl.h</code> and
+<code>tan_dbl.h</code>, the generator's <code>circular.py</code> and
+<code>split.py</code>, <code>t_circular.c</code>, and the module's three
+pages. With it S589 is done.</p>
+<ul>
+<li>Alternative: waiting for chunks 80 and 81 to land: days of the
+window lost; the zips share <code>split.py</code> and the pages, which
+<code>--base-of</code> orders.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, S589 in the window it was ruled
+for, no interface changed; against, a zip that needs two before it. The
+alternative: waiting for them to land. Recommended: as taken. Taken.</p>
 </blockquote>
 </body>
 </html>

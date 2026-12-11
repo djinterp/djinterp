@@ -2362,6 +2362,20 @@ each error term in exact rationals, and the header is checked against
 its own big float at millions of values, alone and in the batch (S611).
 Cut on chunk 80's tip, for the window after the interfaces' freeze
 (S612).</p>
+<p><strong>The small arguments' sine, cosine and tangent.</strong> Chunk
+82 (S613 to S615), as S589 proposed; the owner's rulings of 2026.12.11
+at 08:10 accepted chunk 81's decisions, each as recommended. Up to
+pi/4's double the reduction gives r = x, so the first phase now takes a
+pair at |x| that leaves out r's sign and low part, sin or cos known
+where it is called, and gives sin's and tan's results x's sign: the same
+pair, so the same bits, which a script derives from the general pair's
+text and 200,000,000 arguments confirm against chunk 81's, in three
+builds (S613, S614). Where the first phase decides, a call takes 126
+instructions for sin where it took 153.5, 124 for cos where 156, 232 for
+tan where 263.5, 208.5 for sincos where 272.5; built for fused
+multiply-adds, 86.5, 81.5, 121 and 130, against the C library's 79.6,
+78.0 and 82.5 for sin, cos and tan. Past pi/4 nothing changes. Cut on
+chunk 81's tip (S615).</p>
 <p><strong>Decimal text.</strong> <code>decimal.h</code> reads a decimal
 number of any length as the nearest <code>float</code>,
 <code>double</code> or <code>long double</code>, ties to even, whatever
@@ -2438,7 +2452,8 @@ is unordered with everything, as a NaN is.</p>
                        (reduction.h), the wraps into a turn (wrap.h), the
                        double sin, cos and sincos (sin_table.h,
                        sin_cos_dbl.h) and tan (tan_dbl.h), correctly
-                       rounded (chunks 69, 71, 76, 78); tangent.h: tan,
+                       rounded (chunks 69, 71, 76, 78), cheaper below
+                       pi/4 (chunk 82); tangent.h: tan,
                        atan, atan2; sin_cos.h, asin_acos.h and
                        trigonometric_kernels.h, elementary.h&#39;s parts
   complex/             complex_number.h (umbrella): the arithmetic, C99&#39;s
@@ -3042,6 +3057,11 @@ the fixed point faster (S568)</td>
 with his note that the passes' owners fix their script, or the headers,
 where they can; chunk 81, the Stumpff functions' first phase (S579)</td>
 </tr>
+<tr class="even">
+<td>2026.12.11</td>
+<td>chunk 81's decisions as recommended (08:10): 186 to 191; chunk 82,
+the small arguments' sine, cosine and tangent (S589)</td>
+</tr>
 </tbody>
 </table>
 <hr />
@@ -3115,10 +3135,11 @@ chunk 77's after chunk 76's (S580), and chunk 78's after chunk 77's
 (S590), and chunk 79's after chunk 78's (S592). Chunk 74 landed in his
 main on 2026.12.05 (<code>a5e57bc2</code>) and chunks 75 to 79 on
 2026.12.09 (<code>e755cb99</code>), each as cut; chunk 80's goes over
-his main of 2026.12.10, <code>ccf716e0</code> (S605), and chunk 81's
-after chunk 80's (S612). From 2026.11.18 the lane's notes and deliveries
-go out once a day. From 2026.11.26 the module's documents are HTML pages
-in <code>docs/djinterp/modules/math/cpp/</code>, as the owner's rule on
+his main of 2026.12.10, <code>ccf716e0</code> (S605), chunk 81's after
+chunk 80's (S612), and chunk 82's after chunk 81's (S615). From
+2026.11.18 the lane's notes and deliveries go out once a day. From
+2026.11.26 the module's documents are HTML pages in
+<code>docs/djinterp/modules/math/cpp/</code>, as the owner's rule on
 file kinds has them; the lane keeps their Markdown with its records and
 writes each page from it by pandoc and the tree's hyphen pass, as his
 conversion did, the pages of his main coming out byte for byte

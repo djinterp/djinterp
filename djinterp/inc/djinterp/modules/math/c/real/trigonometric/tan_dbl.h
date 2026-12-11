@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/modules/math/c/real/trigonometric/tan_dbl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -102,7 +102,43 @@ TABLE OF CONTENTS
 // parts' quotient, its low part the rest n - q d over d's high part, the rest
 // from an exact product, so that the quotient keeps the pairs' precision to
 // 2^-100. Its bound is the two pairs' and the quotient's, whether or not the
-// compiler fuses a product and a sum, which only removes a rounding.
+// compiler fuses a product and a sum, which only removes a rounding. Up to
+// pi/4's double the pairs are the small pairs at |x|, and the result takes
+// x's sign, the bits the same (S613).
+
+// d_internal_math_tan_quotient_dbl
+//   _n / _d, the sine's pairs, as a pair, rounded where its bound, 2^-66 of
+// its high part either side, rounds one way; not decided where it does not.
+// The small path's; the first phase below keeps the same expressions in its
+// own text, where the compiler schedules them a few instructions better.
+D_MATH_FN struct dj_internal_math_sincos_result
+d_internal_math_tan_quotient_dbl(
+    struct dj_math_dd _n,
+    struct dj_math_dd _d
+)
+{
+    struct dj_internal_math_sincos_result result = { false, 0.0 };
+    const double qh = _n.high / _d.high;
+    // n.high less qh d.high is exact (Sterbenz's lemma); the rest of the
+    // product and the pairs' low parts are far below it
+    const struct dj_math_dd p = d_math_dd_two_product(qh, _d.high);
+    const double rest = (((_n.high - p.high) - p.low) + _n.low) -
+                        (qh * _d.low);
+    const struct dj_math_dd q = d_math_dd_fast_two_sum(qh, rest / _d.high);
+    // 2^-66 of the quotient's high part, an exact product
+    const double err  = ((q.high < 0.0) ? -q.high : q.high) *
+                        (1.0 / 73786976294838206464.0);
+    const double low  = q.high + (q.low - err);
+    const double high = q.high + (q.low + err);
+
+    if (low == high)
+    {
+        result.decided = true;
+        result.value   = low;
+    }
+
+    return result;
+}
 
 // d_internal_math_tan_first_dbl
 //   the first phase from _a: tan x, decided where the quotient and its bound
@@ -240,6 +276,7 @@ d_internal_math_tan_pure_dbl(
     }
 
 #if ( (!D_MATH_DBL_EVAL_WIDE) && D_CFG_MATH_SINCOS_FIRST_PHASE )
+    if (ax > (884279719003555.0 / 1125899906842624.0))
     {
         const struct dj_internal_math_sincos_result one =
             d_internal_math_tan_first_dbl(d_internal_math_sincos_angle_dbl(_x));
@@ -247,6 +284,21 @@ d_internal_math_tan_pure_dbl(
         if (one.decided)
         {
             return one.value;
+        }
+    }
+    else
+    {
+        // up to pi/4's double, sin |x| over cos |x| from the small pairs,
+        // given x's sign (S613)
+        const struct dj_internal_math_sincos_result one =
+            d_internal_math_tan_quotient_dbl(
+                d_internal_math_sincos_small_pair_dbl(ax, false),
+                d_internal_math_sincos_small_pair_dbl(ax, true));
+
+        if (one.decided)
+        {
+            return (_x < 0.0) ? -one.value
+                              : one.value;
         }
     }
 #endif  // !D_MATH_DBL_EVAL_WIDE && D_CFG_MATH_SINCOS_FIRST_PHASE

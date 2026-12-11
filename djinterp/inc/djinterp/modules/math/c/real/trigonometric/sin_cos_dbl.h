@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/modules/math/c/real/trigonometric/sin_cos_dbl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_REAL_TRIGONOMETRIC_SIN_COS_DBL_H
@@ -137,6 +137,72 @@ d_internal_math_sincos_pair_dbl(
     return d_internal_math_circ_dd_dbl(sign * v.high, sign * v.low);
 }
 
+// d_internal_math_sincos_small_pair_dbl
+//   sin(_a) or, _cos true, cos(_a) as a pair, 0 <= _a <= pi/4's double, r
+// = _a exact, its low part 0 (S613): the pair's text with r's sign +1 and
+// its products by r's low part left out, which add exact zeros; so the pair
+// d_internal_math_sincos_pair_dbl gives at (_a, 0), but for a zero low
+// part's sign, and its bound. Called with _cos a constant, so that the
+// index's offset and the signs fold away.
+D_MATH_FN struct dj_math_dd
+d_internal_math_sincos_small_pair_dbl(
+    double _a,
+    bool   _cos
+)
+{
+    const double id  = ((_a * 256.0) + 6755399441055744.0) -
+                       6755399441055744.0;
+    const int    i   = (int)id;
+    const int    o   = _cos ? 2 : 0;
+    const double dh  = _a - (id * (1.0 / 256.0));
+    const double d2  = dh * dh;
+    const double sdm =
+        (dh * d2) *
+        ((-6004799503160661.0 / 36028797018963968.0) +
+         (d2 * ((4803839602528529.0 / 576460752303423488.0) +
+                (d2 * (-3660068268593165.0 / 18446744073709551616.0)))));
+    const double cdm =
+        d2 *
+        (-0.5 + (d2 * ((6004799503160661.0 / 144115188075855872.0) +
+                       (d2 * (-6405119470038039.0 / 4611686018427387904.0)))));
+    // sin: X = S, Y = C; cos: X = C, Y = -S
+    const double ys  = _cos ? -1.0 : 1.0;
+    const double xh  = d_internal_math_sincos_t_dbl((4 * i) + o);
+    const double xl  = d_internal_math_sincos_t_dbl((4 * i) + o + 1);
+    const double yh  = ys * d_internal_math_sincos_t_dbl((4 * i) + 2 - o);
+    const double yl  = ys * d_internal_math_sincos_t_dbl((4 * i) + 3 - o);
+    const struct dj_math_dd t = d_math_dd_two_product(yh, dh);
+    const struct dj_math_dd u = d_math_dd_two_sum(xh, t.high);
+
+    return d_math_dd_fast_two_sum(
+        u.high, ( (u.low + t.low) + (yl * dh) ) +
+                ( xl + ((xh * cdm) + (yh * sdm)) ));
+}
+
+// d_internal_math_sincos_decide_dbl
+//   the pair _v rounded where its bound, 2^-67 of its high part either side,
+// rounds one way; not decided where it does not.
+D_MATH_FN struct dj_internal_math_sincos_result
+d_internal_math_sincos_decide_dbl(
+    struct dj_math_dd _v
+)
+{
+    struct dj_internal_math_sincos_result result = { false, 0.0 };
+    // 2^-67 of the pair's high part, an exact product
+    const double err  = ((_v.high < 0.0) ? -_v.high : _v.high) *
+                        (1.0 / 147573952589676412928.0);
+    const double low  = _v.high + (_v.low - err);
+    const double high = _v.high + (_v.low + err);
+
+    if (low == high)
+    {
+        result.decided = true;
+        result.value   = low;
+    }
+
+    return result;
+}
+
 // d_internal_math_reduce_near_dbl
 //   _x reduced by pi/2 in three parts, |_x| in (pi/4's double, 2^20): k the
 // integer nearest x 2/pi, or one off where x 2/pi lies within an ulp of a
@@ -216,29 +282,13 @@ d_internal_math_sincos_first_dbl(
     bool                              _cos
 )
 {
-    struct dj_internal_math_sincos_result result = { false, 0.0 };
     // which of sin r, cos r, -sin r and -cos r is wanted: cos x = sin(x +
     // pi/2)
     const int which = (_a.quadrant + (_cos ? 1 : 0)) % 4;
-    const struct dj_math_dd v =
-        d_internal_math_sincos_pair_dbl(_a.r, (which % 2) == 1,
-                                        (which >= 2) ? -1.0 : 1.0);
 
-    {
-        // 2^-67 of the result's high part, an exact product
-        const double err  = ((v.high < 0.0) ? -v.high : v.high) *
-                            (1.0 / 147573952589676412928.0);
-        const double low  = v.high + (v.low - err);
-        const double high = v.high + (v.low + err);
-
-        if (low == high)
-        {
-            result.decided = true;
-            result.value   = low;
-        }
-    }
-
-    return result;
+    return d_internal_math_sincos_decide_dbl(
+               d_internal_math_sincos_pair_dbl(_a.r, (which % 2) == 1,
+                                               (which >= 2) ? -1.0 : 1.0));
 }
 #endif  // !D_MATH_DBL_EVAL_WIDE
 
@@ -373,6 +423,23 @@ d_internal_math_sincos_dbl(
     }
 
 #if ( (!D_MATH_DBL_EVAL_WIDE) && D_CFG_MATH_SINCOS_FIRST_PHASE )
+    // up to pi/4's double r is |x| itself and its quadrant 0: the small pair,
+    // and sin's result given x's sign, as the pair at x would give it (S613)
+    if (ax <= (884279719003555.0 / 1125899906842624.0))
+    {
+        const struct dj_internal_math_sincos_result one =
+            d_internal_math_sincos_decide_dbl(
+                d_internal_math_sincos_small_pair_dbl(ax, _cos));
+
+        if (one.decided)
+        {
+            return ( _cos || !(_x < 0.0) ) ? one.value
+                                           : -one.value;
+        }
+
+        return d_internal_math_sincos_last_dbl(_x, _cos);
+    }
+
     {
         const struct dj_internal_math_sincos_result one =
             d_internal_math_sincos_first_dbl(
@@ -440,7 +507,7 @@ d_math_sincos_dbl(
     }
 
 #if ( (!D_MATH_DBL_EVAL_WIDE) && D_CFG_MATH_SINCOS_FIRST_PHASE )
-    if (!(ax < (1.0 / 67108864.0)))
+    if (ax > (884279719003555.0 / 1125899906842624.0))
     {
         const struct dj_internal_math_angle_dbl a =
             d_internal_math_sincos_angle_dbl(_x);
@@ -450,6 +517,26 @@ d_math_sincos_dbl(
             d_internal_math_sincos_first_dbl(a, true);
 
         *_sin = s.decided ? s.value
+                          : d_internal_math_sincos_last_dbl(_x, false);
+        *_cos = c.decided ? c.value
+                          : d_internal_math_sincos_last_dbl(_x, true);
+
+        return;
+    }
+
+    // up to pi/4's double, both from the small pairs (S613); the tiny ones
+    // below take the singles
+    if (!(ax < (1.0 / 67108864.0)))
+    {
+        const struct dj_internal_math_sincos_result s =
+            d_internal_math_sincos_decide_dbl(
+                d_internal_math_sincos_small_pair_dbl(ax, false));
+        const struct dj_internal_math_sincos_result c =
+            d_internal_math_sincos_decide_dbl(
+                d_internal_math_sincos_small_pair_dbl(ax, true));
+
+        *_sin = s.decided ? ( (_x < 0.0) ? -s.value
+                                         : s.value )
                           : d_internal_math_sincos_last_dbl(_x, false);
         *_cos = c.decided ? c.value
                           : d_internal_math_sincos_last_dbl(_x, true);
